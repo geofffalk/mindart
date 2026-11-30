@@ -100,7 +100,9 @@ extension BrushStyleInfo on BrushStyle {
       case BrushStyle.eraser:
         paint.strokeCap = StrokeCap.round;
         // Use white color to 'erase' on white background
-        paint.color = Colors.white;
+        // erase to transparent (the sheet and anything under it show through)
+        paint.color = const Color(0xFF000000);
+        paint.blendMode = BlendMode.clear;
         break;
     }
     

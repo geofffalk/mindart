@@ -1,3 +1,4 @@
+import '../utils/drawing_image.dart';
 import 'dart:ui' as ui;
 import 'dart:collection';
 import 'package:flutter/material.dart';
@@ -50,6 +51,8 @@ class PaintCanvasPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // Own layer: the eraser clears pixels to transparent within it.
+    canvas.saveLayer(Offset.zero & size, Paint());
     // Find the index of the last fill in history
     final lastFillIndex = operationHistory.lastIndexOf('fill');
     
@@ -78,6 +81,7 @@ class PaintCanvasPainter extends CustomPainter {
     if (currentPath != null) {
       _drawPath(canvas, currentPath!);
     }
+    canvas.restore();
   }
 
   void _drawPath(Canvas canvas, DrawnPath drawnPath) {
@@ -110,7 +114,7 @@ class PaintCanvas extends StatefulWidget {
 
   const PaintCanvas({
     super.key,
-    this.backgroundColor = Colors.white,
+    this.backgroundColor = Colors.transparent,
     this.onExport,
   });
 
@@ -120,6 +124,8 @@ class PaintCanvas extends StatefulWidget {
 
 class PaintCanvasState extends State<PaintCanvas> {
   List<DrawnPath> _paths = [];
+  @visibleForTesting
+  int get debugHistoryLength => _paths.length;
   List<FillOperation> _fills = [];
   final List<String> _operationHistory = []; // 'path' or 'fill' to track order
   DrawnPath? _currentPath;
@@ -398,8 +404,14 @@ class PaintCanvasState extends State<PaintCanvas> {
               setState(() => _isScaling = true);
             }
           },
+          onPointerCancel: (event) {
+            // a cancelled touch must not leave the finger count stuck, or
+            // single-finger strokes get treated as a pinch and ignored
+            _pointerCount = (_pointerCount - 1).clamp(0, 10);
+            if (_pointerCount <= 1 && _isScaling) setState(() => _isScaling = false);
+          },
           onPointerUp: (event) {
-            _pointerCount--;
+            _pointerCount = (_pointerCount - 1).clamp(0, 10);
             if (_pointerCount <= 1) {
               // Delay to let InteractiveViewer finish
               Future.delayed(const Duration(milliseconds: 100), () {

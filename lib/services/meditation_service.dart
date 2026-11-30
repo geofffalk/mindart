@@ -38,13 +38,13 @@ class MeditationService {
       id: 2,
       title: 'Body Scan - Short',
       description: 'Quick body scan meditation',
-      assetPath: 'assets/meditations/meditation_2.json',
+      assetPath: 'assets/meditations/meditation_3.json', // ~22 min
     ),
     MeditationInfo(
       id: 3,
       title: 'Body Scan - Long',
       description: 'Full body scan meditation',
-      assetPath: 'assets/meditations/meditation_3.json',
+      assetPath: 'assets/meditations/meditation_2.json', // ~37 min
     ),
     MeditationInfo(
       id: 4,

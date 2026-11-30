@@ -421,30 +421,6 @@
         },
         {
             "title": "",
-            "description": "Let the image fade",
-            "id": 4,
-            "segmentName": "fading",
-            "drawingIndex": 1,
-            "drawingName": "",
-            "graphic": {
-                "startStrokeBitmapIds": [
-                    "body_full"
-                ],
-                "startFillBitmapIds": [],
-                "sequenceTiming": 0,
-                "animationPathIds": [],
-                "animationStyle": 2,
-                "animationSpeed": 100,
-                "endFillBitmapIds": [],
-                "endStrokeBitmapIds": [
-                    "body_full"
-                ]
-            },
-            "audioLocation": "stub",
-            "duration": 5
-        },
-        {
-            "title": "",
             "description": "Take a deep breath and drop your focus back into this area.",
             "id": 4,
             "segmentName": "focusing",

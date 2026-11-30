@@ -1,4 +1,6 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'dart:async';
 import 'dart:typed_data';
 import '../config/theme.dart';
@@ -11,6 +13,7 @@ import '../widgets/hand_scan_animation.dart';
 import '../widgets/locating_animation.dart';
 import '../widgets/opening_animation.dart';
 import '../widgets/path_animation.dart';
+import '../widgets/step_progress_bar.dart';
 import '../models/visual_theme.dart';
 import '../utils/body_path_geometry.dart';
 import 'paint_screen.dart';
@@ -42,7 +45,19 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   StreamSubscription<Duration>? _positionSubscription;
   int _currentDrawingIndex = 0;
   bool _hasStarted = false; // Track if playback has ever started
-  int _segmentElapsedSeconds = 0; // Track elapsed time in current segment
+  /// The one clock for the current step: paused and resumed with playback.
+  /// Everything shown (countdown, progress bar) and the step's minimum
+  /// duration are read from it, so nothing fights over the time.
+  final Stopwatch _segmentClock = Stopwatch();
+  double get _segmentElapsed => _segmentClock.elapsedMilliseconds / 1000.0;
+  /// Drives smooth redraws of the progress bar and countdown.
+  late final AnimationController _clockTicker;
+
+  void _resetSegmentClock() {
+    _segmentClock
+      ..stop()
+      ..reset();
+  }
   bool _audioFinished = false;  // Track if audio for segment has finished
   bool _timerFinished = false;  // Track if duration timer has finished
   Timer? _sequenceTimer;        // Timer for sequenceTiming delay
@@ -77,9 +92,42 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   
   // User-selected location from LOCATING segment (persists for OPENING)
   Offset? _userLocation;
+  /// The chosen spot in body-frame coordinates (independent of zoom).
+  Offset? _userLocationSrc;
+  /// Radius of the chosen circle in body-frame units.
+  double? _userRadiusSrc;
+  /// Press-and-hold on the body: the circle grows while held.
+  late final AnimationController _holdCtrl;
+  Offset? _holdSrc;
+  double _holdScale = 1;
+  /// After zooming in on the chosen circle, it fades away.
+  bool _locCircleFading = false;
+  double get _holdRadiusPx => 16 + 104 * Curves.easeOut.transform(_holdCtrl.value);
   
   // Drawing persistence for fading segments
   final Map<int, Uint8List> _savedDrawings = {};
+  /// What each drawing is of (e.g. "Feet"), shown as its title when reviewing.
+  final Map<int, String> _drawingNames = {};
+  /// For each drawing, the step (segment index) where it was made.
+  final Map<int, int> _drawingStep = {};
+
+  /// Drawings to show over the body at the current step: made at an earlier
+  /// drawing step, and no later drawing step reached yet. Worked out from the
+  /// position, so going back brings a faded-out drawing back.
+  List<int> get _shownDrawings {
+    final m = _meditation;
+    if (m == null) return const [];
+    final here = m.cursorPosition;
+    final shown = <int>[];
+    for (final k in _savedDrawings.keys) {
+      final made = _drawingStep[k];
+      if (made == null || made >= here) continue;
+      final laterDrawingStep = Iterable.generate(here - made, (i) => made + 1 + i)
+          .any((i) => m.segments[i].segmentType == SegmentType.recording);
+      if (!laterDrawingStep) shown.add(k);
+    }
+    return shown..sort();
+  }
   late AnimationController _fadeAnimationController;
   late AppVisualTheme _visualTheme;
 
@@ -110,14 +158,9 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     
     _loadMeditation();
     
-    // Listen to audio position to update timer during playback
-    _positionSubscription = _audioService.positionStream.listen((position) {
-      if (mounted && _playerState == PlayerState.playing) {
-        setState(() {
-          _segmentElapsedSeconds = position.inSeconds;
-        });
-      }
-    });
+    _clockTicker = AnimationController(vsync: this, duration: const Duration(seconds: 1))
+      ..repeat();
+    _holdCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 2500));
   }
 
   Future<void> _loadMeditation() async {
@@ -144,6 +187,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     _progressTimer?.cancel();
     _sequenceTimer?.cancel();
     _positionSubscription?.cancel();
+    _clockTicker.dispose();
+    _holdCtrl.dispose();
     _audioService.dispose();
     _pathAnimationController.dispose();
     _fadeAnimationController.dispose();
@@ -180,17 +225,47 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
 
   bool _isRegion(String id) => _regionColors.containsKey(id);
 
+  /// True for the step just before a new drawing (e.g. Transformation step
+  /// 33): the drawing shown over the body fades out during it.
+  bool _fadesOutDrawing(MeditationSegment segment) {
+    final m = _meditation;
+    if (m == null || _shownDrawings.isEmpty) return false;
+    final i = m.segments.indexOf(segment);
+    return i >= 0 && i + 1 < m.segments.length &&
+        m.segments[i + 1].segmentType == SegmentType.recording &&
+        segment.segmentType != SegmentType.recording;
+  }
+
+  /// Longest a single path animation may take so that all of a step's
+  /// animations finish before the step ends.
+  double _animationBudget(MeditationSegment segment, int pathCount) {
+    if (segment.duration <= 0) return 60.0;
+    return math.max(0.5, segment.duration * 0.85 / math.max(1, pathCount));
+  }
+
   /// Point counts of the original hand-traced paths. Tracing time is
   /// points / (speed / 10), so the redrawn (densely sampled) paths keep the
   /// original timings.
   static const Map<String, int> _originalPointCounts = {
-    'body_outer': 780, 'body_inner': 180, 'feet': 128, 'base': 350, 'sacral': 85,
+    'body_outer': 780, 'feet': 128, 'base': 350, 'sacral': 85,
     'solarplexus': 70, 'heart': 445, 'throat': 95, 'head': 75, 'crown': 30,
   };
+
+  /// Paths drawn as a paper-filled figure (covering lines behind them).
+  bool _isFilledFigure(String id) => id == 'body_outer';
+
+  /// Open brush-stroke drawings (the seated relaxation figure).
+  bool _isBrushDrawing(String id) => id.startsWith('meditating_');
+
+  /// Draw order for layered figures: chair behind, body, then the near arm.
+  int _layerRank(String id) => id.endsWith('_chair') ? 0 : (id.endsWith('_arm') ? 2 : 1);
 
   int _timingUnits(String pathId) {
     final pts = _loadedPaths[pathId];
     if (pts == null || pts.isEmpty) return 0; // nothing to trace
+    if (pathId == 'body_inner') return 0; // zoom-only details (toenails), not traced
+    // Seated figure parts: share the original ~230-point budget by length.
+    if (pathId.startsWith('meditating_')) return (pathLength(pts) / 9).round();
     return _originalPointCounts[pathId] ?? countPoints(pts);
   }
 
@@ -207,6 +282,13 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   }
 
   Rect _viewportFor(Size canvas) {
+    final segment = _meditation?.currentSegment;
+    if (_focusRegionId == null && _userLocationSrc != null && segment != null && !canvas.isEmpty) {
+      // the chosen circle fills the view, for the rest of the meditation
+      return focusViewport(
+          Rect.fromCircle(center: _userLocationSrc!, radius: _userRadiusSrc ?? 75),
+          canvas, padding: 0.0, minHeight: 10);
+    }
     final id = _focusRegionId;
     if (id == null || canvas.isEmpty) return kBodyFrameRect;
     final pts = _loadedPaths[id];
@@ -238,6 +320,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     double width = 2.4,
     double progress = 1.0,
     Color? fill,
+    bool dotted = false,
   }) {
     return Positioned.fill(
       child: PathAnimation(
@@ -251,6 +334,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
         stroke: stroke,
         viewport: viewport,
         visualTheme: _visualTheme,
+        dotted: dotted,
       ),
     );
   }
@@ -260,14 +344,20 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     final layers = <Widget>[];
     final segmentAnimating = _currentAnimationPaths.isNotEmpty;
 
-    // 1. figure outline on paper, interior details
-    for (final id in _currentStrokePaths) {
+    // 1. figure outline on paper (chair behind, near arm in front)
+    final strokeIds = _currentStrokePaths.where((id) => id != 'body_inner').toList()
+      ..sort((a, b) => _layerRank(a).compareTo(_layerRank(b)));
+    for (final id in strokeIds) {
       final pts = _loadedPaths[id];
       if (pts == null || pts.isEmpty) continue;
-      if (id == 'body_inner') continue; // drawn after washes
+      // the figure outline is a dotted template until it is drawn over
+      final template = _isFilledFigure(id); // brush drawings are never dotted
       layers.add(_pencilLayer(pts, viewport,
-          stroke: id == 'body_outer' ? PencilStroke.figure : PencilStroke.region,
-          width: id == 'body_outer' ? 2.4 : 2.0));
+          stroke: _isBrushDrawing(id)
+              ? PencilStroke.brush
+              : (_isFilledFigure(id) ? PencilStroke.figure : PencilStroke.region),
+          width: _isBrushDrawing(id) ? 5.0 : (_isFilledFigure(id) ? 2.4 : 2.2),
+          dotted: template));
     }
 
     // 2. colour washes for regions (persisting, or once tracing completes)
@@ -283,8 +373,9 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     }
 
     if (_currentStrokePaths.contains('body_inner') && _loadedPaths['body_inner'] != null) {
+      // dotted, like the figure outline they belong to
       layers.add(_pencilLayer(_loadedPaths['body_inner']!, viewport,
-          stroke: PencilStroke.detail, width: 2.0));
+          stroke: PencilStroke.detail, width: 2.0, dotted: true));
     }
 
     // 3. region outlines carried over from the previous step
@@ -297,28 +388,122 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
 
     // 4. outlines traced earlier in this step, then the one being traced
     if (withTrace && segmentAnimating) {
+      final traced = <(int, Widget)>[];
       for (var i = 0; i < _currentAnimationIndex && i < _currentAnimationPaths.length; i++) {
         final id = _currentAnimationPaths[i];
         final pts = _loadedPaths[id];
         if (pts == null || pts.isEmpty) continue;
-        layers.add(_tracedLayer(id, pts, viewport, 1.0));
+        traced.add((_layerRank(id), _tracedLayer(id, pts, viewport, 1.0)));
       }
       if (_currentPathData != null && _currentPathData!.isNotEmpty &&
           _currentAnimationIndex < _currentAnimationPaths.length) {
-        layers.add(_tracedLayer(_currentAnimationPaths[_currentAnimationIndex],
-            _currentPathData!, viewport, _pathAnimationController.value));
+        final id = _currentAnimationPaths[_currentAnimationIndex];
+        // dotted guide of the whole figure line, drawn over as it is traced
+        if (_isFilledFigure(id) && !_currentStrokePaths.contains(id)) {
+          traced.add((_layerRank(id) - 1, _pencilLayer(_currentPathData!, viewport,
+              stroke: PencilStroke.region, width: _isBrushDrawing(id) ? 3.6 : 2.4, dotted: true)));
+        }
+        traced.add((_layerRank(id),
+            _tracedLayer(id, _currentPathData!, viewport, _pathAnimationController.value)));
       }
+      traced.sort((a, b) => a.$1.compareTo(b.$1));
+      layers.addAll(traced.map((t) => t.$2));
+    }
+    if (_holdSrc != null && _meditation?.currentSegment.segmentType == SegmentType.locating) {
+      layers.add(Positioned.fill(child: _locationCircle(viewport)));
+    }
+    if (_userLocationSrc != null && _shownDrawings.isNotEmpty) {
+      layers.add(Positioned.fill(child: _drawingOverlay(viewport)));
     }
     return layers;
+  }
+
+  /// The blue circle the user grows by holding a finger on the body. It
+  /// grows while held, is zoomed into on release, then fades away.
+  Widget _locationCircle(Rect viewport) {
+    final blue = AppTheme.getPrimaryColor(_visualTheme);
+    return IgnorePointer(
+      child: AnimatedBuilder(
+        animation: _holdCtrl,
+        builder: (context, _) {
+          final rSrc = _userRadiusSrc ?? (_holdRadiusPx / _holdScale);
+          return LayoutBuilder(builder: (context, c) {
+            final m = FrameMapping.fit(Size(c.maxWidth, c.maxHeight), viewport);
+            return TweenAnimationBuilder<double>(
+              tween: Tween(end: _locCircleFading ? 0.0 : 1.0),
+              duration: const Duration(milliseconds: 1500),
+              curve: Curves.easeInOut,
+              builder: (context, opacity, _) => Opacity(
+                opacity: opacity,
+                child: CustomPaint(
+                  size: Size.infinite,
+                  painter: _BlueCirclePainter(m.map(_holdSrc!), rSrc * m.scale, blue),
+                ),
+              ),
+            );
+          });
+        },
+      ),
+    );
+  }
+
+  /// The latest drawing, laid over the zoomed-in area of the body: centred
+  /// and filling the available space (as in Body Scan). On a fading step it
+  /// fades out in place.
+  Widget _drawingOverlay(Rect viewport) {
+    final drawing = _savedDrawings[_shownDrawings.last]!;
+    final segment = _meditation?.currentSegment;
+    final fading = segment != null &&
+        (segment.segmentType == SegmentType.fading || _fadesOutDrawing(segment));
+    final image = Image.memory(drawing, fit: BoxFit.contain, gaplessPlayback: true);
+    return IgnorePointer(
+      child: Center(
+        child: fading ? FadeTransition(opacity: _fadeAnimationController, child: image) : image,
+      ),
+    );
+  }
+
+  void _startHold(Offset p, Size size) {
+    if (_userLocationSrc != null) return;
+    final m = FrameMapping.fit(size, kBodyFrameRect);
+    setState(() {
+      _holdSrc = Offset((p.dx - m.offset.dx) / m.scale, (p.dy - m.offset.dy) / m.scale);
+      _holdScale = m.scale;
+      _locCircleFading = false;
+    });
+    _holdCtrl.forward(from: 0);
+  }
+
+  void _endHold() {
+    if (_holdSrc == null || _userLocationSrc != null) return;
+    _holdCtrl.stop();
+    final radius = math.max(_holdRadiusPx / _holdScale, 22.0);
+    HapticFeedback.lightImpact();
+    setState(() {
+      _userLocationSrc = _holdSrc; // zooms in smoothly (see _viewportFor)
+      _userRadiusSrc = radius;
+      _userLocation = Offset.zero; // marks the locating step as done
+    });
+    Future.delayed(const Duration(milliseconds: 1800), () {
+      if (mounted) setState(() => _locCircleFading = true);
+    });
+    Future.delayed(const Duration(milliseconds: 3600), () {
+      if (mounted && _meditation?.currentSegment.segmentType == SegmentType.locating) {
+        _skipNext();
+      }
+    });
   }
 
   Widget _tracedLayer(String id, List<Offset> pts, Rect viewport, double progress) {
     if (id == 'body_inner') {
       return _pencilLayer(pts, viewport, stroke: PencilStroke.detail, width: 2.0, progress: progress);
     }
+    if (_isBrushDrawing(id)) {
+      return _pencilLayer(pts, viewport, stroke: PencilStroke.brush, width: 5.0, progress: progress);
+    }
     if (!_isRegion(id)) {
       return _pencilLayer(pts, viewport,
-          stroke: progress >= 1.0 && id == 'body_outer' ? PencilStroke.figure : PencilStroke.trace,
+          stroke: progress >= 1.0 && _isFilledFigure(id) ? PencilStroke.figure : PencilStroke.trace,
           width: 2.6, progress: progress);
     }
     return _pencilLayer(pts, viewport,
@@ -448,6 +633,16 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     _hasStarted = true;
 
     final segment = _meditation!.currentSegment;
+
+    // (Re)entering the choosing step: start the choice afresh
+    if (segment.segmentType == SegmentType.locating) {
+      _holdCtrl.stop();
+      _holdSrc = null;
+      _userLocationSrc = null;
+      _userRadiusSrc = null;
+      _userLocation = null;
+      _locCircleFading = false;
+    }
     
     // Increment transaction ID at start to invalidate any previous listeners/timers
     _playTransactionId++;
@@ -492,6 +687,9 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
       // Dividing by speed/10 to get reasonable durations for standard CSVs
       double calculatedSeconds = firstPathPoints / (segment.graphic.animationSpeed.clamp(1, 9999) / 10.0);
       calculatedSeconds = calculatedSeconds.clamp(0.5, 60.0); // Keep it sane
+      // the drawing must complete within its step (with a little time to rest)
+      calculatedSeconds = math.min(calculatedSeconds,
+          _animationBudget(segment, _currentAnimationPaths.length));
       
       _pathAnimationController.duration = Duration(milliseconds: (calculatedSeconds * 1000).toInt());
       
@@ -526,6 +724,10 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     // Start fade animation for fading segments
     if (segment.segmentType == SegmentType.fading) {
       _fadeAnimationController.duration = Duration(seconds: segment.duration);
+      _fadeAnimationController.reverse(from: 1.0);
+    } else if (_userLocationSrc != null && _fadesOutDrawing(segment)) {
+      // before a new drawing: the previous one fades out quickly
+      _fadeAnimationController.duration = const Duration(milliseconds: 1500);
       _fadeAnimationController.reverse(from: 1.0);
     }
     
@@ -607,6 +809,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
         final segment = _meditation!.currentSegment;
         double nextCalculatedSeconds = nextPathPoints / (segment.graphic.animationSpeed.clamp(1, 9999) / 10.0);
         nextCalculatedSeconds = nextCalculatedSeconds.clamp(0.5, 60.0);
+        nextCalculatedSeconds = math.min(nextCalculatedSeconds,
+            _animationBudget(segment, _currentAnimationPaths.length));
         
         _pathAnimationController.duration = Duration(milliseconds: (nextCalculatedSeconds * 1000).toInt());
         debugPrint('Next path duration: ${nextCalculatedSeconds}s (Points: $nextPathPoints)');
@@ -655,7 +859,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     _pathAnimationController.reset();
     _currentPathData = null;
     _currentAnimationIndex = 0;
-    _segmentElapsedSeconds = 0;
+    _resetSegmentClock();
     
     if (_meditation!.move(1)) {
       // Move to next segment
@@ -668,21 +872,25 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   }
 
   void _startProgressTimer() {
+    _progressTimer?.cancel();
+    _resetSegmentClock();
+    _timerFinished = false;
+    _segmentClock.start();
+    _watchSegmentClock();
+  }
+
+  /// Checks the clock for the end of the step's minimum duration.
+  void _watchSegmentClock() {
     final duration = _meditation!.currentSegment.duration;
     _progressTimer?.cancel();
-    _segmentElapsedSeconds = 0;
-    _timerFinished = false;
-    
-    _progressTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+    _progressTimer = Timer.periodic(const Duration(milliseconds: 200), (timer) {
       if (!mounted) {
         timer.cancel();
         return;
       }
-      setState(() {
-        _segmentElapsedSeconds++;
-      });
-      if (_segmentElapsedSeconds >= duration) {
+      if (!_timerFinished && _segmentElapsed >= duration) {
         timer.cancel();
+        _segmentClock.stop();
         _timerFinished = true;
         _checkSegmentCompletion();
       }
@@ -691,6 +899,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
 
   void _pause() {
     _progressTimer?.cancel();
+    _segmentClock.stop();
     _audioService.pause();
     _pathAnimationController.stop();
     setState(() => _playerState = PlayerState.paused);
@@ -698,6 +907,10 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
 
   void _resume() {
     _audioService.resume();
+    if (!_timerFinished) {
+      _segmentClock.start();
+      _watchSegmentClock();
+    }
     final segment = _meditation?.currentSegment;
     if (segment?.segmentType == SegmentType.focusing) {
       // Re-attach listener for sequential animations
@@ -727,7 +940,13 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     if (result != null && result.$1 && mounted) {
       // Store the drawing image for fading display
       if (result.$2 != null) {
+        // already prepared by the paint screen (no sheet colour, cropped);
+        // stored synchronously so the drawing replaces the body outline at once
         _savedDrawings[_currentDrawingIndex] = result.$2!;
+        _drawingStep[_currentDrawingIndex] = _meditation!.cursorPosition;
+        if (segment.drawingName.isNotEmpty) {
+          _drawingNames[_currentDrawingIndex] = segment.drawingName;
+        }
       }
       
       // Drawing saved, continue to next segment
@@ -753,7 +972,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
         backgroundColor: AppTheme.getSurfaceColor(_visualTheme),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text('Meditation Complete', style: TextStyle(color: AppTheme.getPrimaryColor(_visualTheme))),
-        content: Text(message, style: TextStyle(color: _visualTheme == AppVisualTheme.blueNeon ? Colors.white70 : Colors.black87)),
+        content: Text(message, style: TextStyle(color: _visualTheme == AppVisualTheme.blueNeon ? Colors.white70 : AppTheme.inkText)),
         actions: [
           TextButton(
             onPressed: () {
@@ -774,6 +993,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
       body: Container(
         decoration: BoxDecoration(
           gradient: AppTheme.getBackgroundGradient(_visualTheme),
+          image: AppTheme.paperTexture,
         ),
         child: SafeArea(
           child: Stack(
@@ -786,9 +1006,15 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
               Positioned(
                 top: 8,
                 right: 8,
-                child: IconButton(
-                  icon: Icon(Icons.close, color: _visualTheme == AppVisualTheme.blueNeon ? Colors.white70 : Colors.black54),
-                  onPressed: () => _showExitConfirmation(),
+                child: Material(
+                  color: Colors.white,
+                  shape: const CircleBorder(),
+                  elevation: 3,
+                  shadowColor: Colors.black.withValues(alpha: 0.35),
+                  child: IconButton(
+                    icon: const Icon(Icons.close, color: AppTheme.inkText),
+                    onPressed: () => _showExitConfirmation(),
+                  ),
                 ),
               ),
             ],
@@ -801,8 +1027,6 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   Widget _buildPlayer() {
     final segment = _meditation!.currentSegment;
     // Calculate time remaining: total remaining minus elapsed in current segment
-    final segmentTimeRemaining = segment.duration - _segmentElapsedSeconds;
-    final timeRemaining = _meditation!.timeRemaining - _segmentElapsedSeconds;
 
     return Column(
       children: [
@@ -825,7 +1049,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
             child: Text(
               segment.description,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: _visualTheme == AppVisualTheme.blueNeon ? Colors.white : Colors.black87,
+                color: _visualTheme == AppVisualTheme.blueNeon ? Colors.white : AppTheme.inkText,
                 height: 1.3,
               ),
               textAlign: TextAlign.center,
@@ -837,12 +1061,20 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
 
         const SizedBox(height: 12),
 
-        // Time remaining
-        Text(
-          _formatTime(timeRemaining),
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: _visualTheme == AppVisualTheme.blueNeon ? Colors.white60 : Colors.black45,
-          ),
+        // Time remaining (redrawn from the step clock)
+        AnimatedBuilder(
+          animation: _clockTicker,
+          builder: (context, _) {
+            final elapsed = _segmentElapsed.clamp(0.0, segment.duration.toDouble());
+            final remaining = (_meditation!.timeRemaining - elapsed).ceil();
+            return Text(
+              _formatTime(remaining < 0 ? 0 : remaining),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: _visualTheme == AppVisualTheme.blueNeon ? Colors.white60 : AppTheme.inkText,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            );
+          },
         ),
 
         const SizedBox(height: 12),
@@ -850,11 +1082,15 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
         // Progress indicator
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: LinearProgressIndicator(
-            value: _meditation!.cursorPosition / _meditation!.totalSegments,
-            backgroundColor: _visualTheme == AppVisualTheme.blueNeon ? Colors.white12 : Colors.black.withValues(alpha: 0.07),
-            valueColor: AlwaysStoppedAnimation(AppTheme.getPrimaryColor(_visualTheme)),
-            borderRadius: BorderRadius.circular(4),
+          child: AnimatedBuilder(
+            animation: _clockTicker,
+            builder: (context, _) => StepProgressBar(
+              stepDurations: _meditation!.segments.map((seg) => seg.duration).toList(),
+              currentStep: _meditation!.cursorPosition,
+              stepFraction: segment.duration > 0 ? _segmentElapsed / segment.duration : 0,
+              color: AppTheme.getPrimaryColor(_visualTheme),
+              trackColor: Colors.black.withValues(alpha: 0.08),
+            ),
           ),
         ),
 
@@ -864,7 +1100,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
         Text(
           'Step ${_meditation!.cursorPosition + 1} of ${_meditation!.totalSegments}',
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: _visualTheme == AppVisualTheme.blueNeon ? Colors.white54 : Colors.black38,
+            color: _visualTheme == AppVisualTheme.blueNeon ? Colors.white54 : AppTheme.inkTextSoft,
           ),
         ),
 
@@ -939,6 +1175,9 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     }
     
     // For FADING segments: display the saved drawing with a fade-out animation
+    if (segment.segmentType == SegmentType.fading && _userLocationSrc != null) {
+      return _buildPathAnimation(); // the drawing fades out on the body
+    }
     if (segment.segmentType == SegmentType.fading) {
       final drawingData = _savedDrawings[segment.drawingIndex];
       if (drawingData != null) {
@@ -979,7 +1218,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   Widget _buildPlayButton() {
     final isPlaying = _playerState == PlayerState.playing;
 
-    return GestureDetector(
+    return _Pressable(
       onTap: isPlaying ? _pause : (
         (_playerState == PlayerState.paused && _hasStarted) ? _resume : _play
       ),
@@ -1017,7 +1256,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     required VoidCallback onTap,
     required bool enabled,
   }) {
-    return GestureDetector(
+    return _Pressable(
       onTap: enabled ? onTap : null,
       child: Container(
         width: 48,
@@ -1032,7 +1271,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
           icon,
           size: 28,
           color: enabled 
-              ? (_visualTheme == AppVisualTheme.blueNeon ? Colors.white70 : Colors.black54)
+              ? (_visualTheme == AppVisualTheme.blueNeon ? Colors.white70 : AppTheme.inkTextSoft)
               : (_visualTheme == AppVisualTheme.blueNeon ? Colors.white30 : Colors.black26),
         ),
       ),
@@ -1048,7 +1287,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     _pathAnimationController.reset();
     _currentPathData = null;
     _completedPaths.clear();
-    _segmentElapsedSeconds = 0;
+    _resetSegmentClock();
     
     _meditation!.move(-1);
     setState(() {});
@@ -1070,7 +1309,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     _progressTimer?.cancel();
     _pathAnimationController.reset();
     _currentPathData = null;
-    _segmentElapsedSeconds = 0;
+    _resetSegmentClock();
     
     _meditation!.move(1);
     setState(() {});
@@ -1079,8 +1318,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
 
   /// Builds a record button for RECORDING segments (matching original Android RecordButton)
   Widget _buildRecordButton() {
-    final primary = AppTheme.getPrimaryColor(_visualTheme);
-    return GestureDetector(
+    const primary = Color(0xFFB3233B); // crimson: the call to action
+    return _Pressable(
       onTap: _launchPaintScreen,
       child: Container(
         width: 80,
@@ -1088,9 +1327,13 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           boxShadow: [
-            BoxShadow(color: primary.withValues(alpha: 0.3), blurRadius: 15, spreadRadius: 2),
+            BoxShadow(color: primary.withValues(alpha: 0.45), blurRadius: 18, spreadRadius: 3),
           ],
-          gradient: LinearGradient(colors: [primary, primary.withValues(alpha: 0.8)]),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFFC8364E), Color(0xFF9E1C32)],
+          ),
         ),
         child: const Icon(Icons.brush, size: 36, color: Colors.white),
       ),
@@ -1120,27 +1363,6 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
             Positioned.fill(
               child: _bodyCanvas((viewport) => _figureLayers(viewport, withTrace: false)),
             ),
-            // User location circle if selected
-            if (_userLocation != null)
-              Positioned(
-                left: _userLocation!.dx - (_savedDrawings.isNotEmpty ? 30 : 20),
-                top: _userLocation!.dy - (_savedDrawings.isNotEmpty ? 30 : 20),
-                child: Container(
-                  width: _savedDrawings.isNotEmpty ? 60 : 40,
-                  height: _savedDrawings.isNotEmpty ? 60 : 40,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white.withOpacity(0.8),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.white.withOpacity(0.5),
-                        blurRadius: 8,
-                        spreadRadius: 2,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
             // Paint button positioned to the right
           ],
         ),
@@ -1169,62 +1391,41 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   /// Builds locating animation for LOCATING segments
   /// Shows pulsing body outline, allows user to tap to select a location
   Widget _buildLocatingAnimation(MeditationSegment segment) {
-    // Get all body paths from loaded paths - expand IDs since body_full -> body_outer, body_inner
-    final List<List<Offset>> bodyPaths = [];
-    // Expand the configured startStrokeBitmapIds (e.g., body_full -> body_outer, body_inner)
-    final expandedIds = _expandPathIds(segment.graphic.startStrokeBitmapIds);
-    for (final pathId in expandedIds) {
-      // If it's a multi-path (like 'meditate'), add all sub-paths
-      if (_loadedMultiPaths.containsKey(pathId)) {
-        final multiPath = _loadedMultiPaths[pathId]!;
-        bodyPaths.addAll(multiPath.values);
-        debugPrint('📍 LOCATING using multi-path: $pathId (${multiPath.length} sub-paths)');
-      } 
-      // Fallback to single path
-      else if (_loadedPaths[pathId] != null && _loadedPaths[pathId]!.isNotEmpty) {
-        bodyPaths.add(_loadedPaths[pathId]!);
-        debugPrint('📍 LOCATING using single path: $pathId');
-      }
-    }
-    
-    debugPrint('📍 LOCATING animation - ${bodyPaths.length} paths loaded');
-    
-    // Calculate canvas dimensions - full width and available height
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
     final topPadding = MediaQuery.of(context).padding.top;
     final bottomPadding = MediaQuery.of(context).padding.bottom;
     const textAreaHeight = 200;
     const closeButtonHeight = 50;
-    final availableHeight = screenHeight - topPadding - closeButtonHeight - textAreaHeight - bottomPadding;
-    
-    // Full width and available height
     final canvasWidth = screenWidth;
-    final canvasHeight = availableHeight;
-    
+    final canvasHeight =
+        screenHeight - topPadding - closeButtonHeight - textAreaHeight - bottomPadding;
+
     return Align(
       alignment: Alignment.topCenter,
       child: SizedBox(
         width: canvasWidth,
         height: canvasHeight,
-        child: LocatingAnimation(
-          bodyPaths: bodyPaths,
-          canvasSize: Size(canvasWidth, canvasHeight),
-          outlineColor: _ink,
-          circleColor: _visualTheme == AppVisualTheme.blueNeon ? Colors.white : AppTheme.getPrimaryColor(_visualTheme),
-          onLocationSelected: (location) {
-            setState(() {
-              _userLocation = location;
-            });
-            debugPrint('📍 User location selected: $location');
-            // User tapped - now advance to next segment with short delay
-            Future.delayed(const Duration(seconds: 2), () {
-              if (mounted && _meditation != null) {
-                _skipNext();
-              }
-            });
-          },
-        ),
+        child: LayoutBuilder(builder: (context, c) {
+          final size = Size(c.maxWidth, c.maxHeight);
+          return Stack(
+            children: [
+              Positioned.fill(
+                child: _bodyCanvas((viewport) => _figureLayers(viewport, withTrace: false)),
+              ),
+              // press and hold: the circle grows; release to choose
+              if (_userLocationSrc == null)
+                Positioned.fill(
+                  child: Listener(
+                    behavior: HitTestBehavior.opaque,
+                    onPointerDown: (e) => _startHold(e.localPosition, size),
+                    onPointerUp: (_) => _endHold(),
+                    onPointerCancel: (_) => _endHold(),
+                  ),
+                ),
+            ],
+          );
+        }),
       ),
     );
   }
@@ -1261,8 +1462,6 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
             Positioned.fill(
               child: _bodyCanvas((viewport) => _figureLayers(viewport, withTrace: false)),
             ),
-            // Circle at user location
-            circleWidget,
           ],
         ),
       ),
@@ -1310,7 +1509,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   Widget _buildInvestigatingAnimation(MeditationSegment segment) {
     return _buildUserLocationSegmentBase(
       segment: segment,
-      circleWidget: _buildUserLocationCircle(),
+      circleWidget: const SizedBox.shrink(),
     );
   }
   
@@ -1318,7 +1517,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   Widget _buildAskingAnimation(MeditationSegment segment) {
     return _buildUserLocationSegmentBase(
       segment: segment,
-      circleWidget: _buildSlowPulsingCircle(),
+      circleWidget: const SizedBox.shrink(),
     );
   }
   
@@ -1326,7 +1525,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   Widget _buildOpeningAnimation(MeditationSegment segment) {
     return _buildUserLocationSegmentBase(
       segment: segment,
-      circleWidget: _buildFadingCircle(),
+      circleWidget: const SizedBox.shrink(),
     );
   }
   
@@ -1387,33 +1586,19 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
           child: Column(
             children: [
               Text(
-                'Drawing ${entry.key}',
+                _drawingNames[entry.key] ?? 'Drawing ${index + 1}',
                 style: TextStyle(
-                  color: _visualTheme == AppVisualTheme.blueNeon ? Colors.white70 : Colors.black54,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
+                  color: _visualTheme == AppVisualTheme.blueNeon ? Colors.white70 : AppTheme.inkTextSoft,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
+              // the drawing itself, directly on the page: no card, no shadow
               Expanded(
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.3),
-                        blurRadius: 8,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.memory(
-                      entry.value,
-                      fit: BoxFit.contain,
-                    ),
-                  ),
+                child: Image.memory(
+                  entry.value,
+                  fit: BoxFit.contain,
                 ),
               ),
               const SizedBox(height: 16),
@@ -1429,7 +1614,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(4),
                       color: i == index 
-                          ? (_visualTheme == AppVisualTheme.blueNeon ? Colors.white : Colors.black87)
+                          ? (_visualTheme == AppVisualTheme.blueNeon ? Colors.white : AppTheme.inkText)
                           : (_visualTheme == AppVisualTheme.blueNeon ? Colors.white.withValues(alpha: 0.4) : Colors.black26),
                     ),
                   ),
@@ -1528,9 +1713,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
             height: canvasHeight,
             child: _bodyCanvas((viewport) => [
                   ..._figureLayers(viewport),
-                  // User location overlay (only if LOCATING has happened)
-                  if (_userLocation != null)
-                    _buildUserLocationOverlay(canvasWidth, canvasHeight),
+
                 ]),
           ),
         );
@@ -1602,7 +1785,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
 
   void _showExitConfirmation() {
     final isDark = _visualTheme == AppVisualTheme.blueNeon;
-    final textColor = isDark ? Colors.white : Colors.black87;
+    final textColor = isDark ? Colors.white : AppTheme.inkText;
     
     showDialog(
       context: context,
@@ -1622,7 +1805,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
             onPressed: () => Navigator.of(context).pop(),
             child: Text(
               'Continue',
-              style: TextStyle(color: isDark ? Colors.white70 : Colors.black54),
+              style: TextStyle(color: isDark ? Colors.white70 : AppTheme.inkTextSoft),
             ),
           ),
           TextButton(
@@ -1853,4 +2036,78 @@ class _FadingCircleState extends State<_FadingCircle>
       ),
     );
   }
+}
+
+
+/// Gives a button visible and tactile feedback: it dips slightly while
+/// pressed and taps the haptic engine.
+class _Pressable extends StatefulWidget {
+  final Widget child;
+  final VoidCallback? onTap;
+  const _Pressable({required this.child, required this.onTap});
+
+  @override
+  State<_Pressable> createState() => _PressableState();
+}
+
+class _PressableState extends State<_Pressable> {
+  bool _down = false;
+
+  void _set(bool v) {
+    if (widget.onTap == null || _down == v) return;
+    setState(() => _down = v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapDown: (_) => _set(true),
+      onTapCancel: () => _set(false),
+      onTapUp: (_) => _set(false),
+      onTap: widget.onTap == null
+          ? null
+          : () {
+              HapticFeedback.lightImpact();
+              widget.onTap!();
+            },
+      child: AnimatedScale(
+        scale: _down ? 0.88 : 1.0,
+        duration: const Duration(milliseconds: 90),
+        curve: Curves.easeOut,
+        child: AnimatedOpacity(
+          opacity: _down ? 0.75 : 1.0,
+          duration: const Duration(milliseconds: 90),
+          child: widget.child,
+        ),
+      ),
+    );
+  }
+}
+
+
+/// A soft blue circle with a glow.
+class _BlueCirclePainter extends CustomPainter {
+  final Offset centre;
+  final double radius;
+  final Color blue;
+  _BlueCirclePainter(this.centre, this.radius, this.blue);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawCircle(centre, radius + 6,
+        Paint()..color = blue.withValues(alpha: 0.28)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14));
+    canvas.drawCircle(centre, radius, Paint()..color = blue.withValues(alpha: 0.42));
+    canvas.drawCircle(
+        centre,
+        radius,
+        Paint()
+          ..color = blue.withValues(alpha: 0.85)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2);
+  }
+
+  @override
+  bool shouldRepaint(covariant _BlueCirclePainter old) =>
+      old.centre != centre || old.radius != radius || old.blue != blue;
 }

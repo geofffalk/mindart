@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+import '../utils/drawing_image.dart';
 import 'package:flutter/material.dart';
 import '../config/theme.dart';
 import '../models/brush_settings.dart';
@@ -9,12 +11,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:typed_data';
 
 /// Paint screen for drawing during meditation
+/// Ink and paper, matching the rest of the app.
+const Color _ink = Color(0xFF2C4C70);
+const Color _paper = Color(0xFFFFFDF8);
+const Color _chrome = Color(0xFFF4F1EA); // plain frame around the textured sheet
+
 class PaintScreen extends StatefulWidget {
   final int meditationId;
   final String meditationTitle;
   final int sessionTime;
   final int drawingIndex;
   final String? drawingName;
+
+  /// Shown under the drawing (e.g. the zoomed-in part of the body being
+  /// drawn on). Display only: it is not part of the saved drawing.
+  final Widget? underlay;
 
   const PaintScreen({
     super.key,
@@ -23,6 +34,7 @@ class PaintScreen extends StatefulWidget {
     required this.sessionTime,
     required this.drawingIndex,
     this.drawingName,
+    this.underlay,
   });
 
   @override
@@ -109,6 +121,8 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
       });
       _canvasKey.currentState?.brushSettings = _brushSettings;
       _saveColor(color); // Persist color
+      // after choosing a colour, go straight back to painting with it
+      if (_brushSettings.style != BrushStyle.pen) _onBrushStyleChanged(BrushStyle.pen);
     }
   }
 
@@ -161,21 +175,21 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: AppTheme.primaryMedium,
+        backgroundColor: _paper,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Clear Canvas?'),
-        content: const Text('This will erase your current drawing.'),
+        title: const Text('Clear Canvas?', style: TextStyle(color: _ink, fontWeight: FontWeight.bold)),
+        content: const Text('This will erase your current drawing.', style: TextStyle(color: AppTheme.inkText)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: const Text('Cancel', style: TextStyle(color: AppTheme.inkTextSoft)),
           ),
           TextButton(
             onPressed: () {
               Navigator.of(context).pop();
               _canvasKey.currentState?.clear();
             },
-            child: const Text('Clear'),
+            child: const Text('Clear', style: TextStyle(color: _ink, fontWeight: FontWeight.w600)),
           ),
         ],
       ),
@@ -202,8 +216,11 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
           audio: _audioData,
         );
 
+        // prepare the version shown back in the meditation (no sheet colour,
+        // cropped to the drawing) before leaving, so it can appear at once
+        final display = await extractDrawing(imageData);
         if (mounted) {
-          Navigator.of(context).pop((true, imageData));
+          Navigator.of(context).pop((true, display));
         }
       } else {
         if (mounted) {
@@ -227,55 +244,46 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
+    final bottomInset = MediaQuery.of(context).padding.bottom;
+    return DecoratedBox(
+      decoration: const BoxDecoration(color: _chrome),
+      child: Scaffold(
+      backgroundColor: Colors.transparent,
+      extendBodyBehindAppBar: false,
       appBar: AppBar(
-        backgroundColor: AppTheme.primaryDark,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        foregroundColor: _ink,
+        systemOverlayStyle: SystemUiOverlayStyle.dark.copyWith(statusBarColor: AppTheme.surface),
+        iconTheme: const IconThemeData(color: _ink),
         leading: IconButton(
           icon: const Icon(Icons.close),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
           widget.drawingName ?? 'Your Expression',
-          style: const TextStyle(fontSize: 16),
+          style: const TextStyle(fontSize: 16, color: _ink, fontWeight: FontWeight.w600),
         ),
         actions: [
-          // Undo button
-          IconButton(
-            icon: const Icon(Icons.undo),
-            onPressed: _onUndo,
-            tooltip: 'Undo',
-          ),
-          // Clear button  
-          IconButton(
-            icon: const Icon(Icons.delete_outline),
-            onPressed: _onClear,
-            tooltip: 'Clear',
-          ),
-          // Save button
+          IconButton(icon: const Icon(Icons.undo), onPressed: _onUndo, tooltip: 'Undo'),
+          IconButton(icon: const Icon(Icons.delete_outline), onPressed: _onClear, tooltip: 'Clear'),
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: TextButton.icon(
               onPressed: _isSaving ? null : _onSave,
-              icon: _isSaving 
-                ? const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  )
-                : const Icon(Icons.check, color: Colors.white),
-              label: const Text(
-                'Save',
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-              ),
+              icon: _isSaving
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    )
+                  : const Icon(Icons.check, color: Colors.white),
+              label: const Text('Save',
+                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
               style: TextButton.styleFrom(
-                backgroundColor: AppTheme.calmBlue,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                ),
+                backgroundColor: _ink,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                 padding: const EdgeInsets.symmetric(horizontal: 16),
               ),
             ),
@@ -284,20 +292,54 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
       ),
       body: Stack(
         children: [
-          // Full-screen paint canvas
+          // the drawing sheet, lying on the textured paper
           Positioned.fill(
-            child: PaintCanvas(
-              key: _canvasKey,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(14, 4, 14, bottomInset + 96),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF3B3326).withValues(alpha: 0.16),
+                      blurRadius: 14,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Stack(
+                    children: [
+                      // the sheet: handmade paper (not part of the saved drawing)
+                      const Positioned.fill(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: kSheetColor,
+                            image: AppTheme.paperTexture,
+                          ),
+                        ),
+                      ),
+                      // optionally, the part of the body being drawn on
+                      if (widget.underlay != null)
+                        Positioned.fill(child: IgnorePointer(child: widget.underlay!)),
+                      // the transparent drawing canvas on top
+                      Positioned.fill(child: PaintCanvas(key: _canvasKey)),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
-          // Fixed toolbar at bottom
+          // toolbar at the bottom
           Positioned(
             left: 16,
             right: 16,
-            bottom: MediaQuery.of(context).padding.bottom + 16,
+            bottom: bottomInset + 16,
             child: _buildFloatingToolbar(),
           ),
         ],
+      ),
       ),
     );
   }
@@ -308,13 +350,14 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
       builder: (context, _) {
         return Container(
           decoration: BoxDecoration(
-            color: AppTheme.primaryDark.withValues(alpha: 0.95),
+            color: _paper,
             borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.3),
-                blurRadius: 20,
-                offset: const Offset(0, 8),
+                color: const Color(0xFF3B3326).withValues(alpha: 0.16),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
               ),
             ],
           ),
@@ -362,6 +405,9 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
           // Eraser tool
           _ToolButton(
             icon: Icons.auto_fix_normal,
+            glyph: _EraserGlyph(
+              color: _brushSettings.style == BrushStyle.eraser ? Colors.white : _ink,
+            ),
             isSelected: _brushSettings.style == BrushStyle.eraser,
             onTap: () => _onBrushStyleChanged(BrushStyle.eraser),
           ),
@@ -377,7 +423,7 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
           _ToolButton(
             icon: _audioData != null ? Icons.mic : Icons.mic_none,
             isSelected: _audioData != null,
-            isSelectedColor: AppTheme.calmBlue,
+            isSelectedColor: _ink,
             onTap: _onRecordAudio,
           ),
         ],
@@ -390,7 +436,7 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
       decoration: BoxDecoration(
         border: Border(
-          bottom: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+          bottom: BorderSide(color: Colors.black.withValues(alpha: 0.08)),
         ),
       ),
       child: Column(
@@ -429,9 +475,11 @@ class _ToolButton extends StatelessWidget {
   final bool isSelected;
   final Color? isSelectedColor;
   final VoidCallback onTap;
+  final Widget? glyph;
 
   const _ToolButton({
     required this.icon,
+    this.glyph,
     this.color,
     this.isSelected = false,
     this.isSelectedColor,
@@ -449,12 +497,12 @@ class _ToolButton extends StatelessWidget {
         width: 44,
         height: 44,
         decoration: BoxDecoration(
-          color: isColorButton 
-              ? color 
-              : (isSelected ? (isSelectedColor ?? AppTheme.calmBlue) : Colors.white.withValues(alpha: 0.1)),
+          color: isColorButton
+              ? color
+              : (isSelected ? (isSelectedColor ?? _ink) : Colors.transparent),
           shape: BoxShape.circle,
           border: Border.all(
-            color: isSelected ? Colors.white : Colors.white30,
+            color: isSelected ? _ink : Colors.black.withValues(alpha: 0.15),
             width: isSelected ? 2 : 1,
           ),
           boxShadow: isColorButton ? [
@@ -464,11 +512,11 @@ class _ToolButton extends StatelessWidget {
             ),
           ] : null,
         ),
-        child: Icon(
+        child: glyph ?? Icon(
           icon,
-          color: isColorButton 
-              ? _getContrastColor(color!) 
-              : Colors.white,
+          color: isColorButton
+              ? _getContrastColor(color!)
+              : (isSelected ? Colors.white : _ink),
           size: 20,
         ),
       ),
@@ -504,13 +552,13 @@ class _SliderRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, color: Colors.white60, size: 18),
+        Icon(icon, color: AppTheme.inkTextSoft, size: 18),
         const SizedBox(width: 8),
         SizedBox(
           width: 60,
           child: Text(
             label,
-            style: const TextStyle(color: Colors.white70, fontSize: 12),
+            style: const TextStyle(color: AppTheme.inkText, fontSize: 12),
           ),
         ),
         Expanded(
@@ -524,8 +572,8 @@ class _SliderRow extends StatelessWidget {
               value: value,
               min: min,
               max: max,
-              activeColor: AppTheme.calmBlue,
-              inactiveColor: Colors.white24,
+              activeColor: _ink,
+              inactiveColor: Colors.black12,
               onChanged: onChanged,
             ),
           ),
@@ -534,11 +582,50 @@ class _SliderRow extends StatelessWidget {
           width: 36,
           child: Text(
             displayValue,
-            style: const TextStyle(color: Colors.white70, fontSize: 12),
+            style: const TextStyle(color: AppTheme.inkText, fontSize: 12),
             textAlign: TextAlign.right,
           ),
         ),
       ],
     );
   }
+}
+
+
+/// A simple eraser: a tilted block with a band across it.
+class _EraserGlyph extends StatelessWidget {
+  final Color color;
+  const _EraserGlyph({required this.color});
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(size: const Size(22, 22), painter: _EraserPainter(color));
+}
+
+class _EraserPainter extends CustomPainter {
+  final Color color;
+  _EraserPainter(this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.translate(size.width / 2, size.height / 2);
+    canvas.rotate(-0.7);
+    final body = RRect.fromRectAndRadius(
+        const Rect.fromLTWH(-9, -4.5, 18, 9), const Radius.circular(2));
+    final outline = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.8;
+    // the rubber end is filled
+    canvas.save();
+    canvas.clipRect(const Rect.fromLTWH(-9, -5, 7, 10));
+    canvas.drawRRect(body, Paint()..color = color);
+    canvas.restore();
+    canvas.drawRRect(body, outline);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _EraserPainter old) => old.color != color;
 }

@@ -106,30 +106,61 @@ HAND = [(-8.5, -6), (-8.5, 0), (-11, 9), (-13, 19), (-13.2, 28), (-11, 34), (-8,
 # pressed together with small clefts only at the tips, big toe about a third
 # of the width, and the row of tips curving back towards the little toe.
 # Local: u across (+ = outward), v down from the ankle line.
-FOOT = [
-    (-11.0, -10), (-11.4, 0), (-13.0, 5.5), (-12.6, 11),            # inner ankle bone (high)
-    (-12.8, 19), (-13.6, 27), (-14.4, 33),                          # inner edge to the big toe
-    (-14.2, 38.5), (-12.4, 42.2), (-9.0, 43.6), (-5.8, 43.2), (-3.8, 41.6),   # big toe, flat on the ground
-    (-3.25, 37.4), (-2.75, 37.4),                                    # cleft
-    (-2.0, 42.0), (0.6, 42.6), (3.0, 41.6),                         # 2nd
-    (3.65, 37.0), (4.15, 37.0),                                      # cleft
-    (4.8, 41.2), (7.4, 41.4), (9.4, 40.0),                          # 3rd
-    (9.9, 35.6), (10.35, 35.6),                                      # cleft
-    (11.0, 39.4), (13.4, 39.2), (15.2, 37.6),                       # 4th
-    (15.7, 33.4), (16.1, 33.4),                                      # cleft
-    (16.8, 36.8), (19.0, 36.2), (20.6, 34.2), (21.2, 31.6),         # little toe
-    # outer side of the foot, seen at an angle because the foot turns out
-    (21.0, 28.5), (19.2, 24.5), (16.6, 20.2), (14.4, 15.5), (14.0, 10.5),  # outer ankle bone (low)
-    (12.6, 7), (11.8, 2), (11.0, -10),
+# Feet traced from a front-view reference photo of standing feet (the
+# viewer's left foot, i.e. the figure's right foot, big toe on the inside).
+# Reference pixels -> foot-local units: ankle centre x=330, ankle line y=200,
+# 120 px of ankle width = 24 units. Toes are long, separated and fan
+# outward; the foot widens to ~2x the ankle at the toes.
+def _ref(x, y):
+    return ((330 - x) * 0.2, (y - 200) * 0.2)
+
+
+# Foot body (no toes) from the reference: inner edge, across the toe bases,
+# outer edge back up.
+_FOOT_BODY_REF = [
+    (392, 150), (393, 190), (399, 210), (396, 240),                  # inner ankle bone (high)
+    (397, 290), (401, 335), (405, 370), (404, 396),                  # inner edge to ball of big toe
+    (330, 396), (270, 388), (225, 382), (190, 372),                  # toe bases
+    (180, 366), (192, 343), (216, 309), (243, 272), (259, 238), (265, 214), (262, 196),  # outer edge
+    (266, 172), (270, 150),
+]
+# Toes from the reference as rounded strokes: (base x, base y, tip x, tip y,
+# base radius, tip radius) in reference pixels; the stroke ends at the tip.
+_TOES_REF = [
+    (365, 380, 364, 419, 38, 36.5),    # big toe
+    (296, 388, 292, 439, 16.5, 15.5),
+    (256, 384, 250, 430, 15, 14),
+    (221, 377, 213, 416, 13.5, 12.5),
+    (192, 366, 177, 396, 11.5, 10.5),  # little toe
 ]
 
 
+def _foot_polygon():
+    body = Polygon([_ref(x, y) for x, y in _FOOT_BODY_REF]).buffer(0)
+    toes = []
+    for bx, by, tx, ty, br, tr in _TOES_REF:
+        (bu, bv), (tu, tv) = _ref(bx, by), _ref(tx, ty)
+        toes.append(sweep([(bu, bv, br * 0.2), (tu, tv, tr * 0.2)], 24))
+    foot = unary_union([body] + toes)
+    # round the joins where toes meet the foot, keep the clefts between toes
+    foot = foot.buffer(0.5, 32).buffer(-0.5, 32)
+    return foot
+
+
+FOOT = None  # built as a polygon by _foot_polygon()
+
+
 def fore(v):
-    """FOOT is already drawn in perspective."""
+    """FOOT is traced in perspective already."""
     return v
 
 
-FOOT_SOLE = 43.6
+FOOT_SOLE = _foot_polygon().bounds[3]
+
+# Toenails (shown only when zoomed in), from the reference:
+# (centre x, centre y, width, height, tilt degrees) in reference pixels.
+_NAILS_REF = [(362, 431, 42, 18, -4), (293, 440, 20, 10, 4), (251, 431, 17, 9, 10),
+              (215, 417, 15, 8, 16), (172, 395, 10, 6, 32)]
 
 
 
@@ -275,7 +306,7 @@ def build_from_reference(sex):
     outer = Polygon(_ref_points(sex, 'body_outer')).buffer(0)
     gap = Polygon(_ref_points(sex, 'body_inner')).buffer(0)
     body = outer.difference(gap)
-    cut = 712.0
+    cut = 696.0
     body = body.intersection(box(-10, -10, 600, cut))
     # centre horizontally on the frame (using the body without the ground)
     minx, _, maxx, _ = body.bounds
@@ -312,8 +343,9 @@ def build_from_reference(sex):
         sign = 1 if cx > 0 else -1
         sole = 750.0
         y_ankle = sole - FOOT_SOLE * sc
-        pts = [(cx + sign * u * sc, y_ankle + fore(v) * sc) for u, v in FOOT]
-        feet_list.append(closed_spline(pts, 8))
+        fp = np.array(_foot_polygon().exterior.coords)
+        pts = [(cx + sign * u * sc, y_ankle + v * sc) for u, v in fp]
+        feet_list.append(Polygon(pts).buffer(0))
     feet = unary_union(feet_list)
     raw = unary_union([body, feet])
     joined = closing(raw, 2.5)  # round the ankle joins only
@@ -389,8 +421,27 @@ def regions(sex, sil, parts):
 
 
 def inner_lines(sex, parts):
-    """No interior lines: everything is conveyed by the outline."""
-    return []
+    """Toenails. The app only shows these when zoomed in on the feet."""
+    lines = []
+    for leg in parts['legs_at_cut'][:1] + parts['legs_at_cut'][-1:]:
+        x0, _, x1, _ = leg.bounds
+        cx, w = (x0 + x1) / 2, x1 - x0
+        sc = w / 24.0
+        sign = 1 if cx > 0 else -1
+        y_ankle = 750.0 - FOOT_SOLE * sc
+        for nx, ny, nw, nh, tilt in _NAILS_REF:
+            cu, cv = _ref(nx, ny)
+            hw, hh = nw * 0.1, nh * 0.1           # half sizes in units
+            # rounded nail, wider than tall: gently arched base on top, free
+            # edge curving down to follow the toe tip
+            shape = [(-hw, -hh * 0.2), (-hw * 0.7, -hh * 0.85), (0, -hh), (hw * 0.7, -hh * 0.85),
+                     (hw, -hh * 0.2), (hw * 0.8, hh * 0.6), (0, hh), (-hw * 0.8, hh * 0.6),
+                     (-hw, -hh * 0.2)]
+            t = math.radians(tilt)                # positive = turning outward
+            pts = [(cu + a * math.cos(t) - b * math.sin(t), cv + a * math.sin(t) + b * math.cos(t))
+                   for a, b in shape]
+            lines.append(catmull([(cx + sign * a * sc, y_ankle + b * sc) for a, b in pts], 6))
+    return lines
 
 
 # ---------------------------------------------------------------- sampling

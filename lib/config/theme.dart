@@ -57,7 +57,13 @@ class AppTheme {
     }
   }
 
-  /// Returns the background gradient for a specific theme
+  /// Subtle handmade-paper texture laid over the background gradient.
+  static const DecorationImage paperTexture = DecorationImage(
+    image: AssetImage('assets/images/paper_texture.png'),
+    fit: BoxFit.cover,
+  );
+
+    /// Returns the background gradient for a specific theme
   static LinearGradient getBackgroundGradient(AppVisualTheme theme) {
     switch (theme) {
       case AppVisualTheme.blueNeon:
@@ -87,29 +93,34 @@ class AppTheme {
     }
   }
 
-  // Base colors for default access (Blue Neon)
-  static const Color background = Color(0xFF0F1419);
-  static const Color surface = Color(0xFF1A2332);
-  static const Color card = Color(0xFF1E293B);
-  static const Color primary = Color(0xFF4FB3BF);
-  static const Color primaryLight = Color(0xFF7DD3E0);
-  static const Color primaryDark = Color(0xFF2D8A94);
-  static const Color accent = Color(0xFFE8A598);
-  static const Color accentLight = Color(0xFFFFC1A8);
-  static const Color textPrimary = Color(0xFFF1F5F9);
-  static const Color textSecondary = Color(0xFFCBD5E1);
-  static const Color textTertiary = Color(0xFF94A3B8);
-  static const Color textOnPrimary = Color(0xFF0F1419);
-  static const Color divider = Color(0xFF334155);
-  static const Color error = Color(0xFFEF4444);
-  static const Color success = Color(0xFF22C55E);
-  
-  // Legacy compatibility - RESTORED to fix build errors
-  static const Color calmBlue = Color(0xFF4FB3BF);
-  static const Color primaryMedium = Color(0xFF1E293B);
-  static const Color highlight = Color(0xFFE94560);
-  static const Color warmGold = Color(0xFFF7B731);
-  static const Color softPurple = Color(0xFF9B59B6);
+  // Base colors for default access. The app is pencil-only, so these are the
+  // ink-and-paper palette (the old neon values are no longer used).
+  static const Color background = Color(0xFFF6F3EC);
+  static const Color surface = Color(0xFFFFFDF8);
+  static const Color card = Color(0xFFFFFDF8);
+  static const Color primary = Color(0xFF2C4C70);
+  static const Color primaryLight = Color(0xFF4A6C92);
+  static const Color primaryDark = Color(0xFF1F3654);
+  static const Color accent = Color(0xFFB3233B);
+  static const Color accentLight = Color(0xFFC8364E);
+  // Text is ink, not black: a deep ink navy, with softer tints of the same ink.
+  static const Color inkText = Color(0xFF243B58);
+  static const Color inkTextSoft = Color(0xFF576981);
+  static const Color inkTextMuted = Color(0xFF8592A3);
+  static const Color textPrimary = inkText;
+  static const Color textSecondary = inkTextSoft;
+  static const Color textTertiary = inkTextMuted;
+  static const Color textOnPrimary = Color(0xFFFFFFFF);
+  static const Color divider = Color(0x1F000000);
+  static const Color error = Color(0xFFB3233B);
+  static const Color success = Color(0xFF3E7D5A);
+
+  // Legacy names, mapped onto the same palette
+  static const Color calmBlue = Color(0xFF2C4C70);
+  static const Color primaryMedium = Color(0xFFFFFDF8);
+  static const Color highlight = Color(0xFFB3233B);
+  static const Color warmGold = Color(0xFFC79A3B);
+  static const Color softPurple = Color(0xFF6A5A8C);
 
   // ============================================
   // Gradients
@@ -148,8 +159,8 @@ class AppTheme {
     final bgColor = getBackgroundColor(visualTheme);
     final surfaceColor = getSurfaceColor(visualTheme);
     final primaryColor = getPrimaryColor(visualTheme);
-    final textColor = isDark ? const Color(0xFFF1F5F9) : const Color(0xFF2D3436);
-    final secondaryTextColor = isDark ? const Color(0xFFCBD5E1) : const Color(0xFF636E72);
+    final textColor = isDark ? const Color(0xFFF1F5F9) : inkText;
+    final secondaryTextColor = isDark ? const Color(0xFFCBD5E1) : inkTextSoft;
 
     return ThemeData(
       useMaterial3: true,

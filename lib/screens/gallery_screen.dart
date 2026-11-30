@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:path_provider/path_provider.dart';
@@ -82,8 +83,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           ListTile(
-            leading: Icon(Icons.share, color: isDark ? Colors.white : Colors.black87),
-            title: Text('Share', style: TextStyle(color: isDark ? Colors.white : Colors.black87)),
+            leading: Icon(Icons.share, color: isDark ? Colors.white : AppTheme.inkText),
+            title: Text('Share', style: TextStyle(color: isDark ? Colors.white : AppTheme.inkText)),
             onTap: () {
               Navigator.pop(context);
               _shareSession(session);
@@ -136,9 +137,9 @@ class _GalleryScreenState extends State<GalleryScreen> {
       builder: (context) => AlertDialog(
         backgroundColor: AppTheme.getSurfaceColor(widget.visualTheme),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text('Delete Session?', style: TextStyle(color: isDark ? Colors.white : Colors.black87)),
+        title: Text('Delete Session?', style: TextStyle(color: isDark ? Colors.white : AppTheme.inkText)),
         content: Text('This will permanently delete this session and all its artwork.', 
-          style: TextStyle(color: isDark ? Colors.white70 : Colors.black54)),
+          style: TextStyle(color: isDark ? Colors.white70 : AppTheme.inkTextSoft)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -176,14 +177,14 @@ class _GalleryScreenState extends State<GalleryScreen> {
                     'Saved sessions',
                     style: Theme.of(context).textTheme.displayMedium?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: isDark ? Colors.white : Colors.black87,
+                      color: isDark ? Colors.white : AppTheme.inkText,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     '${_sessions.length} ${_sessions.length == 1 ? 'session' : 'sessions'}',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: isDark ? Colors.white60 : Colors.black54,
+                      color: isDark ? Colors.white60 : AppTheme.inkTextSoft,
                     ),
                   ),
                 ],
@@ -239,8 +240,9 @@ class SessionDetailScreen extends StatelessWidget {
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
-        iconTheme: IconThemeData(color: visualTheme == AppVisualTheme.blueNeon ? Colors.white : Colors.black87),
-        title: Text(session.meditationTitle, style: TextStyle(color: visualTheme == AppVisualTheme.blueNeon ? Colors.white : Colors.black87)),
+        systemOverlayStyle: SystemUiOverlayStyle.dark.copyWith(statusBarColor: AppTheme.surface),
+        iconTheme: IconThemeData(color: visualTheme == AppVisualTheme.blueNeon ? Colors.white : AppTheme.inkText),
+        title: Text(session.meditationTitle, style: TextStyle(color: visualTheme == AppVisualTheme.blueNeon ? Colors.white : AppTheme.inkText)),
         actions: [
           IconButton(
             icon: const Icon(Icons.share),
@@ -251,6 +253,7 @@ class SessionDetailScreen extends StatelessWidget {
       body: Container(
         decoration: BoxDecoration(
           gradient: AppTheme.getBackgroundGradient(visualTheme),
+          image: AppTheme.paperTexture,
         ),
         child: SafeArea(
           child: drawings.isEmpty

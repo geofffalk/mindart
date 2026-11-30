@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'config/theme.dart';
 import 'screens/home_screen.dart';
@@ -8,6 +9,13 @@ void main() async {
   
   // Initialize settings service for user preferences
   await SettingsService().init();
+
+  // Solid status bar, matching the bottom navigation bar
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    statusBarColor: AppTheme.surface,
+    statusBarIconBrightness: Brightness.dark,
+    statusBarBrightness: Brightness.light,
+  ));
   
   runApp(const MindArtApp());
 }

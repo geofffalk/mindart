@@ -42,7 +42,7 @@
     "segments": [
         {
             "title": "",
-            "description": "Gently breathe in and out three times.",
+            "description": "Get comfortable, whether you're sitting or standing, with your back straight.",
             "id": 0,
             "segmentName": "reading",
             "drawingIndex": 0,
@@ -52,14 +52,34 @@
                 "startFillBitmapIds": [],
                 "sequenceTiming": 57,
                 "animationPathIds": [
-                    "body_full"
+                    "meditating"
                 ],
                 "animationStyle": 1,
                 "animationSpeed": 100,
                 "endFillBitmapIds": [],
                 "endStrokeBitmapIds": [
-                    "body_full"
+                    "meditating"
                 ]
+            },
+            "audioLocation": "bodyscan1",
+            "duration": 16
+        },
+        {
+            "title": "",
+            "description": "Gently breathe in and out three times.",
+            "id": 0,
+            "segmentName": "breathing",
+            "drawingIndex": 0,
+            "drawingName": "",
+            "graphic": {
+                "startStrokeBitmapIds": [],
+                "startFillBitmapIds": [],
+                "sequenceTiming": 57,
+                "animationPathIds": [],
+                "animationStyle": 1,
+                "animationSpeed": 100,
+                "endFillBitmapIds": [],
+                "endStrokeBitmapIds": []
             },
             "audioLocation": "bodyscan2_1",
             "duration": 20

@@ -5,6 +5,7 @@ import '../models/visual_theme.dart';
 import '../models/meditation.dart';
 import '../widgets/meditation_card.dart';
 import 'meditation_player_screen.dart';
+import 'meditation_choice_screen.dart';
 import 'gallery_screen.dart';
 import 'settings_screen.dart';
 import '../services/settings_service.dart';
@@ -43,8 +44,11 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       extendBodyBehindAppBar: true,
       body: Container(
+        width: double.infinity,
+        height: double.infinity,
         decoration: BoxDecoration(
           gradient: AppTheme.getBackgroundGradient(_visualTheme),
+          image: AppTheme.paperTexture,
         ),
         child: SafeArea(
           child: _buildBody(),
@@ -55,7 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
           color: isDark ? AppTheme.primaryDark : AppTheme.getSurfaceColor(_visualTheme),
           boxShadow: [
             BoxShadow(
-              color: isDark ? Colors.black45 : Colors.black12,
+              color: isDark ? AppTheme.inkTextMuted : Colors.black12,
               blurRadius: 10,
               offset: const Offset(0, -2),
             ),
@@ -74,7 +78,7 @@ class _HomeScreenState extends State<HomeScreen> {
           elevation: 0,
           type: BottomNavigationBarType.fixed,
           selectedItemColor: isDark ? AppTheme.calmBlue : AppTheme.getPrimaryColor(_visualTheme),
-          unselectedItemColor: isDark ? Colors.white54 : Colors.black38,
+          unselectedItemColor: isDark ? Colors.white54 : AppTheme.inkTextMuted,
           items: const [
             BottomNavigationBarItem(
               icon: Icon(Icons.self_improvement),
@@ -108,70 +112,76 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildMeditationList() {
-    final meditations = _meditationService.availableMeditations;
-    final isDark = _visualTheme == AppVisualTheme.blueNeon;
+    final all = _meditationService.availableMeditations;
+    MeditationInfo byTitle(String t) => all.firstWhere((m) => m.title == t);
 
-    return CustomScrollView(
-      slivers: [
-        // Header
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 20, 24, 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'MindArt',
-                  style: Theme.of(context).textTheme.displayMedium?.copyWith(
+    final tiles = <(String, IconData, VoidCallback)>[
+      ('Relaxation', Icons.spa_outlined, () => _openChoice('Relaxation', Icons.spa_outlined, [
+            (null, byTitle('Relaxation - Short')), // labelled "N minute session"
+            (null, byTitle('Relaxation - Long')),
+          ])),
+      ('Body Scan', Icons.accessibility_new_outlined, () => _openChoice('Body Scan', Icons.accessibility_new_outlined, [
+            ('Short session', byTitle('Body Scan - Short')),
+            ('Long session', byTitle('Body Scan - Long')),
+          ])),
+      ('Transformation', Icons.change_circle_outlined,
+          () => _startMeditation(byTitle('Transformation'))),
+      ('Situational\nProcessing', Icons.psychology_outlined,
+          () => _startMeditation(byTitle('Situational Processing'))),
+    ];
+
+    return LayoutBuilder(builder: (context, constraints) {
+      return SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+        child: Column(
+          children: [
+            // logo and title
+            Image.asset('assets/images/logo.png', height: 96),
+            const SizedBox(height: 12),
+            Text(
+              'Mind Art',
+              style: Theme.of(context).textTheme.displayMedium?.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.white : Colors.black87,
+                    color: AppTheme.inkText,
                   ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Guided meditation with creative expression',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: isDark ? Colors.white60 : Colors.black54,
-                  ),
-                ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Guided meditation with creative expression',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppTheme.inkTextSoft),
+            ),
+            const SizedBox(height: 32),
+            GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 16,
+              crossAxisSpacing: 16,
+              childAspectRatio: 1.0,
+              children: [
+                for (final (label, icon, onTap) in tiles)
+                  _MeditationTile(label: label, icon: icon, onTap: onTap),
               ],
             ),
-          ),
-        ),
-
-        // Section title
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 12),
-            child: Text(
-              'Choose a Meditation',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: isDark ? Colors.white70 : Colors.black45,
-                fontWeight: FontWeight.w600,
-              ),
+            const SizedBox(height: 36),
+            Text(
+              'Copyright © Dekyi-Lee Oldershaw 2026',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppTheme.inkTextMuted),
             ),
-          ),
+          ],
         ),
+      );
+    });
+  }
 
-        // Meditation list
-        SliverList(
-          delegate: SliverChildBuilderDelegate(
-            (context, index) {
-              final meditation = meditations[index];
-              return MeditationCard(
-                meditation: meditation,
-                onTap: () => _startMeditation(meditation),
-                visualTheme: _visualTheme,
-              );
-            },
-            childCount: meditations.length,
-          ),
-        ),
-
-        // Bottom padding
-        const SliverPadding(padding: EdgeInsets.only(bottom: 100)),
-      ],
-    );
+  void _openChoice(String title, IconData icon, List<(String?, MeditationInfo)> options) {
+    Navigator.of(context)
+        .push(MaterialPageRoute(
+          builder: (_) => MeditationChoiceScreen(title: title, icon: icon, options: options),
+        ))
+        .then((_) => _refreshTheme());
   }
 
   void _startMeditation(MeditationInfo meditation) {
@@ -182,5 +192,49 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
     ).then((_) => _refreshTheme()); // Refresh theme after coming back
+  }
+}
+
+
+/// A calm, simple tile on the home screen: an icon and a name.
+class _MeditationTile extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+  const _MeditationTile({required this.label, required this.icon, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppTheme.surface,
+      borderRadius: BorderRadius.circular(22),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        onTap: onTap,
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: AppTheme.inkText.withValues(alpha: 0.16)),
+          ),
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 44, color: AppTheme.inkText),
+              const SizedBox(height: 14),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.inkText,
+                      height: 1.2,
+                    ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

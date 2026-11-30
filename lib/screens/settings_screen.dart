@@ -42,6 +42,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Container(
       decoration: BoxDecoration(
         gradient: AppTheme.getBackgroundGradient(_selectedTheme),
+        image: AppTheme.paperTexture,
       ),
       child: SafeArea(
         child: SingleChildScrollView(
@@ -58,14 +59,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       'Settings',
                       style: Theme.of(context).textTheme.displayMedium?.copyWith(
                         fontWeight: FontWeight.bold,
-                        color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white : Colors.black87,
+                        color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white : AppTheme.inkText,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       'Personalize your meditation experience',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white60 : Colors.black54,
+                        color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white60 : AppTheme.inkTextSoft,
                       ),
                     ),
                   ],
@@ -90,15 +91,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
               Container(
                 margin: const EdgeInsets.symmetric(horizontal: 24),
                 decoration: BoxDecoration(
-                  color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.05),
+                  color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white.withValues(alpha: 0.05) : AppTheme.surface,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white12 : Colors.black12),
                 ),
                 child: Column(
                   children: [
                     RadioListTile<String>(
-                      title: Text('Woman', style: TextStyle(color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white : Colors.black87)),
-                      subtitle: Text('Use feminine body visualizations', style: TextStyle(color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white54 : Colors.black54, fontSize: 12)),
+                      title: Text('Woman', style: TextStyle(color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white : AppTheme.inkText)),
+                      subtitle: Text('Use feminine body visualizations', style: TextStyle(color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white54 : AppTheme.inkTextSoft, fontSize: 12)),
                       value: 'woman',
                       groupValue: _selectedGender,
                       onChanged: _onGenderChanged,
@@ -107,8 +108,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                     Divider(height: 1, color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white12 : Colors.black12),
                     RadioListTile<String>(
-                      title: Text('Man', style: TextStyle(color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white : Colors.black87)),
-                      subtitle: Text('Use masculine body visualizations', style: TextStyle(color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white54 : Colors.black54, fontSize: 12)),
+                      title: Text('Man', style: TextStyle(color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white : AppTheme.inkText)),
+                      subtitle: Text('Use masculine body visualizations', style: TextStyle(color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white54 : AppTheme.inkTextSoft, fontSize: 12)),
                       value: 'man',
                       groupValue: _selectedGender,
                       onChanged: _onGenderChanged,

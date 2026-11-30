@@ -27,13 +27,13 @@ class GalleryGrid extends StatelessWidget {
             Icon(
               Icons.palette_outlined,
               size: 80,
-              color: Colors.white24,
+              color: Colors.black26,
             ),
             const SizedBox(height: 16),
             Text(
               'No artwork yet',
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                color: Colors.white54,
+                color: AppTheme.inkTextSoft,
               ),
             ),
             const SizedBox(height: 8),
@@ -137,7 +137,7 @@ class _GalleryItemState extends State<_GalleryItem>
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black26,
+                        color: const Color(0xFF3B3326).withValues(alpha: 0.14),
                         blurRadius: 10,
                         offset: const Offset(0, 4),
                       ),
@@ -158,10 +158,10 @@ class _GalleryItemState extends State<_GalleryItem>
                               fit: BoxFit.cover,
                             )
                           : Container(
-                              color: Colors.white10,
+                              color: Colors.black.withValues(alpha: 0.04),
                               child: const Icon(
                                 Icons.image_not_supported_outlined,
-                                color: Colors.white24,
+                                color: Colors.black26,
                                 size: 40,
                               ),
                             ),
@@ -177,6 +177,7 @@ class _GalleryItemState extends State<_GalleryItem>
                           widget.session.meditationTitle,
                           style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w600,
+                            color: AppTheme.textPrimary,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -187,13 +188,13 @@ class _GalleryItemState extends State<_GalleryItem>
                             Icon(
                               Icons.calendar_today,
                               size: 12,
-                              color: Colors.white54,
+                              color: AppTheme.inkTextSoft,
                             ),
                             const SizedBox(width: 4),
                             Text(
                               _formatDate(widget.session.sessionDate),
                               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: Colors.white54,
+                                color: AppTheme.inkTextSoft,
                               ),
                             ),
                             const Spacer(),
@@ -203,7 +204,7 @@ class _GalleryItemState extends State<_GalleryItem>
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: AppTheme.calmBlue.withValues(alpha: 0.3),
+                                color: AppTheme.calmBlue.withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(

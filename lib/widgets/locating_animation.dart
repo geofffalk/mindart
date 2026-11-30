@@ -59,7 +59,8 @@ class _LocatingAnimationState extends State<LocatingAnimation>
     _pulseAnimation = Tween<double>(begin: 0.3, end: 1.0).animate(
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
-    _pulseController.repeat(reverse: true);
+    // no pulsing: the outline stays still so it doesn't lead the user
+    _pulseController.value = 1.0;
     
     // Circle growth animation
     _circleController = AnimationController(
@@ -154,13 +155,6 @@ class _LocatingPainter extends CustomPainter {
       for (final sp in splitSubpaths(bodyPath.map(mapping.map).toList())) {
         smoothPath(sp, into: outline);
       }
-    }
-    if (bodyPaths.isNotEmpty) {
-      final body = Path();
-      for (final sp in splitSubpaths(bodyPaths.first.map(mapping.map).toList())) {
-        if (isClosedLoop(sp)) smoothPath(sp, closed: true, into: body);
-      }
-      canvas.drawPath(body, Paint()..color = const Color(0xFFFFFEFB).withValues(alpha: 0.92));
     }
     canvas.drawPath(
       outline,

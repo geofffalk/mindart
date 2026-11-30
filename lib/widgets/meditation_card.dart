@@ -104,14 +104,14 @@ class _MeditationCardState extends State<MeditationCard>
                           meditation.title,
                           style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w500,
-                            color: isDark ? Colors.white : Colors.black87,
+                            color: isDark ? Colors.white : AppTheme.inkText,
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           meditation.description,
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: isDark ? Colors.white54 : Colors.black54,
+                            color: isDark ? Colors.white54 : AppTheme.inkTextSoft,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

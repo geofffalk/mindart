@@ -18,6 +18,9 @@ enum PencilStroke {
 
   /// The outline currently being traced (region colour + pencil tip).
   trace,
+
+  /// An open brush stroke that swells and tapers (artful line drawings).
+  brush,
 }
 
 /// Traces a (possibly multi-part) path progressively in the pencil style.
@@ -45,6 +48,9 @@ class PathAnimation extends StatelessWidget {
   final PencilStroke stroke;
   final Rect? viewport;
 
+  /// Draw the line as a dotted guide (the template before it is drawn over).
+  final bool dotted;
+
   const PathAnimation({
     super.key,
     required this.pathPoints,
@@ -61,6 +67,7 @@ class PathAnimation extends StatelessWidget {
     this.visualTheme = AppVisualTheme.pencil,
     this.stroke = PencilStroke.region,
     this.viewport,
+    this.dotted = false,
   });
 
   @override
@@ -77,6 +84,7 @@ class PathAnimation extends StatelessWidget {
           useAbsoluteCoords: useAbsoluteCoords,
           stroke: stroke,
           viewport: viewport ?? kBodyFrameRect,
+          dotted: dotted,
         ),
       ),
     );
@@ -92,6 +100,7 @@ class _PencilPathPainter extends CustomPainter {
   final bool useAbsoluteCoords;
   final PencilStroke stroke;
   final Rect viewport;
+  final bool dotted;
 
   _PencilPathPainter({
     required this.pathPoints,
@@ -102,6 +111,7 @@ class _PencilPathPainter extends CustomPainter {
     required this.useAbsoluteCoords,
     required this.stroke,
     required this.viewport,
+    this.dotted = false,
   });
 
   @override
@@ -129,13 +139,22 @@ class _PencilPathPainter extends CustomPainter {
       for (final sp in subpaths) {
         if (sp.length > 2) smoothPath(sp, closed: true, into: fillPath);
       }
-      if (stroke == PencilStroke.figure && progress >= 1.0) {
-        _paintPaperBody(canvas, fillPath);
-      }
       if (fill != null) _paintWash(canvas, fillPath, fill!);
     }
 
     if (width <= 0 || color.a == 0) return;
+
+    if (dotted) {
+      var c = color;
+      if (stroke == PencilStroke.detail) {
+        // fine details (toenails) only appear as the view zooms in
+        final fade = ((zoom - 1.8) / 1.6).clamp(0.0, 1.0);
+        if (fade <= 0) return;
+        c = color.withValues(alpha: color.a * fade);
+      }
+      _paintDots(canvas, subpaths, c, width * weight);
+      return;
+    }
 
     // ---- visible portion
     final total = subpaths.fold<int>(0, (n, sp) => n + sp.length);
@@ -167,9 +186,22 @@ class _PencilPathPainter extends CustomPainter {
       }
     }
 
+    if (stroke == PencilStroke.brush) {
+      for (var i = 0; i < visible.length; i++) {
+        _paintBrush(canvas, subpaths[i], visible[i], color, width * weight);
+      }
+      return;
+    }
+
     switch (stroke) {
+      case PencilStroke.brush:
+        break;
       case PencilStroke.detail:
-        canvas.drawPath(main, _line(color.withValues(alpha: color.a * 0.85), w * 0.6));
+        // Fine details (toenails) only appear as the view zooms in.
+        final fade = ((zoom - 1.8) / 1.6).clamp(0.0, 1.0);
+        if (fade > 0) {
+          canvas.drawPath(main, _line(color.withValues(alpha: color.a * 0.92 * fade), w * 0.85));
+        }
         break;
       case PencilStroke.figure:
       case PencilStroke.region:
@@ -195,6 +227,56 @@ class _PencilPathPainter extends CustomPainter {
     }
   }
 
+  /// Variable-width stroke: thin at both ends of the full stroke, fuller in
+  /// the middle. Tapers are measured on the whole stroke, so a stroke being
+  /// traced grows naturally.
+  void _paintBrush(Canvas canvas, List<Offset> full, List<Offset> vis, Color c, double w) {
+    if (vis.length < 2) return;
+    final fullLen = smoothPath(full, closed: false)
+        .computeMetrics()
+        .fold<double>(0, (a, m) => a + m.length);
+    if (fullLen <= 0) return;
+    for (final metric in smoothPath(vis, closed: false).computeMetrics()) {
+      final left = <Offset>[];
+      final right = <Offset>[];
+      for (double d = 0; d <= metric.length; d += 1.2) {
+        final t = metric.getTangentForOffset(d);
+        if (t == null) continue;
+        // broad-nib calligraphy: the nib is held at 45 degrees, so the line
+        // is thick across that angle and thin along it; tapered at both ends
+        final s = (d / fullLen).clamp(0.0, 1.0);
+        final ends = math.min(1.0, math.min(s, 1 - s) / 0.05);
+        final taper = math.sin(ends * math.pi / 2);
+        final dir = math.atan2(t.vector.dy, t.vector.dx);
+        final nib = 0.22 + 0.78 * math.sin(dir - math.pi / 4).abs();
+        final half = w * (0.15 + 0.85 * taper) * nib / 2;
+        final n = Offset(-t.vector.dy, t.vector.dx);
+        left.add(t.position + n * half);
+        right.add(t.position - n * half);
+      }
+      if (left.length < 2) continue;
+      final poly = Path()..addPolygon([...left, ...right.reversed], true);
+      canvas.drawPath(poly, Paint()..color = c.withValues(alpha: c.a * 0.95));
+    }
+  }
+
+  /// Evenly spaced round dots along the whole path: a template to draw over.
+  void _paintDots(Canvas canvas, List<List<Offset>> subpaths, Color c, double w) {
+    final paint = Paint()..color = c.withValues(alpha: c.a * 0.6);
+    final r = math.max(0.75, w * 0.22);   // fine dots
+    final gap = r * 4.2;
+    for (final sp in subpaths) {
+      for (final metric in smoothPath(sp).computeMetrics()) {
+        final n = math.max(1, (metric.length / gap).round());
+        final step = metric.length / n;
+        for (var i = 0; i < n + (metric.isClosed ? 0 : 1); i++) {
+          final t = metric.getTangentForOffset(i * step);
+          if (t != null) canvas.drawCircle(t.position, r, paint);
+        }
+      }
+    }
+  }
+
   Paint _line(Color c, double w) => Paint()
     ..color = c
     ..style = PaintingStyle.stroke
@@ -202,16 +284,6 @@ class _PencilPathPainter extends CustomPainter {
     ..strokeCap = StrokeCap.round
     ..strokeJoin = StrokeJoin.round
     ..isAntiAlias = true;
-
-  void _paintPaperBody(Canvas canvas, Path body) {
-    canvas.drawPath(
-      body.shift(const Offset(0, 3)),
-      Paint()
-        ..color = const Color(0xFF3B3326).withValues(alpha: 0.07)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
-    );
-    canvas.drawPath(body, Paint()..color = const Color(0xFFFFFEFB).withValues(alpha: 0.92));
-  }
 
   /// Pencil shading: a soft graphite tone plus fine diagonal hatching.
   void _paintWash(Canvas canvas, Path region, Color c) {
@@ -264,5 +336,6 @@ class _PencilPathPainter extends CustomPainter {
       old.fill != fill ||
       old.stroke != stroke ||
       old.viewport != viewport ||
+      old.dotted != dotted ||
       !identical(old.pathPoints, pathPoints);
 }
