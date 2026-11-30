@@ -37,16 +37,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  void _onThemeChanged(AppVisualTheme? value) {
-    if (value != null) {
-      setState(() {
-        _selectedTheme = value;
-      });
-      _settingsService.setTheme(value);
-      widget.onThemeChanged?.call();
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -129,49 +119,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
 
-              const SizedBox(height: 20),
-
-              // Settings Section - Visual Style
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                child: Text(
-                  'Visual Style',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: AppTheme.getPrimaryColor(_selectedTheme),
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-
-              // Theme Selection Container
-              Container(
-                margin: const EdgeInsets.symmetric(horizontal: 24),
-                decoration: BoxDecoration(
-                  color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white12 : Colors.black12),
-                ),
-                child: Column(
-                  children: AppVisualTheme.values.map((theme) {
-                    final isLast = theme == AppVisualTheme.values.last;
-                    return Column(
-                      children: [
-                        RadioListTile<AppVisualTheme>(
-                          title: Text(theme.displayName, style: TextStyle(color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white : Colors.black87)),
-                          subtitle: Text(_getThemeDescription(theme), style: TextStyle(color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white54 : Colors.black54, fontSize: 12)),
-                          value: theme,
-                          groupValue: _selectedTheme,
-                          onChanged: _onThemeChanged,
-                          activeColor: AppTheme.getPrimaryColor(_selectedTheme),
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-                        ),
-                        if (!isLast) Divider(height: 1, color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white12 : Colors.black12),
-                      ],
-                    );
-                  }).toList(),
-                ),
-              ),
-
               const SizedBox(height: 40),
 
               // Version info footer
@@ -191,18 +138,5 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       ),
     );
-  }
-
-  String _getThemeDescription(AppVisualTheme theme) {
-    switch (theme) {
-      case AppVisualTheme.blueNeon:
-        return 'Glowing lines on a dark aesthetic';
-      case AppVisualTheme.sketchbook:
-        return 'Hand-drawn rough lines on paper';
-      case AppVisualTheme.pencil:
-        return 'Fine graphite strokes and subtle shades';
-      case AppVisualTheme.childlike:
-        return 'Bold, bright, and playful drawings';
-    }
   }
 }

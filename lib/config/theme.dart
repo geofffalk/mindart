@@ -23,7 +23,7 @@ class AppTheme {
       case AppVisualTheme.sketchbook:
         return const Color(0xFFF7F1E3);
       case AppVisualTheme.pencil:
-        return const Color(0xFFECF0F1);
+        return const Color(0xFFF6F3EC);
       case AppVisualTheme.childlike:
         return Colors.white;
     }
@@ -37,7 +37,7 @@ class AppTheme {
       case AppVisualTheme.sketchbook:
         return const Color(0xFFD1CCC0);
       case AppVisualTheme.pencil:
-        return const Color(0xFFBDC3C7);
+        return const Color(0xFFFFFDF8);
       case AppVisualTheme.childlike:
         return const Color(0xFFF1F5F9);
     }
@@ -76,7 +76,7 @@ class AppTheme {
         return const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFFECF0F1), Color(0xFFDCE1E2)],
+          colors: [Color(0xFFF8F6F1), Color(0xFFEDE8DE)], // warm drawing paper
         );
       case AppVisualTheme.childlike:
         return const LinearGradient(

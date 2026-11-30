@@ -12,8 +12,7 @@ class SettingsService {
   static const String _keyGender = 'gender_preference';
   static const String _keyTheme = 'visual_theme';
   static const String _defaultGender = 'woman';
-  static const AppVisualTheme _defaultTheme = AppVisualTheme.blueNeon;
-
+  
   /// Initialize the settings service - must be called before use
   Future<void> init() async {
     _prefs = await SharedPreferences.getInstance();
@@ -32,19 +31,12 @@ class SettingsService {
     await _prefs?.setString(_keyGender, gender);
   }
 
-  /// Get the current visual theme
-  AppVisualTheme getTheme() {
-    final themeName = _prefs?.getString(_keyTheme);
-    if (themeName == null) return _defaultTheme;
-    try {
-      return AppVisualTheme.values.byName(themeName);
-    } catch (_) {
-      return _defaultTheme;
-    }
-  }
+  /// Get the current visual theme.
+  /// The app is pencil-only for now; other styles are disabled.
+  AppVisualTheme getTheme() => AppVisualTheme.pencil;
 
-  /// Set the visual theme
+  /// Set the visual theme (ignored while the app is pencil-only)
   Future<void> setTheme(AppVisualTheme theme) async {
-    await _prefs?.setString(_keyTheme, theme.name);
+    await _prefs?.setString(_keyTheme, AppVisualTheme.pencil.name);
   }
 }

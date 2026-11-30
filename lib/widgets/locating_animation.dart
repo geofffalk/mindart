@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../utils/body_path_geometry.dart';
 
 /// Animation widget for LOCATING meditation segments
 /// Shows body outline with pulsing opacity, allows user to tap to select location
@@ -146,40 +147,38 @@ class _LocatingPainter extends CustomPainter {
     final offsetX = (size.width - originalWidth * scale) / 2;
     final offsetY = (size.height - originalHeight * scale) / 2;
     
-    // Draw body outline with pulsing opacity
-    final outlinePaint = Paint()
-      ..color = outlineColor.withOpacity(pulseOpacity * 0.8)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.0
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    
-    // Glow effect
-    final glowPaint = Paint()
-      ..color = outlineColor.withOpacity(pulseOpacity * 0.4)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 8.0
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
-    
-    // Draw all body paths
+    // Paper body + ink outline, gently pulsing until the user taps
+    final mapping = FrameMapping(scale, Offset(offsetX, offsetY));
+    final outline = Path();
     for (final bodyPath in bodyPaths) {
-      if (bodyPath.isEmpty) continue;
-      
-      final path = Path();
-      for (int i = 0; i < bodyPath.length; i++) {
-        final x = offsetX + bodyPath[i].dx * scale;
-        final y = offsetY + bodyPath[i].dy * scale;
-        if (i == 0) {
-          path.moveTo(x, y);
-        } else {
-          path.lineTo(x, y);
-        }
+      for (final sp in splitSubpaths(bodyPath.map(mapping.map).toList())) {
+        smoothPath(sp, into: outline);
       }
-      path.close();
-      
-      canvas.drawPath(path, glowPaint);
-      canvas.drawPath(path, outlinePaint);
     }
+    if (bodyPaths.isNotEmpty) {
+      final body = Path();
+      for (final sp in splitSubpaths(bodyPaths.first.map(mapping.map).toList())) {
+        if (isClosedLoop(sp)) smoothPath(sp, closed: true, into: body);
+      }
+      canvas.drawPath(body, Paint()..color = const Color(0xFFFFFEFB).withValues(alpha: 0.92));
+    }
+    canvas.drawPath(
+      outline,
+      Paint()
+        ..color = outlineColor.withValues(alpha: pulseOpacity * 0.25)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 7.0
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+    );
+    canvas.drawPath(
+      outline,
+      Paint()
+        ..color = outlineColor.withValues(alpha: 0.35 + 0.6 * pulseOpacity)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.4
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
     
     // Draw selection circle if location is selected
     if (selectedLocation != null && circleProgress > 0) {

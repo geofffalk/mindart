@@ -1,3 +1,4 @@
+import '../utils/body_path_geometry.dart';
 import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
@@ -184,8 +185,14 @@ class MeditationService {
       
       final coordinates = <Offset>[];
       for (final line in lines) {
-        if (line.trim().isEmpty) continue;
-        final parts = line.split(',');
+        final trimmed = line.trim();
+        if (trimmed.isEmpty) continue;
+        if (trimmed == 'break') {
+          // Sub-path separator (e.g. left foot / right foot)
+          if (coordinates.isNotEmpty) coordinates.add(kPathBreak);
+          continue;
+        }
+        final parts = trimmed.split(',');
         if (parts.length >= 2) {
           final x = double.tryParse(parts[0].trim()) ?? 0;
           final y = double.tryParse(parts[1].trim()) ?? 0;

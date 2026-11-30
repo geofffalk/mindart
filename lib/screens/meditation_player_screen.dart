@@ -12,6 +12,7 @@ import '../widgets/locating_animation.dart';
 import '../widgets/opening_animation.dart';
 import '../widgets/path_animation.dart';
 import '../models/visual_theme.dart';
+import '../utils/body_path_geometry.dart';
 import 'paint_screen.dart';
 
 /// Main meditation player screen
@@ -164,6 +165,166 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     return expanded;
   }
   
+  // ---------------------------------------------------------------- pencil figure
+
+  /// Graphite ink for the figure outline.
+  static const Color _ink = Color(0xFF2B3340);
+
+  /// Body-scan regions. Everything is graphite: outlines and shading are
+  /// pencil, not colour.
+  static const Color _graphite = _ink;
+  static const Map<String, Color> _regionColors = {
+    'feet': _graphite, 'base': _graphite, 'sacral': _graphite, 'solarplexus': _graphite,
+    'heart': _graphite, 'throat': _graphite, 'head': _graphite, 'crown': _graphite,
+  };
+
+  bool _isRegion(String id) => _regionColors.containsKey(id);
+
+  /// Point counts of the original hand-traced paths. Tracing time is
+  /// points / (speed / 10), so the redrawn (densely sampled) paths keep the
+  /// original timings.
+  static const Map<String, int> _originalPointCounts = {
+    'body_outer': 780, 'body_inner': 180, 'feet': 128, 'base': 350, 'sacral': 85,
+    'solarplexus': 70, 'heart': 445, 'throat': 95, 'head': 75, 'crown': 30,
+  };
+
+  int _timingUnits(String pathId) {
+    final pts = _loadedPaths[pathId];
+    if (pts == null || pts.isEmpty) return 0; // nothing to trace
+    return _originalPointCounts[pathId] ?? countPoints(pts);
+  }
+
+  /// Region the camera should focus on: once a region's outline has been
+  /// traced, and while later segments keep that region filled.
+  String? get _focusRegionId {
+    final segment = _meditation?.currentSegment;
+    if (segment == null) return null;
+    if (segment.segmentType == SegmentType.locating) return null;
+    final animated = segment.graphic.animationPathIds.where(_isRegion).toList();
+    if (animated.isNotEmpty) return _allAnimationsComplete ? animated.last : null;
+    final filled = segment.graphic.startFillBitmapIds.where(_isRegion).toList();
+    return filled.isNotEmpty ? filled.last : null;
+  }
+
+  Rect _viewportFor(Size canvas) {
+    final id = _focusRegionId;
+    if (id == null || canvas.isEmpty) return kBodyFrameRect;
+    final pts = _loadedPaths[id];
+    final b = pts == null ? null : boundsOf(pts);
+    if (b == null) return kBodyFrameRect;
+    return focusViewport(b, canvas);
+  }
+
+  /// Canvas that eases its viewport between the whole figure and the
+  /// focused region.
+  Widget _bodyCanvas(List<Widget> Function(Rect viewport) layers) {
+    return LayoutBuilder(builder: (context, constraints) {
+      final size = Size(constraints.maxWidth, constraints.maxHeight);
+      final target = _viewportFor(size);
+      return TweenAnimationBuilder<Rect?>(
+        tween: RectTween(end: target),
+        duration: const Duration(milliseconds: 1600),
+        curve: Curves.easeInOutCubic,
+        builder: (context, viewport, _) => ClipRect(child: Stack(children: layers(viewport ?? target))),
+      );
+    });
+  }
+
+  Widget _pencilLayer(
+    List<Offset> points,
+    Rect viewport, {
+    required PencilStroke stroke,
+    Color color = _ink,
+    double width = 2.4,
+    double progress = 1.0,
+    Color? fill,
+  }) {
+    return Positioned.fill(
+      child: PathAnimation(
+        pathPoints: points,
+        progress: progress,
+        strokeColor: color,
+        strokeWidth: width,
+        showFillOnComplete: fill != null,
+        fillColor: fill,
+        useAbsoluteCoords: true,
+        stroke: stroke,
+        viewport: viewport,
+        visualTheme: _visualTheme,
+      ),
+    );
+  }
+
+  /// The figure, region washes and outlines, and (optionally) the trace.
+  List<Widget> _figureLayers(Rect viewport, {bool withTrace = true}) {
+    final layers = <Widget>[];
+    final segmentAnimating = _currentAnimationPaths.isNotEmpty;
+
+    // 1. figure outline on paper, interior details
+    for (final id in _currentStrokePaths) {
+      final pts = _loadedPaths[id];
+      if (pts == null || pts.isEmpty) continue;
+      if (id == 'body_inner') continue; // drawn after washes
+      layers.add(_pencilLayer(pts, viewport,
+          stroke: id == 'body_outer' ? PencilStroke.figure : PencilStroke.region,
+          width: id == 'body_outer' ? 2.4 : 2.0));
+    }
+
+    // 2. colour washes for regions (persisting, or once tracing completes)
+    final washIds = <String>{
+      ..._currentFillPaths.where(_isRegion),
+      if (_allAnimationsComplete) ..._currentFillBitmapIds.where(_isRegion),
+    };
+    for (final id in washIds) {
+      final pts = _loadedPaths[id];
+      if (pts == null || pts.isEmpty) continue;
+      layers.add(_pencilLayer(pts, viewport,
+          stroke: PencilStroke.region, width: 0, fill: _regionColors[id]));
+    }
+
+    if (_currentStrokePaths.contains('body_inner') && _loadedPaths['body_inner'] != null) {
+      layers.add(_pencilLayer(_loadedPaths['body_inner']!, viewport,
+          stroke: PencilStroke.detail, width: 2.0));
+    }
+
+    // 3. region outlines carried over from the previous step
+    for (final id in _currentFillPaths) {
+      final pts = _loadedPaths[id];
+      if (pts == null || pts.isEmpty) continue;
+      layers.add(_pencilLayer(pts, viewport,
+          stroke: PencilStroke.region, color: _regionColors[id] ?? _ink, width: 3.0));
+    }
+
+    // 4. outlines traced earlier in this step, then the one being traced
+    if (withTrace && segmentAnimating) {
+      for (var i = 0; i < _currentAnimationIndex && i < _currentAnimationPaths.length; i++) {
+        final id = _currentAnimationPaths[i];
+        final pts = _loadedPaths[id];
+        if (pts == null || pts.isEmpty) continue;
+        layers.add(_tracedLayer(id, pts, viewport, 1.0));
+      }
+      if (_currentPathData != null && _currentPathData!.isNotEmpty &&
+          _currentAnimationIndex < _currentAnimationPaths.length) {
+        layers.add(_tracedLayer(_currentAnimationPaths[_currentAnimationIndex],
+            _currentPathData!, viewport, _pathAnimationController.value));
+      }
+    }
+    return layers;
+  }
+
+  Widget _tracedLayer(String id, List<Offset> pts, Rect viewport, double progress) {
+    if (id == 'body_inner') {
+      return _pencilLayer(pts, viewport, stroke: PencilStroke.detail, width: 2.0, progress: progress);
+    }
+    if (!_isRegion(id)) {
+      return _pencilLayer(pts, viewport,
+          stroke: progress >= 1.0 && id == 'body_outer' ? PencilStroke.figure : PencilStroke.trace,
+          width: 2.6, progress: progress);
+    }
+    return _pencilLayer(pts, viewport,
+        stroke: PencilStroke.trace, color: _regionColors[id]!, width: 3.4, progress: progress);
+  }
+
   Future<Map<String, List<Offset>>?> _loadSinglePath(String pathId) async {
     if (_loadedPaths.containsKey(pathId)) return {pathId: _loadedPaths[pathId]!};
     if (_loadedMultiPaths.containsKey(pathId)) return _loadedMultiPaths[pathId];
@@ -325,7 +486,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
       // Respect animationSpeed: calculate duration based on path length
       // If speed is 100 and points is 1000, duration = 10s
       final firstPathId = _currentAnimationPaths.first;
-      final firstPathPoints = _loadedPaths[firstPathId]?.length ?? 0;
+      final firstPathPoints = _timingUnits(firstPathId);
       
       // Calculate speed-based duration (seconds)
       // Dividing by speed/10 to get reasonable durations for standard CSVs
@@ -442,7 +603,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
         });
         
         // Start animating the next path
-        final nextPathPoints = _currentPathData?.length ?? 0;
+        final nextPathPoints = _timingUnits(nextPathId);
         final segment = _meditation!.currentSegment;
         double nextCalculatedSeconds = nextPathPoints / (segment.graphic.animationSpeed.clamp(1, 9999) / 10.0);
         nextCalculatedSeconds = nextCalculatedSeconds.clamp(0.5, 60.0);
@@ -691,8 +852,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: LinearProgressIndicator(
             value: _meditation!.cursorPosition / _meditation!.totalSegments,
-            backgroundColor: Colors.white12,
-            valueColor: AlwaysStoppedAnimation(AppTheme.calmBlue),
+            backgroundColor: _visualTheme == AppVisualTheme.blueNeon ? Colors.white12 : Colors.black.withValues(alpha: 0.07),
+            valueColor: AlwaysStoppedAnimation(AppTheme.getPrimaryColor(_visualTheme)),
             borderRadius: BorderRadius.circular(4),
           ),
         ),
@@ -703,7 +864,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
         Text(
           'Step ${_meditation!.cursorPosition + 1} of ${_meditation!.totalSegments}',
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: Colors.white54,
+            color: _visualTheme == AppVisualTheme.blueNeon ? Colors.white54 : Colors.black38,
           ),
         ),
 
@@ -720,8 +881,10 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
               enabled: _meditation!.cursorPosition > 0,
             ),
             const SizedBox(width: 32),
-            // Play/pause button
-            _buildPlayButton(),
+            // Play/pause button (paintbrush on drawing steps)
+            segment.segmentType == SegmentType.recording
+                ? _buildRecordButton()
+                : _buildPlayButton(),
             const SizedBox(width: 32),
             // Skip forward button
             _buildNavButton(
@@ -916,6 +1079,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
 
   /// Builds a record button for RECORDING segments (matching original Android RecordButton)
   Widget _buildRecordButton() {
+    final primary = AppTheme.getPrimaryColor(_visualTheme);
     return GestureDetector(
       onTap: _launchPaintScreen,
       child: Container(
@@ -923,24 +1087,16 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
         height: 80,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: AppTheme.accent,
           boxShadow: [
-            BoxShadow(
-              color: AppTheme.accent.withValues(alpha: 0.5),
-              blurRadius: 20,
-              spreadRadius: 5,
-            ),
+            BoxShadow(color: primary.withValues(alpha: 0.3), blurRadius: 15, spreadRadius: 2),
           ],
+          gradient: LinearGradient(colors: [primary, primary.withValues(alpha: 0.8)]),
         ),
-        child: const Icon(
-          Icons.brush,
-          size: 40,
-          color: Colors.white,
-        ),
+        child: const Icon(Icons.brush, size: 36, color: Colors.white),
       ),
     );
   }
-  
+
   /// Builds the recording view showing segment's bitmaps with paint button on right
   Widget _buildRecordingView(MeditationSegment segment) {
     // Calculate canvas size
@@ -961,54 +1117,9 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
         height: canvasHeight,
         child: Stack(
           children: [
-            // Show the segment's configured stroke bitmaps
-            ..._currentStrokePaths.map((pathId) {
-              final pathData = _loadedPaths[pathId];
-              if (pathData == null || pathData.isEmpty) return const SizedBox.shrink();
-              return PathAnimation(
-                pathPoints: pathData,
-                progress: 1.0,
-                strokeColor: AppTheme.getPrimaryColor(_visualTheme).withValues(alpha: _visualTheme == AppVisualTheme.blueNeon ? 0.24 : 0.6),
-                strokeWidth: pathId == 'body_outer' ? 2.0 : 1.5,
-                glowColor: Colors.transparent,
-                useAbsoluteCoords: true,
-                size: const Size(580, 756),
-                visualTheme: _visualTheme,
-              );
-            }),
-            // Show the segment's configured fill outlines
-            ..._currentFillPaths.map((pathId) {
-              final pathData = _loadedPaths[pathId];
-              if (pathData == null || pathData.isEmpty) return const SizedBox.shrink();
-              return PathAnimation(
-                pathPoints: pathData,
-                progress: 1.0,
-                strokeColor: AppTheme.getPrimaryColor(_visualTheme).withValues(alpha: _visualTheme == AppVisualTheme.blueNeon ? 0.4 : 0.75),
-                strokeWidth: 2.0,
-                glowColor: Colors.transparent,
-                useAbsoluteCoords: true,
-                size: const Size(580, 756),
-                visualTheme: _visualTheme,
-              );
-            }),
-            // Show the actual fill regions (bitmaps)
-            if (_allAnimationsComplete) 
-              ..._currentFillBitmapIds.map((regionId) {
-                final pathData = _loadedPaths[regionId];
-                if (pathData == null || pathData.isEmpty) return const SizedBox.shrink();
-                final fillColor = _getFillColorForRegion(regionId);
-                return PathAnimation(
-                  pathPoints: pathData,
-                  progress: 1.0,
-                  strokeColor: Colors.transparent,
-                  strokeWidth: 0,
-                  showFillOnComplete: true,
-                  fillColor: fillColor,
-                  useAbsoluteCoords: true,
-                  size: const Size(580, 756),
-                  visualTheme: _visualTheme,
-                );
-              }),
+            Positioned.fill(
+              child: _bodyCanvas((viewport) => _figureLayers(viewport, withTrace: false)),
+            ),
             // User location circle if selected
             if (_userLocation != null)
               Positioned(
@@ -1031,11 +1142,6 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
                 ),
               ),
             // Paint button positioned to the right
-            Positioned(
-              right: 40,
-              top: canvasHeight / 2 - 40,
-              child: _buildRecordButton(),
-            ),
           ],
         ),
       ),
@@ -1104,7 +1210,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
         child: LocatingAnimation(
           bodyPaths: bodyPaths,
           canvasSize: Size(canvasWidth, canvasHeight),
-          outlineColor: AppTheme.getPrimaryColor(_visualTheme).withValues(alpha: 0.6),
+          outlineColor: _ink,
           circleColor: _visualTheme == AppVisualTheme.blueNeon ? Colors.white : AppTheme.getPrimaryColor(_visualTheme),
           onLocationSelected: (location) {
             setState(() {
@@ -1152,20 +1258,9 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
         height: canvasHeight,
         child: Stack(
           children: [
-            // Show the segment's configured stroke bitmaps
-            ..._currentStrokePaths.map((pathId) {
-              final pathData = _loadedPaths[pathId];
-              if (pathData == null || pathData.isEmpty) return const SizedBox.shrink();
-              return PathAnimation(
-                pathPoints: pathData,
-                progress: 1.0,
-                strokeColor: Colors.white24,
-                strokeWidth: 2.0,
-                glowColor: Colors.transparent,
-                useAbsoluteCoords: true,
-                size: const Size(580, 756),
-              );
-            }),
+            Positioned.fill(
+              child: _bodyCanvas((viewport) => _figureLayers(viewport, withTrace: false)),
+            ),
             // Circle at user location
             circleWidget,
           ],
@@ -1401,21 +1496,9 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
               opacity: opacity,
               child: Stack(
                 children: [
-                  // Stroke paths with fade
-                  ..._currentStrokePaths.map((pathId) {
-                    final pathData = _loadedPaths[pathId];
-                    if (pathData == null || pathData.isEmpty) return const SizedBox.shrink();
-                    return PathAnimation(
-                      pathPoints: pathData,
-                      progress: 1.0,
-                      strokeColor: _visualTheme == AppVisualTheme.blueNeon ? Colors.white24 : Colors.black12,
-                      strokeWidth: 2.0,
-                      glowColor: Colors.transparent,
-                      useAbsoluteCoords: true,
-                      size: const Size(580, 756),
-                      visualTheme: _visualTheme,
-                    );
-                  }),
+                  Positioned.fill(
+                    child: _bodyCanvas((viewport) => _figureLayers(viewport, withTrace: false)),
+                  ),
                 ],
               ),
             );
@@ -1429,120 +1512,32 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     return AnimatedBuilder(
       animation: _pathAnimationController,
       builder: (context, child) {
-        // Calculate canvas size with 580:756 aspect ratio (width:height)
         final screenWidth = MediaQuery.of(context).size.width;
         final screenHeight = MediaQuery.of(context).size.height;
         final topPadding = MediaQuery.of(context).padding.top;
         final bottomPadding = MediaQuery.of(context).padding.bottom;
         const textAreaHeight = 200; // Text + controls at bottom
         const closeButtonHeight = 50; // X button at top
-        final availableHeight = screenHeight - topPadding - closeButtonHeight - textAreaHeight - bottomPadding;
-        
-        // Full width and available height
         final canvasWidth = screenWidth;
-        final canvasHeight = availableHeight;
-        
-        debugPrint('🎨 MeditationPlayerScreen: _visualTheme = $_visualTheme, BgColor = ${AppTheme.getBackgroundColor(_visualTheme)}, Primary = ${AppTheme.getPrimaryColor(_visualTheme)}');
-        
+        final canvasHeight = screenHeight - topPadding - closeButtonHeight - textAreaHeight - bottomPadding;
+
         return Align(
           alignment: Alignment.topCenter,
           child: SizedBox(
             width: canvasWidth,
             height: canvasHeight,
-            child: Stack(
-                children: [
-                      // Static stroke paths
-                      ..._currentStrokePaths.map((pathId) {
-                        final pathData = _loadedPaths[pathId];
-                        if (pathData == null || pathData.isEmpty) return const SizedBox.shrink();
-                        return PathAnimation(
-                          pathPoints: pathData,
-                          progress: 1.0,
-                          strokeColor: AppTheme.getPrimaryColor(_visualTheme).withValues(alpha: _visualTheme == AppVisualTheme.blueNeon ? 0.24 : 0.6),
-                          strokeWidth: pathId == 'body_outer' ? 2.0 : 1.5,
-                          glowColor: Colors.transparent,
-                          useAbsoluteCoords: true,
-                          size: const Size(580, 756),
-                          animationStyle: _meditation?.currentSegment.graphic.animationStyle ?? 1,
-                          visualTheme: _visualTheme,
-                        );
-                      }),
-                      // Static fill paths
-                      ..._currentFillPaths.map((pathId) {
-                        final pathData = _loadedPaths[pathId];
-                        if (pathData == null || pathData.isEmpty) return const SizedBox.shrink();
-                        return PathAnimation(
-                          pathPoints: pathData,
-                          progress: 1.0,
-                          strokeColor: AppTheme.getPrimaryColor(_visualTheme).withValues(alpha: _visualTheme == AppVisualTheme.blueNeon ? 0.4 : 0.75),
-                          strokeWidth: 2.0,
-                          glowColor: Colors.transparent,
-                          useAbsoluteCoords: true,
-                          size: const Size(580, 756),
-                          animationStyle: _meditation?.currentSegment.graphic.animationStyle ?? 1,
-                          visualTheme: _visualTheme,
-                        );
-                      }),
-                      // Completed paths persistence
-                      ..._completedPaths.map((pathData) {
-                        return PathAnimation(
-                          pathPoints: pathData,
-                          progress: 1.0,
-                          strokeColor: AppTheme.getPrimaryColor(_visualTheme).withValues(alpha: 0.7),
-                          strokeWidth: 2.5,
-                          glowColor: Colors.transparent,
-                          useAbsoluteCoords: true,
-                          size: const Size(580, 756),
-                          animationStyle: _meditation?.currentSegment.graphic.animationStyle ?? 1,
-                          visualTheme: _visualTheme,
-                        );
-                      }),
-                      // Animated path
-                      if (_currentPathData != null && _currentPathData!.isNotEmpty)
-                        PathAnimation(
-                          pathPoints: _currentPathData!,
-                          progress: _pathAnimationController.value,
-                          strokeColor: AppTheme.getPrimaryColor(_visualTheme),
-                          strokeWidth: 3.5,
-                          glowColor: _visualTheme == AppVisualTheme.blueNeon ? AppTheme.getPrimaryColor(_visualTheme) : null,
-                          useAbsoluteCoords: true,
-                          size: const Size(580, 756),
-                          animationStyle: _meditation?.currentSegment.graphic.animationStyle ?? 1,
-                          visualTheme: _visualTheme,
-                        ),
-                      // Fill regions (code-driven, not bitmaps)
-                      if (_allAnimationsComplete) ..._currentFillBitmapIds.map((regionId) {
-                        // Load the path data for this region
-                        final pathData = _loadedPaths[regionId];
-                        if (pathData == null || pathData.isEmpty) {
-                          debugPrint('No path data for fill region: $regionId');
-                          return const SizedBox.shrink();
-                        }
-                        // Get fill color for this region (default to primary with alpha)
-                        final fillColor = _getFillColorForRegion(regionId);
-                        return PathAnimation(
-                          pathPoints: pathData,
-                          progress: 1.0,
-                          strokeColor: Colors.transparent,
-                          strokeWidth: 0,
-                          showFillOnComplete: true,
-                          fillColor: fillColor,
-                          useAbsoluteCoords: true,
-                          size: const Size(580, 756),
-                          visualTheme: _visualTheme,
-                        );
-                      }),
-                      // User location overlay (only if LOCATING has happened)
-                      if (_userLocation != null)
-                        _buildUserLocationOverlay(canvasWidth, canvasHeight),
-                ],
-              ),
-            ),
-          );
-        },
-      );
+            child: _bodyCanvas((viewport) => [
+                  ..._figureLayers(viewport),
+                  // User location overlay (only if LOCATING has happened)
+                  if (_userLocation != null)
+                    _buildUserLocationOverlay(canvasWidth, canvasHeight),
+                ]),
+          ),
+        );
+      },
+    );
   }
-  
+
   /// Builds the user location overlay for FOCUSING segments after LOCATING
   /// Shows circle if no drawing saved, shows drawing at location if drawing exists
   Widget _buildUserLocationOverlay(double canvasWidth, double canvasHeight) {
@@ -1598,28 +1593,6 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     }
   }
 
-
-  /// Returns the fill color for a body region (chakra colors)
-  Color _getFillColorForRegion(String regionId) {
-    // Chakra color mapping
-    const Map<String, Color> chakraColors = {
-      'feet': Colors.white,
-      'body_full': Colors.white24,
-      'base': Color(0xFF8B4513),      // Brown
-      'sacral': Color(0xFFFF4500),    // Orange-red
-      'solarplexus': Color(0xFFFFA500), // Orange
-      'heart': Color(0xFFFFD700),     // Yellow/gold
-      'throat': Color(0xFF00CED1),    // Cyan
-      'head': Color(0xFF4169E1),      // Royal blue
-      'crown': Color(0xFF9932CC),     // Purple
-    };
-    // Default to a visible grey for light themes if no chakra color is defined
-    final isDark = _visualTheme == AppVisualTheme.blueNeon;
-    return chakraColors[regionId] ?? 
-           (isDark 
-             ? AppTheme.getPrimaryColor(_visualTheme).withValues(alpha: 0.6) 
-             : Colors.grey.withValues(alpha: 0.4));
-  }
 
   String _formatTime(int seconds) {
     final minutes = seconds ~/ 60;

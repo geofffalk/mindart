@@ -1,53 +1,55 @@
-import 'package:flutter/material.dart';
-import '../models/visual_theme.dart';
 import 'dart:math' as math;
 
-/// Generic path animation widget that traces any path progressively.
-/// Used for body outlines, chakra paths, and other CSV-defined paths.
-class PathAnimation extends StatelessWidget {
-  /// The path points to trace. If useAbsoluteCoords is false, these are
-  /// normalized 0-1 coordinates. If true, these are absolute pixel coordinates.
-  final List<Offset> pathPoints;
-  
-  /// Animation progress from 0.0 to 1.0
-  final double progress;
-  
-  /// Stroke color for the path
-  final Color strokeColor;
-  
-  /// Stroke width
-  final double strokeWidth;
-  
-  /// Optional glow color (if null, no glow)
-  final Color? glowColor;
-  
-  /// Glow blur radius
-  final double glowRadius;
-  
-  /// Whether to show fill when animation completes
-  final bool showFillOnComplete;
-  
-  /// Fill color (used when showFillOnComplete is true and progress >= 1.0)
-  final Color? fillColor;
-  
-  /// Size to render the path in
-  final Size? size;
-  
-  /// If true, pathPoints are absolute pixel coordinates (not normalized).
-  /// Points will be used directly without scaling to canvas size.
-  final bool useAbsoluteCoords;
-  
-  /// The visual theme to use for rendering
-  final AppVisualTheme visualTheme;
+import 'package:flutter/material.dart';
 
-  /// Animation style (stroke thickness/glow multiplier)
+import '../models/visual_theme.dart';
+import '../utils/body_path_geometry.dart';
+
+/// How a path is drawn in the pencil style.
+enum PencilStroke {
+  /// The figure outline: confident ink line over a soft paper-white body.
+  figure,
+
+  /// Interior detail lines (collarbones, toes...): fine and light.
+  detail,
+
+  /// A body-scan region outline in its own colour.
+  region,
+
+  /// The outline currently being traced (region colour + pencil tip).
+  trace,
+}
+
+/// Traces a (possibly multi-part) path progressively in the pencil style.
+///
+/// Points are in the 580 x 756 body frame when [useAbsoluteCoords] is true,
+/// otherwise normalised 0-1. [viewport] (body-frame coordinates) is fitted to
+/// the canvas, which is how the player zooms in on a region; line weights stay
+/// in screen pixels so they remain crisp when zoomed.
+class PathAnimation extends StatelessWidget {
+  final List<Offset> pathPoints;
+  final double progress;
+  final Color strokeColor;
+  final double strokeWidth;
+
+  /// Kept for API compatibility; the pencil style draws no neon glow.
+  final Color? glowColor;
+  final double glowRadius;
+
+  final bool showFillOnComplete;
+  final Color? fillColor;
+  final Size? size;
+  final bool useAbsoluteCoords;
+  final AppVisualTheme visualTheme;
   final int animationStyle;
+  final PencilStroke stroke;
+  final Rect? viewport;
 
   const PathAnimation({
     super.key,
     required this.pathPoints,
     required this.progress,
-    this.strokeColor = Colors.white,
+    this.strokeColor = const Color(0xFF2B3340),
     this.strokeWidth = 3.0,
     this.glowColor,
     this.glowRadius = 8.0,
@@ -56,474 +58,211 @@ class PathAnimation extends StatelessWidget {
     this.size,
     this.useAbsoluteCoords = false,
     this.animationStyle = 1,
-    this.visualTheme = AppVisualTheme.blueNeon,
+    this.visualTheme = AppVisualTheme.pencil,
+    this.stroke = PencilStroke.region,
+    this.viewport,
   });
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(
-      size: size ?? Size.infinite,
-      painter: _PathPainter(
-        pathPoints: pathPoints,
-        progress: progress,
-        strokeColor: strokeColor,
-        strokeWidth: strokeWidth,
-        glowColor: glowColor,
-        glowRadius: glowRadius,
-        showFillOnComplete: showFillOnComplete && progress >= 1.0,
-        fillColor: fillColor,
-        useAbsoluteCoords: useAbsoluteCoords,
-        animationStyle: animationStyle,
-        visualTheme: visualTheme,
+    return RepaintBoundary(
+      child: CustomPaint(
+        size: size ?? Size.infinite,
+        painter: _PencilPathPainter(
+          pathPoints: pathPoints,
+          progress: progress.clamp(0.0, 1.0),
+          color: strokeColor,
+          width: strokeWidth,
+          fill: showFillOnComplete && progress >= 1.0 ? fillColor : null,
+          useAbsoluteCoords: useAbsoluteCoords,
+          stroke: stroke,
+          viewport: viewport ?? kBodyFrameRect,
+        ),
       ),
     );
   }
 }
 
-class _PathPainter extends CustomPainter {
+class _PencilPathPainter extends CustomPainter {
   final List<Offset> pathPoints;
   final double progress;
-  final Color strokeColor;
-  final double strokeWidth;
-  final Color? glowColor;
-  final double glowRadius;
-  final bool showFillOnComplete;
-  final Color? fillColor;
+  final Color color;
+  final double width;
+  final Color? fill;
   final bool useAbsoluteCoords;
-  final int animationStyle;
-  final AppVisualTheme visualTheme;
+  final PencilStroke stroke;
+  final Rect viewport;
 
-  _PathPainter({
+  _PencilPathPainter({
     required this.pathPoints,
     required this.progress,
-    required this.strokeColor,
-    required this.strokeWidth,
-    this.glowColor,
-    required this.glowRadius,
-    required this.showFillOnComplete,
-    this.fillColor,
-    this.useAbsoluteCoords = false,
-    this.animationStyle = 1,
-    required this.visualTheme,
+    required this.color,
+    required this.width,
+    required this.fill,
+    required this.useAbsoluteCoords,
+    required this.stroke,
+    required this.viewport,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
     if (pathPoints.isEmpty) return;
 
-    // Scaling constants
-    const sourceWidth = 580.0;
-    const sourceHeight = 756.0;
-    final scaleX = size.width / sourceWidth;
-    final scaleY = size.height / sourceHeight;
-    final scale = scaleX < scaleY ? scaleX : scaleY;
-    final offsetX = (size.width - sourceWidth * scale) / 2;
-    final offsetY = (size.height - sourceHeight * scale) / 2;
+    // ---- map to canvas
+    final mapping = FrameMapping.fit(size, viewport);
+    final fullScale = FrameMapping.fit(size, kBodyFrameRect).scale;
+    final zoom = mapping.scale / fullScale;
+    final weight = (1 + 0.15 * (zoom - 1)).clamp(1.0, 1.3);
 
-    // Helper to scale points (STABLE - no jitter here)
-    Offset scalePoint(Offset p) {
-      if (useAbsoluteCoords) {
-        return Offset(offsetX + p.dx * scale, offsetY + p.dy * scale);
+    Offset map(Offset p) {
+      if (isPathBreak(p)) return p;
+      if (useAbsoluteCoords) return mapping.map(p);
+      return Offset(p.dx * size.width, p.dy * size.height);
+    }
+
+    final subpaths = splitSubpaths(pathPoints.map(map).toList());
+    if (subpaths.isEmpty) return;
+
+    // ---- fills (region wash, or the paper body under the figure)
+    if (fill != null || stroke == PencilStroke.figure) {
+      final fillPath = Path()..fillType = PathFillType.nonZero;
+      for (final sp in subpaths) {
+        if (sp.length > 2) smoothPath(sp, closed: true, into: fillPath);
+      }
+      if (stroke == PencilStroke.figure && progress >= 1.0) {
+        _paintPaperBody(canvas, fillPath);
+      }
+      if (fill != null) _paintWash(canvas, fillPath, fill!);
+    }
+
+    if (width <= 0 || color.a == 0) return;
+
+    // ---- visible portion
+    final total = subpaths.fold<int>(0, (n, sp) => n + sp.length);
+    var remaining = (total * progress).ceil();
+    if (remaining <= 0) return;
+    final visible = <List<Offset>>[];
+    var partial = false;
+    for (final sp in subpaths) {
+      if (remaining <= 0) break;
+      if (remaining >= sp.length) {
+        visible.add(sp);
+        remaining -= sp.length;
       } else {
-        return Offset(p.dx * size.width, p.dy * size.height);
+        visible.add(sp.sublist(0, math.max(2, remaining)));
+        remaining = 0;
+        partial = true;
       }
     }
 
-    // Helper for render-time jitter
-    Offset jitterPoint(Offset p, int index, AppVisualTheme theme) {
-      if (theme == AppVisualTheme.sketchbook || theme == AppVisualTheme.pencil) {
-        final random = math.Random(index + 100);
-        // Subtle jitter for organic feel (0.5 for sketchbook, 0.4 for pencil)
-        final jitterAmount = (theme == AppVisualTheme.sketchbook ? 0.5 : 0.4);
-        return Offset(
-          p.dx + (random.nextDouble() - 0.5) * jitterAmount,
-          p.dy + (random.nextDouble() - 0.5) * jitterAmount,
+    final w = width * weight;
+    final main = Path();
+    final over = Path();
+    for (var i = 0; i < visible.length; i++) {
+      final sp = visible[i];
+      final closed = !(partial && i == visible.length - 1) && isClosedLoop(sp);
+      smoothPath(sp, closed: closed, into: main);
+      if (stroke != PencilStroke.detail && sp.length > 4) {
+        smoothPath(_wobble(sp, 0.55 * weight, i), closed: closed, into: over);
+      }
+    }
+
+    switch (stroke) {
+      case PencilStroke.detail:
+        canvas.drawPath(main, _line(color.withValues(alpha: color.a * 0.85), w * 0.6));
+        break;
+      case PencilStroke.figure:
+      case PencilStroke.region:
+      case PencilStroke.trace:
+        // graphite halo, confident main line, light sketchy overdraw
+        canvas.drawPath(
+          main,
+          _line(color.withValues(alpha: color.a * 0.14), w * 2.2)
+            ..maskFilter = MaskFilter.blur(BlurStyle.normal, 1.2 * weight),
         );
-      } else if (theme == AppVisualTheme.childlike) {
-        final random = math.Random(index ~/ 5);
-        return Offset(
-          p.dx + (random.nextDouble() - 0.5) * 3.0,
-          p.dy + (random.nextDouble() - 0.5) * 3.0,
-        );
-      }
-      return p;
+        canvas.drawPath(main, _line(color.withValues(alpha: color.a * 0.92), w));
+        canvas.drawPath(over, _line(color.withValues(alpha: color.a * 0.35), w * 0.4));
+        break;
     }
 
-    // 1. Prepare points based on theme
-    List<Offset> processedPoints;
-    
-    if (visualTheme == AppVisualTheme.sketchbook) {
-      // PRE-DECIMATE the entire path for consistency using STABLE coordinates (no jitter yet)
-      final List<Offset> decimated = [];
-      decimated.add(scalePoint(pathPoints.first));
-      
-      Offset lastKeptStable = decimated.first;
-      for (int i = 1; i < pathPoints.length - 1; i++) {
-        final current = scalePoint(pathPoints[i]);
-        final prev = scalePoint(pathPoints[i-1]);
-        final next = scalePoint(pathPoints[i+1]);
-        
-        final v1 = current - prev;
-        final v2 = next - current;
-        
-        bool keep = false;
-        if (v1.distance > 0 && v2.distance > 0) {
-          final dot = (v1.dx * v2.dx + v1.dy * v2.dy);
-          final mags = v1.distance * v2.distance;
-          final angle = math.acos((dot / mags).clamp(-1.0, 1.0));
-          
-          // KEEP MORE POINTS in curves to avoid gaps (angle > 0.05)
-          // Also use a tighter distance cap (8px) for stable drawing
-          if (angle > 0.05 || (current - lastKeptStable).distance > 8) {
-            keep = true;
-          } else if (i % 4 == 0) {
-            // Sample straights every 4 points
-            keep = true;
-          }
-        }
-        
-        if (keep) {
-          decimated.add(current);
-          lastKeptStable = current;
-        }
-      }
-      decimated.add(scalePoint(pathPoints.last));
-      processedPoints = decimated;
-    } else {
-      // Standard scaled points
-      processedPoints = [];
-      for (int i = 0; i < pathPoints.length; i++) {
-        processedPoints.add(scalePoint(pathPoints[i]));
-      }
-    }
-
-    // 2. Determine visible points based on progress
-    final visibleCount = (processedPoints.length * progress).ceil();
-    if (visibleCount == 0) return;
-    final visiblePoints = processedPoints.sublist(0, visibleCount);
-
-    // 3. Draw Fill
-    if (showFillOnComplete && fillColor != null) {
-      final fillPath = Path();
-      if (processedPoints.isNotEmpty) {
-        fillPath.moveTo(processedPoints.first.dx, processedPoints.first.dy);
-        for (final p in processedPoints) {
-          fillPath.lineTo(p.dx, p.dy);
-        }
-        fillPath.close();
-        
-        final fillPaint = Paint()
-          ..color = fillColor!.withValues(alpha: visualTheme == AppVisualTheme.pencil ? 0.3 : 0.6)
-          ..style = PaintingStyle.fill;
-          
-        if (visualTheme == AppVisualTheme.sketchbook) {
-          // Layered watercolor fill
-          final baseFillPaint = Paint()
-            ..color = fillColor!.withValues(alpha: 0.3)
-            ..style = PaintingStyle.fill;
-          canvas.drawPath(fillPath, baseFillPaint);
-          final bleedPaint = Paint()
-            ..color = fillColor!.withValues(alpha: 0.15)
-            ..style = PaintingStyle.fill
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
-          canvas.save();
-          canvas.translate(1.5, 1.0);
-          canvas.drawPath(fillPath, bleedPaint);
-          canvas.restore();
-        } else if (visualTheme == AppVisualTheme.blueNeon) {
-          final glowFill = Paint()
-            ..color = fillColor!.withValues(alpha: 0.6)
-            ..style = PaintingStyle.fill
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 15);
-          canvas.drawPath(fillPath, glowFill);
-          canvas.drawPath(fillPath, fillPaint);
-        } else {
-          canvas.drawPath(fillPath, fillPaint);
-        }
-      }
-    }
-
-    // 4. Draw Strokes
-    if (visualTheme == AppVisualTheme.sketchbook) {
-      final baseWidth = strokeWidth * 2.2; 
-      const int segmentSize = 25; // Long segments for fluid strokes
-      const int overlap = 8;
-      
-      for (int i = 0; i < visiblePoints.length - 1; i += (segmentSize - overlap)) {
-        final random = math.Random(i + 1234);
-        
-        // Curvature check across the segment to ensure NO gaps on curves
-        bool isCurve = false;
-        final int checkEnd = math.min(i + segmentSize, processedPoints.length);
-        for (int k = i + 1; k < checkEnd - 1; k++) {
-          final v1 = processedPoints[k] - processedPoints[k-1];
-          final v2 = processedPoints[k+1] - processedPoints[k];
-          if (v1.distance > 0 && v2.distance > 0) {
-             final angle = math.acos((v1.dx * v2.dx + v1.dy * v2.dy) / (v1.distance * v2.distance)).clamp(-1.0, 1.0).abs();
-             if (angle > 0.08) {
-               isCurve = true;
-               break;
-             }
-          }
-        }
-
-        // 30% gap chance, but strictly forbidden on curves
-        if (!isCurve && random.nextDouble() < 0.30) continue;
-
-        final int end = math.min(i + segmentSize, visiblePoints.length);
-        if (end <= i + 1) break;
-        
-        final segmentPath = Path();
-        final pStart = jitterPoint(visiblePoints[i], i, visualTheme);
-        segmentPath.moveTo(pStart.dx, pStart.dy);
-        
-        for (int j = i + 1; j < end; j++) {
-          final p = jitterPoint(visiblePoints[j], j, visualTheme);
-          segmentPath.lineTo(p.dx, p.dy);
-        }
-
-        // Taper: sinusoidal multiplier over path progress
-        final double pathRatio = i / math.max(1, processedPoints.length - 1);
-        final double taper = 0.35 + 0.8 * math.sin(pathRatio * math.pi);
-        final pressure = taper * (0.9 + random.nextDouble() * 0.2);
-
-        final bodyPaint = Paint()
-          ..color = strokeColor.withValues(alpha: 0.22)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = baseWidth * pressure
-          ..strokeCap = StrokeCap.round;
-          
-        final corePaint = Paint()
-          ..color = strokeColor.withValues(alpha: 0.45)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = baseWidth * 0.4 * pressure
-          ..strokeCap = StrokeCap.round;
-          
-        canvas.drawPath(segmentPath, bodyPaint);
-        canvas.drawPath(segmentPath, corePaint);
-      }
-    } else {
-      final path = Path();
-      if (visiblePoints.isNotEmpty) {
-        final p0 = jitterPoint(visiblePoints.first, 0, visualTheme);
-        path.moveTo(p0.dx, p0.dy);
-        for (int i = 1; i < visiblePoints.length; i++) {
-          final p = jitterPoint(visiblePoints[i], i, visualTheme);
-          path.lineTo(p.dx, p.dy);
-        }
-      }
-      
-      if (visualTheme == AppVisualTheme.blueNeon) {
-        if (glowColor != null) {
-          final glowPaint = Paint()
-            ..color = glowColor!.withValues(alpha: 0.5)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = strokeWidth + glowRadius
-            ..strokeCap = StrokeCap.round
-            ..strokeJoin = StrokeJoin.round
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, glowRadius);
-          canvas.drawPath(path, glowPaint);
-        }
-        final strokePaint = Paint()
-          ..color = strokeColor
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = (animationStyle == 0) ? 2.0 : strokeWidth
-          ..strokeCap = StrokeCap.round
-          ..strokeJoin = StrokeJoin.round;
-        canvas.drawPath(path, strokePaint);
-      } else if (visualTheme == AppVisualTheme.pencil) {
-        final strokePaint = Paint()
-          ..color = strokeColor.withValues(alpha: 0.8)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = strokeWidth * 0.5
-          ..strokeCap = StrokeCap.square;
-        canvas.drawPath(path, strokePaint);
-      } else if (visualTheme == AppVisualTheme.childlike) {
-        final strokePaint = Paint()
-          ..color = strokeColor
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = strokeWidth * 1.5
-          ..strokeCap = StrokeCap.round
-          ..strokeJoin = StrokeJoin.round;
-        canvas.drawPath(path, strokePaint);
-      }
-    }
-
-    // 5. Draw Animated Tip
-    if (visiblePoints.isNotEmpty && progress < 1.0) {
-      final tip = visiblePoints.last;
-      
-      if (visualTheme == AppVisualTheme.sketchbook) {
-        final random = math.Random((progress * 2000).toInt()); 
-        
-        // Organic dot tip for Sketchbook
-        final tipPaint = Paint()
-          ..color = strokeColor.withValues(alpha: 0.8)
-          ..style = PaintingStyle.fill;
-          
-        // Draw a small solid dot at the tip
-        canvas.drawCircle(tip, strokeWidth * 1.2, tipPaint);
-        
-        // Add subtle organic "graphite" splatters
-        for (int i = 0; i < 3; i++) {
-          final dx = (random.nextDouble() - 0.5) * 5.0;
-          final dy = (random.nextDouble() - 0.5) * 5.0;
-          final r = random.nextDouble() * 1.5;
-          canvas.drawCircle(
-            Offset(tip.dx + dx, tip.dy + dy), 
-            r, 
-            Paint()..color = strokeColor.withValues(alpha: 0.3)
-          );
-        }
-      } else {
-        // Styled default tip with ELECTRIC neon glow (for Blue Neon/Childlike)
-        final tipPaint = Paint()..color = Colors.white..style = PaintingStyle.fill;
-        
-        if (glowColor != null) {
-          final outerGlow = Paint()
-            ..color = glowColor!.withValues(alpha: 0.45)
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, glowRadius * 4.0);
-          final midGlow = Paint()
-            ..color = glowColor!.withValues(alpha: 0.7)
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, glowRadius * 1.5);
-          final innerGlow = Paint()
-            ..color = strokeColor.withValues(alpha: 0.95)
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, glowRadius * 0.5);
-            
-          canvas.drawCircle(tip, strokeWidth * 6.0, outerGlow);
-          canvas.drawCircle(tip, strokeWidth * 3.0, midGlow);
-          canvas.drawCircle(tip, strokeWidth * 1.8, innerGlow);
-        }
-        
-        // Bright white core for intense neon "hot point" feel
-        canvas.drawCircle(tip, strokeWidth * 1.3, tipPaint);
-        canvas.drawCircle(tip, strokeWidth * 0.6, Paint()..color = Colors.cyanAccent.withValues(alpha: 0.8));
-      }
+    // ---- pencil tip while tracing
+    if (stroke == PencilStroke.trace && progress < 1.0 && visible.isNotEmpty) {
+      final tip = visible.last.last;
+      canvas.drawCircle(tip, w * 2.6,
+          Paint()..color = color.withValues(alpha: 0.18)..maskFilter = MaskFilter.blur(BlurStyle.normal, w));
+      canvas.drawCircle(tip, w * 1.05, Paint()..color = color);
+      canvas.drawCircle(tip, w * 0.45, Paint()..color = Colors.white.withValues(alpha: 0.85));
     }
   }
 
-  @override
-  bool shouldRepaint(covariant _PathPainter oldDelegate) {
-    return oldDelegate.progress != progress ||
-           oldDelegate.strokeColor != strokeColor ||
-           oldDelegate.pathPoints != pathPoints;
-  }
-}
+  Paint _line(Color c, double w) => Paint()
+    ..color = c
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = w
+    ..strokeCap = StrokeCap.round
+    ..strokeJoin = StrokeJoin.round
+    ..isAntiAlias = true;
 
-/// Animated version of PathAnimation that handles its own animation controller
-class AnimatedPathAnimation extends StatefulWidget {
-  /// The path points to trace (normalized 0-1 coordinates)
-  final List<Offset> pathPoints;
-  
-  /// Duration of the full animation
-  final Duration duration;
-  
-  /// Stroke color for the path
-  final Color strokeColor;
-  
-  /// Stroke width
-  final double strokeWidth;
-  
-  /// Optional glow color (if null, no glow)
-  final Color? glowColor;
-  
-  /// Whether to auto-start the animation
-  final bool autoStart;
-  
-  /// Callback when animation completes
-  final VoidCallback? onComplete;
-
-  const AnimatedPathAnimation({
-    super.key,
-    required this.pathPoints,
-    required this.duration,
-    this.strokeColor = Colors.white,
-    this.strokeWidth = 3.0,
-    this.glowColor,
-    this.autoStart = true,
-    this.onComplete,
-    this.visualTheme = AppVisualTheme.blueNeon,
-  });
-
-  /// The visual theme to use for rendering
-  final AppVisualTheme visualTheme;
-
-  @override
-  State<AnimatedPathAnimation> createState() => AnimatedPathAnimationState();
-}
-
-class AnimatedPathAnimationState extends State<AnimatedPathAnimation>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _animation;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      duration: widget.duration,
-      vsync: this,
+  void _paintPaperBody(Canvas canvas, Path body) {
+    canvas.drawPath(
+      body.shift(const Offset(0, 3)),
+      Paint()
+        ..color = const Color(0xFF3B3326).withValues(alpha: 0.07)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
     );
-    
-    _animation = CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeInOut,
+    canvas.drawPath(body, Paint()..color = const Color(0xFFFFFEFB).withValues(alpha: 0.92));
+  }
+
+  /// Pencil shading: a soft graphite tone plus fine diagonal hatching.
+  void _paintWash(Canvas canvas, Path region, Color c) {
+    final b = region.getBounds();
+    if (b.isEmpty) return;
+    final base = c.withValues(alpha: 1);
+    canvas.drawPath(
+      region,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [base.withValues(alpha: 0.13), base.withValues(alpha: 0.07)],
+        ).createShader(b),
     );
-    
-    _controller.addStatusListener((status) {
-      if (status == AnimationStatus.completed) {
-        widget.onComplete?.call();
-      }
-    });
-    
-    if (widget.autoStart) {
-      _controller.forward();
+    canvas.save();
+    canvas.clipPath(region);
+    final hatch = Paint()
+      ..color = base.withValues(alpha: 0.30)
+      ..strokeWidth = 0.8
+      ..strokeCap = StrokeCap.round;
+    const gap = 5.0;
+    for (var x = b.left - b.height; x < b.right; x += gap) {
+      canvas.drawLine(Offset(x, b.bottom), Offset(x + b.height, b.top), hatch);
     }
+    canvas.restore();
+  }
+
+  /// Copy of [pts] nudged along their normals by a slow, smooth wobble.
+  List<Offset> _wobble(List<Offset> pts, double amp, int seed) {
+    final out = <Offset>[];
+    final phase = seed * 1.7;
+    for (var i = 0; i < pts.length; i++) {
+      final a = pts[math.max(0, i - 1)];
+      final b = pts[math.min(pts.length - 1, i + 1)];
+      final t = b - a;
+      final len = t.distance;
+      final n = len == 0 ? Offset.zero : Offset(-t.dy / len, t.dx / len);
+      final k = amp * (0.6 + 0.4 * math.sin(i * 0.21 + phase)) * math.sin(i * 0.083 + phase);
+      out.add(pts[i] + n * (k + amp * 0.6));
+    }
+    return out;
   }
 
   @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  /// Start the animation
-  void start() {
-    _controller.forward(from: 0);
-  }
-
-  /// Pause the animation
-  void pause() {
-    _controller.stop();
-  }
-
-  /// Resume the animation
-  void resume() {
-    _controller.forward();
-  }
-
-  /// Reset the animation
-  void reset() {
-    _controller.reset();
-  }
-
-  /// Get current progress
-  double get progress => _animation.value;
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _animation,
-      builder: (context, child) {
-        return PathAnimation(
-          pathPoints: widget.pathPoints,
-          progress: _animation.value,
-          strokeColor: widget.strokeColor,
-          strokeWidth: widget.strokeWidth,
-          glowColor: widget.glowColor,
-          visualTheme: widget.visualTheme,
-        );
-      },
-    );
-  }
+  bool shouldRepaint(covariant _PencilPathPainter old) =>
+      old.progress != progress ||
+      old.color != color ||
+      old.width != width ||
+      old.fill != fill ||
+      old.stroke != stroke ||
+      old.viewport != viewport ||
+      !identical(old.pathPoints, pathPoints);
 }
