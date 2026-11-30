@@ -100,47 +100,37 @@ HAND = [(-8.5, -6), (-8.5, 0), (-11, 9), (-13, 19), (-13.2, 28), (-11, 34), (-8,
         (11.5, 40), (11.8, 26), (10.5, 13), (8.5, 0), (8.5, -6)]
 
 # Right foot, local: u across (+ = outward), v down from the ankle line (y = 676).
-# Right foot seen from the front, pointing at the viewer: foreshortened
-# (short and wide), toes seen end-on as short rounded tips with shallow gaps,
-# big toe lowest and the others stepping back towards the little toe.
+# Right foot seen from the front, toes pointing at the viewer. Proportions
+# follow a real foot: inner ankle bone higher than the outer one, a gentle
+# flare from ankle to toes (forefoot ~1.3x the ankle width), short toes
+# pressed together with small clefts only at the tips, big toe about a third
+# of the width, and the row of tips curving back towards the little toe.
 # Local: u across (+ = outward), v down from the ankle line.
-# Toes seen from the front: rounded tips, each partly tucked behind the one
-# in front, stepping back towards the little toe. (centre u, tip v, radius)
-TOES = [(-10.6, 61.0, 5.0), (-0.4, 59.4, 3.4), (7.0, 57.9, 3.2), (13.8, 56.0, 2.9),
-        (20.0, 53.4, 2.6)]
-
-
-def _toe_outline():
-    """Each toe is a full rounded tip; neighbours meet in a short pinched
-    cleft, so they read as separate toes rather than a wavy edge."""
-    pts = []
-    for i, (cu, tip, r) in enumerate(TOES):
-        cv = tip - r
-        start = 200 if i == 0 else 175
-        end = -10 if i == len(TOES) - 1 else 5
-        for th in np.linspace(math.radians(start), math.radians(end), 11):
-            pts.append((cu + r * math.cos(th), cv + r * math.sin(th)))
-        if i < len(TOES) - 1:
-            nu, ntip, nr = TOES[i + 1]
-            gap_u = ((cu + r) + (nu - nr)) / 2
-            gap_v = min(cv, ntip - nr) - 1.6
-            pts.append((gap_u, gap_v))
-    return pts
-
-
-FOOT = ([(-11, -10), (-11.6, 6), (-12.4, 18), (-13.8, 28), (-15.8, 40),
-         (-15.6, 48)]                       # inner edge runs straight into the big toe
-        + _toe_outline()
-        + [(22.6, 47.0), (22.0, 38), (18.6, 27), (14.8, 18), (12.6, 8), (11, -10)])
+FOOT = [
+    (-11.0, -10), (-11.4, 0), (-13.0, 5.5), (-12.6, 11),            # inner ankle bone (high)
+    (-12.8, 19), (-13.6, 27), (-14.4, 33),                          # inner edge to the big toe
+    (-14.2, 38.5), (-12.4, 42.2), (-9.0, 43.6), (-5.8, 43.2), (-3.8, 41.6),   # big toe, flat on the ground
+    (-3.25, 37.4), (-2.75, 37.4),                                    # cleft
+    (-2.0, 42.0), (0.6, 42.6), (3.0, 41.6),                         # 2nd
+    (3.65, 37.0), (4.15, 37.0),                                      # cleft
+    (4.8, 41.2), (7.4, 41.4), (9.4, 40.0),                          # 3rd
+    (9.9, 35.6), (10.35, 35.6),                                      # cleft
+    (11.0, 39.4), (13.4, 39.2), (15.2, 37.6),                       # 4th
+    (15.7, 33.4), (16.1, 33.4),                                      # cleft
+    (16.8, 36.8), (19.0, 36.2), (20.6, 34.2), (21.2, 31.6),         # little toe
+    # outer side of the foot, seen at an angle because the foot turns out
+    (21.0, 28.5), (19.2, 24.5), (16.6, 20.2), (14.4, 15.5), (14.0, 10.5),  # outer ankle bone (low)
+    (12.6, 7), (11.8, 2), (11.0, -10),
+]
 
 
 def fore(v):
-    """Foreshorten the top of the foot (seen from the front it is mostly
-    hidden); keep the toes their full height."""
-    return v * 0.58 if v < 50 else 29.0 + (v - 50) * 1.15
+    """FOOT is already drawn in perspective."""
+    return v
 
 
-FOOT_SOLE = fore(max(t[1] for t in TOES))
+FOOT_SOLE = 43.6
+
 
 
 # Right hand in the original pose (palm forward, thumb out, fingers slightly
@@ -399,7 +389,7 @@ def regions(sex, sil, parts):
 
 
 def inner_lines(sex, parts):
-    """No interior detail lines (the toes are part of the outline)."""
+    """No interior lines: everything is conveyed by the outline."""
     return []
 
 
