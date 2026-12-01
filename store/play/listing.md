@@ -12,7 +12,7 @@ Mind Art is a guided meditation app that invites you to draw what you notice. Cr
 FOUR GUIDED MEDITATIONS
 
 • Quick Scan – a short 3 or 6 minute pause to settle your breath and arrive in the moment.
-• Body Scan – a slow journey through the body, area by area. As each area is outlined and brought into focus, you tune in to how it feels and draw whatever you notice. Short (22 minute) and long (37 minute) sessions.
+• Body Scan – a slow journey through the body, area by area. As each area is outlined and brought into focus, you tune in to how it feels and draw whatever you notice. Beginner (37 minute) and Advanced (22 minute) sessions.
 • Transformation – touch the place in your body that needs attention and explore the sensation: its size, shape, colour and texture. Draw it, then ask for help from your own inner strength and wisdom and observe how it changes. Draw it again and compare the before and after.
 • Situational Processing – bring a challenging situation to mind, notice where you hold it in your body, and draw it. Then gently invite it to change, draw what you find, and compare the two images.
 

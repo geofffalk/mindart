@@ -125,8 +125,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final tiles = <(String, IconData, VoidCallback)>[
       ('Body Scan', Icons.accessibility_new_outlined, () => _openChoice('Body Scan', Icons.accessibility_new_outlined, [
-            ('Short session', byTitle('Body Scan - Short')),
-            ('Long session', byTitle('Body Scan - Long')),
+            ('Beginner', byTitle('Body Scan - Long')),
+            ('Advanced', byTitle('Body Scan - Short')),
           ])),
       ('Transformation', Icons.change_circle_outlined,
           () => _startMeditation(byTitle('Transformation'))),
