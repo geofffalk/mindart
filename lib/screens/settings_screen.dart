@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../config/theme.dart';
 import '../services/settings_service.dart';
 import '../models/visual_theme.dart';
+import '../main.dart' show applyStyle, markStyleChanged;
 
 /// Screen for managing user preferences and app settings
 class SettingsScreen extends StatefulWidget {
@@ -35,6 +36,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
       });
       _settingsService.setGender(value);
     }
+  }
+
+  void _onStyleChanged(AppVisualTheme? value) {
+    if (value == null || value == _selectedTheme) return;
+    _settingsService.setTheme(value);
+    markStyleChanged();
+    applyStyle(value); // restyles the whole app
   }
 
   @override
@@ -116,6 +124,48 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       activeColor: AppTheme.getPrimaryColor(_selectedTheme),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 8),
                     ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              // Appearance
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                child: Text(
+                  'Appearance',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: AppTheme.getPrimaryColor(_selectedTheme),
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 24),
+                decoration: BoxDecoration(
+                  color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white.withValues(alpha: 0.05) : AppTheme.surface,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white12 : Colors.black12),
+                ),
+                child: Column(
+                  children: [
+                    for (final (theme, blurb) in const [
+                      (AppVisualTheme.pencil, 'Ink on warm handmade paper'),
+                      (AppVisualTheme.blueNeon, 'Dark and electric, with glowing lines'),
+                    ]) ...[
+                      RadioListTile<AppVisualTheme>(
+                        title: Text(theme.displayName, style: TextStyle(color: AppTheme.inkText)),
+                        subtitle: Text(blurb, style: TextStyle(color: AppTheme.inkTextSoft, fontSize: 12)),
+                        value: theme,
+                        groupValue: _selectedTheme,
+                        onChanged: _onStyleChanged,
+                        activeColor: AppTheme.getPrimaryColor(_selectedTheme),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                      ),
+                      if (theme == AppVisualTheme.pencil)
+                        Divider(height: 1, color: AppTheme.divider),
+                    ],
                   ],
                 ),
               ),

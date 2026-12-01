@@ -1,4 +1,4 @@
-package org.maskmedia.mindart_flutter
+package uk.co.visualate.mindart
 
 import io.flutter.embedding.android.FlutterActivity
 

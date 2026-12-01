@@ -1,22 +1,34 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'config/theme.dart';
+import 'models/visual_theme.dart';
 import 'screens/home_screen.dart';
+import 'services/audio_recording_service.dart';
 import 'services/settings_service.dart';
+
+/// The app style; changing it restyles the whole app.
+final ValueNotifier<AppVisualTheme> appStyle = ValueNotifier(AppVisualTheme.pencil);
+
+void applyStyle(AppVisualTheme theme) {
+  AppTheme.current = theme;
+  // Solid status bar, matching the bottom navigation bar
+  SystemChrome.setSystemUIOverlayStyle(AppTheme.statusBarStyle);
+  appStyle.value = theme;
+}
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+  // Fonts are bundled in assets/google_fonts; never download them.
+  GoogleFonts.config.allowRuntimeFetching = false;
+  // never hold up the first frame on the audio system
+  await AudioRecordingService.usePlaybackAudio()
+      .timeout(const Duration(seconds: 2), onTimeout: () {});
+
   // Initialize settings service for user preferences
   await SettingsService().init();
+  applyStyle(SettingsService().getTheme());
 
-  // Solid status bar, matching the bottom navigation bar
-  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: AppTheme.surface,
-    statusBarIconBrightness: Brightness.dark,
-    statusBarBrightness: Brightness.light,
-  ));
-  
   runApp(const MindArtApp());
 }
 
@@ -25,14 +37,35 @@ class MindArtApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Load the current visual theme from settings
-    final visualTheme = SettingsService().getTheme();
-    
-    return MaterialApp(
-      title: 'MindArt',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.getThemeData(visualTheme),
-      home: const HomeScreen(),
+    return ValueListenableBuilder<AppVisualTheme>(
+      valueListenable: appStyle,
+      builder: (context, theme, _) => MaterialApp(
+        key: ValueKey(theme), // rebuild everything in the new style
+        title: 'Mind Art',
+        // no Android stretch/glow overscroll: lists stop firmly at their ends
+        scrollBehavior: const _FirmScroll(),
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.getThemeData(theme),
+        home: HomeScreen(initialTab: theme == AppTheme.current && _styleJustChanged ? 3 : 0),
+      ),
     );
   }
+}
+
+/// True after a style change, so the app reopens on the Settings tab.
+bool _styleJustChanged = false;
+void markStyleChanged() => _styleJustChanged = true;
+
+
+/// Scrolling that stops at the ends on every platform (Android's default
+/// overscroll stretches the content).
+class _FirmScroll extends MaterialScrollBehavior {
+  const _FirmScroll();
+
+  @override
+  Widget buildOverscrollIndicator(BuildContext context, Widget child, ScrollableDetails details) =>
+      child;
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) => const ClampingScrollPhysics();
 }

@@ -31,12 +31,15 @@ class SettingsService {
     await _prefs?.setString(_keyGender, gender);
   }
 
-  /// Get the current visual theme.
-  /// The app is pencil-only for now; other styles are disabled.
-  AppVisualTheme getTheme() => AppVisualTheme.pencil;
+  /// Get the current visual theme: Paper (pencil) or Neon Glow (blueNeon).
+  AppVisualTheme getTheme() {
+    final name = _prefs?.getString(_keyTheme);
+    return name == AppVisualTheme.blueNeon.name ? AppVisualTheme.blueNeon : AppVisualTheme.pencil;
+  }
 
-  /// Set the visual theme (ignored while the app is pencil-only)
+  /// Set the visual theme (Paper or Neon Glow)
   Future<void> setTheme(AppVisualTheme theme) async {
-    await _prefs?.setString(_keyTheme, AppVisualTheme.pencil.name);
+    final t = theme == AppVisualTheme.blueNeon ? AppVisualTheme.blueNeon : AppVisualTheme.pencil;
+    await _prefs?.setString(_keyTheme, t.name);
   }
 }

@@ -209,7 +209,7 @@ class _GalleryItemState extends State<_GalleryItem>
                               ),
                               child: Text(
                                 '${widget.session.drawingCount}',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
                                   color: AppTheme.calmBlue,
                                   fontWeight: FontWeight.bold,

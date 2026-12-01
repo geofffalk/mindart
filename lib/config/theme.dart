@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../models/visual_theme.dart';
 
@@ -19,7 +20,7 @@ class AppTheme {
   static Color getBackgroundColor(AppVisualTheme theme) {
     switch (theme) {
       case AppVisualTheme.blueNeon:
-        return const Color(0xFF0F1419);
+        return const Color(0xFF0A0F18);
       case AppVisualTheme.sketchbook:
         return const Color(0xFFF7F1E3);
       case AppVisualTheme.pencil:
@@ -33,7 +34,7 @@ class AppTheme {
   static Color getSurfaceColor(AppVisualTheme theme) {
     switch (theme) {
       case AppVisualTheme.blueNeon:
-        return const Color(0xFF1A2332);
+        return const Color(0xFF121B29);
       case AppVisualTheme.sketchbook:
         return const Color(0xFFD1CCC0);
       case AppVisualTheme.pencil:
@@ -47,7 +48,7 @@ class AppTheme {
   static Color getPrimaryColor(AppVisualTheme theme) {
     switch (theme) {
       case AppVisualTheme.blueNeon:
-        return const Color(0xFF4FB3BF);
+        return const Color(0xFF5CE1F0); // neon cyan
       case AppVisualTheme.sketchbook:
         return const Color(0xFF1E375A); // Darker Blue for "Sketchbook"
       case AppVisualTheme.pencil:
@@ -57,11 +58,33 @@ class AppTheme {
     }
   }
 
-  /// Subtle handmade-paper texture laid over the background gradient.
-  static const DecorationImage paperTexture = DecorationImage(
-    image: AssetImage('assets/images/paper_texture.png'),
-    fit: BoxFit.cover,
-  );
+  /// The style in use: Paper (pencil) or Neon Glow (blueNeon).
+  static AppVisualTheme current = AppVisualTheme.pencil;
+  static bool get isNeon => current == AppVisualTheme.blueNeon;
+
+  /// Subtle handmade-paper texture laid over the background (Paper only).
+  static DecorationImage? get paperTexture => isNeon
+      ? const DecorationImage(
+          // Neon Glow: faint grid and soft colour glows
+          image: AssetImage('assets/images/neon_backdrop.png'),
+          fit: BoxFit.cover,
+        )
+      : const DecorationImage(
+          image: AssetImage('assets/images/paper_texture.png'),
+          fit: BoxFit.cover,
+        );
+
+  /// Solid status bar matching the nav bar, with icons that read on it.
+  static SystemUiOverlayStyle get statusBarStyle => (isNeon
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark)
+      .copyWith(statusBarColor: surface);
+
+  /// The drawing sheet's colour.
+  static Color get sheet => isNeon ? const Color(0xFF0F1622) : const Color(0xFFFFFDF8);
+
+  /// The figure's line colour: graphite ink on paper, neon cyan in the dark.
+  static Color get figureInk => isNeon ? const Color(0xFF6FE7F5) : const Color(0xFF2B3340);
 
     /// Returns the background gradient for a specific theme
   static LinearGradient getBackgroundGradient(AppVisualTheme theme) {
@@ -70,7 +93,7 @@ class AppTheme {
         return const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF1A2332), Color(0xFF0F1419)],
+          colors: [Color(0xFF111A28), Color(0xFF070A11)], // night blue
         );
       case AppVisualTheme.sketchbook:
         return LinearGradient(
@@ -93,32 +116,32 @@ class AppTheme {
     }
   }
 
-  // Base colors for default access. The app is pencil-only, so these are the
-  // ink-and-paper palette (the old neon values are no longer used).
-  static const Color background = Color(0xFFF6F3EC);
-  static const Color surface = Color(0xFFFFFDF8);
-  static const Color card = Color(0xFFFFFDF8);
-  static const Color primary = Color(0xFF2C4C70);
-  static const Color primaryLight = Color(0xFF4A6C92);
-  static const Color primaryDark = Color(0xFF1F3654);
-  static const Color accent = Color(0xFFB3233B);
-  static const Color accentLight = Color(0xFFC8364E);
-  // Text is ink, not black: a deep ink navy, with softer tints of the same ink.
-  static const Color inkText = Color(0xFF243B58);
-  static const Color inkTextSoft = Color(0xFF576981);
-  static const Color inkTextMuted = Color(0xFF8592A3);
-  static const Color textPrimary = inkText;
-  static const Color textSecondary = inkTextSoft;
-  static const Color textTertiary = inkTextMuted;
+  // Base colours follow the current style (Paper or Neon Glow).
+  static Color get background => isNeon ? const Color(0xFF0A0F18) : const Color(0xFFF6F3EC);
+  static Color get surface => isNeon ? const Color(0xFF121B29) : const Color(0xFFFFFDF8);
+  static Color get card => surface;
+  static Color get primary => isNeon ? const Color(0xFF5CE1F0) : const Color(0xFF2C4C70);
+  static Color get primaryLight => isNeon ? const Color(0xFF9AF0FA) : const Color(0xFF4A6C92);
+  static Color get primaryDark => isNeon ? const Color(0xFF1C8FA0) : const Color(0xFF1F3654);
+  /// The call to action (paintbrush): crimson on paper, neon pink in the dark.
+  static Color get accent => isNeon ? const Color(0xFFFF3D8B) : const Color(0xFFB3233B);
+  static Color get accentLight => isNeon ? const Color(0xFFFF6FA9) : const Color(0xFFC8364E);
+  // Text: ink on paper; cool light tones in the dark.
+  static Color get inkText => isNeon ? const Color(0xFFE8F3FA) : const Color(0xFF243B58);
+  static Color get inkTextSoft => isNeon ? const Color(0xFFA9BED0) : const Color(0xFF576981);
+  static Color get inkTextMuted => isNeon ? const Color(0xFF6E8497) : const Color(0xFF8592A3);
+  static Color get textPrimary => inkText;
+  static Color get textSecondary => inkTextSoft;
+  static Color get textTertiary => inkTextMuted;
   static const Color textOnPrimary = Color(0xFFFFFFFF);
-  static const Color divider = Color(0x1F000000);
+  static Color get divider => isNeon ? const Color(0x1FFFFFFF) : const Color(0x1F000000);
   static const Color error = Color(0xFFB3233B);
   static const Color success = Color(0xFF3E7D5A);
 
   // Legacy names, mapped onto the same palette
-  static const Color calmBlue = Color(0xFF2C4C70);
-  static const Color primaryMedium = Color(0xFFFFFDF8);
-  static const Color highlight = Color(0xFFB3233B);
+  static Color get calmBlue => primary;
+  static Color get primaryMedium => surface;
+  static Color get highlight => accent;
   static const Color warmGold = Color(0xFFC79A3B);
   static const Color softPurple = Color(0xFF6A5A8C);
 

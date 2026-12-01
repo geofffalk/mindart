@@ -12,9 +12,15 @@ import 'dart:typed_data';
 
 /// Paint screen for drawing during meditation
 /// Ink and paper, matching the rest of the app.
-const Color _ink = Color(0xFF2C4C70);
-const Color _paper = Color(0xFFFFFDF8);
-const Color _chrome = Color(0xFFF4F1EA); // plain frame around the textured sheet
+// Neon: soft white icons, cyan only as a quiet highlight.
+Color get _ink => AppTheme.isNeon ? const Color(0xFFD3DEE9) : AppTheme.primary;
+Color get _selFill =>
+    AppTheme.isNeon ? AppTheme.primary.withValues(alpha: 0.16) : AppTheme.primary;
+Color get _selBorder =>
+    AppTheme.isNeon ? AppTheme.primary.withValues(alpha: 0.55) : AppTheme.primary;
+Color get _paper => AppTheme.surface;
+// plain frame around the sheet
+Color get _chrome => AppTheme.isNeon ? const Color(0xFF0B111B) : const Color(0xFFF4F1EA);
 
 class PaintScreen extends StatefulWidget {
   final int meditationId;
@@ -121,26 +127,16 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
       });
       _canvasKey.currentState?.brushSettings = _brushSettings;
       _saveColor(color); // Persist color
-      // after choosing a colour, go straight back to painting with it
-      if (_brushSettings.style != BrushStyle.pen) _onBrushStyleChanged(BrushStyle.pen);
+      // after choosing a colour, go back to a tool that uses it: the eraser
+      // switches to the brush, but the brush and fill stay as they were
+      if (_brushSettings.style == BrushStyle.eraser) _onBrushStyleChanged(BrushStyle.pen);
     }
   }
 
   void _onRecordAudio() async {
-    final result = await showDialog<Uint8List?>(
-      context: context,
-      builder: (context) => AudioRecordDialog(initialData: _audioData),
-    );
-    
-    if (result != null) {
-      setState(() {
-        _audioData = result;
-      });
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Audio note recorded')),
-        );
-      }
+    final result = await showVoiceNoteSheet(context, initialData: _audioData);
+    if (result != null && mounted) {
+      setState(() => _audioData = result);
     }
   }
 
@@ -177,19 +173,19 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
       builder: (context) => AlertDialog(
         backgroundColor: _paper,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Clear Canvas?', style: TextStyle(color: _ink, fontWeight: FontWeight.bold)),
-        content: const Text('This will erase your current drawing.', style: TextStyle(color: AppTheme.inkText)),
+        title: Text('Clear Canvas?', style: TextStyle(color: _ink, fontWeight: FontWeight.bold)),
+        content: Text('This will erase your current drawing.', style: TextStyle(color: AppTheme.inkText)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel', style: TextStyle(color: AppTheme.inkTextSoft)),
+            child: Text('Cancel', style: TextStyle(color: AppTheme.inkTextSoft)),
           ),
           TextButton(
             onPressed: () {
               Navigator.of(context).pop();
               _canvasKey.currentState?.clear();
             },
-            child: const Text('Clear', style: TextStyle(color: _ink, fontWeight: FontWeight.w600)),
+            child: Text('Clear', style: TextStyle(color: _ink, fontWeight: FontWeight.w600)),
           ),
         ],
       ),
@@ -246,7 +242,7 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).padding.bottom;
     return DecoratedBox(
-      decoration: const BoxDecoration(color: _chrome),
+      decoration: BoxDecoration(color: _chrome),
       child: Scaffold(
       backgroundColor: Colors.transparent,
       extendBodyBehindAppBar: false,
@@ -255,18 +251,18 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
         elevation: 0,
         scrolledUnderElevation: 0,
         foregroundColor: _ink,
-        systemOverlayStyle: SystemUiOverlayStyle.dark.copyWith(statusBarColor: AppTheme.surface),
-        iconTheme: const IconThemeData(color: _ink),
+        systemOverlayStyle: AppTheme.statusBarStyle,
+        iconTheme: IconThemeData(color: _ink),
         leading: IconButton(
-          icon: const Icon(Icons.close),
+          icon: Icon(Icons.close),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
           widget.drawingName ?? 'Your Expression',
-          style: const TextStyle(fontSize: 16, color: _ink, fontWeight: FontWeight.w600),
+          style: TextStyle(fontSize: 16, color: _ink, fontWeight: FontWeight.w600),
         ),
         actions: [
-          IconButton(icon: const Icon(Icons.undo), onPressed: _onUndo, tooltip: 'Undo'),
+          IconButton(icon: Icon(Icons.undo), onPressed: _onUndo, tooltip: 'Undo'),
           IconButton(icon: const Icon(Icons.delete_outline), onPressed: _onClear, tooltip: 'Clear'),
           Padding(
             padding: const EdgeInsets.only(right: 8),
@@ -282,8 +278,11 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
               label: const Text('Save',
                   style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
               style: TextButton.styleFrom(
-                backgroundColor: _ink,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                backgroundColor: _selFill,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                  side: AppTheme.isNeon ? BorderSide(color: _selBorder) : BorderSide.none,
+                ),
                 padding: const EdgeInsets.symmetric(horizontal: 16),
               ),
             ),
@@ -312,10 +311,10 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
                   child: Stack(
                     children: [
                       // the sheet: handmade paper (not part of the saved drawing)
-                      const Positioned.fill(
+                      Positioned.fill(
                         child: DecoratedBox(
                           decoration: BoxDecoration(
-                            color: kSheetColor,
+                            color: AppTheme.sheet,
                             image: AppTheme.paperTexture,
                           ),
                         ),
@@ -420,10 +419,10 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
           ),
           
           // Audio Note button
+          // a crimson dot shows a note is attached
           _ToolButton(
             icon: _audioData != null ? Icons.mic : Icons.mic_none,
-            isSelected: _audioData != null,
-            isSelectedColor: _ink,
+            badge: _audioData != null,
             onTap: _onRecordAudio,
           ),
         ],
@@ -476,10 +475,12 @@ class _ToolButton extends StatelessWidget {
   final Color? isSelectedColor;
   final VoidCallback onTap;
   final Widget? glyph;
+  final bool badge;
 
   const _ToolButton({
     required this.icon,
     this.glyph,
+    this.badge = false,
     this.color,
     this.isSelected = false,
     this.isSelectedColor,
@@ -489,8 +490,8 @@ class _ToolButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isColorButton = color != null;
-    
-    return GestureDetector(
+
+    final button = GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
@@ -499,10 +500,12 @@ class _ToolButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: isColorButton
               ? color
-              : (isSelected ? (isSelectedColor ?? _ink) : Colors.transparent),
+              : (isSelected ? (isSelectedColor ?? _selFill) : Colors.transparent),
           shape: BoxShape.circle,
           border: Border.all(
-            color: isSelected ? _ink : Colors.black.withValues(alpha: 0.15),
+            color: isSelected
+                ? _selBorder
+                : (AppTheme.isNeon ? Colors.white.withValues(alpha: 0.10) : Colors.black.withValues(alpha: 0.15)),
             width: isSelected ? 2 : 1,
           ),
           boxShadow: isColorButton ? [
@@ -520,6 +523,26 @@ class _ToolButton extends StatelessWidget {
           size: 20,
         ),
       ),
+    );
+    if (!badge) return button;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        button,
+        Positioned(
+          right: 1,
+          top: 1,
+          child: Container(
+            width: 12,
+            height: 12,
+            decoration: BoxDecoration(
+              color: AppTheme.accent,
+              shape: BoxShape.circle,
+              border: Border.all(color: _paper, width: 2),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -558,7 +581,7 @@ class _SliderRow extends StatelessWidget {
           width: 60,
           child: Text(
             label,
-            style: const TextStyle(color: AppTheme.inkText, fontSize: 12),
+            style: TextStyle(color: AppTheme.inkText, fontSize: 12),
           ),
         ),
         Expanded(
@@ -582,7 +605,7 @@ class _SliderRow extends StatelessWidget {
           width: 36,
           child: Text(
             displayValue,
-            style: const TextStyle(color: AppTheme.inkText, fontSize: 12),
+            style: TextStyle(color: AppTheme.inkText, fontSize: 12),
             textAlign: TextAlign.right,
           ),
         ),

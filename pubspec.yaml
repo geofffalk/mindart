@@ -1,7 +1,7 @@
 name: mindart_flutter
 description: MindArt - Guided meditation with painting interludes
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.0+6
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -11,6 +11,7 @@ dependencies:
     sdk: flutter
   cupertino_icons: ^1.0.6
   just_audio: ^0.9.36
+  audio_session: ^0.1.25
   sqflite: ^2.3.0
   path_provider: ^2.1.1
   share_plus: ^7.2.1
@@ -18,12 +19,12 @@ dependencies:
   google_fonts: ^6.1.0
   path: ^1.8.3
   # Enhanced paint screen
-  image_picker: ^1.0.7          # Photo library access
   flutter_sound: ^9.2.13        # Audio recording
   permission_handler: ^11.1.0   # Mic permissions
   flutter_svg: ^2.0.9           # SVG stencil rendering
   image: ^4.1.7                 # Pixel manipulation for fill/eyedropper
   shared_preferences: ^2.5.4
+  youtube_player_iframe: ^6.0.2
 
 dev_dependencies:
   flutter_test:
@@ -39,5 +40,6 @@ flutter:
     - assets/body_paths/
     - assets/images/
     - assets/images/body/
+    - assets/google_fonts/
 
     - assets/stencils/

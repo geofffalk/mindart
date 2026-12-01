@@ -25,7 +25,7 @@ class MeditationChoiceScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        gradient: AppTheme.getBackgroundGradient(AppVisualTheme.pencil),
+        gradient: AppTheme.getBackgroundGradient(AppTheme.current),
         image: AppTheme.paperTexture,
       ),
       child: Scaffold(
@@ -33,7 +33,7 @@ class MeditationChoiceScreen extends StatelessWidget {
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           foregroundColor: AppTheme.inkText,
-          systemOverlayStyle: SystemUiOverlayStyle.dark.copyWith(statusBarColor: AppTheme.surface),
+          systemOverlayStyle: AppTheme.statusBarStyle,
           elevation: 0,
           scrolledUnderElevation: 0,
         ),
@@ -93,7 +93,12 @@ class _OptionCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppTheme.inkText.withValues(alpha: 0.18)),
+            border: AppTheme.isNeon
+                ? Border.all(color: AppTheme.primary.withValues(alpha: 0.7), width: 1.5)
+                : Border.all(color: AppTheme.inkText.withValues(alpha: 0.18)),
+            boxShadow: AppTheme.isNeon
+                ? [BoxShadow(color: AppTheme.primary.withValues(alpha: 0.3), blurRadius: 16)]
+                : null,
           ),
           child: Row(
             children: [
@@ -133,7 +138,7 @@ class _OptionCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.play_circle_outline, size: 34, color: AppTheme.inkText),
+              Icon(Icons.play_circle_outline, size: 34, color: AppTheme.inkText),
             ],
           ),
         ),

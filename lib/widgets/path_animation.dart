@@ -3,7 +3,12 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../models/visual_theme.dart';
+import '../config/theme.dart';
 import '../utils/body_path_geometry.dart';
+
+/// Neon Glow line colours: a cyan-to-magenta gradient across the drawing.
+const Color _neonCyan = Color(0xFF5CE8F7);
+const Color _neonViolet = Color(0xFF9F8DFF);
 
 /// How a path is drawn in the pencil style.
 enum PencilStroke {
@@ -114,9 +119,15 @@ class _PencilPathPainter extends CustomPainter {
     this.dotted = false,
   });
 
+  // Neon Glow: lines carry a gradient and a soft halo.
+  bool _neon = false;
+  Rect _bounds = Rect.zero;
+
   @override
   void paint(Canvas canvas, Size size) {
     if (pathPoints.isEmpty) return;
+    _neon = AppTheme.isNeon;
+    _bounds = Offset.zero & size;
 
     // ---- map to canvas
     final mapping = FrameMapping.fit(size, viewport);
@@ -209,8 +220,11 @@ class _PencilPathPainter extends CustomPainter {
         // graphite halo, confident main line, light sketchy overdraw
         canvas.drawPath(
           main,
-          _line(color.withValues(alpha: color.a * 0.14), w * 2.2)
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, 1.2 * weight),
+          _neon
+              ? (_line(color.withValues(alpha: color.a * 0.55), w * 3.4)
+                ..maskFilter = MaskFilter.blur(BlurStyle.normal, 5 * weight))
+              : (_line(color.withValues(alpha: color.a * 0.14), w * 2.2)
+                ..maskFilter = MaskFilter.blur(BlurStyle.normal, 1.2 * weight)),
         );
         canvas.drawPath(main, _line(color.withValues(alpha: color.a * 0.92), w));
         canvas.drawPath(over, _line(color.withValues(alpha: color.a * 0.35), w * 0.4));
@@ -222,7 +236,12 @@ class _PencilPathPainter extends CustomPainter {
       final tip = visible.last.last;
       canvas.drawCircle(tip, w * 2.6,
           Paint()..color = color.withValues(alpha: 0.18)..maskFilter = MaskFilter.blur(BlurStyle.normal, w));
-      canvas.drawCircle(tip, w * 1.05, Paint()..color = color);
+      if (_neon) {
+        canvas.drawCircle(tip, w * 3.2, Paint()
+          ..color = _neonCyan.withValues(alpha: 0.5)
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, w * 2));
+      }
+      canvas.drawCircle(tip, w * 1.05, _ink(Paint()..color = color));
       canvas.drawCircle(tip, w * 0.45, Paint()..color = Colors.white.withValues(alpha: 0.85));
     }
   }
@@ -256,13 +275,18 @@ class _PencilPathPainter extends CustomPainter {
       }
       if (left.length < 2) continue;
       final poly = Path()..addPolygon([...left, ...right.reversed], true);
-      canvas.drawPath(poly, Paint()..color = c.withValues(alpha: c.a * 0.95));
+      if (_neon) {
+        canvas.drawPath(poly, _ink(Paint()
+          ..color = c.withValues(alpha: 0.6)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6)));
+      }
+      canvas.drawPath(poly, _ink(Paint()..color = c.withValues(alpha: c.a * 0.95)));
     }
   }
 
   /// Evenly spaced round dots along the whole path: a template to draw over.
   void _paintDots(Canvas canvas, List<List<Offset>> subpaths, Color c, double w) {
-    final paint = Paint()..color = c.withValues(alpha: c.a * 0.6);
+    final paint = _ink(Paint()..color = c.withValues(alpha: c.a * (_neon ? 0.75 : 0.6)));
     final r = math.max(0.75, w * 0.22);   // fine dots
     final gap = r * 4.2;
     for (final sp in subpaths) {
@@ -277,19 +301,46 @@ class _PencilPathPainter extends CustomPainter {
     }
   }
 
-  Paint _line(Color c, double w) => Paint()
+  Paint _line(Color c, double w) => _ink(Paint()
     ..color = c
     ..style = PaintingStyle.stroke
     ..strokeWidth = w
     ..strokeCap = StrokeCap.round
     ..strokeJoin = StrokeJoin.round
-    ..isAntiAlias = true;
+    ..isAntiAlias = true);
+
+  /// In Neon Glow, replace a paint's colour with the neon gradient (keeping
+  /// its opacity).
+  Paint _ink(Paint p) {
+    if (!_neon || _bounds.isEmpty) return p;
+    final a = p.color.a;
+    return p
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [_neonCyan.withValues(alpha: a), _neonCyan.withValues(alpha: a), _neonViolet.withValues(alpha: a)],
+        stops: const [0, 0.45, 1],
+      ).createShader(_bounds);
+  }
 
   /// Pencil shading: a soft graphite tone plus fine diagonal hatching.
   void _paintWash(Canvas canvas, Path region, Color c) {
     final b = region.getBounds();
     if (b.isEmpty) return;
     final base = c.withValues(alpha: 1);
+    if (_neon) {
+      canvas.drawPath(
+        region,
+        Paint()
+          ..shader = const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0x405CE8F7), Color(0x349F8DFF)],
+          ).createShader(b)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+      );
+      return;
+    }
     canvas.drawPath(
       region,
       Paint()

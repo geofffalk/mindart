@@ -8,11 +8,13 @@ import 'meditation_player_screen.dart';
 import 'meditation_choice_screen.dart';
 import 'gallery_screen.dart';
 import 'settings_screen.dart';
+import 'about_screen.dart';
 import '../services/settings_service.dart';
 
 /// Home screen showing list of available meditations
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final int initialTab;
+  const HomeScreen({super.key, this.initialTab = 0});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -21,7 +23,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final MeditationService _meditationService = MeditationService();
   final SettingsService _settingsService = SettingsService();
-  int _selectedIndex = 0;
+  late int _selectedIndex = widget.initialTab;
   late AppVisualTheme _visualTheme;
 
   @override
@@ -56,7 +58,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: isDark ? AppTheme.primaryDark : AppTheme.getSurfaceColor(_visualTheme),
+          color: AppTheme.getSurfaceColor(_visualTheme),
           boxShadow: [
             BoxShadow(
               color: isDark ? AppTheme.inkTextMuted : Colors.black12,
@@ -65,34 +67,38 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         ),
-        child: BottomNavigationBar(
-          currentIndex: _selectedIndex,
-          onTap: (index) {
-            setState(() {
-              _selectedIndex = index;
-              // Always refresh theme when navigating
-              _visualTheme = _settingsService.getTheme();
-            });
-          },
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          type: BottomNavigationBarType.fixed,
-          selectedItemColor: isDark ? AppTheme.calmBlue : AppTheme.getPrimaryColor(_visualTheme),
-          unselectedItemColor: isDark ? Colors.white54 : AppTheme.inkTextMuted,
-          items: const [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.self_improvement),
-              label: 'Meditate',
+        // Own bar (not BottomNavigationBar) so a two-line label stays centred
+        // and every icon stays on one line.
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 8, bottom: 6),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final (i, icon, label) in const [
+                  (0, Icons.self_improvement, 'Meditate'),
+                  (1, Icons.folder_outlined, 'Drawings'),
+                  (2, Icons.info_outline, 'About'),
+                  (3, Icons.settings_outlined, 'Settings'),
+                ])
+                  Expanded(
+                    child: _NavItem(
+                      icon: icon,
+                      label: label,
+                      selected: _selectedIndex == i,
+                      selectedColor: isDark ? AppTheme.calmBlue : AppTheme.getPrimaryColor(_visualTheme),
+                      color: isDark ? Colors.white.withValues(alpha: 0.78) : AppTheme.inkTextMuted,
+                      onTap: () => setState(() {
+                        _selectedIndex = i;
+                        // Always refresh theme when navigating
+                        _visualTheme = _settingsService.getTheme();
+                      }),
+                    ),
+                  ),
+              ],
             ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.folder_outlined),
-              label: 'Saved sessions',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.settings_outlined),
-              label: 'Settings',
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -105,6 +111,8 @@ class _HomeScreenState extends State<HomeScreen> {
       case 1:
         return GalleryScreen(visualTheme: _visualTheme);
       case 2:
+        return const AboutScreen();
+      case 3:
         return SettingsScreen(onThemeChanged: _refreshTheme);
       default:
         return _buildMeditationList();
@@ -116,16 +124,16 @@ class _HomeScreenState extends State<HomeScreen> {
     MeditationInfo byTitle(String t) => all.firstWhere((m) => m.title == t);
 
     final tiles = <(String, IconData, VoidCallback)>[
-      ('Relaxation', Icons.spa_outlined, () => _openChoice('Relaxation', Icons.spa_outlined, [
-            (null, byTitle('Relaxation - Short')), // labelled "N minute session"
-            (null, byTitle('Relaxation - Long')),
-          ])),
       ('Body Scan', Icons.accessibility_new_outlined, () => _openChoice('Body Scan', Icons.accessibility_new_outlined, [
             ('Short session', byTitle('Body Scan - Short')),
             ('Long session', byTitle('Body Scan - Long')),
           ])),
       ('Transformation', Icons.change_circle_outlined,
           () => _startMeditation(byTitle('Transformation'))),
+      ('Quick Scan', Icons.spa_outlined, () => _openChoice('Quick Scan', Icons.spa_outlined, [
+            (null, byTitle('Relaxation - Short')), // labelled "N minute session"
+            (null, byTitle('Relaxation - Long')),
+          ])),
       ('Situational\nProcessing', Icons.psychology_outlined,
           () => _startMeditation(byTitle('Situational Processing'))),
     ];
@@ -160,8 +168,8 @@ class _HomeScreenState extends State<HomeScreen> {
               crossAxisSpacing: 16,
               childAspectRatio: 1.0,
               children: [
-                for (final (label, icon, onTap) in tiles)
-                  _MeditationTile(label: label, icon: icon, onTap: onTap),
+                for (final (i, (label, icon, onTap)) in tiles.indexed)
+                  _MeditationTile(label: label, icon: icon, onTap: onTap, neonColour: _neonTile[i % 4]),
               ],
             ),
             const SizedBox(height: 36),
@@ -175,6 +183,13 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     });
   }
+
+  static const _neonTile = [
+    Color(0xFF5CE8F7), // cyan
+    Color(0xFFFF4FD8), // magenta
+    Color(0xFF9D7BFF), // violet
+    Color(0xFF7CFFB2), // mint
+  ];
 
   void _openChoice(String title, IconData icon, List<(String?, MeditationInfo)> options) {
     Navigator.of(context)
@@ -201,7 +216,9 @@ class _MeditationTile extends StatelessWidget {
   final String label;
   final IconData icon;
   final VoidCallback onTap;
-  const _MeditationTile({required this.label, required this.icon, required this.onTap});
+  final Color neonColour;
+  const _MeditationTile(
+      {required this.label, required this.icon, required this.onTap, required this.neonColour});
 
   @override
   Widget build(BuildContext context) {
@@ -214,22 +231,89 @@ class _MeditationTile extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: AppTheme.inkText.withValues(alpha: 0.16)),
+            border: AppTheme.isNeon
+                ? Border.all(color: neonColour.withValues(alpha: 0.75), width: 1.5)
+                : Border.all(color: AppTheme.inkText.withValues(alpha: 0.16)),
+            boxShadow: AppTheme.isNeon
+                ? [BoxShadow(color: neonColour.withValues(alpha: 0.35), blurRadius: 18, spreadRadius: 1)]
+                : null,
           ),
           padding: const EdgeInsets.all(16),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 44, color: AppTheme.inkText),
+              Icon(icon, size: 44, color: AppTheme.isNeon ? neonColour : AppTheme.inkText),
               const SizedBox(height: 14),
+              // whole words only: shrink to fit rather than wrap mid-word
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  softWrap: false,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.inkText,
+                        height: 1.2,
+                      ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+/// One tab of the bottom bar: icon with a centred label (up to two lines).
+class _NavItem extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final Color selectedColor;
+  final Color color;
+  final VoidCallback onTap;
+
+  const _NavItem({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.selectedColor,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = selected ? selectedColor : color;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label.replaceAll('\n', ' '),
+      excludeSemantics: true,
+      child: InkResponse(
+        onTap: onTap,
+        radius: 40,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, color: c, size: 26),
+              const SizedBox(height: 4),
               Text(
                 label,
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: AppTheme.inkText,
-                      height: 1.2,
-                    ),
+                maxLines: 2,
+                style: TextStyle(
+                  color: c,
+                  fontSize: 12.5,
+                  height: 1.15,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                ),
               ),
             ],
           ),

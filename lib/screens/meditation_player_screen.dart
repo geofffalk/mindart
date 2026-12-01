@@ -213,12 +213,12 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   // ---------------------------------------------------------------- pencil figure
 
   /// Graphite ink for the figure outline.
-  static const Color _ink = Color(0xFF2B3340);
+  static Color get _ink => AppTheme.figureInk;
 
   /// Body-scan regions. Everything is graphite: outlines and shading are
   /// pencil, not colour.
-  static const Color _graphite = _ink;
-  static const Map<String, Color> _regionColors = {
+  static Color get _graphite => _ink;
+  static Map<String, Color> get _regionColors => {
     'feet': _graphite, 'base': _graphite, 'sacral': _graphite, 'solarplexus': _graphite,
     'heart': _graphite, 'throat': _graphite, 'head': _graphite, 'crown': _graphite,
   };
@@ -241,6 +241,33 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   double _animationBudget(MeditationSegment segment, int pathCount) {
     if (segment.duration <= 0) return 60.0;
     return math.max(0.5, segment.duration * 0.85 / math.max(1, pathCount));
+  }
+
+  /// Relaxation ends by tracing the whole body outline: that last step's
+  /// tracing is paced to finish exactly as the meditation ends.
+  bool _tracingFillsStep(MeditationSegment segment) {
+    final m = _meditation;
+    if (m == null || m.segments.isEmpty) return false;
+    return m.title.startsWith('Relaxation') &&
+        identical(segment, m.segments.last) &&
+        segment.graphic.animationPathIds.isNotEmpty &&
+        segment.duration > 0;
+  }
+
+  /// How long to spend tracing one path of a segment.
+  double _pathSeconds(MeditationSegment segment, String pathId) {
+    final units = _timingUnits(pathId);
+    if (_tracingFillsStep(segment)) {
+      final total = _currentAnimationPaths.fold<int>(0, (a, id) => a + _timingUnits(id));
+      if (units == 0 || total == 0) return 0.05; // nothing to trace
+      // the whole step, less the start delay and a beat to see it complete
+      final available = segment.duration - segment.graphic.sequenceTiming / 1000.0 - 1.0;
+      return math.max(0.5, available * units / total);
+    }
+    // speed-based: points / (speed / 10), kept sane
+    var seconds = (units / (segment.graphic.animationSpeed.clamp(1, 9999) / 10.0)).clamp(0.5, 60.0);
+    // the drawing must complete within its step (with a little time to rest)
+    return math.min(seconds, _animationBudget(segment, _currentAnimationPaths.length));
   }
 
   /// Point counts of the original hand-traced paths. Tracing time is
@@ -316,7 +343,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     List<Offset> points,
     Rect viewport, {
     required PencilStroke stroke,
-    Color color = _ink,
+    Color? color,
     double width = 2.4,
     double progress = 1.0,
     Color? fill,
@@ -326,7 +353,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
       child: PathAnimation(
         pathPoints: points,
         progress: progress,
-        strokeColor: color,
+        strokeColor: color ?? _ink,
         strokeWidth: width,
         showFillOnComplete: fill != null,
         fillColor: fill,
@@ -373,9 +400,13 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     }
 
     if (_currentStrokePaths.contains('body_inner') && _loadedPaths['body_inner'] != null) {
-      // dotted, like the figure outline they belong to
+      // The nails match the outline they belong to: solid when the feet are
+      // highlighted (traced / shaded in Body Scan), dotted otherwise.
+      final feetHighlighted = _currentFillPaths.contains('feet') ||
+          (_allAnimationsComplete && _currentFillBitmapIds.contains('feet')) ||
+          (_currentAnimationPaths.contains('feet'));
       layers.add(_pencilLayer(_loadedPaths['body_inner']!, viewport,
-          stroke: PencilStroke.detail, width: 2.0, dotted: true));
+          stroke: PencilStroke.detail, width: 2.0, dotted: !feetHighlighted));
     }
 
     // 3. region outlines carried over from the previous step
@@ -682,14 +713,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
       // If speed is 100 and points is 1000, duration = 10s
       final firstPathId = _currentAnimationPaths.first;
       final firstPathPoints = _timingUnits(firstPathId);
-      
-      // Calculate speed-based duration (seconds)
-      // Dividing by speed/10 to get reasonable durations for standard CSVs
-      double calculatedSeconds = firstPathPoints / (segment.graphic.animationSpeed.clamp(1, 9999) / 10.0);
-      calculatedSeconds = calculatedSeconds.clamp(0.5, 60.0); // Keep it sane
-      // the drawing must complete within its step (with a little time to rest)
-      calculatedSeconds = math.min(calculatedSeconds,
-          _animationBudget(segment, _currentAnimationPaths.length));
+      final calculatedSeconds = _pathSeconds(segment, firstPathId);
       
       _pathAnimationController.duration = Duration(milliseconds: (calculatedSeconds * 1000).toInt());
       
@@ -723,7 +747,13 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     
     // Start fade animation for fading segments
     if (segment.segmentType == SegmentType.fading) {
-      _fadeAnimationController.duration = Duration(seconds: segment.duration);
+      // Body Scan ("Breathe out the feeling in this area"): the drawing fades
+      // in 4.5 s, leaving a pause before the next area. Transformation (a
+      // chosen location) keeps its slow fade across the whole step.
+      final fadeMs = _userLocationSrc == null
+          ? math.min(segment.duration * 1000, 4500)
+          : segment.duration * 1000;
+      _fadeAnimationController.duration = Duration(milliseconds: fadeMs);
       _fadeAnimationController.reverse(from: 1.0);
     } else if (_userLocationSrc != null && _fadesOutDrawing(segment)) {
       // before a new drawing: the previous one fades out quickly
@@ -807,10 +837,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
         // Start animating the next path
         final nextPathPoints = _timingUnits(nextPathId);
         final segment = _meditation!.currentSegment;
-        double nextCalculatedSeconds = nextPathPoints / (segment.graphic.animationSpeed.clamp(1, 9999) / 10.0);
-        nextCalculatedSeconds = nextCalculatedSeconds.clamp(0.5, 60.0);
-        nextCalculatedSeconds = math.min(nextCalculatedSeconds,
-            _animationBudget(segment, _currentAnimationPaths.length));
+        final nextCalculatedSeconds = _pathSeconds(segment, nextPathId);
         
         _pathAnimationController.duration = Duration(milliseconds: (nextCalculatedSeconds * 1000).toInt());
         debugPrint('Next path duration: ${nextCalculatedSeconds}s (Points: $nextPathPoints)');
@@ -977,7 +1004,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
           TextButton(
             onPressed: () {
               Navigator.of(context).pop();
-              Navigator.of(context).pop();
+              // leave the meditation: straight back to the main menu
+              Navigator.of(context).popUntil((route) => route.isFirst);
             },
             child: const Text('Finish'),
           ),
@@ -1007,12 +1035,12 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
                 top: 8,
                 right: 8,
                 child: Material(
-                  color: Colors.white,
+                  color: AppTheme.isNeon ? AppTheme.surface : Colors.white,
                   shape: const CircleBorder(),
                   elevation: 3,
                   shadowColor: Colors.black.withValues(alpha: 0.35),
                   child: IconButton(
-                    icon: const Icon(Icons.close, color: AppTheme.inkText),
+                    icon: Icon(Icons.close, color: AppTheme.inkText),
                     onPressed: () => _showExitConfirmation(),
                   ),
                 ),
@@ -1089,7 +1117,9 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
               currentStep: _meditation!.cursorPosition,
               stepFraction: segment.duration > 0 ? _segmentElapsed / segment.duration : 0,
               color: AppTheme.getPrimaryColor(_visualTheme),
-              trackColor: Colors.black.withValues(alpha: 0.08),
+              trackColor: AppTheme.isNeon
+                  ? Colors.white.withValues(alpha: 0.12)
+                  : Colors.black.withValues(alpha: 0.08),
             ),
           ),
         ),
@@ -1235,10 +1265,14 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
             ),
           ],
           gradient: LinearGradient(
-            colors: [
-              AppTheme.getPrimaryColor(_visualTheme),
-              AppTheme.getPrimaryColor(_visualTheme).withValues(alpha: 0.8),
-            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: AppTheme.isNeon
+                ? const [Color(0xFF5CE8F7), Color(0xFF9D7BFF)]
+                : [
+                    AppTheme.getPrimaryColor(_visualTheme),
+                    AppTheme.getPrimaryColor(_visualTheme).withValues(alpha: 0.8),
+                  ],
           ),
         ),
         child: Icon(
@@ -1318,7 +1352,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
 
   /// Builds a record button for RECORDING segments (matching original Android RecordButton)
   Widget _buildRecordButton() {
-    const primary = Color(0xFFB3233B); // crimson: the call to action
+    final primary = AppTheme.accent; // the call to action: crimson / neon pink
     return _Pressable(
       onTap: _launchPaintScreen,
       child: Container(
@@ -1329,10 +1363,12 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
           boxShadow: [
             BoxShadow(color: primary.withValues(alpha: 0.45), blurRadius: 18, spreadRadius: 3),
           ],
-          gradient: const LinearGradient(
+          gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFFC8364E), Color(0xFF9E1C32)],
+            colors: AppTheme.isNeon
+                ? const [Color(0xFFFF6FB5), Color(0xFFD62C8A)]
+                : const [Color(0xFFC8364E), Color(0xFF9E1C32)],
           ),
         ),
         child: const Icon(Icons.brush, size: 36, color: Colors.white),
@@ -1811,7 +1847,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
           TextButton(
             onPressed: () {
               Navigator.of(context).pop();
-              Navigator.of(context).pop();
+              // leave the meditation: straight back to the main menu
+              Navigator.of(context).popUntil((route) => route.isFirst);
             },
             child: Text(
               'Exit',

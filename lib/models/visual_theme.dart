@@ -7,11 +7,11 @@ enum AppVisualTheme {
   String get displayName {
     switch (this) {
       case AppVisualTheme.blueNeon:
-        return 'Blue Neon';
+        return 'Neon Glow';
       case AppVisualTheme.sketchbook:
         return 'Sketchbook';
       case AppVisualTheme.pencil:
-        return 'Pencil';
+        return 'Paper';
       case AppVisualTheme.childlike:
         return 'Childlike';
     }

@@ -93,6 +93,10 @@ class PaintCanvasPainter extends CustomPainter {
     for (int i = 1; i < drawnPath.points.length; i++) {
       path.lineTo(drawnPath.points[i].dx, drawnPath.points[i].dy);
     }
+    // a tap: a dot (a zero-length line with the brush's round cap)
+    if (drawnPath.points.length == 1) {
+      path.lineTo(drawnPath.points.first.dx + 0.01, drawnPath.points.first.dy);
+    }
     
     canvas.drawPath(path, drawnPath.paint);
   }
@@ -158,6 +162,7 @@ class PaintCanvasState extends State<PaintCanvas> {
 
   /// Clear the canvas
   void clear() {
+    _dotTimes.clear();
     setState(() {
       _paths.clear();
       _fills.clear();
@@ -170,6 +175,7 @@ class PaintCanvasState extends State<PaintCanvas> {
   /// Undo last stroke or fill (in order of creation)
   void undo() {
     if (_operationHistory.isEmpty) return;
+    _dotTimes.clear();
     
     setState(() {
       final lastOp = _operationHistory.removeLast();
@@ -208,41 +214,56 @@ class PaintCanvasState extends State<PaintCanvas> {
     }
   }
 
-  void _onPanStart(DragStartDetails details) {
+  Offset _toCanvas(Offset viewportPoint) =>
+      _transformationController.toScene(viewportPoint);
+
+  // Dots left by the taps of a double-tap are removed again (double-tap
+  // resets the zoom; it shouldn't also mark the drawing).
+  final List<DateTime> _dotTimes = []; // when each trailing dot was made
+  bool _discardStroke = false;
+  static const _doubleTapWindow = Duration(milliseconds: 600);
+
+  bool _isDot(DrawnPath p) =>
+      p.points.every((q) => (q - p.points.first).distance <= 6);
+
+  void _strokeStart(Offset p) {
+    _discardStroke = false;
     // Don't draw with fill tool - it uses taps
     if (_brushSettings.style == BrushStyle.fill) return;
-    
     setState(() {
+      _currentPath = DrawnPath(points: [p], settings: _brushSettings);
+    });
+  }
+
+  void _strokeMove(Offset p) {
+    if (_currentPath == null) return;
+    setState(() {
+      // Create a new DrawnPath with updated points to ensure repaint
       _currentPath = DrawnPath(
-        points: [details.localPosition],
-        settings: _brushSettings,
+        points: [..._currentPath!.points, p],
+        settings: _currentPath!.settings,
       );
     });
   }
 
-  void _onPanUpdate(DragUpdateDetails details) {
-    // Don't draw with fill tool
-    if (_brushSettings.style == BrushStyle.fill) return;
-    
-    if (_currentPath != null) {
-      setState(() {
-        // Create a new DrawnPath with updated points to ensure repaint
-        _currentPath = DrawnPath(
-          points: [..._currentPath!.points, details.localPosition],
-          settings: _currentPath!.settings,
-        );
-      });
+  void _strokeEnd() {
+    if (_currentPath == null) return;
+    if (_discardStroke) {
+      // the second tap of a double-tap
+      _discardStroke = false;
+      setState(() => _currentPath = null);
+      return;
     }
-  }
-
-  void _onPanEnd(DragEndDetails details) {
-    if (_currentPath != null) {
-      setState(() {
-        _paths.add(_currentPath!);
-        _operationHistory.add('path'); // Track operation order
-        _currentPath = null;
-      });
+    if (_isDot(_currentPath!)) {
+      _dotTimes.add(DateTime.now());
+    } else {
+      _dotTimes.clear();
     }
+    setState(() {
+      _paths.add(_currentPath!);
+      _operationHistory.add('path'); // Track operation order
+      _currentPath = null;
+    });
   }
 
   /// Perform flood fill at the given point using scanline algorithm
@@ -397,25 +418,39 @@ class PaintCanvasState extends State<PaintCanvas> {
       builder: (context, constraints) {
         _canvasSize = Size(constraints.maxWidth, constraints.maxHeight);
         
+        // Strokes come straight from raw touches, so they start exactly where
+        // the finger lands (a drag recogniser only starts after ~18 px of
+        // movement, losing the start of every stroke).
         return Listener(
           onPointerDown: (event) {
             _pointerCount++;
             if (_pointerCount > 1) {
-              setState(() => _isScaling = true);
+              // a second finger: this is a pinch, not a stroke
+              setState(() {
+                _isScaling = true;
+                _currentPath = null;
+              });
+            } else if (!_isScaling) {
+              _strokeStart(_toCanvas(event.localPosition));
             }
+          },
+          onPointerMove: (event) {
+            if (_pointerCount == 1 && !_isScaling) _strokeMove(_toCanvas(event.localPosition));
           },
           onPointerCancel: (event) {
             // a cancelled touch must not leave the finger count stuck, or
             // single-finger strokes get treated as a pinch and ignored
             _pointerCount = (_pointerCount - 1).clamp(0, 10);
+            if (_currentPath != null) setState(() => _currentPath = null);
             if (_pointerCount <= 1 && _isScaling) setState(() => _isScaling = false);
           },
           onPointerUp: (event) {
             _pointerCount = (_pointerCount - 1).clamp(0, 10);
-            if (_pointerCount <= 1) {
+            if (_pointerCount == 0 && !_isScaling) _strokeEnd();
+            if (_pointerCount <= 1 && _isScaling) {
               // Delay to let InteractiveViewer finish
               Future.delayed(const Duration(milliseconds: 100), () {
-                if (mounted) setState(() => _isScaling = false);
+                if (mounted && _pointerCount == 0) setState(() => _isScaling = false);
               });
             }
           },
@@ -426,7 +461,7 @@ class PaintCanvasState extends State<PaintCanvas> {
               transformationController: _transformationController,
               minScale: _minScale,
               maxScale: _maxScale,
-              panEnabled: _isZoomed,
+              panEnabled: false, // one finger draws; move the view with two
               scaleEnabled: true,
               onInteractionEnd: (details) {
                 final scale = _transformationController.value.getMaxScaleOnAxis();
@@ -439,9 +474,6 @@ class PaintCanvasState extends State<PaintCanvas> {
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTapUp: _isScaling ? null : _onTapUp,
-                  onPanStart: _isScaling ? null : _onPanStart,
-                  onPanUpdate: _isScaling ? null : _onPanUpdate,
-                  onPanEnd: _isScaling ? null : _onPanEnd,
                   child: Container(
                     decoration: BoxDecoration(
                       color: widget.backgroundColor,
@@ -479,6 +511,27 @@ class PaintCanvasState extends State<PaintCanvas> {
     _transformationController.value = Matrix4.identity();
     setState(() {
       _isZoomed = false;
+      // remove the dots this double-tap drew: the one in progress, and any
+      // just finished (at most both taps)
+      if (_currentPath != null) {
+        _currentPath = null;
+        _discardStroke = true;
+      }
+      final now = DateTime.now();
+      var removed = 0;
+      while (removed < 2 &&
+          _dotTimes.isNotEmpty &&
+          now.difference(_dotTimes.last) <= _doubleTapWindow &&
+          _paths.isNotEmpty &&
+          _operationHistory.isNotEmpty &&
+          _operationHistory.last == 'path' &&
+          _isDot(_paths.last)) {
+        _dotTimes.removeLast();
+        _operationHistory.removeLast();
+        _paths.removeLast();
+        removed++;
+      }
+      if (removed > 0) _paths = List.from(_paths);
     });
   }
 }

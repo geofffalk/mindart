@@ -91,8 +91,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
             },
           ),
           ListTile(
-            leading: const Icon(Icons.delete, color: AppTheme.highlight),
-            title: const Text('Delete', style: TextStyle(color: AppTheme.highlight)),
+            leading: Icon(Icons.delete, color: AppTheme.highlight),
+            title: Text('Delete', style: TextStyle(color: AppTheme.highlight)),
             onTap: () {
               Navigator.pop(context);
               _deleteSession(session);
@@ -119,7 +119,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
 
       await Share.shareXFiles(
         files,
-        text: 'My artwork from ${session.meditationTitle}',
+        text: 'My artwork from ${session.meditationTitle.replaceFirst('Relaxation', 'Quick Scan')}',
       );
     } catch (e) {
       if (mounted) {
@@ -147,7 +147,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete', style: TextStyle(color: AppTheme.highlight)),
+            child: Text('Delete', style: TextStyle(color: AppTheme.highlight)),
           ),
         ],
       ),
@@ -174,7 +174,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                    Text(
-                    'Saved sessions',
+                    'Drawings',
                     style: Theme.of(context).textTheme.displayMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: isDark ? Colors.white : AppTheme.inkText,
@@ -240,9 +240,9 @@ class SessionDetailScreen extends StatelessWidget {
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
-        systemOverlayStyle: SystemUiOverlayStyle.dark.copyWith(statusBarColor: AppTheme.surface),
+        systemOverlayStyle: AppTheme.statusBarStyle,
         iconTheme: IconThemeData(color: visualTheme == AppVisualTheme.blueNeon ? Colors.white : AppTheme.inkText),
-        title: Text(session.meditationTitle, style: TextStyle(color: visualTheme == AppVisualTheme.blueNeon ? Colors.white : AppTheme.inkText)),
+        title: Text(session.meditationTitle.replaceFirst('Relaxation', 'Quick Scan'), style: TextStyle(color: visualTheme == AppVisualTheme.blueNeon ? Colors.white : AppTheme.inkText)),
         actions: [
           IconButton(
             icon: const Icon(Icons.share),
@@ -337,7 +337,7 @@ class SessionDetailScreen extends StatelessWidget {
 
       await Share.shareXFiles(
         files,
-        text: 'My artwork from ${session.meditationTitle}',
+        text: 'My artwork from ${session.meditationTitle.replaceFirst('Relaxation', 'Quick Scan')}',
       );
     } catch (e) {
       if (context.mounted) {
