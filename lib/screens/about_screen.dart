@@ -115,7 +115,7 @@ class _InterviewVideoState extends State<_InterviewVideo> {
         videoId: _videoId,
         autoPlay: true,
         params: const YoutubePlayerParams(
-          showFullscreenButton: true,
+          showFullscreenButton: false,
           strictRelatedVideos: true,
         ),
       );
@@ -139,7 +139,13 @@ class _InterviewVideoState extends State<_InterviewVideo> {
           child: AspectRatio(
             aspectRatio: 16 / 9,
             child: _controller != null
-                ? YoutubePlayer(controller: _controller!, aspectRatio: 16 / 9)
+                // no fullscreen: the app is portrait-only, so it can't rotate
+                ? YoutubePlayer(
+                    controller: _controller!,
+                    aspectRatio: 16 / 9,
+                    autoFullScreen: false,
+                    enableFullScreenOnVerticalDrag: false,
+                  )
                 : Material(
                     color: Colors.black,
                     child: InkWell(
