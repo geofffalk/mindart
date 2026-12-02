@@ -119,12 +119,12 @@ class _InterviewVideoState extends State<_InterviewVideo> {
       videoId: _videoId,
       autoPlay: true,
       params: const YoutubePlayerParams(
-        showFullscreenButton: false,
+        showFullscreenButton: true, // YouTube's own button, in its control bar
         strictRelatedVideos: true,
       ),
     );
     // The player only resizes itself for fullscreen; turning the screen is
-    // up to the app. From the button: go landscape and hide the system bars.
+    // up to the app. From YouTube's button: go landscape and hide the system bars.
     // From rotating the phone: it's already landscape, so leave rotation free
     // (rotating back exits).
     controller.setFullScreenListener((fullscreen) {
@@ -166,9 +166,9 @@ class _InterviewVideoState extends State<_InterviewVideo> {
           child: AspectRatio(
             aspectRatio: 16 / 9,
             child: _controller != null
-                // Fullscreen: the button under the video, rotating to
-                // landscape, or swiping up; exit with the button, rotating
-                // back, swiping down or Back.
+                // Fullscreen: YouTube's fullscreen button or rotating to
+                // landscape; exit with the corner button (YouTube's icon
+                // doesn't change in fullscreen), rotating back or Back.
                 ? YoutubePlayer(
                     controller: _controller!,
                     aspectRatio: 16 / 9,
@@ -222,20 +222,7 @@ class _InterviewVideoState extends State<_InterviewVideo> {
                   ),
           ),
         ),
-        const SizedBox(height: 8),
-        if (_controller != null)
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              style: TextButton.styleFrom(
-                foregroundColor: AppTheme.inkText,
-                visualDensity: VisualDensity.compact,
-              ),
-              onPressed: () => _controller!.enterFullScreen(),
-              icon: const Icon(Icons.fullscreen_rounded),
-              label: const Text('Full screen'),
-            ),
-          ),
+        const SizedBox(height: 12),
         Text(
           'Transformative Mindfulness: an interview with Dekyi-Lee Oldershaw',
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(

@@ -138,9 +138,9 @@ class _GalleryScreenState extends State<GalleryScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = widget.visualTheme == AppVisualTheme.blueNeon;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
+    // the title, count and Edit scroll with the drawings, so the drawings
+    // get the whole screen (landscape especially)
+    final header =
         Padding(
           padding: const EdgeInsets.fromLTRB(24, 20, 24, 16),
           child: Row(
@@ -178,13 +178,17 @@ class _GalleryScreenState extends State<GalleryScreen> {
                 ),
             ],
           ),
-        ),
+        );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
         Expanded(
           child: _isLoading
-              ? const Center(child: CircularProgressIndicator())
+              ? Column(children: [header, const Expanded(child: Center(child: CircularProgressIndicator()))])
               : RefreshIndicator(
                   onRefresh: _loadSessions,
                   child: GalleryGrid(
+                    header: header,
                     sessions: _sessions,
                     onSessionTap: _onSessionTap,
                     onSessionLongPress: _onSessionLongPress,

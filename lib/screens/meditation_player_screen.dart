@@ -244,7 +244,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   }
 
   /// Relaxation ends by tracing the whole body outline: that last step's
-  /// tracing is paced to finish exactly as the meditation ends.
+  /// tracing is paced to finish 10 seconds before the meditation ends.
   bool _tracingFillsStep(MeditationSegment segment) {
     final m = _meditation;
     if (m == null || m.segments.isEmpty) return false;
@@ -260,8 +260,9 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     if (_tracingFillsStep(segment)) {
       final total = _currentAnimationPaths.fold<int>(0, (a, id) => a + _timingUnits(id));
       if (units == 0 || total == 0) return 0.05; // nothing to trace
-      // the whole step, less the start delay and a beat to see it complete
-      final available = segment.duration - segment.graphic.sequenceTiming / 1000.0 - 1.0;
+      // the whole step, less the start delay and 10 s to rest on the
+      // completed figure before the meditation ends
+      final available = segment.duration - segment.graphic.sequenceTiming / 1000.0 - 10.0;
       return math.max(0.5, available * units / total);
     }
     // speed-based: points / (speed / 10), kept sane
@@ -1100,7 +1101,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
                 child: Column(
                   children: [
                     Expanded(
-                      child: Center(child: SingleChildScrollView(child: info.first)),
+                      child: info.first, // fills the space; long steps shrink to fit
                     ),
                     ...info.skip(1),
                   ],
@@ -1133,24 +1134,54 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
         return Center(child: _buildAnimationArea(segment));
       });
 
+  TextStyle get _wordsStyle => Theme.of(context).textTheme.titleMedium!.copyWith(
+        color: _visualTheme == AppVisualTheme.blueNeon ? Colors.white : AppTheme.inkText,
+        height: 1.3,
+      );
+
+  /// A step's words at the normal size, or smaller (down to 70%) when that
+  /// is what it takes to fit the space: never cut off, never scrolled.
+  Widget _fittedWords(String text) => LayoutBuilder(builder: (context, box) {
+        final base = _wordsStyle;
+        final scaler = MediaQuery.textScalerOf(context);
+        double heightAt(double size) => (TextPainter(
+              text: TextSpan(text: text, style: base.copyWith(fontSize: size)),
+              textAlign: TextAlign.center,
+              textDirection: TextDirection.ltr,
+              textScaler: scaler,
+            )..layout(maxWidth: box.maxWidth))
+            .height;
+        var size = base.fontSize!;
+        final smallest = size * 0.7;
+        if (box.maxHeight.isFinite) {
+          while (size > smallest && heightAt(size) > box.maxHeight) {
+            size -= 0.5;
+          }
+        }
+        return Center(
+          child: Text(
+            text,
+            style: base.copyWith(fontSize: size),
+            textAlign: TextAlign.center,
+            overflow: TextOverflow.ellipsis, // only below 70%
+            maxLines: box.maxHeight.isFinite
+                ? math.max(1, (box.maxHeight / scaler.scale(size * 1.3)).floor())
+                : null,
+          ),
+        );
+      });
+
   /// The words, time, progress and controls under (or beside) the figure.
   List<Widget> _playerInfo(MeditationSegment segment, {required bool landscape}) {
     return [
-        // Fixed height text area - 5 lines max, prevents animation area from moving
+        // The words. Portrait: a fixed-height box (four lines at the
+        // reader's text size, at least 100), so the figure never moves.
+        // Landscape: the space above the controls. Long steps shrink to fit.
         SizedBox(
-          height: landscape ? null : 100, // portrait: fixed, so the figure doesn't move
+          height: landscape ? null : math.max(100.0, MediaQuery.textScalerOf(context).scale(_wordsStyle.fontSize!) * 1.3 * 4),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Text(
-              segment.description,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: _visualTheme == AppVisualTheme.blueNeon ? Colors.white : AppTheme.inkText,
-                height: 1.3,
-              ),
-              textAlign: TextAlign.center,
-              maxLines: 5,
-              overflow: TextOverflow.ellipsis,
-            ),
+            child: _fittedWords(segment.description),
           ),
         ),
 
@@ -1644,8 +1675,9 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
       return Center(
         child: Text(
           'No drawings to review',
+          textAlign: TextAlign.center,
           style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.7),
+            color: AppTheme.inkTextMuted, // readable on paper and on neon
             fontSize: 18,
           ),
         ),
@@ -1922,10 +1954,8 @@ class _BreathingCircleState extends State<_BreathingCircle>
             ? 0.6 + (progress * 1.6)  // 0.6 -> 1.4 (inhale)
             : 1.4 - ((progress - 0.5) * 1.6);  // 1.4 -> 0.6 (exhale)
         
-        final primaryColor = widget.visualTheme == AppVisualTheme.blueNeon 
-            ? AppTheme.getPrimaryColor(widget.visualTheme)
-            : AppTheme.getPrimaryColor(widget.visualTheme); // Use same for now, but ensure it's theme-aware
-            
+        final c = AppTheme.getPrimaryColor(widget.visualTheme);
+        final neon = widget.visualTheme == AppVisualTheme.blueNeon;
         return Transform.scale(
           scale: breathScale,
           child: Container(
@@ -1933,12 +1963,17 @@ class _BreathingCircleState extends State<_BreathingCircle>
             height: 100,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: AppTheme.getPrimaryColor(widget.visualTheme).withValues(alpha: 0.4),
+              // Paper: solid ink with a slightly lighter edge, so it reads
+              // clearly on the paper; Neon: a brighter fill that glows
+              gradient: RadialGradient(colors: [
+                c.withValues(alpha: neon ? 0.75 : 0.92),
+                c.withValues(alpha: neon ? 0.5 : 0.78),
+              ]),
               boxShadow: [
                 BoxShadow(
-                  color: AppTheme.getPrimaryColor(widget.visualTheme).withValues(alpha: 0.3),
-                  blurRadius: 30,
-                  spreadRadius: 10,
+                  color: c.withValues(alpha: neon ? 0.45 : 0.18),
+                  blurRadius: neon ? 30 : 16,
+                  spreadRadius: neon ? 10 : 2,
                 ),
               ],
             ),

@@ -1,6 +1,9 @@
-// Every main screen must lay out without overflow in portrait and landscape,
-// on small and large devices, in both styles.
+// Every main screen and panel must lay out without overflow, and without
+// breaking a word across lines, in portrait and landscape, on small and
+// large devices, in both styles. Text is measured with the app's real fonts.
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -15,27 +18,73 @@ import 'package:mindart_flutter/screens/settings_screen.dart';
 import 'package:mindart_flutter/services/meditation_service.dart';
 import 'package:mindart_flutter/services/settings_service.dart';
 import 'package:mindart_flutter/widgets/audio_record_dialog.dart';
+import 'package:mindart_flutter/widgets/hsl_color_picker.dart';
+import 'package:mindart_flutter/widgets/meditation_icon.dart';
 
-/// Logical sizes: phone portrait/landscape, small Android landscape, iPad.
+/// Logical sizes: small phones (iPhone SE, small Android), iPhone 17,
+/// small landscape, iPad.
 const sizes = {
+  'small portrait': Size(360, 640),
+  'iPhone SE portrait': Size(375, 667),
+  'iPhone SE landscape': Size(667, 375),
   'phone portrait': Size(402, 874),
   'phone landscape': Size(874, 402),
   'small landscape': Size(640, 360),
   'iPad landscape': Size(1194, 834),
 };
 
+/// The app's bundled fonts, under the family names google_fonts uses.
+const _fonts = {
+  'Inter': {'regular': 'Regular', '500': 'Medium', '600': 'SemiBold', '700': 'Bold'},
+  'Outfit': {'regular': 'Regular', '500': 'Medium', '600': 'SemiBold', '700': 'Bold'},
+  'Caveat': {'regular': 'Regular', '500': 'Medium', '600': 'SemiBold', '700': 'Bold'},
+};
+
+Future<void> _loadFonts() async {
+  for (final MapEntry(key: family, value: weights) in _fonts.entries) {
+    for (final MapEntry(key: w, value: file) in weights.entries) {
+      final loader = FontLoader('${family}_$w')
+        ..addFont(rootBundle.load('assets/google_fonts/$family-$file.ttf'));
+      await loader.load();
+    }
+  }
+  // text without a google font (Material defaults) measured with Inter,
+  // close to the system fonts on iOS and Android
+  for (final w in ['Roboto', '.SF UI Text', '.SF UI Display']) {
+    await (FontLoader(w)..addFont(rootBundle.load('assets/google_fonts/Inter-Regular.ttf'))).load();
+  }
+}
+
+/// Fails if any word on screen is split across two lines (e.g. "Don / e").
+void expectNoBrokenWords(WidgetTester tester) {
+  for (final e in find.byType(RichText).evaluate()) {
+    final r = e.renderObject;
+    if (r is! RenderParagraph || !r.hasSize) continue;
+    final text = r.text.toPlainText();
+    // a line may break after a hyphen ("self-/healing"), never inside a word
+    for (final m in RegExp(r'[^\s\-–—/]+').allMatches(text)) {
+      final boxes = r.getBoxesForSelection(TextSelection(baseOffset: m.start, extentOffset: m.end));
+      final tops = boxes.map((b) => b.top.round()).toSet();
+      expect(tops.length <= 1, isTrue, reason: 'word "${m.group(0)}" is broken across lines in "$text"');
+    }
+  }
+}
+
 void main() {
   setUpAll(() async {
+    await _loadFonts();
     GoogleFonts.config.allowRuntimeFetching = false;
     SharedPreferences.setMockInitialValues({});
     TestWidgetsFlutterBinding.ensureInitialized();
     await SettingsService().init();
   });
 
-  Future<void> pumpAt(WidgetTester tester, Size size, Widget screen) async {
+  Future<void> pumpAt(WidgetTester tester, Size size, Widget screen, {double textScale = 1}) async {
     tester.view.devicePixelRatio = 3;
     tester.view.physicalSize = size * 3;
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
     addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await tester.pumpWidget(MaterialApp(theme: AppTheme.getThemeData(AppTheme.current), home: screen));
     await tester.pump(const Duration(milliseconds: 500));
   }
@@ -49,22 +98,50 @@ void main() {
     'settings': () => const Scaffold(body: SettingsScreen()),
     'choice': () => MeditationChoiceScreen(
           title: 'Body Scan',
-          icon: Icons.accessibility_new_outlined,
+          icon: quickScanIcon,
           options: [('Beginner', info('Body Scan - Long')), ('Advanced', info('Body Scan - Short'))],
         ),
     'paint': () => const PaintScreen(meditationId: 1, meditationTitle: 't', sessionTime: 1, drawingIndex: 0),
     'voice note': () => const Scaffold(body: Align(alignment: Alignment.bottomCenter, child: AudioRecordDialog())),
   };
 
+  /// Panels opened from the paint screen.
+  final panels = <String, void Function(BuildContext)>{
+    'pen panel': (c) => showAdvancedColorPicker(c, title: 'Pen', currentColor: Colors.red,
+        recentColors: const [Colors.red, Colors.blue, Colors.green]),
+    'fill panel': (c) => showAdvancedColorPicker(c, title: 'Fill', currentColor: Colors.blue, showThickness: false),
+    'eraser sheet': (c) => showSizeSheet(c, title: 'Eraser size', value: 20),
+  };
+
+  // Android at standard text size, and iPhone with Larger Text (1.3x,
+  // about iOS's largest non-accessibility size)
+  const variants = {'': (TargetPlatform.android, 1.0), ', iOS larger text': (TargetPlatform.iOS, 1.3)};
+  for (final MapEntry(key: variantName, value: (platform, textScale)) in variants.entries) {
   for (final style in [AppVisualTheme.pencil, AppVisualTheme.blueNeon]) {
     for (final MapEntry(key: name, value: build) in screens.entries) {
       for (final MapEntry(key: sizeName, value: size) in sizes.entries) {
-        testWidgets('$name, $sizeName, ${style.name}: no overflow', (tester) async {
+        testWidgets('$name, $sizeName, ${style.name}$variantName: no overflow', (tester) async {
           AppTheme.current = style;
-          await pumpAt(tester, size, build());
+          await pumpAt(tester, size, build(), textScale: textScale);
           expect(tester.takeException(), isNull);
-        });
+          expectNoBrokenWords(tester);
+        }, variant: TargetPlatformVariant.only(platform));
       }
     }
+    for (final MapEntry(key: name, value: open) in panels.entries) {
+      for (final MapEntry(key: sizeName, value: size) in sizes.entries) {
+        testWidgets('$name, $sizeName, ${style.name}$variantName: no overflow', (tester) async {
+          AppTheme.current = style;
+          await pumpAt(tester, size, Scaffold(body: Builder(
+            builder: (c) => Center(child: TextButton(onPressed: () => open(c), child: const Text('open'))),
+          )), textScale: textScale);
+          await tester.tap(find.text('open'));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          expectNoBrokenWords(tester);
+        }, variant: TargetPlatformVariant.only(platform));
+      }
+    }
+  }
   }
 }

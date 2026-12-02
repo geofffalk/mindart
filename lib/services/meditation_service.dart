@@ -48,32 +48,34 @@ class MeditationService {
     ),
     MeditationInfo(
       id: 4,
-      title: 'Transformation',
+      title: 'Transformation - Long', // Beginner (Body Area Transformation)
       description: 'Transformation meditation for emotional release',
       assetPath: 'assets/meditations/meditation_4.json',
     ),
     MeditationInfo(
       id: 5,
-      title: 'Situational Processing',
+      title: 'Situational Processing - Situations',
       description: 'Process difficult situations mindfully',
-      assetPath: 'assets/meditations/meditation_5.json',
+      // "Transforming a situation": the original app's Situations button
+      // (tag 7). Until Dec 2026 this wrongly pointed at meditation_5.
+      assetPath: 'assets/meditations/meditation_7.json',
     ),
     MeditationInfo(
       id: 6,
-      title: 'Pain Management',
-      description: 'Meditation for physical discomfort',
+      title: 'Situational Processing - Emotions',
+      description: 'Transforming an emotion',
       assetPath: 'assets/meditations/meditation_6.json',
     ),
     MeditationInfo(
       id: 7,
-      title: 'Sadness Processing',
-      description: 'Gentle meditation for emotional healing',
-      assetPath: 'assets/meditations/meditation_7.json',
+      title: 'Transformation - Short', // Advanced (Quick Transformation)
+      description: 'A shorter Transformation',
+      assetPath: 'assets/meditations/meditation_5.json',
     ),
     MeditationInfo(
       id: 8,
-      title: 'Ask For Help',
-      description: 'Meditation for seeking inner guidance',
+      title: 'Situational Processing - Discomfort',
+      description: 'Transforming discomfort',
       assetPath: 'assets/meditations/meditation_8.json',
     ),
   ];

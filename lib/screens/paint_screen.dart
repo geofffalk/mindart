@@ -47,7 +47,7 @@ class PaintScreen extends StatefulWidget {
   State<PaintScreen> createState() => _PaintScreenState();
 }
 
-class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStateMixin {
+class _PaintScreenState extends State<PaintScreen> {
   final GlobalKey<PaintCanvasState> _canvasKey = GlobalKey();
   final DatabaseService _databaseService = DatabaseService();
   
@@ -61,26 +61,14 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
   double _eraserSize = BrushStyle.eraser.defaultSize;
   List<Color> _recentColors = []; // shared by pen and fill
   bool _isSaving = false;
-  bool _isToolbarExpanded = false;
   Offset _toolbarPosition = const Offset(16, double.infinity); // Will be positioned at bottom
   double _lastScale = 1.0; // Track pinch gesture scale
   
-  late AnimationController _toolbarAnimController;
-  late Animation<double> _toolbarAnimation;
   Uint8List? _audioData;
 
   @override
   void initState() {
     super.initState();
-    _toolbarAnimController = AnimationController(
-      duration: const Duration(milliseconds: 250),
-      vsync: this,
-    );
-    _toolbarAnimation = CurvedAnimation(
-      parent: _toolbarAnimController,
-      curve: Curves.easeOutCubic,
-    );
-    
     // Load each tool's saved settings
     _loadToolSettings();
   }
@@ -110,7 +98,6 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
   @override
   void dispose() {
     if (_fullscreenLandscape == true) _showSystemBars();
-    _toolbarAnimController.dispose();
     super.dispose();
   }
 
@@ -209,34 +196,11 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
     _saveToolSettings();
   }
 
-  void _toggleToolbar() {
-    setState(() => _isToolbarExpanded = !_isToolbarExpanded);
-    if (_isToolbarExpanded) {
-      _toolbarAnimController.forward();
-    } else {
-      _toolbarAnimController.reverse();
-    }
-  }
-
   void _onRecordAudio() async {
     final result = await showVoiceNoteSheet(context, initialData: _audioData);
     if (result != null && mounted) {
       setState(() => _audioData = result);
     }
-  }
-
-  void _onSizeChanged(double size) {
-    setState(() {
-      _brushSettings = _brushSettings.copyWith(size: size);
-    });
-    _canvasKey.currentState?.brushSettings = _brushSettings;
-  }
-
-  void _onOpacityChanged(double opacity) {
-    setState(() {
-      _brushSettings = _brushSettings.copyWith(opacity: opacity);
-    });
-    _canvasKey.currentState?.brushSettings = _brushSettings;
   }
 
   void _onUndo() {
@@ -456,9 +420,8 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
   }
 
   Widget _buildFloatingToolbar() {
-    return AnimatedBuilder(
-      animation: _toolbarAnimation,
-      builder: (context, _) {
+    return Builder(
+      builder: (context) {
         return Container(
           decoration: BoxDecoration(
             color: _paper,
@@ -475,15 +438,6 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Expanded options (sliders)
-              ClipRRect(
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-                child: SizeTransition(
-                  sizeFactor: _toolbarAnimation,
-                  child: _buildExpandedOptions(),
-                ),
-              ),
-              
               // Main toolbar row
               _buildMainToolbarRow(),
             ],
@@ -609,43 +563,6 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
       ),
     );
   }
-
-  Widget _buildExpandedOptions() {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: Colors.black.withValues(alpha: 0.08)),
-        ),
-      ),
-      child: Column(
-        children: [
-          // Thickness slider
-          _SliderRow(
-            icon: Icons.line_weight,
-            label: 'Thickness',
-            value: _brushSettings.size,
-            min: 1,
-            max: 100,
-            displayValue: '${_brushSettings.size.round()}',
-            onChanged: _onSizeChanged,
-          ),
-          const SizedBox(height: 8),
-          
-          // Opacity slider
-          _SliderRow(
-            icon: Icons.opacity,
-            label: 'Opacity',
-            value: _brushSettings.opacity,
-            min: 0.1,
-            max: 1.0,
-            displayValue: '${(_brushSettings.opacity * 100).round()}%',
-            onChanged: _onOpacityChanged,
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _ToolButton extends StatelessWidget {
@@ -761,69 +678,6 @@ class _ToolButton extends StatelessWidget {
     return luminance > 0.5 ? Colors.black : Colors.white;
   }
 }
-
-class _SliderRow extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final double value;
-  final double min;
-  final double max;
-  final String displayValue;
-  final ValueChanged<double> onChanged;
-
-  const _SliderRow({
-    required this.icon,
-    required this.label,
-    required this.value,
-    required this.min,
-    required this.max,
-    required this.displayValue,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Icon(icon, color: AppTheme.inkTextSoft, size: 18),
-        const SizedBox(width: 8),
-        SizedBox(
-          width: 60,
-          child: Text(
-            label,
-            style: TextStyle(color: AppTheme.inkText, fontSize: 12),
-          ),
-        ),
-        Expanded(
-          child: SliderTheme(
-            data: SliderTheme.of(context).copyWith(
-              trackHeight: 4,
-              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
-              overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
-            ),
-            child: Slider(
-              value: value,
-              min: min,
-              max: max,
-              activeColor: _ink,
-              inactiveColor: Colors.black12,
-              onChanged: onChanged,
-            ),
-          ),
-        ),
-        SizedBox(
-          width: 36,
-          child: Text(
-            displayValue,
-            style: TextStyle(color: AppTheme.inkText, fontSize: 12),
-            textAlign: TextAlign.right,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 
 /// A simple eraser: a tilted block with a band across it.
 class _EraserGlyph extends StatelessWidget {

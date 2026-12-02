@@ -8,6 +8,8 @@ class GalleryGrid extends StatelessWidget {
   final void Function(SavedSession session) onSessionTap;
   final void Function(SavedSession session)? onSessionLongPress;
   final bool isEditMode;
+  /// Scrolls away with the drawings (title, count, Edit).
+  final Widget? header;
 
   const GalleryGrid({
     super.key,
@@ -15,12 +17,13 @@ class GalleryGrid extends StatelessWidget {
     required this.onSessionTap,
     this.onSessionLongPress,
     this.isEditMode = false,
+    this.header,
   });
 
   @override
   Widget build(BuildContext context) {
     if (sessions.isEmpty) {
-      return Center(
+      final empty = Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -45,28 +48,38 @@ class GalleryGrid extends StatelessWidget {
           ],
         ),
       );
+      return header == null ? empty : Column(children: [header!, Expanded(child: empty)]);
     }
 
-    return GridView.builder(
-      padding: const EdgeInsets.all(16),
-      // two columns on a phone held upright, more when wider (landscape)
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 240,
-        crossAxisSpacing: 16,
-        mainAxisSpacing: 16,
-        childAspectRatio: 0.8,
-      ),
-      itemCount: sessions.length,
-      itemBuilder: (context, index) {
-        return _GalleryItem(
-          session: sessions[index],
-          onTap: () => onSessionTap(sessions[index]),
-          onLongPress: onSessionLongPress != null 
-            ? () => onSessionLongPress!(sessions[index])
-            : null,
-          isEditMode: isEditMode,
-        );
-      },
+    return CustomScrollView(
+      // always scrollable, so pull-to-refresh works with few drawings
+      physics: const AlwaysScrollableScrollPhysics(),
+      slivers: [
+        if (header != null) SliverToBoxAdapter(child: header),
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(16, header == null ? 16 : 0, 16, 16),
+          // two columns on a phone held upright, more when wider (landscape)
+          sliver: SliverGrid.builder(
+            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 240,
+              crossAxisSpacing: 16,
+              mainAxisSpacing: 16,
+              childAspectRatio: 0.8,
+            ),
+            itemCount: sessions.length,
+            itemBuilder: (context, index) {
+              return _GalleryItem(
+                session: sessions[index],
+                onTap: () => onSessionTap(sessions[index]),
+                onLongPress: onSessionLongPress != null
+                    ? () => onSessionLongPress!(sessions[index])
+                    : null,
+                isEditMode: isEditMode,
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }

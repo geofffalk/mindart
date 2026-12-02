@@ -1,10 +1,11 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../widgets/meditation_icon.dart';
 import '../config/theme.dart';
 import '../services/meditation_service.dart';
 import '../models/visual_theme.dart';
 import '../models/meditation.dart';
 import '../widgets/meditation_card.dart';
-import 'meditation_player_screen.dart';
 import 'meditation_choice_screen.dart';
 import 'gallery_screen.dart';
 import 'settings_screen.dart';
@@ -55,30 +56,100 @@ class _HomeScreenState extends State<HomeScreen> {
     // If we're on settings screen, we should refresh the theme in case it was changed
     final isDark = _visualTheme == AppVisualTheme.blueNeon;
     
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: BoxDecoration(
-          gradient: AppTheme.getBackgroundGradient(_visualTheme),
-          image: AppTheme.paperTextureFor(context),
-        ),
-        child: SafeArea(
-          child: _buildBody(),
-        ),
-      ),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
+    final landscape = MediaQuery.orientationOf(context) == Orientation.landscape;
+    const tabs = [
+      (0, Icons.self_improvement, 'Meditate'),
+      (1, Icons.folder_outlined, 'Drawings'),
+      (2, Icons.info_outline, 'About'),
+      (3, Icons.settings_outlined, 'Settings'),
+    ];
+    Widget tab(int i, IconData icon, String label) => _NavItem(
+          icon: icon,
+          label: label,
+          selected: _selectedIndex == i,
+          selectedColor: isDark ? AppTheme.calmBlue : AppTheme.getPrimaryColor(_visualTheme),
+          color: isDark ? Colors.white.withValues(alpha: 0.78) : AppTheme.inkTextMuted,
+          onTap: () => setState(() {
+            _selectedIndex = i;
+            // Always refresh theme when navigating
+            _visualTheme = _settingsService.getTheme();
+          }),
+        );
+    BoxDecoration barDecoration(Offset shadow) => BoxDecoration(
           color: AppTheme.getSurfaceColor(_visualTheme),
           boxShadow: [
             BoxShadow(
               color: isDark ? AppTheme.inkTextMuted : Colors.black12,
               blurRadius: 10,
-              offset: const Offset(0, -2),
+              offset: shadow,
             ),
           ],
+        );
+
+    final content = Container(
+      width: double.infinity,
+      height: double.infinity,
+      decoration: BoxDecoration(
+        gradient: AppTheme.getBackgroundGradient(_visualTheme),
+        image: AppTheme.paperTextureFor(context),
+      ),
+      child: SafeArea(
+        left: !landscape, // the rail already keeps clear of the left edge
+        child: _buildBody(),
+      ),
+    );
+
+    if (landscape) {
+      // Landscape: the tabs in a narrow strip down the left (the standard
+      // navigation rail), so screens keep their full height. As wide as the
+      // widest label at the reader's text size, so labels never wrap.
+      var widest = 0.0;
+      for (final (_, _, label) in tabs) {
+        final tp = TextPainter(
+          text: TextSpan(text: label, style: _NavItem.labelStyle(selected: true)),
+          textDirection: TextDirection.ltr,
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout();
+        if (tp.width > widest) widest = tp.width;
+      }
+      final railW = math.max(72.0, widest + 24);
+      return Scaffold(
+        body: Row(
+          children: [
+            Container(
+              decoration: barDecoration(const Offset(2, 0)),
+              child: SafeArea(
+                right: false,
+                child: SizedBox(
+                  width: railW,
+                  child: Center(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (final (i, icon, label) in tabs)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              child: tab(i, icon, label),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Expanded(child: content),
+          ],
         ),
+      );
+    }
+
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      body: content,
+      bottomNavigationBar: Container(
+        decoration: barDecoration(const Offset(0, -2)),
         // Own bar (not BottomNavigationBar) so a two-line label stays centred
         // and every icon stays on one line.
         child: SafeArea(
@@ -88,26 +159,7 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (final (i, icon, label) in const [
-                  (0, Icons.self_improvement, 'Meditate'),
-                  (1, Icons.folder_outlined, 'Drawings'),
-                  (2, Icons.info_outline, 'About'),
-                  (3, Icons.settings_outlined, 'Settings'),
-                ])
-                  Expanded(
-                    child: _NavItem(
-                      icon: icon,
-                      label: label,
-                      selected: _selectedIndex == i,
-                      selectedColor: isDark ? AppTheme.calmBlue : AppTheme.getPrimaryColor(_visualTheme),
-                      color: isDark ? Colors.white.withValues(alpha: 0.78) : AppTheme.inkTextMuted,
-                      onTap: () => setState(() {
-                        _selectedIndex = i;
-                        // Always refresh theme when navigating
-                        _visualTheme = _settingsService.getTheme();
-                      }),
-                    ),
-                  ),
+                for (final (i, icon, label) in tabs) Expanded(child: tab(i, icon, label)),
               ],
             ),
           ),
@@ -135,39 +187,85 @@ class _HomeScreenState extends State<HomeScreen> {
     final all = _meditationService.availableMeditations;
     MeditationInfo byTitle(String t) => all.firstWhere((m) => m.title == t);
 
-    final tiles = <(String, IconData, VoidCallback)>[
-      ('Body Scan', Icons.accessibility_new_outlined, () => _openChoice('Body Scan', Icons.accessibility_new_outlined, [
+    final bodyScan = iconOf(Icons.accessibility_new_outlined);
+    final transformation = iconOf(Icons.change_circle_outlined);
+    final situational = iconOf(Icons.psychology_outlined);
+    final tiles = <(String, MeditationIcon, VoidCallback)>[
+      ('Body Scan', bodyScan, () => _openChoice('Body Scan', bodyScan, [
             ('Beginner', byTitle('Body Scan - Long')),
             ('Advanced', byTitle('Body Scan - Short')),
           ])),
-      ('Transformation', Icons.change_circle_outlined,
-          () => _startMeditation(byTitle('Transformation'))),
-      ('Quick Scan', Icons.spa_outlined, () => _openChoice('Quick Scan', Icons.spa_outlined, [
+      ('Transformation', transformation, () => _openChoice('Transformation', transformation, [
+            ('Beginner', byTitle('Transformation - Long')),
+            ('Advanced', byTitle('Transformation - Short')),
+          ])),
+      ('Quick Scan', quickScanIcon, () => _openChoice('Quick Scan', quickScanIcon, [
             (null, byTitle('Relaxation - Short')), // labelled "N minute session"
             (null, byTitle('Relaxation - Long')),
           ])),
-      ('Situational\nProcessing', Icons.psychology_outlined,
-          () => _startMeditation(byTitle('Situational Processing'))),
+      ('Situational\nProcessing', situational, () => _openChoice('Situational Processing', situational, [
+            ('Situations', byTitle('Situational Processing - Situations')),
+            ('Emotions', byTitle('Situational Processing - Emotions')),
+            ('Discomfort', byTitle('Situational Processing - Discomfort')),
+          ])),
     ];
 
-    Widget tileGrid({double aspect = 1.0}) => GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 16,
-          crossAxisSpacing: 16,
-          childAspectRatio: aspect,
-          children: [
-            for (final (i, (label, icon, onTap)) in tiles.indexed)
-              _MeditationTile(label: label, icon: icon, onTap: onTap, neonColour: _neonTile[i % 4]),
-          ],
-        );
+    // One label size for all four tiles: the size at which the widest label
+    // line fits its tile, so no tile's text is smaller than the others.
+    TextStyle labelStyle(double labelWidth) {
+      final base = Theme.of(context).textTheme.titleMedium!.copyWith(
+            fontWeight: FontWeight.w600,
+            color: AppTheme.inkText,
+            height: 1.2,
+          );
+      final scaler = MediaQuery.textScalerOf(context);
+      var widest = 0.0;
+      for (final (label, _, _) in tiles) {
+        for (final line in label.split('\n')) {
+          final tp = TextPainter(
+            text: TextSpan(text: line, style: base),
+            textDirection: TextDirection.ltr,
+            textScaler: scaler,
+          )..layout();
+          widest = math.max(widest, tp.width);
+        }
+      }
+      final inner = labelWidth;
+      final scale = widest > inner ? inner / widest : 1.0;
+      return base.copyWith(fontSize: base.fontSize! * scale);
+    }
+
+    Widget tileGrid({double aspect = 1.0}) => LayoutBuilder(builder: (context, box) {
+          // Recomputed on every layout (so on rotation). The label gets the
+          // tile's full width; on short tiles (landscape) the icon shrinks
+          // to leave room for it, rather than the whole tile shrinking.
+          final tileW = (box.maxWidth - 16) / 2;
+          final tileH = tileW / aspect;
+          final style = labelStyle(tileW - 2 * 16 - 4); // padding and border
+          final twoLines = MediaQuery.textScalerOf(context).scale(style.fontSize!) * 1.2 * 2;
+          final iconSize = (tileH - 2 * 16 - 4 - twoLines - 14).clamp(28.0, 44.0);
+          return GridView.count(
+            crossAxisCount: 2,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 16,
+            crossAxisSpacing: 16,
+            childAspectRatio: aspect,
+            children: [
+              for (final (i, (label, icon, onTap)) in tiles.indexed)
+                _MeditationTile(
+                    label: label, icon: icon, onTap: onTap, neonColour: _neonTile[i % 4], labelStyle: style,
+                    iconSize: iconSize),
+            ],
+          );
+        });
 
     return LayoutBuilder(builder: (context, constraints) {
       if (constraints.maxWidth > constraints.maxHeight) {
         // landscape: title on the left, the four tiles on the right
         const pad = 20.0, gap = 16.0;
-        final gridW = constraints.maxWidth * 0.58 - pad;
+        // tiles get most of the width, the title column at least 180
+        final gridW = math.min(constraints.maxWidth * 0.65 - pad, constraints.maxWidth - 3 * pad - 180);
         final gridH = constraints.maxHeight - 2 * pad;
         final tileW = (gridW - gap) / 2, tileH = (gridH - gap) / 2;
         return Padding(
@@ -179,7 +277,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Image.asset('assets/images/logo.png', height: 72),
+                      Image.asset('assets/images/logo.png', height: constraints.maxHeight < 420 ? 48 : 72),
                       const SizedBox(height: 10),
                       Text(
                         'Mind Art',
@@ -215,19 +313,19 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         );
       }
-      return SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
-        child: Column(
-          children: [
-            // logo and title
-            Image.asset('assets/images/logo.png', height: 96),
-            const SizedBox(height: 12),
+      // portrait: everything fits without scrolling; on short screens the
+      // logo and gaps shrink and the tiles take the height left over
+      final h = constraints.maxHeight;
+      final short = h < 700;
+      Widget header() => Column(children: [
+            Image.asset('assets/images/logo.png', height: short ? (h * 0.11).clamp(48.0, 96.0) : 96),
+            SizedBox(height: short ? 6 : 12),
             Text(
               'Mind Art',
-              style: Theme.of(context).textTheme.displayMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.inkText,
-                  ),
+              style: (short
+                      ? Theme.of(context).textTheme.displaySmall
+                      : Theme.of(context).textTheme.displayMedium)
+                  ?.copyWith(fontWeight: FontWeight.bold, color: AppTheme.inkText),
             ),
             const SizedBox(height: 4),
             Text(
@@ -235,14 +333,38 @@ class _HomeScreenState extends State<HomeScreen> {
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppTheme.inkTextSoft),
             ),
-            const SizedBox(height: 32),
-            tileGrid(),
-            const SizedBox(height: 36),
-            Text(
-              'Copyright © Dekyi-Lee Oldershaw 2026',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppTheme.inkTextMuted),
+          ]);
+      final copyright = Text(
+        'Copyright © Dekyi-Lee Oldershaw 2026',
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppTheme.inkTextMuted),
+      );
+      if (h < 480) {
+        // tiny: scroll
+        return SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
+          child: Column(children: [header(), const SizedBox(height: 16), tileGrid(), const SizedBox(height: 16), copyright]),
+        );
+      }
+      return Padding(
+        padding: EdgeInsets.fromLTRB(24, short ? 16 : 28, 24, short ? 12 : 24),
+        child: Column(
+          children: [
+            header(),
+            SizedBox(height: short ? 16 : 32),
+            Expanded(
+              child: LayoutBuilder(builder: (context, box) {
+                // square tiles when there's room, otherwise wider than tall
+                final tileW = (box.maxWidth - 16) / 2;
+                final tileH = math.min(tileW, (box.maxHeight - 16) / 2);
+                return Align(
+                  alignment: Alignment.topCenter,
+                  child: tileGrid(aspect: tileW / math.max(1, tileH)),
+                );
+              }),
             ),
+            SizedBox(height: short ? 8 : 16),
+            copyright,
           ],
         ),
       );
@@ -256,22 +378,12 @@ class _HomeScreenState extends State<HomeScreen> {
     Color(0xFF7CFFB2), // mint
   ];
 
-  void _openChoice(String title, IconData icon, List<(String?, MeditationInfo)> options) {
+  void _openChoice(String title, MeditationIcon icon, List<(String?, MeditationInfo)> options) {
     Navigator.of(context)
         .push(MaterialPageRoute(
           builder: (_) => MeditationChoiceScreen(title: title, icon: icon, options: options),
         ))
         .then((_) => _refreshTheme());
-  }
-
-  void _startMeditation(MeditationInfo meditation) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => MeditationPlayerScreen(
-          meditationInfo: meditation,
-        ),
-      ),
-    ).then((_) => _refreshTheme()); // Refresh theme after coming back
   }
 }
 
@@ -279,14 +391,33 @@ class _HomeScreenState extends State<HomeScreen> {
 /// A calm, simple tile on the home screen: an icon and a name.
 class _MeditationTile extends StatelessWidget {
   final String label;
-  final IconData icon;
+  final MeditationIcon icon;
   final VoidCallback onTap;
   final Color neonColour;
+  /// Shared by all tiles, so every label is the same size.
+  final TextStyle labelStyle;
+  /// Smaller on short tiles (landscape), leaving the label its size.
+  final double iconSize;
   const _MeditationTile(
-      {required this.label, required this.icon, required this.onTap, required this.neonColour});
+      {required this.label,
+      required this.icon,
+      required this.onTap,
+      required this.neonColour,
+      required this.labelStyle,
+      this.iconSize = 44});
 
   @override
   Widget build(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final glyph = icon(iconSize, AppTheme.isNeon ? neonColour : AppTheme.inkText);
+    final twoLines = scaler.scale(labelStyle.fontSize!) * 1.2 * 2;
+    Widget text(TextAlign align) => Text(
+          label,
+          textAlign: align,
+          maxLines: 2,
+          softWrap: false,
+          style: labelStyle,
+        );
     return Material(
       color: AppTheme.surface,
       borderRadius: BorderRadius.circular(22),
@@ -308,27 +439,16 @@ class _MeditationTile extends StatelessWidget {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 44, color: AppTheme.isNeon ? neonColour : AppTheme.inkText),
-              const SizedBox(height: 14),
-              // whole words only: shrink to fit rather than wrap mid-word
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  softWrap: false,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.inkText,
-                        height: 1.2,
-                      ),
-                ),
-              ),
-            ],
-          ),
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                glyph,
+                SizedBox(height: iconSize < 44 ? 8 : 14),
+                // room for two lines in every tile, so all tiles have the
+                // same contents and shrink alike; icons and first lines line
+                // up across tiles
+                SizedBox(height: twoLines, child: text(TextAlign.center)),
+              ],
+            ),
           ),
         ),
       ),
@@ -355,6 +475,12 @@ class _NavItem extends StatelessWidget {
     required this.onTap,
   });
 
+  static TextStyle labelStyle({required bool selected}) => TextStyle(
+        fontSize: 12.5,
+        height: 1.15,
+        fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+      );
+
   @override
   Widget build(BuildContext context) {
     final c = selected ? selectedColor : color;
@@ -377,12 +503,7 @@ class _NavItem extends StatelessWidget {
                 label,
                 textAlign: TextAlign.center,
                 maxLines: 2,
-                style: TextStyle(
-                  color: c,
-                  fontSize: 12.5,
-                  height: 1.15,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                ),
+                style: labelStyle(selected: selected).copyWith(color: c),
               ),
             ],
           ),

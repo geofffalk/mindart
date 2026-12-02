@@ -351,6 +351,8 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
             thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
           ),
           child: Slider(
+            // flush with the labels, hue bar and hex field
+            padding: const EdgeInsets.symmetric(vertical: 10),
             value: _opacity,
             onChanged: _onOpacityChanged,
             activeColor: AppTheme.primary,
@@ -392,6 +394,8 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
             thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
           ),
           child: Slider(
+            // flush with the labels, hue bar and hex field
+            padding: const EdgeInsets.symmetric(vertical: 10),
             value: _thickness,
             min: 1,
             max: 100,
@@ -423,12 +427,21 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
             decoration: InputDecoration(
               labelText: 'Hex',
               prefixText: '#',
-              border: OutlineInputBorder(
+              labelStyle: TextStyle(color: AppTheme.textSecondary),
+              floatingLabelStyle: TextStyle(color: AppTheme.inkText),
+              prefixStyle: TextStyle(color: AppTheme.inkTextMuted),
+              enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: AppTheme.inkTextMuted),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: AppTheme.inkText, width: 1.5),
               ),
               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             ),
-            style: const TextStyle(fontFamily: 'monospace'),
+            cursorColor: AppTheme.inkText,
+            style: TextStyle(color: AppTheme.inkText, letterSpacing: 1),
             onSubmitted: _onHexSubmitted,
           ),
         ),
@@ -517,35 +530,33 @@ Future<(Color, double, double)?> showAdvancedColorPicker(
               // short landscape screens, where swiping down can't close it)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: Row(
+                child: Stack(
+                  alignment: Alignment.center,
                   children: [
-                    const SizedBox(width: 84),
-                    Expanded(
-                      child: Center(
-                        child: GestureDetector(
-                          onTap: done,
-                          child: Container(
-                            margin: const EdgeInsets.symmetric(vertical: 10),
-                            width: 40,
-                            height: 4,
-                            decoration: BoxDecoration(
-                              color: Colors.grey.shade400,
-                              borderRadius: BorderRadius.circular(2),
-                            ),
-                          ),
+                    GestureDetector(
+                      onTap: done,
+                      child: Container(
+                        margin: const EdgeInsets.symmetric(vertical: 22),
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: Colors.grey.shade400,
+                          borderRadius: BorderRadius.circular(2),
                         ),
                       ),
                     ),
-                    SizedBox(
-                      width: 84,
+                    Align(
+                      alignment: Alignment.centerRight,
                       child: FilledButton(
                         style: FilledButton.styleFrom(
                           backgroundColor: AppTheme.surface,
                           foregroundColor: AppTheme.inkText,
                           visualDensity: VisualDensity.compact,
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
                         ),
                         onPressed: done,
-                        child: const Text('Done', style: TextStyle(fontWeight: FontWeight.w600)),
+                        child: const Text('Done', maxLines: 1, softWrap: false,
+                            style: TextStyle(fontWeight: FontWeight.w600)),
                       ),
                     ),
                   ],

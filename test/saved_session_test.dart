@@ -10,6 +10,9 @@ void main() {
     expect(s('Body Scan - Long').displayTitle, 'Body Scan');
     expect(s('Relaxation - Long').displayTitle, 'Quick Scan');
     expect(s('Transformation').displayTitle, 'Transformation');
+    expect(s('Transformation - Short').displayTitle, 'Transformation');
+    expect(s('Transformation - Long').displayTitle, 'Transformation');
+    expect(s('Situational Processing - Emotions').displayTitle, 'Situational Processing');
     expect(s('Situational Processing').displayTitle, 'Situational Processing');
   });
 }

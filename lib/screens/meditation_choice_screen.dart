@@ -4,13 +4,14 @@ import 'package:flutter/services.dart';
 import '../config/theme.dart';
 import '../models/visual_theme.dart';
 import '../services/meditation_service.dart';
+import '../widgets/meditation_icon.dart';
 import 'meditation_player_screen.dart';
 
 /// Second screen for meditations that come in versions (e.g. Relaxation):
 /// one card per version, each with its length rounded to the minute.
 class MeditationChoiceScreen extends StatelessWidget {
   final String title;
-  final IconData icon;
+  final MeditationIcon icon;
   /// A null label means "N minute session", from the meditation's length.
   final List<(String? label, MeditationInfo info)> options;
 
@@ -41,7 +42,7 @@ class MeditationChoiceScreen extends StatelessWidget {
           top: false,
           child: LayoutBuilder(builder: (context, box) {
             final header = [
-              Icon(icon, size: 44, color: AppTheme.inkText),
+              icon(44, AppTheme.inkText),
               const SizedBox(height: 12),
               Text(
                 title,
@@ -54,7 +55,7 @@ class MeditationChoiceScreen extends StatelessWidget {
             ];
             final cards = [
               for (final (label, info) in options) ...[
-                _OptionCard(label: label, info: info),
+                _OptionCard(label: label, info: info, allLabels: [for (final (l, _) in options) if (l != null) l]),
                 const SizedBox(height: 16),
               ],
             ];
@@ -96,7 +97,10 @@ class MeditationChoiceScreen extends StatelessWidget {
 class _OptionCard extends StatelessWidget {
   final String? label;
   final MeditationInfo info;
-  const _OptionCard({required this.label, required this.info});
+  /// Every card's label: all are drawn at the size that fits the widest,
+  /// so they always match.
+  final List<String> allLabels;
+  const _OptionCard({required this.label, required this.info, required this.allLabels});
 
   Future<int> _minutes() async {
     final meditation = await MeditationService().loadMeditation(info);
@@ -132,13 +136,30 @@ class _OptionCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (label != null) ...[
-                      Text(
-                        label!,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      // shrink rather than wrap (narrow landscape, larger
+                      // text), by the same amount on every card
+                      LayoutBuilder(builder: (context, box) {
+                        final base = Theme.of(context).textTheme.titleLarge!.copyWith(
                               fontWeight: FontWeight.w600,
                               color: AppTheme.inkText,
-                            ),
-                      ),
+                            );
+                        var widest = 0.0;
+                        for (final l in allLabels) {
+                          final tp = TextPainter(
+                            text: TextSpan(text: l, style: base),
+                            textDirection: TextDirection.ltr,
+                            textScaler: MediaQuery.textScalerOf(context),
+                          )..layout();
+                          if (tp.width > widest) widest = tp.width;
+                        }
+                        final scale = widest > box.maxWidth ? box.maxWidth / widest : 1.0;
+                        return Text(
+                          label!,
+                          maxLines: 1,
+                          softWrap: false,
+                          style: base.copyWith(fontSize: base.fontSize! * scale),
+                        );
+                      }),
                       const SizedBox(height: 4),
                     ],
                     FutureBuilder<int>(
