@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' as ui;
 import 'dart:collection';
 import 'package:flutter/material.dart';
@@ -19,17 +20,15 @@ class DrawnPath {
   Paint get paint => settings.paint;
 }
 
-/// Represents a flood fill operation
+/// A flood fill: an image of just the pixels it painted, and where that
+/// image sits in the drawing's own coordinates. Stored per fill (not as a
+/// snapshot of the screen), so nothing outside the screen at the time is
+/// lost, and undo removes only this fill.
 class FillOperation {
-  final Offset point;
-  final Color color;
-  final double opacity;
-  
-  FillOperation({
-    required this.point,
-    required this.color,
-    required this.opacity,
-  });
+  final ui.Image image;
+  final Rect rect;
+
+  FillOperation({required this.image, required this.rect});
 }
 
 /// Custom painter for drawing on canvas
@@ -38,9 +37,6 @@ class PaintCanvasPainter extends CustomPainter {
   final List<FillOperation> fills;
   final List<String> operationHistory;
   final DrawnPath? currentPath;
-  final ui.Image? fillMask;
-  /// Where [fillMask] sits in the drawing's own coordinates.
-  final Rect? fillMaskRect;
   /// Drawing coordinates -> screen: scale, then offset.
   final double scale;
   final Offset offset;
@@ -50,8 +46,6 @@ class PaintCanvasPainter extends CustomPainter {
     required this.fills,
     required this.operationHistory,
     this.currentPath,
-    this.fillMask,
-    this.fillMaskRect,
     this.scale = 1.0,
     this.offset = Offset.zero,
   });
@@ -64,28 +58,17 @@ class PaintCanvasPainter extends CustomPainter {
     // was started) and fitted to the current screen, so rotating rescales it
     canvas.translate(offset.dx, offset.dy);
     canvas.scale(scale);
-    // Find the index of the last fill in history
-    final lastFillIndex = operationHistory.lastIndexOf('fill');
-    
-    if (lastFillIndex != -1 && fillMask != null) {
-      // Draw cumulative fill mask which includes all paths and fills up to that point
-      final src = Rect.fromLTWH(0, 0, fillMask!.width.toDouble(), fillMask!.height.toDouble());
-      canvas.drawImageRect(fillMask!, src, fillMaskRect ?? src, Paint()..filterQuality = FilterQuality.medium);
-      
-      // Calculate how many paths were captured in that fill mask
-      int pathsInMask = 0;
-      for (int i = 0; i <= lastFillIndex; i++) {
-        if (operationHistory[i] == 'path') pathsInMask++;
-      }
-      
-      // Draw only the paths that were created AFTER the last fill
-      for (int i = pathsInMask; i < paths.length; i++) {
-        _drawPath(canvas, paths[i]);
-      }
-    } else {
-      // No fills or mask, draw all completed paths
-      for (final path in paths) {
-        _drawPath(canvas, path);
+    // strokes and fills in the order they were made (an eraser stroke
+    // clears only what came before it)
+    var nextPath = 0, nextFill = 0;
+    final fillPaint = Paint()..filterQuality = FilterQuality.medium;
+    for (final op in operationHistory) {
+      if (op == 'path' && nextPath < paths.length) {
+        _drawPath(canvas, paths[nextPath++]);
+      } else if (op == 'fill' && nextFill < fills.length) {
+        final f = fills[nextFill++];
+        final src = Rect.fromLTWH(0, 0, f.image.width.toDouble(), f.image.height.toDouble());
+        canvas.drawImageRect(f.image, src, f.rect, fillPaint);
       }
     }
     
@@ -119,7 +102,6 @@ class PaintCanvasPainter extends CustomPainter {
            oldDelegate.currentPath != currentPath ||
            !identical(oldDelegate.fills, fills) ||
            !identical(oldDelegate.operationHistory, operationHistory) ||
-           oldDelegate.fillMask != fillMask ||
            oldDelegate.scale != scale ||
            oldDelegate.offset != offset;
   }
@@ -161,9 +143,6 @@ class PaintCanvasState extends State<PaintCanvas> {
   DrawnPath? _currentPath;
   BrushSettings _brushSettings = BrushSettings.forStyle(BrushStyle.pen);
   final GlobalKey _canvasKey = GlobalKey();
-  ui.Image? _fillMask;
-  Rect? _fillMaskRect; // where the mask sits, in drawing coordinates
-  Rect? _fillMaskContent; // its painted part, in drawing coordinates
   Size? _canvasSize;
 
   // The drawing's own coordinate frame: the canvas size when it was started.
@@ -203,9 +182,6 @@ class PaintCanvasState extends State<PaintCanvas> {
       _fills.clear();
       _operationHistory.clear();
       _currentPath = null;
-      _fillMask = null;
-      _fillMaskRect = null;
-      _fillMaskContent = null;
       // a blank canvas starts a fresh drawing frame at the current size
       if (_canvasSize != null) _fitTo(_canvasSize!);
     });
@@ -225,14 +201,9 @@ class PaintCanvasState extends State<PaintCanvas> {
       } else if (lastOp == 'fill' && _fills.isNotEmpty) {
         _fills.removeLast();
         _fills = List.from(_fills);
-        _regenerateFillMask();
       }
       // undone back to nothing: a fresh drawing frame at the current size
       if (_operationHistory.isEmpty && _canvasSize != null) {
-        _fillMask = null;
-        _fillMaskRect = null;
-        _fillMaskContent = null;
-      _fillMaskContent = null;
         _fitTo(_canvasSize!);
       }
     });
@@ -257,8 +228,6 @@ class PaintCanvasState extends State<PaintCanvas> {
         paths: _paths,
         fills: _fills,
         operationHistory: List.from(_operationHistory),
-        fillMask: _fillMask,
-        fillMaskRect: _fillMaskRect,
         scale: ratio,
         offset: -bounds.topLeft * ratio,
       ).paint(Canvas(recorder), size);
@@ -304,7 +273,7 @@ class PaintCanvasState extends State<PaintCanvas> {
     });
   }
 
-  bool get _hasContent => _paths.isNotEmpty || _fillMask != null;
+  bool get _hasContent => _paths.isNotEmpty || _fills.isNotEmpty;
 
   /// Bounds of the strokes (drawing coordinates): what has to stay in view
   /// when the canvas changes shape. Fills are left out: a fill of an open
@@ -312,7 +281,12 @@ class PaintCanvasState extends State<PaintCanvas> {
   /// would shrink the drawing on every rotate-and-fill. (Zooming out is the
   /// pinch's job.)
   Rect? _contentBounds({bool withFills = false}) {
-    Rect? r = withFills ? _fillMaskContent : null;
+    Rect? r;
+    if (withFills) {
+      for (final f in _fills) {
+        r = r == null ? f.rect : r.expandToInclude(f.rect);
+      }
+    }
     for (final p in _paths) {
       if (p.points.isEmpty) continue;
       var b = Rect.fromPoints(p.points.first, p.points.first);
@@ -435,6 +409,7 @@ class PaintCanvasState extends State<PaintCanvas> {
     
     // Scanline flood fill algorithm
     final visited = List.filled(imgWidth * imgHeight, false);
+    var minFX = imgWidth, minFY = imgHeight, maxFX = -1, maxFY = -1;
     final stack = Queue<int>();
     stack.add(y * imgWidth + x);
     
@@ -458,13 +433,10 @@ class PaintCanvasState extends State<PaintCanvas> {
       visited[idx] = true;
       final py = idx ~/ imgWidth;
       final px = idx % imgWidth;
-      
-      // Fill this pixel
-      final i = idx * 4;
-      pixels[i] = fillR;
-      pixels[i + 1] = fillG;
-      pixels[i + 2] = fillB;
-      pixels[i + 3] = fillA;
+      if (px < minFX) minFX = px;
+      if (px > maxFX) maxFX = px;
+      if (py < minFY) minFY = py;
+      if (py > maxFY) maxFY = py;
       
       // Add neighbors
       if (px > 0) stack.add(idx - 1);
@@ -473,96 +445,42 @@ class PaintCanvasState extends State<PaintCanvas> {
       if (py < imgHeight - 1) stack.add(idx + imgWidth);
     }
     
-    // Create new image from modified pixels
-    final codec = await ui.instantiateImageCodec(
-      await _createPngFromRgba(pixels, imgWidth, imgHeight),
-    );
-    final frame = await codec.getNextFrame();
-    
-    // the mask covers the screen as it is now: record where that is in the
-    // drawing's coordinates, and which part of it is painted
-    var minX = imgWidth, minY = imgHeight, maxX = -1, maxY = -1;
-    for (var py = 0; py < imgHeight; py++) {
-      for (var px = 0; px < imgWidth; px++) {
-        if (pixels[(py * imgWidth + px) * 4 + 3] == 0) continue;
-        if (px < minX) minX = px;
-        if (px > maxX) maxX = px;
-        if (py < minY) minY = py;
-        if (py > maxY) maxY = py;
+    // an image of only the pixels this fill painted, cropped to them
+    if (minFX > maxFX) return; // nothing painted
+    final w = maxFX - minFX + 1, h = maxFY - minFY + 1;
+    final out = Uint8List(w * h * 4); // transparent
+    for (var py = minFY; py <= maxFY; py++) {
+      for (var px = minFX; px <= maxFX; px++) {
+        if (!visited[py * imgWidth + px]) continue;
+        final o = ((py - minFY) * w + (px - minFX)) * 4;
+        out[o] = fillR;
+        out[o + 1] = fillG;
+        out[o + 2] = fillB;
+        out[o + 3] = fillA;
       }
     }
+    final completer = Completer<ui.Image>();
+    ui.decodeImageFromPixels(out, w, h, ui.PixelFormat.rgba8888, completer.complete);
+    final fillImage = await completer.future;
+
+    // screen -> the drawing's own coordinates
     Rect toWorld(Rect v) => Rect.fromLTRB(
           (v.left - _offset.dx) / _scale,
           (v.top - _offset.dy) / _scale,
           (v.right - _offset.dx) / _scale,
           (v.bottom - _offset.dy) / _scale,
         );
+    if (!mounted) return;
     setState(() {
-      _fills.add(FillOperation(
-        point: point,
-        color: _brushSettings.color,
-        opacity: _brushSettings.opacity,
-      ));
+      _fills = [
+        ..._fills,
+        FillOperation(
+          image: fillImage,
+          rect: toWorld(Rect.fromLTRB(minFX.toDouble(), minFY.toDouble(), maxFX + 1.0, maxFY + 1.0)),
+        ),
+      ];
       _operationHistory.add('fill'); // Track operation order
-      _fillMask = frame.image;
-      _fillMaskRect = toWorld(Rect.fromLTWH(0, 0, imgWidth.toDouble(), imgHeight.toDouble()));
-      _fillMaskContent = maxX < 0
-          ? null
-          : toWorld(Rect.fromLTRB(minX.toDouble(), minY.toDouble(), maxX + 1.0, maxY + 1.0));
     });
-  }
-  
-  Future<Uint8List> _createPngFromRgba(Uint8List rgba, int width, int height) async {
-    // Convert RGBA to PNG using ui.Image
-    final completer = ui.PictureRecorder();
-    final canvas = Canvas(completer);
-    
-    // Create image descriptor
-    final descriptor = ui.ImageDescriptor.raw(
-      await ui.ImmutableBuffer.fromUint8List(rgba),
-      width: width,
-      height: height,
-      pixelFormat: ui.PixelFormat.rgba8888,
-    );
-    final codec = await descriptor.instantiateCodec();
-    final frame = await codec.getNextFrame();
-    
-    canvas.drawImage(frame.image, Offset.zero, Paint());
-    final picture = completer.endRecording();
-    final img = await picture.toImage(width, height);
-    final data = await img.toByteData(format: ui.ImageByteFormat.png);
-    return data!.buffer.asUint8List();
-  }
-  
-  Future<void> _regenerateFillMask() async {
-    if (_canvasSize == null) return;
-    final lastFillIndex = _operationHistory.lastIndexOf('fill');
-    if (lastFillIndex == -1) {
-      setState(() {
-        _fillMask = null;
-        _fillMaskRect = null;
-        _fillMaskContent = null;
-      _fillMaskContent = null;
-      });
-      return;
-    }
-
-    // To regenerate properly, we need to re-run the fills in sequence
-    // This is complex because each fill depends on the state of the canvas at that time.
-    // For now, if we undo a fill, we clear the mask and we'll need a better strategy
-    // for multiple fills if the user does them frequently.
-    // However, the most important case is undoing the 'last' operation.
-    
-    setState(() {
-      _fillMask = null;
-      _fillMaskRect = null;
-      _fillMaskContent = null;
-    });
-    
-    // If there are still fills left, we should ideally re-apply them.
-    // But since _fills doesn't store the resulting bitmap for each step, 
-    // we just clear it for now to avoid showing an outdated mask.
-    // In a future update, we could store a snapshot per fill operation.
   }
 
   @override
@@ -646,8 +564,6 @@ class PaintCanvasState extends State<PaintCanvas> {
                           fills: _fills,
                           operationHistory: List.from(_operationHistory),
                           currentPath: _currentPath,
-                          fillMask: _fillMask,
-                          fillMaskRect: _fillMaskRect,
                           scale: _scale,
                           offset: _offset,
                         ),

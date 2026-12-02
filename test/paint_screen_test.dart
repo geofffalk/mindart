@@ -249,4 +249,53 @@ void main() {
     expect(frame!.image.width, greaterThan(r.width * 1.5));
     expect(frame.image.height, greaterThan(r.height * 1.5));
   });
+
+  testWidgets('draw, zoom in, fill, zoom out: strokes off screen during the fill are kept', (tester) async {
+    final (st, r) = await openCanvas(tester);
+    await tester.dragFrom(r.topLeft + const Offset(20, 20), const Offset(40, 40)); // top left
+    await tester.pump(const Duration(milliseconds: 700));
+    await tester.dragFrom(r.bottomRight - const Offset(60, 60), const Offset(40, 40)); // bottom right
+    await tester.pump(const Duration(milliseconds: 700));
+    // zoom in on the middle: both strokes now off screen
+    final a = await tester.startGesture(r.center + const Offset(-20, 0));
+    final b = await tester.startGesture(r.center + const Offset(20, 0));
+    for (var i = 0; i < 10; i++) {
+      await a.moveBy(const Offset(-15, 0));
+      await b.moveBy(const Offset(15, 0));
+      await tester.pump();
+    }
+    await a.up();
+    await b.up();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(st.debugScale, greaterThan(3));
+    // fill the (empty) middle while zoomed in
+    await tester.tap(find.byTooltip('Fill'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.runAsync(() async {
+      await tester.tapAt(tester.getRect(find.byType(PaintCanvas)).center);
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    });
+    await tester.pumpAndSettle();
+    // zoom back out (double-tap refits), then save
+    final c = tester.getRect(find.byType(PaintCanvas)).center;
+    await tester.tapAt(c);
+    await tester.pump(const Duration(milliseconds: 80));
+    await tester.tapAt(c);
+    await tester.pump(const Duration(milliseconds: 700));
+    final png = await tester.runAsync(() => st.export());
+    final codec = await tester.runAsync(() => ui.instantiateImageCodec(png!));
+    final img = (await tester.runAsync(() => codec!.getNextFrame()))!.image;
+    final data = (await tester.runAsync(() => img.toByteData(format: ui.ImageByteFormat.rawRgba)))!;
+    bool inked(double fx0, double fy0, double fx1, double fy1) {
+      for (var y = (img.height * fy0).floor(); y < img.height * fy1; y++) {
+        for (var x = (img.width * fx0).floor(); x < img.width * fx1; x++) {
+          if (data.getUint8((y * img.width + x) * 4 + 3) > 0) return true;
+        }
+      }
+      return false;
+    }
+    // both corner strokes are still in the drawing
+    expect(inked(0, 0, 0.15, 0.15), isTrue, reason: 'top-left stroke lost');
+    expect(inked(0.85, 0.85, 1, 1), isTrue, reason: 'bottom-right stroke lost');
+  });
 }
