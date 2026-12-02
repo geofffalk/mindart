@@ -1,3 +1,4 @@
+import 'dart:ui' as ui;
 // Drags anywhere on the drawing sheet should produce strokes (nothing may
 // block the canvas, e.g. the paper-texture overlay).
 import 'package:flutter/material.dart';
@@ -5,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mindart_flutter/screens/paint_screen.dart';
 import 'package:mindart_flutter/widgets/paint_canvas.dart';
+import 'package:mindart_flutter/widgets/hsl_color_picker.dart';
 
 void main() {
   testWidgets('drags draw across the sheet', (tester) async {
@@ -68,5 +70,183 @@ void main() {
     await g.up();
     await tester.pump(const Duration(milliseconds: 700));
     expect(st.debugHistoryLength, 1);
+  });
+
+  testWidgets('rotating rescales the drawing to fit, and back restores it', (tester) async {
+    final (st, r) = await openCanvas(tester);
+    final g = await tester.startGesture(r.center + const Offset(-80, -200));
+    for (var i = 0; i < 20; i++) {
+      await g.moveBy(const Offset(8, 20));
+    }
+    await g.up();
+    await tester.pump(const Duration(milliseconds: 700));
+    final portrait = st.debugScreenBounds!;
+
+    for (var round = 0; round < 2; round++) {
+      tester.view.physicalSize = const Size(2220, 1080); // landscape
+      await tester.pumpAndSettle();
+      final land = st.debugScreenBounds!;
+      final canvas = Offset.zero & st.debugCanvasSize!;
+      expect(canvas.width > canvas.height, isTrue);
+      // the whole drawing is visible, shrunk to fit the shorter canvas
+      expect(canvas.inflate(1).contains(land.topLeft) && canvas.inflate(1).contains(land.bottomRight), isTrue);
+      expect(land.height, lessThan(portrait.height));
+
+      tester.view.physicalSize = const Size(1080, 2220); // portrait again
+      await tester.pumpAndSettle();
+      final back = st.debugScreenBounds!;
+      expect((back.left - portrait.left).abs(), lessThan(0.5));
+      expect((back.top - portrait.top).abs(), lessThan(0.5));
+      expect((back.width - portrait.width).abs(), lessThan(0.5));
+      expect((back.height - portrait.height).abs(), lessThan(0.5));
+    }
+    expect(st.debugHistoryLength, 1);
+  });
+
+  testWidgets('clearing after a rotation starts afresh at full size', (tester) async {
+    final (st, r) = await openCanvas(tester);
+    await tester.dragFrom(r.center, const Offset(60, 120));
+    await tester.pump(const Duration(milliseconds: 700));
+    tester.view.physicalSize = const Size(2220, 1080);
+    await tester.pumpAndSettle();
+    expect(st.debugScale, lessThan(1.0)); // the portrait drawing is shrunk to fit
+    st.clear();
+    await tester.pump();
+    expect(st.debugScale, 1.0);
+    // and undoing back to nothing does the same
+    final c = Offset.zero & st.debugCanvasSize!;
+    await tester.dragFrom(tester.getRect(find.byType(PaintCanvas)).center, const Offset(80, 40));
+    await tester.pump(const Duration(milliseconds: 700));
+    tester.view.physicalSize = const Size(1080, 2220);
+    await tester.pumpAndSettle();
+    expect(st.debugScale, lessThan(1.0));
+    st.undo();
+    await tester.pump();
+    expect(st.debugScale, 1.0);
+    expect(c.isEmpty, isFalse);
+  });
+
+  testWidgets('tap a tool again for its own panel: pen has thickness, fill does not', (tester) async {
+    await openCanvas(tester);
+    final pen = find.byTooltip('Pen');
+    final fill = find.byTooltip('Fill');
+    expect(pen, findsOneWidget);
+    expect(fill, findsOneWidget);
+    expect(find.byIcon(Icons.palette), findsNothing); // no separate palette button
+
+    await tester.tap(pen); // already selected: opens the pen panel
+    await tester.pumpAndSettle();
+    expect(find.text('Pen'), findsOneWidget);
+    expect(find.descendant(of: find.byType(HSLColorPicker), matching: find.text('Thickness')), findsOneWidget);
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(fill); // first tap only selects
+    await tester.pumpAndSettle();
+    expect(find.text('Fill'), findsNothing);
+    await tester.tap(fill); // second tap opens the fill panel
+    await tester.pumpAndSettle();
+    expect(find.text('Fill'), findsOneWidget);
+    expect(find.descendant(of: find.byType(HSLColorPicker), matching: find.text('Thickness')), findsNothing);
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+
+    // the swatch half opens the panel straight away, even for an unselected tool
+    await tester.tap(find.byTooltip('Pen colour'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pen'), findsOneWidget);
+  });
+
+  testWidgets('rotating and filling repeatedly does not shrink the drawing', (tester) async {
+    final (st, r) = await openCanvas(tester);
+    await tester.dragFrom(r.center, const Offset(60, 120));
+    await tester.pump(const Duration(milliseconds: 700));
+    // fill tool, then fill the background (edge to edge) in each orientation
+    final fill = find.byTooltip('Fill');
+    await tester.tap(fill);
+    await tester.pump(const Duration(milliseconds: 400));
+    final scales = <double>[];
+    for (var round = 0; round < 6; round++) {
+      tester.view.physicalSize = const Size(2220, 1080);
+      await tester.pumpAndSettle();
+      final c1 = tester.getRect(find.byType(PaintCanvas));
+      await tester.runAsync(() async {
+        await tester.tapAt(c1.topLeft + const Offset(12, 12));
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+      });
+      await tester.pumpAndSettle();
+      tester.view.physicalSize = const Size(1080, 2220);
+      await tester.pumpAndSettle();
+      final c2 = tester.getRect(find.byType(PaintCanvas));
+      await tester.runAsync(() async {
+        await tester.tapAt(c2.topLeft + const Offset(12, 12));
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+      });
+      await tester.pumpAndSettle();
+      scales.add(st.debugScale);
+    }
+    // back in portrait, where it was started, the drawing is full size each time
+    for (final sc in scales) {
+      expect(sc, closeTo(1.0, 1e-6));
+    }
+  });
+
+  testWidgets('pinch zooms out for more paper; strokes there are kept; double-tap refits', (tester) async {
+    final (st, r) = await openCanvas(tester);
+    // pinch in: two fingers moving together
+    final a = await tester.startGesture(r.center + const Offset(-120, 0));
+    final b = await tester.startGesture(r.center + const Offset(120, 0));
+    for (var i = 0; i < 10; i++) {
+      await a.moveBy(const Offset(9, 0));
+      await b.moveBy(const Offset(-9, 0));
+      await tester.pump();
+    }
+    await a.up();
+    await b.up();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(st.debugScale, lessThan(0.5));
+    expect(st.debugHistoryLength, 0); // a pinch draws nothing
+
+    // draw near the screen edge: now well outside the original sheet
+    await tester.dragFrom(r.topLeft + const Offset(10, 10), const Offset(30, 30));
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(st.debugHistoryLength, 1);
+
+    // double-tap: refits so everything drawn is in view
+    final c = tester.getRect(find.byType(PaintCanvas)).center;
+    await tester.tapAt(c);
+    await tester.pump(const Duration(milliseconds: 80));
+    await tester.tapAt(c);
+    await tester.pump(const Duration(milliseconds: 700));
+    final shown = st.debugScreenBounds!;
+    final canvas = Offset.zero & st.debugCanvasSize!;
+    expect(canvas.inflate(1).contains(shown.topLeft) && canvas.inflate(1).contains(shown.bottomRight), isTrue);
+  });
+
+  testWidgets('saving includes parts of the drawing that are off screen', (tester) async {
+    final (st, r) = await openCanvas(tester);
+    await tester.dragFrom(r.topLeft + const Offset(20, 20), const Offset(40, 40)); // top left
+    await tester.pump(const Duration(milliseconds: 700));
+    await tester.dragFrom(r.bottomRight - const Offset(60, 60), const Offset(40, 40)); // bottom right
+    await tester.pump(const Duration(milliseconds: 700));
+    // zoom in on the middle: both strokes now off screen
+    final a = await tester.startGesture(r.center + const Offset(-20, 0));
+    final b = await tester.startGesture(r.center + const Offset(20, 0));
+    for (var i = 0; i < 10; i++) {
+      await a.moveBy(const Offset(-15, 0));
+      await b.moveBy(const Offset(15, 0));
+      await tester.pump();
+    }
+    await a.up();
+    await b.up();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(st.debugScale, greaterThan(3));
+    final png = await tester.runAsync(() => st.export());
+    expect(png, isNotNull);
+    final codec = await tester.runAsync(() => ui.instantiateImageCodec(png!));
+    final frame = await tester.runAsync(() => codec!.getNextFrame());
+    // the image spans both strokes, i.e. most of the original sheet
+    expect(frame!.image.width, greaterThan(r.width * 1.5));
+    expect(frame.image.height, greaterThan(r.height * 1.5));
   });
 }

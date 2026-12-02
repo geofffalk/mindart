@@ -4,6 +4,13 @@ import 'dart:typed_data';
 class SavedSession {
   final int? id;
   final int meditationId;
+  /// The name shown to people: just the meditation, without its version
+  /// ("Body Scan - Short" -> "Body Scan"; Relaxation is now "Quick Scan").
+  String get displayTitle {
+    final main = meditationTitle.split(' - ').first.trim();
+    return main == 'Relaxation' ? 'Quick Scan' : main;
+  }
+
   final String meditationTitle;
   final int sessionTime;
   final List<Uint8List?> drawings;

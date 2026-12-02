@@ -62,17 +62,19 @@ class AppTheme {
   static AppVisualTheme current = AppVisualTheme.pencil;
   static bool get isNeon => current == AppVisualTheme.blueNeon;
 
-  /// Subtle handmade-paper texture laid over the background (Paper only).
-  static DecorationImage? get paperTexture => isNeon
-      ? const DecorationImage(
-          // Neon Glow: faint grid and soft colour glows
-          image: AssetImage('assets/images/neon_backdrop.png'),
-          fit: BoxFit.cover,
-        )
-      : const DecorationImage(
-          image: AssetImage('assets/images/paper_texture.png'),
-          fit: BoxFit.cover,
-        );
+  /// The background texture for the current style: handmade paper (Paper)
+  /// or a faint grid with glows (Neon Glow). Each comes in a portrait and a
+  /// landscape version with the same grain, so a wide screen isn't an
+  /// enlarged portrait sheet. Depends on the orientation, so callers rebuild
+  /// with the right one when the device rotates.
+  static DecorationImage paperTextureFor(BuildContext context) {
+    final wide = MediaQuery.orientationOf(context) == Orientation.landscape;
+    final name = isNeon ? 'neon_backdrop' : 'paper_texture';
+    return DecorationImage(
+      image: AssetImage('assets/images/$name${wide ? '_landscape' : ''}.png'),
+      fit: BoxFit.cover,
+    );
+  }
 
   /// Solid status bar matching the nav bar, with icons that read on it.
   static SystemUiOverlayStyle get statusBarStyle => (isNeon

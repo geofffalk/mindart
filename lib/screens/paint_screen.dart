@@ -52,6 +52,14 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
   final DatabaseService _databaseService = DatabaseService();
   
   BrushSettings _brushSettings = BrushSettings.forStyle(BrushStyle.pen);
+  // Each tool keeps its own settings (remembered between drawings).
+  Color _penColor = Colors.black;
+  double _penOpacity = 1.0;
+  double _penSize = BrushStyle.pen.defaultSize;
+  Color _fillColor = Colors.black;
+  double _fillOpacity = 1.0;
+  double _eraserSize = BrushStyle.eraser.defaultSize;
+  List<Color> _recentColors = []; // shared by pen and fill
   bool _isSaving = false;
   bool _isToolbarExpanded = false;
   Offset _toolbarPosition = const Offset(16, double.infinity); // Will be positioned at bottom
@@ -73,31 +81,132 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
       curve: Curves.easeOutCubic,
     );
     
-    // Load saved color from preferences
-    _loadSavedColor();
+    // Load each tool's saved settings
+    _loadToolSettings();
+  }
+
+  bool? _fullscreenLandscape;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // landscape: hide the status bar so the sheet gets the full height
+    final landscape = MediaQuery.orientationOf(context) == Orientation.landscape;
+    if (landscape != _fullscreenLandscape) {
+      _fullscreenLandscape = landscape;
+      if (landscape) {
+        SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+      } else {
+        _showSystemBars();
+      }
+    }
+  }
+
+  static void _showSystemBars() {
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: SystemUiOverlay.values);
+    SystemChrome.setSystemUIOverlayStyle(AppTheme.statusBarStyle);
   }
 
   @override
   void dispose() {
+    if (_fullscreenLandscape == true) _showSystemBars();
     _toolbarAnimController.dispose();
     super.dispose();
   }
 
   
-  Future<void> _loadSavedColor() async {
+  Future<void> _loadToolSettings() async {
     final prefs = await SharedPreferences.getInstance();
-    final colorValue = prefs.getInt('brush_color');
-    if (colorValue != null) {
-      setState(() {
-        _brushSettings = _brushSettings.copyWith(color: Color(colorValue));
-      });
-      _canvasKey.currentState?.brushSettings = _brushSettings;
+    // the old single colour seeds both tools
+    final legacy = prefs.getInt('brush_color');
+    Color? c(String k) {
+      final v = prefs.getInt(k) ?? legacy;
+      return v == null ? null : Color(v);
+    }
+    if (!mounted) return;
+    setState(() {
+      _penColor = c('pen_color') ?? _penColor;
+      _penOpacity = prefs.getDouble('pen_opacity') ?? _penOpacity;
+      _penSize = prefs.getDouble('pen_size') ?? _penSize;
+      _fillColor = c('fill_color') ?? _fillColor;
+      _fillOpacity = prefs.getDouble('fill_opacity') ?? _fillOpacity;
+      _eraserSize = prefs.getDouble('eraser_size') ?? _eraserSize;
+      _recentColors = (prefs.getStringList('recent_colors') ?? [])
+          .map((v) => Color(int.parse(v)))
+          .toList();
+    });
+    _applyTool(_brushSettings.style);
+  }
+
+  Future<void> _saveToolSettings() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('pen_color', _penColor.toARGB32());
+    await prefs.setDouble('pen_opacity', _penOpacity);
+    await prefs.setDouble('pen_size', _penSize);
+    await prefs.setInt('fill_color', _fillColor.toARGB32());
+    await prefs.setDouble('fill_opacity', _fillOpacity);
+    await prefs.setDouble('eraser_size', _eraserSize);
+    await prefs.setStringList(
+        'recent_colors', _recentColors.map((c) => c.toARGB32().toString()).toList());
+  }
+
+  void _addRecent(Color color) {
+    _recentColors = [color, ..._recentColors.where((c) => c.toARGB32() != color.toARGB32())]
+        .take(8)
+        .toList();
+  }
+
+  /// Makes [style] the active tool, with its own colour/opacity/size.
+  void _applyTool(BrushStyle style) {
+    final base = BrushSettings.forStyle(style);
+    final settings = switch (style) {
+      BrushStyle.fill => base.copyWith(color: _fillColor, opacity: _fillOpacity),
+      BrushStyle.eraser => base.copyWith(size: _eraserSize),
+      _ => base.copyWith(color: _penColor, opacity: _penOpacity, size: _penSize),
+    };
+    setState(() => _brushSettings = settings);
+    _canvasKey.currentState?.brushSettings = settings;
+  }
+
+  /// Tap a tool to choose it; tap the chosen tool again for its settings.
+  void _onToolTap(BrushStyle style) {
+    if (_brushSettings.style == style) {
+      _openToolPanel(style);
+    } else {
+      _applyTool(style);
     }
   }
-  
-  Future<void> _saveColor(Color color) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('brush_color', color.value);
+
+  Future<void> _openToolPanel(BrushStyle style) async {
+    if (style == BrushStyle.eraser) {
+      final size = await showSizeSheet(context, title: 'Eraser size', value: _eraserSize);
+      if (size != null) _eraserSize = size;
+    } else {
+      final fill = style == BrushStyle.fill;
+      final result = await showAdvancedColorPicker(
+        context,
+        title: fill ? 'Fill' : 'Pen',
+        currentColor: fill ? _fillColor : _penColor,
+        currentOpacity: fill ? _fillOpacity : _penOpacity,
+        currentThickness: _penSize,
+        showThickness: !fill,
+        recentColors: _recentColors,
+      );
+      if (result == null) return;
+      final (color, opacity, thickness) = result;
+      if (fill) {
+        _fillColor = color;
+        _fillOpacity = opacity;
+      } else {
+        _penColor = color;
+        _penOpacity = opacity;
+        _penSize = thickness;
+      }
+      _addRecent(color);
+    }
+    if (!mounted) return;
+    _applyTool(style); // the tool you adjusted stays selected
+    _saveToolSettings();
   }
 
   void _toggleToolbar() {
@@ -109,42 +218,11 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
     }
   }
 
-  void _onColorTap() async {
-    final result = await showAdvancedColorPicker(
-      context,
-      currentColor: _brushSettings.color,
-      currentOpacity: _brushSettings.opacity,
-      currentThickness: _brushSettings.size,
-    );
-    if (result != null) {
-      final (color, opacity, thickness) = result;
-      setState(() {
-        _brushSettings = _brushSettings.copyWith(
-          color: color, 
-          opacity: opacity,
-          size: thickness,
-        );
-      });
-      _canvasKey.currentState?.brushSettings = _brushSettings;
-      _saveColor(color); // Persist color
-      // after choosing a colour, go back to a tool that uses it: the eraser
-      // switches to the brush, but the brush and fill stay as they were
-      if (_brushSettings.style == BrushStyle.eraser) _onBrushStyleChanged(BrushStyle.pen);
-    }
-  }
-
   void _onRecordAudio() async {
     final result = await showVoiceNoteSheet(context, initialData: _audioData);
     if (result != null && mounted) {
       setState(() => _audioData = result);
     }
-  }
-
-  void _onBrushStyleChanged(BrushStyle style) {
-    setState(() {
-      _brushSettings = BrushSettings.forStyle(style, color: _brushSettings.color);
-    });
-    _canvasKey.currentState?.currentBrushStyle = style;
   }
 
   void _onSizeChanged(double size) {
@@ -241,12 +319,14 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).padding.bottom;
+    final pad = MediaQuery.of(context).padding;
+    final landscape = MediaQuery.orientationOf(context) == Orientation.landscape;
     return DecoratedBox(
       decoration: BoxDecoration(color: _chrome),
       child: Scaffold(
       backgroundColor: Colors.transparent,
       extendBodyBehindAppBar: false,
-      appBar: AppBar(
+      appBar: landscape ? null : AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -294,7 +374,11 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
           // the drawing sheet, lying on the textured paper
           Positioned.fill(
             child: Padding(
-              padding: EdgeInsets.fromLTRB(14, 4, 14, bottomInset + 96),
+              // landscape: tools down the right-hand side, so the sheet
+              // keeps the full height
+              padding: landscape
+                  ? EdgeInsets.fromLTRB(10 + 76 + pad.left, 10, 10 + 64 + pad.right, 10 + bottomInset)
+                  : EdgeInsets.fromLTRB(14, 4, 14, bottomInset + 96),
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
@@ -315,7 +399,7 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
                         child: DecoratedBox(
                           decoration: BoxDecoration(
                             color: AppTheme.sheet,
-                            image: AppTheme.paperTexture,
+                            image: AppTheme.paperTextureFor(context),
                           ),
                         ),
                       ),
@@ -330,13 +414,41 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
               ),
             ),
           ),
-          // toolbar at the bottom
-          Positioned(
-            left: 16,
-            right: 16,
-            bottom: bottomInset + 16,
-            child: _buildFloatingToolbar(),
-          ),
+          // landscape: close / undo / clear / save down the right side, and the
+          // body area's name as a small label on the sheet (not saved)
+          if (landscape)
+            Positioned(
+              right: 8 + pad.right,
+              top: 10,
+              bottom: 10 + bottomInset,
+              child: Center(child: _buildActionRail()),
+            ),
+          if (landscape && widget.drawingName != null)
+            Positioned(
+              left: 10 + 76 + pad.left + 12,
+              top: 18,
+              child: IgnorePointer(
+                child: Text(
+                  widget.drawingName!,
+                  style: TextStyle(fontSize: 13, color: _ink.withValues(alpha: 0.6), fontWeight: FontWeight.w600),
+                ),
+              ),
+            ),
+          // toolbar: at the bottom, or down the left side in landscape
+          if (landscape)
+            Positioned(
+              left: 10 + pad.left,
+              top: 4,
+              bottom: 10 + bottomInset,
+              child: Center(child: _buildSideToolbar()),
+            )
+          else
+            Positioned(
+              left: 16,
+              right: 16,
+              bottom: bottomInset + 16,
+              child: _buildFloatingToolbar(),
+            ),
         ],
       ),
       ),
@@ -381,43 +493,111 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
     );
   }
 
-  Widget _buildMainToolbarRow() {
+  /// Landscape: close, undo, clear and save in a column on the right
+  /// (instead of the top bar).
+  Widget _buildActionRail() {
+    Widget action(IconData icon, String tip, VoidCallback? onTap) => IconButton(
+          tooltip: tip,
+          icon: Icon(icon, color: _ink),
+          onPressed: onTap,
+        );
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Row(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      decoration: BoxDecoration(
+        color: _paper,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 2,
+          children: [
+            action(Icons.close, 'Close', () => Navigator.of(context).pop()),
+            action(Icons.undo, 'Undo', _onUndo),
+            action(Icons.delete_outline, 'Clear', _onClear),
+            const SizedBox(height: 6),
+            Material(
+              color: _selFill,
+              shape: AppTheme.isNeon ? CircleBorder(side: BorderSide(color: _selBorder)) : const CircleBorder(),
+              child: IconButton(
+                tooltip: 'Save',
+                onPressed: _isSaving ? null : _onSave,
+                icon: _isSaving
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      )
+                    : const Icon(Icons.check, color: Colors.white),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Landscape: the tools in a column on the left.
+  Widget _buildSideToolbar() {
+    return Container(
+      decoration: BoxDecoration(
+        color: _paper,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF3B3326).withValues(alpha: 0.16),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: SingleChildScrollView(child: _buildMainToolbarRow(vertical: true)),
+    );
+  }
+
+  Widget _buildMainToolbarRow({bool vertical = false}) {
+    return Container(
+      padding: vertical
+          ? const EdgeInsets.symmetric(horizontal: 8, vertical: 8)
+          : const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Flex(
+        direction: vertical ? Axis.vertical : Axis.horizontal,
+        mainAxisSize: vertical ? MainAxisSize.min : MainAxisSize.max,
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        spacing: vertical ? 6 : 0,
         children: [
-          // Pen tool
-          _ToolButton(
+          // Pen and fill: split pills. The tool half selects it; the swatch
+          // half shows its colour and opens its own panel.
+          _SplitToolButton(
             icon: Icons.edit,
+            label: 'Pen',
+            swatch: _penColor.withValues(alpha: _penOpacity),
+            vertical: vertical,
             isSelected: _brushSettings.style == BrushStyle.pen,
-            onTap: () => _onBrushStyleChanged(BrushStyle.pen),
+            onTool: () => _onToolTap(BrushStyle.pen),
+            onSwatch: () => _openToolPanel(BrushStyle.pen),
           ),
-          
-          // Fill tool
-          _ToolButton(
+          _SplitToolButton(
             icon: Icons.format_color_fill,
+            label: 'Fill',
+            swatch: _fillColor.withValues(alpha: _fillOpacity),
+            vertical: vertical,
             isSelected: _brushSettings.style == BrushStyle.fill,
-            onTap: () => _onBrushStyleChanged(BrushStyle.fill),
+            onTool: () => _onToolTap(BrushStyle.fill),
+            onSwatch: () => _openToolPanel(BrushStyle.fill),
           ),
-          
-          // Eraser tool
           _ToolButton(
             icon: Icons.auto_fix_normal,
+            tooltip: 'Eraser (tap again for size)',
             glyph: _EraserGlyph(
               color: _brushSettings.style == BrushStyle.eraser ? Colors.white : _ink,
             ),
             isSelected: _brushSettings.style == BrushStyle.eraser,
-            onTap: () => _onBrushStyleChanged(BrushStyle.eraser),
+            onTap: () => _onToolTap(BrushStyle.eraser),
           ),
-          
-          // Color button
-          _ToolButton(
-            icon: Icons.palette,
-            color: _brushSettings.color,
-            onTap: _onColorTap,
-          ),
-          
+
           // Audio Note button
           // a crimson dot shows a note is attached
           _ToolButton(
@@ -476,11 +656,16 @@ class _ToolButton extends StatelessWidget {
   final VoidCallback onTap;
   final Widget? glyph;
   final bool badge;
+  /// The colour this tool paints in, shown as a bar under the icon.
+  final Color? colorBar;
+  final String? tooltip;
 
   const _ToolButton({
     required this.icon,
     this.glyph,
     this.badge = false,
+    this.colorBar,
+    this.tooltip,
     this.color,
     this.isSelected = false,
     this.isSelectedColor,
@@ -515,16 +700,41 @@ class _ToolButton extends StatelessWidget {
             ),
           ] : null,
         ),
-        child: glyph ?? Icon(
-          icon,
-          color: isColorButton
-              ? _getContrastColor(color!)
-              : (isSelected ? Colors.white : _ink),
-          size: 20,
-        ),
+        child: glyph ??
+            (colorBar == null
+                ? Icon(
+                    icon,
+                    color: isColorButton
+                        ? _getContrastColor(color!)
+                        : (isSelected ? Colors.white : _ink),
+                    size: 20,
+                  )
+                : Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(icon, color: isSelected ? Colors.white : _ink, size: 18),
+                      const SizedBox(height: 3),
+                      // the colour it paints in (outlined so pale colours show)
+                      Container(
+                        width: 20,
+                        height: 5,
+                        decoration: BoxDecoration(
+                          color: colorBar,
+                          borderRadius: BorderRadius.circular(2.5),
+                          border: Border.all(
+                            color: isSelected
+                                ? Colors.white.withValues(alpha: 0.7)
+                                : _ink.withValues(alpha: 0.3),
+                            width: 0.8,
+                          ),
+                        ),
+                      ),
+                    ],
+                  )),
       ),
     );
-    if (!badge) return button;
+    final withTip = tooltip == null ? button : Tooltip(message: tooltip!, child: button);
+    if (!badge) return withTip;
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -651,4 +861,89 @@ class _EraserPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _EraserPainter old) => old.color != color;
+}
+
+
+/// A pill split in two: the tool (selects it) and a swatch of the colour it
+/// paints in (opens its colour panel). Side by side in a row, stacked in a
+/// column.
+class _SplitToolButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color swatch;
+  final bool vertical;
+  final bool isSelected;
+  final VoidCallback onTool;
+  final VoidCallback onSwatch;
+
+  const _SplitToolButton({
+    required this.icon,
+    required this.label,
+    required this.swatch,
+    required this.vertical,
+    required this.isSelected,
+    required this.onTool,
+    required this.onSwatch,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    const d = 44.0;
+    final tool = Tooltip(
+      message: label,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTool,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          width: d,
+          height: d,
+          decoration: BoxDecoration(
+            color: isSelected ? _selFill : Colors.transparent,
+            shape: BoxShape.circle,
+          ),
+          child: Icon(icon, size: 20, color: isSelected ? Colors.white : _ink),
+        ),
+      ),
+    );
+    final colour = Tooltip(
+      message: '$label colour',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onSwatch,
+        child: SizedBox(
+          width: d,
+          height: d,
+          child: Center(
+            child: Container(
+              width: 24,
+              height: 24,
+              decoration: BoxDecoration(
+                color: swatch,
+                shape: BoxShape.circle,
+                // outlined, so pale colours (and white) still show
+                border: Border.all(color: _ink.withValues(alpha: 0.35), width: 1),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(d / 2 + 2),
+        border: Border.all(
+          color: isSelected
+              ? _selBorder
+              : (AppTheme.isNeon ? Colors.white.withValues(alpha: 0.10) : Colors.black.withValues(alpha: 0.15)),
+          width: isSelected ? 2 : 1,
+        ),
+      ),
+      child: Flex(
+        direction: vertical ? Axis.vertical : Axis.horizontal,
+        mainAxisSize: MainAxisSize.min,
+        children: [tool, colour],
+      ),
+    );
+  }
 }

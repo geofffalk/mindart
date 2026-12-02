@@ -270,6 +270,19 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     return math.min(seconds, _animationBudget(segment, _currentAnimationPaths.length));
   }
 
+  /// Size of the figure area (measured in _buildPlayer).
+  Size _areaSize = Size.zero;
+  bool get _landscape => MediaQuery.orientationOf(context) == Orientation.landscape;
+
+  /// The canvas for the figure: in portrait the screen width and the height
+  /// above the words (as designed); in landscape, the measured figure area.
+  double get _canvasW => _landscape && !_areaSize.isEmpty ? _areaSize.width : MediaQuery.sizeOf(context).width;
+  double get _canvasH {
+    if (_landscape && !_areaSize.isEmpty) return _areaSize.height;
+    final mq = MediaQuery.of(context);
+    return mq.size.height - mq.padding.top - 50 - 200 - mq.padding.bottom;
+  }
+
   /// Point counts of the original hand-traced paths. Tracing time is
   /// points / (speed / 10), so the redrawn (densely sampled) paths keep the
   /// original timings.
@@ -308,33 +321,42 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     return filled.isNotEmpty ? filled.last : null;
   }
 
-  Rect _viewportFor(Size canvas) {
+  /// What the camera frames, in body coordinates (independent of the
+  /// screen): the chosen circle, a focused region, or the whole figure.
+  Rect _focusTarget() {
     final segment = _meditation?.currentSegment;
-    if (_focusRegionId == null && _userLocationSrc != null && segment != null && !canvas.isEmpty) {
+    if (_focusRegionId == null && _userLocationSrc != null && segment != null) {
       // the chosen circle fills the view, for the rest of the meditation
-      return focusViewport(
-          Rect.fromCircle(center: _userLocationSrc!, radius: _userRadiusSrc ?? 75),
-          canvas, padding: 0.0, minHeight: 10);
+      return focusRect(Rect.fromCircle(center: _userLocationSrc!, radius: _userRadiusSrc ?? 75),
+          padding: 0.0, minHeight: 10);
     }
     final id = _focusRegionId;
-    if (id == null || canvas.isEmpty) return kBodyFrameRect;
+    if (id == null) return kBodyFrameRect;
     final pts = _loadedPaths[id];
     final b = pts == null ? null : boundsOf(pts);
-    if (b == null) return kBodyFrameRect;
-    return focusViewport(b, canvas);
+    return b == null ? kBodyFrameRect : focusRect(b);
   }
 
-  /// Canvas that eases its viewport between the whole figure and the
-  /// focused region.
+  /// Canvas that eases between the whole figure and the focused region.
+  /// Only a change of focus is animated; a change of canvas size (rotating,
+  /// the status bar coming back after drawing) applies at once, so the body
+  /// doesn't zoom in again.
   Widget _bodyCanvas(List<Widget> Function(Rect viewport) layers) {
     return LayoutBuilder(builder: (context, constraints) {
       final size = Size(constraints.maxWidth, constraints.maxHeight);
-      final target = _viewportFor(size);
+      final target = _focusTarget();
       return TweenAnimationBuilder<Rect?>(
         tween: RectTween(end: target),
         duration: const Duration(milliseconds: 1600),
         curve: Curves.easeInOutCubic,
-        builder: (context, viewport, _) => ClipRect(child: Stack(children: layers(viewport ?? target))),
+        builder: (context, focus, _) {
+          final f = focus ?? target;
+          // the whole figure is fitted as is; a focus fills the canvas's shape
+          final viewport = identical(target, kBodyFrameRect) && f == kBodyFrameRect
+              ? kBodyFrameRect
+              : aspectViewport(f, size);
+          return ClipRect(child: Stack(children: layers(viewport)));
+        },
       );
     });
   }
@@ -511,7 +533,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     final radius = math.max(_holdRadiusPx / _holdScale, 22.0);
     HapticFeedback.lightImpact();
     setState(() {
-      _userLocationSrc = _holdSrc; // zooms in smoothly (see _viewportFor)
+      _userLocationSrc = _holdSrc; // zooms in smoothly (see _focusTarget)
       _userRadiusSrc = radius;
       _userLocation = Offset.zero; // marks the locating step as done
     });
@@ -1021,7 +1043,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
       body: Container(
         decoration: BoxDecoration(
           gradient: AppTheme.getBackgroundGradient(_visualTheme),
-          image: AppTheme.paperTexture,
+          image: AppTheme.paperTextureFor(context),
         ),
         child: SafeArea(
           child: Stack(
@@ -1054,24 +1076,69 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
 
   Widget _buildPlayer() {
     final segment = _meditation!.currentSegment;
-    // Calculate time remaining: total remaining minus elapsed in current segment
+    final landscape = MediaQuery.orientationOf(context) == Orientation.landscape;
+
+    if (landscape) {
+      // side by side: the figure on the left, words and controls on the right
+      return Row(
+        children: [
+          Expanded(
+            flex: 11,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(8, 8, 0, 8),
+              child: _measuredArea(segment),
+            ),
+          ),
+          Expanded(
+            flex: 9,
+            child: Builder(builder: (context) {
+              // the words fill the space above; timer, progress, step count
+              // and controls stay fixed at the bottom however long the text
+              final info = _playerInfo(segment, landscape: true);
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(0, 56, 8, 12), // room for the close button
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: Center(child: SingleChildScrollView(child: info.first)),
+                    ),
+                    ...info.skip(1),
+                  ],
+                ),
+              );
+            }),
+          ),
+        ],
+      );
+    }
 
     return Column(
       children: [
         // Flexible animation area - expands to fill available space
-                const SizedBox(height: 5),
+        const SizedBox(height: 5),
         Expanded(
           flex: 3,
-          child: Center(
-            child: _buildAnimationArea(segment),
-          ),
+          child: _measuredArea(segment),
         ),
-
         const SizedBox(height: 16),
+        ..._playerInfo(segment, landscape: false),
+        const SizedBox(height: 24),
+      ],
+    );
+  }
 
+  /// The figure area, remembering its size for the step builders.
+  Widget _measuredArea(MeditationSegment segment) => LayoutBuilder(builder: (context, box) {
+        _areaSize = Size(box.maxWidth, box.maxHeight);
+        return Center(child: _buildAnimationArea(segment));
+      });
+
+  /// The words, time, progress and controls under (or beside) the figure.
+  List<Widget> _playerInfo(MeditationSegment segment, {required bool landscape}) {
+    return [
         // Fixed height text area - 5 lines max, prevents animation area from moving
         SizedBox(
-          height: 100, // Fixed height for up to 5 lines of text
+          height: landscape ? null : 100, // portrait: fixed, so the figure doesn't move
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
             child: Text(
@@ -1161,9 +1228,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
           ],
         ),
 
-        const SizedBox(height: 24),
-      ],
-    );
+    ];
   }
 
   Widget _buildAnimationArea(MeditationSegment segment) {
@@ -1379,15 +1444,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   /// Builds the recording view showing segment's bitmaps with paint button on right
   Widget _buildRecordingView(MeditationSegment segment) {
     // Calculate canvas size
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-    final topPadding = MediaQuery.of(context).padding.top;
-    final bottomPadding = MediaQuery.of(context).padding.bottom;
-    const textAreaHeight = 200;
-    const closeButtonHeight = 50;
-    final availableHeight = screenHeight - topPadding - closeButtonHeight - textAreaHeight - bottomPadding;
-    final canvasWidth = screenWidth;
-    final canvasHeight = availableHeight;
+    final canvasWidth = _canvasW;
+    final canvasHeight = _canvasH;
     
     return Align(
       alignment: Alignment.topCenter,
@@ -1427,15 +1485,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   /// Builds locating animation for LOCATING segments
   /// Shows pulsing body outline, allows user to tap to select a location
   Widget _buildLocatingAnimation(MeditationSegment segment) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-    final topPadding = MediaQuery.of(context).padding.top;
-    final bottomPadding = MediaQuery.of(context).padding.bottom;
-    const textAreaHeight = 200;
-    const closeButtonHeight = 50;
-    final canvasWidth = screenWidth;
-    final canvasHeight =
-        screenHeight - topPadding - closeButtonHeight - textAreaHeight - bottomPadding;
+    final canvasWidth = _canvasW;
+    final canvasHeight = _canvasH;
 
     return Align(
       alignment: Alignment.topCenter,
@@ -1477,16 +1528,9 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     }
     
     // Calculate canvas dimensions
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-    final topPadding = MediaQuery.of(context).padding.top;
-    final bottomPadding = MediaQuery.of(context).padding.bottom;
-    const textAreaHeight = 200;
-    const closeButtonHeight = 50;
-    final availableHeight = screenHeight - topPadding - closeButtonHeight - textAreaHeight - bottomPadding;
     
-    final canvasWidth = screenWidth;
-    final canvasHeight = availableHeight;
+    final canvasWidth = _canvasW;
+    final canvasHeight = _canvasH;
     
     return Align(
       alignment: Alignment.topCenter,
@@ -1665,20 +1709,11 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   
   /// Builds breathing animation - pulsing circle for breathing exercises
   Widget _buildBreathingAnimation(MeditationSegment segment) {
-    // Calculate canvas size
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-    final topPadding = MediaQuery.of(context).padding.top;
-    final bottomPadding = MediaQuery.of(context).padding.bottom;
-    const textAreaHeight = 200;
-    const closeButtonHeight = 50;
-    final availableHeight = screenHeight - topPadding - closeButtonHeight - textAreaHeight - bottomPadding;
-    
     return Align(
       alignment: Alignment.topCenter,
       child: SizedBox(
-        width: screenWidth,
-        height: availableHeight,
+        width: _canvasW,
+        height: _canvasH,
         child: Center(
           child: _BreathingCircle(visualTheme: _visualTheme),
         ),
@@ -1689,15 +1724,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   /// Builds appearing animation - fade in the path animations
   Widget _buildAppearingAnimation(MeditationSegment segment) {
     // Calculate canvas size
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-    final topPadding = MediaQuery.of(context).padding.top;
-    final bottomPadding = MediaQuery.of(context).padding.bottom;
-    const textAreaHeight = 200;
-    const closeButtonHeight = 50;
-    final availableHeight = screenHeight - topPadding - closeButtonHeight - textAreaHeight - bottomPadding;
-    final canvasWidth = screenWidth;
-    final canvasHeight = availableHeight;
+    final canvasWidth = _canvasW;
+    final canvasHeight = _canvasH;
     
     // Use segment duration for fade-in (divide by 3 for faster fade)
     final fadeSeconds = (segment.duration > 0 ? segment.duration : 5) ~/ 3;
@@ -1733,14 +1761,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     return AnimatedBuilder(
       animation: _pathAnimationController,
       builder: (context, child) {
-        final screenWidth = MediaQuery.of(context).size.width;
-        final screenHeight = MediaQuery.of(context).size.height;
-        final topPadding = MediaQuery.of(context).padding.top;
-        final bottomPadding = MediaQuery.of(context).padding.bottom;
-        const textAreaHeight = 200; // Text + controls at bottom
-        const closeButtonHeight = 50; // X button at top
-        final canvasWidth = screenWidth;
-        final canvasHeight = screenHeight - topPadding - closeButtonHeight - textAreaHeight - bottomPadding;
+        final canvasWidth = _canvasW;
+        final canvasHeight = _canvasH;
 
         return Align(
           alignment: Alignment.topCenter,

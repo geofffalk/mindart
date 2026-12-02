@@ -10,6 +10,10 @@ class HSLColorPicker extends StatefulWidget {
   final ValueChanged<double> onOpacityChanged;
   final ValueChanged<double> onThicknessChanged;
   final List<Color> recentColors;
+  /// Thickness applies to strokes only (not the fill tool).
+  final bool showThickness;
+  /// Heading inside the card (e.g. "Pen"), plain text, not a button.
+  final String? title;
   
   const HSLColorPicker({
     super.key,
@@ -20,6 +24,8 @@ class HSLColorPicker extends StatefulWidget {
     required this.onOpacityChanged,
     required this.onThicknessChanged,
     this.recentColors = const [],
+    this.showThickness = true,
+    this.title,
   });
 
   @override
@@ -125,6 +131,19 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (widget.title != null) ...[
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                widget.title!,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: AppTheme.inkText,
+                      fontWeight: FontWeight.w600,
+                    ),
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
           // Saturation/Lightness square
           _buildSaturationLightnessSquare(),
           const SizedBox(height: 16),
@@ -137,9 +156,11 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
           _buildOpacitySlider(),
           const SizedBox(height: 16),
           
-          // Thickness slider
-          _buildThicknessSlider(),
-          const SizedBox(height: 16),
+          // Thickness slider (strokes only)
+          if (widget.showThickness) ...[
+            _buildThicknessSlider(),
+            const SizedBox(height: 16),
+          ],
           
           // Preview and hex input row
           _buildPreviewAndHexRow(),
@@ -158,11 +179,17 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final size = Size(constraints.maxWidth, 150);
-        return GestureDetector(
+        // Raw touches pick the colour from the first touch; the drag
+        // handlers (which do nothing) claim the gesture so a scrolling sheet
+        // (landscape) doesn't scroll instead.
+        return Listener(
           behavior: HitTestBehavior.opaque,
-          onTapDown: (details) => _onSaturationLightnessChanged(details.localPosition, size),
-          onPanStart: (details) => _onSaturationLightnessChanged(details.localPosition, size),
-          onPanUpdate: (details) => _onSaturationLightnessChanged(details.localPosition, size),
+          onPointerDown: (e) => _onSaturationLightnessChanged(e.localPosition, size),
+          onPointerMove: (e) => _onSaturationLightnessChanged(e.localPosition, size),
+          child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onVerticalDragUpdate: (_) {},
+          onHorizontalDragUpdate: (_) {},
           child: Container(
             height: size.height,
             decoration: BoxDecoration(
@@ -212,6 +239,7 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
               ),
             ),
           ),
+          )
         );
       },
     );
@@ -463,6 +491,8 @@ Future<(Color, double, double)?> showAdvancedColorPicker(
   double currentOpacity = 1.0,
   double currentThickness = 8.0,
   List<Color> recentColors = const [],
+  bool showThickness = true,
+  String? title,
 }) async {
   Color selectedColor = currentColor;
   double selectedOpacity = currentOpacity;
@@ -472,47 +502,160 @@ Future<(Color, double, double)?> showAdvancedColorPicker(
     context: context,
     backgroundColor: Colors.transparent,
     isScrollControlled: true,
+    constraints: const BoxConstraints(maxWidth: 560), // landscape: not full width
     builder: (context) => Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
       child: StatefulBuilder(
-        builder: (context, setState) => Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Drag handle - tap to confirm selection
-            GestureDetector(
-              onTap: () => Navigator.of(context).pop((selectedColor, selectedOpacity, selectedThickness)),
-              child: Container(
-                margin: const EdgeInsets.only(top: 12, bottom: 8),
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade400,
-                  borderRadius: BorderRadius.circular(2),
+        builder: (context, setState) {
+          void done() => Navigator.of(context).pop((selectedColor, selectedOpacity, selectedThickness));
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // pinned header: handle and a clear Done (the rest scrolls on
+              // short landscape screens, where swiping down can't close it)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Row(
+                  children: [
+                    const SizedBox(width: 84),
+                    Expanded(
+                      child: Center(
+                        child: GestureDetector(
+                          onTap: done,
+                          child: Container(
+                            margin: const EdgeInsets.symmetric(vertical: 10),
+                            width: 40,
+                            height: 4,
+                            decoration: BoxDecoration(
+                              color: Colors.grey.shade400,
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      width: 84,
+                      child: FilledButton(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppTheme.surface,
+                          foregroundColor: AppTheme.inkText,
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        onPressed: done,
+                        child: const Text('Done', style: TextStyle(fontWeight: FontWeight.w600)),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
-            Container(
-              margin: const EdgeInsets.all(16),
-              child: HSLColorPicker(
-                initialColor: selectedColor,
-                initialOpacity: selectedOpacity,
-                initialThickness: selectedThickness,
-                recentColors: recentColors,
-                onColorChanged: (color) => selectedColor = color,
-                onOpacityChanged: (opacity) => selectedOpacity = opacity,
-                onThicknessChanged: (thickness) => selectedThickness = thickness,
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                        child: HSLColorPicker(
+                          initialColor: selectedColor,
+                          initialOpacity: selectedOpacity,
+                          initialThickness: selectedThickness,
+                          recentColors: recentColors,
+                          showThickness: showThickness,
+                          title: title,
+                          onColorChanged: (color) => selectedColor = color,
+                          onOpacityChanged: (opacity) => selectedOpacity = opacity,
+                          onThicknessChanged: (thickness) => selectedThickness = thickness,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                  ),
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-          ],
-        ),
+            ],
+          );
+        },
       ),
     ),
   );
-  
+
   // If user dismissed without explicit result, return the current selection
   return result ?? (selectedColor, selectedOpacity, selectedThickness);
 }
 
+
+
+/// A small panel with one size slider (the eraser). Returns the new size.
+Future<double?> showSizeSheet(
+  BuildContext context, {
+  required String title,
+  required double value,
+  double min = 4,
+  double max = 80,
+}) {
+  var size = value;
+  return showModalBottomSheet<double>(
+    context: context,
+    backgroundColor: Colors.transparent,
+    constraints: const BoxConstraints(maxWidth: 560),
+    builder: (context) => StatefulBuilder(
+      builder: (context, setState) => SafeArea(
+        child: Container(
+          margin: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(20, 12, 12, 16),
+          decoration: BoxDecoration(
+            color: AppTheme.surface,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Text(title, style: TextStyle(color: AppTheme.inkText, fontWeight: FontWeight.w600, fontSize: 16)),
+                  const Spacer(),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(size),
+                    child: Text('Done', style: TextStyle(color: AppTheme.inkText, fontWeight: FontWeight.w600)),
+                  ),
+                ],
+              ),
+              Row(
+                children: [
+                  // preview of the size
+                  SizedBox(
+                    width: 56,
+                    height: 56,
+                    child: Center(
+                      child: Container(
+                        width: (size / max * 52).clamp(4, 52),
+                        height: (size / max * 52).clamp(4, 52),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: AppTheme.inkTextSoft, width: 1.5),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Slider(
+                      value: size.clamp(min, max),
+                      min: min,
+                      max: max,
+                      activeColor: AppTheme.primary,
+                      inactiveColor: AppTheme.divider,
+                      onChanged: (v) => setState(() => size = v),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  ).then((v) => v ?? size);
+}

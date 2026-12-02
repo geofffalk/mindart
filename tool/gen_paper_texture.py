@@ -1,4 +1,6 @@
-"""Generate a gentle handmade-paper texture (assets/images/paper_texture.png).
+"""Generate a gentle handmade-paper texture (assets/images/paper_texture.png,
+and paper_texture_landscape.png: the same paper laid out wide, so landscape
+screens get the same grain instead of an enlarged portrait sheet).
 
 A transparent overlay laid over the warm paper gradient, modelled on
 handmade paper: a fine bumpy relief lit softly from the top left, gentle
@@ -15,7 +17,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy.ndimage import gaussian_filter
 
-W, H = 720, 1560
+W, H = 720, 1560  # portrait; landscape swaps them
 
 
 def noise(rng, sigma):
@@ -24,6 +26,13 @@ def noise(rng, sigma):
 
 
 def main(seed):
+    global W, H
+    for (w, h, suffix, s) in [(720, 1560, '', seed), (1560, 720, '_landscape', seed + 1)]:
+        W, H = w, h
+        render(s, suffix)
+
+
+def render(seed, suffix):
     rng = np.random.default_rng(seed)
 
     # height map: fine tooth, small bumps, soft lumps
@@ -61,7 +70,7 @@ def main(seed):
     img = Image.alpha_composite(img, flecks)
 
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'images',
-                       'paper_texture.png')
+                       f'paper_texture{suffix}.png')
     img.save(out, optimize=True)
     print('written', out, os.path.getsize(out) // 1024, 'KB')
 

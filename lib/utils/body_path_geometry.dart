@@ -106,21 +106,32 @@ class FrameMapping {
 /// A viewport around [region] (source coordinates) with breathing room, sized
 /// to the canvas aspect ratio and kept inside the frame where possible.
 Rect focusViewport(Rect region, Size canvas,
-    {double padding = 0.12, double minHeight = 70}) {
+    {double padding = 0.12, double minHeight = 70}) =>
+    aspectViewport(focusRect(region, padding: padding, minHeight: minHeight), canvas);
+
+/// [region] with breathing room around it (source coordinates), independent
+/// of the screen.
+Rect focusRect(Rect region, {double padding = 0.12, double minHeight = 70}) {
   var w = region.width * (1 + padding * 2);
   var h = region.height * (1 + padding * 2);
   if (h < minHeight) {
     w *= minHeight / h;
     h = minHeight;
   }
+  return Rect.fromCenter(center: region.center, width: w, height: h);
+}
+
+/// [focus] widened or heightened (about its centre) to the canvas's shape.
+Rect aspectViewport(Rect focus, Size canvas) {
+  if (canvas.isEmpty) return focus;
+  var w = focus.width, h = focus.height;
   final aspect = canvas.width / canvas.height;
   if (w / h < aspect) {
     w = h * aspect;
   } else {
     h = w / aspect;
   }
-  final c = region.center;
-  return Rect.fromCenter(center: c, width: w, height: h);
+  return Rect.fromCenter(center: focus.center, width: w, height: h);
 }
 
 /// Drawn length of a path (sub-path jumps excluded). Tracing speed is based

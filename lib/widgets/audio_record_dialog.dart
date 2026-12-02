@@ -15,6 +15,7 @@ Future<Uint8List?> showVoiceNoteSheet(BuildContext context, {Uint8List? initialD
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
+    constraints: const BoxConstraints(maxWidth: 560), // landscape: not full width
     builder: (_) => AudioRecordDialog(initialData: initialData),
   );
 }
@@ -49,8 +50,7 @@ class _AudioRecordDialogState extends State<AudioRecordDialog> with SingleTicker
   Timer? _ticker;
   final List<double> _levels = [];
   StreamSubscription<double>? _levelSub;
-  late final AnimationController _pulse =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 1200));
+  late final AnimationController _pulse;
 
   // playback
   bool _playing = false;
@@ -68,6 +68,7 @@ class _AudioRecordDialogState extends State<AudioRecordDialog> with SingleTicker
   @override
   void initState() {
     super.initState();
+    _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200));
     _data = widget.initialData;
     if (_data != null) {
       _state = _NoteState.recorded;
@@ -234,7 +235,7 @@ class _AudioRecordDialogState extends State<AudioRecordDialog> with SingleTicker
     return Container(
       decoration: BoxDecoration(
         color: AppTheme.surface,
-        image: AppTheme.isNeon ? null : AppTheme.paperTexture,
+        image: AppTheme.isNeon ? null : AppTheme.paperTextureFor(context),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         border: AppTheme.isNeon
             ? Border(top: BorderSide(color: AppTheme.primary.withValues(alpha: 0.5)))
@@ -242,6 +243,7 @@ class _AudioRecordDialogState extends State<AudioRecordDialog> with SingleTicker
       ),
       child: SafeArea(
         top: false,
+        child: SingleChildScrollView( // short landscape screens
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 10, 24, 16),
           child: Column(
@@ -273,6 +275,7 @@ class _AudioRecordDialogState extends State<AudioRecordDialog> with SingleTicker
               _actions(),
             ],
           ),
+        ),
         ),
       ),
     );

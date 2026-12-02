@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'dart:io';
-import 'dart:typed_data';
 import '../config/theme.dart';
 import '../models/saved_session.dart';
 import '../services/database_service.dart';
@@ -104,30 +103,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
   }
 
   Future<void> _shareSession(SavedSession session) async {
-    final drawings = session.validDrawings;
-    if (drawings.isEmpty) return;
-
-    try {
-      final tempDir = await getTemporaryDirectory();
-      final files = <XFile>[];
-
-      for (int i = 0; i < drawings.length; i++) {
-        final file = File('${tempDir.path}/mindart_${session.sessionTime}_$i.png');
-        await file.writeAsBytes(drawings[i]);
-        files.add(XFile(file.path));
-      }
-
-      await Share.shareXFiles(
-        files,
-        text: 'My artwork from ${session.meditationTitle.replaceFirst('Relaxation', 'Quick Scan')}',
-      );
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to share: $e')),
-        );
-      }
-    }
+    await shareSessionFiles(context, session);
   }
 
   Future<void> _deleteSession(SavedSession session) async {
@@ -242,18 +218,21 @@ class SessionDetailScreen extends StatelessWidget {
         backgroundColor: Colors.transparent,
         systemOverlayStyle: AppTheme.statusBarStyle,
         iconTheme: IconThemeData(color: visualTheme == AppVisualTheme.blueNeon ? Colors.white : AppTheme.inkText),
-        title: Text(session.meditationTitle.replaceFirst('Relaxation', 'Quick Scan'), style: TextStyle(color: visualTheme == AppVisualTheme.blueNeon ? Colors.white : AppTheme.inkText)),
+        title: Text(session.displayTitle, style: TextStyle(color: visualTheme == AppVisualTheme.blueNeon ? Colors.white : AppTheme.inkText)),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.share),
-            onPressed: () => _shareDrawings(context, drawings),
+          // Builder: the share sheet is anchored to this button (iOS needs it)
+          Builder(
+            builder: (buttonContext) => IconButton(
+              icon: const Icon(Icons.share),
+              onPressed: () => _shareDrawings(buttonContext),
+            ),
           ),
         ],
       ),
       body: Container(
         decoration: BoxDecoration(
           gradient: AppTheme.getBackgroundGradient(visualTheme),
-          image: AppTheme.paperTexture,
+          image: AppTheme.paperTextureFor(context),
         ),
         child: SafeArea(
           child: drawings.isEmpty
@@ -324,27 +303,115 @@ class SessionDetailScreen extends StatelessWidget {
     );
   }
 
-  Future<void> _shareDrawings(BuildContext context, List<Uint8List> drawings) async {
-    try {
-      final tempDir = await getTemporaryDirectory();
-      final files = <XFile>[];
+  Future<void> _shareDrawings(BuildContext context) => shareSessionFiles(context, session);
+}
 
-      for (int i = 0; i < drawings.length; i++) {
-        final file = File('${tempDir.path}/mindart_${session.sessionTime}_$i.png');
-        await file.writeAsBytes(drawings[i]);
-        files.add(XFile(file.path));
+
+/// Shares a session's drawings; if it has voice notes, asks whether to
+/// include them (each next to its drawing).
+/// Files are named after the body area, e.g. "Feet.png" and
+/// "Feet - voice note.aac".
+Future<void> shareSessionFiles(BuildContext context, SavedSession session) async {
+  // with voice notes present, ask whether to include them
+  var withAudio = false;
+  final hasAudio = session.audioRecordings.any((a) => a != null && a.isNotEmpty);
+  if (hasAudio) {
+    final choice = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        scrollable: true, // short landscape screens
+        backgroundColor: AppTheme.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text('Share', style: TextStyle(color: AppTheme.inkText)),
+        content: Text('This session has voice notes. What would you like to share?',
+            style: TextStyle(color: AppTheme.inkTextSoft)),
+        actionsAlignment: MainAxisAlignment.center,
+        actionsOverflowDirection: VerticalDirection.down,
+        actionsOverflowButtonSpacing: 8,
+        actions: [
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppTheme.primary,
+                foregroundColor: AppTheme.isNeon ? Colors.black : Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+              ),
+              icon: const Icon(Icons.image_outlined),
+              label: const Text('Drawings only'),
+              onPressed: () => Navigator.pop(ctx, false),
+            ),
+          ),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppTheme.accent,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+              ),
+              icon: const Icon(Icons.mic_none_rounded),
+              label: const Text('Drawings and audio'),
+              onPressed: () => Navigator.pop(ctx, true),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text('Cancel', style: TextStyle(color: AppTheme.inkTextSoft)),
+          ),
+        ],
+      ),
+    );
+    if (choice == null) return; // cancelled
+    withAudio = choice;
+  }
+  try {
+    final dir = await getTemporaryDirectory();
+    final files = <XFile>[];
+    final used = <String>{};
+    for (var i = 0; i < session.drawings.length; i++) {
+      final png = session.drawings[i];
+      if (png == null) continue;
+      final label = i < session.drawingLabels.length ? session.drawingLabels[i] : null;
+      var name = (label == null || label.trim().isEmpty ? 'Drawing ${files.length + 1}' : label.trim())
+          .replaceAll(RegExp(r'[^A-Za-z0-9 _-]'), '');
+      if (name.isEmpty) name = 'Drawing ${i + 1}';
+      while (used.contains(name)) {
+        name = '$name ${i + 1}';
       }
-
-      await Share.shareXFiles(
-        files,
-        text: 'My artwork from ${session.meditationTitle.replaceFirst('Relaxation', 'Quick Scan')}',
-      );
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to share: $e')),
-        );
+      used.add(name);
+      final image = File('${dir.path}/$name.png');
+      await image.writeAsBytes(png);
+      files.add(XFile(image.path, mimeType: 'image/png'));
+      final audio = i < session.audioRecordings.length ? session.audioRecordings[i] : null;
+      if (withAudio && audio != null && audio.isNotEmpty) {
+        final note = File('${dir.path}/$name - voice note.aac');
+        await note.writeAsBytes(audio);
+        files.add(XFile(note.path, mimeType: 'audio/aac'));
       }
     }
+    if (files.isEmpty || !context.mounted) return;
+    await Share.shareXFiles(
+      files,
+      text: 'My artwork from ${session.displayTitle}',
+      sharePositionOrigin: shareOrigin(context),
+    );
+  } catch (e) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to share: $e')),
+      );
+    }
   }
+}
+
+/// Where the share sheet comes from: the widget's on-screen rectangle.
+/// iOS rejects a share without one ("sharePositionOrigin: argument must be set").
+Rect shareOrigin(BuildContext context) {
+  final box = context.findRenderObject();
+  if (box is RenderBox && box.hasSize && !box.size.isEmpty) {
+    return box.localToGlobal(Offset.zero) & box.size;
+  }
+  final size = MediaQuery.sizeOf(context);
+  return Rect.fromCenter(center: size.center(Offset.zero), width: 1, height: 1);
 }

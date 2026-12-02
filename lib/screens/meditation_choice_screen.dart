@@ -26,7 +26,7 @@ class MeditationChoiceScreen extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: AppTheme.getBackgroundGradient(AppTheme.current),
-        image: AppTheme.paperTexture,
+        image: AppTheme.paperTextureFor(context),
       ),
       child: Scaffold(
         backgroundColor: Colors.transparent,
@@ -39,29 +39,54 @@ class MeditationChoiceScreen extends StatelessWidget {
         ),
         body: SafeArea(
           top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Icon(icon, size: 44, color: AppTheme.inkText),
-                const SizedBox(height: 12),
-                Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.displayMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.inkText,
-                      ),
-                ),
-                const SizedBox(height: 32),
-                for (final (label, info) in options) ...[
-                  _OptionCard(label: label, info: info),
-                  const SizedBox(height: 16),
-                ],
+          child: LayoutBuilder(builder: (context, box) {
+            final header = [
+              Icon(icon, size: 44, color: AppTheme.inkText),
+              const SizedBox(height: 12),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.displayMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.inkText,
+                    ),
+              ),
+            ];
+            final cards = [
+              for (final (label, info) in options) ...[
+                _OptionCard(label: label, info: info),
+                const SizedBox(height: 16),
               ],
-            ),
-          ),
+            ];
+            if (box.maxWidth > box.maxHeight) {
+              // landscape: title on the left, the choices on the right
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: header),
+                    ),
+                    const SizedBox(width: 24),
+                    Expanded(
+                      child: Center(
+                        child: SingleChildScrollView(
+                          child: Column(mainAxisSize: MainAxisSize.min, children: cards),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }
+            return SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [...header, const SizedBox(height: 32), ...cards],
+              ),
+            );
+          }),
         ),
       ),
     );

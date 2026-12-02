@@ -32,6 +32,18 @@ class _HomeScreenState extends State<HomeScreen> {
     _visualTheme = _settingsService.getTheme();
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // load the backgrounds for both orientations now, so turning the phone
+    // shows the new one straight away
+    for (final name in ['paper_texture', 'neon_backdrop']) {
+      for (final suffix in ['', '_landscape']) {
+        precacheImage(AssetImage('assets/images/$name$suffix.png'), context);
+      }
+    }
+  }
+
   void _refreshTheme() {
     setState(() {
       _visualTheme = _settingsService.getTheme();
@@ -50,7 +62,7 @@ class _HomeScreenState extends State<HomeScreen> {
         height: double.infinity,
         decoration: BoxDecoration(
           gradient: AppTheme.getBackgroundGradient(_visualTheme),
-          image: AppTheme.paperTexture,
+          image: AppTheme.paperTextureFor(context),
         ),
         child: SafeArea(
           child: _buildBody(),
@@ -138,7 +150,71 @@ class _HomeScreenState extends State<HomeScreen> {
           () => _startMeditation(byTitle('Situational Processing'))),
     ];
 
+    Widget tileGrid({double aspect = 1.0}) => GridView.count(
+          crossAxisCount: 2,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: 16,
+          crossAxisSpacing: 16,
+          childAspectRatio: aspect,
+          children: [
+            for (final (i, (label, icon, onTap)) in tiles.indexed)
+              _MeditationTile(label: label, icon: icon, onTap: onTap, neonColour: _neonTile[i % 4]),
+          ],
+        );
+
     return LayoutBuilder(builder: (context, constraints) {
+      if (constraints.maxWidth > constraints.maxHeight) {
+        // landscape: title on the left, the four tiles on the right
+        const pad = 20.0, gap = 16.0;
+        final gridW = constraints.maxWidth * 0.58 - pad;
+        final gridH = constraints.maxHeight - 2 * pad;
+        final tileW = (gridW - gap) / 2, tileH = (gridH - gap) / 2;
+        return Padding(
+          padding: const EdgeInsets.all(pad),
+          child: Row(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Image.asset('assets/images/logo.png', height: 72),
+                      const SizedBox(height: 10),
+                      Text(
+                        'Mind Art',
+                        style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: AppTheme.inkText,
+                            ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Guided meditation with creative expression',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppTheme.inkTextSoft),
+                      ),
+                      const SizedBox(height: 18),
+                      Text(
+                        'Copyright © Dekyi-Lee Oldershaw 2026',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppTheme.inkTextMuted),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: pad),
+              SizedBox(
+                width: gridW,
+                child: Center(
+                  child: tileGrid(aspect: (tileW / tileH).clamp(0.8, 2.6)),
+                ),
+              ),
+            ],
+          ),
+        );
+      }
       return SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
         child: Column(
@@ -160,18 +236,7 @@ class _HomeScreenState extends State<HomeScreen> {
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppTheme.inkTextSoft),
             ),
             const SizedBox(height: 32),
-            GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 16,
-              crossAxisSpacing: 16,
-              childAspectRatio: 1.0,
-              children: [
-                for (final (i, (label, icon, onTap)) in tiles.indexed)
-                  _MeditationTile(label: label, icon: icon, onTap: onTap, neonColour: _neonTile[i % 4]),
-              ],
-            ),
+            tileGrid(),
             const SizedBox(height: 36),
             Text(
               'Copyright © Dekyi-Lee Oldershaw 2026',
@@ -239,7 +304,10 @@ class _MeditationTile extends StatelessWidget {
                 : null,
           ),
           padding: const EdgeInsets.all(16),
-          child: Column(
+          // shrinks to fit shorter tiles (landscape)
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(icon, size: 44, color: AppTheme.isNeon ? neonColour : AppTheme.inkText),
@@ -260,6 +328,7 @@ class _MeditationTile extends StatelessWidget {
                 ),
               ),
             ],
+          ),
           ),
         ),
       ),

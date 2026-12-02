@@ -1,4 +1,5 @@
-"""Generate the Neon Glow backdrop (assets/images/neon_backdrop.png).
+"""Generate the Neon Glow backdrop (assets/images/neon_backdrop.png, and
+neon_backdrop_landscape.png laid out wide for landscape screens).
 
 A transparent overlay for the dark background: a faint cyan grid and two soft
 colour glows (magenta top right, cyan bottom left). Youthful, but quiet enough
@@ -18,6 +19,13 @@ GRID = 48
 
 
 def main():
+    global W, H
+    for (w, h, suffix) in [(720, 1560, ''), (1560, 720, '_landscape')]:
+        W, H = w, h
+        render(suffix)
+
+
+def render(suffix):
     rgb = np.zeros((H, W, 3))
     alpha = np.zeros((H, W))
 
@@ -40,7 +48,7 @@ def main():
     alpha = alpha + ga * (1 - alpha)
 
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'images',
-                       'neon_backdrop.png')
+                       f'neon_backdrop{suffix}.png')
     rgb_u = np.where(alpha[..., None] > 0, rgb / np.maximum(alpha[..., None], 1e-6) * alpha[..., None], 0)
     Image.fromarray(np.dstack([np.clip(rgb, 0, 255), alpha * 255]).astype(np.uint8)).save(out, optimize=True)
     print('written', os.path.getsize(out) // 1024, 'KB')

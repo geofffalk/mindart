@@ -50,11 +50,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Container(
       decoration: BoxDecoration(
         gradient: AppTheme.getBackgroundGradient(_selectedTheme),
-        image: AppTheme.paperTexture,
+        image: AppTheme.paperTextureFor(context),
       ),
       child: SafeArea(
         child: SingleChildScrollView(
-          child: Column(
+          // comfortable line length when the screen is wide (landscape)
+          child: Center(child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 680),
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Header
@@ -103,7 +106,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white12 : Colors.black12),
                 ),
-                child: Column(
+                child: Material(
+                  // ripples show on the card (a Material above its colour)
+                  type: MaterialType.transparency,
+                  child: Column(
                   children: [
                     RadioListTile<String>(
                       title: Text('Woman', style: TextStyle(color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white : AppTheme.inkText)),
@@ -125,6 +131,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       contentPadding: const EdgeInsets.symmetric(horizontal: 8),
                     ),
                   ],
+                ),
                 ),
               ),
 
@@ -148,7 +155,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white12 : Colors.black12),
                 ),
-                child: Column(
+                child: Material(
+                  // ripples show on the card (a Material above its colour)
+                  type: MaterialType.transparency,
+                  child: Column(
                   children: [
                     for (final (theme, blurb) in const [
                       (AppVisualTheme.pencil, 'Ink on warm handmade paper'),
@@ -168,6 +178,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ],
                   ],
                 ),
+                ),
               ),
 
               const SizedBox(height: 40),
@@ -186,6 +197,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const SizedBox(height: 100), // Extra space for bottom nav
             ],
           ),
+          ))
         ),
       ),
     );

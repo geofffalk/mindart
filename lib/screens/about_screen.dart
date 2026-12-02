@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
 import '../config/theme.dart';
@@ -25,72 +26,76 @@ class AboutScreen extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         gradient: AppTheme.getBackgroundGradient(AppTheme.current),
-        image: AppTheme.paperTexture,
+        image: AppTheme.paperTextureFor(context),
       ),
       child: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'About Mind Art',
-                style: text.displayMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.inkText,
-                ),
+            padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+            // comfortable line length when the screen is wide (landscape)
+            child: Center(
+                child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'About Mind Art',
+                    style: text.displayMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.inkText,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  para('Mind Art brings together meditation with artistic expression. It is '
+                      'based on Transformative Mindfulness Methods, developed by '
+                      'Dekyi-Lee Oldershaw, and every meditation in the app is written '
+                      'and narrated by her.'),
+                  const SizedBox(height: 4),
+                  const _InterviewVideo(),
+                  const SizedBox(height: 28),
+                  Text('Transformative Mindfulness', style: heading),
+                  const SizedBox(height: 10),
+                  para('Transformative Mindfulness Methods are simple, compassionate '
+                      'self-healing practices. They begin with gentle awareness and '
+                      'acceptance of what you are experiencing, including what you '
+                      'feel in your body. They then look beneath it to the thoughts '
+                      'and feelings that contribute to it, and transform these simply '
+                      'and kindly.'),
+                  para('The methods are adapted from contemplative practices more than '
+                      '2,500 years old, and are designed to be universal: open to '
+                      'anyone, of any belief or background, and simple enough for most '
+                      'ages. They have been used by parents, educators, caregivers and '
+                      'health professionals in more than 13 countries.'),
+                  para('In Mind Art you bring your attention to an area of your body, '
+                      'explore the sensation there (its size, shape, colour and '
+                      'texture) and give it form by drawing it. Drawing again later '
+                      'lets you see how it has changed.'),
+                  const SizedBox(height: 14),
+                  Text('Dekyi-Lee Oldershaw', style: heading),
+                  const SizedBox(height: 10),
+                  para('Dekyi-Lee has spent more than 30 years developing mindfulness '
+                      'and Universal Education programmes, and training the people who '
+                      'teach them.'),
+                  para('After a first career as an international-level kayaker and '
+                      'coach, she trained and taught at the Findhorn Foundation in '
+                      'Scotland, then became a student of His Holiness the Dalai Lama '
+                      'and spent seven years as a Buddhist nun. She went on to develop '
+                      'Transformative Mindfulness Methods, and has trained practitioners '
+                      'internationally, including healthcare professionals at the '
+                      'University of Florence and through the University of Toronto\'s '
+                      'Applied Mindfulness Meditation programme, of which she was '
+                      'co-director.'),
+                  para('With Alison Murdoch she co-founded the 16 Guidelines for Life '
+                      'programme and co-wrote the book of the same name.'),
+                  const SizedBox(height: 18),
+                  Text(
+                    'Meditations written and narrated by Dekyi-Lee Oldershaw.\n'
+                    'Copyright © Dekyi-Lee Oldershaw 2026',
+                    style: text.bodySmall?.copyWith(color: AppTheme.inkTextMuted, height: 1.5),
+                  ),
+                ],
               ),
-              const SizedBox(height: 16),
-              para('Mind Art brings together meditation with artistic expression. It is '
-                  'based on Transformative Mindfulness Methods, developed by '
-                  'Dekyi-Lee Oldershaw, and every meditation in the app is written '
-                  'and narrated by her.'),
-              const SizedBox(height: 4),
-              const _InterviewVideo(),
-              const SizedBox(height: 28),
-              Text('Transformative Mindfulness', style: heading),
-              const SizedBox(height: 10),
-              para('Transformative Mindfulness Methods are simple, compassionate '
-                  'self-healing practices. They begin with gentle awareness and '
-                  'acceptance of what you are experiencing, including what you '
-                  'feel in your body. They then look beneath it to the thoughts '
-                  'and feelings that contribute to it, and transform these simply '
-                  'and kindly.'),
-              para('The methods are adapted from contemplative practices more than '
-                  '2,500 years old, and are designed to be universal: open to '
-                  'anyone, of any belief or background, and simple enough for most '
-                  'ages. They have been used by parents, educators, caregivers and '
-                  'health professionals in more than 13 countries.'),
-              para('In Mind Art you bring your attention to an area of your body, '
-                  'explore the sensation there (its size, shape, colour and '
-                  'texture) and give it form by drawing it. Drawing again later '
-                  'lets you see how it has changed.'),
-              const SizedBox(height: 14),
-              Text('Dekyi-Lee Oldershaw', style: heading),
-              const SizedBox(height: 10),
-              para('Dekyi-Lee has spent more than 30 years developing mindfulness '
-                  'and Universal Education programmes, and training the people who '
-                  'teach them.'),
-              para('After a first career as an international-level kayaker and '
-                  'coach, she trained and taught at the Findhorn Foundation in '
-                  'Scotland, then became a student of His Holiness the Dalai Lama '
-                  'and spent seven years as a Buddhist nun. She went on to develop '
-                  'Transformative Mindfulness Methods, and has trained practitioners '
-                  'internationally, including healthcare professionals at the '
-                  'University of Florence and through the University of Toronto\'s '
-                  'Applied Mindfulness Meditation programme, of which she was '
-                  'co-director.'),
-              para('With Alison Murdoch she co-founded the 16 Guidelines for Life '
-                  'programme and co-wrote the book of the same name.'),
-              const SizedBox(height: 18),
-              Text(
-                'Meditations written and narrated by Dekyi-Lee Oldershaw.\n'
-                'Copyright © Dekyi-Lee Oldershaw 2026',
-                style: text.bodySmall?.copyWith(color: AppTheme.inkTextMuted, height: 1.5),
-              ),
-            ],
-          ),
-        ),
+            ))),
       ),
     );
   }
@@ -110,20 +115,42 @@ class _InterviewVideoState extends State<_InterviewVideo> {
   YoutubePlayerController? _controller;
 
   void _play() {
-    setState(() {
-      _controller = YoutubePlayerController.fromVideoId(
-        videoId: _videoId,
-        autoPlay: true,
-        params: const YoutubePlayerParams(
-          showFullscreenButton: false,
-          strictRelatedVideos: true,
-        ),
-      );
+    final controller = YoutubePlayerController.fromVideoId(
+      videoId: _videoId,
+      autoPlay: true,
+      params: const YoutubePlayerParams(
+        showFullscreenButton: false,
+        strictRelatedVideos: true,
+      ),
+    );
+    // The player only resizes itself for fullscreen; turning the screen is
+    // up to the app. From the button: go landscape and hide the system bars.
+    // From rotating the phone: it's already landscape, so leave rotation free
+    // (rotating back exits).
+    controller.setFullScreenListener((fullscreen) {
+      if (fullscreen) {
+        if (controller.value.fullScreenOption.locked) {
+          SystemChrome.setPreferredOrientations(
+              const [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
+        }
+        SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+      } else {
+        _restoreScreen();
+      }
     });
+    setState(() => _controller = controller);
+  }
+
+  /// Back to normal: any orientation, system bars visible.
+  static void _restoreScreen() {
+    SystemChrome.setPreferredOrientations(const []);
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: SystemUiOverlay.values);
+    SystemChrome.setSystemUIOverlayStyle(AppTheme.statusBarStyle);
   }
 
   @override
   void dispose() {
+    if (_controller?.value.fullScreenOption.enabled ?? false) _restoreScreen();
     _controller?.close();
     super.dispose();
   }
@@ -139,12 +166,31 @@ class _InterviewVideoState extends State<_InterviewVideo> {
           child: AspectRatio(
             aspectRatio: 16 / 9,
             child: _controller != null
-                // no fullscreen: the app is portrait-only, so it can't rotate
+                // Fullscreen: the button under the video, rotating to
+                // landscape, or swiping up; exit with the button, rotating
+                // back, swiping down or Back.
                 ? YoutubePlayer(
                     controller: _controller!,
                     aspectRatio: 16 / 9,
-                    autoFullScreen: false,
-                    enableFullScreenOnVerticalDrag: false,
+                    controlsBuilder: (context, isFullscreen) => !isFullscreen
+                        ? const SizedBox.shrink()
+                        : Align(
+                            alignment: Alignment.topRight,
+                            child: SafeArea(
+                              child: Padding(
+                                padding: const EdgeInsets.all(12),
+                                child: Material(
+                                  color: Colors.black54,
+                                  shape: const CircleBorder(),
+                                  child: IconButton(
+                                    tooltip: 'Exit full screen',
+                                    icon: const Icon(Icons.fullscreen_exit_rounded, color: Colors.white),
+                                    onPressed: () => _controller!.exitFullScreen(),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
                   )
                 : Material(
                     color: Colors.black,
@@ -167,8 +213,7 @@ class _InterviewVideoState extends State<_InterviewVideo> {
                                 ],
                               ),
                               child: Icon(Icons.play_arrow_rounded,
-                                  size: 42,
-                                  color: AppTheme.isNeon ? Colors.black : AppTheme.inkText),
+                                  size: 42, color: AppTheme.isNeon ? Colors.black : AppTheme.inkText),
                             ),
                           ),
                         ],
@@ -178,6 +223,19 @@ class _InterviewVideoState extends State<_InterviewVideo> {
           ),
         ),
         const SizedBox(height: 8),
+        if (_controller != null)
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              style: TextButton.styleFrom(
+                foregroundColor: AppTheme.inkText,
+                visualDensity: VisualDensity.compact,
+              ),
+              onPressed: () => _controller!.enterFullScreen(),
+              icon: const Icon(Icons.fullscreen_rounded),
+              label: const Text('Full screen'),
+            ),
+          ),
         Text(
           'Transformative Mindfulness: an interview with Dekyi-Lee Oldershaw',
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(

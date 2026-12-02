@@ -1,4 +1,3 @@
-import '../utils/drawing_image.dart';
 import 'dart:ui' as ui;
 import 'dart:collection';
 import 'package:flutter/material.dart';
@@ -40,6 +39,11 @@ class PaintCanvasPainter extends CustomPainter {
   final List<String> operationHistory;
   final DrawnPath? currentPath;
   final ui.Image? fillMask;
+  /// Where [fillMask] sits in the drawing's own coordinates.
+  final Rect? fillMaskRect;
+  /// Drawing coordinates -> screen: scale, then offset.
+  final double scale;
+  final Offset offset;
 
   PaintCanvasPainter({
     required this.paths,
@@ -47,18 +51,26 @@ class PaintCanvasPainter extends CustomPainter {
     required this.operationHistory,
     this.currentPath,
     this.fillMask,
+    this.fillMaskRect,
+    this.scale = 1.0,
+    this.offset = Offset.zero,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
     // Own layer: the eraser clears pixels to transparent within it.
     canvas.saveLayer(Offset.zero & size, Paint());
+    // everything is stored in the drawing's own coordinates (fixed when it
+    // was started) and fitted to the current screen, so rotating rescales it
+    canvas.translate(offset.dx, offset.dy);
+    canvas.scale(scale);
     // Find the index of the last fill in history
     final lastFillIndex = operationHistory.lastIndexOf('fill');
     
     if (lastFillIndex != -1 && fillMask != null) {
       // Draw cumulative fill mask which includes all paths and fills up to that point
-      canvas.drawImage(fillMask!, Offset.zero, Paint());
+      final src = Rect.fromLTWH(0, 0, fillMask!.width.toDouble(), fillMask!.height.toDouble());
+      canvas.drawImageRect(fillMask!, src, fillMaskRect ?? src, Paint()..filterQuality = FilterQuality.medium);
       
       // Calculate how many paths were captured in that fill mask
       int pathsInMask = 0;
@@ -107,7 +119,9 @@ class PaintCanvasPainter extends CustomPainter {
            oldDelegate.currentPath != currentPath ||
            !identical(oldDelegate.fills, fills) ||
            !identical(oldDelegate.operationHistory, operationHistory) ||
-           oldDelegate.fillMask != fillMask;
+           oldDelegate.fillMask != fillMask ||
+           oldDelegate.scale != scale ||
+           oldDelegate.offset != offset;
   }
 }
 
@@ -130,19 +144,40 @@ class PaintCanvasState extends State<PaintCanvas> {
   List<DrawnPath> _paths = [];
   @visibleForTesting
   int get debugHistoryLength => _paths.length;
+  /// Where the drawing currently appears on screen (tests).
+  @visibleForTesting
+  Rect? get debugScreenBounds {
+    final b = _contentBounds();
+    if (b == null) return null;
+    return Rect.fromLTRB(b.left * _scale + _offset.dx, b.top * _scale + _offset.dy,
+        b.right * _scale + _offset.dx, b.bottom * _scale + _offset.dy);
+  }
+  @visibleForTesting
+  Size? get debugCanvasSize => _canvasSize;
+  @visibleForTesting
+  double get debugScale => _scale;
   List<FillOperation> _fills = [];
   final List<String> _operationHistory = []; // 'path' or 'fill' to track order
   DrawnPath? _currentPath;
   BrushSettings _brushSettings = BrushSettings.forStyle(BrushStyle.pen);
   final GlobalKey _canvasKey = GlobalKey();
   ui.Image? _fillMask;
+  Rect? _fillMaskRect; // where the mask sits, in drawing coordinates
+  Rect? _fillMaskContent; // its painted part, in drawing coordinates
   Size? _canvasSize;
+
+  // The drawing's own coordinate frame: the canvas size when it was started.
+  // Strokes are stored in it and never rewritten; each screen size gets a
+  // fresh fit (computed from the frame and the content, never from the
+  // previous fit), so rotating back and forth doesn't shrink the drawing.
+  Size? _worldSize;
+  double _scale = 1.0;
+  Offset _offset = Offset.zero;
   
-  // Zoom/pan state
-  final TransformationController _transformationController = TransformationController();
-  static const double _minScale = 1.0;
-  static const double _maxScale = 5.0;
-  bool _isZoomed = false;
+  // Two-finger pinch: zoom out for more paper, in for detail, and move it.
+  final Map<int, Offset> _touches = {};
+  double _pinchScale0 = 1, _pinchDist0 = 1;
+  Offset _pinchOffset0 = Offset.zero, _pinchFocus0 = Offset.zero;
 
   /// Currently selected brush settings
   BrushSettings get brushSettings => _brushSettings;
@@ -169,6 +204,10 @@ class PaintCanvasState extends State<PaintCanvas> {
       _operationHistory.clear();
       _currentPath = null;
       _fillMask = null;
+      _fillMaskRect = null;
+      _fillMaskContent = null;
+      // a blank canvas starts a fresh drawing frame at the current size
+      if (_canvasSize != null) _fitTo(_canvasSize!);
     });
   }
 
@@ -188,21 +227,46 @@ class PaintCanvasState extends State<PaintCanvas> {
         _fills = List.from(_fills);
         _regenerateFillMask();
       }
+      // undone back to nothing: a fresh drawing frame at the current size
+      if (_operationHistory.isEmpty && _canvasSize != null) {
+        _fillMask = null;
+        _fillMaskRect = null;
+        _fillMaskContent = null;
+      _fillMaskContent = null;
+        _fitTo(_canvasSize!);
+      }
     });
   }
 
   /// Export canvas as PNG bytes
   Future<Uint8List?> export() async {
+    // The whole drawing, not just what's on screen (parts may be zoomed or
+    // panned out of view). Cropped to the marks afterwards.
     try {
-      final boundary = _canvasKey.currentContext?.findRenderObject() 
-          as RenderRepaintBoundary?;
-      if (boundary == null) return null;
-
-      final image = await boundary.toImage(pixelRatio: 2.0);
+      final bounds = (_contentBounds(withFills: true) ??
+              (_worldSize == null ? null : Offset.zero & _worldSize!))
+          ?.inflate(4);
+      if (bounds == null || bounds.isEmpty) return null;
+      // about twice the on-screen resolution, capped for very large drawings
+      var ratio = 2.0 * _scale.clamp(0.5, 1.0);
+      final longest = bounds.longestSide * ratio;
+      if (longest > 4096) ratio *= 4096 / longest;
+      final size = Size((bounds.width * ratio).ceilToDouble(), (bounds.height * ratio).ceilToDouble());
+      final recorder = ui.PictureRecorder();
+      PaintCanvasPainter(
+        paths: _paths,
+        fills: _fills,
+        operationHistory: List.from(_operationHistory),
+        fillMask: _fillMask,
+        fillMaskRect: _fillMaskRect,
+        scale: ratio,
+        offset: -bounds.topLeft * ratio,
+      ).paint(Canvas(recorder), size);
+      final image = await recorder.endRecording().toImage(size.width.toInt(), size.height.toInt());
       final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
       return byteData?.buffer.asUint8List();
     } catch (e) {
-      print('Error exporting canvas: $e');
+      debugPrint('Error exporting canvas: $e');
       return null;
     }
   }
@@ -214,8 +278,66 @@ class PaintCanvasState extends State<PaintCanvas> {
     }
   }
 
-  Offset _toCanvas(Offset viewportPoint) =>
-      _transformationController.toScene(viewportPoint);
+  /// Screen point -> drawing coordinates (undoing zoom, then the fit).
+  Offset _toCanvas(Offset viewportPoint) => (viewportPoint - _offset) / _scale;
+
+  void _pinchStart() {
+    if (_touches.length < 2) return;
+    final pts = _touches.values.take(2).toList();
+    _pinchFocus0 = (pts[0] + pts[1]) / 2;
+    _pinchDist0 = (pts[0] - pts[1]).distance.clamp(1.0, double.infinity);
+    _pinchScale0 = _scale;
+    _pinchOffset0 = _offset;
+  }
+
+  void _pinchUpdate() {
+    if (_touches.length < 2) return;
+    final pts = _touches.values.take(2).toList();
+    final focus = (pts[0] + pts[1]) / 2;
+    final dist = (pts[0] - pts[1]).distance;
+    final s = (_pinchScale0 * dist / _pinchDist0).clamp(kMinDrawingScale, kMaxDrawingScale);
+    // keep the point of the drawing that was under the fingers under them
+    final anchor = (_pinchFocus0 - _pinchOffset0) / _pinchScale0;
+    setState(() {
+      _scale = s;
+      _offset = focus - anchor * s;
+    });
+  }
+
+  bool get _hasContent => _paths.isNotEmpty || _fillMask != null;
+
+  /// Bounds of the strokes (drawing coordinates): what has to stay in view
+  /// when the canvas changes shape. Fills are left out: a fill of an open
+  /// area spreads to the edges of the screen it was made on, and counting it
+  /// would shrink the drawing on every rotate-and-fill. (Zooming out is the
+  /// pinch's job.)
+  Rect? _contentBounds({bool withFills = false}) {
+    Rect? r = withFills ? _fillMaskContent : null;
+    for (final p in _paths) {
+      if (p.points.isEmpty) continue;
+      var b = Rect.fromPoints(p.points.first, p.points.first);
+      for (final q in p.points) {
+        b = b.expandToInclude(Rect.fromPoints(q, q));
+      }
+      b = b.inflate(p.settings.size / 2 + 1);
+      r = r == null ? b : r.expandToInclude(b);
+    }
+    return r;
+  }
+
+  /// Fit the drawing to a (new) canvas size.
+  void _fitTo(Size view) {
+    if (!_hasContent || _worldSize == null) {
+      // nothing drawn yet: the drawing's frame is simply this canvas
+      _worldSize = view;
+      _scale = 1.0;
+      _offset = Offset.zero;
+      return;
+    }
+    final fit = fitDrawing(Offset.zero & _worldSize!, _contentBounds(), view);
+    _scale = fit.$1;
+    _offset = fit.$2;
+  }
 
   // Dots left by the taps of a double-tap are removed again (double-tap
   // resets the zoom; it shouldn't also mark the drawing).
@@ -357,6 +479,24 @@ class PaintCanvasState extends State<PaintCanvas> {
     );
     final frame = await codec.getNextFrame();
     
+    // the mask covers the screen as it is now: record where that is in the
+    // drawing's coordinates, and which part of it is painted
+    var minX = imgWidth, minY = imgHeight, maxX = -1, maxY = -1;
+    for (var py = 0; py < imgHeight; py++) {
+      for (var px = 0; px < imgWidth; px++) {
+        if (pixels[(py * imgWidth + px) * 4 + 3] == 0) continue;
+        if (px < minX) minX = px;
+        if (px > maxX) maxX = px;
+        if (py < minY) minY = py;
+        if (py > maxY) maxY = py;
+      }
+    }
+    Rect toWorld(Rect v) => Rect.fromLTRB(
+          (v.left - _offset.dx) / _scale,
+          (v.top - _offset.dy) / _scale,
+          (v.right - _offset.dx) / _scale,
+          (v.bottom - _offset.dy) / _scale,
+        );
     setState(() {
       _fills.add(FillOperation(
         point: point,
@@ -365,6 +505,10 @@ class PaintCanvasState extends State<PaintCanvas> {
       ));
       _operationHistory.add('fill'); // Track operation order
       _fillMask = frame.image;
+      _fillMaskRect = toWorld(Rect.fromLTWH(0, 0, imgWidth.toDouble(), imgHeight.toDouble()));
+      _fillMaskContent = maxX < 0
+          ? null
+          : toWorld(Rect.fromLTRB(minX.toDouble(), minY.toDouble(), maxX + 1.0, maxY + 1.0));
     });
   }
   
@@ -394,7 +538,12 @@ class PaintCanvasState extends State<PaintCanvas> {
     if (_canvasSize == null) return;
     final lastFillIndex = _operationHistory.lastIndexOf('fill');
     if (lastFillIndex == -1) {
-      setState(() => _fillMask = null);
+      setState(() {
+        _fillMask = null;
+        _fillMaskRect = null;
+        _fillMaskContent = null;
+      _fillMaskContent = null;
+      });
       return;
     }
 
@@ -404,7 +553,11 @@ class PaintCanvasState extends State<PaintCanvas> {
     // for multiple fills if the user does them frequently.
     // However, the most important case is undoing the 'last' operation.
     
-    setState(() => _fillMask = null);
+    setState(() {
+      _fillMask = null;
+      _fillMaskRect = null;
+      _fillMaskContent = null;
+    });
     
     // If there are still fills left, we should ideally re-apply them.
     // But since _fills doesn't store the resulting bitmap for each step, 
@@ -416,7 +569,14 @@ class PaintCanvasState extends State<PaintCanvas> {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        _canvasSize = Size(constraints.maxWidth, constraints.maxHeight);
+        final size = Size(constraints.maxWidth, constraints.maxHeight);
+        if (size != _canvasSize && size.width > 0 && size.height > 0) {
+          // new canvas size (first layout or rotation): refit the drawing,
+          // drop any half-finished stroke and reset zoom
+          _canvasSize = size;
+          _currentPath = null;
+          _fitTo(size);
+        }
         
         // Strokes come straight from raw touches, so they start exactly where
         // the finger lands (a drag recogniser only starts after ~18 px of
@@ -424,20 +584,28 @@ class PaintCanvasState extends State<PaintCanvas> {
         return Listener(
           onPointerDown: (event) {
             _pointerCount++;
+            _touches[event.pointer] = event.localPosition;
             if (_pointerCount > 1) {
-              // a second finger: this is a pinch, not a stroke
+              // a second finger: this is a pinch (zoom/move the paper), not a stroke
               setState(() {
                 _isScaling = true;
                 _currentPath = null;
               });
+              _pinchStart();
             } else if (!_isScaling) {
               _strokeStart(_toCanvas(event.localPosition));
             }
           },
           onPointerMove: (event) {
-            if (_pointerCount == 1 && !_isScaling) _strokeMove(_toCanvas(event.localPosition));
+            _touches[event.pointer] = event.localPosition;
+            if (_isScaling) {
+              _pinchUpdate();
+            } else if (_pointerCount == 1) {
+              _strokeMove(_toCanvas(event.localPosition));
+            }
           },
           onPointerCancel: (event) {
+            _touches.remove(event.pointer);
             // a cancelled touch must not leave the finger count stuck, or
             // single-finger strokes get treated as a pinch and ignored
             _pointerCount = (_pointerCount - 1).clamp(0, 10);
@@ -445,31 +613,22 @@ class PaintCanvasState extends State<PaintCanvas> {
             if (_pointerCount <= 1 && _isScaling) setState(() => _isScaling = false);
           },
           onPointerUp: (event) {
+            _touches.remove(event.pointer);
             _pointerCount = (_pointerCount - 1).clamp(0, 10);
+            if (_touches.length >= 2) _pinchStart(); // carry on with the remaining fingers
             if (_pointerCount == 0 && !_isScaling) _strokeEnd();
             if (_pointerCount <= 1 && _isScaling) {
-              // Delay to let InteractiveViewer finish
+              // a stroke may only start once every finger has lifted
               Future.delayed(const Duration(milliseconds: 100), () {
                 if (mounted && _pointerCount == 0) setState(() => _isScaling = false);
               });
             }
           },
           child: GestureDetector(
-            // Double-tap to reset zoom
+            // double-tap: back to the fitted view
             onDoubleTap: _onDoubleTap,
-            child: InteractiveViewer(
-              transformationController: _transformationController,
-              minScale: _minScale,
-              maxScale: _maxScale,
-              panEnabled: false, // one finger draws; move the view with two
-              scaleEnabled: true,
-              onInteractionEnd: (details) {
-                final scale = _transformationController.value.getMaxScaleOnAxis();
-                setState(() {
-                  _isZoomed = scale > 1.05;
-                });
-              },
-              child: RepaintBoundary(
+            child: Builder(
+              builder: (context) => RepaintBoundary(
                 key: _canvasKey,
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
@@ -488,6 +647,9 @@ class PaintCanvasState extends State<PaintCanvas> {
                           operationHistory: List.from(_operationHistory),
                           currentPath: _currentPath,
                           fillMask: _fillMask,
+                          fillMaskRect: _fillMaskRect,
+                          scale: _scale,
+                          offset: _offset,
                         ),
                         size: Size.infinite,
                       ),
@@ -507,10 +669,9 @@ class PaintCanvasState extends State<PaintCanvas> {
   int _pointerCount = 0;
   
   void _onDoubleTap() {
-    // Reset zoom to 1.0
-    _transformationController.value = Matrix4.identity();
+    // back to the fitted view
     setState(() {
-      _isZoomed = false;
+      if (_canvasSize != null) _fitTo(_canvasSize!);
       // remove the dots this double-tap drew: the one in progress, and any
       // just finished (at most both taps)
       if (_currentPath != null) {
@@ -534,4 +695,23 @@ class PaintCanvasState extends State<PaintCanvas> {
       if (removed > 0) _paths = List.from(_paths);
     });
   }
+}
+
+
+/// How far the drawing can be zoomed out (more paper) and in (detail).
+const double kMinDrawingScale = 0.2;
+const double kMaxDrawingScale = 5.0;
+
+/// Fits a drawing to a canvas: its frame ([world], the canvas it was started
+/// on) plus anything drawn outside it ([content]) is scaled to fit [view]
+/// (never enlarged) and centred. Returns (scale, offset) for
+/// screen = drawing * scale + offset.
+(double, Offset) fitDrawing(Rect world, Rect? content, Size view) {
+  final bounds = content == null ? world : world.expandToInclude(content);
+  if (bounds.isEmpty || view.isEmpty) return (1.0, Offset.zero);
+  final s = [1.0, view.width / bounds.width, view.height / bounds.height]
+      .reduce((a, b) => a < b ? a : b)
+      .clamp(kMinDrawingScale, 1.0);
+  final offset = Offset(view.width / 2, view.height / 2) - bounds.center * s;
+  return (s, offset);
 }
