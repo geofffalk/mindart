@@ -126,7 +126,9 @@
             "drawingIndex": 0,
             "drawingName": "",
             "graphic": {
-                "startStrokeBitmapIds": [],
+                "startStrokeBitmapIds": [
+                    "body_full"
+                ],
                 "startFillBitmapIds": [],
                 "sequenceTiming": 0,
                 "animationPathIds": [],
@@ -597,7 +599,7 @@
             "title": "",
             "description": "",
             "id": 4,
-            "segmentName": "fading",
+            "segmentName": "focusing",
             "drawingIndex": 1,
             "drawingName": "",
             "graphic": {

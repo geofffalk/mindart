@@ -42,7 +42,7 @@
             "title": "",
             "description": "Take a deep breath.",
             "id": 1,
-            "segmentName": "reading",
+            "segmentName": "breathing",
             "drawingIndex": 0,
             "drawingName": "",
             "graphic": {
@@ -86,18 +86,14 @@
             "drawingIndex": 0,
             "drawingName": "",
             "graphic": {
-                "startStrokeBitmapIds": [
-                    "body_full"
-                ],
+                "startStrokeBitmapIds": [],
                 "startFillBitmapIds": [],
                 "sequenceTiming": 0,
                 "animationPathIds": [],
                 "animationStyle": 1,
                 "animationSpeed": 500,
                 "endFillBitmapIds": [],
-                "endStrokeBitmapIds": [
-                    "body_full"
-                ]
+                "endStrokeBitmapIds": []
             },
             "audioLocation": "trans_situ2_2",
             "duration": 11
@@ -210,7 +206,9 @@
             "drawingIndex": 0,
             "drawingName": "",
             "graphic": {
-                "startStrokeBitmapIds": [],
+                "startStrokeBitmapIds": [
+                    "body_full"
+                ],
                 "startFillBitmapIds": [],
                 "sequenceTiming": 0,
                 "animationPathIds": [],
@@ -681,7 +679,7 @@
             "title": "",
             "description": "",
             "id": 4,
-            "segmentName": "fading",
+            "segmentName": "focusing",
             "drawingIndex": 1,
             "drawingName": "",
             "graphic": {

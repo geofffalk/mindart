@@ -42,22 +42,18 @@
             "title": "",
             "description": "Take a deep breath.",
             "id": 1,
-            "segmentName": "reading",
+            "segmentName": "breathing",
             "drawingIndex": 0,
             "drawingName": "",
             "graphic": {
-                "startStrokeBitmapIds": [
-                    "body_full"
-                ],
+                "startStrokeBitmapIds": [],
                 "startFillBitmapIds": [],
                 "sequenceTiming": 0,
                 "animationPathIds": [],
                 "animationStyle": 1,
                 "animationSpeed": 100,
                 "endFillBitmapIds": [],
-                "endStrokeBitmapIds": [
-                    "body_full"
-                ]
+                "endStrokeBitmapIds": []
             },
             "audioLocation": "trans_pain1_breathe",
             "duration": 12
@@ -495,7 +491,7 @@
             "title": "",
             "description": "",
             "id": 4,
-            "segmentName": "fading",
+            "segmentName": "focusing",
             "drawingIndex": 1,
             "drawingName": "",
             "graphic": {
