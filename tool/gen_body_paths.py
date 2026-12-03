@@ -285,8 +285,8 @@ REF = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'reference')
 
 # Region heights taken from the original hand-made region paths.
 REF_LEVELS = {
-    'woman': dict(chin=92, collar=157, chest=246, waist=322, crotch=392, ankle=678, crown_y=18),
-    'man': dict(chin=96, collar=160, chest=262, waist=342, crotch=418, ankle=678, crown_y=18),
+    'woman': dict(chin=92, collar=157, chest=246, waist=322, crotch=392, ankle=678, crown_y=28),
+    'man': dict(chin=96, collar=160, chest=262, waist=342, crotch=418, ankle=678, crown_y=28),
 }
 
 
@@ -405,7 +405,11 @@ def regions(sex, sil, parts):
 
     from shapely.affinity import scale
     r = {}
-    r['crown'] = scale(Point(0, lv['crown_y']).buffer(1, 64), 28, 13)
+    # the original-size oval, moved down round the top of the head: its lower
+    # part overlaps the head's dome, so the head's topmost point sits inside it
+    head_top = sil.bounds[1]
+    cx = sil.intersection(band(lambda x: head_top - 1, lambda x: head_top + 8)).centroid.x
+    r['crown'] = scale(Point(cx, lv['crown_y']).buffer(1, 64), 28, 13)
     r['head'] = sil.intersection(band(top, chin))
     r['throat'] = sil.intersection(band(chin, collar)).difference(arms)
     r['heart'] = sil.intersection(unary_union([band(collar, under_chest), arms]))

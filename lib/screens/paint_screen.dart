@@ -56,6 +56,7 @@ class _PaintScreenState extends State<PaintScreen> {
   Color _penColor = Colors.black;
   double _penOpacity = 1.0;
   double _penSize = BrushStyle.pen.defaultSize;
+  BrushNib _penNib = BrushNib.pen;
   Color _fillColor = Colors.black;
   double _fillOpacity = 1.0;
   double _eraserSize = BrushStyle.eraser.defaultSize;
@@ -115,6 +116,7 @@ class _PaintScreenState extends State<PaintScreen> {
       _penColor = c('pen_color') ?? _penColor;
       _penOpacity = prefs.getDouble('pen_opacity') ?? _penOpacity;
       _penSize = prefs.getDouble('pen_size') ?? _penSize;
+      _penNib = BrushNib.values.asNameMap()[prefs.getString('pen_nib')] ?? _penNib;
       _fillColor = c('fill_color') ?? _fillColor;
       _fillOpacity = prefs.getDouble('fill_opacity') ?? _fillOpacity;
       _eraserSize = prefs.getDouble('eraser_size') ?? _eraserSize;
@@ -130,6 +132,7 @@ class _PaintScreenState extends State<PaintScreen> {
     await prefs.setInt('pen_color', _penColor.toARGB32());
     await prefs.setDouble('pen_opacity', _penOpacity);
     await prefs.setDouble('pen_size', _penSize);
+    await prefs.setString('pen_nib', _penNib.name);
     await prefs.setInt('fill_color', _fillColor.toARGB32());
     await prefs.setDouble('fill_opacity', _fillOpacity);
     await prefs.setDouble('eraser_size', _eraserSize);
@@ -149,7 +152,7 @@ class _PaintScreenState extends State<PaintScreen> {
     final settings = switch (style) {
       BrushStyle.fill => base.copyWith(color: _fillColor, opacity: _fillOpacity),
       BrushStyle.eraser => base.copyWith(size: _eraserSize),
-      _ => base.copyWith(color: _penColor, opacity: _penOpacity, size: _penSize),
+      _ => base.copyWith(color: _penColor, opacity: _penOpacity, size: _penSize, nib: _penNib),
     };
     setState(() => _brushSettings = settings);
     _canvasKey.currentState?.brushSettings = settings;
@@ -172,15 +175,17 @@ class _PaintScreenState extends State<PaintScreen> {
       final fill = style == BrushStyle.fill;
       final result = await showAdvancedColorPicker(
         context,
-        title: fill ? 'Fill' : 'Pen',
+        // the pen's panel opens with its Pen / Pencil / Brush choice instead
+        title: fill ? 'Fill' : null,
         currentColor: fill ? _fillColor : _penColor,
         currentOpacity: fill ? _fillOpacity : _penOpacity,
         currentThickness: _penSize,
         showThickness: !fill,
         recentColors: _recentColors,
+        currentNib: fill ? null : _penNib,
       );
       if (result == null) return;
-      final (color, opacity, thickness) = result;
+      final (color, opacity, thickness, nib) = result;
       if (fill) {
         _fillColor = color;
         _fillOpacity = opacity;
@@ -188,6 +193,7 @@ class _PaintScreenState extends State<PaintScreen> {
         _penColor = color;
         _penOpacity = opacity;
         _penSize = thickness;
+        if (nib != null) _penNib = nib;
       }
       _addRecent(color);
     }
@@ -525,8 +531,8 @@ class _PaintScreenState extends State<PaintScreen> {
           // Pen and fill: split pills. The tool half selects it; the swatch
           // half shows its colour and opens its own panel.
           _SplitToolButton(
-            icon: Icons.edit,
-            label: 'Pen',
+            icon: _penNib.icon, // shows the chosen nib
+            label: _penNib.displayName,
             swatch: _penColor.withValues(alpha: _penOpacity),
             vertical: vertical,
             isSelected: _brushSettings.style == BrushStyle.pen,

@@ -136,7 +136,9 @@ void main() {
 
     await tester.tap(pen); // already selected: opens the pen panel
     await tester.pumpAndSettle();
-    expect(find.text('Pen'), findsOneWidget);
+    // the pen's panel starts with its nib choice
+    expect(find.descendant(of: find.byType(HSLColorPicker), matching: find.text('Pencil')), findsOneWidget);
+    expect(find.descendant(of: find.byType(HSLColorPicker), matching: find.text('Brush')), findsOneWidget);
     expect(find.descendant(of: find.byType(HSLColorPicker), matching: find.text('Thickness')), findsOneWidget);
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
@@ -148,6 +150,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Fill'), findsOneWidget);
     expect(find.descendant(of: find.byType(HSLColorPicker), matching: find.text('Thickness')), findsNothing);
+    expect(find.descendant(of: find.byType(HSLColorPicker), matching: find.text('Brush')), findsNothing);
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
 

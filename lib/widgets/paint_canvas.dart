@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'dart:collection';
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart';
 import 'dart:typed_data';
+import 'package:perfect_freehand/perfect_freehand.dart';
 import '../models/brush_settings.dart';
 
 
@@ -11,13 +14,120 @@ import '../models/brush_settings.dart';
 class DrawnPath {
   final List<Offset> points;
   final BrushSettings settings;
+  /// When each point was made (ms): the speed sets the brush's and pencil's
+  /// thickness (and the brush's opacity).
+  final List<int> times;
+  /// Real pressure (0-1) from a stylus that reports it; null for fingers.
+  final List<double>? pressures;
+  /// Finished strokes taper and are cached; the one being drawn is not.
+  final bool complete;
 
   DrawnPath({
     required this.points,
     required this.settings,
-  });
+    List<int>? times,
+    this.pressures,
+    this.complete = false,
+  }) : times = times ?? List.filled(points.length, 0);
 
   Paint get paint => settings.paint;
+
+  DrawnPath finished() =>
+      DrawnPath(points: points, settings: settings, times: times, pressures: pressures, complete: true);
+
+  // cached shapes of a finished stroke (they never change)
+  Path? _outline;
+  ui.Vertices? _ribbon;
+  double _dotAlpha = 1;
+}
+
+/// How hard the stroke is pressed at each point, 0-1: a stylus's own
+/// pressure where it reports one, otherwise from the speed (slow = full,
+/// fast = light), like a brush lifting off the paper as it speeds up.
+List<double> strokePressures(DrawnPath p) {
+  final n = p.points.length;
+  final stylus = p.pressures != null && p.pressures!.length == n;
+  final raw = List<double>.filled(n, 0.9);
+  if (stylus) {
+    for (var i = 0; i < n; i++) {
+      raw[i] = p.pressures![i].clamp(0.05, 1.0);
+    }
+  } else if (n > 1) {
+    // Touches arrive unevenly (some a millisecond apart, some much more),
+    // so the speed is measured over the last ~80 ms of movement, not
+    // between neighbouring touches, which would make it jump about.
+    final along = List<double>.filled(n, 0);
+    for (var i = 1; i < n; i++) {
+      along[i] = along[i - 1] + (p.points[i] - p.points[i - 1]).distance;
+    }
+    var j = 0;
+    for (var i = 1; i < n; i++) {
+      while (j < i - 1 && p.times[i] - p.times[j + 1] >= 80) {
+        j++;
+      }
+      final dt = math.max(8, p.times[i] - p.times[j]);
+      final speed = (along[i] - along[j]) / dt; // px per ms
+      raw[i] = 1 / (1 + math.pow(speed / 0.7, 2));
+    }
+    raw[0] = raw[1];
+  }
+  // the width may only change gradually along the stroke (over ~24 px,
+  // less for a stylus), so its edges stay smooth instead of beaded
+  final ease = stylus ? 4.0 : 24.0;
+  final out = List<double>.filled(n, raw.isEmpty ? 0.9 : raw[0]);
+  for (var i = 1; i < n; i++) {
+    final d = (p.points[i] - p.points[i - 1]).distance;
+    out[i] = out[i - 1] + (raw[i] - out[i - 1]) * math.min(1.0, d / ease);
+  }
+  return out;
+}
+
+/// Speed (px/ms) over the last (or first) ~50 ms of a stroke.
+double _endSpeed(DrawnPath p, {required bool atEnd}) {
+  final n = p.points.length;
+  if (n < 3) return 0;
+  final a = atEnd ? n - 1 : 0;
+  var b = a;
+  while (true) {
+    final next = atEnd ? b - 1 : b + 1;
+    if (next < 0 || next >= n) break;
+    b = next;
+    if ((p.times[a] - p.times[b]).abs() >= 50) break;
+  }
+  final dt = math.max(1, (p.times[a] - p.times[b]).abs());
+  return (p.points[a] - p.points[b]).distance / dt;
+}
+
+double _strokeLength(List<Offset> pts) {
+  var len = 0.0;
+  for (var i = 1; i < pts.length; i++) {
+    len += (pts[i] - pts[i - 1]).distance;
+  }
+  return len;
+}
+
+/// A flick (fast at the end, or the start) tapers to a point.
+double _taper(DrawnPath p, double size, {required bool atEnd}) {
+  if (!p.complete) return 0;
+  final t = ((_endSpeed(p, atEnd: atEnd) - 0.6) / 1.2).clamp(0.0, 1.0);
+  final taper = t * math.min(_strokeLength(p.points) * 0.4, size * 14);
+  // a very short taper looks like a stubby, angled tip: keep the round end
+  return taper < size * 2.5 ? 0 : taper;
+}
+
+StrokeOptions _nibOptions(DrawnPath p) {
+  final size = p.settings.size;
+  final brush = p.settings.nib == BrushNib.brush;
+  return StrokeOptions(
+    size: brush ? size * 0.75 : size * 0.7,
+    thinning: brush ? 0.88 : 0.3,
+    smoothing: 0.6,
+    streamline: 0.25,
+    simulatePressure: false,
+    start: StrokeEndOptions.start(customTaper: brush ? _taper(p, size, atEnd: false) : 0),
+    end: StrokeEndOptions.end(customTaper: brush ? _taper(p, size, atEnd: true) : 0),
+    isComplete: p.complete,
+  );
 }
 
 /// A flood fill: an image of just the pixels it painted, and where that
@@ -81,6 +191,11 @@ class PaintCanvasPainter extends CustomPainter {
 
   void _drawPath(Canvas canvas, DrawnPath drawnPath) {
     if (drawnPath.points.isEmpty) return;
+    final nib = drawnPath.settings.nib;
+    if (drawnPath.settings.style == BrushStyle.pen && nib != BrushNib.pen) {
+      nib == BrushNib.brush ? _drawBrush(canvas, drawnPath) : _drawPencil(canvas, drawnPath);
+      return;
+    }
     
     final path = Path();
     path.moveTo(drawnPath.points.first.dx, drawnPath.points.first.dy);
@@ -95,6 +210,125 @@ class PaintCanvasPainter extends CustomPainter {
     
     canvas.drawPath(path, drawnPath.paint);
   }
+
+  /// The stroke's shape, with its width following the pressure (or speed).
+  /// For the brush, also a band under it whose transparency follows the
+  /// pressure too, so a fast flick is light as well as thin.
+  (Path, ui.Vertices?, double) _nibShapes(DrawnPath p, {required bool ribbon}) {
+    if (p.complete && p._outline != null) return (p._outline!, p._ribbon, p._dotAlpha);
+    final pressure = strokePressures(p);
+    // a fast finger leaves big gaps between touches: fill them in, so
+    // curves and tapering tips stay smooth instead of faceted
+    final input = <PointVector>[];
+    for (var i = 0; i < p.points.length; i++) {
+      if (i > 0) {
+        final a = p.points[i - 1], b = p.points[i];
+        final steps = ((b - a).distance / 2).floor();
+        for (var k = 1; k < steps; k++) {
+          final t = k / steps;
+          final q = Offset.lerp(a, b, t)!;
+          input.add(PointVector(q.dx, q.dy, pressure[i - 1] + (pressure[i] - pressure[i - 1]) * t));
+        }
+      }
+      input.add(PointVector(p.points[i].dx, p.points[i].dy, pressure[i]));
+    }
+    final options = _nibOptions(p);
+    final strokePts = getStrokePoints(input, options: options);
+    final outline = getStrokeOutlinePoints(strokePts, options: options);
+    final path = Path()..addPolygon(outline, true);
+    ui.Vertices? band;
+    final dotAlpha = 0.25 + 0.75 * pressure.first;
+    if (ribbon && strokePts.length >= 2) {
+      final pos = <Offset>[], cols = <Color>[];
+      void pair(Offset c, Offset normal, double r, double a) {
+        final col = Color.fromRGBO(0, 0, 0, a);
+        pos..add(c + normal * r)..add(c - normal * r);
+        cols..add(col)..add(col);
+      }
+      final cs = [for (final sp in strokePts) Offset(sp.point.dx, sp.point.dy)];
+      for (var i = 0; i < strokePts.length; i++) {
+        final sp = strokePts[i];
+        final c = cs[i];
+        // the direction from points a few pixels either side: neighbouring
+        // points can be a fraction of a pixel apart, and their direction
+        // flips about, twisting the band and leaving gaps in it
+        var back = i, ahead = i;
+        while (back > 0 && (cs[back] - c).distance < 4) {
+          back--;
+        }
+        while (ahead < cs.length - 1 && (cs[ahead] - c).distance < 4) {
+          ahead++;
+        }
+        var dir = cs[ahead] - cs[back];
+        dir = dir.distance < 0.01 ? const Offset(1, 0) : dir / dir.distance;
+        final normal = Offset(-dir.dy, dir.dx);
+        final r = options.size * 1.2 + 3; // wider than the stroke ever gets
+        final a = 0.25 + 0.75 * sp.pressure.clamp(0.0, 1.0);
+        if (i == 0) pair(c - dir * r, normal, r, a); // covers the start cap
+        pair(c, normal, r, a);
+        if (i == strokePts.length - 1) pair(c + dir * r, normal, r, a); // and the end cap
+      }
+      band = ui.Vertices(ui.VertexMode.triangleStrip, pos, colors: cols);
+    }
+    if (p.complete) {
+      p._outline = path;
+      p._ribbon = band;
+      p._dotAlpha = dotAlpha;
+    }
+    return (path, band, dotAlpha);
+  }
+
+  void _drawBrush(Canvas canvas, DrawnPath p) {
+    final (path, band, dotAlpha) = _nibShapes(p, ribbon: true);
+    final colour = p.settings.color;
+    final opacity = p.settings.opacity * (band == null ? dotAlpha : 1.0);
+    canvas.saveLayer(path.getBounds().inflate(p.settings.size * 2 + 4),
+        Paint()..color = Color.fromRGBO(0, 0, 0, opacity));
+    canvas.drawPath(path, Paint()..color = colour.withAlpha(255)..isAntiAlias = true);
+    if (band != null) {
+      // keeps the stroke only as strongly as the band is opaque there
+      canvas.drawVertices(band, BlendMode.dst, Paint()..blendMode = BlendMode.dstIn);
+    }
+    canvas.restore();
+  }
+
+  void _drawPencil(Canvas canvas, DrawnPath p) {
+    final (path, _, _) = _nibShapes(p, ribbon: false);
+    final colour = p.settings.color.withValues(alpha: p.settings.opacity * 0.92);
+    final paint = Paint()..isAntiAlias = true;
+    final grain = pencilGrain;
+    if (grain != null) {
+      // graphite: the colour shows through a fine paper grain
+      paint
+        // fine: a grain pixel is a third of a drawing pixel
+        ..shader = ImageShader(grain, TileMode.repeated, TileMode.repeated,
+            (Matrix4.identity()..scaleByDouble(1 / 3, 1 / 3, 1, 1)).storage)
+        ..colorFilter = ColorFilter.mode(colour, BlendMode.srcIn);
+    } else {
+      paint.color = colour;
+    }
+    canvas.drawPath(path, paint);
+  }
+
+  /// A small tile of paper grain for the pencil, made once.
+  static ui.Image? pencilGrain;
+  static Future<void> ensurePencilGrain() async {
+    if (pencilGrain != null) return;
+    const n = 96;
+    final rnd = math.Random(7);
+    final px = Uint8List(n * n * 4);
+    for (var i = 0; i < n * n; i++) {
+      final g = rnd.nextDouble();
+      px[i * 4] = 255;
+      px[i * 4 + 1] = 255;
+      px[i * 4 + 2] = 255;
+      px[i * 4 + 3] = (255 * (0.5 + 0.5 * math.pow(g, 0.35))).round();
+    }
+    final done = Completer<ui.Image>();
+    ui.decodeImageFromPixels(px, n, n, ui.PixelFormat.rgba8888, done.complete);
+    pencilGrain = await done.future;
+  }
+
   @override
   bool shouldRepaint(covariant PaintCanvasPainter oldDelegate) {
     // Compare list identity (not just length) to detect undo operations
@@ -160,6 +394,22 @@ class PaintCanvasState extends State<PaintCanvas> {
 
   /// Currently selected brush settings
   BrushSettings get brushSettings => _brushSettings;
+  @override
+  void initState() {
+    super.initState();
+    PaintCanvasPainter.ensurePencilGrain().then((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  /// A stylus's real pressure (0-1), or null where there's none to measure
+  /// (fingers on phones report a fixed value).
+  static double? _stylusPressure(PointerEvent e) {
+    final stylus = e.kind == PointerDeviceKind.stylus || e.kind == PointerDeviceKind.invertedStylus;
+    if (!stylus || e.pressureMax <= e.pressureMin) return null;
+    return ((e.pressure - e.pressureMin) / (e.pressureMax - e.pressureMin)).clamp(0.0, 1.0);
+  }
+
   set brushSettings(BrushSettings settings) => setState(() => _brushSettings = settings);
 
   /// Currently selected color (convenience accessor)
@@ -293,7 +543,7 @@ class PaintCanvasState extends State<PaintCanvas> {
       for (final q in p.points) {
         b = b.expandToInclude(Rect.fromPoints(q, q));
       }
-      b = b.inflate(p.settings.size / 2 + 1);
+      b = b.inflate(p.settings.size + 2); // a brush can be wider than its size
       r = r == null ? b : r.expandToInclude(b);
     }
     return r;
@@ -322,22 +572,32 @@ class PaintCanvasState extends State<PaintCanvas> {
   bool _isDot(DrawnPath p) =>
       p.points.every((q) => (q - p.points.first).distance <= 6);
 
-  void _strokeStart(Offset p) {
+  void _strokeStart(Offset p, PointerEvent e) {
     _discardStroke = false;
     // Don't draw with fill tool - it uses taps
     if (_brushSettings.style == BrushStyle.fill) return;
+    final pressure = _stylusPressure(e);
     setState(() {
-      _currentPath = DrawnPath(points: [p], settings: _brushSettings);
+      _currentPath = DrawnPath(
+        points: [p],
+        settings: _brushSettings,
+        times: [e.timeStamp.inMilliseconds],
+        pressures: pressure == null ? null : [pressure],
+      );
     });
   }
 
-  void _strokeMove(Offset p) {
+  void _strokeMove(Offset p, PointerEvent e) {
     if (_currentPath == null) return;
+    final c = _currentPath!;
+    final pressure = _stylusPressure(e);
     setState(() {
       // Create a new DrawnPath with updated points to ensure repaint
       _currentPath = DrawnPath(
-        points: [..._currentPath!.points, p],
-        settings: _currentPath!.settings,
+        points: [...c.points, p],
+        settings: c.settings,
+        times: [...c.times, e.timeStamp.inMilliseconds],
+        pressures: c.pressures == null || pressure == null ? null : [...c.pressures!, pressure],
       );
     });
   }
@@ -356,7 +616,7 @@ class PaintCanvasState extends State<PaintCanvas> {
       _dotTimes.clear();
     }
     setState(() {
-      _paths.add(_currentPath!);
+      _paths.add(_currentPath!.finished()); // tapers a flick's end
       _operationHistory.add('path'); // Track operation order
       _currentPath = null;
     });
@@ -511,7 +771,7 @@ class PaintCanvasState extends State<PaintCanvas> {
               });
               _pinchStart();
             } else if (!_isScaling) {
-              _strokeStart(_toCanvas(event.localPosition));
+              _strokeStart(_toCanvas(event.localPosition), event);
             }
           },
           onPointerMove: (event) {
@@ -519,7 +779,7 @@ class PaintCanvasState extends State<PaintCanvas> {
             if (_isScaling) {
               _pinchUpdate();
             } else if (_pointerCount == 1) {
-              _strokeMove(_toCanvas(event.localPosition));
+              _strokeMove(_toCanvas(event.localPosition), event);
             }
           },
           onPointerCancel: (event) {

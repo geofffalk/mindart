@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 import 'dart:async';
 import 'dart:typed_data';
 import '../config/theme.dart';
@@ -135,6 +136,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   void initState() {
     super.initState();
     _sessionTime = DateTime.now().millisecondsSinceEpoch;
+    // keep the screen on for the whole meditation (including its drawings)
+    WakelockPlus.enable();
     
     // Load preferences from settings
     _genderPrefix = SettingsService().getGender();
@@ -184,6 +187,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
 
   @override
   void dispose() {
+    WakelockPlus.disable();
     _progressTimer?.cancel();
     _sequenceTimer?.cancel();
     _positionSubscription?.cancel();
@@ -1009,7 +1013,18 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     }
   }
 
+  /// Quick Scan's last track already ends with the bell recorded in it.
+  bool get _audioEndsWithBell =>
+      _meditation?.currentSegment.audioLocation.startsWith('relax3') ?? false;
+
   void _showCompletionDialog() {
+    // Quick Scan's recording carries its own bell (left to play out if the
+    // last step was skipped); every other meditation ends with the bell,
+    // after the voice is stopped
+    if (!_audioEndsWithBell) {
+      _audioService.stop();
+      AudioService.playBell();
+    }
     // Show different message for relaxation meditations (no drawing)
     final hasDrawing = _savedDrawings.isNotEmpty;
     final message = hasDrawing

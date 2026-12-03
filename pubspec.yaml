@@ -1,7 +1,7 @@
 name: mindart_flutter
 description: MindArt - Guided meditation with painting interludes
 publish_to: 'none'
-version: 1.0.0+12
+version: 1.0.0+13
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -25,6 +25,8 @@ dependencies:
   image: ^4.1.7                 # Pixel manipulation for fill/eyedropper
   shared_preferences: ^2.5.4
   youtube_player_iframe: ^6.0.2
+  wakelock_plus: ^1.5.2
+  perfect_freehand: ^2.5.2+1
 
 dev_dependencies:
   flutter_test:

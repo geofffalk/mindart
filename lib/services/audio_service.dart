@@ -88,6 +88,22 @@ class AudioService {
     });
   }
 
+  /// The closing bell has its own player, shared and never disposed, so it
+  /// keeps ringing after the meditation screen closes.
+  static AudioPlayer? _bellPlayer;
+
+  /// Rings the end-of-meditation bell.
+  static Future<void> playBell() async {
+    try {
+      final bell = _bellPlayer ??= AudioPlayer();
+      await bell.setVolume(1.0);
+      await bell.setAsset('assets/audio/relax_bell.mp3');
+      bell.play();
+    } on Exception catch (e) {
+      debugPrint('🎵 AudioService: bell failed: $e');
+    }
+  }
+
   /// Dispose of the player
   void dispose() {
     _completionSubscription?.cancel();

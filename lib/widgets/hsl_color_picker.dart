@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../config/theme.dart';
+import '../models/brush_settings.dart';
 
 /// Advanced HSL color picker with opacity and thickness controls
 class HSLColorPicker extends StatefulWidget {
@@ -14,6 +15,9 @@ class HSLColorPicker extends StatefulWidget {
   final bool showThickness;
   /// Heading inside the card (e.g. "Pen"), plain text, not a button.
   final String? title;
+  /// The pen's nib (pen / pencil / brush); the choice is shown only when set.
+  final BrushNib? initialNib;
+  final ValueChanged<BrushNib>? onNibChanged;
   
   const HSLColorPicker({
     super.key,
@@ -26,6 +30,8 @@ class HSLColorPicker extends StatefulWidget {
     this.recentColors = const [],
     this.showThickness = true,
     this.title,
+    this.initialNib,
+    this.onNibChanged,
   });
 
   @override
@@ -36,6 +42,7 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
   late HSLColor _hslColor;
   late double _opacity;
   late double _thickness;
+  BrushNib? _nib;
   final TextEditingController _hexController = TextEditingController();
   double? _cachedWidth;
   
@@ -45,6 +52,7 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
     _hslColor = HSLColor.fromColor(widget.initialColor);
     _opacity = widget.initialOpacity;
     _thickness = widget.initialThickness;
+    _nib = widget.initialNib;
     _updateHexField();
   }
   
@@ -143,6 +151,11 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
               ),
             ),
             const SizedBox(height: 12),
+          ],
+          // Pen / Pencil / Brush (pen tool only)
+          if (_nib != null) ...[
+            _buildNibChoice(),
+            const SizedBox(height: 16),
           ],
           // Saturation/Lightness square
           _buildSaturationLightnessSquare(),
@@ -363,6 +376,53 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
     );
   }
   
+  /// Three equal choices; the chosen one is filled.
+  Widget _buildNibChoice() {
+    return Row(
+      spacing: 8,
+      children: [
+        for (final nib in BrushNib.values)
+          Expanded(
+            child: Material(
+              color: _nib == nib ? AppTheme.primary : Colors.transparent,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(color: _nib == nib ? AppTheme.primary : AppTheme.divider),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () {
+                  setState(() => _nib = nib);
+                  widget.onNibChanged?.call(nib);
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(nib.icon, size: 22,
+                          color: _nib == nib ? Colors.white : AppTheme.inkText),
+                      const SizedBox(height: 2),
+                      Text(
+                        nib.displayName,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: _nib == nib ? Colors.white : AppTheme.inkText,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
   Widget _buildThicknessSlider() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -497,8 +557,9 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
 }
 
 /// Show advanced HSL color picker dialog
-/// Returns a tuple of (Color, opacity, thickness)
-Future<(Color, double, double)?> showAdvancedColorPicker(
+/// Returns (Color, opacity, thickness, nib); nib is null unless [currentNib]
+/// was given (the pen's panel shows the Pen / Pencil / Brush choice).
+Future<(Color, double, double, BrushNib?)?> showAdvancedColorPicker(
   BuildContext context, {
   required Color currentColor,
   double currentOpacity = 1.0,
@@ -506,12 +567,14 @@ Future<(Color, double, double)?> showAdvancedColorPicker(
   List<Color> recentColors = const [],
   bool showThickness = true,
   String? title,
+  BrushNib? currentNib,
 }) async {
+  BrushNib? selectedNib = currentNib;
   Color selectedColor = currentColor;
   double selectedOpacity = currentOpacity;
   double selectedThickness = currentThickness;
   
-  final result = await showModalBottomSheet<(Color, double, double)?>(
+  final result = await showModalBottomSheet<(Color, double, double, BrushNib?)?>(
     context: context,
     backgroundColor: Colors.transparent,
     isScrollControlled: true,
@@ -522,7 +585,7 @@ Future<(Color, double, double)?> showAdvancedColorPicker(
       ),
       child: StatefulBuilder(
         builder: (context, setState) {
-          void done() => Navigator.of(context).pop((selectedColor, selectedOpacity, selectedThickness));
+          void done() => Navigator.of(context).pop((selectedColor, selectedOpacity, selectedThickness, selectedNib));
           return Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -579,6 +642,8 @@ Future<(Color, double, double)?> showAdvancedColorPicker(
                           onColorChanged: (color) => selectedColor = color,
                           onOpacityChanged: (opacity) => selectedOpacity = opacity,
                           onThicknessChanged: (thickness) => selectedThickness = thickness,
+                          initialNib: selectedNib,
+                          onNibChanged: (nib) => selectedNib = nib,
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -594,7 +659,7 @@ Future<(Color, double, double)?> showAdvancedColorPicker(
   );
 
   // If user dismissed without explicit result, return the current selection
-  return result ?? (selectedColor, selectedOpacity, selectedThickness);
+  return result ?? (selectedColor, selectedOpacity, selectedThickness, selectedNib);
 }
 
 

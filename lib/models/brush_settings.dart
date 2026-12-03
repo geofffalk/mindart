@@ -8,6 +8,31 @@ enum BrushStyle {
   eraser,
 }
 
+/// What the pen draws like. Chosen in the pen's colour palette (so the
+/// toolbar stays uncluttered).
+enum BrushNib {
+  /// an even line, the same width all along
+  pen,
+  /// thin graphite with a grain; a little thinner when moved fast
+  pencil,
+  /// a paintbrush: full when slow, thin and tapering when flicked
+  brush,
+}
+
+extension BrushNibInfo on BrushNib {
+  String get displayName => switch (this) {
+        BrushNib.pen => 'Pen',
+        BrushNib.pencil => 'Pencil',
+        BrushNib.brush => 'Brush',
+      };
+
+  IconData get icon => switch (this) {
+        BrushNib.pen => Icons.draw,
+        BrushNib.pencil => Icons.edit,
+        BrushNib.brush => Icons.brush,
+      };
+}
+
 /// Display information for brush styles
 extension BrushStyleInfo on BrushStyle {
   String get displayName {
@@ -116,12 +141,15 @@ class BrushSettings {
   final Color color;
   final double size; // 1.0 - 100.0
   final double opacity; // 0.0 - 1.0
+  /// how the pen draws (pen tool only)
+  final BrushNib nib;
   
   const BrushSettings({
     required this.style,
     required this.color,
     required this.size,
     required this.opacity,
+    this.nib = BrushNib.pen,
   });
   
   /// Create settings with defaults for a brush style
@@ -142,12 +170,14 @@ class BrushSettings {
     Color? color,
     double? size,
     double? opacity,
+    BrushNib? nib,
   }) {
     return BrushSettings(
       style: style ?? this.style,
       color: color ?? this.color,
       size: size ?? this.size,
       opacity: opacity ?? this.opacity,
+      nib: nib ?? this.nib,
     );
   }
 }
