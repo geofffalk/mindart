@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
 import '../config/theme.dart';
 
 /// About Mind Art: Transformative Mindfulness Methods and Dekyi-Lee
-/// Oldershaw, with her interview video.
+/// Oldershaw.
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
 
@@ -50,9 +48,7 @@ class AboutScreen extends StatelessWidget {
                       'based on Transformative Mindfulness Methods, developed by '
                       'Dekyi-Lee Oldershaw, and every meditation in the app is written '
                       'and narrated by her.'),
-                  const SizedBox(height: 4),
-                  const _InterviewVideo(),
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 14),
                   Text('Transformative Mindfulness', style: heading),
                   const SizedBox(height: 10),
                   para('Transformative Mindfulness Methods are simple, compassionate '
@@ -97,144 +93,6 @@ class AboutScreen extends StatelessWidget {
               ),
             ))),
       ),
-    );
-  }
-}
-
-/// The interview video. A bundled thumbnail is shown until you tap play, so
-/// nothing is loaded from YouTube unless you choose to watch.
-class _InterviewVideo extends StatefulWidget {
-  const _InterviewVideo();
-
-  @override
-  State<_InterviewVideo> createState() => _InterviewVideoState();
-}
-
-class _InterviewVideoState extends State<_InterviewVideo> {
-  static const _videoId = '9DJ1_djKd-Q';
-  YoutubePlayerController? _controller;
-
-  void _play() {
-    final controller = YoutubePlayerController.fromVideoId(
-      videoId: _videoId,
-      autoPlay: true,
-      params: const YoutubePlayerParams(
-        showFullscreenButton: true, // YouTube's own button, in its control bar
-        strictRelatedVideos: true,
-      ),
-    );
-    // The player only resizes itself for fullscreen; turning the screen is
-    // up to the app. From YouTube's button: go landscape and hide the system bars.
-    // From rotating the phone: it's already landscape, so leave rotation free
-    // (rotating back exits).
-    controller.setFullScreenListener((fullscreen) {
-      if (fullscreen) {
-        if (controller.value.fullScreenOption.locked) {
-          SystemChrome.setPreferredOrientations(
-              const [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
-        }
-        SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-      } else {
-        _restoreScreen();
-      }
-    });
-    setState(() => _controller = controller);
-  }
-
-  /// Back to normal: any orientation, system bars visible.
-  static void _restoreScreen() {
-    SystemChrome.setPreferredOrientations(const []);
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: SystemUiOverlay.values);
-    SystemChrome.setSystemUIOverlayStyle(AppTheme.statusBarStyle);
-  }
-
-  @override
-  void dispose() {
-    if (_controller?.value.fullScreenOption.enabled ?? false) _restoreScreen();
-    _controller?.close();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(16);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ClipRRect(
-          borderRadius: radius,
-          child: AspectRatio(
-            aspectRatio: 16 / 9,
-            child: _controller != null
-                // Fullscreen: YouTube's fullscreen button or rotating to
-                // landscape; exit with the corner button (YouTube's icon
-                // doesn't change in fullscreen), rotating back or Back.
-                ? YoutubePlayer(
-                    controller: _controller!,
-                    aspectRatio: 16 / 9,
-                    controlsBuilder: (context, isFullscreen) => !isFullscreen
-                        ? const SizedBox.shrink()
-                        : Align(
-                            alignment: Alignment.topRight,
-                            child: SafeArea(
-                              child: Padding(
-                                padding: const EdgeInsets.all(12),
-                                child: Material(
-                                  color: Colors.black54,
-                                  shape: const CircleBorder(),
-                                  child: IconButton(
-                                    tooltip: 'Exit full screen',
-                                    icon: const Icon(Icons.fullscreen_exit_rounded, color: Colors.white),
-                                    onPressed: () => _controller!.exitFullScreen(),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                  )
-                : Material(
-                    color: Colors.black,
-                    child: InkWell(
-                      onTap: _play,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          Image.asset('assets/images/about_video_thumb.jpg', fit: BoxFit.cover),
-                          Container(color: Colors.black.withValues(alpha: 0.25)),
-                          Center(
-                            child: Container(
-                              width: 68,
-                              height: 68,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: AppTheme.isNeon ? AppTheme.primary : Colors.white,
-                                boxShadow: const [
-                                  BoxShadow(color: Colors.black38, blurRadius: 12),
-                                ],
-                              ),
-                              child: Icon(Icons.play_arrow_rounded,
-                                  size: 42, color: AppTheme.isNeon ? Colors.black : AppTheme.inkText),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          'Transformative Mindfulness: an interview with Dekyi-Lee Oldershaw',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppTheme.inkText,
-                fontWeight: FontWeight.w600,
-              ),
-        ),
-        Text(
-          'Foundation for Developing Compassion and Wisdom · YouTube',
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppTheme.inkTextSoft),
-        ),
-      ],
     );
   }
 }

@@ -33,7 +33,7 @@ Every session's drawings are saved on your device so you can look back at what c
 
 ABOUT TRANSFORMATIVE MINDFULNESS
 
-The About tab explains Transformative Mindfulness Methods and includes a video interview with Dekyi-Lee Oldershaw.
+The About tab explains Transformative Mindfulness Methods and introduces Dekyi-Lee Oldershaw.
 
 ABOUT THE AUTHOR
 

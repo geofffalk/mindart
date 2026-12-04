@@ -1,6 +1,4 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- the About tab's interview video (loads only when played) -->
-    <uses-permission android:name="android.permission.INTERNET"/>
     <!-- voice notes on drawings -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <application
