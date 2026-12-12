@@ -17,6 +17,7 @@ import '../widgets/path_animation.dart';
 import '../widgets/step_progress_bar.dart';
 import '../models/visual_theme.dart';
 import '../utils/body_path_geometry.dart';
+import '../widgets/paint_canvas.dart' show CanvasSnapshot;
 import 'paint_screen.dart';
 
 /// Main meditation player screen
@@ -111,10 +112,15 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   final Map<int, String> _drawingNames = {};
   /// For each drawing, the step (segment index) where it was made.
   final Map<int, int> _drawingStep = {};
+  /// Each drawing's strokes and fills, and its voice note, so going back to
+  /// its step reopens it for editing (kept for this session only).
+  final Map<int, CanvasSnapshot> _drawingCanvas = {};
+  final Map<int, Uint8List> _drawingAudio = {};
 
-  /// Drawings to show over the body at the current step: made at an earlier
-  /// drawing step, and no later drawing step reached yet. Worked out from the
-  /// position, so going back brings a faded-out drawing back.
+  /// Drawings to show over the body at the current step: made at this or an
+  /// earlier drawing step, and no later drawing step reached yet. Worked out
+  /// from the position, so going back brings a faded-out drawing back (and
+  /// on its own step it stays visible, ready to edit).
   List<int> get _shownDrawings {
     final m = _meditation;
     if (m == null) return const [];
@@ -122,7 +128,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     final shown = <int>[];
     for (final k in _savedDrawings.keys) {
       final made = _drawingStep[k];
-      if (made == null || made >= here) continue;
+      if (made == null || made > here) continue;
       final laterDrawingStep = Iterable.generate(here - made, (i) => made + 1 + i)
           .any((i) => m.segments[i].segmentType == SegmentType.recording);
       if (!laterDrawingStep) shown.add(k);
@@ -978,8 +984,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     final segment = _meditation!.currentSegment;
     _currentDrawingIndex = segment.drawingIndex;
 
-    // PaintScreen returns a record (success, imageData)
-    final result = await Navigator.of(context).push<(bool, Uint8List?)>(
+    // reopens this step's drawing, if there is one, to carry on editing it
+    final result = await Navigator.of(context).push<PaintResult>(
       MaterialPageRoute(
         builder: (context) => PaintScreen(
           meditationId: widget.meditationInfo.id,
@@ -987,16 +993,25 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
           sessionTime: _sessionTime,
           drawingIndex: _currentDrawingIndex,
           drawingName: segment.drawingName,
+          initialCanvas: _drawingCanvas[_currentDrawingIndex],
+          initialAudio: _drawingAudio[_currentDrawingIndex],
         ),
       ),
     );
 
-    if (result != null && result.$1 && mounted) {
+    if (result != null && mounted) {
+      final index = _currentDrawingIndex;
+      if (result.canvas != null) _drawingCanvas[index] = result.canvas!;
+      if (result.audio != null) {
+        _drawingAudio[index] = result.audio!;
+      } else {
+        _drawingAudio.remove(index);
+      }
       // Store the drawing image for fading display
-      if (result.$2 != null) {
+      if (result.display != null) {
         // already prepared by the paint screen (no sheet colour, cropped);
         // stored synchronously so the drawing replaces the body outline at once
-        _savedDrawings[_currentDrawingIndex] = result.$2!;
+        _savedDrawings[_currentDrawingIndex] = result.display!;
         _drawingStep[_currentDrawingIndex] = _meditation!.cursorPosition;
         if (segment.drawingName.isNotEmpty) {
           _drawingNames[_currentDrawingIndex] = segment.drawingName;
@@ -1503,7 +1518,18 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
             Positioned.fill(
               child: _bodyCanvas((viewport) => _figureLayers(viewport, withTrace: false)),
             ),
-            // Paint button positioned to the right
+            // back on a step that already has its drawing: show it (the
+            // paintbrush reopens it to edit). Meditations with a chosen spot
+            // already lay it over the body.
+            if (_userLocationSrc == null && _savedDrawings[segment.drawingIndex] != null)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: Center(
+                    child: Image.memory(_savedDrawings[segment.drawingIndex]!,
+                        fit: BoxFit.contain, gaplessPlayback: true),
+                  ),
+                ),
+              ),
           ],
         ),
       ),

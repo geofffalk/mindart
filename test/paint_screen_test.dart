@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mindart_flutter/screens/paint_screen.dart';
 import 'package:mindart_flutter/widgets/paint_canvas.dart';
 import 'package:mindart_flutter/widgets/hsl_color_picker.dart';
+import 'package:mindart_flutter/models/brush_settings.dart';
 
 void main() {
   testWidgets('drags draw across the sheet', (tester) async {
@@ -300,5 +301,43 @@ void main() {
     // both corner strokes are still in the drawing
     expect(inked(0, 0, 0.15, 0.15), isTrue, reason: 'top-left stroke lost');
     expect(inked(0.85, 0.85, 1, 1), isTrue, reason: 'bottom-right stroke lost');
+  });
+
+  testWidgets('a see-through fill saves in the colour it shows (premultiplied pixels)', (tester) async {
+    final (st, r) = await openCanvas(tester);
+    st.brushSettings = BrushSettings.forStyle(BrushStyle.fill)
+        .copyWith(color: const Color.fromARGB(255, 200, 100, 50), opacity: 0.5);
+    await tester.pump();
+    await tester.runAsync(() async {
+      await tester.tapAt(r.center);
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    });
+    await tester.pumpAndSettle();
+    final png = await tester.runAsync(() => st.export());
+    final codec = await tester.runAsync(() => ui.instantiateImageCodec(png!));
+    final img = (await tester.runAsync(() => codec!.getNextFrame()))!.image;
+    final data = (await tester.runAsync(() => img.toByteData(format: ui.ImageByteFormat.rawStraightRgba)))!;
+    final i = ((img.height ~/ 2) * img.width + img.width ~/ 2) * 4;
+    final rgba = [for (var k = 0; k < 4; k++) data.getUint8(i + k)];
+    expect(rgba[0], closeTo(200, 4));
+    expect(rgba[1], closeTo(100, 4));
+    expect(rgba[2], closeTo(50, 4));
+    expect(rgba[3], closeTo(128, 3));
+  });
+
+  testWidgets('a drawing reopens with its strokes for editing', (tester) async {
+    final (st, r) = await openCanvas(tester);
+    await tester.dragFrom(r.center, const Offset(60, 40));
+    await tester.pump(const Duration(milliseconds: 700));
+    final snap = st.snapshot();
+    expect(snap, isNotNull);
+    await tester.pumpWidget(MaterialApp(
+      home: PaintScreen(
+          meditationId: 1, meditationTitle: 't', sessionTime: 1, drawingIndex: 0, initialCanvas: snap),
+    ));
+    await tester.pumpAndSettle();
+    final st2 = tester.state<PaintCanvasState>(find.byType(PaintCanvas));
+    expect(st2.debugHistoryLength, 1);
+    expect(st2.debugScreenBounds, isNotNull);
   });
 }

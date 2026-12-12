@@ -341,15 +341,28 @@ class PaintCanvasPainter extends CustomPainter {
   }
 }
 
+/// Everything needed to reopen a drawing for editing (kept in memory while
+/// a meditation is open): its strokes, fills, their order and its frame.
+class CanvasSnapshot {
+  final List<DrawnPath> paths;
+  final List<FillOperation> fills;
+  final List<String> history;
+  final Size worldSize;
+  const CanvasSnapshot({required this.paths, required this.fills, required this.history, required this.worldSize});
+}
+
 /// Interactive painting canvas widget
 class PaintCanvas extends StatefulWidget {
   final Color backgroundColor;
   final void Function(Uint8List imageData)? onExport;
+  /// A drawing to carry on editing.
+  final CanvasSnapshot? initial;
 
   const PaintCanvas({
     super.key,
     this.backgroundColor = Colors.transparent,
     this.onExport,
+    this.initial,
   });
 
   @override
@@ -394,9 +407,28 @@ class PaintCanvasState extends State<PaintCanvas> {
 
   /// Currently selected brush settings
   BrushSettings get brushSettings => _brushSettings;
+  /// The drawing as it stands, to reopen later; null when blank.
+  CanvasSnapshot? snapshot() => _operationHistory.isEmpty || _worldSize == null
+      ? null
+      : CanvasSnapshot(
+          paths: List.of(_paths),
+          fills: List.of(_fills),
+          history: List.of(_operationHistory),
+          worldSize: _worldSize!,
+        );
+
   @override
   void initState() {
     super.initState();
+    final initial = widget.initial;
+    if (initial != null) {
+      // carry on an earlier drawing: same strokes, fills and frame; the
+      // first layout fits it to this screen
+      _paths = List.of(initial.paths);
+      _fills = List.of(initial.fills);
+      _operationHistory.addAll(initial.history);
+      _worldSize = initial.worldSize;
+    }
     PaintCanvasPainter.ensurePencilGrain().then((_) {
       if (mounted) setState(() {});
     });
@@ -655,12 +687,17 @@ class PaintCanvasState extends State<PaintCanvas> {
     final targetB = pixels[startIdx + 2];
     final targetA = pixels[startIdx + 3];
     
-    // Fill color with opacity
+    // Fill color with opacity, PREMULTIPLIED: the image below is made with
+    // PixelFormat.rgba8888, which Flutter reads as premultiplied (and the
+    // screen capture above is premultiplied too). Straight colour here made
+    // see-through fills show far too strong on screen and save as a
+    // different colour.
     final fillColor = _brushSettings.color.withValues(alpha: _brushSettings.opacity);
-    final fillR = (fillColor.r * 255).round();
-    final fillG = (fillColor.g * 255).round();
-    final fillB = (fillColor.b * 255).round();
-    final fillA = (fillColor.a * 255).round();
+    final a = fillColor.a;
+    final fillR = (fillColor.r * a * 255).round();
+    final fillG = (fillColor.g * a * 255).round();
+    final fillB = (fillColor.b * a * 255).round();
+    final fillA = (a * 255).round();
     
     // Don't fill if clicking on same color
     if (targetR == fillR && targetG == fillG && targetB == fillB && targetA == fillA) {

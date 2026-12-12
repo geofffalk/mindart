@@ -22,6 +22,16 @@ Color get _paper => AppTheme.surface;
 // plain frame around the sheet
 Color get _chrome => AppTheme.isNeon ? const Color(0xFF0B111B) : const Color(0xFFF4F1EA);
 
+/// What a saved drawing hands back to the meditation.
+class PaintResult {
+  /// The drawing as shown in the meditation (cropped, no sheet colour).
+  final Uint8List? display;
+  /// Its strokes and fills, to reopen it for editing.
+  final CanvasSnapshot? canvas;
+  final Uint8List? audio;
+  const PaintResult({this.display, this.canvas, this.audio});
+}
+
 class PaintScreen extends StatefulWidget {
   final int meditationId;
   final String meditationTitle;
@@ -33,6 +43,11 @@ class PaintScreen extends StatefulWidget {
   /// drawn on). Display only: it is not part of the saved drawing.
   final Widget? underlay;
 
+  /// An earlier version of this drawing to carry on editing (going back in
+  /// a meditation), and its voice note.
+  final CanvasSnapshot? initialCanvas;
+  final Uint8List? initialAudio;
+
   const PaintScreen({
     super.key,
     required this.meditationId,
@@ -41,6 +56,8 @@ class PaintScreen extends StatefulWidget {
     required this.drawingIndex,
     this.drawingName,
     this.underlay,
+    this.initialCanvas,
+    this.initialAudio,
   });
 
   @override
@@ -65,7 +82,7 @@ class _PaintScreenState extends State<PaintScreen> {
   Offset _toolbarPosition = const Offset(16, double.infinity); // Will be positioned at bottom
   double _lastScale = 1.0; // Track pinch gesture scale
   
-  Uint8List? _audioData;
+  late Uint8List? _audioData = widget.initialAudio; // kept when reopening a drawing
 
   @override
   void initState() {
@@ -264,7 +281,12 @@ class _PaintScreenState extends State<PaintScreen> {
         // cropped to the drawing) before leaving, so it can appear at once
         final display = await extractDrawing(imageData);
         if (mounted) {
-          Navigator.of(context).pop((true, display));
+          // with the strokes and fills, so the drawing can be reopened
+          Navigator.of(context).pop(PaintResult(
+            display: display,
+            canvas: _canvasKey.currentState?.snapshot(),
+            audio: _audioData,
+          ));
         }
       } else {
         if (mounted) {
@@ -377,7 +399,7 @@ class _PaintScreenState extends State<PaintScreen> {
                       if (widget.underlay != null)
                         Positioned.fill(child: IgnorePointer(child: widget.underlay!)),
                       // the transparent drawing canvas on top
-                      Positioned.fill(child: PaintCanvas(key: _canvasKey)),
+                      Positioned.fill(child: PaintCanvas(key: _canvasKey, initial: widget.initialCanvas)),
                     ],
                   ),
                 ),
