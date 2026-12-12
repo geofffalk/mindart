@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../config/theme.dart';
@@ -184,8 +186,6 @@ class _ShapeOptionsState extends State<ShapeOptions> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _label('Shape', _s.kind.displayName),
-        const SizedBox(height: 8),
         for (var row = 0; row < (kinds.length / perRow).ceil(); row++) ...[
           if (row > 0) const SizedBox(height: 8),
           Row(
@@ -266,4 +266,107 @@ class ShapePreviewPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant ShapePreviewPainter old) =>
       old.kind != kind || old.colour != colour || old.filled != filled;
+}
+
+/// The fill tool's source: its colour, or a photo from the phone. With
+/// Photo chosen the panel's colour controls hide (see colourHidden) and the
+/// chosen photo shows, with a button to choose another.
+class FillSourceOptions extends StatefulWidget {
+  /// True while Photo is chosen.
+  final ValueNotifier<bool> usePhoto;
+  final Uint8List? photo;
+  /// Opens the phone's photo picker; null if nothing was chosen.
+  final Future<Uint8List?> Function() pickPhoto;
+  final ValueChanged<Uint8List> onPhoto;
+
+  const FillSourceOptions({
+    super.key,
+    required this.usePhoto,
+    required this.photo,
+    required this.pickPhoto,
+    required this.onPhoto,
+  });
+
+  @override
+  State<FillSourceOptions> createState() => _FillSourceOptionsState();
+}
+
+class _FillSourceOptionsState extends State<FillSourceOptions> {
+  late Uint8List? _photo = widget.photo;
+
+  Future<void> _choose() async {
+    final bytes = await widget.pickPhoto();
+    if (!mounted) return;
+    if (bytes != null) {
+      setState(() => _photo = bytes);
+      widget.onPhoto(bytes);
+      widget.usePhoto.value = true;
+    } else if (_photo == null) {
+      widget.usePhoto.value = false; // nothing chosen: back to colour
+    }
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final photo = widget.usePhoto.value;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          spacing: 8,
+          children: [
+            for (final usePhoto in [false, true])
+              Expanded(
+                child: _Choice(
+                  selected: photo == usePhoto,
+                  semantics: usePhoto ? 'Photo' : 'Colour',
+                  onTap: () {
+                    setState(() => widget.usePhoto.value = usePhoto);
+                    if (usePhoto && _photo == null) _choose();
+                  },
+                  child: (ink) => Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(usePhoto ? Icons.photo_outlined : Icons.palette_outlined, size: 18, color: ink),
+                      const SizedBox(width: 6),
+                      Text(usePhoto ? 'Photo' : 'Colour',
+                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: ink)),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+        if (photo) ...[
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              if (_photo != null)
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: Image.memory(_photo!, width: 64, height: 64, fit: BoxFit.cover),
+                ),
+              if (_photo != null) const SizedBox(width: 12),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: _choose,
+                  icon: const Icon(Icons.add_photo_alternate_outlined),
+                  label: Text(_photo == null ? 'Choose photo…' : 'Choose another…'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppTheme.inkText,
+                    side: BorderSide(color: AppTheme.divider),
+                    minimumSize: const Size.fromHeight(44),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text('Tap an area of your drawing to fill it with the photo.',
+              style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+        ],
+      ],
+    );
+  }
 }

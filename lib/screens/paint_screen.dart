@@ -1,3 +1,4 @@
+import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import '../utils/drawing_image.dart';
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import '../models/brush_settings.dart';
 import '../services/database_service.dart';
 import '../widgets/paint_canvas.dart';
 import '../widgets/tool_options.dart';
+import 'package:image_picker/image_picker.dart';
 import '../models/canvas_items.dart';
 import '../widgets/hsl_color_picker.dart';
 import '../widgets/audio_record_dialog.dart';
@@ -77,6 +79,10 @@ class _PaintScreenState extends State<PaintScreen> {
   double _penSize = BrushStyle.pen.defaultSize;
   BrushNib _penNib = BrushNib.pen;
   Color _fillColor = Colors.black;
+  // the fill tool can fill with a photo from the phone instead of its colour
+  bool _fillUsesPhoto = false;
+  Uint8List? _fillPhotoBytes;
+  ui.Image? _fillPhotoImage;
   double _fillOpacity = 1.0;
   double _eraserSize = BrushStyle.eraser.defaultSize;
   List<Color> _recentColors = []; // shared by all the tools
@@ -207,6 +213,7 @@ class _PaintScreenState extends State<PaintScreen> {
     canvas?.brushSettings = settings;
     canvas?.textSettings = _textSettings;
     canvas?.shapeSettings = _shapeSettings;
+    canvas?.fillPhoto = _fillUsesPhoto ? _fillPhotoImage : null;
   }
 
   /// Tap a tool to choose it; tap the chosen tool again for its settings.
@@ -231,6 +238,8 @@ class _PaintScreenState extends State<PaintScreen> {
       if (size != null) _eraserSize = size;
     } else {
       final fill = style == BrushStyle.fill;
+      final usePhoto = ValueNotifier(_fillUsesPhoto && _fillPhotoBytes != null);
+      Uint8List? photo = _fillPhotoBytes;
       final result = await showAdvancedColorPicker(
         context,
         // the pen's panel opens with its Pen / Pencil / Brush choice instead
@@ -241,7 +250,26 @@ class _PaintScreenState extends State<PaintScreen> {
         showThickness: !fill,
         recentColors: _recentColors,
         currentNib: fill ? null : _penNib,
+        // the fill: its colour, or a photo
+        options: fill
+            ? FillSourceOptions(
+                usePhoto: usePhoto,
+                photo: photo,
+                pickPhoto: _pickPhoto,
+                onPhoto: (b) => photo = b,
+              )
+            : null,
+        colourHidden: fill ? usePhoto : null,
       );
+      if (fill) {
+        if (photo != null && !identical(photo, _fillPhotoBytes)) {
+          _fillPhotoBytes = photo;
+          final codec = await ui.instantiateImageCodec(photo!);
+          _fillPhotoImage = (await codec.getNextFrame()).image;
+        }
+        _fillUsesPhoto = usePhoto.value && _fillPhotoImage != null;
+        usePhoto.dispose();
+      }
       if (result == null) return;
       final (color, opacity, thickness, nib) = result;
       if (fill) {
@@ -306,6 +334,22 @@ class _PaintScreenState extends State<PaintScreen> {
     _saveToolSettings();
   }
 
+  /// A photo from the phone, made no bigger than needed for filling.
+  Future<Uint8List?> _pickPhoto() async {
+    try {
+      final file = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 2048,
+        maxHeight: 2048,
+        imageQuality: 90,
+      );
+      return file == null ? null : await file.readAsBytes();
+    } catch (e) {
+      debugPrint('Photo pick failed: $e');
+      return null;
+    }
+  }
+
   void _onRecordAudio() async {
     final result = await showVoiceNoteSheet(context, initialData: _audioData);
     if (result != null && mounted) {
@@ -318,6 +362,14 @@ class _PaintScreenState extends State<PaintScreen> {
     // Force rebuild to show updated canvas
     setState(() {});
   }
+
+  void _onRedo() {
+    _canvasKey.currentState?.redo();
+    setState(() {});
+  }
+
+  bool get _canUndo => _canvasKey.currentState?.canUndo ?? false;
+  bool get _canRedo => _canvasKey.currentState?.canRedo ?? false;
 
   void _onClear() {
     showDialog(
@@ -425,8 +477,22 @@ class _PaintScreenState extends State<PaintScreen> {
         ),
         actions: [
           _voiceNoteButton(),
-          IconButton(icon: Icon(Icons.undo), onPressed: _onUndo, tooltip: 'Undo'),
-          IconButton(icon: const Icon(Icons.delete_outline), onPressed: _onClear, tooltip: 'Clear'),
+          // compact, so six buttons and the title fit on small phones
+          IconButton(
+              icon: const Icon(Icons.undo),
+              onPressed: _canUndo ? _onUndo : null,
+              tooltip: 'Undo',
+              visualDensity: VisualDensity.compact),
+          IconButton(
+              icon: const Icon(Icons.redo),
+              onPressed: _canRedo ? _onRedo : null,
+              tooltip: 'Redo',
+              visualDensity: VisualDensity.compact),
+          IconButton(
+              icon: const Icon(Icons.delete_outline),
+              onPressed: _onClear,
+              tooltip: 'Clear',
+              visualDensity: VisualDensity.compact),
           Padding(
             padding: const EdgeInsets.only(left: 2, right: 10),
             child: _saveButton(),
@@ -476,6 +542,10 @@ class _PaintScreenState extends State<PaintScreen> {
                           key: _canvasKey,
                           initial: widget.initialCanvas,
                           onTextStyle: () => _openToolPanel(BrushStyle.text),
+                          // undo / redo buttons follow what can be undone
+                          onHistoryChanged: () {
+                            if (mounted) setState(() {});
+                          },
                         ),
                       ),
                     ],
@@ -558,7 +628,8 @@ class _PaintScreenState extends State<PaintScreen> {
   Widget _buildActionRail() {
     Widget action(IconData icon, String tip, VoidCallback? onTap) => IconButton(
           tooltip: tip,
-          icon: Icon(icon, color: _ink),
+          // dimmed when there's nothing to do (e.g. nothing to redo)
+          icon: Icon(icon, color: onTap == null ? _ink.withValues(alpha: 0.3) : _ink),
           onPressed: onTap,
         );
     return Container(
@@ -575,7 +646,8 @@ class _PaintScreenState extends State<PaintScreen> {
           children: [
             action(Icons.close, 'Close', () => Navigator.of(context).pop()),
             _voiceNoteButton(),
-            action(Icons.undo, 'Undo', _onUndo),
+            action(Icons.undo, 'Undo', _canUndo ? _onUndo : null),
+            action(Icons.redo, 'Redo', _canRedo ? _onRedo : null),
             action(Icons.delete_outline, 'Clear', _onClear),
             const SizedBox(height: 6),
             _saveButton(),
@@ -588,6 +660,7 @@ class _PaintScreenState extends State<PaintScreen> {
   /// The voice note (top bar): a crimson dot shows a note is attached.
   Widget _voiceNoteButton() => IconButton(
         tooltip: 'Voice note',
+        visualDensity: VisualDensity.compact,
         onPressed: _onRecordAudio,
         icon: Badge(
           isLabelVisible: _audioData != null,
@@ -660,6 +733,9 @@ class _PaintScreenState extends State<PaintScreen> {
             icon: Icons.format_color_fill,
             label: 'Fill',
             swatch: _fillColor.withValues(alpha: _fillOpacity),
+            // filling with a photo: the pill shows it
+            swatchImage: _fillUsesPhoto ? _fillPhotoBytes : null,
+            swatchOpacity: _fillOpacity,
             vertical: vertical,
             isSelected: _brushSettings.style == BrushStyle.fill,
             onTool: () => _onToolTap(BrushStyle.fill),
@@ -870,6 +946,9 @@ class _SplitToolButton extends StatelessWidget {
   final Widget? glyph;
   final String label;
   final Color swatch;
+  /// Shown in the pill instead of [swatch] (the fill's photo).
+  final Uint8List? swatchImage;
+  final double swatchOpacity;
   final bool vertical;
   final bool isSelected;
   final VoidCallback onTool;
@@ -880,6 +959,8 @@ class _SplitToolButton extends StatelessWidget {
     this.glyph,
     required this.label,
     required this.swatch,
+    this.swatchImage,
+    this.swatchOpacity = 1,
     required this.vertical,
     required this.isSelected,
     required this.onTool,
@@ -936,7 +1017,10 @@ class _SplitToolButton extends StatelessWidget {
       ),
       child: Container(
         decoration: BoxDecoration(
-          color: swatch,
+          color: swatchImage == null ? swatch : null,
+          image: swatchImage == null
+              ? null
+              : DecorationImage(image: MemoryImage(swatchImage!), fit: BoxFit.cover, opacity: swatchOpacity),
           borderRadius: BorderRadius.circular(_d / 2 + 2),
         ),
         // the edge round the button is the fill itself: one colour throughout

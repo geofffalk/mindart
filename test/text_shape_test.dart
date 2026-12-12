@@ -179,4 +179,161 @@ void main() {
     expect(done, findsNothing);
     expect(find.byType(PaintScreen), findsOneWidget); // not saved and closed
   });
+
+  Future<void> drawShape(WidgetTester tester, Rect r, Offset from, Offset by) async {
+    await tester.tap(find.byTooltip('Shape'));
+    await tester.pump();
+    await tester.dragFrom(from, by);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('send back / bring forward move a shape behind and in front of a stroke it overlaps', (tester) async {
+    final (st, r) = await openCanvas(tester);
+    // a pen stroke across the middle, then a shape over it
+    await tester.dragFrom(r.center - const Offset(120, 0), const Offset(240, 0));
+    await tester.pump(const Duration(milliseconds: 700));
+    await drawShape(tester, r, r.center - const Offset(60, 60), const Offset(120, 120));
+    expect(st.debugHistory, ['path', 'item:0']);
+    await tester.tapAt(st.debugActionButton(ItemAction.back)!);
+    await tester.pumpAndSettle();
+    expect(st.debugHistory, ['item:0', 'path']);
+    // still selected: forward again
+    await tester.tapAt(st.debugActionButton(ItemAction.forward)!);
+    await tester.pumpAndSettle();
+    expect(st.debugHistory, ['path', 'item:0']);
+    // undo steps back through the moves; redo replays them
+    st.undo();
+    await tester.pump();
+    expect(st.debugHistory, ['item:0', 'path']);
+    st.redo();
+    await tester.pump();
+    expect(st.debugHistory, ['path', 'item:0']);
+  });
+
+  testWidgets('with nothing overlapping, forward and back change nothing', (tester) async {
+    final (st, r) = await openCanvas(tester);
+    await tester.dragFrom(r.topLeft + const Offset(20, 20), const Offset(30, 0)); // far away
+    await tester.pump(const Duration(milliseconds: 700));
+    await drawShape(tester, r, r.center, const Offset(80, 80));
+    await tester.tapAt(st.debugActionButton(ItemAction.back)!);
+    await tester.pumpAndSettle();
+    expect(st.debugHistory, ['path', 'item:0']);
+  });
+
+  testWidgets('duplicate adds a copy, offset and selected', (tester) async {
+    final (st, r) = await openCanvas(tester);
+    await drawShape(tester, r, r.center - const Offset(50, 50), const Offset(100, 100));
+    await tester.tapAt(st.debugActionButton(ItemAction.duplicate)!);
+    await tester.pumpAndSettle();
+    final items = live(st).cast<ShapeItem>();
+    expect(items, hasLength(2));
+    expect(items[1].rect.left, greaterThan(items[0].rect.left));
+    expect(st.selectedItem, same(items[1]));
+    st.undo();
+    await tester.pump();
+    expect(live(st), hasLength(1));
+  });
+
+  testWidgets('redo brings back strokes, shapes, edits and deletes; drawing anew clears it', (tester) async {
+    final (st, r) = await openCanvas(tester);
+    await tester.dragFrom(r.center - const Offset(100, 100), const Offset(60, 0));
+    await tester.pump(const Duration(milliseconds: 700));
+    await drawShape(tester, r, r.center, const Offset(80, 80));
+    await tester.tapAt(st.debugDeleteButton!); // delete the shape
+    await tester.pumpAndSettle();
+    expect(live(st), isEmpty);
+    // undo: delete, shape, stroke
+    st.undo();
+    await tester.pump();
+    expect(live(st), hasLength(1));
+    st.undo();
+    st.undo();
+    await tester.pump();
+    expect(st.debugHistory, isEmpty);
+    expect(st.canRedo, isTrue);
+    // redo all three
+    st.redo();
+    await tester.pump();
+    expect(st.debugHistory, ['path']);
+    st.redo();
+    await tester.pump();
+    expect(live(st), hasLength(1));
+    st.redo();
+    await tester.pump();
+    expect(live(st), isEmpty); // deleted again
+    expect(st.canRedo, isFalse);
+    // undo once, then draw something new: redo is gone
+    st.undo();
+    await tester.pump();
+    expect(st.canRedo, isTrue);
+    await tester.tap(find.byTooltip('Pen'));
+    await tester.pump();
+    await tester.dragFrom(r.center + const Offset(0, 150), const Offset(60, 0));
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(st.canRedo, isFalse);
+  });
+
+  testWidgets('the top bar has redo, dimmed until something is undone', (tester) async {
+    final (st, r) = await openCanvas(tester);
+    IconButton redoButton() => tester.widget<IconButton>(
+        find.ancestor(of: find.byIcon(Icons.redo), matching: find.byType(IconButton)));
+    expect(redoButton().onPressed, isNull);
+    await tester.dragFrom(r.center, const Offset(60, 0));
+    await tester.pump(const Duration(milliseconds: 700));
+    await tester.tap(find.byTooltip('Undo'));
+    await tester.pump();
+    expect(redoButton().onPressed, isNotNull);
+    await tester.tap(find.byTooltip('Redo'));
+    await tester.pump();
+    expect(st.debugHistory, ['path']);
+  });
+
+  Future<void> fillAt(WidgetTester tester, PaintCanvasState st, Offset at, Color colour) async {
+    st.brushSettings = BrushSettings.forStyle(BrushStyle.fill).copyWith(color: colour);
+    await tester.pump();
+    await tester.runAsync(() async {
+      await tester.tapAt(at);
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+    });
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('filling inside an outline shape fills the shape; the fill moves with it', (tester) async {
+    final (st, r) = await openCanvas(tester);
+    await drawShape(tester, r, r.center - const Offset(80, 80), const Offset(160, 160));
+    final before = live(st).single as ShapeItem;
+    expect(before.filled, isFalse);
+    await fillAt(tester, st, st.debugToScreen(before.rect.center), const Color(0xFF00AA00));
+    expect(st.debugHistory, ['item:0'], reason: 'no separate fill');
+    final filled = live(st).single as ShapeItem;
+    expect(filled.hasInsideFill, isTrue);
+    expect(filled.fillColor, const Color(0xFF00AA00));
+    // move it: the fill goes with it (it is part of the shape)
+    st.brushSettings = BrushSettings.forStyle(BrushStyle.shape);
+    await tester.pump();
+    await tester.dragFrom(st.debugToScreen(filled.rect.center), const Offset(0, 150));
+    await tester.pumpAndSettle();
+    final moved = live(st).single as ShapeItem;
+    expect(moved.rect.center.dy, greaterThan(filled.rect.center.dy + 100));
+    expect(moved.fillColor, const Color(0xFF00AA00));
+    // undo the move, then the fill
+    st.undo();
+    st.undo();
+    await tester.pump();
+    expect((live(st).single as ShapeItem).hasInsideFill, isFalse);
+  });
+
+  testWidgets('a shape divided by a stroke gets an ordinary fill', (tester) async {
+    final (st, r) = await openCanvas(tester);
+    await drawShape(tester, r, r.center - const Offset(80, 80), const Offset(160, 160));
+    final shape = live(st).single as ShapeItem;
+    // a pen stroke straight across the middle of the circle
+    st.brushSettings = BrushSettings.forStyle(BrushStyle.pen).copyWith(size: 6);
+    await tester.pump();
+    await tester.dragFrom(st.debugToScreen(shape.rect.centerLeft) - const Offset(20, 0), const Offset(220, 0));
+    await tester.pump(const Duration(milliseconds: 700));
+    await fillAt(tester, st, st.debugToScreen(shape.rect.center) - const Offset(0, 40), const Color(0xFF00AA00));
+    expect(st.debugHistory.last, 'fill');
+    expect((live(st).single as ShapeItem).hasInsideFill, isFalse);
+  });
 }

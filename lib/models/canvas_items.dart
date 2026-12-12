@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -221,6 +222,11 @@ class ShapeItem extends CanvasItem {
   final double opacity;
   final bool filled;
   final double strokeWidth;
+  /// Filled in with the fill tool (an outline shape): a colour or a photo
+  /// inside its outline, which moves and resizes with it.
+  final Color? fillColor;
+  final ui.Image? fillPhoto;
+  final double fillOpacity;
 
   const ShapeItem({
     required this.kind,
@@ -230,7 +236,12 @@ class ShapeItem extends CanvasItem {
     this.opacity = 1,
     this.filled = false,
     this.strokeWidth = 4,
+    this.fillColor,
+    this.fillPhoto,
+    this.fillOpacity = 1,
   });
+
+  bool get hasInsideFill => !filled && !kind.isLine && (fillColor != null || fillPhoto != null);
 
   Rect get rect => Rect.fromPoints(a, b);
 
@@ -269,7 +280,27 @@ class ShapeItem extends CanvasItem {
       canvas.drawPath(path, paint);
       return;
     }
-    canvas.drawPath(shapePath(kind, rect), paint);
+    final outline = shapePath(kind, rect);
+    if (hasInsideFill) {
+      final inside = Paint()..isAntiAlias = true;
+      final photo = fillPhoto;
+      if (photo != null) {
+        // the photo covering the shape's box, centred
+        final r = rect;
+        final scale = math.max(r.width / photo.width, r.height / photo.height);
+        final m = Matrix4.identity()
+          ..translateByDouble(r.center.dx - photo.width * scale / 2, r.center.dy - photo.height * scale / 2, 0, 1)
+          ..scaleByDouble(scale, scale, 1, 1);
+        inside
+          ..shader = ImageShader(photo, TileMode.clamp, TileMode.clamp, m.storage,
+              filterQuality: FilterQuality.medium)
+          ..color = Color.fromRGBO(0, 0, 0, fillOpacity);
+      } else {
+        inside.color = fillColor!.withValues(alpha: fillOpacity);
+      }
+      canvas.drawPath(outline, inside);
+    }
+    canvas.drawPath(outline, paint);
   }
 
   @override
@@ -299,6 +330,23 @@ class ShapeItem extends CanvasItem {
         opacity: opacity ?? this.opacity,
         filled: filled ?? this.filled,
         strokeWidth: strokeWidth ?? this.strokeWidth,
+        fillColor: fillColor,
+        fillPhoto: fillPhoto,
+        fillOpacity: fillOpacity,
+      );
+
+  /// Filled in with the fill tool: [colour], or [photo] if given.
+  ShapeItem withInsideFill({Color? colour, ui.Image? photo, required double opacity}) => ShapeItem(
+        kind: kind,
+        a: a,
+        b: b,
+        color: color,
+        opacity: this.opacity,
+        filled: filled,
+        strokeWidth: strokeWidth,
+        fillColor: photo == null ? colour : null,
+        fillPhoto: photo,
+        fillOpacity: opacity,
       );
 }
 

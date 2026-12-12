@@ -28,6 +28,8 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose a photo to fill part of your drawing with.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Mind Art uses the microphone so you can record a spoken note with your drawing.</string>
 	<key>UIApplicationSceneManifest</key>

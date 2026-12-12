@@ -178,7 +178,7 @@ class PaintCanvasPainter extends CustomPainter {
     canvas.scale(scale);
     // strokes and fills in the order they were made (an eraser stroke
     // clears only what came before it)
-    var nextPath = 0, nextFill = 0, nextItem = 0;
+    var nextPath = 0, nextFill = 0;
     final fillPaint = Paint()..filterQuality = FilterQuality.medium;
     for (final op in operationHistory) {
       if (op == 'path' && nextPath < paths.length) {
@@ -187,9 +187,11 @@ class PaintCanvasPainter extends CustomPainter {
         final f = fills[nextFill++];
         final src = Rect.fromLTWH(0, 0, f.image.width.toDouble(), f.image.height.toDouble());
         canvas.drawImageRect(f.image, src, f.rect, fillPaint);
-      } else if (op == 'item' && nextItem < items.length) {
-        final i = nextItem++;
-        if (i != hiddenItem) items[i]?.paint(canvas);
+      } else if (op.startsWith('item:')) {
+        // which item: named in the op, so items can be put in front of or
+        // behind other things
+        final i = int.parse(op.substring(5));
+        if (i < items.length && i != hiddenItem) items[i]?.paint(canvas);
       }
     }
     
@@ -383,18 +385,25 @@ class CanvasSnapshot {
   });
 }
 
-/// An edit to a text or shape (moved, resized, retyped, restyled, deleted),
-/// kept for undo: the item as it was before, and how long the history was
-/// when the edit was made (edits and additions are undone newest first).
+/// An edit to a text or shape (moved, resized, retyped, restyled, deleted,
+/// or put in front of / behind other things), kept for undo: the item as it
+/// was before (or, for a reordering, where its step moved from and to), and
+/// how long the history was when the edit was made (edits and additions are
+/// undone newest first).
 class ItemChange {
   final int at;
   final int index;
   final CanvasItem? previous;
-  const ItemChange(this.at, this.index, this.previous);
+  final int? moveFrom, moveTo;
+  const ItemChange(this.at, this.index, this.previous, {this.moveFrom, this.moveTo});
+  bool get isReorder => moveFrom != null;
 }
 
 /// What a single-finger gesture on the text or shape tool is doing.
-enum _ItemGesture { none, move, resize, create, tapEmpty, delete }
+enum _ItemGesture { none, move, resize, create, tapEmpty, action }
+
+/// The buttons above a selected text or shape.
+enum ItemAction { forward, back, duplicate, delete }
 
 /// Interactive painting canvas widget
 class PaintCanvas extends StatefulWidget {
@@ -405,6 +414,8 @@ class PaintCanvas extends StatefulWidget {
   /// The "Aa" button on a text being typed: opens the text panel (the
   /// keyboard covers the toolbar).
   final VoidCallback? onTextStyle;
+  /// Something was drawn, undone or redone (the undo / redo buttons).
+  final VoidCallback? onHistoryChanged;
 
   const PaintCanvas({
     super.key,
@@ -412,6 +423,7 @@ class PaintCanvas extends StatefulWidget {
     this.onExport,
     this.initial,
     this.onTextStyle,
+    this.onHistoryChanged,
   });
 
   @override
@@ -475,6 +487,9 @@ class PaintCanvasState extends State<PaintCanvas> {
 
   List<CanvasItem?> _items = [];
   final List<ItemChange> _itemChanges = [];
+  /// A photo for the fill tool to fill with, instead of its colour.
+  ui.Image? fillPhoto;
+
   /// What the text and shape tools put down next.
   TextToolSettings textSettings = const TextToolSettings();
   ShapeToolSettings shapeSettings = const ShapeToolSettings();
@@ -491,6 +506,7 @@ class PaintCanvasState extends State<PaintCanvas> {
   int? _gestureItem;
   CanvasItem? _gestureOrig;
   int _gestureHandle = 0;
+  ItemAction? _pendingAction;
 
   /// The selected text or shape, if any.
   CanvasItem? get selectedItem => _selected == null ? null : _items[_selected!];
@@ -502,10 +518,16 @@ class PaintCanvasState extends State<PaintCanvas> {
   @visibleForTesting
   Offset debugToScreen(Offset world) => _globalOf(_toScreen(world));
   @visibleForTesting
-  Offset? get debugDeleteButton {
-    final d = _deleteButton();
-    return d == null ? null : _globalOf(d);
+  Offset? get debugDeleteButton => debugActionButton(ItemAction.delete);
+  @visibleForTesting
+  Offset? debugActionButton(ItemAction a) {
+    for (final (pos, action) in _actionButtons()) {
+      if (action == a) return _globalOf(pos);
+    }
+    return null;
   }
+  @visibleForTesting
+  List<String> get debugHistory => List.unmodifiable(_operationHistory);
   Offset _globalOf(Offset local) {
     final box = context.findRenderObject() as RenderBox?;
     return box == null ? local : box.localToGlobal(local);
@@ -526,16 +548,155 @@ class PaintCanvasState extends State<PaintCanvas> {
     });
   }
 
-  void _record(int index, CanvasItem? previous) =>
-      _itemChanges.add(ItemChange(_operationHistory.length, index, previous));
+  void _record(int index, CanvasItem? previous) {
+    _itemChanges.add(ItemChange(_operationHistory.length, index, previous));
+    _changed();
+  }
 
   void _setItem(int index, CanvasItem? item) => _items = List.of(_items)..[index] = item;
 
   /// Adds an item (an undoable step) and returns its index.
   int _addItem(CanvasItem item) {
     _items = [..._items, item];
-    _operationHistory.add('item');
+    _operationHistory.add('item:${_items.length - 1}');
+    _changed();
     return _items.length - 1;
+  }
+
+  // ---------------------------------------------------------- redo
+
+  /// What undo took away, newest last, so redo can put it back: a stroke,
+  /// a fill, an item, an item's content, or an item's move in the order.
+  final List<Object> _redo = [];
+  bool _redoing = false;
+
+  bool get canUndo => _operationHistory.isNotEmpty;
+  bool get canRedo => _redo.isNotEmpty;
+
+  /// Something new was done: what was undone can no longer be redone.
+  void _changed() {
+    if (!_redoing) _redo.clear();
+    widget.onHistoryChanged?.call();
+  }
+
+  void redo() {
+    finishEditing();
+    if (_redo.isEmpty) return;
+    _dotTimes.clear();
+    setState(() {
+      _selected = null;
+      _redoing = true;
+      final r = _redo.removeLast();
+      switch (r) {
+        case DrawnPath p:
+          _paths = [..._paths, p];
+          _operationHistory.add('path');
+        case FillOperation f:
+          _fills = [..._fills, f];
+          _operationHistory.add('fill');
+        case CanvasItem item:
+          _addItem(item);
+        case (int index, CanvasItem? value):
+          _record(index, _items[index]);
+          _setItem(index, value);
+        case (int from, int to, int index):
+          _reorder(index, from, to);
+      }
+      _redoing = false;
+    });
+    widget.onHistoryChanged?.call();
+  }
+
+  // ---------------------------------------------------------- order
+
+  /// Moves an item's step in the history from [from] to [to] (undoable).
+  void _reorder(int index, int from, int to) {
+    final op = _operationHistory.removeAt(from);
+    _operationHistory.insert(to, op);
+    _itemChanges.add(ItemChange(_operationHistory.length, index, null, moveFrom: from, moveTo: to));
+    _changed();
+  }
+
+  Rect _pathBounds(DrawnPath p) {
+    var b = Rect.fromPoints(p.points.first, p.points.first);
+    for (final q in p.points) {
+      b = b.expandToInclude(Rect.fromPoints(q, q));
+    }
+    return b.inflate(p.settings.size + 2); // a brush can be wider than its size
+  }
+
+  /// What the history step at [pos] covers (drawing coordinates).
+  Rect? _stepBounds(int pos) {
+    final op = _operationHistory[pos];
+    if (op.startsWith('item:')) return _items[int.parse(op.substring(5))]?.bounds;
+    var n = 0;
+    for (var i = 0; i < pos; i++) {
+      if (_operationHistory[i] == op) n++;
+    }
+    if (op == 'path') return n < _paths.length && _paths[n].points.isNotEmpty ? _pathBounds(_paths[n]) : null;
+    if (op == 'fill') return n < _fills.length ? _fills[n].rect : null;
+    return null;
+  }
+
+  /// Puts the selected item in front of (or behind) the next thing it
+  /// overlaps, so each tap visibly changes something.
+  void _stepSelected({required bool forward}) {
+    final i = _selected;
+    final item = i == null ? null : _items[i];
+    if (i == null || item == null) return;
+    final pos = _operationHistory.indexOf('item:$i');
+    if (pos < 0) return;
+    final b = item.bounds;
+    int? target;
+    if (forward) {
+      for (var q = pos + 1; q < _operationHistory.length; q++) {
+        final o = _stepBounds(q);
+        if (o != null && o.overlaps(b)) {
+          target = q;
+          break;
+        }
+      }
+    } else {
+      for (var q = pos - 1; q >= 0; q--) {
+        final o = _stepBounds(q);
+        if (o != null && o.overlaps(b)) {
+          target = q;
+          break;
+        }
+      }
+    }
+    if (target == null) return; // already in front (or behind) of all it overlaps
+    setState(() => _reorder(i, pos, target!));
+  }
+
+  void _duplicateSelected() {
+    final item = selectedItem;
+    if (item == null) return;
+    setState(() => _selected = _addItem(item.moved(Offset(18, 18) / _scale)));
+  }
+
+  void _deleteSelected() {
+    final i = _selected;
+    if (i == null || _items[i] == null) return;
+    setState(() {
+      _record(i, _items[i]);
+      _setItem(i, null);
+      _selected = null;
+    });
+  }
+
+  /// The buttons above the selected item: forward, back, duplicate, delete
+  /// (none while a text is being typed: its "Aa" button sits there).
+  List<(Offset, ItemAction)> _actionButtons() {
+    final row = _deleteButtonAt();
+    if (row == null || _editing) return const [];
+    const gap = 40.0;
+    final w = _canvasSize?.width ?? double.infinity;
+    final n = ItemAction.values.length;
+    var left = row.dx - gap * (n - 1) / 2;
+    // keep the row on screen
+    left = left.clamp(20.0, math.max(20.0, w - 20 - gap * (n - 1)));
+    return [for (var k = 0; k < n; k++) (Offset(left + gap * k, row.dy), ItemAction.values[k])];
   }
 
   /// Ends typing: an empty text is removed, a changed one recorded.
@@ -626,9 +787,6 @@ class PaintCanvasState extends State<PaintCanvas> {
   /// delete button goes otherwise.
   Offset? _styleButton() => _editing && widget.onTextStyle != null ? _deleteButtonAt() : null;
 
-  /// Where the selected item's delete button sits (screen).
-  Offset? _deleteButton() => _editing ? null : _deleteButtonAt();
-
   Offset? _deleteButtonAt() {
     final item = selectedItem;
     if (item == null) return null;
@@ -643,11 +801,10 @@ class PaintCanvasState extends State<PaintCanvas> {
   int? _itemAt(Offset screen) {
     final w = _toCanvas(screen);
     final wantText = _brushSettings.style == BrushStyle.text;
-    final order = <int>[];
-    var n = 0;
-    for (final op in _operationHistory) {
-      if (op == 'item') order.add(n++);
-    }
+    final order = <int>[
+      for (final op in _operationHistory)
+        if (op.startsWith('item:')) int.parse(op.substring(5)),
+    ];
     for (final i in order.reversed) {
       final item = _items[i];
       if (item == null || (item is TextItem) != wantText) continue;
@@ -667,10 +824,12 @@ class PaintCanvasState extends State<PaintCanvas> {
       return;
     }
     if (_selected != null && !_editing) {
-      final del = _deleteButton();
-      if (del != null && (screen - del).distance <= 22) {
-        _gesture = _ItemGesture.delete;
-        return;
+      for (final (pos, action) in _actionButtons()) {
+        if ((screen - pos).distance <= 19) {
+          _gesture = _ItemGesture.action;
+          _pendingAction = action;
+          return;
+        }
       }
       final hs = _handles();
       for (var h = 0; h < hs.length; h++) {
@@ -734,16 +893,19 @@ class PaintCanvasState extends State<PaintCanvas> {
 
   void _itemUp() {
     switch (_gesture) {
-      case _ItemGesture.delete:
+      case _ItemGesture.action:
         if (!_gestureMoved) {
-          finishEditing();
-          final i = _selected;
-          if (i != null && _items[i] != null) {
-            setState(() {
-              _record(i, _items[i]);
-              _setItem(i, null);
-              _selected = null;
-            });
+          switch (_pendingAction) {
+            case ItemAction.forward:
+              _stepSelected(forward: true);
+            case ItemAction.back:
+              _stepSelected(forward: false);
+            case ItemAction.duplicate:
+              _duplicateSelected();
+            case ItemAction.delete:
+              _deleteSelected();
+            case null:
+              break;
           }
         }
       case _ItemGesture.move:
@@ -840,13 +1002,45 @@ class PaintCanvasState extends State<PaintCanvas> {
                   ? (_toScreen(item.a), _toScreen(item.b))
                   : null,
               handles: _handles(),
-              delete: _editing ? null : _deleteButton(),
+              delete: null,
               colour: Theme.of(context).colorScheme.primary,
             ),
           ),
         ),
       ),
     ];
+    // forward, back, duplicate, delete (the canvas's touch handling acts on
+    // them; these only show them)
+    const icons = {
+      ItemAction.forward: (Icons.flip_to_front, 'Bring forward'),
+      ItemAction.back: (Icons.flip_to_back, 'Send back'),
+      ItemAction.duplicate: (Icons.content_copy, 'Duplicate'),
+      ItemAction.delete: (Icons.close, 'Delete'),
+    };
+    final colour = Theme.of(context).colorScheme.primary;
+    for (final (pos, action) in _actionButtons()) {
+      final (icon, label) = icons[action]!;
+      children.add(Positioned(
+        left: pos.dx - 16,
+        top: pos.dy - 16,
+        child: IgnorePointer(
+          child: Semantics(
+            button: true,
+            label: label,
+            child: Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: colour,
+                shape: BoxShape.circle,
+                boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 1))],
+              ),
+              child: Icon(icon, size: 17, color: Colors.white),
+            ),
+          ),
+        ),
+      ));
+    }
     final style = _styleButton();
     if (style != null) {
       children.add(Positioned(
@@ -961,6 +1155,7 @@ class PaintCanvasState extends State<PaintCanvas> {
       _operationHistory.clear();
       _items = [];
       _itemChanges.clear();
+      _redo.clear();
       _selected = null;
       _editing = false;
       _currentPath = null;
@@ -980,17 +1175,27 @@ class PaintCanvasState extends State<PaintCanvas> {
       // the latest edit to a text or shape, if nothing was added since
       if (_itemChanges.isNotEmpty && _itemChanges.last.at == _operationHistory.length) {
         final c = _itemChanges.removeLast();
-        _setItem(c.index, c.previous);
+        if (c.isReorder) {
+          final op = _operationHistory.removeAt(c.moveTo!);
+          _operationHistory.insert(c.moveFrom!, op);
+          _redo.add((c.moveFrom!, c.moveTo!, c.index));
+        } else {
+          _redo.add((c.index, _items[c.index]));
+          _setItem(c.index, c.previous);
+        }
         return;
       }
       final lastOp = _operationHistory.removeLast();
-      if (lastOp == 'item' && _items.isNotEmpty) {
+      if (lastOp.startsWith('item:') && _items.isNotEmpty) {
+        _redo.add(_items.last!);
         _items = List.of(_items)..removeLast();
       } else if (lastOp == 'path' && _paths.isNotEmpty) {
         // Create new list to force repaint (list identity change)
+        _redo.add(_paths.last);
         _paths.removeLast();
         _paths = List.from(_paths);
       } else if (lastOp == 'fill' && _fills.isNotEmpty) {
+        _redo.add(_fills.last);
         _fills.removeLast();
         _fills = List.from(_fills);
       }
@@ -999,6 +1204,7 @@ class PaintCanvasState extends State<PaintCanvas> {
         _fitTo(_canvasSize!);
       }
     });
+    widget.onHistoryChanged?.call();
   }
 
   /// Export canvas as PNG bytes
@@ -1083,11 +1289,7 @@ class PaintCanvasState extends State<PaintCanvas> {
     }
     for (final p in _paths) {
       if (p.points.isEmpty) continue;
-      var b = Rect.fromPoints(p.points.first, p.points.first);
-      for (final q in p.points) {
-        b = b.expandToInclude(Rect.fromPoints(q, q));
-      }
-      b = b.inflate(p.settings.size + 2); // a brush can be wider than its size
+      final b = _pathBounds(p);
       r = r == null ? b : r.expandToInclude(b);
     }
     for (final item in _items) {
@@ -1168,6 +1370,7 @@ class PaintCanvasState extends State<PaintCanvas> {
       _operationHistory.add('path'); // Track operation order
       _currentPath = null;
     });
+    _changed();
   }
 
   /// Perform flood fill at the given point using scanline algorithm
@@ -1216,7 +1419,7 @@ class PaintCanvasState extends State<PaintCanvas> {
     final fillA = (a * 255).round();
     
     // Don't fill if clicking on same color
-    if (targetR == fillR && targetG == fillG && targetB == fillB && targetA == fillA) {
+    if (fillPhoto == null && targetR == fillR && targetG == fillG && targetB == fillB && targetA == fillA) {
       return;
     }
     
@@ -1261,20 +1464,53 @@ class PaintCanvasState extends State<PaintCanvas> {
     // an image of only the pixels this fill painted, cropped to them
     if (minFX > maxFX) return; // nothing painted
     final w = maxFX - minFX + 1, h = maxFY - minFY + 1;
-    final out = Uint8List(w * h * 4); // transparent
-    for (var py = minFY; py <= maxFY; py++) {
-      for (var px = minFX; px <= maxFX; px++) {
-        if (!visited[py * imgWidth + px]) continue;
-        final o = ((py - minFY) * w + (px - minFX)) * 4;
-        out[o] = fillR;
-        out[o + 1] = fillG;
-        out[o + 2] = fillB;
-        out[o + 3] = fillA;
+    final photo = fillPhoto;
+
+    // Filling the inside of a shape: the fill becomes the shape's own, so it
+    // moves, resizes and duplicates with it.
+    final region = Rect.fromLTRB(
+      (minFX - _offset.dx) / _scale,
+      (minFY - _offset.dy) / _scale,
+      (maxFX + 1 - _offset.dx) / _scale,
+      (maxFY + 1 - _offset.dy) / _scale,
+    );
+    final si = _shapeFilledBy(_toCanvas(point), region);
+    if (si != null) {
+      final shape = _items[si] as ShapeItem;
+      final ShapeItem next;
+      if (shape.filled && photo == null) {
+        next = shape.copyWith(color: _brushSettings.color, opacity: _brushSettings.opacity);
+      } else {
+        next = shape
+            .copyWith(filled: false)
+            .withInsideFill(colour: _brushSettings.color, photo: photo, opacity: _brushSettings.opacity);
       }
+      if (!mounted) return;
+      setState(() {
+        _record(si, shape);
+        _setItem(si, next);
+      });
+      return;
     }
-    final completer = Completer<ui.Image>();
-    ui.decodeImageFromPixels(out, w, h, ui.PixelFormat.rgba8888, completer.complete);
-    final fillImage = await completer.future;
+    final ui.Image fillImage;
+    if (photo != null) {
+      fillImage = await _photoFill(photo, visited, imgWidth, minFX, minFY, w, h, a);
+    } else {
+      final out = Uint8List(w * h * 4); // transparent
+      for (var py = minFY; py <= maxFY; py++) {
+        for (var px = minFX; px <= maxFX; px++) {
+          if (!visited[py * imgWidth + px]) continue;
+          final o = ((py - minFY) * w + (px - minFX)) * 4;
+          out[o] = fillR;
+          out[o + 1] = fillG;
+          out[o + 2] = fillB;
+          out[o + 3] = fillA;
+        }
+      }
+      final completer = Completer<ui.Image>();
+      ui.decodeImageFromPixels(out, w, h, ui.PixelFormat.rgba8888, completer.complete);
+      fillImage = await completer.future;
+    }
 
     // screen -> the drawing's own coordinates
     Rect toWorld(Rect v) => Rect.fromLTRB(
@@ -1294,6 +1530,69 @@ class PaintCanvasState extends State<PaintCanvas> {
       ];
       _operationHistory.add('fill'); // Track operation order
     });
+    _changed();
+  }
+
+  /// The shape (not a line) a fill at [tap] fills the inside of: the topmost
+  /// one under the tap whose inside the filled [region] (drawing
+  /// coordinates) essentially is. Null when a stroke divides it, or there's
+  /// no shape there: then it's an ordinary fill.
+  int? _shapeFilledBy(Offset tap, Rect region) {
+    final order = <int>[
+      for (final op in _operationHistory)
+        if (op.startsWith('item:')) int.parse(op.substring(5)),
+    ];
+    for (final i in order.reversed) {
+      final item = _items[i];
+      if (item is! ShapeItem || item.kind.isLine) continue;
+      if (!shapePath(item.kind, item.rect).contains(tap)) continue;
+      final outer = item.rect.inflate(item.strokeWidth + 2);
+      final inner = item.rect.deflate(item.strokeWidth / 2);
+      final within = outer.contains(region.topLeft) && outer.contains(region.bottomRight);
+      final whole = region.width >= inner.width * 0.85 && region.height >= inner.height * 0.85;
+      return within && whole ? i : null; // only the topmost shape counts
+    }
+    return null;
+  }
+
+  /// The area found by the flood fill ([visited], [w] x [h] screen pixels
+  /// from ([x0], [y0])), filled with [photo] scaled to cover it and centred,
+  /// at the screen's own sharpness (the area is found at one pixel per point;
+  /// the photo is drawn at up to three, so it isn't blurry).
+  Future<ui.Image> _photoFill(ui.Image photo, List<bool> visited, int stride, int x0, int y0,
+      int w, int h, double opacity) async {
+    final k = MediaQuery.devicePixelRatioOf(context).clamp(1.0, 3.0).round();
+    final bw = w * k, bh = h * k;
+    // the photo, covering the area's box
+    final rec = ui.PictureRecorder();
+    final c = Canvas(rec);
+    final pw = photo.width.toDouble(), ph = photo.height.toDouble();
+    final scale = math.max(bw / pw, bh / ph);
+    final src = Rect.fromCenter(center: Offset(pw / 2, ph / 2), width: bw / scale, height: bh / scale);
+    c.drawImageRect(photo, src, Rect.fromLTWH(0, 0, bw.toDouble(), bh.toDouble()),
+        Paint()..filterQuality = FilterQuality.high);
+    final covered = await rec.endRecording().toImage(bw, bh);
+    final px = (await covered.toByteData(format: ui.ImageByteFormat.rawRgba))!.buffer.asUint8List();
+    // keep it only inside the area, at the fill's opacity (premultiplied:
+    // every channel scales)
+    final keep = (opacity * 256).round();
+    for (var y = 0; y < bh; y++) {
+      final row = (y0 + y ~/ k) * stride + x0;
+      for (var x = 0; x < bw; x++) {
+        final o = (y * bw + x) * 4;
+        if (!visited[row + x ~/ k]) {
+          px[o] = px[o + 1] = px[o + 2] = px[o + 3] = 0;
+        } else if (keep < 256) {
+          px[o] = px[o] * keep >> 8;
+          px[o + 1] = px[o + 1] * keep >> 8;
+          px[o + 2] = px[o + 2] * keep >> 8;
+          px[o + 3] = px[o + 3] * keep >> 8;
+        }
+      }
+    }
+    final done = Completer<ui.Image>();
+    ui.decodeImageFromPixels(px, bw, bh, ui.PixelFormat.rgba8888, done.complete);
+    return done.future;
   }
 
   @override

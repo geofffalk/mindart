@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import '../config/theme.dart';
 import '../models/brush_settings.dart';
@@ -23,6 +24,9 @@ class HSLColorPicker extends StatefulWidget {
   final Widget? options;
   /// Label for the thickness slider (e.g. "Line width" for shapes).
   final String thicknessLabel;
+  /// When true, the colour controls hide (the fill tool filling with a photo
+  /// keeps only its opacity).
+  final ValueListenable<bool>? colourHidden;
   
   const HSLColorPicker({
     super.key,
@@ -39,6 +43,7 @@ class HSLColorPicker extends StatefulWidget {
     this.onNibChanged,
     this.options,
     this.thicknessLabel = 'Thickness',
+    this.colourHidden,
   });
 
   @override
@@ -61,7 +66,10 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
     _thickness = widget.initialThickness;
     _nib = widget.initialNib;
     _updateHexField();
+    widget.colourHidden?.addListener(_onHiddenChanged);
   }
+
+  void _onHiddenChanged() => setState(() {});
   
   void _updateHexField() {
     final color = _hslColor.toColor();
@@ -157,19 +165,35 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (widget.title != null) ...[
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                widget.title!,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: AppTheme.inkText,
-                      fontWeight: FontWeight.w600,
-                    ),
+          // heading, with the colour as it will draw (opacity included):
+          // always in view, however much of the panel fits on the screen
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  widget.title ?? 'Colour',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: AppTheme.inkText,
+                        fontWeight: FontWeight.w600,
+                      ),
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
-          ],
+              if (!(widget.colourHidden?.value ?? false))
+                Semantics(
+                  label: 'Chosen colour',
+                  child: Container(
+                    width: 40,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      color: _hslColor.toColor().withValues(alpha: _opacity),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: AppTheme.inkText.withValues(alpha: 0.25)),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
           // Pen / Pencil / Brush (pen tool only)
           if (_nib != null) ...[
             _buildNibChoice(),
@@ -179,13 +203,15 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
             widget.options!,
             const SizedBox(height: 16),
           ],
-          // Saturation/Lightness square
-          _buildSaturationLightnessSquare(),
-          const SizedBox(height: 16),
-          
-          // Hue slider
-          _buildHueSlider(),
-          const SizedBox(height: 16),
+          if (!(widget.colourHidden?.value ?? false)) ...[
+            // Saturation/Lightness square
+            _buildSaturationLightnessSquare(),
+            const SizedBox(height: 16),
+
+            // Hue slider
+            _buildHueSlider(),
+            const SizedBox(height: 16),
+          ],
           
           // Opacity slider
           _buildOpacitySlider(),
@@ -197,6 +223,7 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
             const SizedBox(height: 16),
           ],
           
+          if (!(widget.colourHidden?.value ?? false)) ...[
           // Preview and hex input row
           _buildPreviewAndHexRow(),
           
@@ -204,6 +231,7 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
           if (widget.recentColors.isNotEmpty) ...[
             const SizedBox(height: 16),
             _buildRecentColors(),
+          ],
           ],
         ],
       ),
@@ -573,6 +601,7 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
   
   @override
   void dispose() {
+    widget.colourHidden?.removeListener(_onHiddenChanged);
     _hexController.dispose();
     super.dispose();
   }
@@ -603,6 +632,7 @@ Future<(Color, double, double, BrushNib?)?> showAdvancedColorPicker(
   BrushNib? currentNib,
   Widget? options,
   String thicknessLabel = 'Thickness',
+  ValueListenable<bool>? colourHidden,
 }) async {
   BrushNib? selectedNib = currentNib;
   Color selectedColor = currentColor;
@@ -681,6 +711,7 @@ Future<(Color, double, double, BrushNib?)?> showAdvancedColorPicker(
                           onNibChanged: (nib) => selectedNib = nib,
                           options: options,
                           thicknessLabel: thicknessLabel,
+                          colourHidden: colourHidden,
                         ),
                       ),
                       const SizedBox(height: 16),
