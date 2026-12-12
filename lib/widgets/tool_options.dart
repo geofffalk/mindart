@@ -419,3 +419,75 @@ class _FillSourceOptionsState extends State<FillSourceOptions> {
     );
   }
 }
+
+/// Advanced pen options: smoothing (steadier lines) and symmetry.
+class PenOptions extends StatefulWidget {
+  final double smoothing;
+  final SymmetryMode symmetry;
+  final void Function(double smoothing, SymmetryMode symmetry) onChanged;
+
+  const PenOptions({super.key, required this.smoothing, required this.symmetry, required this.onChanged});
+
+  @override
+  State<PenOptions> createState() => _PenOptionsState();
+}
+
+class _PenOptionsState extends State<PenOptions> {
+  late double _smoothing = widget.smoothing;
+  late SymmetryMode _symmetry = widget.symmetry;
+
+  void _set({double? smoothing, SymmetryMode? symmetry}) {
+    setState(() {
+      _smoothing = smoothing ?? _smoothing;
+      _symmetry = symmetry ?? _symmetry;
+    });
+    widget.onChanged(_smoothing, _symmetry);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _label('Smoothing', _smoothing == 0 ? 'Off' : '${(_smoothing * 100).round()}%'),
+        SliderTheme(
+          data: SliderTheme.of(context).copyWith(
+            trackHeight: 6,
+            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 9),
+          ),
+          child: Slider(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            value: _smoothing,
+            activeColor: AppTheme.primary,
+            inactiveColor: AppTheme.divider,
+            onChanged: (v) => _set(smoothing: v),
+          ),
+        ),
+        const SizedBox(height: 8),
+        _label('Symmetry'),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final m in SymmetryMode.values)
+              SizedBox(
+                width: 92,
+                height: 40,
+                child: _Choice(
+                  selected: _symmetry == m,
+                  semantics: 'Symmetry ${m.displayName}',
+                  padding: EdgeInsets.zero,
+                  onTap: () => _set(symmetry: m),
+                  child: (ink) => Text(m.displayName,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: ink)),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}

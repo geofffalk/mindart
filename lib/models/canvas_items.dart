@@ -133,6 +133,12 @@ Path shapePath(ShapeKind kind, Rect r) {
 sealed class CanvasItem {
   const CanvasItem();
 
+  /// The layer it's on (Advanced; 0 otherwise).
+  int get layer;
+
+  /// The same item on another layer.
+  CanvasItem onLayer(int layer);
+
   /// What it covers, in drawing coordinates.
   Rect get bounds;
 
@@ -155,6 +161,8 @@ class TextItem extends CanvasItem {
   final TextFont font;
   final bool bold;
   final bool italic;
+  @override
+  final int layer;
 
   const TextItem({
     required this.text,
@@ -165,7 +173,13 @@ class TextItem extends CanvasItem {
     this.font = TextFont.inter,
     this.bold = false,
     this.italic = false,
+    this.layer = 0,
   });
+
+  @override
+  TextItem onLayer(int layer) => TextItem(
+      text: text, origin: origin, fontSize: fontSize, color: color, opacity: opacity,
+      font: font, bold: bold, italic: italic, layer: layer);
 
   TextStyle get style =>
       font.style(size: fontSize, color: color.withValues(alpha: opacity), bold: bold, italic: italic);
@@ -212,6 +226,7 @@ class TextItem extends CanvasItem {
         font: font ?? this.font,
         bold: bold ?? this.bold,
         italic: italic ?? this.italic,
+        layer: layer,
       );
 }
 
@@ -228,6 +243,8 @@ class ShapeItem extends CanvasItem {
   final Color? fillColor;
   final ui.Image? fillPhoto;
   final double fillOpacity;
+  @override
+  final int layer;
 
   const ShapeItem({
     required this.kind,
@@ -240,14 +257,21 @@ class ShapeItem extends CanvasItem {
     this.fillColor,
     this.fillPhoto,
     this.fillOpacity = 1,
+    this.layer = 0,
   });
+
+  @override
+  ShapeItem onLayer(int layer) => ShapeItem(
+      kind: kind, a: a, b: b, color: color, opacity: opacity, filled: filled, strokeWidth: strokeWidth,
+      fillColor: fillColor, fillPhoto: fillPhoto, fillOpacity: fillOpacity, layer: layer);
 
   bool get hasInsideFill => !filled && !kind.isLine && (fillColor != null || fillPhoto != null);
 
   /// As the fill tool sees it when finding areas: outlines and solid
   /// colour only (no photo or fill inside).
   ShapeItem forBoundaries() => ShapeItem(
-      kind: kind, a: a, b: b, color: color, opacity: opacity, filled: filled, strokeWidth: strokeWidth);
+      kind: kind, a: a, b: b, color: color, opacity: opacity, filled: filled, strokeWidth: strokeWidth,
+      layer: layer);
 
   Rect get rect => Rect.fromPoints(a, b);
 
@@ -348,6 +372,7 @@ class ShapeItem extends CanvasItem {
         fillColor: fillColor,
         fillPhoto: fillPhoto,
         fillOpacity: fillOpacity,
+        layer: layer,
       );
 
   /// Filled in with the fill tool: [colour], or [photo] if given. A solid
@@ -363,6 +388,7 @@ class ShapeItem extends CanvasItem {
           filled: true,
           strokeWidth: strokeWidth,
           fillPhoto: photo,
+          layer: layer,
         )
       : ShapeItem(
           kind: kind,
@@ -375,6 +401,7 @@ class ShapeItem extends CanvasItem {
           fillColor: photo == null ? colour : null,
           fillPhoto: photo,
           fillOpacity: opacity,
+          layer: layer,
         );
 }
 
@@ -496,6 +523,79 @@ class ShapeToolSettings {
       filled: true,
       strokeWidth: strokeWidth,
       fillPhoto: photo,
+      layer: s.layer,
     );
   }
+}
+
+// ---------------------------------------------------------------- symmetry
+
+/// Advanced drawing: each pen stroke is repeated, mirrored or rotated about
+/// the centre of the drawing.
+enum SymmetryMode { off, mirror, quad, radial6, radial8 }
+
+extension SymmetryModeInfo on SymmetryMode {
+  String get displayName => switch (this) {
+        SymmetryMode.off => 'Off',
+        SymmetryMode.mirror => 'Mirror',
+        SymmetryMode.quad => 'Four-way',
+        SymmetryMode.radial6 => 'Radial 6',
+        SymmetryMode.radial8 => 'Radial 8',
+      };
+
+  /// The copies of a stroke (the first is the stroke itself), each a
+  /// transform about [centre].
+  List<Matrix4> transforms(Offset centre) {
+    Matrix4 about(Matrix4 m) => Matrix4.identity()
+      ..translateByDouble(centre.dx, centre.dy, 0, 1)
+      ..multiply(m)
+      ..translateByDouble(-centre.dx, -centre.dy, 0, 1);
+    Matrix4 scale(double x, double y) => Matrix4.diagonal3Values(x, y, 1);
+    Matrix4 turn(int k, int n) => Matrix4.rotationZ(2 * math.pi * k / n);
+    return switch (this) {
+      SymmetryMode.off => [Matrix4.identity()],
+      SymmetryMode.mirror => [Matrix4.identity(), about(scale(-1, 1))],
+      SymmetryMode.quad => [
+          Matrix4.identity(),
+          about(scale(-1, 1)),
+          about(scale(1, -1)),
+          about(scale(-1, -1)),
+        ],
+      SymmetryMode.radial6 => [for (var k = 0; k < 6; k++) about(turn(k, 6))],
+      SymmetryMode.radial8 => [for (var k = 0; k < 8; k++) about(turn(k, 8))],
+    };
+  }
+
+  /// The lines to show as guides while drawing (drawing coordinates), long
+  /// enough to cross any drawing frame.
+  List<(Offset, Offset)> guides(Offset centre, double reach) {
+    (Offset, Offset) line(double angle) {
+      final d = Offset(math.cos(angle), math.sin(angle)) * reach;
+      return (centre - d, centre + d);
+    }
+    return switch (this) {
+      SymmetryMode.off => const [],
+      SymmetryMode.mirror => [line(math.pi / 2)],
+      SymmetryMode.quad => [line(math.pi / 2), line(0)],
+      SymmetryMode.radial6 => [for (var k = 0; k < 3; k++) line(math.pi / 2 + k * math.pi / 3)],
+      SymmetryMode.radial8 => [for (var k = 0; k < 4; k++) line(math.pi / 2 + k * math.pi / 4)],
+    };
+  }
+}
+
+// ---------------------------------------------------------------- layers
+
+/// Advanced drawing: a layer. Everything drawn is on one; they're drawn
+/// bottom to top, each with its own opacity, and can be hidden. A layer's
+/// mask hides parts of it without erasing them.
+class CanvasLayer {
+  final int id;
+  final String name;
+  final bool visible;
+  final double opacity;
+
+  const CanvasLayer({required this.id, required this.name, this.visible = true, this.opacity = 1});
+
+  CanvasLayer copyWith({String? name, bool? visible, double? opacity}) => CanvasLayer(
+      id: id, name: name ?? this.name, visible: visible ?? this.visible, opacity: opacity ?? this.opacity);
 }

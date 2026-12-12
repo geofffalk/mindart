@@ -10,6 +10,8 @@ enum BrushStyle {
   text,
   /// draws shapes (see canvas_items.dart)
   shape,
+  /// Advanced: the lasso, to select part of the drawing
+  select,
 }
 
 /// What the pen draws like. Chosen in the pen's colour palette (so the
@@ -53,6 +55,8 @@ extension BrushStyleInfo on BrushStyle {
         return 'Text';
       case BrushStyle.shape:
         return 'Shape';
+      case BrushStyle.select:
+        return 'Select';
     }
   }
 
@@ -70,6 +74,8 @@ extension BrushStyleInfo on BrushStyle {
         return Icons.title;
       case BrushStyle.shape:
         return Icons.category_outlined;
+      case BrushStyle.select:
+        return Icons.gesture;
     }
   }
   
@@ -86,6 +92,7 @@ extension BrushStyleInfo on BrushStyle {
         return 20.0;
       case BrushStyle.text:
       case BrushStyle.shape:
+      case BrushStyle.select:
         return 4.0; // their own settings live in canvas_items.dart
     }
   }
@@ -103,6 +110,7 @@ extension BrushStyleInfo on BrushStyle {
         return 1.0;
       case BrushStyle.text:
       case BrushStyle.shape:
+      case BrushStyle.select:
         return 1.0;
     }
   }
@@ -117,6 +125,7 @@ extension BrushStyleInfo on BrushStyle {
       case BrushStyle.fill:
       case BrushStyle.text:
       case BrushStyle.shape:
+      case BrushStyle.select:
         return false;
     }
   }
@@ -151,7 +160,8 @@ extension BrushStyleInfo on BrushStyle {
         break;
       case BrushStyle.text:
       case BrushStyle.shape:
-        break; // drawn by their items, not as strokes
+      case BrushStyle.select:
+        break; // drawn by their items (or nothing), not as strokes
     }
     
     return paint;

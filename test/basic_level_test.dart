@@ -60,8 +60,9 @@ void main() {
     expect(hues.length, greaterThanOrEqualTo(10)); // most of the 12 sectors of the colour wheel
   });
 
-  test('Advanced is shown but not yet choosable; Standard is the default', () {
-    expect(DrawingLevel.advanced.available, isFalse);
-    expect(DrawingLevel.basic.available, isTrue);
+  test('every level can be chosen', () {
+    for (final l in DrawingLevel.values) {
+      expect(l.available, isTrue);
+    }
   });
 }

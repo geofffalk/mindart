@@ -76,9 +76,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
               ),
             ),
           )
-          .then((edited) {
-        if (edited == true) _loadSessions(); // a free drawing was edited
-      });
+          .then((_) => _loadSessions()); // an entry may have been edited
     }
   }
 
@@ -125,8 +123,13 @@ class _GalleryScreenState extends State<GalleryScreen> {
       builder: (context) => AlertDialog(
         backgroundColor: AppTheme.getSurfaceColor(widget.visualTheme),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text('Delete Session?', style: TextStyle(color: isDark ? Colors.white : AppTheme.inkText)),
-        content: Text('This will permanently delete this session and all its artwork.', 
+        // a free drawing is a drawing, not a meditation session
+        title: Text(session.isFreeDrawing ? 'Delete "${session.displayTitle}"?' : 'Delete session?',
+            style: TextStyle(color: isDark ? Colors.white : AppTheme.inkText)),
+        content: Text(
+          session.isFreeDrawing
+              ? 'This will permanently delete this drawing.'
+              : 'This will permanently delete this session and all its artwork.', 
           style: TextStyle(color: isDark ? Colors.white70 : AppTheme.inkTextSoft)),
         actions: [
           TextButton(
@@ -239,7 +242,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
 }
 
 /// Detail screen showing all artwork from a session
-class SessionDetailScreen extends StatelessWidget {
+class SessionDetailScreen extends StatefulWidget {
   final SavedSession session;
   final AppVisualTheme visualTheme;
 
@@ -248,6 +251,15 @@ class SessionDetailScreen extends StatelessWidget {
     required this.session,
     this.visualTheme = AppVisualTheme.blueNeon,
   });
+
+  @override
+  State<SessionDetailScreen> createState() => _SessionDetailScreenState();
+}
+
+class _SessionDetailScreenState extends State<SessionDetailScreen> {
+  /// As shown: replaced with the saved version after an edit.
+  late SavedSession session = widget.session;
+  AppVisualTheme get visualTheme => widget.visualTheme;
 
   @override
   Widget build(BuildContext context) {
@@ -359,29 +371,37 @@ class SessionDetailScreen extends StatelessWidget {
 
   Future<void> _shareDrawings(BuildContext context) => shareSessionFiles(context, session);
 
-  /// Reopens a free drawing for editing; saving replaces it in the Journal.
+  /// Reopens a free drawing for editing. Saved over it: shows the new
+  /// version here. Saved under a new name: back to the Journal, where the
+  /// new drawing is.
   Future<void> _edit(BuildContext context) async {
-    if (await editFreeDrawing(context, session) && context.mounted) {
-      Navigator.of(context).pop(true); // the Journal reloads
+    final savedAs = await editFreeDrawing(context, session);
+    if (savedAs == null || !context.mounted) return;
+    if (savedAs != session.sessionTime) {
+      Navigator.of(context).pop(true);
+      return;
     }
+    final fresh = await DatabaseService().getSession(savedAs);
+    if (fresh != null && mounted) setState(() => session = fresh);
   }
 }
 
 
 /// Opens a free drawing (Draw tab) to carry on editing it; saving (which
-/// asks for its title) replaces it in the Journal. True if it was saved.
+/// asks for its title) replaces it, or adds it as a new drawing under a
+/// new name. Returns the entry it was saved as, or null if not saved.
 /// Meditation drawings are never edited this way.
-Future<bool> editFreeDrawing(BuildContext context, SavedSession session, {DrawingStore? store}) async {
+Future<int?> editFreeDrawing(BuildContext context, SavedSession session, {DrawingStore? store}) async {
   assert(session.isFreeDrawing);
   store ??= DrawingStore();
   final name = DrawingStore.nameFor(session.sessionTime);
   final snap = await store.load(name);
-  if (!context.mounted) return false;
+  if (!context.mounted) return null;
   if (snap == null) {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('This drawing can\'t be edited')),
     );
-    return false;
+    return null;
   }
   final audio = session.audioRecordings.isNotEmpty ? session.audioRecordings.first : null;
   final result = await Navigator.of(context).push<PaintResult>(MaterialPageRoute(
@@ -398,10 +418,18 @@ Future<bool> editFreeDrawing(BuildContext context, SavedSession session, {Drawin
       savedBefore: true,
     ),
   ));
-  if (result == null || !result.saved || result.canvas == null) return false;
-  await store.save(DrawingStore.nameFor(result.savedAs ?? session.sessionTime), result.canvas!,
-      audio: result.audio, preview: result.display);
-  return true;
+  if (result == null || !result.saved) return null;
+  final savedAs = result.savedAs ?? session.sessionTime;
+  // the picture is saved; its editable copy too (a failure here mustn't
+  // stop the Journal showing the new picture)
+  if (result.canvas != null) {
+    try {
+      await store.save(DrawingStore.nameFor(savedAs), result.canvas!, audio: result.audio, preview: result.display);
+    } catch (e) {
+      debugPrint('Could not keep the drawing editable: $e');
+    }
+  }
+  return savedAs;
 }
 
 /// Shares a session's drawings; if it has voice notes, asks whether to

@@ -108,6 +108,7 @@ void main() {
         ),
     'paint': () => const PaintScreen(meditationId: 1, meditationTitle: 't', sessionTime: 1, drawingIndex: 0),
     'paint basic': () => const PaintScreen(meditationId: 1, meditationTitle: 't', sessionTime: 1, drawingIndex: 0, level: DrawingLevel.basic),
+    'paint advanced': () => const PaintScreen(meditationId: 1, meditationTitle: 't', sessionTime: 1, drawingIndex: 0, level: DrawingLevel.advanced),
     'draw': () => Scaffold(body: DrawScreen(store: DrawingStore(base: () async => Directory.systemTemp))),
     'voice note': () => const Scaffold(body: Align(alignment: Alignment.bottomCenter, child: AudioRecordDialog())),
   };

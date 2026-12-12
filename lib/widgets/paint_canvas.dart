@@ -23,6 +23,15 @@ class DrawnPath {
   final List<double>? pressures;
   /// Finished strokes taper and are cached; the one being drawn is not.
   final bool complete;
+  /// Advanced drawing: the stroke is repeated (mirrored or rotated) about
+  /// [centre].
+  final SymmetryMode symmetry;
+  final Offset centre;
+  /// The layer it's on (Advanced; 0 otherwise).
+  final int layer;
+  /// A mask stroke: it hides (pen) or brings back (eraser) parts of its
+  /// layer, instead of drawing.
+  final bool mask;
 
   DrawnPath({
     required this.points,
@@ -30,12 +39,44 @@ class DrawnPath {
     List<int>? times,
     this.pressures,
     this.complete = false,
+    this.symmetry = SymmetryMode.off,
+    this.centre = Offset.zero,
+    this.layer = 0,
+    this.mask = false,
   }) : times = times ?? List.filled(points.length, 0);
+
+  /// Removed (by the lasso): kept in its place, drawing nothing.
+  bool get isEmpty => points.isEmpty;
+
+  /// Moved and scaled by [m] (sizes scaled by [s]), e.g. by the lasso.
+  DrawnPath transformed(Matrix4 m, double s) => DrawnPath(
+        points: [for (final p in points) MatrixUtils.transformPoint(m, p)],
+        settings: settings.copyWith(size: settings.size * s),
+        times: times,
+        pressures: pressures,
+        complete: complete,
+        symmetry: symmetry,
+        centre: MatrixUtils.transformPoint(m, centre),
+        layer: layer,
+        mask: mask,
+      );
+
+  DrawnPath withSettings(BrushSettings s) => DrawnPath(
+      points: points, settings: s, times: times, pressures: pressures, complete: complete,
+      symmetry: symmetry, centre: centre, layer: layer, mask: mask);
 
   Paint get paint => settings.paint;
 
-  DrawnPath finished() =>
-      DrawnPath(points: points, settings: settings, times: times, pressures: pressures, complete: true);
+  DrawnPath finished() => DrawnPath(
+      points: points,
+      settings: settings,
+      times: times,
+      pressures: pressures,
+      complete: true,
+      symmetry: symmetry,
+      centre: centre,
+      layer: layer,
+      mask: mask);
 
   // cached shapes of a finished stroke (they never change)
   Path? _outline;
@@ -139,8 +180,13 @@ StrokeOptions _nibOptions(DrawnPath p) {
 class FillOperation {
   final ui.Image image;
   final Rect rect;
+  /// The layer it's on (Advanced; 0 otherwise).
+  final int layer;
 
-  FillOperation({required this.image, required this.rect});
+  FillOperation({required this.image, required this.rect, this.layer = 0});
+
+  /// Removed (by the lasso): kept in its place, drawing nothing.
+  bool get isEmpty => rect.isEmpty;
 }
 
 /// Custom painter for drawing on canvas
@@ -166,7 +212,18 @@ class PaintCanvasPainter extends CustomPainter {
     this.hiddenItem,
     this.scale = 1.0,
     this.offset = Offset.zero,
+    this.rotation = 0,
+    this.layers,
+    this.maskLayer,
   });
+
+  /// Advanced: the paper turned by this angle (radians) on screen.
+  final double rotation;
+
+  /// Advanced: the layers, bottom to top (null: everything on one layer).
+  final List<CanvasLayer>? layers;
+  /// The layer whose mask is being edited: what it hides shows tinted.
+  final int? maskLayer;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -175,31 +232,88 @@ class PaintCanvasPainter extends CustomPainter {
     // everything is stored in the drawing's own coordinates (fixed when it
     // was started) and fitted to the current screen, so rotating rescales it
     canvas.translate(offset.dx, offset.dy);
+    if (rotation != 0) canvas.rotate(rotation);
     canvas.scale(scale);
-    // strokes and fills in the order they were made (an eraser stroke
-    // clears only what came before it)
+    // layer by layer, bottom to top; each its own layer (its opacity
+    // applies to it as a whole, and an eraser clears only within it)
+    for (final layer in layers ?? const [CanvasLayer(id: 0, name: '')]) {
+      if (!layer.visible) continue;
+      final masked = paths.any((p) => p.mask && p.layer == layer.id) ||
+          (currentPath?.mask == true && currentPath!.layer == layer.id);
+      canvas.saveLayer(null, Paint()..color = Color.fromRGBO(0, 0, 0, layer.opacity));
+      _drawContent(canvas, layer.id);
+      if (masked) {
+        // the mask cuts away what it hides (the strokes themselves stay)
+        canvas.saveLayer(null, Paint()..blendMode = BlendMode.dstOut);
+        _drawMask(canvas, layer.id, const Color(0xFF000000));
+        canvas.restore();
+      }
+      canvas.restore();
+      if (masked && maskLayer == layer.id) {
+        // editing the mask: show what it hides, tinted
+        canvas.saveLayer(null, Paint()..color = const Color.fromRGBO(0, 0, 0, 0.35));
+        _drawMask(canvas, layer.id, const Color(0xFFE53935));
+        canvas.restore();
+      }
+    }
+    canvas.restore();
+  }
+
+  /// A layer's strokes, fills, text and shapes, in the order they were made
+  /// (an eraser stroke clears only what came before it).
+  void _drawContent(Canvas canvas, int layer) {
     var nextPath = 0, nextFill = 0;
     final fillPaint = Paint()..filterQuality = FilterQuality.medium;
     for (final op in operationHistory) {
       if (op == 'path' && nextPath < paths.length) {
-        _drawPath(canvas, paths[nextPath++]);
+        final p = paths[nextPath++];
+        if (p.layer == layer && !p.mask && !p.isEmpty) _drawSymmetric(canvas, p);
       } else if (op == 'fill' && nextFill < fills.length) {
         final f = fills[nextFill++];
+        if (f.layer != layer || f.isEmpty) continue;
         final src = Rect.fromLTWH(0, 0, f.image.width.toDouble(), f.image.height.toDouble());
         canvas.drawImageRect(f.image, src, f.rect, fillPaint);
       } else if (op.startsWith('item:')) {
         // which item: named in the op, so items can be put in front of or
         // behind other things
         final i = int.parse(op.substring(5));
-        if (i < items.length && i != hiddenItem) items[i]?.paint(canvas);
+        if (i < items.length && i != hiddenItem && items[i]?.layer == layer) items[i]?.paint(canvas);
       }
     }
-    
-    // Always draw current path being drawn
-    if (currentPath != null) {
-      _drawPath(canvas, currentPath!);
+    // the stroke being drawn
+    final c = currentPath;
+    if (c != null && c.layer == layer && !c.mask) _drawSymmetric(canvas, c);
+  }
+
+  /// A layer's mask in [colour]: pen strokes hide, eraser strokes bring back.
+  void _drawMask(Canvas canvas, int layer, Color colour) {
+    void one(DrawnPath p) {
+      if (p.isEmpty) return;
+      _drawSymmetric(
+          canvas,
+          p.settings.style == BrushStyle.eraser
+              ? p // clears the mask: shows the layer again
+              : p.withSettings(p.settings.copyWith(color: colour, opacity: 1)));
     }
-    canvas.restore();
+    for (final p in paths) {
+      if (p.mask && p.layer == layer) one(p);
+    }
+    final c = currentPath;
+    if (c != null && c.mask && c.layer == layer) one(c);
+  }
+
+  /// A stroke and, with symmetry, its mirrored or rotated copies.
+  void _drawSymmetric(Canvas canvas, DrawnPath p) {
+    if (p.symmetry == SymmetryMode.off) {
+      _drawPath(canvas, p);
+      return;
+    }
+    for (final m in p.symmetry.transforms(p.centre)) {
+      canvas.save();
+      canvas.transform(m.storage);
+      _drawPath(canvas, p);
+      canvas.restore();
+    }
   }
 
   void _drawPath(Canvas canvas, DrawnPath drawnPath) {
@@ -362,6 +476,9 @@ class PaintCanvasPainter extends CustomPainter {
            !identical(oldDelegate.items, items) ||
            oldDelegate.hiddenItem != hiddenItem ||
            oldDelegate.scale != scale ||
+           oldDelegate.rotation != rotation ||
+           !identical(oldDelegate.layers, layers) ||
+           oldDelegate.maskLayer != maskLayer ||
            oldDelegate.offset != offset;
   }
 }
@@ -375,6 +492,9 @@ class CanvasSnapshot {
   final Size worldSize;
   final List<CanvasItem?> items;
   final List<ItemChange> itemChanges;
+  /// Advanced: its layers, bottom to top (null: one layer).
+  final List<CanvasLayer>? layers;
+  final int activeLayer;
   const CanvasSnapshot({
     required this.paths,
     required this.fills,
@@ -382,6 +502,8 @@ class CanvasSnapshot {
     required this.worldSize,
     this.items = const [],
     this.itemChanges = const [],
+    this.layers,
+    this.activeLayer = 0,
   });
 }
 
@@ -395,9 +517,30 @@ class ItemChange {
   final int index;
   final CanvasItem? previous;
   final int? moveFrom, moveTo;
-  const ItemChange(this.at, this.index, this.previous, {this.moveFrom, this.moveTo});
+  /// A lasso edit (moved, resized, recoloured or removed): the strokes,
+  /// fills and items it changed, as they were before.
+  final Map<int, DrawnPath>? groupPaths;
+  final Map<int, FillOperation>? groupFills;
+  final Map<int, CanvasItem?>? groupItems;
+  const ItemChange(this.at, this.index, this.previous,
+      {this.moveFrom, this.moveTo, this.groupPaths, this.groupFills, this.groupItems});
   bool get isReorder => moveFrom != null;
+  bool get isGroup => groupPaths != null;
 }
+
+/// Redo of a lasso edit: what it changed things to.
+class _GroupRedo {
+  final Map<int, DrawnPath> paths;
+  final Map<int, FillOperation> fills;
+  final Map<int, CanvasItem?> items;
+  const _GroupRedo(this.paths, this.fills, this.items);
+}
+
+/// What a single-finger gesture with the lasso is doing.
+enum _LassoGesture { none, draw, move, scale, action }
+
+/// The buttons above a lasso selection.
+enum LassoAction { recolour, delete, done }
 
 /// What a single-finger gesture on the text or shape tool is doing.
 enum _ItemGesture { none, move, resize, create, tapEmpty, action }
@@ -416,6 +559,8 @@ class PaintCanvas extends StatefulWidget {
   final VoidCallback? onTextStyle;
   /// Something was drawn, undone or redone (the undo / redo buttons).
   final VoidCallback? onHistoryChanged;
+  /// Advanced: two fingers also turn the paper.
+  final bool allowRotation;
 
   const PaintCanvas({
     super.key,
@@ -424,6 +569,7 @@ class PaintCanvas extends StatefulWidget {
     this.initial,
     this.onTextStyle,
     this.onHistoryChanged,
+    this.allowRotation = false,
   });
 
   @override
@@ -439,8 +585,7 @@ class PaintCanvasState extends State<PaintCanvas> {
   Rect? get debugScreenBounds {
     final b = _contentBounds();
     if (b == null) return null;
-    return Rect.fromLTRB(b.left * _scale + _offset.dx, b.top * _scale + _offset.dy,
-        b.right * _scale + _offset.dx, b.bottom * _scale + _offset.dy);
+    return _toScreenRect(b);
   }
   @visibleForTesting
   Size? get debugCanvasSize => _canvasSize;
@@ -460,6 +605,17 @@ class PaintCanvasState extends State<PaintCanvas> {
   Size? _worldSize;
   double _scale = 1.0;
   Offset _offset = Offset.zero;
+  /// How far the paper is turned (radians); Advanced only. Screen =
+  /// rotate(drawing * scale) + offset.
+  double _rotation = 0;
+  @visibleForTesting
+  double get debugRotation => _rotation;
+
+  static Offset _turn(Offset p, double a) {
+    if (a == 0) return p;
+    final c = math.cos(a), s = math.sin(a);
+    return Offset(p.dx * c - p.dy * s, p.dx * s + p.dy * c);
+  }
   
   // Two-finger pinch: zoom out for more paper, in for detail, and move it.
   final Map<int, Offset> _touches = {};
@@ -480,6 +636,8 @@ class PaintCanvasState extends State<PaintCanvas> {
             worldSize: _worldSize!,
             items: List.of(_items),
             itemChanges: List.of(_itemChanges),
+            layers: List.of(_layers),
+            activeLayer: _activeLayer,
           );
   }
 
@@ -489,6 +647,484 @@ class PaintCanvasState extends State<PaintCanvas> {
   final List<ItemChange> _itemChanges = [];
   /// A photo for the fill tool to fill with, instead of its colour.
   ui.Image? fillPhoto;
+
+  /// Advanced drawing: pen strokes repeated about the drawing's centre, and
+  /// how much the line is steadied (0 none, 1 most).
+  SymmetryMode symmetry = SymmetryMode.off;
+  double smoothing = 0;
+  Offset? _lastRaw; // where the finger is (smoothing trails behind it)
+
+  // ---------------------------------------------------------- layers
+
+  List<CanvasLayer> _layers = const [CanvasLayer(id: 0, name: 'Layer 1')];
+  int _activeLayer = 0;
+  bool _maskMode = false;
+
+  /// Bottom to top.
+  List<CanvasLayer> get layers => _layers;
+  int get activeLayer => _activeLayer;
+  /// The pen and eraser edit the current layer's mask (hide / bring back).
+  bool get maskMode => _maskMode;
+  set maskMode(bool on) {
+    deselect();
+    setState(() => _maskMode = on);
+  }
+
+  void setActiveLayer(int id) {
+    deselect();
+    setState(() {
+      _activeLayer = id;
+      _maskMode = false;
+    });
+  }
+
+  /// A new layer above the current one, which it becomes.
+  void addLayer() {
+    final id = _layers.map((l) => l.id).reduce(math.max) + 1;
+    var n = _layers.length + 1;
+    while (_layers.any((l) => l.name == 'Layer $n')) {
+      n++;
+    }
+    final at = _layers.indexWhere((l) => l.id == _activeLayer) + 1;
+    deselect();
+    setState(() {
+      _layers = [..._layers]..insert(at, CanvasLayer(id: id, name: 'Layer $n'));
+      _activeLayer = id;
+      _maskMode = false;
+    });
+  }
+
+  /// Removes a layer and everything on it (not the last one).
+  void deleteLayer(int id) {
+    if (_layers.length < 2) return;
+    deselect();
+    final at = _layers.indexWhere((l) => l.id == id);
+    setState(() {
+      _layers = [..._layers]..removeAt(at);
+      if (_activeLayer == id) _activeLayer = _layers[math.max(0, at - 1)].id;
+      _maskMode = false;
+    });
+  }
+
+  /// Moves a layer up (+1) or down (-1).
+  void moveLayer(int id, int by) {
+    final at = _layers.indexWhere((l) => l.id == id);
+    final to = (at + by).clamp(0, _layers.length - 1);
+    if (to == at) return;
+    setState(() => _layers = [..._layers]..removeAt(at)..insert(to, _layers[at]));
+  }
+
+  void updateLayer(int id, {String? name, bool? visible, double? opacity}) {
+    setState(() => _layers = [
+          for (final l in _layers) l.id == id ? l.copyWith(name: name, visible: visible, opacity: opacity) : l,
+        ]);
+  }
+
+  // ---------------------------------------------------------- lasso
+
+  /// What Recolour turns the selection to (the pen's colour).
+  Color lassoColour = Colors.black;
+  List<Offset>? _lassoLine; // screen points, while drawing the loop
+  Set<int> _selPaths = {}, _selFills = {}, _selItems = {};
+  Rect? _selBox; // drawing coordinates
+  _LassoGesture _lassoGesture = _LassoGesture.none;
+  Offset _lassoDownAt = Offset.zero;
+  bool _lassoMoved = false;
+  LassoAction? _lassoPending;
+  int _selHandle = 0;
+  Rect? _selBox0;
+  Map<int, DrawnPath> _origPaths = {};
+  Map<int, FillOperation> _origFills = {};
+  Map<int, CanvasItem?> _origItems = {};
+
+  bool get _lassoTool => _brushSettings.style == BrushStyle.select;
+  bool get _hasSelection => _selBox != null;
+  @visibleForTesting
+  ({int paths, int fills, int items}) get debugSelection =>
+      (paths: _selPaths.length, fills: _selFills.length, items: _selItems.length);
+  @visibleForTesting
+  Offset? debugLassoAction(LassoAction a) {
+    for (final (pos, action) in _lassoButtons()) {
+      if (action == a) return _globalOf(pos);
+    }
+    return null;
+  }
+  @visibleForTesting
+  Rect? get debugSelectionBox => _selBox;
+
+  void _clearLasso() {
+    _lassoLine = null;
+    _selPaths = {};
+    _selFills = {};
+    _selItems = {};
+    _selBox = null;
+  }
+
+  /// The current versions of what a group edit touches.
+  _GroupRedo _currentOf(Map<int, DrawnPath> paths, Map<int, FillOperation> fills, Map<int, CanvasItem?> items) =>
+      _GroupRedo({for (final i in paths.keys) i: _paths[i]}, {for (final i in fills.keys) i: _fills[i]},
+          {for (final i in items.keys) i: _items[i]});
+
+  void _applyGroup(Map<int, DrawnPath> paths, Map<int, FillOperation> fills, Map<int, CanvasItem?> items) {
+    if (paths.isNotEmpty) _paths = List.of(_paths)..setAll(0, [for (var i = 0; i < _paths.length; i++) paths[i] ?? _paths[i]]);
+    if (fills.isNotEmpty) _fills = List.of(_fills)..setAll(0, [for (var i = 0; i < _fills.length; i++) fills[i] ?? _fills[i]]);
+    if (items.isNotEmpty) {
+      _items = [for (var i = 0; i < _items.length; i++) items.containsKey(i) ? items[i] : _items[i]];
+    }
+  }
+
+  /// Records (for undo) the strokes, fills and items about to change.
+  void _recordGroup(Iterable<int> paths, Iterable<int> fills, Iterable<int> items) {
+    _itemChanges.add(ItemChange(_operationHistory.length, -1, null,
+        groupPaths: {for (final i in paths) i: _paths[i]},
+        groupFills: {for (final i in fills) i: _fills[i]},
+        groupItems: {for (final i in items) i: _items[i]}));
+    _changed();
+  }
+
+  static bool _inside(Offset p, List<Offset> poly) {
+    var inside = false;
+    for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      final a = poly[i], b = poly[j];
+      if ((a.dy > p.dy) != (b.dy > p.dy) && p.dx < (b.dx - a.dx) * (p.dy - a.dy) / (b.dy - a.dy) + a.dx) {
+        inside = !inside;
+      }
+    }
+    return inside;
+  }
+
+  /// Selects what's mostly inside the loop, on the current layer.
+  void _selectInside(List<Offset> screenLoop) {
+    final poly = screenLoop.map(_toCanvas).toList();
+    final paths = <int>{}, fills = <int>{}, items = <int>{};
+    Rect? box;
+    void grow(Rect r) => box = box == null ? r : box!.expandToInclude(r);
+    for (var i = 0; i < _paths.length; i++) {
+      final p = _paths[i];
+      if (p.isEmpty || p.mask || p.layer != _activeLayer) continue;
+      final inCount = p.points.where((q) => _inside(q, poly)).length;
+      if (inCount >= p.points.length * 0.6) {
+        paths.add(i);
+        grow(_pathBounds(p));
+      }
+    }
+    for (var i = 0; i < _fills.length; i++) {
+      final f = _fills[i];
+      if (f.isEmpty || f.layer != _activeLayer || !_inside(f.rect.center, poly)) continue;
+      fills.add(i);
+      grow(f.rect);
+    }
+    for (var i = 0; i < _items.length; i++) {
+      final it = _items[i];
+      if (it == null || it.layer != _activeLayer || !_inside(it.bounds.center, poly)) continue;
+      items.add(i);
+      grow(it.bounds);
+    }
+    _selPaths = paths;
+    _selFills = fills;
+    _selItems = items;
+    _selBox = box;
+  }
+
+  /// [item] moved and scaled by [m] (sizes by [s]).
+  static CanvasItem _mapItem(CanvasItem item, Matrix4 m, double s) => switch (item) {
+        TextItem t => t.copyWith(origin: MatrixUtils.transformPoint(m, t.origin), fontSize: t.fontSize * s),
+        ShapeItem sh => sh.copyWith(
+            a: MatrixUtils.transformPoint(m, sh.a), b: MatrixUtils.transformPoint(m, sh.b), strokeWidth: sh.strokeWidth * s),
+      };
+
+  /// Applies [m] (scale [s]) to the selection, from how it was when the
+  /// gesture began.
+  void _transformSelection(Matrix4 m, double s) {
+    _applyGroup(
+      {for (final e in _origPaths.entries) e.key: e.value.transformed(m, s)},
+      {
+        for (final e in _origFills.entries)
+          e.key: FillOperation(image: e.value.image, rect: MatrixUtils.transformRect(m, e.value.rect), layer: e.value.layer),
+      },
+      {for (final e in _origItems.entries) e.key: e.value == null ? null : _mapItem(e.value!, m, s)},
+    );
+    _selBox = MatrixUtils.transformRect(m, _selBox0!);
+  }
+
+  /// The buttons above a selection: Recolour, Delete, Done.
+  List<(Offset, LassoAction)> _lassoButtons() {
+    final box = _selBox;
+    if (box == null || _lassoGesture == _LassoGesture.draw) return const [];
+    final r = _toScreenRect(box);
+    const gap = 44.0;
+    final w = _canvasSize?.width ?? double.infinity;
+    final n = LassoAction.values.length;
+    final left = (r.center.dx - gap * (n - 1) / 2).clamp(22.0, math.max(22.0, w - 22 - gap * (n - 1)));
+    final y = math.max(18.0, r.top - 28);
+    return [for (var k = 0; k < n; k++) (Offset(left + gap * k, y), LassoAction.values[k])];
+  }
+
+  void _lassoDown(Offset screen) {
+    _lassoDownAt = screen;
+    _lassoMoved = false;
+    if (_hasSelection) {
+      for (final (pos, action) in _lassoButtons()) {
+        if ((screen - pos).distance <= 20) {
+          _lassoGesture = _LassoGesture.action;
+          _lassoPending = action;
+          return;
+        }
+      }
+      final corners = _toScreenCorners(_selBox!);
+      for (var h = 0; h < 4; h++) {
+        if ((screen - corners[h]).distance <= 24) {
+          _lassoGesture = _LassoGesture.scale;
+          _selHandle = h;
+          _beginSelectionEdit();
+          return;
+        }
+      }
+      if (_selBox!.contains(_toCanvas(screen))) {
+        _lassoGesture = _LassoGesture.move;
+        _beginSelectionEdit();
+        return;
+      }
+    }
+    // a new loop
+    setState(() {
+      _clearLasso();
+      _lassoLine = [screen];
+    });
+    _lassoGesture = _LassoGesture.draw;
+  }
+
+  void _beginSelectionEdit() {
+    _origPaths = {for (final i in _selPaths) i: _paths[i]};
+    _origFills = {for (final i in _selFills) i: _fills[i]};
+    _origItems = {for (final i in _selItems) i: _items[i]};
+    _selBox0 = _selBox;
+  }
+
+  void _lassoMove(Offset screen) {
+    if (!_lassoMoved && (screen - _lassoDownAt).distance < 6) return;
+    _lassoMoved = true;
+    switch (_lassoGesture) {
+      case _LassoGesture.draw:
+        setState(() => _lassoLine = [...?_lassoLine, screen]);
+      case _LassoGesture.move:
+        final d = _toCanvas(screen) - _toCanvas(_lassoDownAt);
+        setState(() => _transformSelection(Matrix4.translationValues(d.dx, d.dy, 0), 1));
+      case _LassoGesture.scale:
+        final b = _selBox0!;
+        final corners = [b.topLeft, b.topRight, b.bottomRight, b.bottomLeft];
+        final fixed = corners[(_selHandle + 2) % 4];
+        final was = (corners[_selHandle] - fixed).distance;
+        final s = ((_toCanvas(screen) - fixed).distance / math.max(1, was)).clamp(0.1, 10.0);
+        final m = Matrix4.identity()
+          ..translateByDouble(fixed.dx, fixed.dy, 0, 1)
+          ..scaleByDouble(s, s, 1, 1)
+          ..translateByDouble(-fixed.dx, -fixed.dy, 0, 1);
+        setState(() => _transformSelection(m, s));
+      default:
+        break;
+    }
+  }
+
+  /// A second finger: the lasso gesture becomes a pinch; undo what it did.
+  void _lassoCancel() {
+    if (_lassoGesture == _LassoGesture.draw) _lassoLine = null;
+    if ((_lassoGesture == _LassoGesture.move || _lassoGesture == _LassoGesture.scale) && _lassoMoved) {
+      _applyGroup(_origPaths, _origFills, _origItems);
+      _selBox = _selBox0;
+    }
+    _lassoGesture = _LassoGesture.none;
+  }
+
+  /// The loop being drawn, or the selection: its box, corner handles and
+  /// buttons (over the canvas, never saved).
+  Widget _lassoOverlay() {
+    final colour = Theme.of(context).colorScheme.primary;
+    final children = <Widget>[];
+    final line = _lassoLine;
+    if (line != null && line.length > 1) {
+      children.add(Positioned.fill(
+        child: IgnorePointer(child: CustomPaint(painter: _GuidePainter([
+          for (var i = 1; i < line.length; i++) (line[i - 1], line[i]),
+        ], colour, solid: true))),
+      ));
+    }
+    final box = _selBox;
+    if (box != null) {
+      children.add(Positioned.fill(
+        child: IgnorePointer(
+          child: CustomPaint(
+            painter: _SelectionPainter(
+              box: _toScreenCorners(box.inflate(4 / _scale)),
+              line: null,
+              handles: _toScreenCorners(box),
+              delete: null,
+              colour: colour,
+            ),
+          ),
+        ),
+      ));
+      const icons = {
+        LassoAction.recolour: (Icons.format_paint_outlined, 'Recolour'),
+        LassoAction.delete: (Icons.delete_outline, 'Delete selection'),
+        LassoAction.done: (Icons.check, 'Done'),
+      };
+      for (final (pos, action) in _lassoButtons()) {
+        final (icon, label) = icons[action]!;
+        children.add(Positioned(
+          left: pos.dx - 17,
+          top: pos.dy - 17,
+          child: IgnorePointer(
+            child: Semantics(
+              button: true,
+              label: label,
+              child: Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: action == LassoAction.recolour ? lassoColour : colour,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 2),
+                  boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 1))],
+                ),
+                child: Icon(icon, size: 17, color: Colors.white),
+              ),
+            ),
+          ),
+        ));
+      }
+    }
+    return Stack(clipBehavior: Clip.hardEdge, children: children);
+  }
+
+  void _lassoUp() {
+    switch (_lassoGesture) {
+      case _LassoGesture.draw:
+        final line = _lassoLine;
+        setState(() {
+          _lassoLine = null;
+          if (line != null && line.length > 2) _selectInside(line);
+        });
+      case _LassoGesture.move:
+      case _LassoGesture.scale:
+        if (_lassoMoved) {
+          // one undo step: back to how it was before this gesture
+          _itemChanges.add(ItemChange(_operationHistory.length, -1, null,
+              groupPaths: _origPaths, groupFills: _origFills, groupItems: _origItems));
+          _changed();
+        }
+      case _LassoGesture.action:
+        if (!_lassoMoved) _lassoAction(_lassoPending!);
+      case _LassoGesture.none:
+        break;
+    }
+    _lassoGesture = _LassoGesture.none;
+  }
+
+  void _lassoAction(LassoAction a) {
+    switch (a) {
+      case LassoAction.done:
+        setState(_clearLasso);
+      case LassoAction.delete:
+        setState(() {
+          _recordGroup(_selPaths, _selFills, _selItems);
+          _applyGroup(
+            {
+              for (final i in _selPaths)
+                i: DrawnPath(points: const [], settings: _paths[i].settings, layer: _paths[i].layer),
+            },
+            {
+              for (final i in _selFills)
+                i: FillOperation(image: _fills[i].image, rect: Rect.zero, layer: _fills[i].layer),
+            },
+            {for (final i in _selItems) i: null},
+          );
+          _clearLasso();
+        });
+      case LassoAction.recolour:
+        setState(() {
+          _recordGroup(_selPaths, const [], _selItems);
+          _applyGroup(
+            {for (final i in _selPaths) i: _paths[i].withSettings(_paths[i].settings.copyWith(color: lassoColour))},
+            const {},
+            {
+              for (final i in _selItems)
+                i: switch (_items[i]) {
+                  TextItem t => t.copyWith(color: lassoColour),
+                  ShapeItem sh => sh.copyWith(color: lassoColour),
+                  null => null,
+                },
+            },
+          );
+        });
+    }
+  }
+
+  // ---------------------------------------------------------- eyedropper
+
+  Completer<Color?>? _picking;
+  Offset? _pickDown;
+  bool _pickMissed = false; // the last tap found nothing drawn
+
+  /// Waits for a tap on the drawing and returns the colour there: null if
+  /// there's nothing drawn there, or it was cancelled.
+  Future<Color?> pickColour() {
+    _picking?.complete(null);
+    final c = Completer<Color?>();
+    setState(() {
+      _picking = c;
+      _pickMissed = false;
+    });
+    return c.future;
+  }
+
+  void cancelPick() {
+    _picking?.complete(null);
+    if (mounted) setState(() => _picking = null);
+  }
+
+  /// What's drawn at a point on the canvas (tests); null if nothing.
+  @visibleForTesting
+  Future<Color?> debugColourAt(Offset local) => _sampleAt(local);
+
+  /// The drawing's colour at a screen point (as drawn, without the sheet).
+  Future<Color?> _sampleAt(Offset screen) async {
+    final size = _canvasSize;
+    if (size == null) return null;
+    final rec = ui.PictureRecorder();
+    PaintCanvasPainter(
+      paths: _paths,
+      fills: _fills,
+      operationHistory: List.of(_operationHistory),
+      items: _items,
+      scale: _scale,
+      offset: _offset,
+      rotation: _rotation,
+      layers: _layers,
+    ).paint(Canvas(rec), size);
+    final w = size.width.ceil(), h = size.height.ceil();
+    final image = await rec.endRecording().toImage(w, h);
+    final data = await image.toByteData(format: ui.ImageByteFormat.rawStraightRgba);
+    final x = screen.dx.round().clamp(0, w - 1), y = screen.dy.round().clamp(0, h - 1);
+    if (data == null) return null;
+    final i = (y * w + x) * 4;
+    if (data.getUint8(i + 3) < 16) return null; // nothing drawn here
+    return Color.fromARGB(255, data.getUint8(i), data.getUint8(i + 1), data.getUint8(i + 2));
+  }
+
+  Future<void> _finishPick(Offset at) async {
+    final c = _picking;
+    if (c == null) return;
+    final colour = await _sampleAt(at);
+    if (!mounted) return;
+    if (colour == null) {
+      // bare paper: stay ready, and say so
+      setState(() => _pickMissed = true);
+      return;
+    }
+    setState(() => _picking = null);
+    if (!c.isCompleted) c.complete(colour);
+  }
 
   /// What the text and shape tools put down next.
   TextToolSettings textSettings = const TextToolSettings();
@@ -601,6 +1237,9 @@ class PaintCanvasState extends State<PaintCanvas> {
           _setItem(index, value);
         case (int from, int to, int index):
           _reorder(index, from, to);
+        case _GroupRedo g:
+          _recordGroup(g.paths.keys, g.fills.keys, g.items.keys);
+          _applyGroup(g.paths, g.fills, g.items);
       }
       _redoing = false;
     });
@@ -622,7 +1261,17 @@ class PaintCanvasState extends State<PaintCanvas> {
     for (final q in p.points) {
       b = b.expandToInclude(Rect.fromPoints(q, q));
     }
-    return b.inflate(p.settings.size + 2); // a brush can be wider than its size
+    b = b.inflate(p.settings.size + 2); // a brush can be wider than its size
+    if (p.symmetry == SymmetryMode.off) return b;
+    // and its mirrored / rotated copies
+    var all = b;
+    for (final m in p.symmetry.transforms(p.centre)) {
+      for (final corner in [b.topLeft, b.topRight, b.bottomLeft, b.bottomRight]) {
+        final t = MatrixUtils.transformPoint(m, corner);
+        all = all.expandToInclude(Rect.fromPoints(t, t));
+      }
+    }
+    return all;
   }
 
   /// What the history step at [pos] covers (drawing coordinates).
@@ -743,7 +1392,7 @@ class PaintCanvasState extends State<PaintCanvas> {
     // the top third of the canvas
     final view = _canvasSize;
     if (view != null) {
-      final y = item.origin.dy * _scale + _offset.dy;
+      final y = _toScreen(item.origin).dy;
       if (y > view.height * 0.35) _offset -= Offset(0, y - view.height * 0.25);
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -760,10 +1409,21 @@ class PaintCanvasState extends State<PaintCanvas> {
   }
 
   /// Screen rectangle of a drawing-coordinates rectangle.
-  Rect _toScreenRect(Rect r) => Rect.fromLTRB(
-      r.left * _scale + _offset.dx, r.top * _scale + _offset.dy,
-      r.right * _scale + _offset.dx, r.bottom * _scale + _offset.dy);
-  Offset _toScreen(Offset p) => p * _scale + _offset;
+  /// The screen box around a drawing rectangle (turned with the paper).
+  Rect _toScreenRect(Rect r) {
+    final cs = _toScreenCorners(r);
+    var b = Rect.fromPoints(cs[0], cs[0]);
+    for (final c in cs) {
+      b = b.expandToInclude(Rect.fromPoints(c, c));
+    }
+    return b;
+  }
+
+  /// A drawing rectangle's corners on screen: top-left, top-right,
+  /// bottom-right, bottom-left.
+  List<Offset> _toScreenCorners(Rect r) =>
+      [r.topLeft, r.topRight, r.bottomRight, r.bottomLeft].map(_toScreen).toList();
+  Offset _toScreen(Offset p) => _turn(p * _scale, _rotation) + _offset;
 
   /// The selected item's handles on screen: shape corners (a line's two
   /// ends), or a text's bottom-right corner (it scales the text).
@@ -772,10 +1432,9 @@ class PaintCanvasState extends State<PaintCanvas> {
     if (item == null || _editing) return const [];
     if (item is ShapeItem) {
       if (item.kind.isLine) return [_toScreen(item.a), _toScreen(item.b)];
-      final r = _toScreenRect(item.rect);
-      return [r.topLeft, r.topRight, r.bottomRight, r.bottomLeft];
+      return _toScreenCorners(item.rect);
     }
-    return [_toScreenRect(item.bounds).bottomRight];
+    return [_toScreenCorners(item.bounds)[2]]; // the text's bottom-right corner
   }
 
   /// Carries on typing after the text panel closes.
@@ -807,7 +1466,7 @@ class PaintCanvasState extends State<PaintCanvas> {
     ];
     for (final i in order.reversed) {
       final item = _items[i];
-      if (item == null || (item is TextItem) != wantText) continue;
+      if (item == null || (item is TextItem) != wantText || item.layer != _activeLayer) continue;
       if (item.hits(w, 14 / _scale)) return i;
     }
     return null;
@@ -815,6 +1474,10 @@ class PaintCanvasState extends State<PaintCanvas> {
 
   void _itemDown(Offset screen) {
     _downScreen = screen;
+    if (_maskMode) {
+      _gesture = _ItemGesture.none; // a mask is made with the pen and eraser
+      return;
+    }
     _gestureMoved = false;
     _gestureItem = null;
     _gestureOrig = null;
@@ -880,7 +1543,7 @@ class PaintCanvasState extends State<PaintCanvas> {
             _gestureItem = _addItem(ShapeItem(
                 kind: st.kind, a: w0, b: w0, color: st.color, opacity: st.opacity,
                 filled: st.filled, strokeWidth: st.strokeWidth,
-                fillPhoto: st.fillsWithPhoto ? st.photo : null));
+                fillPhoto: st.fillsWithPhoto ? st.photo : null, layer: _activeLayer));
             _selected = _gestureItem;
           });
           _gestureOrig = _items[_gestureItem!];
@@ -941,7 +1604,8 @@ class PaintCanvasState extends State<PaintCanvas> {
                 opacity: t.opacity,
                 font: t.font,
                 bold: t.bold,
-                italic: t.italic));
+                italic: t.italic,
+                layer: _activeLayer));
             _startEditing(i, isNew: true);
           });
         }
@@ -992,7 +1656,8 @@ class PaintCanvasState extends State<PaintCanvas> {
   Widget _itemOverlay() {
     final item = selectedItem;
     if (item == null) return const SizedBox.shrink();
-    final box = _toScreenRect(item.bounds).inflate(6);
+    // the item's box, turned with the paper
+    final box = _toScreenCorners(item.bounds.inflate(6 / _scale));
     final children = <Widget>[
       Positioned.fill(
         child: IgnorePointer(
@@ -1072,8 +1737,11 @@ class PaintCanvasState extends State<PaintCanvas> {
       children.add(Positioned(
         left: o.dx,
         top: o.dy,
-        // wide enough never to wrap, like the drawn text
-        child: SizedBox(
+        // turned with the paper; wide enough never to wrap, like the drawn text
+        child: Transform.rotate(
+          angle: _rotation,
+          alignment: Alignment.topLeft,
+          child: SizedBox(
           width: 4000,
           child: EditableText(
             controller: _textCtl,
@@ -1088,6 +1756,7 @@ class PaintCanvasState extends State<PaintCanvas> {
             textScaler: TextScaler.noScaling, // as drawn
             autocorrect: true,
           ),
+        ),
         ),
       ));
     }
@@ -1108,6 +1777,10 @@ class PaintCanvasState extends State<PaintCanvas> {
       _worldSize = initial.worldSize;
       _items = List.of(initial.items);
       _itemChanges.addAll(initial.itemChanges);
+      if (initial.layers != null && initial.layers!.isNotEmpty) {
+        _layers = List.of(initial.layers!);
+        _activeLayer = _layers.any((l) => l.id == initial.activeLayer) ? initial.activeLayer : _layers.last.id;
+      }
     }
     PaintCanvasPainter.ensurePencilGrain().then((_) {
       if (mounted) setState(() {});
@@ -1123,8 +1796,11 @@ class PaintCanvasState extends State<PaintCanvas> {
   }
 
   set brushSettings(BrushSettings settings) {
-    // another tool: finish with any selected text or shape
-    if (settings.style != _brushSettings.style) deselect();
+    // another tool: finish with any selected text or shape, or lasso selection
+    if (settings.style != _brushSettings.style) {
+      deselect();
+      _clearLasso();
+    }
     setState(() => _brushSettings = settings);
   }
 
@@ -1157,6 +1833,9 @@ class PaintCanvasState extends State<PaintCanvas> {
       _items = [];
       _itemChanges.clear();
       _redo.clear();
+      _layers = const [CanvasLayer(id: 0, name: 'Layer 1')];
+      _activeLayer = 0;
+      _maskMode = false;
       _selected = null;
       _editing = false;
       _currentPath = null;
@@ -1176,7 +1855,11 @@ class PaintCanvasState extends State<PaintCanvas> {
       // the latest edit to a text or shape, if nothing was added since
       if (_itemChanges.isNotEmpty && _itemChanges.last.at == _operationHistory.length) {
         final c = _itemChanges.removeLast();
-        if (c.isReorder) {
+        if (c.isGroup) {
+          _redo.add(_currentOf(c.groupPaths!, c.groupFills!, c.groupItems!));
+          _applyGroup(c.groupPaths!, c.groupFills!, c.groupItems!);
+          _clearLasso();
+        } else if (c.isReorder) {
           final op = _operationHistory.removeAt(c.moveTo!);
           _operationHistory.insert(c.moveFrom!, op);
           _redo.add((c.moveFrom!, c.moveTo!, c.index));
@@ -1229,6 +1912,7 @@ class PaintCanvasState extends State<PaintCanvas> {
         fills: _fills,
         operationHistory: List.from(_operationHistory),
         items: _items,
+        layers: _layers,
         scale: ratio,
         offset: -bounds.topLeft * ratio,
       ).paint(Canvas(recorder), size);
@@ -1249,7 +1933,9 @@ class PaintCanvasState extends State<PaintCanvas> {
   }
 
   /// Screen point -> drawing coordinates (undoing zoom, then the fit).
-  Offset _toCanvas(Offset viewportPoint) => (viewportPoint - _offset) / _scale;
+  Offset _toCanvas(Offset viewportPoint) => _turn(viewportPoint - _offset, -_rotation) / _scale;
+
+  double _pinchAngle0 = 0, _pinchRotation0 = 0;
 
   void _pinchStart() {
     if (_touches.length < 2) return;
@@ -1258,6 +1944,17 @@ class PaintCanvasState extends State<PaintCanvas> {
     _pinchDist0 = (pts[0] - pts[1]).distance.clamp(1.0, double.infinity);
     _pinchScale0 = _scale;
     _pinchOffset0 = _offset;
+    _pinchAngle0 = (pts[1] - pts[0]).direction;
+    _pinchRotation0 = _rotation;
+  }
+
+  /// A turn close to straight (0, 90, 180, 270 degrees) snaps to it.
+  static double _snapTurn(double a) {
+    const quarter = math.pi / 2, near = 4 * math.pi / 180;
+    final nearest = (a / quarter).round() * quarter;
+    final snapped = (a - nearest).abs() < near ? nearest : a;
+    // kept within -180..180 degrees
+    return math.atan2(math.sin(snapped), math.cos(snapped));
   }
 
   void _pinchUpdate() {
@@ -1266,11 +1963,15 @@ class PaintCanvasState extends State<PaintCanvas> {
     final focus = (pts[0] + pts[1]) / 2;
     final dist = (pts[0] - pts[1]).distance;
     final s = (_pinchScale0 * dist / _pinchDist0).clamp(kMinDrawingScale, kMaxDrawingScale);
+    final turn = widget.allowRotation
+        ? _snapTurn(_pinchRotation0 + (pts[1] - pts[0]).direction - _pinchAngle0)
+        : 0.0;
     // keep the point of the drawing that was under the fingers under them
-    final anchor = (_pinchFocus0 - _pinchOffset0) / _pinchScale0;
+    final anchor = _turn(_pinchFocus0 - _pinchOffset0, -_pinchRotation0) / _pinchScale0;
     setState(() {
       _scale = s;
-      _offset = focus - anchor * s;
+      _rotation = turn;
+      _offset = focus - _turn(anchor * s, turn);
     });
   }
 
@@ -1285,6 +1986,7 @@ class PaintCanvasState extends State<PaintCanvas> {
     Rect? r;
     if (withFills) {
       for (final f in _fills) {
+        if (f.isEmpty) continue;
         r = r == null ? f.rect : r.expandToInclude(f.rect);
       }
     }
@@ -1307,11 +2009,13 @@ class PaintCanvasState extends State<PaintCanvas> {
       _worldSize = view;
       _scale = 1.0;
       _offset = Offset.zero;
+      _rotation = 0;
       return;
     }
     final fit = fitDrawing(Offset.zero & _worldSize!, _contentBounds(), view);
     _scale = fit.$1;
     _offset = fit.$2;
+    _rotation = 0; // a fresh fit is straight
   }
 
   // Dots left by the taps of a double-tap are removed again (double-tap
@@ -1326,14 +2030,20 @@ class PaintCanvasState extends State<PaintCanvas> {
   void _strokeStart(Offset p, PointerEvent e) {
     _discardStroke = false;
     // Don't draw with fill tool - it uses taps; text and shapes have their own
-    if (_brushSettings.style == BrushStyle.fill || _itemTool) return;
+    if (_brushSettings.style == BrushStyle.fill || _itemTool || _lassoTool) return;
     final pressure = _stylusPressure(e);
+    _lastRaw = p;
+    final mirrored = _brushSettings.style == BrushStyle.pen && symmetry != SymmetryMode.off;
     setState(() {
       _currentPath = DrawnPath(
         points: [p],
         settings: _brushSettings,
         times: [e.timeStamp.inMilliseconds],
         pressures: pressure == null ? null : [pressure],
+        symmetry: mirrored ? symmetry : SymmetryMode.off,
+        centre: (Offset.zero & (_worldSize ?? Size.zero)).center,
+        layer: _activeLayer,
+        mask: _maskMode,
       );
     });
   }
@@ -1342,15 +2052,38 @@ class PaintCanvasState extends State<PaintCanvas> {
     if (_currentPath == null) return;
     final c = _currentPath!;
     final pressure = _stylusPressure(e);
+    _lastRaw = p;
+    // smoothing: the line trails the finger, easing out its wobbles
+    final k = smoothing.clamp(0.0, 1.0) * 0.85;
+    final q = k == 0 ? p : c.points.last + (p - c.points.last) * (1 - k);
     setState(() {
       // Create a new DrawnPath with updated points to ensure repaint
       _currentPath = DrawnPath(
-        points: [...c.points, p],
+        points: [...c.points, q],
         settings: c.settings,
         times: [...c.times, e.timeStamp.inMilliseconds],
         pressures: c.pressures == null || pressure == null ? null : [...c.pressures!, pressure],
+        symmetry: c.symmetry,
+        centre: c.centre,
+        layer: c.layer,
+        mask: c.mask,
       );
     });
+  }
+
+  /// Smoothing leaves the line short of where the finger lifted: finish it
+  /// there, in a few eased steps.
+  void _catchUp() {
+    final c = _currentPath, end = _lastRaw;
+    if (c == null || end == null || smoothing <= 0 || (c.points.last - end).distance < 0.5) return;
+    final pts = [...c.points], times = [...c.times];
+    for (var i = 1; i <= 4; i++) {
+      pts.add(Offset.lerp(c.points.last, end, i / 4)!);
+      times.add(times.last + 8);
+    }
+    _currentPath = DrawnPath(
+        points: pts, settings: c.settings, times: times, symmetry: c.symmetry, centre: c.centre,
+        layer: c.layer, mask: c.mask);
   }
 
   void _strokeEnd() {
@@ -1361,6 +2094,7 @@ class PaintCanvasState extends State<PaintCanvas> {
       setState(() => _currentPath = null);
       return;
     }
+    _catchUp();
     if (_isDot(_currentPath!)) {
       _dotTimes.add(DateTime.now());
     } else {
@@ -1376,28 +2110,43 @@ class PaintCanvasState extends State<PaintCanvas> {
 
   /// Perform flood fill at the given point using scanline algorithm
   Future<void> _performFloodFill(Offset point) async {
-    if (_canvasSize == null) return;
+    if (_canvasSize == null || _maskMode) return; // a mask is made with the pen and eraser
     
-    final width = _canvasSize!.width.toInt();
-    final height = _canvasSize!.height.toInt();
-    final x = point.dx.toInt();
-    final y = point.dy.toInt();
-    
+    // The areas are found on an image in the drawing's own orientation (so
+    // a turned paper fills properly): the part of the drawing on screen, at
+    // the screen's scale. Unturned, that is simply the screen.
+    final view = Offset.zero & _canvasSize!;
+    final firstCorner = _toCanvas(view.topLeft);
+    var frame = Rect.fromPoints(firstCorner, firstCorner);
+    for (final c in [view.topRight, view.bottomLeft, view.bottomRight]) {
+      final w = _toCanvas(c);
+      frame = frame.expandToInclude(Rect.fromPoints(w, w));
+    }
+    final s = _scale;
+    final width = (frame.width * s).ceil().clamp(1, 4096);
+    final height = (frame.height * s).ceil().clamp(1, 4096);
+    final tapPx = (_toCanvas(point) - frame.topLeft) * s;
+    final x = tapPx.dx.toInt();
+    final y = tapPx.dy.toInt();
     if (x < 0 || x >= width || y < 0 || y >= height) return;
-    
-    // The lines that make the areas, as on screen: strokes, text, shape
-    // outlines and solid shapes. Earlier fills and photos are left out, so
-    // tapping a filled area refills the whole area (a photo's many colours
-    // would otherwise break it into fragments).
+    /// image pixels -> the drawing's own coordinates
+    Rect toWorld(Rect v) =>
+        Rect.fromLTRB(frame.left + v.left / s, frame.top + v.top / s, frame.left + v.right / s, frame.top + v.bottom / s);
+
+    // The lines that make the areas: strokes, text, shape outlines and solid
+    // shapes. Earlier fills and photos are left out, so tapping a filled
+    // area refills the whole area (a photo's many colours would otherwise
+    // break it into fragments).
     final rec = ui.PictureRecorder();
     PaintCanvasPainter(
       paths: _paths,
       fills: const [],
       operationHistory: [for (final op in _operationHistory) if (op != 'fill') op],
       items: [for (final i in _items) i is ShapeItem ? i.forBoundaries() : i],
-      scale: _scale,
-      offset: _offset,
-    ).paint(Canvas(rec), _canvasSize!);
+      scale: s,
+      offset: -frame.topLeft * s,
+      layers: _layers, // lines on any visible layer
+    ).paint(Canvas(rec), Size(width.toDouble(), height.toDouble()));
     final image = await rec.endRecording().toImage(width, height);
     final byteData = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
     if (byteData == null) return;
@@ -1477,12 +2226,7 @@ class PaintCanvasState extends State<PaintCanvas> {
 
     // Filling the inside of a shape: the fill becomes the shape's own, so it
     // moves, resizes and duplicates with it.
-    final region = Rect.fromLTRB(
-      (minFX - _offset.dx) / _scale,
-      (minFY - _offset.dy) / _scale,
-      (maxFX + 1 - _offset.dx) / _scale,
-      (maxFY + 1 - _offset.dy) / _scale,
-    );
+    final region = toWorld(Rect.fromLTRB(minFX.toDouble(), minFY.toDouble(), maxFX + 1.0, maxFY + 1.0));
     final si = _shapeFilledBy(_toCanvas(point), region);
     if (si != null) {
       final shape = _items[si] as ShapeItem;
@@ -1515,13 +2259,6 @@ class PaintCanvasState extends State<PaintCanvas> {
       fillImage = await completer.future;
     }
 
-    // screen -> the drawing's own coordinates
-    Rect toWorld(Rect v) => Rect.fromLTRB(
-          (v.left - _offset.dx) / _scale,
-          (v.top - _offset.dy) / _scale,
-          (v.right - _offset.dx) / _scale,
-          (v.bottom - _offset.dy) / _scale,
-        );
     if (!mounted) return;
     setState(() {
       _fills = [
@@ -1529,6 +2266,7 @@ class PaintCanvasState extends State<PaintCanvas> {
         FillOperation(
           image: fillImage,
           rect: toWorld(Rect.fromLTRB(minFX.toDouble(), minFY.toDouble(), maxFX + 1.0, maxFY + 1.0)),
+          layer: _activeLayer,
         ),
       ];
       _operationHistory.add('fill'); // Track operation order
@@ -1624,10 +2362,15 @@ class PaintCanvasState extends State<PaintCanvas> {
                 _isScaling = true;
                 _currentPath = null;
                 _itemCancel();
+                _lassoCancel();
               });
               _pinchStart();
+            } else if (_picking != null) {
+              _pickDown = event.localPosition; // the eyedropper's tap
             } else if (!_isScaling) {
-              if (_itemTool) {
+              if (_lassoTool) {
+                _lassoDown(event.localPosition);
+              } else if (_itemTool) {
                 _itemDown(event.localPosition);
               } else {
                 _strokeStart(_toCanvas(event.localPosition), event);
@@ -1638,8 +2381,12 @@ class PaintCanvasState extends State<PaintCanvas> {
             _touches[event.pointer] = event.localPosition;
             if (_isScaling) {
               _pinchUpdate();
+            } else if (_picking != null) {
+              // picking: no drawing
             } else if (_pointerCount == 1) {
-              if (_itemTool) {
+              if (_lassoTool) {
+                _lassoMove(event.localPosition);
+              } else if (_itemTool) {
                 _itemMove(event.localPosition);
               } else {
                 _strokeMove(_toCanvas(event.localPosition), event);
@@ -1659,8 +2406,15 @@ class PaintCanvasState extends State<PaintCanvas> {
             _touches.remove(event.pointer);
             _pointerCount = (_pointerCount - 1).clamp(0, 10);
             if (_touches.length >= 2) _pinchStart(); // carry on with the remaining fingers
-            if (_pointerCount == 0 && !_isScaling) {
-              _itemTool ? _itemUp() : _strokeEnd();
+            if (_picking != null) {
+              if (_pointerCount == 0 && !_isScaling && _pickDown != null) _finishPick(_pickDown!);
+              _pickDown = null;
+            } else if (_pointerCount == 0 && !_isScaling) {
+              if (_lassoTool) {
+                _lassoUp();
+              } else {
+                _itemTool ? _itemUp() : _strokeEnd();
+              }
             }
             if (_pointerCount <= 1 && _isScaling) {
               // a stroke may only start once every finger has lifted
@@ -1673,7 +2427,7 @@ class PaintCanvasState extends State<PaintCanvas> {
           GestureDetector(
             // double-tap: back to the fitted view (not with text and shapes,
             // where a quick second tap is part of placing or editing them)
-            onDoubleTap: _itemTool ? null : _onDoubleTap,
+            onDoubleTap: _itemTool || _lassoTool ? null : _onDoubleTap,
             child: Builder(
               builder: (context) => RepaintBoundary(
                 key: _canvasKey,
@@ -1697,6 +2451,9 @@ class PaintCanvasState extends State<PaintCanvas> {
                           hiddenItem: _editing ? _selected : null,
                           scale: _scale,
                           offset: _offset,
+                          rotation: _rotation,
+                          layers: _layers,
+                          maskLayer: _maskMode ? _activeLayer : null,
                         ),
                         size: Size.infinite,
                       ),
@@ -1706,8 +2463,54 @@ class PaintCanvasState extends State<PaintCanvas> {
               ),
             ),
           ),
+          // symmetry: its axes, faintly (never saved)
+          if (symmetry != SymmetryMode.off && _brushSettings.style == BrushStyle.pen && _worldSize != null)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: CustomPaint(
+                  painter: _GuidePainter([
+                    for (final (a, b) in symmetry.guides(
+                        (Offset.zero & _worldSize!).center, _worldSize!.longestSide * 3))
+                      (_toScreen(a), _toScreen(b)),
+                  ], Theme.of(context).colorScheme.primary),
+                ),
+              ),
+            ),
           // selection handles and the text editor: on top, never saved
           Positioned.fill(child: _itemOverlay()),
+          // the lasso's loop and selection
+          if (_lassoTool) Positioned.fill(child: _lassoOverlay()),
+          // eyedropper: what to do
+          if (_picking != null)
+            Positioned(
+              left: 12,
+              right: 12,
+              top: 12,
+              child: Material(
+                color: Theme.of(context).colorScheme.primary,
+                borderRadius: BorderRadius.circular(14),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 6, 6, 6),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.colorize, color: Colors.white, size: 20),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                            _pickMissed
+                                ? 'Nothing there. Tap a colour in your drawing'
+                                : 'Tap your drawing to pick a colour',
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+                      ),
+                      TextButton(
+                        onPressed: cancelPick,
+                        child: const Text('Cancel', style: TextStyle(color: Colors.white)),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ]),
         );
       },
@@ -1751,7 +2554,8 @@ class PaintCanvasState extends State<PaintCanvas> {
 /// The selected text or shape: a dashed box (or, for a line, the line
 /// itself), round handles to resize it, and a delete button above it.
 class _SelectionPainter extends CustomPainter {
-  final Rect box;
+  /// The box's corners on screen (turned with the paper).
+  final List<Offset> box;
   final (Offset, Offset)? line;
   final List<Offset> handles;
   final Offset? delete;
@@ -1773,7 +2577,7 @@ class _SelectionPainter extends CustomPainter {
       ..strokeWidth = 1.5;
     if (line == null) {
       // dashed box
-      final path = Path()..addRect(box);
+      final path = Path()..addPolygon(box, true);
       for (final m in path.computeMetrics()) {
         for (var d = 0.0; d < m.length; d += 10) {
           canvas.drawPath(m.extractPath(d, math.min(d + 6, m.length)), pen);
@@ -1798,8 +2602,46 @@ class _SelectionPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _SelectionPainter old) =>
-      old.box != box || old.line != line || old.delete != delete || old.colour != colour ||
+      !listEquals(old.box, box) || old.line != line || old.delete != delete || old.colour != colour ||
       !listEquals(old.handles, handles);
+}
+
+/// Symmetry axes: faint dashed lines.
+class _GuidePainter extends CustomPainter {
+  final List<(Offset, Offset)> lines;
+  final Color colour;
+  /// A solid line (the lasso loop) rather than dashed.
+  final bool solid;
+  _GuidePainter(this.lines, this.colour, {this.solid = false});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final pen = Paint()
+      ..color = colour.withValues(alpha: 0.35)
+      ..strokeWidth = 1.2;
+    if (solid) {
+      pen
+        ..color = colour.withValues(alpha: 0.85)
+        ..strokeWidth = 2
+        ..strokeCap = StrokeCap.round;
+      for (final (a, b) in lines) {
+        canvas.drawLine(a, b, pen);
+      }
+      return;
+    }
+    for (final (a, b) in lines) {
+      final d = b - a;
+      final len = d.distance;
+      if (len == 0) continue;
+      final step = d / len;
+      for (var t = 0.0; t < len; t += 14) {
+        canvas.drawLine(a + step * t, a + step * math.min(t + 7, len), pen);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _GuidePainter old) => !listEquals(old.lines, lines) || old.colour != colour;
 }
 
 /// How far the drawing can be zoomed out (more paper) and in (detail).

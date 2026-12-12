@@ -85,7 +85,7 @@ class _DrawScreenState extends State<DrawScreen> {
   }
 
   Future<void> _openRecent(SavedSession s) async {
-    if (await editFreeDrawing(context, s, store: _store)) {
+    if (await editFreeDrawing(context, s, store: _store) != null) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Saved to your Journal')));
       }

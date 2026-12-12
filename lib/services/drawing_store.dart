@@ -58,7 +58,11 @@ class DrawingStore {
     final fills = <Map<String, Object?>>[];
     for (var i = 0; i < snap.fills.length; i++) {
       final f = snap.fills[i];
-      fills.add({'file': await png(f.image, 'fill_$i.png'), 'rect': _rect(f.rect)});
+      if (f.isEmpty) {
+        fills.add({'empty': true, 'layer': f.layer}); // removed by the lasso
+        continue;
+      }
+      fills.add({'file': await png(f.image, 'fill_$i.png'), 'rect': _rect(f.rect), 'layer': f.layer});
     }
     final items = <Object?>[];
     for (var i = 0; i < snap.items.length; i++) {
@@ -77,6 +81,7 @@ class DrawingStore {
             'font': t.font.name,
             'bold': t.bold,
             'italic': t.italic,
+            'layer': t.layer,
           });
         case ShapeItem sh:
           items.add({
@@ -91,6 +96,7 @@ class DrawingStore {
             'fillColor': sh.fillColor?.toARGB32(),
             'fillPhoto': sh.fillPhoto == null ? null : await png(sh.fillPhoto!, 'photo_$i.png'),
             'fillOpacity': sh.fillOpacity,
+            'layer': sh.layer,
           });
       }
     }
@@ -109,8 +115,17 @@ class DrawingStore {
             'size': p.settings.size,
             'opacity': p.settings.opacity,
             'nib': p.settings.nib.name,
+            if (p.symmetry != SymmetryMode.off) 'symmetry': p.symmetry.name,
+            if (p.symmetry != SymmetryMode.off) 'centre': _offset(p.centre),
+            'layer': p.layer,
+            if (p.mask) 'mask': true,
           },
       ],
+      'layers': [
+        for (final l in snap.layers ?? const [CanvasLayer(id: 0, name: 'Layer 1')])
+          {'id': l.id, 'name': l.name, 'visible': l.visible, 'opacity': l.opacity},
+      ],
+      'activeLayer': snap.activeLayer,
       'fills': fills,
       'items': items,
     };
@@ -148,12 +163,21 @@ class DrawingStore {
               opacity: (p['opacity'] as num).toDouble(),
               nib: BrushNib.values.byName(p['nib'] as String),
             ),
+            symmetry: SymmetryMode.values.asNameMap()[p['symmetry']] ?? SymmetryMode.off,
+            centre: p['centre'] == null ? Offset.zero : _toOffset(p['centre'] as List),
+            layer: (p['layer'] as int?) ?? 0,
+            mask: (p['mask'] as bool?) ?? false,
           ),
       ];
-      final fills = <FillOperation>[
-        for (final f in (doc['fills'] as List).cast<Map<String, dynamic>>())
-          FillOperation(image: await image(f['file'] as String), rect: _toRect(f['rect'] as List)),
-      ];
+      final fills = <FillOperation>[];
+      for (final f in (doc['fills'] as List).cast<Map<String, dynamic>>()) {
+        final layer = (f['layer'] as int?) ?? 0;
+        if (f['empty'] == true) {
+          fills.add(FillOperation(image: await _blank(), rect: Rect.zero, layer: layer));
+        } else {
+          fills.add(FillOperation(image: await image(f['file'] as String), rect: _toRect(f['rect'] as List), layer: layer));
+        }
+      }
       final items = <CanvasItem?>[];
       for (final raw in doc['items'] as List) {
         if (raw == null) {
@@ -171,6 +195,7 @@ class DrawingStore {
             font: TextFont.values.byName(m['font'] as String),
             bold: m['bold'] as bool,
             italic: m['italic'] as bool,
+            layer: (m['layer'] as int?) ?? 0,
           ));
         } else {
           final photo = m['fillPhoto'] as String?;
@@ -186,6 +211,7 @@ class DrawingStore {
             fillColor: fillColor == null ? null : Color(fillColor),
             fillPhoto: photo == null ? null : await image(photo),
             fillOpacity: (m['fillOpacity'] as num).toDouble(),
+            layer: (m['layer'] as int?) ?? 0,
           ));
         }
       }
@@ -196,11 +222,30 @@ class DrawingStore {
         history: (doc['history'] as List).cast<String>(),
         worldSize: Size(world[0].toDouble(), world[1].toDouble()),
         items: items,
+        layers: doc['layers'] == null
+            ? null
+            : [
+                for (final l in (doc['layers'] as List).cast<Map<String, dynamic>>())
+                  CanvasLayer(
+                    id: l['id'] as int,
+                    name: l['name'] as String,
+                    visible: l['visible'] as bool,
+                    opacity: (l['opacity'] as num).toDouble(),
+                  ),
+              ],
+        activeLayer: (doc['activeLayer'] as int?) ?? 0,
       );
     } catch (e) {
       debugPrint('Could not open drawing $name: $e');
       return null;
     }
+  }
+
+  /// A 1 x 1 transparent image (a removed fill keeps its place).
+  static Future<ui.Image> _blank() {
+    final rec = ui.PictureRecorder();
+    Canvas(rec);
+    return rec.endRecording().toImage(1, 1);
   }
 
   Future<Uint8List?> _file(String name, String file) async {

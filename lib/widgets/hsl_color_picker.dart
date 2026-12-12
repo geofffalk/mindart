@@ -27,6 +27,8 @@ class HSLColorPicker extends StatefulWidget {
   /// When true, the colour controls hide (the fill tool filling with a photo
   /// keeps only its opacity).
   final ValueListenable<bool>? colourHidden;
+  /// Advanced: the eyedropper button (pick a colour from the drawing).
+  final VoidCallback? onEyedropper;
   
   const HSLColorPicker({
     super.key,
@@ -44,6 +46,7 @@ class HSLColorPicker extends StatefulWidget {
     this.options,
     this.thicknessLabel = 'Thickness',
     this.colourHidden,
+    this.onEyedropper,
   });
 
   @override
@@ -178,6 +181,12 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
                       ),
                 ),
               ),
+              if (widget.onEyedropper != null && !(widget.colourHidden?.value ?? false))
+                IconButton(
+                  tooltip: 'Pick a colour from the drawing',
+                  icon: Icon(Icons.colorize, color: AppTheme.inkText),
+                  onPressed: widget.onEyedropper,
+                ),
               if (!(widget.colourHidden?.value ?? false))
                 Semantics(
                   label: 'Chosen colour',
@@ -633,6 +642,9 @@ Future<(Color, double, double, BrushNib?)?> showAdvancedColorPicker(
   Widget? options,
   String thicknessLabel = 'Thickness',
   ValueListenable<bool>? colourHidden,
+  /// Advanced: set true when the eyedropper is tapped (the panel closes so
+  /// the drawing can be tapped).
+  ValueNotifier<bool>? pickRequest,
 }) async {
   BrushNib? selectedNib = currentNib;
   Color selectedColor = currentColor;
@@ -712,6 +724,12 @@ Future<(Color, double, double, BrushNib?)?> showAdvancedColorPicker(
                           options: options,
                           thicknessLabel: thicknessLabel,
                           colourHidden: colourHidden,
+                          onEyedropper: pickRequest == null
+                              ? null
+                              : () {
+                                  pickRequest.value = true;
+                                  done();
+                                },
                         ),
                       ),
                       const SizedBox(height: 16),

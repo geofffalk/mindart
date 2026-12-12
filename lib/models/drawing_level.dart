@@ -20,9 +20,9 @@ extension DrawingLevelInfo on DrawingLevel {
   String get blurb => switch (this) {
         DrawingLevel.basic => 'Draw, fill and erase, with a simple choice of colours',
         DrawingLevel.standard => 'Pens, fills and photos, text and shapes',
-        DrawingLevel.advanced => 'Layers, selection and more. Coming soon',
+        DrawingLevel.advanced => 'Standard, plus canvas rotation, colour picking, smoothing and symmetry',
       };
 
-  /// Advanced isn't built yet: shown, but can't be chosen.
-  bool get available => this != DrawingLevel.advanced;
+  /// Every level can be chosen.
+  bool get available => true;
 }

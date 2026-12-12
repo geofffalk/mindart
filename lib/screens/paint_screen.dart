@@ -109,6 +109,10 @@ class _PaintScreenState extends State<PaintScreen> {
   // Basic tools: one colour (from a grid) and one of three sizes for all
   late final DrawingLevel _level = widget.level ?? SettingsService().getDrawingLevel();
   bool get _basic => _level == DrawingLevel.basic;
+  bool get _advanced => _level == DrawingLevel.advanced;
+  // Advanced pen: smoothing and symmetry
+  double _penSmoothing = 0;
+  SymmetryMode _symmetry = SymmetryMode.off;
   Color _basicColor = kBasicColours.first.$1;
   double _basicSize = kBasicSizes[1].$1;
   // the fill tool can fill with a photo from the phone instead of its colour
@@ -176,6 +180,8 @@ class _PaintScreenState extends State<PaintScreen> {
       _penOpacity = prefs.getDouble('pen_opacity') ?? _penOpacity;
       _penSize = prefs.getDouble('pen_size') ?? _penSize;
       _penNib = BrushNib.values.asNameMap()[prefs.getString('pen_nib')] ?? _penNib;
+      _penSmoothing = prefs.getDouble('pen_smoothing') ?? _penSmoothing;
+      _symmetry = SymmetryMode.values.asNameMap()[prefs.getString('pen_symmetry')] ?? _symmetry;
       _fillColor = c('fill_color') ?? _fillColor;
       _fillOpacity = prefs.getDouble('fill_opacity') ?? _fillOpacity;
       _eraserSize = prefs.getDouble('eraser_size') ?? _eraserSize;
@@ -211,6 +217,8 @@ class _PaintScreenState extends State<PaintScreen> {
     await prefs.setDouble('pen_opacity', _penOpacity);
     await prefs.setDouble('pen_size', _penSize);
     await prefs.setString('pen_nib', _penNib.name);
+    await prefs.setDouble('pen_smoothing', _penSmoothing);
+    await prefs.setString('pen_symmetry', _symmetry.name);
     await prefs.setInt('fill_color', _fillColor.toARGB32());
     await prefs.setDouble('fill_opacity', _fillOpacity);
     await prefs.setDouble('eraser_size', _eraserSize);
@@ -258,6 +266,9 @@ class _PaintScreenState extends State<PaintScreen> {
     canvas?.textSettings = _textSettings;
     canvas?.shapeSettings = _shapeSettings;
     canvas?.fillPhoto = _fillUsesPhoto && !_basic ? _fillPhotoImage : null;
+    canvas?.smoothing = _advanced ? _penSmoothing : 0;
+    canvas?.lassoColour = _penColor; // the lasso's Recolour
+    canvas?.symmetry = _advanced ? _symmetry : SymmetryMode.off;
   }
 
   /// Tap a tool to choose it; tap the chosen tool again for its settings.
@@ -273,14 +284,24 @@ class _PaintScreenState extends State<PaintScreen> {
     }
   }
 
-  Future<void> _openToolPanel(BrushStyle style) async {
+  /// Advanced: the panel's eyedropper was tapped. Waits for a tap on the
+  /// drawing, then reopens the panel with the colour found there.
+  Future<void> _afterPick(ValueNotifier<bool>? pick, BrushStyle style) async {
+    if (pick == null || !pick.value || !mounted) return;
+    final colour = await _canvasKey.currentState?.pickColour();
+    if (colour == null || !mounted) return;
+    await _openToolPanel(style, startColour: colour);
+  }
+
+  Future<void> _openToolPanel(BrushStyle style, {Color? startColour}) async {
     if (style == BrushStyle.text || style == BrushStyle.shape) {
       // a tool's panel always selects that tool (and leaves another tool's
       // selection), then edits the selected text or shape, if any
       if (_brushSettings.style != style) _applyTool(style);
-      await _openItemPanel(style);
+      await _openItemPanel(style, startColour: startColour);
       return;
     }
+    final pick = _advanced ? ValueNotifier(false) : null;
     if (style == BrushStyle.eraser) {
       final size = await showSizeSheet(context, title: 'Eraser size', value: _eraserSize);
       if (size != null) _eraserSize = size;
@@ -292,13 +313,14 @@ class _PaintScreenState extends State<PaintScreen> {
         context,
         // the pen's panel opens with its Pen / Pencil / Brush choice instead
         title: fill ? 'Fill' : null,
-        currentColor: fill ? _fillColor : _penColor,
+        currentColor: startColour ?? (fill ? _fillColor : _penColor),
         currentOpacity: fill ? _fillOpacity : _penOpacity,
         currentThickness: _penSize,
         showThickness: !fill,
         recentColors: _recentColors,
         currentNib: fill ? null : _penNib,
-        // the fill: its colour, or a photo
+        pickRequest: pick,
+        // the fill: its colour, or a photo; Advanced pen: smoothing, symmetry
         options: fill
             ? FillSourceOptions(
                 usePhoto: usePhoto,
@@ -306,7 +328,16 @@ class _PaintScreenState extends State<PaintScreen> {
                 pickPhoto: _pickPhoto,
                 onPhoto: (b) => photo = b,
               )
-            : null,
+            : _advanced
+                ? PenOptions(
+                    smoothing: _penSmoothing,
+                    symmetry: _symmetry,
+                    onChanged: (sm, sy) {
+                      _penSmoothing = sm;
+                      _symmetry = sy;
+                    },
+                  )
+                : null,
         colourHidden: fill ? usePhoto : null,
       );
       if (fill) {
@@ -333,18 +364,22 @@ class _PaintScreenState extends State<PaintScreen> {
     if (!mounted) return;
     _applyTool(style); // the tool you adjusted stays selected
     _saveToolSettings();
+    await _afterPick(pick, style);
   }
 
   /// The text or shape panel. With a text or shape selected it shows and
   /// changes that one; the choice also becomes the tool's setting.
-  Future<void> _openItemPanel(BrushStyle style) async {
+  Future<void> _openItemPanel(BrushStyle style, {Color? startColour}) async {
     final canvas = _canvasKey.currentState;
     final selected = canvas?.selectedItem;
+    final pick = _advanced ? ValueNotifier(false) : null;
     if (style == BrushStyle.text) {
       var t = selected is TextItem ? TextToolSettings.of(selected) : _textSettings;
+      if (startColour != null) t = t.copyWith(color: startColour);
       final result = await showAdvancedColorPicker(
         context,
         title: 'Text',
+        pickRequest: pick,
         currentColor: t.color,
         currentOpacity: t.opacity,
         showThickness: false,
@@ -360,6 +395,7 @@ class _PaintScreenState extends State<PaintScreen> {
       canvas?.resumeEditing();
     } else {
       var sh = selected is ShapeItem ? ShapeToolSettings.of(selected) : _shapeSettings;
+      if (startColour != null) sh = sh.copyWith(color: startColour);
       final usePhoto = ValueNotifier(sh.fillsWithPhoto);
       final colourHidden = ValueNotifier(false);
       Uint8List? photo = selected is ShapeItem ? null : _shapeSettings.photoBytes;
@@ -367,6 +403,7 @@ class _PaintScreenState extends State<PaintScreen> {
       final result = await showAdvancedColorPicker(
         context,
         title: 'Shape',
+        pickRequest: pick,
         currentColor: sh.color,
         currentOpacity: sh.opacity,
         currentThickness: sh.strokeWidth,
@@ -404,6 +441,7 @@ class _PaintScreenState extends State<PaintScreen> {
     }
     _applyTool(style);
     _saveToolSettings();
+    await _afterPick(pick, style);
   }
 
   /// A photo from the phone, made no bigger than needed for filling.
@@ -710,12 +748,43 @@ class _PaintScreenState extends State<PaintScreen> {
                           key: _canvasKey,
                           initial: widget.initialCanvas,
                           onTextStyle: () => _openToolPanel(BrushStyle.text),
+                          allowRotation: _advanced, // two fingers also turn the paper
                           // undo / redo buttons follow what can be undone
                           onHistoryChanged: () {
                             if (mounted) setState(() {});
                           },
                         ),
                       ),
+                      // Advanced: the lasso and the layers, at the canvas's corner
+                      if (_advanced)
+                        Positioned(
+                          top: 8,
+                          right: 8,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            spacing: 8,
+                            children: [
+                              _cornerButton(
+                                icon: Icons.gesture,
+                                tooltip: 'Select',
+                                selected: _brushSettings.style == BrushStyle.select,
+                                onTap: () => _applyTool(
+                                    _brushSettings.style == BrushStyle.select ? BrushStyle.pen : BrushStyle.select),
+                              ),
+                              _cornerButton(icon: Icons.layers_outlined, tooltip: 'Layers', onTap: _openLayers),
+                              if (_canvasKey.currentState?.maskMode ?? false)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFE53935),
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: const Text('Editing mask',
+                                      style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+                                ),
+                            ],
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -843,6 +912,214 @@ class _PaintScreenState extends State<PaintScreen> {
         ),
       ),
     );
+  }
+
+  /// A small round button at the canvas's corner (Advanced).
+  Widget _cornerButton({
+    required IconData icon,
+    required String tooltip,
+    required VoidCallback onTap,
+    bool selected = false,
+  }) =>
+      Tooltip(
+        message: tooltip,
+        child: Material(
+          color: selected ? _selFill : _paper,
+          shape: CircleBorder(side: BorderSide(color: _ink.withValues(alpha: selected ? 0 : 0.2))),
+          elevation: 2,
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onTap,
+            child: SizedBox(
+              width: 40,
+              height: 40,
+              child: Icon(icon, size: 20, color: selected ? Colors.white : _ink),
+            ),
+          ),
+        ),
+      );
+
+  /// Advanced: the layers, top first. Tap one to draw on it; each can be
+  /// hidden, moved, faded, masked, renamed or deleted.
+  Future<void> _openLayers() async {
+    final canvas = _canvasKey.currentState;
+    if (canvas == null) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      constraints: panelConstraints(context),
+      builder: (context) => StatefulBuilder(
+        builder: (context, setSheet) {
+          void act(VoidCallback f) {
+            f();
+            setSheet(() {});
+          }
+
+          Future<void> rename(CanvasLayer l) async {
+            final ctl = TextEditingController(text: l.name);
+            final name = await showDialog<String>(
+              context: context,
+              builder: (ctx) => AlertDialog(
+                backgroundColor: _paper,
+                title: Text('Rename layer', style: TextStyle(color: _ink)),
+                content: TextField(controller: ctl, autofocus: true, style: TextStyle(color: AppTheme.inkText)),
+                actions: [
+                  TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+                  TextButton(onPressed: () => Navigator.pop(ctx, ctl.text.trim()), child: const Text('Rename')),
+                ],
+              ),
+            );
+            if (name != null && name.isNotEmpty) act(() => canvas.updateLayer(l.id, name: name));
+          }
+
+          Future<void> delete(CanvasLayer l) async {
+            final ok = await showDialog<bool>(
+              context: context,
+              builder: (ctx) => AlertDialog(
+                backgroundColor: _paper,
+                title: Text('Delete "${l.name}"?', style: TextStyle(color: _ink)),
+                content: Text('Everything on it will be removed.', style: TextStyle(color: AppTheme.inkText)),
+                actions: [
+                  TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+                  TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Delete')),
+                ],
+              ),
+            );
+            if (ok == true) act(() => canvas.deleteLayer(l.id));
+          }
+
+          final layers = canvas.layers.reversed.toList(); // top first
+          return SafeArea(
+            child: Container(
+              margin: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 8, 8, 12),
+              decoration: BoxDecoration(color: AppTheme.surface, borderRadius: BorderRadius.circular(20)),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text('Layers',
+                              style: TextStyle(color: AppTheme.inkText, fontWeight: FontWeight.w600, fontSize: 16)),
+                        ),
+                        TextButton.icon(
+                          onPressed: () => act(canvas.addLayer),
+                          icon: Icon(Icons.add, color: AppTheme.inkText),
+                          label: Text('New layer', style: TextStyle(color: AppTheme.inkText)),
+                        ),
+                        TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: Text('Done', style: TextStyle(color: AppTheme.inkText, fontWeight: FontWeight.w600)),
+                        ),
+                      ],
+                    ),
+                    for (final l in layers)
+                      Container(
+                        margin: const EdgeInsets.only(top: 6, right: 8),
+                        decoration: BoxDecoration(
+                          color: l.id == canvas.activeLayer ? AppTheme.primary.withValues(alpha: 0.10) : null,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: l.id == canvas.activeLayer ? AppTheme.primary : AppTheme.divider),
+                        ),
+                        child: Column(
+                          children: [
+                            Row(
+                              children: [
+                                IconButton(
+                                  tooltip: l.visible ? 'Hide ${l.name}' : 'Show ${l.name}',
+                                  icon: Icon(l.visible ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                                      color: AppTheme.inkText),
+                                  onPressed: () => act(() => canvas.updateLayer(l.id, visible: !l.visible)),
+                                ),
+                                Expanded(
+                                  child: InkWell(
+                                    onTap: () => act(() => canvas.setActiveLayer(l.id)),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(vertical: 12),
+                                      child: Text(l.name,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                              color: AppTheme.inkText,
+                                              fontWeight:
+                                                  l.id == canvas.activeLayer ? FontWeight.w700 : FontWeight.w500)),
+                                    ),
+                                  ),
+                                ),
+                                IconButton(
+                                  tooltip: 'Move ${l.name} up',
+                                  icon: Icon(Icons.arrow_upward, color: AppTheme.inkTextSoft, size: 20),
+                                  onPressed: l == layers.first ? null : () => act(() => canvas.moveLayer(l.id, 1)),
+                                ),
+                                IconButton(
+                                  tooltip: 'Move ${l.name} down',
+                                  icon: Icon(Icons.arrow_downward, color: AppTheme.inkTextSoft, size: 20),
+                                  onPressed: l == layers.last ? null : () => act(() => canvas.moveLayer(l.id, -1)),
+                                ),
+                              ],
+                            ),
+                            if (l.id == canvas.activeLayer)
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(12, 0, 8, 6),
+                                // its own Material: the switch's ripple shows on the tinted row
+                                child: Material(
+                                  type: MaterialType.transparency,
+                                  child: Column(
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Text('Opacity', style: TextStyle(color: AppTheme.inkTextSoft, fontSize: 12)),
+                                        Expanded(
+                                          child: Slider(
+                                            value: l.opacity,
+                                            activeColor: AppTheme.primary,
+                                            onChanged: (v) => act(() => canvas.updateLayer(l.id, opacity: v)),
+                                          ),
+                                        ),
+                                        Text('${(l.opacity * 100).round()}%',
+                                            style: TextStyle(color: AppTheme.inkTextSoft, fontSize: 12)),
+                                      ],
+                                    ),
+                                    SwitchListTile(
+                                      contentPadding: EdgeInsets.zero,
+                                      dense: true,
+                                      title: Text('Mask', style: TextStyle(color: AppTheme.inkText)),
+                                      subtitle: Text('The brush hides parts of this layer; the eraser brings them back',
+                                          style: TextStyle(color: AppTheme.inkTextSoft, fontSize: 12)),
+                                      value: canvas.maskMode,
+                                      activeThumbColor: AppTheme.primary,
+                                      onChanged: (v) => act(() {
+                                        canvas.maskMode = v;
+                                        if (v && _brushSettings.style != BrushStyle.eraser) _applyTool(BrushStyle.pen);
+                                      }),
+                                    ),
+                                    Row(
+                                      children: [
+                                        TextButton(onPressed: () => rename(l), child: const Text('Rename')),
+                                        if (canvas.layers.length > 1)
+                                          TextButton(onPressed: () => delete(l), child: const Text('Delete')),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+    if (mounted) setState(() {}); // e.g. the mask label
   }
 
   /// The voice note (top bar): a crimson dot shows a note is attached.
