@@ -38,7 +38,9 @@ class PaintResult {
   final Uint8List? audio;
   /// False when a free drawing was closed unsaved: kept as a draft.
   final bool saved;
-  const PaintResult({this.display, this.canvas, this.audio, this.saved = true});
+  /// The entry it was saved as (a renamed free drawing is a new entry).
+  final int? savedAs;
+  const PaintResult({this.display, this.canvas, this.audio, this.saved = true, this.savedAs});
 }
 
 class PaintScreen extends StatefulWidget {
@@ -64,6 +66,15 @@ class PaintScreen extends StatefulWidget {
   /// Basic, Standard or Advanced tools; from Settings unless given.
   final DrawingLevel? level;
 
+  /// A free drawing: saving asks for its title (starting from
+  /// [meditationTitle], e.g. "My Drawing").
+  final bool asksTitle;
+
+  /// A free drawing already in the Journal, opened again: saving it under
+  /// the same name replaces it (after asking); under a new name it becomes a
+  /// new drawing, leaving the first as it was.
+  final bool savedBefore;
+
   const PaintScreen({
     super.key,
     required this.meditationId,
@@ -76,6 +87,8 @@ class PaintScreen extends StatefulWidget {
     this.initialAudio,
     this.keepsDraft = false,
     this.level,
+    this.asksTitle = false,
+    this.savedBefore = false,
   });
 
   @override
@@ -456,8 +469,95 @@ class _PaintScreenState extends State<PaintScreen> {
   }
 
 
+  /// Saving a drawing under its own name again: replace it?
+  Future<bool> _confirmReplace(String title) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        scrollable: true,
+        backgroundColor: _paper,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text('Replace "$title"?', style: TextStyle(color: _ink, fontWeight: FontWeight.bold)),
+        content: Text(
+            'This saves over your saved drawing. To keep both, save this one with a new name.',
+            style: TextStyle(color: AppTheme.inkText)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text('Cancel', style: TextStyle(color: AppTheme.inkTextSoft)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text('Replace', style: TextStyle(color: _ink, fontWeight: FontWeight.w600)),
+          ),
+        ],
+      ),
+    );
+    return ok == true;
+  }
+
+  /// Asks for a free drawing's title; null if cancelled.
+  Future<String?> _askTitle() async {
+    final ctl = TextEditingController(text: widget.meditationTitle);
+    ctl.selection = TextSelection(baseOffset: 0, extentOffset: ctl.text.length); // type to replace
+    final title = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        scrollable: true,
+        backgroundColor: _paper,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text('Name your drawing', style: TextStyle(color: _ink, fontWeight: FontWeight.bold)),
+        content: TextField(
+          controller: ctl,
+          autofocus: true,
+          textCapitalization: TextCapitalization.sentences,
+          maxLength: 60,
+          style: TextStyle(color: AppTheme.inkText),
+          cursorColor: AppTheme.inkText,
+          decoration: InputDecoration(
+            hintText: 'My Drawing',
+            counterText: '',
+            enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: AppTheme.inkTextMuted)),
+            focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: AppTheme.inkText, width: 1.5)),
+          ),
+          onSubmitted: (v) => Navigator.of(ctx).pop(v),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text('Cancel', style: TextStyle(color: AppTheme.inkTextSoft)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(ctl.text),
+            child: Text('Save', style: TextStyle(color: _ink, fontWeight: FontWeight.w600)),
+          ),
+        ],
+      ),
+    );
+    if (title == null) return null;
+    final t = title.trim();
+    return t.isEmpty ? 'My Drawing' : t;
+  }
+
   Future<void> _onSave() async {
     if (_isSaving) return;
+    // a free drawing is named as it's saved
+    String? title;
+    var sessionTime = widget.sessionTime;
+    if (widget.asksTitle) {
+      _canvasKey.currentState?.finishEditing();
+      title = await _askTitle();
+      if (title == null || !mounted) return; // cancelled: keep drawing
+      if (widget.savedBefore) {
+        if (title == widget.meditationTitle) {
+          // the same name: save over the saved one, once confirmed
+          if (!await _confirmReplace(title) || !mounted) return;
+        } else {
+          // a new name: a new drawing; the saved one stays as it was
+          sessionTime = DateTime.now().millisecondsSinceEpoch;
+        }
+      }
+    }
 
     setState(() => _isSaving = true);
 
@@ -467,12 +567,13 @@ class _PaintScreenState extends State<PaintScreen> {
       if (imageData != null) {
         await _databaseService.saveDrawing(
           meditationId: widget.meditationId,
-          meditationTitle: widget.meditationTitle,
-          sessionTime: widget.sessionTime,
+          meditationTitle: title ?? widget.meditationTitle,
+          sessionTime: sessionTime,
           drawingIndex: widget.drawingIndex,
-          drawingName: widget.drawingName,
+          drawingName: title ?? widget.drawingName,
           drawing: imageData,
           audio: _audioData,
+          updateTitle: title != null,
         );
 
         // prepare the version shown back in the meditation (no sheet colour,
@@ -484,6 +585,7 @@ class _PaintScreenState extends State<PaintScreen> {
             display: display,
             canvas: _canvasKey.currentState?.snapshot(),
             audio: _audioData,
+            savedAs: sessionTime,
           ));
         }
       } else {

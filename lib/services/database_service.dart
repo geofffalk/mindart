@@ -127,6 +127,8 @@ class DatabaseService {
     required String? drawingName,
     required Uint8List drawing,
     Uint8List? audio,
+    /// Also rename an existing entry (a free drawing given a new title).
+    bool updateTitle = false,
   }) async {
     final db = await database;
     
@@ -147,6 +149,7 @@ class DatabaseService {
     );
 
     if (existing.isNotEmpty) {
+      if (updateTitle) values['meditation_title'] = meditationTitle;
       await db.update(
         _tableName,
         values,

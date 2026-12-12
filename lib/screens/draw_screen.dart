@@ -6,6 +6,8 @@ import '../config/theme.dart';
 import '../models/saved_session.dart';
 import '../services/drawing_store.dart';
 import '../widgets/paint_canvas.dart';
+import '../services/database_service.dart';
+import 'gallery_screen.dart';
 import 'paint_screen.dart';
 
 /// The Draw tab: drawing straight away, without a meditation. A drawing is
@@ -14,8 +16,11 @@ import 'paint_screen.dart';
 class DrawScreen extends StatefulWidget {
   /// Where drawings are kept (tests pass their own).
   final DrawingStore? store;
+  /// The Journal's entries, and deleting one (tests pass their own).
+  final Future<List<SavedSession>> Function()? loadSessions;
+  final Future<void> Function(int sessionTime)? deleteSession;
 
-  const DrawScreen({super.key, this.store});
+  const DrawScreen({super.key, this.store, this.loadSessions, this.deleteSession});
 
   @override
   State<DrawScreen> createState() => _DrawScreenState();
@@ -25,6 +30,8 @@ class _DrawScreenState extends State<DrawScreen> {
   late final DrawingStore _store = widget.store ?? DrawingStore();
   bool _hasDraft = false;
   Uint8List? _draftPreview;
+  /// The five most recent free drawings, newest first.
+  List<SavedSession> _recent = const [];
 
   @override
   void initState() {
@@ -32,7 +39,62 @@ class _DrawScreenState extends State<DrawScreen> {
     _loadDraft();
   }
 
+  Future<void> _loadRecent() async {
+    List<SavedSession> all;
+    try {
+      all = await (widget.loadSessions ?? DatabaseService().getAllSessions)();
+    } catch (e) {
+      all = const [];
+    }
+    final free = all.where((s) => s.isFreeDrawing && s.validDrawings.isNotEmpty).toList()
+      ..sort((a, b) => b.sessionTime.compareTo(a.sessionTime));
+    if (mounted) setState(() => _recent = free.take(5).toList());
+  }
+
+  /// Swiped away: asks first (it's permanent), then deletes it from the
+  /// Journal too.
+  Future<bool> _confirmDelete(SavedSession s) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppTheme.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text('Delete "${s.displayTitle}"?', style: TextStyle(color: AppTheme.inkText)),
+        content: Text('It will be removed from your Journal. This can\'t be undone.',
+            style: TextStyle(color: AppTheme.inkTextSoft)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text('Cancel', style: TextStyle(color: AppTheme.inkTextSoft)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text('Delete', style: TextStyle(color: AppTheme.highlight, fontWeight: FontWeight.w600)),
+          ),
+        ],
+      ),
+    );
+    return ok == true;
+  }
+
+  Future<void> _delete(SavedSession s) async {
+    setState(() => _recent = [for (final r in _recent) if (r.sessionTime != s.sessionTime) r]);
+    await (widget.deleteSession ?? DatabaseService().deleteSession)(s.sessionTime);
+    await _store.delete(DrawingStore.nameFor(s.sessionTime));
+    await _loadRecent(); // the next most recent moves up
+  }
+
+  Future<void> _openRecent(SavedSession s) async {
+    if (await editFreeDrawing(context, s, store: _store)) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Saved to your Journal')));
+      }
+      await _loadRecent();
+    }
+  }
+
   Future<void> _loadDraft() async {
+    _loadRecent();
     final has = await _store.exists(DrawingStore.draft);
     final preview = has ? await _store.preview(DrawingStore.draft) : null;
     if (mounted) {
@@ -49,13 +111,14 @@ class _DrawScreenState extends State<DrawScreen> {
     final result = await Navigator.of(context).push<PaintResult>(MaterialPageRoute(
       builder: (_) => PaintScreen(
         meditationId: SavedSession.freeDrawingId,
-        meditationTitle: 'Drawing',
+        meditationTitle: 'My Drawing',
         sessionTime: id,
         drawingIndex: 1,
-        drawingName: 'Drawing',
+        drawingName: 'My Drawing',
         initialCanvas: initial,
         initialAudio: audio,
         keepsDraft: true,
+        asksTitle: true,
       ),
     ));
     if (result == null) return;
@@ -139,7 +202,7 @@ class _DrawScreenState extends State<DrawScreen> {
               Text('Draw',
                   style: text.displayMedium?.copyWith(fontWeight: FontWeight.bold, color: AppTheme.inkText)),
               const SizedBox(height: 4),
-              Text('Draw whatever you like. Saved drawings go to your Journal.',
+              Text('Draw whatever you like.',
                   style: text.bodyMedium?.copyWith(color: AppTheme.inkTextSoft)),
               const SizedBox(height: 24),
               if (_hasDraft) ...[
@@ -206,6 +269,24 @@ class _DrawScreenState extends State<DrawScreen> {
                   ],
                 ),
               ),
+              if (_recent.isNotEmpty) ...[
+                const SizedBox(height: 28),
+                Text('Recent drawings',
+                    style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600, color: AppTheme.inkText)),
+                const SizedBox(height: 10),
+                for (final r in _recent) ...[
+                  // swipe either way to delete (asks first)
+                  Dismissible(
+                    key: ValueKey(r.sessionTime),
+                    confirmDismiss: (_) => _confirmDelete(r),
+                    onDismissed: (_) => _delete(r),
+                    background: _deleteBackground(Alignment.centerLeft),
+                    secondaryBackground: _deleteBackground(Alignment.centerRight),
+                    child: _RecentDrawing(session: r, onTap: () => _openRecent(r)),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+              ],
             ],
           ),
         ),
@@ -218,8 +299,9 @@ class _DrawScreenState extends State<DrawScreen> {
 class _Card extends StatelessWidget {
   final VoidCallback onTap;
   final Widget child;
+  final EdgeInsets padding;
 
-  const _Card({required this.onTap, required this.child});
+  const _Card({required this.onTap, required this.child, this.padding = const EdgeInsets.all(20)});
 
   @override
   Widget build(BuildContext context) {
@@ -230,7 +312,7 @@ class _Card extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+          padding: padding,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
             border: AppTheme.isNeon
@@ -242,4 +324,62 @@ class _Card extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Shown behind a drawing being swiped away.
+Widget _deleteBackground(Alignment side) => Container(
+      alignment: side,
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      decoration: BoxDecoration(color: AppTheme.highlight, borderRadius: BorderRadius.circular(20)),
+      child: const Icon(Icons.delete_outline, color: Colors.white),
+    );
+
+/// A recent free drawing in the list: its picture, title and date; tap to
+/// carry on drawing.
+class _RecentDrawing extends StatelessWidget {
+  final SavedSession session;
+  final VoidCallback onTap;
+
+  const _RecentDrawing({required this.session, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return _Card(
+      onTap: onTap,
+      padding: const EdgeInsets.all(10),
+      child: Row(
+        children: [
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              color: AppTheme.sheet,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: AppTheme.inkText.withValues(alpha: 0.12)),
+            ),
+            clipBehavior: Clip.antiAlias,
+            padding: const EdgeInsets.all(4),
+            child: Image.memory(session.validDrawings.first, fit: BoxFit.contain),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(session.displayTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: AppTheme.inkText, fontWeight: FontWeight.w600, fontSize: 15)),
+                const SizedBox(height: 2),
+                Text(_date(session.sessionDate), style: TextStyle(color: AppTheme.inkTextSoft, fontSize: 12)),
+              ],
+            ),
+          ),
+          Icon(Icons.chevron_right, color: AppTheme.inkTextSoft),
+        ],
+      ),
+    );
+  }
+
+  static String _date(DateTime d) => '${d.day}/${d.month}/${d.year}';
 }

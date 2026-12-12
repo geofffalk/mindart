@@ -299,7 +299,9 @@ class SessionDetailScreen extends StatelessWidget {
                       padding: const EdgeInsets.all(24),
                       child: Column(
                         children: [
-                          if (label != null && label.isNotEmpty) ...[
+                          // a drawing's own label (e.g. "Feet"), unless it just
+                          // repeats the title (a free drawing's is its title)
+                          if (label != null && label.isNotEmpty && label != session.displayTitle) ...[
                             Text(
                               label,
                               style: Theme.of(context).textTheme.titleLarge,
@@ -337,11 +339,14 @@ class SessionDetailScreen extends StatelessWidget {
                               ],
                             ),
                           ),
-                          const SizedBox(height: 16),
-                          Text(
-                            '${index + 1} of ${drawings.length}',
-                            style: Theme.of(context).textTheme.bodyMedium,
-                          ),
+                          // "2 of 3" only when there's more than one to swipe through
+                          if (drawings.length > 1) ...[
+                            const SizedBox(height: 16),
+                            Text(
+                              '${index + 1} of ${drawings.length}',
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                          ],
                         ],
                       ),
                     );
@@ -356,34 +361,48 @@ class SessionDetailScreen extends StatelessWidget {
 
   /// Reopens a free drawing for editing; saving replaces it in the Journal.
   Future<void> _edit(BuildContext context) async {
-    final store = DrawingStore();
-    final name = DrawingStore.nameFor(session.sessionTime);
-    final snap = await store.load(name);
-    if (!context.mounted) return;
-    if (snap == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('This drawing can\'t be edited')),
-      );
-      return;
+    if (await editFreeDrawing(context, session) && context.mounted) {
+      Navigator.of(context).pop(true); // the Journal reloads
     }
-    final audio = session.audioRecordings.isNotEmpty ? session.audioRecordings.first : null;
-    final result = await Navigator.of(context).push<PaintResult>(MaterialPageRoute(
-      builder: (_) => PaintScreen(
-        meditationId: session.meditationId,
-        meditationTitle: session.meditationTitle,
-        sessionTime: session.sessionTime,
-        drawingIndex: 1,
-        drawingName: session.meditationTitle,
-        initialCanvas: snap,
-        initialAudio: audio,
-      ),
-    ));
-    if (result == null || !result.saved || result.canvas == null) return;
-    await store.save(name, result.canvas!, audio: result.audio, preview: result.display);
-    if (context.mounted) Navigator.of(context).pop(true); // the Journal reloads
   }
 }
 
+
+/// Opens a free drawing (Draw tab) to carry on editing it; saving (which
+/// asks for its title) replaces it in the Journal. True if it was saved.
+/// Meditation drawings are never edited this way.
+Future<bool> editFreeDrawing(BuildContext context, SavedSession session, {DrawingStore? store}) async {
+  assert(session.isFreeDrawing);
+  store ??= DrawingStore();
+  final name = DrawingStore.nameFor(session.sessionTime);
+  final snap = await store.load(name);
+  if (!context.mounted) return false;
+  if (snap == null) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('This drawing can\'t be edited')),
+    );
+    return false;
+  }
+  final audio = session.audioRecordings.isNotEmpty ? session.audioRecordings.first : null;
+  final result = await Navigator.of(context).push<PaintResult>(MaterialPageRoute(
+    builder: (_) => PaintScreen(
+      meditationId: session.meditationId,
+      meditationTitle: session.meditationTitle,
+      sessionTime: session.sessionTime,
+      drawingIndex: 1,
+      drawingName: session.meditationTitle,
+      initialCanvas: snap,
+      initialAudio: audio,
+      asksTitle: true,
+      // same name: replaces it (asked first); new name: a new drawing
+      savedBefore: true,
+    ),
+  ));
+  if (result == null || !result.saved || result.canvas == null) return false;
+  await store.save(DrawingStore.nameFor(result.savedAs ?? session.sessionTime), result.canvas!,
+      audio: result.audio, preview: result.display);
+  return true;
+}
 
 /// Shares a session's drawings; if it has voice notes, asks whether to
 /// include them (each next to its drawing).
