@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'dart:io';
+import 'paint_screen.dart';
+import '../services/drawing_store.dart';
 import '../config/theme.dart';
 import '../models/saved_session.dart';
 import '../services/database_service.dart';
@@ -28,6 +30,12 @@ class _GalleryScreenState extends State<GalleryScreen> {
   List<SavedSession> _sessions = [];
   bool _isLoading = true;
   bool _isEditMode = false;
+  /// Which entries show: null = all, false = meditations, true = drawings.
+  bool? _drawingsOnly;
+
+  List<SavedSession> get _shown => _drawingsOnly == null
+      ? _sessions
+      : _sessions.where((s) => s.isFreeDrawing == _drawingsOnly).toList();
 
   @override
   void initState() {
@@ -59,14 +67,18 @@ class _GalleryScreenState extends State<GalleryScreen> {
       // In edit mode, tapping deletes
       _deleteSession(session);
     } else {
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (context) => SessionDetailScreen(
-            session: session,
-            visualTheme: widget.visualTheme,
-          ),
-        ),
-      );
+      Navigator.of(context)
+          .push<bool>(
+            MaterialPageRoute(
+              builder: (context) => SessionDetailScreen(
+                session: session,
+                visualTheme: widget.visualTheme,
+              ),
+            ),
+          )
+          .then((edited) {
+        if (edited == true) _loadSessions(); // a free drawing was edited
+      });
     }
   }
 
@@ -131,6 +143,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
 
     if (confirm == true) {
       await _databaseService.deleteSession(session.sessionTime);
+      if (session.isFreeDrawing) await DrawingStore().delete(DrawingStore.nameFor(session.sessionTime));
       _loadSessions();
     }
   }
@@ -150,7 +163,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                    Text(
-                    'Drawings',
+                    'Journal',
                     style: Theme.of(context).textTheme.displayMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: isDark ? Colors.white : AppTheme.inkText,
@@ -158,7 +171,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${_sessions.length} ${_sessions.length == 1 ? 'session' : 'sessions'}',
+                    '${_sessions.length} ${_sessions.length == 1 ? 'entry' : 'entries'}',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: isDark ? Colors.white60 : AppTheme.inkTextSoft,
                     ),
@@ -179,17 +192,41 @@ class _GalleryScreenState extends State<GalleryScreen> {
             ],
           ),
         );
+    // All / Meditations / Drawings
+    Widget chip(String label, bool? value) => Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: ChoiceChip(
+            label: Text(label),
+            selected: _drawingsOnly == value,
+            onSelected: (_) => setState(() => _drawingsOnly = value),
+            showCheckmark: false,
+            selectedColor: AppTheme.primary,
+            labelStyle: TextStyle(
+              color: _drawingsOnly == value ? (isDark ? Colors.black : Colors.white) : AppTheme.inkText,
+              fontWeight: FontWeight.w600,
+            ),
+            backgroundColor: AppTheme.surface,
+            side: BorderSide(color: AppTheme.divider),
+          ),
+        );
+    final filters = _sessions.any((s) => s.isFreeDrawing) && _sessions.any((s) => !s.isFreeDrawing)
+        ? Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
+            child: Wrap(children: [chip('All', null), chip('Meditations', false), chip('Drawings', true)]),
+          )
+        : const SizedBox.shrink();
+    final top = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [header, filters]);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
           child: _isLoading
-              ? Column(children: [header, const Expanded(child: Center(child: CircularProgressIndicator()))])
+              ? Column(children: [top, const Expanded(child: Center(child: CircularProgressIndicator()))])
               : RefreshIndicator(
                   onRefresh: _loadSessions,
                   child: GalleryGrid(
-                    header: header,
-                    sessions: _sessions,
+                    header: top,
+                    sessions: _shown,
                     onSessionTap: _onSessionTap,
                     onSessionLongPress: _onSessionLongPress,
                     isEditMode: _isEditMode,
@@ -224,6 +261,14 @@ class SessionDetailScreen extends StatelessWidget {
         iconTheme: IconThemeData(color: visualTheme == AppVisualTheme.blueNeon ? Colors.white : AppTheme.inkText),
         title: Text(session.displayTitle, style: TextStyle(color: visualTheme == AppVisualTheme.blueNeon ? Colors.white : AppTheme.inkText)),
         actions: [
+          // a free drawing (from the Draw tab) can be edited again;
+          // meditation drawings never can, once their meditation is over
+          if (session.isFreeDrawing)
+            IconButton(
+              tooltip: 'Edit',
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () => _edit(context),
+            ),
           // Builder: the share sheet is anchored to this button (iOS needs it)
           Builder(
             builder: (buttonContext) => IconButton(
@@ -308,6 +353,35 @@ class SessionDetailScreen extends StatelessWidget {
   }
 
   Future<void> _shareDrawings(BuildContext context) => shareSessionFiles(context, session);
+
+  /// Reopens a free drawing for editing; saving replaces it in the Journal.
+  Future<void> _edit(BuildContext context) async {
+    final store = DrawingStore();
+    final name = DrawingStore.nameFor(session.sessionTime);
+    final snap = await store.load(name);
+    if (!context.mounted) return;
+    if (snap == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('This drawing can\'t be edited')),
+      );
+      return;
+    }
+    final audio = session.audioRecordings.isNotEmpty ? session.audioRecordings.first : null;
+    final result = await Navigator.of(context).push<PaintResult>(MaterialPageRoute(
+      builder: (_) => PaintScreen(
+        meditationId: session.meditationId,
+        meditationTitle: session.meditationTitle,
+        sessionTime: session.sessionTime,
+        drawingIndex: 1,
+        drawingName: session.meditationTitle,
+        initialCanvas: snap,
+        initialAudio: audio,
+      ),
+    ));
+    if (result == null || !result.saved || result.canvas == null) return;
+    await store.save(name, result.canvas!, audio: result.audio, preview: result.display);
+    if (context.mounted) Navigator.of(context).pop(true); // the Journal reloads
+  }
 }
 
 

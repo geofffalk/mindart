@@ -879,7 +879,8 @@ class PaintCanvasState extends State<PaintCanvas> {
           setState(() {
             _gestureItem = _addItem(ShapeItem(
                 kind: st.kind, a: w0, b: w0, color: st.color, opacity: st.opacity,
-                filled: st.filled, strokeWidth: st.strokeWidth));
+                filled: st.filled, strokeWidth: st.strokeWidth,
+                fillPhoto: st.fillsWithPhoto ? st.photo : null));
             _selected = _gestureItem;
           });
           _gestureOrig = _items[_gestureItem!];
@@ -1384,12 +1385,20 @@ class PaintCanvasState extends State<PaintCanvas> {
     
     if (x < 0 || x >= width || y < 0 || y >= height) return;
     
-    // Capture current canvas state
-    final boundary = _canvasKey.currentContext?.findRenderObject() 
-        as RenderRepaintBoundary?;
-    if (boundary == null) return;
-    
-    final image = await boundary.toImage(pixelRatio: 1.0);
+    // The lines that make the areas, as on screen: strokes, text, shape
+    // outlines and solid shapes. Earlier fills and photos are left out, so
+    // tapping a filled area refills the whole area (a photo's many colours
+    // would otherwise break it into fragments).
+    final rec = ui.PictureRecorder();
+    PaintCanvasPainter(
+      paths: _paths,
+      fills: const [],
+      operationHistory: [for (final op in _operationHistory) if (op != 'fill') op],
+      items: [for (final i in _items) i is ShapeItem ? i.forBoundaries() : i],
+      scale: _scale,
+      offset: _offset,
+    ).paint(Canvas(rec), _canvasSize!);
+    final image = await rec.endRecording().toImage(width, height);
     final byteData = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
     if (byteData == null) return;
     
@@ -1477,14 +1486,8 @@ class PaintCanvasState extends State<PaintCanvas> {
     final si = _shapeFilledBy(_toCanvas(point), region);
     if (si != null) {
       final shape = _items[si] as ShapeItem;
-      final ShapeItem next;
-      if (shape.filled && photo == null) {
-        next = shape.copyWith(color: _brushSettings.color, opacity: _brushSettings.opacity);
-      } else {
-        next = shape
-            .copyWith(filled: false)
-            .withInsideFill(colour: _brushSettings.color, photo: photo, opacity: _brushSettings.opacity);
-      }
+      final next =
+          shape.withInsideFill(colour: _brushSettings.color, photo: photo, opacity: _brushSettings.opacity);
       if (!mounted) return;
       setState(() {
         _record(si, shape);

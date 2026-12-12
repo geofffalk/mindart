@@ -9,7 +9,7 @@ import '../widgets/meditation_card.dart';
 import 'meditation_choice_screen.dart';
 import 'gallery_screen.dart';
 import 'settings_screen.dart';
-import 'about_screen.dart';
+import 'draw_screen.dart';
 import '../services/settings_service.dart';
 
 /// Home screen showing list of available meditations
@@ -59,8 +59,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final landscape = MediaQuery.orientationOf(context) == Orientation.landscape;
     const tabs = [
       (0, Icons.self_improvement, 'Meditate'),
-      (1, Icons.folder_outlined, 'Drawings'),
-      (2, Icons.info_outline, 'About'),
+      (1, Icons.brush_outlined, 'Draw'),
+      (2, Icons.auto_stories_outlined, 'Journal'),
       (3, Icons.settings_outlined, 'Settings'),
     ];
     Widget tab(int i, IconData icon, String label) => _NavItem(
@@ -173,9 +173,9 @@ class _HomeScreenState extends State<HomeScreen> {
       case 0:
         return _buildMeditationList();
       case 1:
-        return GalleryScreen(visualTheme: _visualTheme);
+        return const DrawScreen();
       case 2:
-        return const AboutScreen();
+        return GalleryScreen(visualTheme: _visualTheme);
       case 3:
         return SettingsScreen(onThemeChanged: _refreshTheme);
       default:

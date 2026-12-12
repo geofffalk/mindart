@@ -4,9 +4,17 @@ import 'dart:typed_data';
 class SavedSession {
   final int? id;
   final int meditationId;
+
+  /// The meditation id of a free drawing (from the Draw tab): a journal entry
+  /// of its own, not from a meditation. Only these can be edited later.
+  static const freeDrawingId = -1;
+  bool get isFreeDrawing => meditationId == freeDrawingId;
+
   /// The name shown to people: just the meditation, without its version
-  /// ("Body Scan - Short" -> "Body Scan"; Relaxation is now "Quick Scan").
+  /// ("Body Scan - Short" -> "Body Scan"; Relaxation is now "Quick Scan");
+  /// a free drawing's own title.
   String get displayTitle {
+    if (isFreeDrawing) return meditationTitle;
     final main = meditationTitle.split(' - ').first.trim();
     return main == 'Relaxation' ? 'Quick Scan' : main;
   }

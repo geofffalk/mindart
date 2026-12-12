@@ -1000,7 +1000,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
       ),
     );
 
-    if (result != null && mounted) {
+    if (result != null && result.saved && mounted) {
       final index = _currentDrawingIndex;
       if (result.canvas != null) _drawingCanvas[index] = result.canvas!;
       if (result.audio != null) {

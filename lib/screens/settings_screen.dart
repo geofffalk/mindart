@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'about_screen.dart';
 import '../config/theme.dart';
 import '../services/settings_service.dart';
 import '../models/visual_theme.dart';
@@ -81,6 +82,42 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ),
                   ],
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              // About (was its own tab)
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 24),
+                decoration: BoxDecoration(
+                  color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white.withValues(alpha: 0.05) : AppTheme.surface,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white12 : Colors.black12),
+                ),
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: ListTile(
+                    leading: Icon(Icons.info_outline, color: AppTheme.inkText),
+                    title: Text('About Mind Art', style: TextStyle(color: AppTheme.inkText, fontWeight: FontWeight.w600)),
+                    subtitle: Text('Transformative Mindfulness and Dekyi-Lee Oldershaw',
+                        style: TextStyle(color: AppTheme.inkTextSoft, fontSize: 12)),
+                    trailing: Icon(Icons.chevron_right, color: AppTheme.inkTextSoft),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => Scaffold(
+                        extendBodyBehindAppBar: true,
+                        appBar: AppBar(
+                          backgroundColor: Colors.transparent,
+                          elevation: 0,
+                          scrolledUnderElevation: 0,
+                          foregroundColor: AppTheme.inkText,
+                          systemOverlayStyle: AppTheme.statusBarStyle,
+                        ),
+                        body: const AboutScreen(),
+                      ),
+                    )),
+                  ),
                 ),
               ),
 

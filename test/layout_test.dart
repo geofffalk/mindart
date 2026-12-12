@@ -1,3 +1,4 @@
+import 'dart:io';
 // Every main screen and panel must lay out without overflow, and without
 // breaking a word across lines, in portrait and landscape, on small and
 // large devices, in both styles. Text is measured with the app's real fonts.
@@ -14,6 +15,8 @@ import 'package:mindart_flutter/screens/about_screen.dart';
 import 'package:mindart_flutter/screens/home_screen.dart';
 import 'package:mindart_flutter/screens/meditation_choice_screen.dart';
 import 'package:mindart_flutter/screens/paint_screen.dart';
+import 'package:mindart_flutter/screens/draw_screen.dart';
+import 'package:mindart_flutter/services/drawing_store.dart';
 import 'package:mindart_flutter/screens/settings_screen.dart';
 import 'package:mindart_flutter/services/meditation_service.dart';
 import 'package:mindart_flutter/services/settings_service.dart';
@@ -102,6 +105,7 @@ void main() {
           options: [('Beginner', info('Body Scan - Long')), ('Advanced', info('Body Scan - Short'))],
         ),
     'paint': () => const PaintScreen(meditationId: 1, meditationTitle: 't', sessionTime: 1, drawingIndex: 0),
+    'draw': () => Scaffold(body: DrawScreen(store: DrawingStore(base: () async => Directory.systemTemp))),
     'voice note': () => const Scaffold(body: Align(alignment: Alignment.bottomCenter, child: AudioRecordDialog())),
   };
 

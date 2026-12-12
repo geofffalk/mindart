@@ -34,14 +34,14 @@ class GalleryGrid extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'No artwork yet',
+              'Your Journal is empty',
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 color: AppTheme.inkTextSoft,
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              'Complete a meditation to create your first piece',
+              'Drawings from your meditations, and anything you draw, appear here',
               style: Theme.of(context).textTheme.bodyMedium,
               textAlign: TextAlign.center,
             ),
@@ -212,6 +212,9 @@ class _GalleryItemState extends State<_GalleryItem>
                               ),
                             ),
                             const Spacer(),
+                            if (widget.session.isFreeDrawing)
+                              Icon(Icons.brush_outlined, size: 16, color: AppTheme.calmBlue)
+                            else
                             Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 8,

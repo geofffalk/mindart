@@ -1,0 +1,222 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
+
+import '../models/brush_settings.dart';
+import '../models/canvas_items.dart';
+import '../widgets/paint_canvas.dart';
+
+/// Keeps free drawings (the Draw tab) editable: each drawing's strokes,
+/// fills, text and shapes are saved in its own folder, so it can be reopened
+/// and carried on later. Meditation drawings are never stored this way: they
+/// can only be edited while their meditation is open.
+///
+/// A folder holds doc.json (strokes, items, order, frame), one PNG per fill
+/// and per photo inside a shape, and optionally the voice note
+/// (audio.aac) and a preview (preview.png).
+class DrawingStore {
+  /// The folder all drawings live in; the app's documents folder by default.
+  final Future<Directory> Function() _base;
+
+  DrawingStore({Future<Directory> Function()? base})
+      : _base = base ?? (() async => Directory('${(await getApplicationDocumentsDirectory()).path}/drawings'));
+
+  /// The draft: a free drawing left unfinished.
+  static const draft = 'draft';
+
+  /// The folder name of a saved free drawing.
+  static String nameFor(int sessionTime) => 'drawing_$sessionTime';
+
+  Future<Directory> _dir(String name) async => Directory('${(await _base()).path}/$name');
+
+  Future<bool> exists(String name) async => File('${(await _dir(name)).path}/doc.json').exists();
+
+  Future<void> delete(String name) async {
+    final dir = await _dir(name);
+    if (await dir.exists()) await dir.delete(recursive: true);
+  }
+
+  /// Saves [snap] (replacing anything saved under [name] before).
+  Future<void> save(String name, CanvasSnapshot snap, {Uint8List? audio, Uint8List? preview}) async {
+    final dir = await _dir(name);
+    // write to a fresh folder, then swap it in: a failed save never leaves
+    // a half-written drawing behind
+    final tmp = Directory('${dir.path}.saving');
+    if (await tmp.exists()) await tmp.delete(recursive: true);
+    await tmp.create(recursive: true);
+
+    Future<String> png(ui.Image image, String file) async {
+      final bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
+      await File('${tmp.path}/$file').writeAsBytes(bytes);
+      return file;
+    }
+
+    final fills = <Map<String, Object?>>[];
+    for (var i = 0; i < snap.fills.length; i++) {
+      final f = snap.fills[i];
+      fills.add({'file': await png(f.image, 'fill_$i.png'), 'rect': _rect(f.rect)});
+    }
+    final items = <Object?>[];
+    for (var i = 0; i < snap.items.length; i++) {
+      final item = snap.items[i];
+      switch (item) {
+        case null:
+          items.add(null);
+        case TextItem t:
+          items.add({
+            'type': 'text',
+            'text': t.text,
+            'origin': _offset(t.origin),
+            'size': t.fontSize,
+            'color': t.color.toARGB32(),
+            'opacity': t.opacity,
+            'font': t.font.name,
+            'bold': t.bold,
+            'italic': t.italic,
+          });
+        case ShapeItem sh:
+          items.add({
+            'type': 'shape',
+            'kind': sh.kind.name,
+            'a': _offset(sh.a),
+            'b': _offset(sh.b),
+            'color': sh.color.toARGB32(),
+            'opacity': sh.opacity,
+            'filled': sh.filled,
+            'width': sh.strokeWidth,
+            'fillColor': sh.fillColor?.toARGB32(),
+            'fillPhoto': sh.fillPhoto == null ? null : await png(sh.fillPhoto!, 'photo_$i.png'),
+            'fillOpacity': sh.fillOpacity,
+          });
+      }
+    }
+    final doc = {
+      'version': 1,
+      'world': [snap.worldSize.width, snap.worldSize.height],
+      'history': snap.history,
+      'paths': [
+        for (final p in snap.paths)
+          {
+            'points': [for (final q in p.points) ...[q.dx, q.dy]],
+            'times': p.times,
+            'pressures': p.pressures,
+            'style': p.settings.style.name,
+            'color': p.settings.color.toARGB32(),
+            'size': p.settings.size,
+            'opacity': p.settings.opacity,
+            'nib': p.settings.nib.name,
+          },
+      ],
+      'fills': fills,
+      'items': items,
+    };
+    await File('${tmp.path}/doc.json').writeAsString(jsonEncode(doc));
+    if (audio != null) await File('${tmp.path}/audio.aac').writeAsBytes(audio);
+    if (preview != null) await File('${tmp.path}/preview.png').writeAsBytes(preview);
+
+    if (await dir.exists()) await dir.delete(recursive: true);
+    await tmp.rename(dir.path);
+  }
+
+  /// The drawing saved under [name], or null if there is none (or it can't
+  /// be read).
+  Future<CanvasSnapshot?> load(String name) async {
+    try {
+      final dir = await _dir(name);
+      final doc = jsonDecode(await File('${dir.path}/doc.json').readAsString()) as Map<String, dynamic>;
+
+      Future<ui.Image> image(String file) async {
+        final codec = await ui.instantiateImageCodec(await File('${dir.path}/$file').readAsBytes());
+        return (await codec.getNextFrame()).image;
+      }
+
+      final paths = <DrawnPath>[
+        for (final p in (doc['paths'] as List).cast<Map<String, dynamic>>())
+          DrawnPath(
+            points: _offsets((p['points'] as List).cast<num>()),
+            times: (p['times'] as List).cast<int>(),
+            pressures: (p['pressures'] as List?)?.map((v) => (v as num).toDouble()).toList(),
+            complete: true,
+            settings: BrushSettings(
+              style: BrushStyle.values.byName(p['style'] as String),
+              color: Color(p['color'] as int),
+              size: (p['size'] as num).toDouble(),
+              opacity: (p['opacity'] as num).toDouble(),
+              nib: BrushNib.values.byName(p['nib'] as String),
+            ),
+          ),
+      ];
+      final fills = <FillOperation>[
+        for (final f in (doc['fills'] as List).cast<Map<String, dynamic>>())
+          FillOperation(image: await image(f['file'] as String), rect: _toRect(f['rect'] as List)),
+      ];
+      final items = <CanvasItem?>[];
+      for (final raw in doc['items'] as List) {
+        if (raw == null) {
+          items.add(null);
+          continue;
+        }
+        final m = raw as Map<String, dynamic>;
+        if (m['type'] == 'text') {
+          items.add(TextItem(
+            text: m['text'] as String,
+            origin: _toOffset(m['origin'] as List),
+            fontSize: (m['size'] as num).toDouble(),
+            color: Color(m['color'] as int),
+            opacity: (m['opacity'] as num).toDouble(),
+            font: TextFont.values.byName(m['font'] as String),
+            bold: m['bold'] as bool,
+            italic: m['italic'] as bool,
+          ));
+        } else {
+          final photo = m['fillPhoto'] as String?;
+          final fillColor = m['fillColor'] as int?;
+          items.add(ShapeItem(
+            kind: ShapeKind.values.byName(m['kind'] as String),
+            a: _toOffset(m['a'] as List),
+            b: _toOffset(m['b'] as List),
+            color: Color(m['color'] as int),
+            opacity: (m['opacity'] as num).toDouble(),
+            filled: m['filled'] as bool,
+            strokeWidth: (m['width'] as num).toDouble(),
+            fillColor: fillColor == null ? null : Color(fillColor),
+            fillPhoto: photo == null ? null : await image(photo),
+            fillOpacity: (m['fillOpacity'] as num).toDouble(),
+          ));
+        }
+      }
+      final world = (doc['world'] as List).cast<num>();
+      return CanvasSnapshot(
+        paths: paths,
+        fills: fills,
+        history: (doc['history'] as List).cast<String>(),
+        worldSize: Size(world[0].toDouble(), world[1].toDouble()),
+        items: items,
+      );
+    } catch (e) {
+      debugPrint('Could not open drawing $name: $e');
+      return null;
+    }
+  }
+
+  Future<Uint8List?> _file(String name, String file) async {
+    final f = File('${(await _dir(name)).path}/$file');
+    return await f.exists() ? f.readAsBytes() : null;
+  }
+
+  Future<Uint8List?> audio(String name) => _file(name, 'audio.aac');
+  Future<Uint8List?> preview(String name) => _file(name, 'preview.png');
+
+  static List<double> _offset(Offset o) => [o.dx, o.dy];
+  static Offset _toOffset(List v) => Offset((v[0] as num).toDouble(), (v[1] as num).toDouble());
+  static List<double> _rect(Rect r) => [r.left, r.top, r.right, r.bottom];
+  static Rect _toRect(List v) => Rect.fromLTRB(
+      (v[0] as num).toDouble(), (v[1] as num).toDouble(), (v[2] as num).toDouble(), (v[3] as num).toDouble());
+  static List<Offset> _offsets(List<num> flat) => [
+        for (var i = 0; i + 1 < flat.length; i += 2) Offset(flat[i].toDouble(), flat[i + 1].toDouble()),
+      ];
+}

@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -243,6 +244,11 @@ class ShapeItem extends CanvasItem {
 
   bool get hasInsideFill => !filled && !kind.isLine && (fillColor != null || fillPhoto != null);
 
+  /// As the fill tool sees it when finding areas: outlines and solid
+  /// colour only (no photo or fill inside).
+  ShapeItem forBoundaries() => ShapeItem(
+      kind: kind, a: a, b: b, color: color, opacity: opacity, filled: filled, strokeWidth: strokeWidth);
+
   Rect get rect => Rect.fromPoints(a, b);
 
   double get _arrowHead => math.max(10, strokeWidth * 4);
@@ -281,26 +287,35 @@ class ShapeItem extends CanvasItem {
       return;
     }
     final outline = shapePath(kind, rect);
+    if (filled && fillPhoto != null) {
+      // a solid shape filled with a photo: the photo, no outline
+      canvas.drawPath(outline, _photoPaint(fillPhoto!, opacity));
+      return;
+    }
     if (hasInsideFill) {
-      final inside = Paint()..isAntiAlias = true;
       final photo = fillPhoto;
-      if (photo != null) {
-        // the photo covering the shape's box, centred
-        final r = rect;
-        final scale = math.max(r.width / photo.width, r.height / photo.height);
-        final m = Matrix4.identity()
-          ..translateByDouble(r.center.dx - photo.width * scale / 2, r.center.dy - photo.height * scale / 2, 0, 1)
-          ..scaleByDouble(scale, scale, 1, 1);
-        inside
-          ..shader = ImageShader(photo, TileMode.clamp, TileMode.clamp, m.storage,
-              filterQuality: FilterQuality.medium)
-          ..color = Color.fromRGBO(0, 0, 0, fillOpacity);
-      } else {
-        inside.color = fillColor!.withValues(alpha: fillOpacity);
-      }
-      canvas.drawPath(outline, inside);
+      canvas.drawPath(
+          outline,
+          photo != null
+              ? _photoPaint(photo, fillOpacity)
+              : (Paint()
+                ..isAntiAlias = true
+                ..color = fillColor!.withValues(alpha: fillOpacity)));
     }
     canvas.drawPath(outline, paint);
+  }
+
+  /// [photo] covering the shape's box, centred, at [alpha].
+  Paint _photoPaint(ui.Image photo, double alpha) {
+    final r = rect;
+    final scale = math.max(r.width / photo.width, r.height / photo.height);
+    final m = Matrix4.identity()
+      ..translateByDouble(r.center.dx - photo.width * scale / 2, r.center.dy - photo.height * scale / 2, 0, 1)
+      ..scaleByDouble(scale, scale, 1, 1);
+    return Paint()
+      ..isAntiAlias = true
+      ..shader = ImageShader(photo, TileMode.clamp, TileMode.clamp, m.storage, filterQuality: FilterQuality.medium)
+      ..color = Color.fromRGBO(0, 0, 0, alpha);
   }
 
   @override
@@ -335,19 +350,32 @@ class ShapeItem extends CanvasItem {
         fillOpacity: fillOpacity,
       );
 
-  /// Filled in with the fill tool: [colour], or [photo] if given.
-  ShapeItem withInsideFill({Color? colour, ui.Image? photo, required double opacity}) => ShapeItem(
-        kind: kind,
-        a: a,
-        b: b,
-        color: color,
-        opacity: this.opacity,
-        filled: filled,
-        strokeWidth: strokeWidth,
-        fillColor: photo == null ? colour : null,
-        fillPhoto: photo,
-        fillOpacity: opacity,
-      );
+  /// Filled in with the fill tool: [colour], or [photo] if given. A solid
+  /// shape stays solid: a colour becomes its colour, a photo its fill (no
+  /// outline appears); an outline shape gets the colour or photo inside.
+  ShapeItem withInsideFill({required Color colour, ui.Image? photo, required double opacity}) => filled
+      ? ShapeItem(
+          kind: kind,
+          a: a,
+          b: b,
+          color: photo == null ? colour : color,
+          opacity: opacity,
+          filled: true,
+          strokeWidth: strokeWidth,
+          fillPhoto: photo,
+        )
+      : ShapeItem(
+          kind: kind,
+          a: a,
+          b: b,
+          color: color,
+          opacity: this.opacity,
+          filled: false,
+          strokeWidth: strokeWidth,
+          fillColor: photo == null ? colour : null,
+          fillPhoto: photo,
+          fillOpacity: opacity,
+        );
 }
 
 // ---------------------------------------------------------------- tool settings
@@ -402,6 +430,10 @@ class ShapeToolSettings {
   final double opacity;
   final bool filled;
   final double strokeWidth;
+  /// Filled shapes: a photo instead of the colour (and its file, for the
+  /// toolbar and panel).
+  final ui.Image? photo;
+  final Uint8List? photoBytes;
 
   const ShapeToolSettings({
     this.kind = ShapeKind.circle,
@@ -409,7 +441,16 @@ class ShapeToolSettings {
     this.opacity = 1,
     this.filled = false,
     this.strokeWidth = 4,
+    this.photo,
+    this.photoBytes,
   });
+
+  /// Filled with a photo (or, with null, with the colour).
+  bool get fillsWithPhoto => filled && photo != null;
+
+  ShapeToolSettings withPhoto(ui.Image? photo, Uint8List? bytes) => ShapeToolSettings(
+      kind: kind, color: color, opacity: opacity, filled: filled, strokeWidth: strokeWidth,
+      photo: photo, photoBytes: bytes);
 
   ShapeToolSettings copyWith({
     ShapeKind? kind,
@@ -424,10 +465,17 @@ class ShapeToolSettings {
         opacity: opacity ?? this.opacity,
         filled: filled ?? this.filled,
         strokeWidth: strokeWidth ?? this.strokeWidth,
+        photo: photo,
+        photoBytes: photoBytes,
       );
 
   factory ShapeToolSettings.of(ShapeItem s) => ShapeToolSettings(
-      kind: s.kind, color: s.color, opacity: s.opacity, filled: s.filled, strokeWidth: s.strokeWidth);
+      kind: s.kind,
+      color: s.color,
+      opacity: s.opacity,
+      filled: s.filled,
+      strokeWidth: s.strokeWidth,
+      photo: s.filled ? s.fillPhoto : null);
 
   ShapeItem applyTo(ShapeItem s) {
     var b = s.b;
@@ -436,6 +484,18 @@ class ShapeToolSettings {
       final side = math.max((s.b - s.a).dx.abs(), (s.b - s.a).dy.abs());
       b = s.a + Offset(side * ((s.b - s.a).dx < 0 ? -1 : 1), side * ((s.b - s.a).dy < 0 ? -1 : 1));
     }
-    return s.copyWith(kind: kind, b: b, color: color, opacity: opacity, filled: filled, strokeWidth: strokeWidth);
+    final shaped = s.copyWith(kind: kind, b: b, color: color, opacity: opacity, filled: filled, strokeWidth: strokeWidth);
+    if (!filled) return shaped; // an outline keeps any fill put inside it
+    // solid: its colour, or the photo
+    return ShapeItem(
+      kind: kind,
+      a: shaped.a,
+      b: shaped.b,
+      color: color,
+      opacity: opacity,
+      filled: true,
+      strokeWidth: strokeWidth,
+      fillPhoto: photo,
+    );
   }
 }

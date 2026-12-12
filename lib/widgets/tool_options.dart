@@ -165,7 +165,24 @@ class ShapeOptions extends StatefulWidget {
   final ShapeToolSettings initial;
   final ValueChanged<ShapeToolSettings> onChanged;
 
-  const ShapeOptions({super.key, required this.initial, required this.onChanged});
+  /// Filled shapes: Colour or Photo, as the fill tool (all optional).
+  final ValueNotifier<bool>? usePhoto;
+  final Uint8List? photo;
+  final Future<Uint8List?> Function()? pickPhoto;
+  final ValueChanged<Uint8List>? onPhoto;
+  /// Set true while a filled shape uses a photo (the colour controls hide).
+  final ValueNotifier<bool>? colourHidden;
+
+  const ShapeOptions({
+    super.key,
+    required this.initial,
+    required this.onChanged,
+    this.usePhoto,
+    this.photo,
+    this.pickPhoto,
+    this.onPhoto,
+    this.colourHidden,
+  });
 
   @override
   State<ShapeOptions> createState() => _ShapeOptionsState();
@@ -174,9 +191,31 @@ class ShapeOptions extends StatefulWidget {
 class _ShapeOptionsState extends State<ShapeOptions> {
   late ShapeToolSettings _s = widget.initial;
 
+  @override
+  void initState() {
+    super.initState();
+    widget.usePhoto?.addListener(_syncHidden);
+    _syncHidden();
+  }
+
+  @override
+  void dispose() {
+    widget.usePhoto?.removeListener(_syncHidden);
+    super.dispose();
+  }
+
+  void _syncHidden() {
+    final hide = _s.filled && !_s.kind.isLine && (widget.usePhoto?.value ?? false);
+    if (widget.colourHidden != null && widget.colourHidden!.value != hide) {
+      // after this frame: listeners rebuild the panel
+      WidgetsBinding.instance.addPostFrameCallback((_) => widget.colourHidden!.value = hide);
+    }
+  }
+
   void _set(ShapeToolSettings s) {
     setState(() => _s = s);
     widget.onChanged(s);
+    _syncHidden();
   }
 
   @override
@@ -225,6 +264,16 @@ class _ShapeOptionsState extends State<ShapeOptions> {
               ),
           ],
         ),
+        // filled with a colour, or a photo
+        if (_s.filled && !_s.kind.isLine && widget.usePhoto != null) ...[
+          const SizedBox(height: 12),
+          FillSourceOptions(
+            usePhoto: widget.usePhoto!,
+            photo: widget.photo,
+            pickPhoto: widget.pickPhoto!,
+            onPhoto: widget.onPhoto!,
+          ),
+        ],
       ],
     );
   }

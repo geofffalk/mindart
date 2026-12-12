@@ -33,7 +33,9 @@ class PaintResult {
   /// Its strokes and fills, to reopen it for editing.
   final CanvasSnapshot? canvas;
   final Uint8List? audio;
-  const PaintResult({this.display, this.canvas, this.audio});
+  /// False when a free drawing was closed unsaved: kept as a draft.
+  final bool saved;
+  const PaintResult({this.display, this.canvas, this.audio, this.saved = true});
 }
 
 class PaintScreen extends StatefulWidget {
@@ -52,6 +54,10 @@ class PaintScreen extends StatefulWidget {
   final CanvasSnapshot? initialCanvas;
   final Uint8List? initialAudio;
 
+  /// A free drawing: closing it (✕ or Back) hands back what's there as a
+  /// draft (saved: false) instead of losing it.
+  final bool keepsDraft;
+
   const PaintScreen({
     super.key,
     required this.meditationId,
@@ -62,6 +68,7 @@ class PaintScreen extends StatefulWidget {
     this.underlay,
     this.initialCanvas,
     this.initialAudio,
+    this.keepsDraft = false,
   });
 
   @override
@@ -268,7 +275,6 @@ class _PaintScreenState extends State<PaintScreen> {
           _fillPhotoImage = (await codec.getNextFrame()).image;
         }
         _fillUsesPhoto = usePhoto.value && _fillPhotoImage != null;
-        usePhoto.dispose();
       }
       if (result == null) return;
       final (color, opacity, thickness, nib) = result;
@@ -313,6 +319,10 @@ class _PaintScreenState extends State<PaintScreen> {
       canvas?.resumeEditing();
     } else {
       var sh = selected is ShapeItem ? ShapeToolSettings.of(selected) : _shapeSettings;
+      final usePhoto = ValueNotifier(sh.fillsWithPhoto);
+      final colourHidden = ValueNotifier(false);
+      Uint8List? photo = selected is ShapeItem ? null : _shapeSettings.photoBytes;
+      final photoBefore = photo;
       final result = await showAdvancedColorPicker(
         context,
         title: 'Shape',
@@ -321,11 +331,32 @@ class _PaintScreenState extends State<PaintScreen> {
         currentThickness: sh.strokeWidth,
         thicknessLabel: 'Line width',
         recentColors: _recentColors,
-        options: ShapeOptions(initial: sh, onChanged: (v) => sh = v),
+        options: ShapeOptions(
+          initial: sh,
+          onChanged: (v) => sh = v,
+          usePhoto: usePhoto,
+          photo: photo,
+          pickPhoto: _pickPhoto,
+          onPhoto: (b) => photo = b,
+          colourHidden: colourHidden,
+        ),
+        colourHidden: colourHidden,
       );
       if (result == null || !mounted) return;
       final (color, opacity, width, _) = result;
       sh = sh.copyWith(color: color, opacity: opacity, strokeWidth: width);
+      // filled with a photo: the chosen one (a new choice is decoded), or
+      // the shape's own; otherwise none
+      if (sh.filled && usePhoto.value) {
+        if (photo != null && !identical(photo, photoBefore)) {
+          final codec = await ui.instantiateImageCodec(photo!);
+          sh = sh.withPhoto((await codec.getNextFrame()).image, photo);
+        } else if (sh.photo == null && _shapeSettings.photo != null) {
+          sh = sh.withPhoto(_shapeSettings.photo, _shapeSettings.photoBytes);
+        }
+      } else {
+        sh = sh.withPhoto(null, null);
+      }
       _shapeSettings = sh;
       _addRecent(color);
       if (selected is ShapeItem) canvas?.updateSelected((i) => sh.applyTo(i as ShapeItem));
@@ -452,7 +483,13 @@ class _PaintScreenState extends State<PaintScreen> {
     final bottomInset = MediaQuery.of(context).padding.bottom;
     final pad = MediaQuery.of(context).padding;
     final landscape = MediaQuery.orientationOf(context) == Orientation.landscape;
-    return DecoratedBox(
+    // a free drawing isn't lost by closing it, by any route: it's kept as a draft
+    return PopScope(
+      canPop: !widget.keepsDraft,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _close();
+      },
+      child: DecoratedBox(
       decoration: BoxDecoration(color: _chrome),
       child: Scaffold(
       backgroundColor: Colors.transparent,
@@ -469,7 +506,8 @@ class _PaintScreenState extends State<PaintScreen> {
         iconTheme: IconThemeData(color: _ink),
         leading: IconButton(
           icon: Icon(Icons.close),
-          onPressed: () => Navigator.of(context).pop(),
+          tooltip: 'Close',
+          onPressed: _close,
         ),
         title: Text(
           widget.drawingName ?? 'Your Expression',
@@ -592,7 +630,27 @@ class _PaintScreenState extends State<PaintScreen> {
         ],
       ),
       ),
+    ),
     );
+  }
+
+  /// Leaves the drawing screen. A free drawing is handed back as a draft
+  /// (with a preview for the Draw tab), so nothing is lost.
+  Future<void> _close() async {
+    if (!widget.keepsDraft) {
+      Navigator.of(context).pop();
+      return;
+    }
+    final canvas = _canvasKey.currentState;
+    final snap = canvas?.snapshot();
+    Uint8List? preview;
+    if (snap != null) {
+      final png = await canvas!.export();
+      if (png != null) preview = await extractDrawing(png);
+    }
+    if (mounted) {
+      Navigator.of(context).pop(PaintResult(saved: false, canvas: snap, audio: _audioData, display: preview));
+    }
   }
 
   Widget _buildFloatingToolbar() {
@@ -644,7 +702,7 @@ class _PaintScreenState extends State<PaintScreen> {
           mainAxisSize: MainAxisSize.min,
           spacing: 2,
           children: [
-            action(Icons.close, 'Close', () => Navigator.of(context).pop()),
+            action(Icons.close, 'Close', _close),
             _voiceNoteButton(),
             action(Icons.undo, 'Undo', _canUndo ? _onUndo : null),
             action(Icons.redo, 'Redo', _canRedo ? _onRedo : null),
@@ -762,6 +820,8 @@ class _PaintScreenState extends State<PaintScreen> {
             ),
             label: 'Shape',
             swatch: _shapeSettings.color.withValues(alpha: _shapeSettings.opacity),
+            swatchImage: _shapeSettings.fillsWithPhoto ? _shapeSettings.photoBytes : null,
+            swatchOpacity: _shapeSettings.opacity,
             vertical: vertical,
             isSelected: _brushSettings.style == BrushStyle.shape,
             onTool: () => _onToolTap(BrushStyle.shape),
