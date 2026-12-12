@@ -1,5 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/visual_theme.dart';
+import '../models/drawing_level.dart';
 
 /// Service for managing app settings with local persistence
 class SettingsService {
@@ -11,6 +12,7 @@ class SettingsService {
   
   static const String _keyGender = 'gender_preference';
   static const String _keyTheme = 'visual_theme';
+  static const String _keyDrawingLevel = 'drawing_level';
   static const String _defaultGender = 'woman';
   
   /// Initialize the settings service - must be called before use
@@ -35,6 +37,16 @@ class SettingsService {
   AppVisualTheme getTheme() {
     final name = _prefs?.getString(_keyTheme);
     return name == AppVisualTheme.blueNeon.name ? AppVisualTheme.blueNeon : AppVisualTheme.pencil;
+  }
+
+  /// How much the drawing tools offer; Standard unless chosen.
+  DrawingLevel getDrawingLevel() {
+    final level = DrawingLevel.values.asNameMap()[_prefs?.getString(_keyDrawingLevel)];
+    return level != null && level.available ? level : DrawingLevel.standard;
+  }
+
+  Future<void> setDrawingLevel(DrawingLevel level) async {
+    await _prefs?.setString(_keyDrawingLevel, level.name);
   }
 
   /// Set the visual theme (Paper or Neon Glow)

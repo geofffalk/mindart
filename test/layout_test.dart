@@ -15,6 +15,8 @@ import 'package:mindart_flutter/screens/about_screen.dart';
 import 'package:mindart_flutter/screens/home_screen.dart';
 import 'package:mindart_flutter/screens/meditation_choice_screen.dart';
 import 'package:mindart_flutter/screens/paint_screen.dart';
+import 'package:mindart_flutter/models/drawing_level.dart';
+import 'package:mindart_flutter/widgets/basic_colour_sheet.dart';
 import 'package:mindart_flutter/screens/draw_screen.dart';
 import 'package:mindart_flutter/services/drawing_store.dart';
 import 'package:mindart_flutter/screens/settings_screen.dart';
@@ -105,6 +107,7 @@ void main() {
           options: [('Beginner', info('Body Scan - Long')), ('Advanced', info('Body Scan - Short'))],
         ),
     'paint': () => const PaintScreen(meditationId: 1, meditationTitle: 't', sessionTime: 1, drawingIndex: 0),
+    'paint basic': () => const PaintScreen(meditationId: 1, meditationTitle: 't', sessionTime: 1, drawingIndex: 0, level: DrawingLevel.basic),
     'draw': () => Scaffold(body: DrawScreen(store: DrawingStore(base: () async => Directory.systemTemp))),
     'voice note': () => const Scaffold(body: Align(alignment: Alignment.bottomCenter, child: AudioRecordDialog())),
   };
@@ -115,6 +118,7 @@ void main() {
         recentColors: const [Colors.red, Colors.blue, Colors.green]),
     'fill panel': (c) => showAdvancedColorPicker(c, title: 'Fill', currentColor: Colors.blue, showThickness: false),
     'eraser sheet': (c) => showSizeSheet(c, title: 'Eraser size', value: 20),
+    'basic colours': (c) => showBasicColourSheet(c, colour: Colors.black, size: 8),
   };
 
   // Android at standard text size, and iPhone with Larger Text (1.3x,

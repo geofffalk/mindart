@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'about_screen.dart';
+import '../models/drawing_level.dart';
 import '../config/theme.dart';
 import '../services/settings_service.dart';
 import '../models/visual_theme.dart';
@@ -22,12 +23,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
   final SettingsService _settingsService = SettingsService();
   late String _selectedGender;
   late AppVisualTheme _selectedTheme;
+  late DrawingLevel _drawingLevel;
 
   @override
   void initState() {
     super.initState();
     _selectedGender = _settingsService.getGender();
     _selectedTheme = _settingsService.getTheme();
+    _drawingLevel = _settingsService.getDrawingLevel();
   }
 
   void _onGenderChanged(String? value) {
@@ -215,6 +218,55 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ],
                   ],
                 ),
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              // Drawing tools: Basic, Standard, Advanced
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                child: Text(
+                  'Drawing tools',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: AppTheme.getPrimaryColor(_selectedTheme),
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 24),
+                decoration: BoxDecoration(
+                  color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white.withValues(alpha: 0.05) : AppTheme.surface,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white12 : Colors.black12),
+                ),
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: Column(
+                    children: [
+                      for (final level in DrawingLevel.values) ...[
+                        RadioListTile<DrawingLevel>(
+                          title: Text(level.displayName,
+                              style: TextStyle(
+                                  color: level.available ? AppTheme.inkText : AppTheme.inkTextMuted)),
+                          subtitle: Text(level.blurb, style: TextStyle(color: AppTheme.inkTextSoft, fontSize: 12)),
+                          value: level,
+                          groupValue: _drawingLevel,
+                          onChanged: level.available
+                              ? (v) {
+                                  if (v == null) return;
+                                  setState(() => _drawingLevel = v);
+                                  _settingsService.setDrawingLevel(v);
+                                }
+                              : null,
+                          activeColor: AppTheme.getPrimaryColor(_selectedTheme),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                        ),
+                        if (level != DrawingLevel.values.last) Divider(height: 1, color: AppTheme.divider),
+                      ],
+                    ],
+                  ),
                 ),
               ),
 

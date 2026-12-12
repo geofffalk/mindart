@@ -1,5 +1,8 @@
 import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
+import '../widgets/basic_colour_sheet.dart';
+import '../services/settings_service.dart';
+import '../models/drawing_level.dart';
 import '../utils/drawing_image.dart';
 import 'package:flutter/material.dart';
 import '../config/theme.dart';
@@ -58,6 +61,9 @@ class PaintScreen extends StatefulWidget {
   /// draft (saved: false) instead of losing it.
   final bool keepsDraft;
 
+  /// Basic, Standard or Advanced tools; from Settings unless given.
+  final DrawingLevel? level;
+
   const PaintScreen({
     super.key,
     required this.meditationId,
@@ -69,6 +75,7 @@ class PaintScreen extends StatefulWidget {
     this.initialCanvas,
     this.initialAudio,
     this.keepsDraft = false,
+    this.level,
   });
 
   @override
@@ -86,6 +93,11 @@ class _PaintScreenState extends State<PaintScreen> {
   double _penSize = BrushStyle.pen.defaultSize;
   BrushNib _penNib = BrushNib.pen;
   Color _fillColor = Colors.black;
+  // Basic tools: one colour (from a grid) and one of three sizes for all
+  late final DrawingLevel _level = widget.level ?? SettingsService().getDrawingLevel();
+  bool get _basic => _level == DrawingLevel.basic;
+  Color _basicColor = kBasicColours.first.$1;
+  double _basicSize = kBasicSizes[1].$1;
   // the fill tool can fill with a photo from the phone instead of its colour
   bool _fillUsesPhoto = false;
   Uint8List? _fillPhotoBytes;
@@ -154,6 +166,9 @@ class _PaintScreenState extends State<PaintScreen> {
       _fillColor = c('fill_color') ?? _fillColor;
       _fillOpacity = prefs.getDouble('fill_opacity') ?? _fillOpacity;
       _eraserSize = prefs.getDouble('eraser_size') ?? _eraserSize;
+      final bc = prefs.getInt('basic_color');
+      _basicColor = bc == null ? _basicColor : Color(bc);
+      _basicSize = prefs.getDouble('basic_size') ?? _basicSize;
       final tc = prefs.getInt('text_color'), sc = prefs.getInt('shape_color');
       _textSettings = _textSettings.copyWith(
         color: tc == null ? null : Color(tc),
@@ -186,6 +201,8 @@ class _PaintScreenState extends State<PaintScreen> {
     await prefs.setInt('fill_color', _fillColor.toARGB32());
     await prefs.setDouble('fill_opacity', _fillOpacity);
     await prefs.setDouble('eraser_size', _eraserSize);
+    await prefs.setInt('basic_color', _basicColor.toARGB32());
+    await prefs.setDouble('basic_size', _basicSize);
     await prefs.setInt('text_color', _textSettings.color.toARGB32());
     await prefs.setDouble('text_opacity', _textSettings.opacity);
     await prefs.setDouble('text_size', _textSettings.size);
@@ -210,21 +227,32 @@ class _PaintScreenState extends State<PaintScreen> {
   /// Makes [style] the active tool, with its own colour/opacity/size.
   void _applyTool(BrushStyle style) {
     final base = BrushSettings.forStyle(style);
-    final settings = switch (style) {
-      BrushStyle.fill => base.copyWith(color: _fillColor, opacity: _fillOpacity),
-      BrushStyle.eraser => base.copyWith(size: _eraserSize),
-      _ => base.copyWith(color: _penColor, opacity: _penOpacity, size: _penSize, nib: _penNib),
-    };
+    final settings = _basic
+        // Basic: everything in the one colour, at the one size
+        ? switch (style) {
+            BrushStyle.fill => base.copyWith(color: _basicColor, opacity: 1),
+            BrushStyle.eraser => base.copyWith(size: _basicSize * 2.5),
+            _ => base.copyWith(color: _basicColor, opacity: 1, size: _basicSize, nib: BrushNib.pen),
+          }
+        : switch (style) {
+            BrushStyle.fill => base.copyWith(color: _fillColor, opacity: _fillOpacity),
+            BrushStyle.eraser => base.copyWith(size: _eraserSize),
+            _ => base.copyWith(color: _penColor, opacity: _penOpacity, size: _penSize, nib: _penNib),
+          };
     setState(() => _brushSettings = settings);
     final canvas = _canvasKey.currentState;
     canvas?.brushSettings = settings;
     canvas?.textSettings = _textSettings;
     canvas?.shapeSettings = _shapeSettings;
-    canvas?.fillPhoto = _fillUsesPhoto ? _fillPhotoImage : null;
+    canvas?.fillPhoto = _fillUsesPhoto && !_basic ? _fillPhotoImage : null;
   }
 
   /// Tap a tool to choose it; tap the chosen tool again for its settings.
   void _onToolTap(BrushStyle style) {
+    if (_basic) {
+      _applyTool(style); // Basic tools have no panels of their own
+      return;
+    }
     if (_brushSettings.style == style) {
       _openToolPanel(style);
     } else {
@@ -764,7 +792,96 @@ class _PaintScreenState extends State<PaintScreen> {
     );
   }
 
+  /// Basic: the colour and size, from the grid sheet.
+  Future<void> _openBasicColours() async {
+    final result = await showBasicColourSheet(context, colour: _basicColor, size: _basicSize);
+    if (result == null || !mounted) return;
+    _basicColor = result.$1;
+    _basicSize = result.$2;
+    _applyTool(_brushSettings.style == BrushStyle.eraser ? BrushStyle.pen : _brushSettings.style);
+    _saveToolSettings();
+  }
+
+  /// Basic: Draw, Fill and Eraser, and the colour, each labelled.
+  Widget _buildBasicToolbarRow({required bool vertical}) {
+    Widget tool(String label, Widget icon, bool selected, VoidCallback onTap) => Semantics(
+          button: true,
+          selected: selected,
+          label: label,
+          excludeSemantics: true,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onTap,
+            child: SizedBox(
+              width: 64,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _Lifted(
+                    active: selected,
+                    radius: 24,
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 150),
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: selected ? _selFill : _paper,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: _ink.withValues(alpha: selected ? 0 : 0.15)),
+                      ),
+                      child: Center(child: icon),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(label,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.fade,
+                      style: TextStyle(
+                          fontSize: 12,
+                          color: _ink,
+                          fontWeight: selected ? FontWeight.w700 : FontWeight.w500)),
+                ],
+              ),
+            ),
+          ),
+        );
+    final style = _brushSettings.style;
+    Color on(bool sel) => sel ? Colors.white : _ink;
+    final draw = style == BrushStyle.pen, fill = style == BrushStyle.fill, erase = style == BrushStyle.eraser;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      child: Flex(
+        direction: vertical ? Axis.vertical : Axis.horizontal,
+        mainAxisSize: vertical ? MainAxisSize.min : MainAxisSize.max,
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        spacing: vertical ? 8 : 0,
+        children: [
+          tool('Draw', Icon(Icons.draw, color: on(draw)), draw, () => _onToolTap(BrushStyle.pen)),
+          tool('Fill', Icon(Icons.format_color_fill, color: on(fill)), fill, () => _onToolTap(BrushStyle.fill)),
+          tool('Eraser', _EraserGlyph(color: on(erase)), erase, () => _onToolTap(BrushStyle.eraser)),
+          // the colour (and size), shown as a dot of that size and colour
+          tool(
+            'Colour',
+            Container(
+              width: 30,
+              height: 30,
+              decoration: BoxDecoration(
+                color: _basicColor,
+                shape: BoxShape.circle,
+                border: Border.all(color: _ink.withValues(alpha: 0.3)),
+              ),
+            ),
+            false,
+            _openBasicColours,
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildMainToolbarRow({bool vertical = false}) {
+    if (_basic) return _buildBasicToolbarRow(vertical: vertical);
     return Container(
       padding: vertical
           ? const EdgeInsets.symmetric(horizontal: 8, vertical: 8)
