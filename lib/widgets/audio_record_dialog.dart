@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import '../config/theme.dart';
 import '../services/audio_recording_service.dart';
+import 'hsl_color_picker.dart' show panelConstraints;
 
 /// Opens the voice-note sheet. Returns the new recording, or null if nothing
 /// changed (cancelled).
@@ -15,7 +16,7 @@ Future<Uint8List?> showVoiceNoteSheet(BuildContext context, {Uint8List? initialD
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    constraints: const BoxConstraints(maxWidth: 560), // landscape: not full width
+    constraints: panelConstraints(context), // below the top bar; landscape: not full width
     builder: (_) => AudioRecordDialog(initialData: initialData),
   );
 }

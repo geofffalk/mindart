@@ -163,4 +163,20 @@ void main() {
     expect(BrushSettings.forStyle(BrushStyle.text).style, BrushStyle.text);
     expect(BrushSettings.forStyle(BrushStyle.shape).style.isStrokeTool, isFalse);
   });
+
+  testWidgets('the shape panel stays below the top bar, and its Done closes it', (tester) async {
+    final (st, r) = await openCanvas(tester);
+    await tester.tap(find.byTooltip('Shape'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Shape colour'));
+    await tester.pumpAndSettle();
+    final done = find.widgetWithText(FilledButton, 'Done');
+    expect(done, findsOneWidget);
+    final save = tester.getRect(find.byTooltip('Save'));
+    expect(tester.getRect(done).top, greaterThanOrEqualTo(save.bottom));
+    await tester.tap(done);
+    await tester.pumpAndSettle();
+    expect(done, findsNothing);
+    expect(find.byType(PaintScreen), findsOneWidget); // not saved and closed
+  });
 }

@@ -117,10 +117,11 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   final Map<int, CanvasSnapshot> _drawingCanvas = {};
   final Map<int, Uint8List> _drawingAudio = {};
 
-  /// Drawings to show over the body at the current step: made at this or an
-  /// earlier drawing step, and no later drawing step reached yet. Worked out
-  /// from the position, so going back brings a faded-out drawing back (and
-  /// on its own step it stays visible, ready to edit).
+  /// Drawings to show over the body at the current step: made at an earlier
+  /// drawing step, and no later drawing step reached yet. Worked out from the
+  /// position, so going back brings a faded-out drawing back. Not on the
+  /// drawing's own step: a drawing shows only where the meditation shows it
+  /// (its paintbrush reopens it for editing).
   List<int> get _shownDrawings {
     final m = _meditation;
     if (m == null) return const [];
@@ -128,7 +129,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     final shown = <int>[];
     for (final k in _savedDrawings.keys) {
       final made = _drawingStep[k];
-      if (made == null || made > here) continue;
+      if (made == null || made >= here) continue;
       final laterDrawingStep = Iterable.generate(here - made, (i) => made + 1 + i)
           .any((i) => m.segments[i].segmentType == SegmentType.recording);
       if (!laterDrawingStep) shown.add(k);
@@ -1518,18 +1519,6 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
             Positioned.fill(
               child: _bodyCanvas((viewport) => _figureLayers(viewport, withTrace: false)),
             ),
-            // back on a step that already has its drawing: show it (the
-            // paintbrush reopens it to edit). Meditations with a chosen spot
-            // already lay it over the body.
-            if (_userLocationSrc == null && _savedDrawings[segment.drawingIndex] != null)
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: Center(
-                    child: Image.memory(_savedDrawings[segment.drawingIndex]!,
-                        fit: BoxFit.contain, gaplessPlayback: true),
-                  ),
-                ),
-              ),
           ],
         ),
       ),

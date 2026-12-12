@@ -791,7 +791,9 @@ class _ToolButton extends StatelessWidget {
                   )),
       ),
     );
-    final withTip = tooltip == null ? button : Tooltip(message: tooltip!, child: button);
+    final tipped = tooltip == null ? button : Tooltip(message: tooltip!, child: button);
+    // the active tool is raised, as the pills are
+    final withTip = _Lifted(active: isSelected, radius: 22, child: tipped);
     if (!badge) return withTip;
     return Stack(
       clipBehavior: Clip.none,
@@ -899,7 +901,8 @@ class _SplitToolButton extends StatelessWidget {
           width: _d,
           height: _d,
           decoration: BoxDecoration(
-            color: isSelected ? _selFill : Colors.transparent,
+            // its own round button inside the coloured pill
+            color: isSelected ? _selFill : _paper,
             shape: BoxShape.circle,
           ),
           child: Center(
@@ -917,59 +920,67 @@ class _SplitToolButton extends StatelessWidget {
         child: SizedBox(width: vertical ? _d : _c, height: vertical ? _c : _d),
       ),
     );
-    return Container(
+    // The pill (outline included) is the tool's colour; the tool's round
+    // button sits at one end, so the colour shows as a crescent out to the
+    // pill's edge. Over the toolbar's paper, so see-through colours show
+    // as they would draw. A very pale colour gets a faint ink edge.
+    final pale = Color.alphaBlend(swatch, _paper).computeLuminance() > 0.8;
+    return _Lifted(
+      active: isSelected,
+      radius: _d / 2 + 2,
+      child: Container(
       decoration: BoxDecoration(
+        color: _paper,
         borderRadius: BorderRadius.circular(_d / 2 + 2),
-        border: Border.all(
-          color: isSelected
-              ? _selBorder
-              : (AppTheme.isNeon ? Colors.white.withValues(alpha: 0.10) : Colors.black.withValues(alpha: 0.15)),
-          width: isSelected ? 2 : 1,
-        ),
+        boxShadow: pale ? [BoxShadow(color: _ink.withValues(alpha: 0.25), spreadRadius: 0.8)] : null,
       ),
-      child: CustomPaint(
-        painter: _CrescentPainter(swatch, vertical: vertical, outline: _ink.withValues(alpha: 0.35)),
+      child: Container(
+        decoration: BoxDecoration(
+          color: swatch,
+          borderRadius: BorderRadius.circular(_d / 2 + 2),
+        ),
+        // the edge round the button is the fill itself: one colour throughout
+        padding: const EdgeInsets.all(2),
         child: Flex(
           direction: vertical ? Axis.vertical : Axis.horizontal,
           mainAxisSize: MainAxisSize.min,
           children: [tool, crescent],
         ),
       ),
+    ),
     );
   }
 }
 
-/// A tool's colour as a crescent peeping out from behind its circle.
-class _CrescentPainter extends CustomPainter {
-  final Color colour;
-  final bool vertical;
-  final Color outline;
+/// The active tool, raised off the toolbar: a little bigger, with a soft
+/// shadow (animated as the tool changes).
+class _Lifted extends StatelessWidget {
+  final bool active;
+  final double radius;
+  final Widget child;
 
-  _CrescentPainter(this.colour, {required this.vertical, required this.outline});
+  const _Lifted({required this.active, required this.radius, required this.child});
 
   @override
-  void paint(Canvas canvas, Size size) {
-    const d = _SplitToolButton._d;
-    // inside the pill's rounded end, clear of its border
-    const r = 10.0;
-    final tool = const Offset(d / 2, d / 2);
-    final centre = vertical ? const Offset(d / 2, d + 1) : const Offset(d + 1, d / 2);
-    final crescent = Path.combine(
-      PathOperation.difference,
-      Path()..addOval(Rect.fromCircle(center: centre, radius: r)),
-      Path()..addOval(Rect.fromCircle(center: tool, radius: d / 2 + 2.5)),
+  Widget build(BuildContext context) {
+    return AnimatedScale(
+      scale: active ? 1.06 : 1.0,
+      duration: const Duration(milliseconds: 160),
+      curve: Curves.easeOut,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(radius),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: active ? 0.28 : 0),
+              blurRadius: active ? 10 : 0,
+              offset: Offset(0, active ? 3 : 0),
+            ),
+          ],
+        ),
+        child: child,
+      ),
     );
-    canvas.drawPath(crescent, Paint()..color = colour);
-    // outlined, so pale colours (and white) still show
-    canvas.drawPath(
-        crescent,
-        Paint()
-          ..color = outline
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1);
   }
-
-  @override
-  bool shouldRepaint(covariant _CrescentPainter old) =>
-      old.colour != colour || old.vertical != vertical || old.outline != outline;
 }

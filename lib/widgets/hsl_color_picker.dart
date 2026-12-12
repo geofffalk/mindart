@@ -88,7 +88,18 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
   
   void _onHueChanged(double hue) {
     setState(() {
-      _hslColor = _hslColor.withHue(hue);
+      var c = _hslColor.withHue(hue);
+      // Black, white and greys have no colour for the hue to change (the
+      // marker sits in a corner and nothing happens). Choosing a hue then
+      // brings in a clear colour of that hue, keeping a dark or light
+      // grey's lightness.
+      final noColour = c.saturation < 0.08 || c.lightness < 0.06 || c.lightness > 0.94;
+      if (noColour) {
+        c = c
+            .withSaturation(c.saturation < 0.8 ? 0.8 : c.saturation)
+            .withLightness(c.lightness < 0.06 || c.lightness > 0.94 ? 0.5 : c.lightness);
+      }
+      _hslColor = c;
       _updateHexField();
     });
     widget.onColorChanged(_hslColor.toColor());
@@ -569,6 +580,17 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
 
 /// Show advanced HSL color picker dialog
 /// Returns (Color, opacity, thickness, nib); nib is null unless [currentNib]
+/// How big a drawing-screen panel may be: not full width in landscape, and
+/// never so tall that it covers the top bar (its Done button would sit over
+/// the Save button, under the status bar, where taps can miss it). Taller
+/// contents scroll.
+BoxConstraints panelConstraints(BuildContext context) {
+  final mq = MediaQuery.of(context);
+  final landscape = mq.size.width > mq.size.height;
+  final top = mq.padding.top + (landscape ? 8 : kToolbarHeight + 8);
+  return BoxConstraints(maxWidth: 560, maxHeight: mq.size.height - top);
+}
+
 /// was given (the pen's panel shows the Pen / Pencil / Brush choice).
 Future<(Color, double, double, BrushNib?)?> showAdvancedColorPicker(
   BuildContext context, {
@@ -591,7 +613,7 @@ Future<(Color, double, double, BrushNib?)?> showAdvancedColorPicker(
     context: context,
     backgroundColor: Colors.transparent,
     isScrollControlled: true,
-    constraints: const BoxConstraints(maxWidth: 560), // landscape: not full width
+    constraints: panelConstraints(context), // the contents scroll if taller
     builder: (context) => Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -691,7 +713,7 @@ Future<double?> showSizeSheet(
   return showModalBottomSheet<double>(
     context: context,
     backgroundColor: Colors.transparent,
-    constraints: const BoxConstraints(maxWidth: 560),
+    constraints: panelConstraints(context),
     builder: (context) => StatefulBuilder(
       builder: (context, setState) => SafeArea(
         child: Container(
