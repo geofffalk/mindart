@@ -18,6 +18,11 @@ class HSLColorPicker extends StatefulWidget {
   /// The pen's nib (pen / pencil / brush); the choice is shown only when set.
   final BrushNib? initialNib;
   final ValueChanged<BrushNib>? onNibChanged;
+  /// A tool's own options (text: font, size, style; shape: kind, fill),
+  /// shown above the colours.
+  final Widget? options;
+  /// Label for the thickness slider (e.g. "Line width" for shapes).
+  final String thicknessLabel;
   
   const HSLColorPicker({
     super.key,
@@ -32,6 +37,8 @@ class HSLColorPicker extends StatefulWidget {
     this.title,
     this.initialNib,
     this.onNibChanged,
+    this.options,
+    this.thicknessLabel = 'Thickness',
   });
 
   @override
@@ -155,6 +162,10 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
           // Pen / Pencil / Brush (pen tool only)
           if (_nib != null) ...[
             _buildNibChoice(),
+            const SizedBox(height: 16),
+          ],
+          if (widget.options != null) ...[
+            widget.options!,
             const SizedBox(height: 16),
           ],
           // Saturation/Lightness square
@@ -431,7 +442,7 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Thickness',
+              widget.thicknessLabel,
               style: TextStyle(
                 fontSize: 12,
                 color: AppTheme.textSecondary,
@@ -568,6 +579,8 @@ Future<(Color, double, double, BrushNib?)?> showAdvancedColorPicker(
   bool showThickness = true,
   String? title,
   BrushNib? currentNib,
+  Widget? options,
+  String thicknessLabel = 'Thickness',
 }) async {
   BrushNib? selectedNib = currentNib;
   Color selectedColor = currentColor;
@@ -644,6 +657,8 @@ Future<(Color, double, double, BrushNib?)?> showAdvancedColorPicker(
                           onThicknessChanged: (thickness) => selectedThickness = thickness,
                           initialNib: selectedNib,
                           onNibChanged: (nib) => selectedNib = nib,
+                          options: options,
+                          thicknessLabel: thicknessLabel,
                         ),
                       ),
                       const SizedBox(height: 16),

@@ -2,12 +2,14 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'dart:collection';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart';
 import 'dart:typed_data';
 import 'package:perfect_freehand/perfect_freehand.dart';
 import '../models/brush_settings.dart';
+import '../models/canvas_items.dart';
 
 
 /// A single stroke/path drawn on the canvas
@@ -147,6 +149,10 @@ class PaintCanvasPainter extends CustomPainter {
   final List<FillOperation> fills;
   final List<String> operationHistory;
   final DrawnPath? currentPath;
+  /// Text and shapes (null: deleted), in the order they were added.
+  final List<CanvasItem?> items;
+  /// An item not to draw (the text being typed: its editor shows it).
+  final int? hiddenItem;
   /// Drawing coordinates -> screen: scale, then offset.
   final double scale;
   final Offset offset;
@@ -156,6 +162,8 @@ class PaintCanvasPainter extends CustomPainter {
     required this.fills,
     required this.operationHistory,
     this.currentPath,
+    this.items = const [],
+    this.hiddenItem,
     this.scale = 1.0,
     this.offset = Offset.zero,
   });
@@ -170,7 +178,7 @@ class PaintCanvasPainter extends CustomPainter {
     canvas.scale(scale);
     // strokes and fills in the order they were made (an eraser stroke
     // clears only what came before it)
-    var nextPath = 0, nextFill = 0;
+    var nextPath = 0, nextFill = 0, nextItem = 0;
     final fillPaint = Paint()..filterQuality = FilterQuality.medium;
     for (final op in operationHistory) {
       if (op == 'path' && nextPath < paths.length) {
@@ -179,6 +187,9 @@ class PaintCanvasPainter extends CustomPainter {
         final f = fills[nextFill++];
         final src = Rect.fromLTWH(0, 0, f.image.width.toDouble(), f.image.height.toDouble());
         canvas.drawImageRect(f.image, src, f.rect, fillPaint);
+      } else if (op == 'item' && nextItem < items.length) {
+        final i = nextItem++;
+        if (i != hiddenItem) items[i]?.paint(canvas);
       }
     }
     
@@ -336,6 +347,8 @@ class PaintCanvasPainter extends CustomPainter {
            oldDelegate.currentPath != currentPath ||
            !identical(oldDelegate.fills, fills) ||
            !identical(oldDelegate.operationHistory, operationHistory) ||
+           !identical(oldDelegate.items, items) ||
+           oldDelegate.hiddenItem != hiddenItem ||
            oldDelegate.scale != scale ||
            oldDelegate.offset != offset;
   }
@@ -348,8 +361,30 @@ class CanvasSnapshot {
   final List<FillOperation> fills;
   final List<String> history;
   final Size worldSize;
-  const CanvasSnapshot({required this.paths, required this.fills, required this.history, required this.worldSize});
+  final List<CanvasItem?> items;
+  final List<ItemChange> itemChanges;
+  const CanvasSnapshot({
+    required this.paths,
+    required this.fills,
+    required this.history,
+    required this.worldSize,
+    this.items = const [],
+    this.itemChanges = const [],
+  });
 }
+
+/// An edit to a text or shape (moved, resized, retyped, restyled, deleted),
+/// kept for undo: the item as it was before, and how long the history was
+/// when the edit was made (edits and additions are undone newest first).
+class ItemChange {
+  final int at;
+  final int index;
+  final CanvasItem? previous;
+  const ItemChange(this.at, this.index, this.previous);
+}
+
+/// What a single-finger gesture on the text or shape tool is doing.
+enum _ItemGesture { none, move, resize, create, tapEmpty, delete }
 
 /// Interactive painting canvas widget
 class PaintCanvas extends StatefulWidget {
@@ -357,12 +392,16 @@ class PaintCanvas extends StatefulWidget {
   final void Function(Uint8List imageData)? onExport;
   /// A drawing to carry on editing.
   final CanvasSnapshot? initial;
+  /// The "Aa" button on a text being typed: opens the text panel (the
+  /// keyboard covers the toolbar).
+  final VoidCallback? onTextStyle;
 
   const PaintCanvas({
     super.key,
     this.backgroundColor = Colors.transparent,
     this.onExport,
     this.initial,
+    this.onTextStyle,
   });
 
   @override
@@ -408,26 +447,462 @@ class PaintCanvasState extends State<PaintCanvas> {
   /// Currently selected brush settings
   BrushSettings get brushSettings => _brushSettings;
   /// The drawing as it stands, to reopen later; null when blank.
-  CanvasSnapshot? snapshot() => _operationHistory.isEmpty || _worldSize == null
-      ? null
-      : CanvasSnapshot(
-          paths: List.of(_paths),
-          fills: List.of(_fills),
-          history: List.of(_operationHistory),
-          worldSize: _worldSize!,
-        );
+  CanvasSnapshot? snapshot() {
+    finishEditing();
+    return _operationHistory.isEmpty || _worldSize == null
+        ? null
+        : CanvasSnapshot(
+            paths: List.of(_paths),
+            fills: List.of(_fills),
+            history: List.of(_operationHistory),
+            worldSize: _worldSize!,
+            items: List.of(_items),
+            itemChanges: List.of(_itemChanges),
+          );
+  }
+
+  // ---------------------------------------------------------- text & shapes
+
+  List<CanvasItem?> _items = [];
+  final List<ItemChange> _itemChanges = [];
+  /// What the text and shape tools put down next.
+  TextToolSettings textSettings = const TextToolSettings();
+  ShapeToolSettings shapeSettings = const ShapeToolSettings();
+  int? _selected;
+  bool _editing = false; // the selected text is being typed
+  bool _editingIsNew = false;
+  CanvasItem? _editStart;
+  final TextEditingController _textCtl = TextEditingController();
+  final FocusNode _textFocus = FocusNode();
+
+  _ItemGesture _gesture = _ItemGesture.none;
+  Offset _downScreen = Offset.zero;
+  bool _gestureMoved = false;
+  int? _gestureItem;
+  CanvasItem? _gestureOrig;
+  int _gestureHandle = 0;
+
+  /// The selected text or shape, if any.
+  CanvasItem? get selectedItem => _selected == null ? null : _items[_selected!];
+  @visibleForTesting
+  List<CanvasItem?> get debugItems => _items;
+  @visibleForTesting
+  bool get debugEditing => _editing;
+  /// A drawing point on screen, relative to the canvas, made global (tests).
+  @visibleForTesting
+  Offset debugToScreen(Offset world) => _globalOf(_toScreen(world));
+  @visibleForTesting
+  Offset? get debugDeleteButton {
+    final d = _deleteButton();
+    return d == null ? null : _globalOf(d);
+  }
+  Offset _globalOf(Offset local) {
+    final box = context.findRenderObject() as RenderBox?;
+    return box == null ? local : box.localToGlobal(local);
+  }
+
+  bool get _itemTool =>
+      _brushSettings.style == BrushStyle.text || _brushSettings.style == BrushStyle.shape;
+
+  /// Replaces the selected item (e.g. restyled from its panel), for undo.
+  void updateSelected(CanvasItem Function(CanvasItem) change) {
+    final i = _selected;
+    final item = i == null ? null : _items[i];
+    if (i == null || item == null) return;
+    final next = change(item);
+    setState(() {
+      if (!(_editing && _editingIsNew)) _record(i, item);
+      _items = List.of(_items)..[i] = next;
+    });
+  }
+
+  void _record(int index, CanvasItem? previous) =>
+      _itemChanges.add(ItemChange(_operationHistory.length, index, previous));
+
+  void _setItem(int index, CanvasItem? item) => _items = List.of(_items)..[index] = item;
+
+  /// Adds an item (an undoable step) and returns its index.
+  int _addItem(CanvasItem item) {
+    _items = [..._items, item];
+    _operationHistory.add('item');
+    return _items.length - 1;
+  }
+
+  /// Ends typing: an empty text is removed, a changed one recorded.
+  void finishEditing() {
+    if (!_editing) return;
+    final i = _selected!;
+    final item = _items[i] as TextItem;
+    final empty = item.text.trim().isEmpty;
+    setState(() {
+      if (_editingIsNew) {
+        if (empty) {
+          // nothing typed: as if it was never added
+          _items = List.of(_items)..removeLast();
+          _operationHistory.removeLast();
+          _selected = null;
+        }
+      } else if (empty) {
+        _setItem(i, null);
+        _record(i, _editStart);
+        _selected = null;
+      } else if ((_editStart as TextItem).text != item.text) {
+        _record(i, _editStart);
+      }
+      _editing = false;
+      _editingIsNew = false;
+    });
+    _textFocus.unfocus();
+  }
+
+  void deselect() {
+    finishEditing();
+    if (_selected != null) setState(() => _selected = null);
+  }
+
+  void _startEditing(int index, {required bool isNew}) {
+    final item = _items[index] as TextItem;
+    _selected = index;
+    _editing = true;
+    _editingIsNew = isNew;
+    _editStart = item;
+    _textCtl.text = item.text;
+    _textCtl.selection = TextSelection.collapsed(offset: item.text.length);
+    // keep the text clear of the keyboard: move the paper so it sits in
+    // the top third of the canvas
+    final view = _canvasSize;
+    if (view != null) {
+      final y = item.origin.dy * _scale + _offset.dy;
+      if (y > view.height * 0.35) _offset -= Offset(0, y - view.height * 0.25);
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _editing) _textFocus.requestFocus();
+    });
+  }
+
+  void _onTextChanged() {
+    if (!_editing || _selected == null) return;
+    final item = _items[_selected!];
+    if (item is TextItem && item.text != _textCtl.text) {
+      setState(() => _setItem(_selected!, item.copyWith(text: _textCtl.text)));
+    }
+  }
+
+  /// Screen rectangle of a drawing-coordinates rectangle.
+  Rect _toScreenRect(Rect r) => Rect.fromLTRB(
+      r.left * _scale + _offset.dx, r.top * _scale + _offset.dy,
+      r.right * _scale + _offset.dx, r.bottom * _scale + _offset.dy);
+  Offset _toScreen(Offset p) => p * _scale + _offset;
+
+  /// The selected item's handles on screen: shape corners (a line's two
+  /// ends), or a text's bottom-right corner (it scales the text).
+  List<Offset> _handles() {
+    final item = selectedItem;
+    if (item == null || _editing) return const [];
+    if (item is ShapeItem) {
+      if (item.kind.isLine) return [_toScreen(item.a), _toScreen(item.b)];
+      final r = _toScreenRect(item.rect);
+      return [r.topLeft, r.topRight, r.bottomRight, r.bottomLeft];
+    }
+    return [_toScreenRect(item.bounds).bottomRight];
+  }
+
+  /// Carries on typing after the text panel closes.
+  void resumeEditing() {
+    if (_editing) _textFocus.requestFocus();
+  }
+
+  /// Where the "Aa" button sits on a text being typed (screen): where the
+  /// delete button goes otherwise.
+  Offset? _styleButton() => _editing && widget.onTextStyle != null ? _deleteButtonAt() : null;
+
+  /// Where the selected item's delete button sits (screen).
+  Offset? _deleteButton() => _editing ? null : _deleteButtonAt();
+
+  Offset? _deleteButtonAt() {
+    final item = selectedItem;
+    if (item == null) return null;
+    final r = _toScreenRect(item.bounds);
+    // above the item's middle, kept on screen (a long line runs off it)
+    final w = _canvasSize?.width ?? r.right;
+    return Offset(r.center.dx.clamp(22.0, math.max(22.0, w - 22)), math.max(16, r.top - 26));
+  }
+
+
+  /// The topmost item of the current tool's kind under a screen point.
+  int? _itemAt(Offset screen) {
+    final w = _toCanvas(screen);
+    final wantText = _brushSettings.style == BrushStyle.text;
+    final order = <int>[];
+    var n = 0;
+    for (final op in _operationHistory) {
+      if (op == 'item') order.add(n++);
+    }
+    for (final i in order.reversed) {
+      final item = _items[i];
+      if (item == null || (item is TextItem) != wantText) continue;
+      if (item.hits(w, 14 / _scale)) return i;
+    }
+    return null;
+  }
+
+  void _itemDown(Offset screen) {
+    _downScreen = screen;
+    _gestureMoved = false;
+    _gestureItem = null;
+    _gestureOrig = null;
+    final style = _styleButton();
+    if (style != null && (screen - style).distance <= 22) {
+      _gesture = _ItemGesture.none; // the button handles it
+      return;
+    }
+    if (_selected != null && !_editing) {
+      final del = _deleteButton();
+      if (del != null && (screen - del).distance <= 22) {
+        _gesture = _ItemGesture.delete;
+        return;
+      }
+      final hs = _handles();
+      for (var h = 0; h < hs.length; h++) {
+        if ((screen - hs[h]).distance <= 24) {
+          _gesture = _ItemGesture.resize;
+          _gestureItem = _selected;
+          _gestureOrig = _items[_selected!];
+          _gestureHandle = h;
+          return;
+        }
+      }
+    }
+    final hit = _itemAt(screen);
+    if (hit != null) {
+      if (_editing && hit == _selected) {
+        _gesture = _ItemGesture.none; // the editor places the cursor
+        return;
+      }
+      _gesture = _ItemGesture.move;
+      _gestureItem = hit;
+      _gestureOrig = _items[hit];
+      return;
+    }
+    _gesture = _brushSettings.style == BrushStyle.shape ? _ItemGesture.create : _ItemGesture.tapEmpty;
+  }
+
+  void _itemMove(Offset screen) {
+    if (!_gestureMoved && (screen - _downScreen).distance < 6) return;
+    final firstMove = !_gestureMoved;
+    _gestureMoved = true;
+    final w = _toCanvas(screen);
+    final w0 = _toCanvas(_downScreen);
+    switch (_gesture) {
+      case _ItemGesture.move:
+        if (firstMove) {
+          finishEditing();
+          if (_items[_gestureItem!] == null) return; // an emptied text went away
+          _selected = _gestureItem;
+        }
+        setState(() => _setItem(_gestureItem!, _gestureOrig!.moved(w - w0)));
+      case _ItemGesture.resize:
+        setState(() => _setItem(_gestureItem!, _resized(_gestureOrig!, _gestureHandle, w)));
+      case _ItemGesture.create:
+        if (firstMove) {
+          finishEditing();
+          final st = shapeSettings;
+          setState(() {
+            _gestureItem = _addItem(ShapeItem(
+                kind: st.kind, a: w0, b: w0, color: st.color, opacity: st.opacity,
+                filled: st.filled, strokeWidth: st.strokeWidth));
+            _selected = _gestureItem;
+          });
+          _gestureOrig = _items[_gestureItem!];
+          _gestureHandle = 2; // drawn by its far corner (the end, for a line)
+        }
+        setState(() => _setItem(_gestureItem!, _resized(_gestureOrig!, _gestureHandle, w)));
+      default:
+        break;
+    }
+  }
+
+  void _itemUp() {
+    switch (_gesture) {
+      case _ItemGesture.delete:
+        if (!_gestureMoved) {
+          finishEditing();
+          final i = _selected;
+          if (i != null && _items[i] != null) {
+            setState(() {
+              _record(i, _items[i]);
+              _setItem(i, null);
+              _selected = null;
+            });
+          }
+        }
+      case _ItemGesture.move:
+        if (_gestureMoved) {
+          setState(() => _record(_gestureItem!, _gestureOrig));
+        } else {
+          // a tap on an item: select it; a text opens for typing
+          finishEditing();
+          final i = _gestureItem!;
+          if (_items[i] == null) break;
+          setState(() {
+            _selected = i;
+            if (_items[i] is TextItem) _startEditing(i, isNew: false);
+          });
+        }
+      case _ItemGesture.resize:
+        if (_gestureMoved) setState(() => _record(_gestureItem!, _gestureOrig));
+      case _ItemGesture.create:
+        if (!_gestureMoved) deselect();
+      case _ItemGesture.tapEmpty:
+        if (_selected != null || _editing) {
+          deselect(); // a tap off the selection just ends it
+        } else {
+          final t = textSettings;
+          final w = _toCanvas(_downScreen);
+          setState(() {
+            final i = _addItem(TextItem(
+                text: '',
+                origin: w - Offset(0, t.size * 0.6),
+                fontSize: t.size,
+                color: t.color,
+                opacity: t.opacity,
+                font: t.font,
+                bold: t.bold,
+                italic: t.italic));
+            _startEditing(i, isNew: true);
+          });
+        }
+      case _ItemGesture.none:
+        break;
+    }
+    _gesture = _ItemGesture.none;
+  }
+
+  /// A second finger: the item gesture becomes a pinch; undo what it did.
+  void _itemCancel() {
+    if (_gesture == _ItemGesture.create && _gestureMoved && _gestureItem != null) {
+      _items = List.of(_items)..removeLast();
+      _operationHistory.removeLast();
+      _selected = null;
+    } else if ((_gesture == _ItemGesture.move || _gesture == _ItemGesture.resize) &&
+        _gestureMoved && _gestureItem != null) {
+      _setItem(_gestureItem!, _gestureOrig);
+    }
+    _gesture = _ItemGesture.none;
+  }
+
+  /// [item] with handle [h] dragged to [w] (drawing coordinates).
+  CanvasItem _resized(CanvasItem item, int h, Offset w) {
+    if (item is ShapeItem) {
+      if (item.kind.isLine) return h == 0 ? item.copyWith(a: w) : item.copyWith(b: w);
+      final r = item.rect;
+      final corners = [r.topLeft, r.topRight, r.bottomRight, r.bottomLeft];
+      final fixed = corners[(h + 2) % 4];
+      var d = w - fixed;
+      if (item.kind.keepsSquare) {
+        final side = math.max(d.dx.abs(), d.dy.abs());
+        d = Offset(side * (d.dx < 0 ? -1 : 1), side * (d.dy < 0 ? -1 : 1));
+      }
+      return item.copyWith(a: fixed, b: fixed + d);
+    }
+    final t = item as TextItem;
+    // the text scales about its top-left corner, following the handle
+    final b = t.bounds;
+    final was = (b.bottomRight - b.topLeft).distance;
+    final now = (w - b.topLeft).distance;
+    final size = (t.fontSize * now / math.max(1, was)).clamp(6.0, 400.0);
+    return t.copyWith(fontSize: size);
+  }
+
+  /// The selection box, handles and delete button, and the text editor:
+  /// over the canvas, outside what is saved or flood-filled.
+  Widget _itemOverlay() {
+    final item = selectedItem;
+    if (item == null) return const SizedBox.shrink();
+    final box = _toScreenRect(item.bounds).inflate(6);
+    final children = <Widget>[
+      Positioned.fill(
+        child: IgnorePointer(
+          child: CustomPaint(
+            painter: _SelectionPainter(
+              box: box,
+              line: item is ShapeItem && item.kind.isLine
+                  ? (_toScreen(item.a), _toScreen(item.b))
+                  : null,
+              handles: _handles(),
+              delete: _editing ? null : _deleteButton(),
+              colour: Theme.of(context).colorScheme.primary,
+            ),
+          ),
+        ),
+      ),
+    ];
+    final style = _styleButton();
+    if (style != null) {
+      children.add(Positioned(
+        left: style.dx - 18,
+        top: style.dy - 18,
+        child: Semantics(
+          button: true,
+          label: 'Text style',
+          child: GestureDetector(
+            onTap: widget.onTextStyle,
+            child: Container(
+              width: 36,
+              height: 36,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primary,
+                shape: BoxShape.circle,
+              ),
+              child: const Text('Aa',
+                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14)),
+            ),
+          ),
+        ),
+      ));
+    }
+    if (_editing && item is TextItem) {
+      final o = _toScreen(item.origin);
+      children.add(Positioned(
+        left: o.dx,
+        top: o.dy,
+        // wide enough never to wrap, like the drawn text
+        child: SizedBox(
+          width: 4000,
+          child: EditableText(
+            controller: _textCtl,
+            focusNode: _textFocus,
+            style: item.style.copyWith(fontSize: item.fontSize * _scale),
+            cursorColor: item.color,
+            backgroundCursorColor: Colors.grey,
+            selectionColor: item.color.withValues(alpha: 0.25),
+            maxLines: null,
+            keyboardType: TextInputType.multiline,
+            textCapitalization: TextCapitalization.sentences,
+            textScaler: TextScaler.noScaling, // as drawn
+            autocorrect: true,
+          ),
+        ),
+      ));
+    }
+    return Stack(clipBehavior: Clip.hardEdge, children: children);
+  }
 
   @override
   void initState() {
     super.initState();
+    _textCtl.addListener(_onTextChanged);
     final initial = widget.initial;
     if (initial != null) {
-      // carry on an earlier drawing: same strokes, fills and frame; the
-      // first layout fits it to this screen
+      // carry on an earlier drawing: same strokes, fills, text, shapes and
+      // frame; the first layout fits it to this screen
       _paths = List.of(initial.paths);
       _fills = List.of(initial.fills);
       _operationHistory.addAll(initial.history);
       _worldSize = initial.worldSize;
+      _items = List.of(initial.items);
+      _itemChanges.addAll(initial.itemChanges);
     }
     PaintCanvasPainter.ensurePencilGrain().then((_) {
       if (mounted) setState(() {});
@@ -442,7 +917,18 @@ class PaintCanvasState extends State<PaintCanvas> {
     return ((e.pressure - e.pressureMin) / (e.pressureMax - e.pressureMin)).clamp(0.0, 1.0);
   }
 
-  set brushSettings(BrushSettings settings) => setState(() => _brushSettings = settings);
+  set brushSettings(BrushSettings settings) {
+    // another tool: finish with any selected text or shape
+    if (settings.style != _brushSettings.style) deselect();
+    setState(() => _brushSettings = settings);
+  }
+
+  @override
+  void dispose() {
+    _textCtl.dispose();
+    _textFocus.dispose();
+    super.dispose();
+  }
 
   /// Currently selected color (convenience accessor)
   Color get currentColor => _brushSettings.color;
@@ -463,6 +949,10 @@ class PaintCanvasState extends State<PaintCanvas> {
       _paths.clear();
       _fills.clear();
       _operationHistory.clear();
+      _items = [];
+      _itemChanges.clear();
+      _selected = null;
+      _editing = false;
       _currentPath = null;
       // a blank canvas starts a fresh drawing frame at the current size
       if (_canvasSize != null) _fitTo(_canvasSize!);
@@ -471,12 +961,22 @@ class PaintCanvasState extends State<PaintCanvas> {
 
   /// Undo last stroke or fill (in order of creation)
   void undo() {
+    finishEditing();
     if (_operationHistory.isEmpty) return;
     _dotTimes.clear();
     
     setState(() {
+      _selected = null;
+      // the latest edit to a text or shape, if nothing was added since
+      if (_itemChanges.isNotEmpty && _itemChanges.last.at == _operationHistory.length) {
+        final c = _itemChanges.removeLast();
+        _setItem(c.index, c.previous);
+        return;
+      }
       final lastOp = _operationHistory.removeLast();
-      if (lastOp == 'path' && _paths.isNotEmpty) {
+      if (lastOp == 'item' && _items.isNotEmpty) {
+        _items = List.of(_items)..removeLast();
+      } else if (lastOp == 'path' && _paths.isNotEmpty) {
         // Create new list to force repaint (list identity change)
         _paths.removeLast();
         _paths = List.from(_paths);
@@ -493,6 +993,7 @@ class PaintCanvasState extends State<PaintCanvas> {
 
   /// Export canvas as PNG bytes
   Future<Uint8List?> export() async {
+    finishEditing();
     // The whole drawing, not just what's on screen (parts may be zoomed or
     // panned out of view). Cropped to the marks afterwards.
     try {
@@ -510,6 +1011,7 @@ class PaintCanvasState extends State<PaintCanvas> {
         paths: _paths,
         fills: _fills,
         operationHistory: List.from(_operationHistory),
+        items: _items,
         scale: ratio,
         offset: -bounds.topLeft * ratio,
       ).paint(Canvas(recorder), size);
@@ -555,7 +1057,7 @@ class PaintCanvasState extends State<PaintCanvas> {
     });
   }
 
-  bool get _hasContent => _paths.isNotEmpty || _fills.isNotEmpty;
+  bool get _hasContent => _paths.isNotEmpty || _fills.isNotEmpty || _items.any((i) => i != null);
 
   /// Bounds of the strokes (drawing coordinates): what has to stay in view
   /// when the canvas changes shape. Fills are left out: a fill of an open
@@ -577,6 +1079,10 @@ class PaintCanvasState extends State<PaintCanvas> {
       }
       b = b.inflate(p.settings.size + 2); // a brush can be wider than its size
       r = r == null ? b : r.expandToInclude(b);
+    }
+    for (final item in _items) {
+      if (item == null) continue;
+      r = r == null ? item.bounds : r.expandToInclude(item.bounds);
     }
     return r;
   }
@@ -606,8 +1112,8 @@ class PaintCanvasState extends State<PaintCanvas> {
 
   void _strokeStart(Offset p, PointerEvent e) {
     _discardStroke = false;
-    // Don't draw with fill tool - it uses taps
-    if (_brushSettings.style == BrushStyle.fill) return;
+    // Don't draw with fill tool - it uses taps; text and shapes have their own
+    if (_brushSettings.style == BrushStyle.fill || _itemTool) return;
     final pressure = _stylusPressure(e);
     setState(() {
       _currentPath = DrawnPath(
@@ -805,10 +1311,15 @@ class PaintCanvasState extends State<PaintCanvas> {
               setState(() {
                 _isScaling = true;
                 _currentPath = null;
+                _itemCancel();
               });
               _pinchStart();
             } else if (!_isScaling) {
-              _strokeStart(_toCanvas(event.localPosition), event);
+              if (_itemTool) {
+                _itemDown(event.localPosition);
+              } else {
+                _strokeStart(_toCanvas(event.localPosition), event);
+              }
             }
           },
           onPointerMove: (event) {
@@ -816,7 +1327,11 @@ class PaintCanvasState extends State<PaintCanvas> {
             if (_isScaling) {
               _pinchUpdate();
             } else if (_pointerCount == 1) {
-              _strokeMove(_toCanvas(event.localPosition), event);
+              if (_itemTool) {
+                _itemMove(event.localPosition);
+              } else {
+                _strokeMove(_toCanvas(event.localPosition), event);
+              }
             }
           },
           onPointerCancel: (event) {
@@ -825,13 +1340,16 @@ class PaintCanvasState extends State<PaintCanvas> {
             // single-finger strokes get treated as a pinch and ignored
             _pointerCount = (_pointerCount - 1).clamp(0, 10);
             if (_currentPath != null) setState(() => _currentPath = null);
+            if (_gesture != _ItemGesture.none) setState(_itemCancel);
             if (_pointerCount <= 1 && _isScaling) setState(() => _isScaling = false);
           },
           onPointerUp: (event) {
             _touches.remove(event.pointer);
             _pointerCount = (_pointerCount - 1).clamp(0, 10);
             if (_touches.length >= 2) _pinchStart(); // carry on with the remaining fingers
-            if (_pointerCount == 0 && !_isScaling) _strokeEnd();
+            if (_pointerCount == 0 && !_isScaling) {
+              _itemTool ? _itemUp() : _strokeEnd();
+            }
             if (_pointerCount <= 1 && _isScaling) {
               // a stroke may only start once every finger has lifted
               Future.delayed(const Duration(milliseconds: 100), () {
@@ -839,9 +1357,11 @@ class PaintCanvasState extends State<PaintCanvas> {
               });
             }
           },
-          child: GestureDetector(
-            // double-tap: back to the fitted view
-            onDoubleTap: _onDoubleTap,
+          child: Stack(children: [
+          GestureDetector(
+            // double-tap: back to the fitted view (not with text and shapes,
+            // where a quick second tap is part of placing or editing them)
+            onDoubleTap: _itemTool ? null : _onDoubleTap,
             child: Builder(
               builder: (context) => RepaintBoundary(
                 key: _canvasKey,
@@ -861,6 +1381,8 @@ class PaintCanvasState extends State<PaintCanvas> {
                           fills: _fills,
                           operationHistory: List.from(_operationHistory),
                           currentPath: _currentPath,
+                          items: _items,
+                          hiddenItem: _editing ? _selected : null,
                           scale: _scale,
                           offset: _offset,
                         ),
@@ -872,6 +1394,9 @@ class PaintCanvasState extends State<PaintCanvas> {
               ),
             ),
           ),
+          // selection handles and the text editor: on top, never saved
+          Positioned.fill(child: _itemOverlay()),
+          ]),
         );
       },
     );
@@ -910,6 +1435,60 @@ class PaintCanvasState extends State<PaintCanvas> {
   }
 }
 
+
+/// The selected text or shape: a dashed box (or, for a line, the line
+/// itself), round handles to resize it, and a delete button above it.
+class _SelectionPainter extends CustomPainter {
+  final Rect box;
+  final (Offset, Offset)? line;
+  final List<Offset> handles;
+  final Offset? delete;
+  final Color colour;
+
+  _SelectionPainter({
+    required this.box,
+    required this.line,
+    required this.handles,
+    required this.delete,
+    required this.colour,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final pen = Paint()
+      ..color = colour.withValues(alpha: 0.8)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    if (line == null) {
+      // dashed box
+      final path = Path()..addRect(box);
+      for (final m in path.computeMetrics()) {
+        for (var d = 0.0; d < m.length; d += 10) {
+          canvas.drawPath(m.extractPath(d, math.min(d + 6, m.length)), pen);
+        }
+      }
+    }
+    for (final h in handles) {
+      canvas.drawCircle(h, 9, Paint()..color = Colors.white);
+      canvas.drawCircle(h, 9, pen..strokeWidth = 2);
+    }
+    if (delete != null) {
+      final c = delete!;
+      canvas.drawCircle(c, 13, Paint()..color = colour);
+      final x = Paint()
+        ..color = Colors.white
+        ..strokeWidth = 2.2
+        ..strokeCap = StrokeCap.round;
+      canvas.drawLine(c + const Offset(-4.5, -4.5), c + const Offset(4.5, 4.5), x);
+      canvas.drawLine(c + const Offset(4.5, -4.5), c + const Offset(-4.5, 4.5), x);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _SelectionPainter old) =>
+      old.box != box || old.line != line || old.delete != delete || old.colour != colour ||
+      !listEquals(old.handles, handles);
+}
 
 /// How far the drawing can be zoomed out (more paper) and in (detail).
 const double kMinDrawingScale = 0.2;

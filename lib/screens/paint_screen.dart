@@ -5,6 +5,8 @@ import '../config/theme.dart';
 import '../models/brush_settings.dart';
 import '../services/database_service.dart';
 import '../widgets/paint_canvas.dart';
+import '../widgets/tool_options.dart';
+import '../models/canvas_items.dart';
 import '../widgets/hsl_color_picker.dart';
 import '../widgets/audio_record_dialog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -77,7 +79,9 @@ class _PaintScreenState extends State<PaintScreen> {
   Color _fillColor = Colors.black;
   double _fillOpacity = 1.0;
   double _eraserSize = BrushStyle.eraser.defaultSize;
-  List<Color> _recentColors = []; // shared by pen and fill
+  List<Color> _recentColors = []; // shared by all the tools
+  TextToolSettings _textSettings = const TextToolSettings();
+  ShapeToolSettings _shapeSettings = const ShapeToolSettings();
   bool _isSaving = false;
   Offset _toolbarPosition = const Offset(16, double.infinity); // Will be positioned at bottom
   double _lastScale = 1.0; // Track pinch gesture scale
@@ -137,6 +141,22 @@ class _PaintScreenState extends State<PaintScreen> {
       _fillColor = c('fill_color') ?? _fillColor;
       _fillOpacity = prefs.getDouble('fill_opacity') ?? _fillOpacity;
       _eraserSize = prefs.getDouble('eraser_size') ?? _eraserSize;
+      final tc = prefs.getInt('text_color'), sc = prefs.getInt('shape_color');
+      _textSettings = _textSettings.copyWith(
+        color: tc == null ? null : Color(tc),
+        opacity: prefs.getDouble('text_opacity'),
+        size: prefs.getDouble('text_size'),
+        font: TextFont.values.asNameMap()[prefs.getString('text_font')],
+        bold: prefs.getBool('text_bold'),
+        italic: prefs.getBool('text_italic'),
+      );
+      _shapeSettings = _shapeSettings.copyWith(
+        kind: ShapeKind.values.asNameMap()[prefs.getString('shape_kind')],
+        color: sc == null ? null : Color(sc),
+        opacity: prefs.getDouble('shape_opacity'),
+        filled: prefs.getBool('shape_filled'),
+        strokeWidth: prefs.getDouble('shape_width'),
+      );
       _recentColors = (prefs.getStringList('recent_colors') ?? [])
           .map((v) => Color(int.parse(v)))
           .toList();
@@ -153,6 +173,17 @@ class _PaintScreenState extends State<PaintScreen> {
     await prefs.setInt('fill_color', _fillColor.toARGB32());
     await prefs.setDouble('fill_opacity', _fillOpacity);
     await prefs.setDouble('eraser_size', _eraserSize);
+    await prefs.setInt('text_color', _textSettings.color.toARGB32());
+    await prefs.setDouble('text_opacity', _textSettings.opacity);
+    await prefs.setDouble('text_size', _textSettings.size);
+    await prefs.setString('text_font', _textSettings.font.name);
+    await prefs.setBool('text_bold', _textSettings.bold);
+    await prefs.setBool('text_italic', _textSettings.italic);
+    await prefs.setString('shape_kind', _shapeSettings.kind.name);
+    await prefs.setInt('shape_color', _shapeSettings.color.toARGB32());
+    await prefs.setDouble('shape_opacity', _shapeSettings.opacity);
+    await prefs.setBool('shape_filled', _shapeSettings.filled);
+    await prefs.setDouble('shape_width', _shapeSettings.strokeWidth);
     await prefs.setStringList(
         'recent_colors', _recentColors.map((c) => c.toARGB32().toString()).toList());
   }
@@ -172,7 +203,10 @@ class _PaintScreenState extends State<PaintScreen> {
       _ => base.copyWith(color: _penColor, opacity: _penOpacity, size: _penSize, nib: _penNib),
     };
     setState(() => _brushSettings = settings);
-    _canvasKey.currentState?.brushSettings = settings;
+    final canvas = _canvasKey.currentState;
+    canvas?.brushSettings = settings;
+    canvas?.textSettings = _textSettings;
+    canvas?.shapeSettings = _shapeSettings;
   }
 
   /// Tap a tool to choose it; tap the chosen tool again for its settings.
@@ -185,6 +219,13 @@ class _PaintScreenState extends State<PaintScreen> {
   }
 
   Future<void> _openToolPanel(BrushStyle style) async {
+    if (style == BrushStyle.text || style == BrushStyle.shape) {
+      // a tool's panel always selects that tool (and leaves another tool's
+      // selection), then edits the selected text or shape, if any
+      if (_brushSettings.style != style) _applyTool(style);
+      await _openItemPanel(style);
+      return;
+    }
     if (style == BrushStyle.eraser) {
       final size = await showSizeSheet(context, title: 'Eraser size', value: _eraserSize);
       if (size != null) _eraserSize = size;
@@ -216,6 +257,52 @@ class _PaintScreenState extends State<PaintScreen> {
     }
     if (!mounted) return;
     _applyTool(style); // the tool you adjusted stays selected
+    _saveToolSettings();
+  }
+
+  /// The text or shape panel. With a text or shape selected it shows and
+  /// changes that one; the choice also becomes the tool's setting.
+  Future<void> _openItemPanel(BrushStyle style) async {
+    final canvas = _canvasKey.currentState;
+    final selected = canvas?.selectedItem;
+    if (style == BrushStyle.text) {
+      var t = selected is TextItem ? TextToolSettings.of(selected) : _textSettings;
+      final result = await showAdvancedColorPicker(
+        context,
+        title: 'Text',
+        currentColor: t.color,
+        currentOpacity: t.opacity,
+        showThickness: false,
+        recentColors: _recentColors,
+        options: TextOptions(initial: t, onChanged: (v) => t = v),
+      );
+      if (result == null || !mounted) return;
+      final (color, opacity, _, _) = result;
+      t = t.copyWith(color: color, opacity: opacity);
+      _textSettings = t;
+      _addRecent(color);
+      if (selected is TextItem) canvas?.updateSelected((i) => t.applyTo(i as TextItem));
+      canvas?.resumeEditing();
+    } else {
+      var sh = selected is ShapeItem ? ShapeToolSettings.of(selected) : _shapeSettings;
+      final result = await showAdvancedColorPicker(
+        context,
+        title: 'Shape',
+        currentColor: sh.color,
+        currentOpacity: sh.opacity,
+        currentThickness: sh.strokeWidth,
+        thicknessLabel: 'Line width',
+        recentColors: _recentColors,
+        options: ShapeOptions(initial: sh, onChanged: (v) => sh = v),
+      );
+      if (result == null || !mounted) return;
+      final (color, opacity, width, _) = result;
+      sh = sh.copyWith(color: color, opacity: opacity, strokeWidth: width);
+      _shapeSettings = sh;
+      _addRecent(color);
+      if (selected is ShapeItem) canvas?.updateSelected((i) => sh.applyTo(i as ShapeItem));
+    }
+    _applyTool(style);
     _saveToolSettings();
   }
 
@@ -318,6 +405,9 @@ class _PaintScreenState extends State<PaintScreen> {
       child: Scaffold(
       backgroundColor: Colors.transparent,
       extendBodyBehindAppBar: false,
+      // the keyboard (typing text) covers the tools rather than squeezing
+      // the canvas, which would refit and move the drawing
+      resizeToAvoidBottomInset: false,
       appBar: landscape ? null : AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -334,30 +424,12 @@ class _PaintScreenState extends State<PaintScreen> {
           style: TextStyle(fontSize: 16, color: _ink, fontWeight: FontWeight.w600),
         ),
         actions: [
+          _voiceNoteButton(),
           IconButton(icon: Icon(Icons.undo), onPressed: _onUndo, tooltip: 'Undo'),
           IconButton(icon: const Icon(Icons.delete_outline), onPressed: _onClear, tooltip: 'Clear'),
           Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: TextButton.icon(
-              onPressed: _isSaving ? null : _onSave,
-              icon: _isSaving
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                    )
-                  : const Icon(Icons.check, color: Colors.white),
-              label: const Text('Save',
-                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-              style: TextButton.styleFrom(
-                backgroundColor: _selFill,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                  side: AppTheme.isNeon ? BorderSide(color: _selBorder) : BorderSide.none,
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-              ),
-            ),
+            padding: const EdgeInsets.only(left: 2, right: 10),
+            child: _saveButton(),
           ),
         ],
       ),
@@ -399,7 +471,13 @@ class _PaintScreenState extends State<PaintScreen> {
                       if (widget.underlay != null)
                         Positioned.fill(child: IgnorePointer(child: widget.underlay!)),
                       // the transparent drawing canvas on top
-                      Positioned.fill(child: PaintCanvas(key: _canvasKey, initial: widget.initialCanvas)),
+                      Positioned.fill(
+                        child: PaintCanvas(
+                          key: _canvasKey,
+                          initial: widget.initialCanvas,
+                          onTextStyle: () => _openToolPanel(BrushStyle.text),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -496,29 +574,45 @@ class _PaintScreenState extends State<PaintScreen> {
           spacing: 2,
           children: [
             action(Icons.close, 'Close', () => Navigator.of(context).pop()),
+            _voiceNoteButton(),
             action(Icons.undo, 'Undo', _onUndo),
             action(Icons.delete_outline, 'Clear', _onClear),
             const SizedBox(height: 6),
-            Material(
-              color: _selFill,
-              shape: AppTheme.isNeon ? CircleBorder(side: BorderSide(color: _selBorder)) : const CircleBorder(),
-              child: IconButton(
-                tooltip: 'Save',
-                onPressed: _isSaving ? null : _onSave,
-                icon: _isSaving
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                      )
-                    : const Icon(Icons.check, color: Colors.white),
-              ),
-            ),
+            _saveButton(),
           ],
         ),
       ),
     );
   }
+
+  /// The voice note (top bar): a crimson dot shows a note is attached.
+  Widget _voiceNoteButton() => IconButton(
+        tooltip: 'Voice note',
+        onPressed: _onRecordAudio,
+        icon: Badge(
+          isLabelVisible: _audioData != null,
+          smallSize: 8,
+          backgroundColor: AppTheme.accent,
+          child: Icon(_audioData != null ? Icons.mic : Icons.mic_none, color: _ink),
+        ),
+      );
+
+  /// Save: a round tick button.
+  Widget _saveButton() => Material(
+        color: _selFill,
+        shape: AppTheme.isNeon ? CircleBorder(side: BorderSide(color: _selBorder)) : const CircleBorder(),
+        child: IconButton(
+          tooltip: 'Save',
+          onPressed: _isSaving ? null : _onSave,
+          icon: _isSaving
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                )
+              : const Icon(Icons.check, color: Colors.white),
+        ),
+      );
 
   /// Landscape: the tools in a column on the left.
   Widget _buildSideToolbar() {
@@ -543,15 +637,16 @@ class _PaintScreenState extends State<PaintScreen> {
     return Container(
       padding: vertical
           ? const EdgeInsets.symmetric(horizontal: 8, vertical: 8)
-          : const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          : const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       child: Flex(
         direction: vertical ? Axis.vertical : Axis.horizontal,
         mainAxisSize: vertical ? MainAxisSize.min : MainAxisSize.max,
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         spacing: vertical ? 6 : 0,
         children: [
-          // Pen and fill: split pills. The tool half selects it; the swatch
-          // half shows its colour and opens its own panel.
+          // Pen, fill, text and shape: each a pill with its colour as a
+          // crescent. Tap the tool to choose it, tap it again (or the
+          // crescent) for its own panel.
           _SplitToolButton(
             icon: _penNib.icon, // shows the chosen nib
             label: _penNib.displayName,
@@ -570,6 +665,32 @@ class _PaintScreenState extends State<PaintScreen> {
             onTool: () => _onToolTap(BrushStyle.fill),
             onSwatch: () => _openToolPanel(BrushStyle.fill),
           ),
+          _SplitToolButton(
+            icon: Icons.title,
+            label: 'Text',
+            swatch: _textSettings.color.withValues(alpha: _textSettings.opacity),
+            vertical: vertical,
+            isSelected: _brushSettings.style == BrushStyle.text,
+            onTool: () => _onToolTap(BrushStyle.text),
+            onSwatch: () => _openToolPanel(BrushStyle.text),
+          ),
+          _SplitToolButton(
+            icon: Icons.category_outlined,
+            // shows the chosen shape
+            glyph: CustomPaint(
+              size: const Size(20, 20),
+              painter: ShapePreviewPainter(
+                _shapeSettings.kind,
+                _brushSettings.style == BrushStyle.shape ? Colors.white : _ink,
+              ),
+            ),
+            label: 'Shape',
+            swatch: _shapeSettings.color.withValues(alpha: _shapeSettings.opacity),
+            vertical: vertical,
+            isSelected: _brushSettings.style == BrushStyle.shape,
+            onTool: () => _onToolTap(BrushStyle.shape),
+            onSwatch: () => _openToolPanel(BrushStyle.shape),
+          ),
           _ToolButton(
             icon: Icons.auto_fix_normal,
             tooltip: 'Eraser (tap again for size)',
@@ -578,14 +699,6 @@ class _PaintScreenState extends State<PaintScreen> {
             ),
             isSelected: _brushSettings.style == BrushStyle.eraser,
             onTap: () => _onToolTap(BrushStyle.eraser),
-          ),
-
-          // Audio Note button
-          // a crimson dot shows a note is attached
-          _ToolButton(
-            icon: _audioData != null ? Icons.mic : Icons.mic_none,
-            badge: _audioData != null,
-            onTap: _onRecordAudio,
           ),
         ],
       ),
@@ -751,6 +864,8 @@ class _EraserPainter extends CustomPainter {
 /// column.
 class _SplitToolButton extends StatelessWidget {
   final IconData icon;
+  /// Drawn in place of [icon] (e.g. the chosen shape).
+  final Widget? glyph;
   final String label;
   final Color swatch;
   final bool vertical;
@@ -760,6 +875,7 @@ class _SplitToolButton extends StatelessWidget {
 
   const _SplitToolButton({
     required this.icon,
+    this.glyph,
     required this.label,
     required this.swatch,
     required this.vertical,
@@ -768,9 +884,11 @@ class _SplitToolButton extends StatelessWidget {
     required this.onSwatch,
   });
 
+  static const _d = 44.0; // the tool's circle
+  static const _c = 14.0; // the colour crescent beside (or under) it
+
   @override
   Widget build(BuildContext context) {
-    const d = 44.0;
     final tool = Tooltip(
       message: label,
       child: GestureDetector(
@@ -778,42 +896,30 @@ class _SplitToolButton extends StatelessWidget {
         onTap: onTool,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
-          width: d,
-          height: d,
+          width: _d,
+          height: _d,
           decoration: BoxDecoration(
             color: isSelected ? _selFill : Colors.transparent,
             shape: BoxShape.circle,
           ),
-          child: Icon(icon, size: 20, color: isSelected ? Colors.white : _ink),
-        ),
-      ),
-    );
-    final colour = Tooltip(
-      message: '$label colour',
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onSwatch,
-        child: SizedBox(
-          width: d,
-          height: d,
           child: Center(
-            child: Container(
-              width: 24,
-              height: 24,
-              decoration: BoxDecoration(
-                color: swatch,
-                shape: BoxShape.circle,
-                // outlined, so pale colours (and white) still show
-                border: Border.all(color: _ink.withValues(alpha: 0.35), width: 1),
-              ),
-            ),
+            child: glyph ?? Icon(icon, size: 20, color: isSelected ? Colors.white : _ink),
           ),
         ),
       ),
     );
+    // the crescent shows the tool's colour; it also opens the tool's panel
+    final crescent = Tooltip(
+      message: '$label colour',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onSwatch,
+        child: SizedBox(width: vertical ? _d : _c, height: vertical ? _c : _d),
+      ),
+    );
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(d / 2 + 2),
+        borderRadius: BorderRadius.circular(_d / 2 + 2),
         border: Border.all(
           color: isSelected
               ? _selBorder
@@ -821,11 +927,49 @@ class _SplitToolButton extends StatelessWidget {
           width: isSelected ? 2 : 1,
         ),
       ),
-      child: Flex(
-        direction: vertical ? Axis.vertical : Axis.horizontal,
-        mainAxisSize: MainAxisSize.min,
-        children: [tool, colour],
+      child: CustomPaint(
+        painter: _CrescentPainter(swatch, vertical: vertical, outline: _ink.withValues(alpha: 0.35)),
+        child: Flex(
+          direction: vertical ? Axis.vertical : Axis.horizontal,
+          mainAxisSize: MainAxisSize.min,
+          children: [tool, crescent],
+        ),
       ),
     );
   }
+}
+
+/// A tool's colour as a crescent peeping out from behind its circle.
+class _CrescentPainter extends CustomPainter {
+  final Color colour;
+  final bool vertical;
+  final Color outline;
+
+  _CrescentPainter(this.colour, {required this.vertical, required this.outline});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const d = _SplitToolButton._d;
+    // inside the pill's rounded end, clear of its border
+    const r = 10.0;
+    final tool = const Offset(d / 2, d / 2);
+    final centre = vertical ? const Offset(d / 2, d + 1) : const Offset(d + 1, d / 2);
+    final crescent = Path.combine(
+      PathOperation.difference,
+      Path()..addOval(Rect.fromCircle(center: centre, radius: r)),
+      Path()..addOval(Rect.fromCircle(center: tool, radius: d / 2 + 2.5)),
+    );
+    canvas.drawPath(crescent, Paint()..color = colour);
+    // outlined, so pale colours (and white) still show
+    canvas.drawPath(
+        crescent,
+        Paint()
+          ..color = outline
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1);
+  }
+
+  @override
+  bool shouldRepaint(covariant _CrescentPainter old) =>
+      old.colour != colour || old.vertical != vertical || old.outline != outline;
 }

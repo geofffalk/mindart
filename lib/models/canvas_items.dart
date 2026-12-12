@@ -1,0 +1,393 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+/// Text and shapes placed on the drawing. Unlike strokes they stay editable:
+/// they can be selected, moved and resized (and text retyped). Everything
+/// is in the drawing's own coordinates, like strokes, so zoom, rotation,
+/// saving and the fill tool treat them the same way.
+
+// ---------------------------------------------------------------- fonts
+
+enum TextFont { inter, outfit, caveat, serif }
+
+extension TextFontInfo on TextFont {
+  String get displayName => switch (this) {
+        TextFont.inter => 'Clean',
+        TextFont.outfit => 'Round',
+        TextFont.caveat => 'Hand',
+        TextFont.serif => 'Serif',
+      };
+
+  /// The font at a size and colour. Only the bundled weights are asked for
+  /// (google_fonts may not fetch at runtime); italic is applied on top and
+  /// slanted by the engine, as no italic files are bundled.
+  TextStyle style({
+    required double size,
+    required Color color,
+    bool bold = false,
+    bool italic = false,
+  }) {
+    final weight = bold ? FontWeight.w700 : FontWeight.w400;
+    final base = switch (this) {
+      TextFont.inter => GoogleFonts.inter(fontWeight: weight),
+      TextFont.outfit => GoogleFonts.outfit(fontWeight: weight),
+      TextFont.caveat => GoogleFonts.caveat(fontWeight: weight),
+      // the phone's own serif: Georgia on iPhone, Noto Serif on Android
+      TextFont.serif => TextStyle(
+          fontFamily: defaultTargetPlatform == TargetPlatform.iOS ? 'Georgia' : 'serif',
+          fontWeight: weight),
+    };
+    return base.copyWith(
+      fontSize: size,
+      color: color,
+      height: 1.2,
+      fontStyle: italic ? FontStyle.italic : FontStyle.normal,
+    );
+  }
+}
+
+// ---------------------------------------------------------------- shapes
+
+enum ShapeKind { circle, ellipse, square, rectangle, pill, triangle, star, heart, line, arrow }
+
+extension ShapeKindInfo on ShapeKind {
+  String get displayName => switch (this) {
+        ShapeKind.circle => 'Circle',
+        ShapeKind.ellipse => 'Oval',
+        ShapeKind.square => 'Square',
+        ShapeKind.rectangle => 'Rectangle',
+        ShapeKind.pill => 'Pill',
+        ShapeKind.triangle => 'Triangle',
+        ShapeKind.star => 'Star',
+        ShapeKind.heart => 'Heart',
+        ShapeKind.line => 'Line',
+        ShapeKind.arrow => 'Arrow',
+      };
+
+  /// Kept as wide as they are tall when drawn or resized.
+  bool get keepsSquare => this == ShapeKind.circle || this == ShapeKind.square;
+
+  /// Drawn from one end to the other (two end handles, no fill).
+  bool get isLine => this == ShapeKind.line || this == ShapeKind.arrow;
+}
+
+/// The outline of a shape filling [r] (not for lines; see [ShapeItem]).
+Path shapePath(ShapeKind kind, Rect r) {
+  switch (kind) {
+    case ShapeKind.circle:
+    case ShapeKind.ellipse:
+      return Path()..addOval(r);
+    case ShapeKind.square:
+    case ShapeKind.rectangle:
+      return Path()..addRect(r);
+    case ShapeKind.pill:
+      return Path()
+        ..addRRect(RRect.fromRectAndRadius(r, Radius.circular(math.min(r.width, r.height) / 2)));
+    case ShapeKind.triangle:
+      return Path()
+        ..moveTo(r.center.dx, r.top)
+        ..lineTo(r.right, r.bottom)
+        ..lineTo(r.left, r.bottom)
+        ..close();
+    case ShapeKind.star:
+      final path = Path();
+      for (var i = 0; i < 10; i++) {
+        final a = -math.pi / 2 + i * math.pi / 5;
+        final k = i.isEven ? 1.0 : 0.42;
+        final p = Offset(r.center.dx + math.cos(a) * r.width / 2 * k,
+            r.center.dy + math.sin(a) * r.height / 2 * k * 1.05 + r.height * 0.03);
+        i == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
+      }
+      return path..close();
+    case ShapeKind.heart:
+      Offset u(double x, double y) => Offset(r.left + x * r.width, r.top + y * r.height);
+      final a = u(0.5, 0.95);
+      final path = Path()..moveTo(a.dx, a.dy);
+      void c(double x1, double y1, double x2, double y2, double x3, double y3) {
+        final p1 = u(x1, y1), p2 = u(x2, y2), p3 = u(x3, y3);
+        path.cubicTo(p1.dx, p1.dy, p2.dx, p2.dy, p3.dx, p3.dy);
+      }
+      c(0.15, 0.68, 0.0, 0.48, 0.0, 0.29);
+      c(0.0, 0.12, 0.12, 0.02, 0.27, 0.02);
+      c(0.38, 0.02, 0.46, 0.08, 0.5, 0.19);
+      c(0.54, 0.08, 0.62, 0.02, 0.73, 0.02);
+      c(0.88, 0.02, 1.0, 0.12, 1.0, 0.29);
+      c(1.0, 0.48, 0.85, 0.68, 0.5, 0.95);
+      return path..close();
+    case ShapeKind.line:
+    case ShapeKind.arrow:
+      return Path()
+        ..moveTo(r.left, r.top)
+        ..lineTo(r.right, r.bottom);
+  }
+}
+
+// ---------------------------------------------------------------- items
+
+/// Something placed on the drawing that stays editable.
+sealed class CanvasItem {
+  const CanvasItem();
+
+  /// What it covers, in drawing coordinates.
+  Rect get bounds;
+
+  CanvasItem moved(Offset by);
+
+  void paint(Canvas canvas);
+
+  /// Whether a touch at [p] (drawing coordinates) picks it; [slop] is the
+  /// touch tolerance in drawing units.
+  bool hits(Offset p, double slop);
+}
+
+class TextItem extends CanvasItem {
+  final String text;
+  /// Top-left corner.
+  final Offset origin;
+  final double fontSize;
+  final Color color;
+  final double opacity;
+  final TextFont font;
+  final bool bold;
+  final bool italic;
+
+  const TextItem({
+    required this.text,
+    required this.origin,
+    required this.fontSize,
+    required this.color,
+    this.opacity = 1,
+    this.font = TextFont.inter,
+    this.bold = false,
+    this.italic = false,
+  });
+
+  TextStyle get style =>
+      font.style(size: fontSize, color: color.withValues(alpha: opacity), bold: bold, italic: italic);
+
+  TextPainter layout() => TextPainter(
+        text: TextSpan(text: text.isEmpty ? ' ' : text, style: style),
+        textDirection: TextDirection.ltr,
+      )..layout();
+
+  @override
+  Rect get bounds {
+    final size = layout().size;
+    return origin & Size(math.max(size.width, fontSize * 0.6), size.height);
+  }
+
+  @override
+  TextItem moved(Offset by) => copyWith(origin: origin + by);
+
+  @override
+  void paint(Canvas canvas) {
+    if (text.isEmpty) return;
+    layout().paint(canvas, origin);
+  }
+
+  @override
+  bool hits(Offset p, double slop) => bounds.inflate(slop).contains(p);
+
+  TextItem copyWith({
+    String? text,
+    Offset? origin,
+    double? fontSize,
+    Color? color,
+    double? opacity,
+    TextFont? font,
+    bool? bold,
+    bool? italic,
+  }) =>
+      TextItem(
+        text: text ?? this.text,
+        origin: origin ?? this.origin,
+        fontSize: fontSize ?? this.fontSize,
+        color: color ?? this.color,
+        opacity: opacity ?? this.opacity,
+        font: font ?? this.font,
+        bold: bold ?? this.bold,
+        italic: italic ?? this.italic,
+      );
+}
+
+class ShapeItem extends CanvasItem {
+  final ShapeKind kind;
+  /// Opposite corners (for a line or arrow: its start and end).
+  final Offset a, b;
+  final Color color;
+  final double opacity;
+  final bool filled;
+  final double strokeWidth;
+
+  const ShapeItem({
+    required this.kind,
+    required this.a,
+    required this.b,
+    required this.color,
+    this.opacity = 1,
+    this.filled = false,
+    this.strokeWidth = 4,
+  });
+
+  Rect get rect => Rect.fromPoints(a, b);
+
+  double get _arrowHead => math.max(10, strokeWidth * 4);
+
+  @override
+  Rect get bounds => rect.inflate(strokeWidth / 2 + (kind == ShapeKind.arrow ? _arrowHead : 1));
+
+  @override
+  ShapeItem moved(Offset by) => copyWith(a: a + by, b: b + by);
+
+  @override
+  void paint(Canvas canvas) {
+    final paint = Paint()
+      ..color = color.withValues(alpha: opacity)
+      ..isAntiAlias = true
+      ..strokeWidth = strokeWidth
+      ..strokeJoin = StrokeJoin.round
+      ..strokeCap = StrokeCap.round
+      ..style = filled && !kind.isLine ? PaintingStyle.fill : PaintingStyle.stroke;
+    if (kind.isLine) {
+      final path = Path()
+        ..moveTo(a.dx, a.dy)
+        ..lineTo(b.dx, b.dy);
+      final d = b - a;
+      if (kind == ShapeKind.arrow && d.distance > 0.5) {
+        final dir = d / d.distance;
+        for (final turn in [0.5, -0.5]) {
+          final c = math.cos(turn), s = math.sin(turn);
+          final back = Offset(dir.dx * c - dir.dy * s, dir.dx * s + dir.dy * c) * _arrowHead;
+          path
+            ..moveTo(b.dx, b.dy)
+            ..lineTo(b.dx - back.dx, b.dy - back.dy);
+        }
+      }
+      canvas.drawPath(path, paint);
+      return;
+    }
+    canvas.drawPath(shapePath(kind, rect), paint);
+  }
+
+  @override
+  bool hits(Offset p, double slop) {
+    if (!kind.isLine) return rect.inflate(slop + strokeWidth / 2).contains(p);
+    // near the line itself
+    final d = b - a;
+    final len2 = d.dx * d.dx + d.dy * d.dy;
+    final t = len2 == 0 ? 0.0 : (((p - a).dx * d.dx + (p - a).dy * d.dy) / len2).clamp(0.0, 1.0);
+    return (p - (a + d * t)).distance <= slop + strokeWidth / 2;
+  }
+
+  ShapeItem copyWith({
+    ShapeKind? kind,
+    Offset? a,
+    Offset? b,
+    Color? color,
+    double? opacity,
+    bool? filled,
+    double? strokeWidth,
+  }) =>
+      ShapeItem(
+        kind: kind ?? this.kind,
+        a: a ?? this.a,
+        b: b ?? this.b,
+        color: color ?? this.color,
+        opacity: opacity ?? this.opacity,
+        filled: filled ?? this.filled,
+        strokeWidth: strokeWidth ?? this.strokeWidth,
+      );
+}
+
+// ---------------------------------------------------------------- tool settings
+
+/// What the text tool puts down next (and its panel shows).
+class TextToolSettings {
+  final Color color;
+  final double opacity;
+  final double size;
+  final TextFont font;
+  final bool bold;
+  final bool italic;
+
+  const TextToolSettings({
+    this.color = Colors.black,
+    this.opacity = 1,
+    this.size = 32,
+    this.font = TextFont.inter,
+    this.bold = false,
+    this.italic = false,
+  });
+
+  TextToolSettings copyWith({
+    Color? color,
+    double? opacity,
+    double? size,
+    TextFont? font,
+    bool? bold,
+    bool? italic,
+  }) =>
+      TextToolSettings(
+        color: color ?? this.color,
+        opacity: opacity ?? this.opacity,
+        size: size ?? this.size,
+        font: font ?? this.font,
+        bold: bold ?? this.bold,
+        italic: italic ?? this.italic,
+      );
+
+  /// A text's own settings, e.g. to show them in the panel.
+  factory TextToolSettings.of(TextItem t) => TextToolSettings(
+      color: t.color, opacity: t.opacity, size: t.fontSize, font: t.font, bold: t.bold, italic: t.italic);
+
+  TextItem applyTo(TextItem t) =>
+      t.copyWith(color: color, opacity: opacity, fontSize: size, font: font, bold: bold, italic: italic);
+}
+
+/// What the shape tool draws next (and its panel shows).
+class ShapeToolSettings {
+  final ShapeKind kind;
+  final Color color;
+  final double opacity;
+  final bool filled;
+  final double strokeWidth;
+
+  const ShapeToolSettings({
+    this.kind = ShapeKind.circle,
+    this.color = Colors.black,
+    this.opacity = 1,
+    this.filled = false,
+    this.strokeWidth = 4,
+  });
+
+  ShapeToolSettings copyWith({
+    ShapeKind? kind,
+    Color? color,
+    double? opacity,
+    bool? filled,
+    double? strokeWidth,
+  }) =>
+      ShapeToolSettings(
+        kind: kind ?? this.kind,
+        color: color ?? this.color,
+        opacity: opacity ?? this.opacity,
+        filled: filled ?? this.filled,
+        strokeWidth: strokeWidth ?? this.strokeWidth,
+      );
+
+  factory ShapeToolSettings.of(ShapeItem s) => ShapeToolSettings(
+      kind: s.kind, color: s.color, opacity: s.opacity, filled: s.filled, strokeWidth: s.strokeWidth);
+
+  ShapeItem applyTo(ShapeItem s) {
+    var b = s.b;
+    // turning a shape into a circle or square: make it as wide as it is tall
+    if (kind.keepsSquare && !s.kind.keepsSquare) {
+      final side = math.max((s.b - s.a).dx.abs(), (s.b - s.a).dy.abs());
+      b = s.a + Offset(side * ((s.b - s.a).dx < 0 ? -1 : 1), side * ((s.b - s.a).dy < 0 ? -1 : 1));
+    }
+    return s.copyWith(kind: kind, b: b, color: color, opacity: opacity, filled: filled, strokeWidth: strokeWidth);
+  }
+}

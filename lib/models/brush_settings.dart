@@ -6,6 +6,10 @@ enum BrushStyle {
   neon,
   fill,
   eraser,
+  /// places text boxes (see canvas_items.dart)
+  text,
+  /// draws shapes (see canvas_items.dart)
+  shape,
 }
 
 /// What the pen draws like. Chosen in the pen's colour palette (so the
@@ -45,6 +49,10 @@ extension BrushStyleInfo on BrushStyle {
         return 'Fill';
       case BrushStyle.eraser:
         return 'Eraser';
+      case BrushStyle.text:
+        return 'Text';
+      case BrushStyle.shape:
+        return 'Shape';
     }
   }
 
@@ -58,6 +66,10 @@ extension BrushStyleInfo on BrushStyle {
         return Icons.format_color_fill;
       case BrushStyle.eraser:
         return Icons.square;
+      case BrushStyle.text:
+        return Icons.title;
+      case BrushStyle.shape:
+        return Icons.category_outlined;
     }
   }
   
@@ -72,6 +84,9 @@ extension BrushStyleInfo on BrushStyle {
         return 1.0; // Not used for fill
       case BrushStyle.eraser:
         return 20.0;
+      case BrushStyle.text:
+      case BrushStyle.shape:
+        return 4.0; // their own settings live in canvas_items.dart
     }
   }
   
@@ -86,6 +101,9 @@ extension BrushStyleInfo on BrushStyle {
         return 1.0;
       case BrushStyle.eraser:
         return 1.0;
+      case BrushStyle.text:
+      case BrushStyle.shape:
+        return 1.0;
     }
   }
   
@@ -97,6 +115,8 @@ extension BrushStyleInfo on BrushStyle {
       case BrushStyle.eraser:
         return true;
       case BrushStyle.fill:
+      case BrushStyle.text:
+      case BrushStyle.shape:
         return false;
     }
   }
@@ -129,6 +149,9 @@ extension BrushStyleInfo on BrushStyle {
         paint.color = const Color(0xFF000000);
         paint.blendMode = BlendMode.clear;
         break;
+      case BrushStyle.text:
+      case BrushStyle.shape:
+        break; // drawn by their items, not as strokes
     }
     
     return paint;
