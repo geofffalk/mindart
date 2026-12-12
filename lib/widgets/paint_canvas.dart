@@ -252,7 +252,9 @@ class PaintCanvasPainter extends CustomPainter {
     if (ribbon && strokePts.length >= 2) {
       final pos = <Offset>[], cols = <Color>[];
       void pair(Offset c, Offset normal, double r, double a) {
-        final col = Color.fromRGBO(0, 0, 0, a);
+        // the stroke's own colour, as strong as the stroke is there (a
+        // stroke's colour and opacity never change, so this is cached too)
+        final col = p.settings.color.withValues(alpha: a * p.settings.opacity);
         pos..add(c + normal * r)..add(c - normal * r);
         cols..add(col)..add(col);
       }
@@ -273,7 +275,9 @@ class PaintCanvasPainter extends CustomPainter {
         var dir = cs[ahead] - cs[back];
         dir = dir.distance < 0.01 ? const Offset(1, 0) : dir / dir.distance;
         final normal = Offset(-dir.dy, dir.dx);
-        final r = options.size * 1.2 + 3; // wider than the stroke ever gets
+        // a little wider than the stroke ever gets (half its size), but no
+        // wider: a wide band folds over itself on tight curves
+        final r = options.size * 0.6 + 2;
         final a = 0.25 + 0.75 * sp.pressure.clamp(0.0, 1.0);
         if (i == 0) pair(c - dir * r, normal, r, a); // covers the start cap
         pair(c, normal, r, a);
@@ -292,14 +296,20 @@ class PaintCanvasPainter extends CustomPainter {
   void _drawBrush(Canvas canvas, DrawnPath p) {
     final (path, band, dotAlpha) = _nibShapes(p, ribbon: true);
     final colour = p.settings.color;
-    final opacity = p.settings.opacity * (band == null ? dotAlpha : 1.0);
-    canvas.saveLayer(path.getBounds().inflate(p.settings.size * 2 + 4),
-        Paint()..color = Color.fromRGBO(0, 0, 0, opacity));
-    canvas.drawPath(path, Paint()..color = colour.withAlpha(255)..isAntiAlias = true);
-    if (band != null) {
-      // keeps the stroke only as strongly as the band is opaque there
-      canvas.drawVertices(band, BlendMode.dst, Paint()..blendMode = BlendMode.dstIn);
+    if (band == null) {
+      canvas.drawPath(path,
+          Paint()..color = colour.withValues(alpha: p.settings.opacity * dotAlpha)..isAntiAlias = true);
+      return;
     }
+    // The stroke's outline, filled with colour whose strength follows the
+    // band (light where it was flicked). Drawn straight on, over what is
+    // there: no private layer and no blend that reads what's underneath.
+    // (Thinning a layer with BlendMode.dstIn also thinned earlier strokes on
+    // the phone's graphics engine, leaving pale patches where strokes cross.)
+    canvas.save();
+    canvas.clipPath(path);
+    // (with no shader, the vertices' own colours are used)
+    canvas.drawVertices(band, BlendMode.dst, Paint());
     canvas.restore();
   }
 
