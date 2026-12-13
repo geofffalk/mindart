@@ -34,10 +34,10 @@
             "appId": "1:566684551620:android:639536fb917c312e4b3c91",
             "fileOutput": "android/app/src/mindart/google-services.json"
           },
-          "src/studio": {
+          "src/innerlands": {
             "projectId": "mindart-visualate",
-            "appId": "1:566684551620:android:74103acbab8a7a804b3c91",
-            "fileOutput": "android/app/src/studio/google-services.json"
+            "appId": "1:566684551620:android:fcb52f662f313f044b3c91",
+            "fileOutput": "android/app/src/innerlands/google-services.json"
           }
         }
       },
@@ -51,7 +51,7 @@
         "targets": {
           "Runner": {
             "projectId": "mindart-visualate",
-            "appId": "1:566684551620:ios:b933b76a96775ce74b3c91",
+            "appId": "1:566684551620:ios:2fd83be8479152ab4b3c91",
             "uploadDebugSymbols": false,
             "fileOutput": "ios/Runner/GoogleService-Info.plist"
           }
@@ -61,8 +61,8 @@
         "lib/firebase_options.dart": {
           "projectId": "mindart-visualate",
           "configurations": {
-            "android": "1:566684551620:android:74103acbab8a7a804b3c91",
-            "ios": "1:566684551620:ios:b933b76a96775ce74b3c91"
+            "android": "1:566684551620:android:fcb52f662f313f044b3c91",
+            "ios": "1:566684551620:ios:2fd83be8479152ab4b3c91"
           }
         }
       }

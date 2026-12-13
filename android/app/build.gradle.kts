@@ -44,8 +44,8 @@ android {
         versionName = flutter.versionName
     }
 
-    // Two apps from one codebase: build with --flavor mindart or --flavor studio.
-    // Mind Art keeps its store ID; Mind Art Studio is a separate app (own ID, data and listing).
+    // Two apps from one codebase: build with --flavor mindart or --flavor innerlands.
+    // Mind Art keeps its store ID; InnerLands is a separate app (own ID, data and listing).
     // each flavour sets its app name as a resource value (off by default since AGP 9)
     buildFeatures {
         resValues = true
@@ -58,10 +58,10 @@ android {
             applicationId = "uk.co.visualate.mindart"
             resValue("string", "app_name", "Mind Art")
         }
-        create("studio") {
+        create("innerlands") {
             dimension = "app"
-            applicationId = "uk.co.visualate.mindartstudio"
-            resValue("string", "app_name", "Mind Art+") // home-screen name; the store name is Mind Art Studio
+            applicationId = "uk.co.visualate.innerlands"
+            resValue("string", "app_name", "InnerLands")
         }
     }
 
@@ -76,6 +76,7 @@ android {
 
     buildTypes {
         release {
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = if (keystorePropertiesFile.exists())
                 signingConfigs.getByName("release")
             else

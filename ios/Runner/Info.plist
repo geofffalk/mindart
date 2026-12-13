@@ -9,7 +9,7 @@
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
-			<!-- Studio: return address for Firebase sign-in (Google); Mind Art: its own, unused -->
+			<!-- InnerLands: return address for Google sign-in (REVERSED_CLIENT_ID); Mind Art: its own, unused -->
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>$(AUTH_URL_SCHEME)</string>

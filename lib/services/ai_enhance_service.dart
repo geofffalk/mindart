@@ -129,7 +129,7 @@ abstract class AiEnhanceService {
   static AiEnhanceService? instance;
 
   /// Sets up [instance]. Mind Art: none, ever (the feature doesn't exist
-  /// there). Mind Art Studio: the real service (Firebase + Gemini), or the local
+  /// there). InnerLands: the real service (Firebase + Gemini), or the local
   /// stand-in with --dart-define=AI_STANDIN=true or if Firebase can't start
   /// in a debug build. Never throws, never holds up startup for long.
   static Future<void> init() async {
@@ -284,7 +284,13 @@ class FirebaseAiEnhanceService implements AiEnhanceService {
       if (e.code == GoogleSignInExceptionCode.canceled) {
         throw const AiException(AiProblem.signIn, '');
       }
-      throw AiException(AiProblem.signIn, 'Google sign-in failed: ${e.description ?? e.code.name}');
+      final detail = e.description ?? e.code.name;
+      // Android: Google sign-in needs a recent Google Play services
+      if (detail.contains('no provider dependencies') || detail.contains('SERVICE_VERSION_UPDATE_REQUIRED')) {
+        throw const AiException(AiProblem.signIn,
+            'Google sign-in needs an up-to-date Google Play services. Update it from the Play Store, or continue with email.');
+      }
+      throw AiException(AiProblem.signIn, 'Google sign-in failed: $detail');
     }
   }
 

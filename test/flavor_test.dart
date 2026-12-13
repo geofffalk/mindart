@@ -18,8 +18,8 @@ void main() {
     expect(AiEnhanceService.instance, isNull);
   });
 
-  test('Mind Art Studio has it', () {
-    Flavor.debugOverride = AppFlavor.studio;
-    expect((Flavor.appName, Flavor.aiEnhance), ('Mind Art Studio', true));
+  test('InnerLands has it', () {
+    Flavor.debugOverride = AppFlavor.innerlands;
+    expect((Flavor.appName, Flavor.aiEnhance), ('InnerLands', true));
   });
 }
