@@ -1,3 +1,6 @@
+import 'flavor.dart';
+import '../widgets/space_backdrop.dart';
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -67,9 +70,14 @@ class AppTheme {
   /// landscape version with the same grain, so a wide screen isn't an
   /// enlarged portrait sheet. Depends on the orientation, so callers rebuild
   /// with the right one when the device rotates.
-  static DecorationImage paperTextureFor(BuildContext context) {
+  /// The style's background image (none in Inner Lands: its pages show the
+  /// drifting space backdrop, lib/widgets/space_backdrop.dart).
+  static String get backdropName => isNeon ? 'neon_backdrop' : 'paper_texture';
+
+  static DecorationImage? paperTextureFor(BuildContext context) {
+    if (Flavor.isInnerLands) return null;
     final wide = MediaQuery.orientationOf(context) == Orientation.landscape;
-    final name = isNeon ? 'neon_backdrop' : 'paper_texture';
+    final name = backdropName;
     return DecorationImage(
       image: AssetImage('assets/images/$name${wide ? '_landscape' : ''}.png'),
       fit: BoxFit.cover,
@@ -90,6 +98,10 @@ class AppTheme {
 
     /// Returns the background gradient for a specific theme
   static LinearGradient getBackgroundGradient(AppVisualTheme theme) {
+    // Inner Lands: the page shows the drifting space backdrop through
+    if (Flavor.isInnerLands) {
+      return const LinearGradient(colors: [Colors.transparent, Colors.transparent]);
+    }
     switch (theme) {
       case AppVisualTheme.blueNeon:
         return const LinearGradient(
@@ -191,7 +203,15 @@ class AppTheme {
       useMaterial3: true,
       brightness: isDark ? Brightness.dark : Brightness.light,
       primaryColor: primaryColor,
-      scaffoldBackgroundColor: bgColor,
+      // Inner Lands: pages are see-through over the drifting space backdrop,
+      // which each page carries in its transition (SpaceBackdrop)
+      scaffoldBackgroundColor: Flavor.isInnerLands ? Colors.transparent : bgColor,
+      pageTransitionsTheme: Flavor.isInnerLands
+          ? const PageTransitionsTheme(builders: {
+              TargetPlatform.android: SpaceBackdropTransitionsBuilder(ZoomPageTransitionsBuilder()),
+              TargetPlatform.iOS: SpaceBackdropTransitionsBuilder(CupertinoPageTransitionsBuilder()),
+            })
+          : null,
       
       colorScheme: isDark 
         ? ColorScheme.dark(

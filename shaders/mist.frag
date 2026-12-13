@@ -1,0 +1,97 @@
+// Swirling mist inside a body region (InnerLands).
+//
+// Domain-warped fractal noise that slowly curls and drifts, clipped (with a
+// feathered edge) to a region map rendered from the 3D figure. Two maps
+// (neighbouring turntable frames) are blended so the region follows the
+// figure smoothly as it turns. Output is premultiplied.
+#version 460 core
+#include <flutter/runtime_effect.glsl>
+
+uniform vec2 uSize;      // canvas size in pixels
+uniform float uTime;     // seconds
+uniform float uFill;     // 0 = empty, 1 = full
+uniform float uMix;      // blend from map A (0) to map B (1)
+uniform vec3 uColorA;    // mist colours (0..1)
+uniform vec3 uColorB;
+uniform vec2 uTexel;     // 1 / map size, for the feathered edge
+uniform sampler2D uMaskA;
+uniform sampler2D uMaskB;
+
+out vec4 fragColor;
+
+float hash(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+
+float noise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+             mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+
+float fbm(vec2 p) {
+  float v = 0.0;
+  float a = 0.5;
+  mat2 r = mat2(0.8, -0.6, 0.6, 0.8);  // rotate each octave: no grid look
+  for (int i = 0; i < 4; i++) {
+    v += a * noise(p);
+    p = r * p * 2.03 + vec2(1.7, 9.2);
+    a *= 0.5;
+  }
+  return v;
+}
+
+// the region map, softened over a few texels (feathered edge): a cheap
+// wide check first, so pixels far from the region cost almost nothing
+float maskAt(vec2 uv) {
+  vec2 o = uTexel * 4.0;
+  float near = texture(uMaskA, uv).a + texture(uMaskB, uv).a
+             + texture(uMaskA, uv + vec2(o.x, o.y)).a + texture(uMaskA, uv - vec2(o.x, o.y)).a
+             + texture(uMaskA, uv + vec2(-o.x, o.y)).a + texture(uMaskA, uv + vec2(o.x, -o.y)).a;
+  if (near <= 0.0) return 0.0;
+  float a = 0.0;
+  float b = 0.0;
+  for (int dx = -1; dx <= 1; dx++) {
+    for (int dy = -1; dy <= 1; dy++) {
+      vec2 d = vec2(float(dx), float(dy)) * uTexel * 3.0;
+      a += texture(uMaskA, uv + d).a;
+      b += texture(uMaskB, uv + d).a;
+    }
+  }
+  return mix(a, b, uMix) / 9.0;
+}
+
+void main() {
+  vec2 frag = FlutterFragCoord().xy;
+  vec2 uv = frag / uSize;
+  float m = maskAt(uv);
+  if (m <= 0.001 || uFill <= 0.001) {
+    fragColor = vec4(0.0);
+    return;
+  }
+
+  // mist: slow, curling, drifting upward a little
+  float t = uTime * 0.12;
+  vec2 p = vec2(frag.x / uSize.y, frag.y / uSize.y) * 9.0;  // square cells
+  p.y += t * 0.6;
+  vec2 q = vec2(fbm(p + vec2(0.0, t)), fbm(p + vec2(5.2, 1.3) - t * 0.8));
+  vec2 r = vec2(fbm(p + 3.5 * q + vec2(1.7, 9.2) + t * 1.3),
+                fbm(p + 3.5 * q + vec2(8.3, 2.8) - t * 1.1));
+  float f = fbm(p + 3.0 * r);
+
+  // soft wisps, never solid
+  float wisps = smoothstep(0.30, 0.85, f);
+  float density = wisps * (0.55 + 0.45 * smoothstep(0.2, 0.8, length(q)));
+
+  // filling: the mist thickens in, the densest wisps first
+  float fill = smoothstep(1.0 - uFill * 1.25, 1.0 - uFill * 1.25 + 0.35, f + 0.25);
+  float alpha = clamp(m * (0.25 + density * 1.1) * fill, 0.0, 1.0);
+
+  vec3 col = mix(uColorA, uColorB, smoothstep(0.2, 0.9, r.x));
+  col = mix(col, vec3(1.0, 0.92, 0.97), 0.45 * smoothstep(0.62, 0.95, f));  // glowing cores
+  fragColor = vec4(col * alpha, alpha);
+}

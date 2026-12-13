@@ -19,7 +19,7 @@ class Flavor {
 
   static bool get isInnerLands => current == AppFlavor.innerlands;
 
-  static String get appName => isInnerLands ? 'InnerLands' : 'Mind Art';
+  static String get appName => isInnerLands ? 'Inner Lands' : 'Mind Art';
 
   /// AI enhance (Firebase + Gemini, credits). InnerLands only.
   static bool get aiEnhance => isInnerLands;

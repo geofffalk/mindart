@@ -5,6 +5,7 @@ import '../config/theme.dart';
 import '../services/settings_service.dart';
 import '../services/ai_enhance_service.dart';
 import '../widgets/sign_in_sheet.dart';
+import 'glass_preview_screen.dart';
 import '../models/visual_theme.dart';
 import '../main.dart' show applyStyle, markStyleChanged;
 
@@ -257,7 +258,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
               const SizedBox(height: 20),
 
-              // Appearance
+              // Appearance (Mind Art only: InnerLands is always Neon)
+              if (!Flavor.isInnerLands) ...[
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 child: Text(
@@ -301,6 +303,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
 
+              ],
               const SizedBox(height: 20),
 
               // Drawing tools: Basic, Standard, Advanced
@@ -397,6 +400,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                       ],
                     ),
+                  ),
+                ),
+              ],
+
+              // temporary: the InnerLands glass figure preview
+              if (Flavor.isInnerLands) ...[
+                const SizedBox(height: 20),
+                Center(
+                  child: TextButton.icon(
+                    icon: Icon(Icons.auto_awesome, color: AppTheme.primary),
+                    label: Text('Glass figure preview', style: TextStyle(color: AppTheme.inkText)),
+                    onPressed: () => Navigator.of(context)
+                        .push(MaterialPageRoute(builder: (_) => const GlassPreviewScreen())),
                   ),
                 ),
               ],

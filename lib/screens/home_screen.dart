@@ -40,7 +40,7 @@ class _HomeScreenState extends State<HomeScreen> {
     super.didChangeDependencies();
     // load the backgrounds for both orientations now, so turning the phone
     // shows the new one straight away
-    for (final name in ['paper_texture', 'neon_backdrop']) {
+    for (final name in Flavor.isInnerLands ? const <String>[] : ['paper_texture', 'neon_backdrop']) {
       for (final suffix in ['', '_landscape']) {
         precacheImage(AssetImage('assets/images/$name$suffix.png'), context);
       }
@@ -313,7 +313,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Image.asset('assets/images/logo.png', height: constraints.maxHeight < 420 ? 48 : 72),
+                      Image.asset(Flavor.isInnerLands ? 'assets/images/innerlands/logo.png' : 'assets/images/logo.png', height: constraints.maxHeight < 420 ? 48 : 72),
                       const SizedBox(height: 10),
                       Text(
                         Flavor.appName,
@@ -356,7 +356,7 @@ class _HomeScreenState extends State<HomeScreen> {
       final h = constraints.maxHeight;
       final short = h < 700;
       Widget header() => Column(children: [
-            Image.asset('assets/images/logo.png', height: short ? (h * 0.11).clamp(48.0, 96.0) : 96),
+            Image.asset(Flavor.isInnerLands ? 'assets/images/innerlands/logo.png' : 'assets/images/logo.png', height: short ? (h * 0.11).clamp(48.0, 96.0) : 96),
             SizedBox(height: short ? 6 : 12),
             Text(
               Flavor.appName,

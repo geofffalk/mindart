@@ -40,6 +40,9 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  shaders:
+    - shaders/mist.frag
   
   assets:
     - assets/audio/
@@ -47,6 +50,16 @@ flutter:
     - assets/body_paths/
     - assets/images/
     - assets/images/body/
+    # InnerLands only (Mind Art doesn't carry these)
+    - path: assets/images/innerlands/
+      flavors:
+        - innerlands
+    - path: assets/innerlands/figures/woman/
+      flavors:
+        - innerlands
+    - path: assets/innerlands/figures/man/
+      flavors:
+        - innerlands
     - assets/google_fonts/
 
     - assets/stencils/

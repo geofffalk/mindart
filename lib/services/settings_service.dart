@@ -1,6 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/visual_theme.dart';
 import '../models/drawing_level.dart';
+import '../config/flavor.dart';
 
 /// Service for managing app settings with local persistence
 class SettingsService {
@@ -35,6 +36,8 @@ class SettingsService {
 
   /// Get the current visual theme: Paper (pencil) or Neon Glow (blueNeon).
   AppVisualTheme getTheme() {
+    // InnerLands has one look: Neon Glow, in deep space
+    if (Flavor.isInnerLands) return AppVisualTheme.blueNeon;
     final name = _prefs?.getString(_keyTheme);
     return name == AppVisualTheme.blueNeon.name ? AppVisualTheme.blueNeon : AppVisualTheme.pencil;
   }

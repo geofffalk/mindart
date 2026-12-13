@@ -61,7 +61,7 @@ android {
         create("innerlands") {
             dimension = "app"
             applicationId = "uk.co.visualate.innerlands"
-            resValue("string", "app_name", "InnerLands")
+            resValue("string", "app_name", "Inner Lands")
         }
     }
 

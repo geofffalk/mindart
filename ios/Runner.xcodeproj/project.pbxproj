@@ -670,8 +670,8 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 7CB747DA003F46013633874D /* Release-innerlands.xcconfig */;
 			buildSettings = {
-				APP_DISPLAY_NAME = InnerLands;
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				APP_DISPLAY_NAME = "Inner Lands";
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon-InnerLands";
 				AUTH_URL_SCHEME = "com.googleusercontent.apps.566684551620-v4pecr714rpsdbssegdscjp1ncc3fk8h";
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/RunnerInnerLands.entitlements;
@@ -711,8 +711,8 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = B66535C8950E6E39301B3403 /* Debug-innerlands.xcconfig */;
 			buildSettings = {
-				APP_DISPLAY_NAME = InnerLands;
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				APP_DISPLAY_NAME = "Inner Lands";
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon-InnerLands";
 				AUTH_URL_SCHEME = "com.googleusercontent.apps.566684551620-v4pecr714rpsdbssegdscjp1ncc3fk8h";
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/RunnerInnerLands.entitlements;
@@ -1168,8 +1168,8 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 6DF0E2D8425D8CA4F6729660 /* Profile-innerlands.xcconfig */;
 			buildSettings = {
-				APP_DISPLAY_NAME = InnerLands;
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				APP_DISPLAY_NAME = "Inner Lands";
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon-InnerLands";
 				AUTH_URL_SCHEME = "com.googleusercontent.apps.566684551620-v4pecr714rpsdbssegdscjp1ncc3fk8h";
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/RunnerInnerLands.entitlements;

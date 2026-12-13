@@ -4,6 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 import 'dart:async';
 import 'dart:typed_data';
+import '../config/flavor.dart';
+import '../widgets/space_backdrop.dart';
+import '../widgets/constellation_figure.dart';
 import '../services/database_service.dart';
 import 'enhance_screen.dart';
 import '../config/theme.dart';
@@ -413,6 +416,11 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     for (final id in strokeIds) {
       final pts = _loadedPaths[id];
       if (pts == null || pts.isEmpty) continue;
+      // Inner Lands: the seated figure is a constellation of stars
+      if (Flavor.isInnerLands && _isBrushDrawing(id)) {
+        layers.add(Positioned.fill(child: ConstellationFigure(points: pts, viewport: viewport)));
+        continue;
+      }
       // the figure outline is a dotted template until it is drawn over
       final template = _isFilledFigure(id); // brush drawings are never dotted
       layers.add(_pencilLayer(pts, viewport,
@@ -566,6 +574,10 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
       return _pencilLayer(pts, viewport, stroke: PencilStroke.detail, width: 2.0, progress: progress);
     }
     if (_isBrushDrawing(id)) {
+      if (Flavor.isInnerLands) {
+        // stars drifting in and settling into the seated figure
+        return Positioned.fill(child: ConstellationFigure(points: pts, viewport: viewport, progress: progress));
+      }
       return _pencilLayer(pts, viewport, stroke: PencilStroke.brush, width: 5.0, progress: progress);
     }
     if (!_isRegion(id)) {
@@ -1080,6 +1092,12 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
 
   @override
   Widget build(BuildContext context) {
+    final page = _page(context);
+    // Inner Lands: the meditations get the full scene, nebula and horizon
+    return Flavor.isInnerLands ? SpaceBackdrop(landscape: true, child: page) : page;
+  }
+
+  Widget _page(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.transparent, // Let Container handle background
       body: Container(
