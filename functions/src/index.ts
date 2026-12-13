@@ -3,18 +3,24 @@
 // credits are only ever counted here.
 //
 // Firestore:
-//   users/{uid}   { credits, createdAt }      (written only by these functions)
+//   users/{uid}   { trial, monthly, topup, createdAt }   (written only by these functions)
+//   grants/{eventId}  { uid, kind, amount, at }      (each payment event once)
+//   usage/{id}    { uid, kind, free, ok, model, at }   (one per image, for costs)
+//   config/free   { emails, uids }   (accounts that pay nothing; edited in the console)
+//   config/ai     { json }           (optional override of ai-config.json)
 //   jobs/{jobId}  { uid, interactionId, aspectRatio, parent?, turns, createdAt }  (one per image)
 // No drawing, voice note or text is stored.
 
 import { initializeApp } from "firebase-admin/app";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
+import { getAuth } from "firebase-admin/auth";
 import { HttpsError, onCall, CallableRequest } from "firebase-functions/v2/https";
 import { defineBoolean, defineInt, defineSecret, defineString } from "firebase-functions/params";
 import { logger } from "firebase-functions";
 import { Block, closestAspectRatio, GeminiError, interact, InteractionResult } from "./gemini";
 import { briefPrompt, Follow, imagePrompt, tweakPrompt } from "./prompts";
 import { AiConfig, bundledConfig, contextText, imageInput, previousRule, previousRulesForApp } from "./context";
+import { applyGrant, Balances, balancesOf, Bucket, GrantKind, isFreeAccount, refundOne, spendOne, total } from "./ledger";
 
 initializeApp();
 const db = getFirestore();
@@ -37,53 +43,124 @@ const MAX_IMAGE_B64 = 8_000_000; // ~6 MB PNG
 const MAX_AUDIO_B64 = 6_000_000; // all notes together: several minutes of AAC
 const MAX_TEXT = 1000;
 
-function uidOf(req: CallableRequest): string {
-  const uid = req.auth?.uid;
-  if (!uid) throw new HttpsError("unauthenticated", "Sign-in needed");
-  return uid;
+interface User {
+  uid: string;
+  email?: string;
+  emailVerified?: boolean;
 }
 
-/** Credits now, giving a new person their free allowance. */
-async function balance(uid: string): Promise<number> {
-  const ref = db.collection("users").doc(uid);
+/** The signed-in person. AI needs a real account (Google, Apple or a verified email), not an anonymous one. */
+function userOf(req: CallableRequest): User {
+  const auth = req.auth;
+  if (!auth?.uid) throw new HttpsError("unauthenticated", "Sign-in needed");
+  if (auth.token.firebase?.sign_in_provider === "anonymous") {
+    throw new HttpsError("unauthenticated", "Please sign in with Google, Apple or email");
+  }
+  // email sign-ups must confirm their address first (no throwaway trials)
+  if (auth.token.firebase?.sign_in_provider === "password" && auth.token.email_verified !== true) {
+    throw new HttpsError("permission-denied", "Please verify your email address first");
+  }
+  return { uid: auth.uid, email: auth.token.email, emailVerified: auth.token.email_verified };
+}
+
+/**
+ * Accounts that make images free (the owner and chosen people): the
+ * Firestore document config/free { emails: [...], uids: [...] }, edited in
+ * the console. Emails count only when verified; Apple "Hide my email"
+ * accounts need their uid listed. Re-read at most every minute.
+ */
+let freeCache: { at: number; data: Record<string, unknown> | undefined } | undefined;
+async function isFree(user: User): Promise<boolean> {
+  if (!freeCache || Date.now() - freeCache.at > 60_000) {
+    let data: Record<string, unknown> | undefined;
+    try {
+      data = (await db.collection("config").doc("free").get()).data();
+    } catch (e) {
+      logger.warn("config/free unreadable", { error: String(e) });
+    }
+    freeCache = { at: Date.now(), data };
+  }
+  return isFreeAccount(freeCache.data, user);
+}
+
+const userRef = (uid: string) => db.collection("users").doc(uid);
+
+/** The balances now, giving a new account its free trial. */
+async function balances(uid: string): Promise<Balances> {
+  const ref = userRef(uid);
   return db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
-    if (snap.exists) return (snap.get("credits") as number) ?? 0;
-    const credits = FREE_CREDITS.value();
-    tx.set(ref, { credits, createdAt: FieldValue.serverTimestamp() });
-    return credits;
+    if (snap.exists) return balancesOf(snap.data());
+    const b: Balances = { trial: FREE_CREDITS.value(), monthly: 0, topup: 0 };
+    tx.set(ref, { ...b, createdAt: FieldValue.serverTimestamp() });
+    return b;
   });
 }
 
-/** Takes one credit, or refuses if there are none. Returns what's left. */
-async function spend(uid: string): Promise<number> {
-  await balance(uid);
-  const ref = db.collection("users").doc(uid);
+/** Takes one credit (trial, then monthly, then top-up), or refuses. */
+async function spend(uid: string): Promise<{ left: Balances; from: Bucket }> {
+  await balances(uid);
   return db.runTransaction(async (tx) => {
-    const credits = ((await tx.get(ref)).get("credits") as number) ?? 0;
-    if (credits < 1) throw new HttpsError("resource-exhausted", "No credits left");
-    tx.update(ref, { credits: credits - 1 });
-    return credits - 1;
+    const ref = userRef(uid);
+    const r = spendOne(balancesOf((await tx.get(ref)).data()));
+    if (!r) throw new HttpsError("resource-exhausted", "No credits left");
+    tx.set(ref, { ...r.balances, credits: FieldValue.delete() }, { merge: true });
+    return { left: r.balances, from: r.from };
   });
 }
 
-async function refund(uid: string): Promise<void> {
-  await db.collection("users").doc(uid).update({ credits: FieldValue.increment(1) });
+async function refund(uid: string, from: Bucket): Promise<void> {
+  await db.runTransaction(async (tx) => {
+    const ref = userRef(uid);
+    tx.set(ref, refundOne(balancesOf((await tx.get(ref)).data()), from), { merge: true });
+  });
 }
 
-/** Spends a credit on [work]; gives it back if the work fails. */
-async function withCredit<T>(uid: string, work: () => Promise<T>): Promise<T & { credits: number }> {
-  const left = await spend(uid);
+/**
+ * Adds or sets credits for a payment event, once per [eventId] (payment
+ * webhooks retry). Used by the payments webhook, and for gifts.
+ */
+export async function grant(uid: string, kind: GrantKind, amount: number, eventId: string): Promise<boolean> {
+  await balances(uid);
+  return db.runTransaction(async (tx) => {
+    const seen = db.collection("grants").doc(eventId);
+    if ((await tx.get(seen)).exists) return false;
+    const ref = userRef(uid);
+    const b = applyGrant(balancesOf((await tx.get(ref)).data()), kind, amount);
+    tx.set(ref, b, { merge: true });
+    tx.set(seen, { uid, kind, amount, at: FieldValue.serverTimestamp() });
+    return true;
+  });
+}
+
+/** One line per image made, to see usage and cost (no content). */
+function logUsage(uid: string, kind: "create" | "tweak", free: boolean, ok: boolean) {
+  db.collection("usage").add({
+    uid, kind, free, ok, model: IMAGE_MODEL.value(), at: FieldValue.serverTimestamp(),
+  }).catch((e) => logger.warn("usage log failed", { error: String(e) }));
+}
+
+/**
+ * Runs [work], paying one credit for it (given back if it fails). Free
+ * accounts pay nothing. Returns what's left (null = unlimited).
+ */
+async function withCredit<T>(user: User, kind: "create" | "tweak", work: () => Promise<T>):
+    Promise<T & { credits: number | null }> {
+  const free = await isFree(user);
+  const paid = free ? undefined : await spend(user.uid);
   try {
-    return { ...(await work()), credits: left };
+    const out = await work();
+    logUsage(user.uid, kind, free, true);
+    return { ...out, credits: paid ? total(paid.left) : null };
   } catch (e) {
-    await refund(uid);
-    logger.warn("AI enhance failed, credit refunded", { uid, error: String(e) });
+    if (paid) await refund(user.uid, paid.from);
+    logUsage(user.uid, kind, free, false);
+    logger.warn("AI enhance failed" + (paid ? ", credit refunded" : ""), { uid: user.uid, error: String(e) });
     if (e instanceof HttpsError) throw e;
     if (e instanceof GeminiError && e.blocked) {
       throw new HttpsError("failed-precondition", "This couldn't be made into an image. Try different words.");
     }
-    throw new HttpsError("unavailable", "The image couldn't be made just now. Your credit has been returned.");
+    throw new HttpsError("unavailable", "The image couldn't be made just now." + (paid ? " Your credit has been returned." : ""));
   }
 }
 
@@ -120,10 +197,19 @@ async function aiConfig(): Promise<AiConfig> {
  * How many credits the person has, and which drawings should bring an
  * earlier one with them (so the app knows what to attach).
  */
-export const aiCredits = onCall(options, async (req) => ({
-  credits: await balance(uidOf(req)),
-  previous: previousRulesForApp(await aiConfig()),
-}));
+export const aiCredits = onCall(options, async (req) => {
+  const user = userOf(req);
+  const free = await isFree(user);
+  const b = await balances(user.uid);
+  return {
+    credits: free ? null : total(b), // null = unlimited
+    unlimited: free,
+    trial: b.trial,
+    monthly: b.monthly,
+    topup: b.topup,
+    previous: previousRulesForApp(await aiConfig()),
+  };
+});
 
 interface CreateData {
   image: string; // base64 PNG
@@ -142,7 +228,8 @@ interface CreateData {
 
 /** Makes a new image from a drawing (1 credit). */
 export const aiCreate = onCall(options, async (req: CallableRequest<CreateData>) => {
-  const uid = uidOf(req);
+  const user = userOf(req);
+  const uid = user.uid;
   const d = req.data ?? ({} as CreateData);
   if (typeof d.image !== "string" || d.image.length === 0 || d.image.length > MAX_IMAGE_B64) {
     throw new HttpsError("invalid-argument", "Drawing missing or too large");
@@ -166,7 +253,7 @@ export const aiCreate = onCall(options, async (req: CallableRequest<CreateData>)
     typeof b === "string" && b.length > 0 && b.length <= MAX_IMAGE_B64
       ? { type: "image" as const, mime_type: "image/png", data: b } : undefined;
 
-  return withCredit(uid, async () => {
+  return withCredit(user, "create", async () => {
     // A voice note can't go to the image model: a text model listens to it
     // (with the drawing and any note) and writes the brief.
     let brief: string | undefined = text || undefined;
@@ -213,7 +300,8 @@ interface TweakData {
 
 /** Changes one of the images made, keeping its context (1 credit). */
 export const aiTweak = onCall(options, async (req: CallableRequest<TweakData>) => {
-  const uid = uidOf(req);
+  const user = userOf(req);
+  const uid = user.uid;
   const instruction = typeof req.data?.instruction === "string" ? req.data.instruction.trim().slice(0, MAX_TEXT) : "";
   if (!instruction) throw new HttpsError("invalid-argument", "Say what should change");
   const ref = db.collection("jobs").doc(String(req.data?.jobId ?? ""));
@@ -224,7 +312,7 @@ export const aiTweak = onCall(options, async (req: CallableRequest<TweakData>) =
   const aspectRatio = (job.get("aspectRatio") as string | undefined) ?? "1:1";
   if (!previous) throw new HttpsError("failed-precondition", "This image can't be changed further");
 
-  return withCredit(uid, async () => {
+  return withCredit(user, "tweak", async () => {
     const result = await interact(GEMINI_API_KEY.value(), {
       model: IMAGE_MODEL.value(),
       previous_interaction_id: previous,
@@ -244,4 +332,29 @@ export const aiTweak = onCall(options, async (req: CallableRequest<TweakData>) =
     });
     return { jobId: next.id, ...out };
   });
+});
+
+/**
+ * Deletes the person's account and everything kept about it: balances,
+ * image jobs, usage lines and the sign-in itself (both stores require
+ * in-app account deletion). Payment records (grants) keep only the event.
+ */
+export const aiDeleteAccount = onCall(options, async (req) => {
+  const auth = req.auth;
+  if (!auth?.uid) throw new HttpsError("unauthenticated", "Sign-in needed");
+  const uid = auth.uid;
+  for (const col of ["jobs", "usage", "grants"]) {
+    const snap = await db.collection(col).where("uid", "==", uid).get();
+    for (let i = 0; i < snap.docs.length; i += 400) {
+      const batch = db.batch();
+      for (const d of snap.docs.slice(i, i + 400)) {
+        if (col === "grants") batch.update(d.ref, { uid: FieldValue.delete() });
+        else batch.delete(d.ref);
+      }
+      await batch.commit();
+    }
+  }
+  await userRef(uid).delete();
+  await getAuth().deleteUser(uid);
+  return { deleted: true };
 });

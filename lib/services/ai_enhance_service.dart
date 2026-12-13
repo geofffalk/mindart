@@ -5,6 +5,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:google_sign_in_platform_interface/google_sign_in_platform_interface.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
 
@@ -61,13 +62,24 @@ class AiImage {
   /// The tweak that made it (null for the first image).
   final String? instruction;
 
-  /// Credits left afterwards.
-  final int credits;
+  /// Credits left afterwards (null: an account with unlimited images).
+  final int? credits;
 
   const AiImage({required this.jobId, required this.image, required this.credits, this.brief, this.instruction});
 }
 
-enum AiProblem { noCredits, offline, rejected, other }
+enum AiProblem { noCredits, offline, rejected, signIn, other }
+
+/// The signed-in account (Google, Apple or email).
+class AiAccount {
+  final String? email;
+  final String provider; // google.com, apple.com, password
+  final bool emailVerified;
+  const AiAccount({this.email, required this.provider, this.emailVerified = true});
+
+  /// Email sign-ups must confirm their address before using AI.
+  bool get ready => provider != 'password' || emailVerified;
+}
 
 /// When a drawing brings an earlier one with it (from the server's config):
 /// in meditations [ids], a drawing named one of [forLabels] brings the one
@@ -117,7 +129,7 @@ abstract class AiEnhanceService {
   static AiEnhanceService? instance;
 
   /// Sets up [instance]. Mind Art: none, ever (the feature doesn't exist
-  /// there). InnerLands: the real service (Firebase + Gemini), or the local
+  /// there). Mind Art Studio: the real service (Firebase + Gemini), or the local
   /// stand-in with --dart-define=AI_STANDIN=true or if Firebase can't start
   /// in a debug build. Never throws, never holds up startup for long.
   static Future<void> init() async {
@@ -146,13 +158,39 @@ abstract class AiEnhanceService {
       }
     }
     // the stand-in: debug builds, or a build made with --dart-define=AI_STANDIN=true
-    if (kDebugMode || const bool.fromEnvironment('AI_STANDIN')) instance = FakeAiEnhanceService();
+    if (kDebugMode || const bool.fromEnvironment('AI_STANDIN')) instance = FakeAiEnhanceService(signedIn: false);
   }
 
+  /// Credits left (0 when signed out); see [unlimited].
   Future<int> credits();
+
+  /// Known after [credits]: this account makes images free (owner, chosen people).
+  bool get unlimited;
 
   /// Known after [credits]: which drawings bring an earlier one.
   List<PreviousRule> get previousRules;
+
+  /// The account in use, or null when signed out. AI needs one.
+  ValueListenable<AiAccount?> get account;
+
+  /// Sign in with Apple is offered on Apple devices only.
+  bool get appleAvailable;
+
+  Future<void> signInWithGoogle();
+  Future<void> signInWithApple();
+  Future<void> signInWithEmail(String email, String password);
+
+  /// Creates an email account and sends the verification link.
+  Future<void> registerWithEmail(String email, String password);
+  Future<void> sendPasswordReset(String email);
+  Future<void> resendVerification();
+
+  /// Checks again whether the email has been verified.
+  Future<bool> refreshVerified();
+  Future<void> signOut();
+
+  /// Deletes the account and everything kept with it, then signs out.
+  Future<void> deleteAccount();
 
   Future<AiImage> create(AiRequest request);
   Future<AiImage> tweak(String jobId, String instruction);
@@ -181,11 +219,138 @@ Uint8List flattenForAi(Uint8List png, {int maxSide = 1536}) {
 
 /// The real thing: Cloud Functions holding the Gemini key and the credits.
 class FirebaseAiEnhanceService implements AiEnhanceService {
+  FirebaseAiEnhanceService() {
+    final auth = FirebaseAuth.instance;
+    // an anonymous sign-in from an earlier test build doesn't count
+    if (auth.currentUser?.isAnonymous == true) auth.signOut();
+    _account.value = _toAccount(auth.currentUser);
+    auth.userChanges().listen((u) => _account.value = _toAccount(u));
+  }
+
   final _functions = FirebaseFunctions.instanceFor(region: 'europe-west2');
+  final _account = ValueNotifier<AiAccount?>(null);
+  bool _googleReady = false;
+
+  static AiAccount? _toAccount(User? u) {
+    if (u == null || u.isAnonymous) return null;
+    final provider = u.providerData.isEmpty ? 'password' : u.providerData.first.providerId;
+    return AiAccount(email: u.email, provider: provider, emailVerified: u.emailVerified);
+  }
+
+  @override
+  ValueListenable<AiAccount?> get account => _account;
+
+  @override
+  bool get appleAvailable => defaultTargetPlatform == TargetPlatform.iOS;
+
+  /// Firebase's sign-in errors, in plain words.
+  static AiException _authError(FirebaseAuthException e) => AiException(
+        e.code == 'network-request-failed' ? AiProblem.offline : AiProblem.signIn,
+        switch (e.code) {
+          'invalid-email' => 'That email address doesn\'t look right.',
+          'user-not-found' || 'wrong-password' || 'invalid-credential' => 'Email or password not recognised.',
+          'email-already-in-use' => 'There\'s already an account with that email. Sign in instead.',
+          'weak-password' => 'Please choose a longer password (at least 8 characters).',
+          'too-many-requests' => 'Too many tries. Please wait a moment.',
+          'requires-recent-login' => 'Please sign in again, then try once more.',
+          'network-request-failed' => 'No connection. Please try again.',
+          _ => e.message ?? 'Couldn\'t sign in.',
+        },
+      );
+
+  Future<T> _auth<T>(Future<T> Function() f) async {
+    try {
+      return await f();
+    } on FirebaseAuthException catch (e) {
+      throw _authError(e);
+    }
+  }
+
+  /// iPhone: Firebase's own Google sign-in (a secure browser sheet).
+  /// Android: Google's native account picker, via its Android plugin only
+  /// (the iOS Google library clashes with Firebase's).
+  @override
+  Future<void> signInWithGoogle() async {
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      await _auth(() => FirebaseAuth.instance.signInWithProvider(GoogleAuthProvider()));
+      return;
+    }
+    try {
+      final google = GoogleSignInPlatform.instance;
+      if (!_googleReady) {
+        await google.init(const InitParameters());
+        _googleReady = true;
+      }
+      final result = await google.authenticate(const AuthenticateParameters());
+      final idToken = result.authenticationTokens.idToken;
+      if (idToken == null) throw const AiException(AiProblem.signIn, 'Google didn\'t sign you in. Please try again.');
+      await _auth(() => FirebaseAuth.instance.signInWithCredential(GoogleAuthProvider.credential(idToken: idToken)));
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        throw const AiException(AiProblem.signIn, '');
+      }
+      throw AiException(AiProblem.signIn, 'Google sign-in failed: ${e.description ?? e.code.name}');
+    }
+  }
+
+  @override
+  Future<void> signInWithApple() =>
+      _auth(() => FirebaseAuth.instance.signInWithProvider(AppleAuthProvider()..addScope('email')));
+
+  @override
+  Future<void> signInWithEmail(String email, String password) =>
+      _auth(() => FirebaseAuth.instance.signInWithEmailAndPassword(email: email.trim(), password: password));
+
+  @override
+  Future<void> registerWithEmail(String email, String password) => _auth(() async {
+        final cred = await FirebaseAuth.instance.createUserWithEmailAndPassword(email: email.trim(), password: password);
+        await cred.user?.sendEmailVerification();
+      });
+
+  @override
+  Future<void> sendPasswordReset(String email) =>
+      _auth(() => FirebaseAuth.instance.sendPasswordResetEmail(email: email.trim()));
+
+  @override
+  Future<void> resendVerification() => _auth(() async => FirebaseAuth.instance.currentUser?.sendEmailVerification());
+
+  @override
+  Future<bool> refreshVerified() => _auth(() async {
+        final u = FirebaseAuth.instance.currentUser;
+        if (u == null) return false;
+        await u.reload();
+        final fresh = FirebaseAuth.instance.currentUser;
+        // a new ID token carries email_verified to the server
+        if (fresh?.emailVerified == true) await fresh!.getIdToken(true);
+        _account.value = _toAccount(fresh);
+        return fresh?.emailVerified ?? false;
+      });
+
+  @override
+  Future<void> signOut() async {
+    if (_googleReady) await GoogleSignInPlatform.instance.signOut(const SignOutParams()).catchError((_) {});
+    await FirebaseAuth.instance.signOut();
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    final u = FirebaseAuth.instance.currentUser;
+    if (u == null) return;
+    // Apple asks apps to revoke its sign-in when the account goes: that
+    // needs a fresh Apple confirmation
+    if (u.providerData.any((p) => p.providerId == 'apple.com')) {
+      final cred = await _auth(() => u.reauthenticateWithProvider(AppleAuthProvider()));
+      final code = cred.additionalUserInfo?.authorizationCode;
+      if (code != null) await _auth(() => FirebaseAuth.instance.revokeTokenWithAuthorizationCode(code));
+    }
+    await _call('aiDeleteAccount', {});
+    await signOut();
+  }
 
   Future<Map<String, dynamic>> _call(String name, Map<String, dynamic> data) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null || user.isAnonymous) throw const AiException(AiProblem.signIn, 'Please sign in first.');
     try {
-      if (FirebaseAuth.instance.currentUser == null) await FirebaseAuth.instance.signInAnonymously();
       final result = await _functions
           .httpsCallable(name, options: HttpsCallableOptions(timeout: const Duration(seconds: 180)))
           .call<Map<String, dynamic>>(data);
@@ -195,14 +360,14 @@ class FirebaseAiEnhanceService implements AiEnhanceService {
         switch (e.code) {
           'resource-exhausted' => AiProblem.noCredits,
           'failed-precondition' || 'invalid-argument' => AiProblem.rejected,
+          'unauthenticated' || 'permission-denied' => AiProblem.signIn,
           'unavailable' || 'deadline-exceeded' => AiProblem.offline,
           _ => AiProblem.other,
         },
         e.message ?? 'Something went wrong',
       );
     } on FirebaseAuthException catch (e) {
-      throw AiException(
-          e.code == 'network-request-failed' ? AiProblem.offline : AiProblem.other, e.message ?? 'Couldn\'t sign in');
+      throw _authError(e);
     }
   }
 
@@ -210,7 +375,7 @@ class FirebaseAiEnhanceService implements AiEnhanceService {
         jobId: m['jobId'] as String,
         image: base64Decode(m['image'] as String),
         brief: m['brief'] as String?,
-        credits: (m['credits'] as num).toInt(),
+        credits: (m['credits'] as num?)?.toInt(),
         instruction: instruction,
       );
 
@@ -218,12 +383,17 @@ class FirebaseAiEnhanceService implements AiEnhanceService {
   List<PreviousRule> previousRules = const [];
 
   @override
+  bool unlimited = false;
+
+  @override
   Future<int> credits() async {
+    if (_account.value?.ready != true) return 0;
     final m = await _call('aiCredits', {});
     previousRules = [
       for (final r in (m['previous'] as List? ?? const [])) PreviousRule.fromJson(Map<String, dynamic>.from(r as Map)),
     ];
-    return (m['credits'] as num).toInt();
+    unlimited = m['unlimited'] == true;
+    return (m['credits'] as num?)?.toInt() ?? 0;
   }
 
   @override
@@ -258,19 +428,75 @@ class FirebaseAiEnhanceService implements AiEnhanceService {
 /// Debug stand-in (no Firebase yet): "enhances" by filtering the drawing
 /// locally after a pause, with credits kept in memory. Never in release.
 class FakeAiEnhanceService implements AiEnhanceService {
-  FakeAiEnhanceService({this.delay = const Duration(seconds: 2), int credits = 10}) : _credits = credits;
+  FakeAiEnhanceService({this.delay = const Duration(seconds: 2), int credits = 10, bool signedIn = true})
+      : _credits = credits {
+    if (signedIn) _account.value = const AiAccount(email: 'you@example.com', provider: 'google.com');
+  }
+
+  final _account = ValueNotifier<AiAccount?>(null);
+
+  @override
+  ValueListenable<AiAccount?> get account => _account;
+
+  @override
+  bool get appleAvailable => defaultTargetPlatform == TargetPlatform.iOS;
+
+  @override
+  bool unlimited = false;
+
+  Future<void> _as(String provider, {String? email, bool verified = true}) async {
+    await Future<void>.delayed(delay ~/ 4);
+    _account.value = AiAccount(email: email ?? 'you@example.com', provider: provider, emailVerified: verified);
+  }
+
+  @override
+  Future<void> signInWithGoogle() => _as('google.com');
+
+  @override
+  Future<void> signInWithApple() => _as('apple.com');
+
+  @override
+  Future<void> signInWithEmail(String email, String password) => _as('password', email: email);
+
+  /// Stand-in: the new account is unverified until "I've verified" is tapped.
+  @override
+  Future<void> registerWithEmail(String email, String password) => _as('password', email: email, verified: false);
+
+  @override
+  Future<void> sendPasswordReset(String email) async {}
+
+  @override
+  Future<void> resendVerification() async {}
+
+  @override
+  Future<bool> refreshVerified() async {
+    final a = _account.value;
+    if (a == null) return false;
+    _account.value = AiAccount(email: a.email, provider: a.provider);
+    return true;
+  }
+
+  @override
+  Future<void> signOut() async => _account.value = null;
+
+  @override
+  Future<void> deleteAccount() async {
+    _account.value = null;
+    _credits = 10;
+  }
   final Duration delay;
   int _credits;
   final _jobs = <String, Uint8List>{};
   var _next = 0;
 
   void _spend() {
+    if (_account.value?.ready != true) throw const AiException(AiProblem.signIn, 'Please sign in first.');
     if (_credits < 1) throw const AiException(AiProblem.noCredits, 'No credits left');
     _credits--;
   }
 
   @override
-  Future<int> credits() async => _credits;
+  Future<int> credits() async => _account.value?.ready == true ? _credits : 0;
 
   /// As the server's config: Transformation's After brings its Before.
   @override

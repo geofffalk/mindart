@@ -4,6 +4,7 @@ import '../models/drawing_level.dart';
 import '../config/theme.dart';
 import '../services/settings_service.dart';
 import '../services/ai_enhance_service.dart';
+import '../widgets/sign_in_sheet.dart';
 import '../models/visual_theme.dart';
 import '../main.dart' show applyStyle, markStyleChanged;
 
@@ -39,16 +40,113 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _aiConsent = false;
   int? _aiCredits;
 
-  /// Asks the server only once the person has agreed to use AI enhance.
+  bool _aiUnlimited = false;
+
+  /// Asks the server only when someone is signed in.
   Future<void> _loadAiCredits() async {
     final ai = AiEnhanceService.instance;
-    if (ai == null || !_aiConsent) return;
+    if (ai == null || ai.account.value?.ready != true) {
+      if (mounted) setState(() => _aiCredits = null);
+      return;
+    }
     try {
       final c = await ai.credits();
-      if (mounted) setState(() => _aiCredits = c);
+      if (mounted) {
+        setState(() {
+          _aiCredits = c;
+          _aiUnlimited = ai.unlimited;
+        });
+      }
     } catch (_) {
       // offline: shown as a dash
     }
+  }
+
+  Future<void> _signIn() async {
+    final ai = AiEnhanceService.instance!;
+    if (await ensureSignedIn(context, ai)) await _loadAiCredits();
+  }
+
+  Future<void> _signOut() async {
+    await AiEnhanceService.instance!.signOut();
+    await _loadAiCredits();
+  }
+
+  /// Both stores require a way to delete the account from inside the app.
+  Future<void> _deleteAccount() async {
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppTheme.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text('Delete your account?', style: TextStyle(color: AppTheme.inkText)),
+        content: Text(
+          'Your account, credits and AI history on our server are deleted. This can\'t be undone. '
+          'Drawings and images on this phone stay. A subscription must be cancelled in your app store.',
+          style: TextStyle(color: AppTheme.inkTextSoft),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text('Cancel', style: TextStyle(color: AppTheme.inkTextSoft))),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text('Delete', style: TextStyle(color: AppTheme.accent))),
+        ],
+      ),
+    );
+    if (sure != true || !mounted) return;
+    try {
+      await AiEnhanceService.instance!.deleteAccount();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Your account has been deleted')));
+      }
+    } on AiException catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+    }
+    await _loadAiCredits();
+  }
+
+  Widget _accountRows() {
+    final ai = AiEnhanceService.instance!;
+    return ValueListenableBuilder<AiAccount?>(
+      valueListenable: ai.account,
+      builder: (context, account, _) {
+        final soft = TextStyle(color: AppTheme.inkTextSoft, fontSize: 12);
+        if (account == null || !account.ready) {
+          return ListTile(
+            leading: Icon(Icons.person_outline, color: AppTheme.primary),
+            title: Text('Sign in', style: TextStyle(color: AppTheme.inkText)),
+            subtitle: Text('Google, Apple or email, to use AI enhance', style: soft),
+            trailing: Icon(Icons.chevron_right, color: AppTheme.inkTextSoft),
+            onTap: _signIn,
+          );
+        }
+        return Column(
+          children: [
+            ListTile(
+              leading: Icon(Icons.person_outline, color: AppTheme.primary),
+              title: Text(account.email ?? 'Signed in', style: TextStyle(color: AppTheme.inkText)),
+              subtitle: Text(switch (account.provider) {
+                'google.com' => 'Signed in with Google',
+                'apple.com' => 'Signed in with Apple',
+                _ => 'Signed in with email',
+              }, style: soft),
+              trailing: TextButton(
+                onPressed: _signOut,
+                child: Text('Sign out', style: TextStyle(color: AppTheme.inkText)),
+              ),
+            ),
+            Divider(height: 1, color: AppTheme.divider),
+            ListTile(
+              leading: Icon(Icons.delete_outline, color: AppTheme.inkTextSoft),
+              title: Text('Delete account', style: TextStyle(color: AppTheme.inkTextSoft)),
+              onTap: _deleteAccount,
+            ),
+          ],
+        );
+      },
+    );
   }
 
   void _onGenderChanged(String? value) {
@@ -280,9 +378,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           leading: Icon(Icons.auto_awesome_outlined, color: AppTheme.primary),
                           title: Text('Credits', style: TextStyle(color: AppTheme.inkText)),
                           subtitle: Text('Each image made uses one', style: TextStyle(color: AppTheme.inkTextSoft, fontSize: 12)),
-                          trailing: Text(_aiCredits == null ? '–' : '$_aiCredits',
+                          trailing: Text(_aiUnlimited ? 'Unlimited' : _aiCredits == null ? '–' : '$_aiCredits',
                               style: TextStyle(color: AppTheme.inkText, fontWeight: FontWeight.bold, fontSize: 18)),
                         ),
+                        Divider(height: 1, color: AppTheme.divider),
+                        _accountRows(),
                         Divider(height: 1, color: AppTheme.divider),
                         SwitchListTile(
                           title: Text('Offer after each drawing', style: TextStyle(color: AppTheme.inkText)),

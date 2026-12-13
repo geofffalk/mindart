@@ -1,11 +1,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-    <!-- Mind Art stays offline: Firebase is in the shared code (for InnerLands)
+    <!-- Mind Art stays offline: Firebase is in the shared code (for Mind Art Studio)
          but Mind Art never starts it, so its network permissions are removed. -->
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove"/>
     <uses-permission android:name="com.google.android.providers.gsf.permission.READ_GSERVICES" tools:node="remove"/>
     <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE" tools:node="remove"/>
+    <!-- from Google sign-in (Studio only) -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" tools:node="remove"/>
+    <uses-permission android:name="android.permission.USE_FINGERPRINT" tools:node="remove"/>
     <application>
         <!-- and Firebase doesn't start itself -->
         <provider

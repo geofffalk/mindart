@@ -1,4 +1,4 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- InnerLands only: AI enhance and payments talk to its server. Mind Art has no internet. -->
+    <!-- Mind Art Studio only: AI enhance and payments talk to its server. Mind Art has no internet. -->
     <uses-permission android:name="android.permission.INTERNET"/>
 </manifest>

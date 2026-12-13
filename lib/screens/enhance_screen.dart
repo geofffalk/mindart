@@ -10,6 +10,7 @@ import '../services/audio_recording_service.dart';
 import '../services/database_service.dart';
 import '../services/settings_service.dart';
 import '../widgets/audio_record_dialog.dart';
+import '../widgets/sign_in_sheet.dart';
 
 /// Opens AI enhance for one drawing of a Journal entry (0-based [index]),
 /// asking first, once, whether drawings may be sent to the AI. Returns the
@@ -158,10 +159,21 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
     super.dispose();
   }
 
+  /// An account with unlimited images (the owner, chosen people).
+  bool _unlimited = false;
+  bool get _outOfCredits => _credits == 0 && !_unlimited;
+
   Future<void> _refreshCredits() async {
+    // signed out: nothing to show until they sign in (on Create)
+    if (_ai.account.value?.ready != true) return;
     try {
       final c = await _ai.credits();
-      if (mounted) setState(() => _credits = c);
+      if (mounted) {
+        setState(() {
+          _credits = c;
+          _unlimited = _ai.unlimited;
+        });
+      }
       await _findPrevious();
     } on AiException catch (e) {
       if (mounted) setState(() => _error = e.message);
@@ -217,7 +229,8 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
       setState(() {
         _versions.add(image);
         _selected = _versions.length - 1;
-        _credits = image.credits;
+        _credits = image.credits ?? _credits;
+        _unlimited = image.credits == null;
         _stage = _Stage.result;
       });
     } on AiException catch (e) {
@@ -226,6 +239,7 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
         _stage = before;
         _error = e.problem == AiProblem.noCredits ? 'You have no credits left.' : e.message;
         if (e.problem == AiProblem.noCredits) _credits = 0;
+        if (e.problem == AiProblem.signIn && e.message.isEmpty) _error = null;
       });
     } catch (e) {
       if (!mounted) return;
@@ -236,9 +250,19 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
     }
   }
 
-  void _create() {
+  /// Signs in first if needed, then reads the credits and what goes along.
+  Future<bool> _ready() async {
+    if (_ai.account.value?.ready != true) {
+      if (!await ensureSignedIn(context, _ai)) return false;
+      await _refreshCredits();
+    }
+    return mounted && !_outOfCredits;
+  }
+
+  Future<void> _create() async {
     FocusScope.of(context).unfocus();
     AudioRecordingService().stopPlayback();
+    if (!await _ready()) return;
     final request = AiRequest(
       drawing: _drawing,
       voiceNotes: [for (var i = 0; i < _notes.length; i++) if (_sendNotes.contains(i)) _notes[i]],
@@ -253,6 +277,7 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
   }
 
   Future<void> _tweak() async {
+    if (!await _ready()) return;
     final instruction = await _askTweak();
     if (instruction == null || instruction.isEmpty) return;
     final from = _versions[_selected];
@@ -335,7 +360,7 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
             FilledButton.icon(
               style: _primaryButton(),
               icon: const Icon(Icons.auto_awesome),
-              label: const Text('Change it · 1 credit'),
+              label: Text(_unlimited ? 'Change it' : 'Change it · 1 credit'),
               onPressed: () => Navigator.pop(ctx, controller.text.trim()),
             ),
           ],
@@ -392,7 +417,7 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
             actions: [
               Padding(
                 padding: const EdgeInsets.only(right: 16),
-                child: _CreditsChip(credits: _credits),
+                child: _CreditsChip(credits: _credits, unlimited: _unlimited),
               ),
             ],
           ),
@@ -502,8 +527,8 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
         FilledButton.icon(
           style: _primaryButton(),
           icon: const Icon(Icons.auto_awesome),
-          label: Text(_credits == 0 ? 'No credits left' : 'Create · 1 credit'),
-          onPressed: _credits == 0 ? null : _create,
+          label: Text(_outOfCredits ? 'No credits left' : _unlimited ? 'Create' : 'Create · 1 credit'),
+          onPressed: _outOfCredits ? null : _create,
         ),
         if (widget.offered) ...[
           const SizedBox(height: 8),
@@ -764,7 +789,7 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
                 ),
                 icon: const Icon(Icons.tune),
                 label: const Text('Change'),
-                onPressed: _credits == 0 ? null : _tweak,
+                onPressed: _outOfCredits ? null : _tweak,
               ),
             ),
             const SizedBox(width: 8),
@@ -924,7 +949,8 @@ class _Badge extends StatelessWidget {
 
 class _CreditsChip extends StatelessWidget {
   final int? credits;
-  const _CreditsChip({required this.credits});
+  final bool unlimited;
+  const _CreditsChip({required this.credits, this.unlimited = false});
 
   @override
   Widget build(BuildContext context) => Container(
@@ -937,7 +963,7 @@ class _CreditsChip extends StatelessWidget {
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(Icons.auto_awesome, size: 16, color: AppTheme.primary),
           const SizedBox(width: 6),
-          Text(credits == null ? '–' : '$credits',
+          Text(unlimited ? '∞' : credits == null ? '–' : '$credits',
               key: const Key('credits'), style: TextStyle(color: AppTheme.inkText, fontWeight: FontWeight.bold)),
         ]),
       );

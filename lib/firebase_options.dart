@@ -51,17 +51,17 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyCtVWwBtty7gd2KlfbnQlnYez5miVn-CUg',
-    appId: '1:566684551620:android:fcb52f662f313f044b3c91',
+    appId: '1:566684551620:android:74103acbab8a7a804b3c91',
     messagingSenderId: '566684551620',
     projectId: 'mindart-visualate',
     storageBucket: 'mindart-visualate.firebasestorage.app',
   );
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyDcrWy-qEUYDiAJhN3y8J0Os5pGIzDJfOA',
-    appId: '1:566684551620:ios:2fd83be8479152ab4b3c91',
+    appId: '1:566684551620:ios:b933b76a96775ce74b3c91',
     messagingSenderId: '566684551620',
     projectId: 'mindart-visualate',
     storageBucket: 'mindart-visualate.firebasestorage.app',
-    iosBundleId: 'uk.co.visualate.innerlands',
+    iosBundleId: 'uk.co.visualate.mindartstudio',
   );
 }

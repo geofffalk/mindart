@@ -29,6 +29,21 @@ registered, `lib/firebase_options.dart` and both config files written). The app 
 it in builds made with `--dart-define=AI_ENHANCE=true`. Leave that flag out until the
 functions are deployed: without it, release builds hide Enhance.
 
+## Accounts and credits
+
+AI needs a signed-in account: Google, Apple, or an email address that has been verified.
+Anonymous accounts are refused.
+
+- **Free accounts** (you and people you choose): in the Firebase console → Firestore, create the
+  document `config/free` with an array field `emails` (verified emails, any case) and/or an array
+  field `uids` (needed for Apple "Hide my email" accounts: copy the uid from Authentication → Users).
+  Free accounts make images without credits; their usage is still logged.
+- **Balances** (`users/{uid}`): `trial` (10 free to start), `monthly` (Plus allowance, set on each
+  renewal), `topup` (bought packs, never expire), spent in that order. `grant()` in `src/index.ts`
+  applies a payment event once per event ID, ready for the RevenueCat webhook.
+- **Usage** (`usage/`): one line per image (uid, create/tweak, free, ok, model), for costs.
+- **Delete account** (`aiDeleteAccount`): removes the balances, jobs, usage and the sign-in.
+
 ## One-time setup
 
 1. `firebase login --reauth` (the stored login has expired), and use a current CLI:

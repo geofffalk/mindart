@@ -7,6 +7,7 @@ import 'package:mindart_flutter/models/saved_session.dart';
 import 'package:mindart_flutter/screens/enhance_screen.dart';
 import 'package:mindart_flutter/services/ai_enhance_service.dart';
 import 'package:mindart_flutter/services/database_service.dart';
+import 'package:mindart_flutter/widgets/sign_in_sheet.dart';
 
 Uint8List _png(int w, int h) {
   final im = img.Image(width: w, height: h, numChannels: 4);
@@ -42,7 +43,7 @@ class _Db extends DatabaseService {
 
 /// Remembers what it was asked for; answers at once.
 class _Ai extends FakeAiEnhanceService {
-  _Ai({super.credits}) : super(delay: Duration.zero);
+  _Ai({super.credits, super.signedIn}) : super(delay: Duration.zero);
   final requests = <AiRequest>[];
   final tweaks = <(String, String)>[];
   @override
@@ -273,6 +274,44 @@ void main() {
     await _settle(tester);
     expect((ai.requests.single.meditationId, ai.requests.single.label), (2, 'Base'));
     expect(ai.requests.single.previousDrawing, isNull);
+  });
+
+  testWidgets('signed out: Create asks to sign in; an email account verifies first', (tester) async {
+    final ai = _Ai(signedIn: false);
+    await _open(tester, EnhanceScreen(source: _session(), index: 1, service: ai, database: _Db()));
+    await tester.pump();
+    expect(find.byKey(const Key('credits')), findsOneWidget);
+    await tester.ensureVisible(find.text('Create · 1 credit'));
+    await tester.pump();
+    await tester.tap(find.text('Create · 1 credit'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sign in to use AI'), findsOneWidget);
+    expect(find.text('Continue with Google'), findsOneWidget);
+    await tester.tap(find.text('Continue with email'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Create an account'));
+    await tester.pumpAndSettle();
+    final fields = find.descendant(of: find.byType(SignInSheet), matching: find.byType(TextField));
+    await tester.enterText(fields.at(0), 'new@example.com');
+    await tester.enterText(fields.at(1), 'longenough1');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Create account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Check your email'), findsOneWidget);
+    expect(ai.requests, isEmpty); // nothing made before verifying
+    await tester.tap(find.text('I\'ve verified'));
+    await tester.pumpAndSettle();
+    await _settle(tester);
+    expect(ai.requests, hasLength(1)); // then the image is made
+    expect(find.text('Keep'), findsOneWidget);
+  });
+
+  testWidgets('an unlimited account shows no credit cost', (tester) async {
+    final ai = _Ai()..unlimited = true;
+    await _open(tester, EnhanceScreen(source: _session(), index: 1, service: ai, database: _Db()));
+    await tester.pump();
+    expect(find.text('∞'), findsOneWidget);
+    expect(find.text('Create'), findsOneWidget);
   });
 
   testWidgets('not offered: no Skip', (tester) async {

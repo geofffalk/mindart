@@ -44,8 +44,8 @@ android {
         versionName = flutter.versionName
     }
 
-    // Two apps from one codebase: build with --flavor mindart or --flavor innerlands.
-    // Mind Art keeps its store ID; InnerLands is a separate app (own ID, data and listing).
+    // Two apps from one codebase: build with --flavor mindart or --flavor studio.
+    // Mind Art keeps its store ID; Mind Art Studio is a separate app (own ID, data and listing).
     flavorDimensions += "app"
     productFlavors {
         create("mindart") {
@@ -53,10 +53,10 @@ android {
             applicationId = "uk.co.visualate.mindart"
             resValue("string", "app_name", "Mind Art")
         }
-        create("innerlands") {
+        create("studio") {
             dimension = "app"
-            applicationId = "uk.co.visualate.innerlands"
-            resValue("string", "app_name", "InnerLands")
+            applicationId = "uk.co.visualate.mindartstudio"
+            resValue("string", "app_name", "Mind Art+") // home-screen name; the store name is Mind Art Studio
         }
     }
 

@@ -44,27 +44,31 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		1014C1F58A9B3E1B47C0D18F /* RunnerStudio.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = RunnerStudio.entitlements; sourceTree = "<group>"; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
 		16EAF3244EDC42DC696F6235 /* Pods-Runner.release-mindart.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release-mindart.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release-mindart.xcconfig"; sourceTree = "<group>"; };
+		1FF281ED1ECBE74CA25D0A9D /* Profile-mindart.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Profile-mindart.xcconfig"; path = "Flutter/Profile-mindart.xcconfig"; sourceTree = "<group>"; };
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
 		331C8081294A63A400263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
 		4983381C0D833910A96E33DA /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		6B888A85F5A2D5C893F647FB /* GoogleService-Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; name = "GoogleService-Info.plist"; path = "Runner/GoogleService-Info.plist"; sourceTree = "<group>"; };
+		6DF0E2D8425D8CA4F6729660 /* Profile-studio.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Profile-studio.xcconfig"; path = "Flutter/Profile-studio.xcconfig"; sourceTree = "<group>"; };
 		740956E1D33A7F7AD8B0EDEF /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
-		765F822608643C2D6813BD53 /* Pods-RunnerTests.debug-innerlands.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.debug-innerlands.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.debug-innerlands.xcconfig"; sourceTree = "<group>"; };
+		765F822608643C2D6813BD53 /* Pods-RunnerTests.debug-studio.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.debug-studio.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.debug-studio.xcconfig"; sourceTree = "<group>"; };
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
 		794D386B8FB67630DE40F513 /* Pods-RunnerTests.debug-mindart.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.debug-mindart.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.debug-mindart.xcconfig"; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
+		7CB747DA003F46013633874D /* Release-studio.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Release-studio.xcconfig"; path = "Flutter/Release-studio.xcconfig"; sourceTree = "<group>"; };
 		8019BAD60DBCEC4CEF395EBB /* Pods-Runner.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"; sourceTree = "<group>"; };
 		83E8F1E68896B51E614E1838 /* Pods-RunnerTests.release-mindart.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.release-mindart.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.release-mindart.xcconfig"; sourceTree = "<group>"; };
 		8418EDD54E8723A706C0A8E8 /* Pods-RunnerTests.profile-mindart.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.profile-mindart.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.profile-mindart.xcconfig"; sourceTree = "<group>"; };
 		89C6D938A783823C62BC5186 /* Pods-Runner.profile-mindart.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile-mindart.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile-mindart.xcconfig"; sourceTree = "<group>"; };
-		8B08A32BC790A252203D56F0 /* Pods-Runner.profile-innerlands.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile-innerlands.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile-innerlands.xcconfig"; sourceTree = "<group>"; };
-		8E58C723ACBDFE495489B36B /* Pods-RunnerTests.profile-innerlands.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.profile-innerlands.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.profile-innerlands.xcconfig"; sourceTree = "<group>"; };
+		8B08A32BC790A252203D56F0 /* Pods-Runner.profile-studio.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile-studio.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile-studio.xcconfig"; sourceTree = "<group>"; };
+		8E58C723ACBDFE495489B36B /* Pods-RunnerTests.profile-studio.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.profile-studio.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.profile-studio.xcconfig"; sourceTree = "<group>"; };
 		91BA24856B35CA6BB64A0C86 /* Pods-Runner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"; sourceTree = "<group>"; };
 		94BAA4C9D1B79235C53EEA63 /* Pods-RunnerTests.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.profile.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.profile.xcconfig"; sourceTree = "<group>"; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
@@ -75,11 +79,14 @@
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A9458DC4EEFB59851436EAD5 /* Pods-RunnerTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.debug.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.debug.xcconfig"; sourceTree = "<group>"; };
-		BEB2AD5FEC778A9CA5079762 /* Pods-Runner.release-innerlands.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release-innerlands.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release-innerlands.xcconfig"; sourceTree = "<group>"; };
-		C8ECA98F78231A104A3FC9FB /* Pods-Runner.debug-innerlands.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug-innerlands.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug-innerlands.xcconfig"; sourceTree = "<group>"; };
+		B66535C8950E6E39301B3403 /* Debug-studio.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Debug-studio.xcconfig"; path = "Flutter/Debug-studio.xcconfig"; sourceTree = "<group>"; };
+		BEB2AD5FEC778A9CA5079762 /* Pods-Runner.release-studio.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release-studio.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release-studio.xcconfig"; sourceTree = "<group>"; };
+		C0B8426B8C257DCA8BDE83E8 /* Debug-mindart.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Debug-mindart.xcconfig"; path = "Flutter/Debug-mindart.xcconfig"; sourceTree = "<group>"; };
+		C8ECA98F78231A104A3FC9FB /* Pods-Runner.debug-studio.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug-studio.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug-studio.xcconfig"; sourceTree = "<group>"; };
 		CCD8EF2FBD3E96C37691B136 /* Pods-RunnerTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.release.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.release.xcconfig"; sourceTree = "<group>"; };
+		D2D9EE65DDFAD7D4FBB20CF5 /* Release-mindart.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Release-mindart.xcconfig"; path = "Flutter/Release-mindart.xcconfig"; sourceTree = "<group>"; };
 		DDD81C59D2DA969CE905D16F /* Pods_RunnerTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_RunnerTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		E303C28F435D44F4CA81615E /* Pods-RunnerTests.release-innerlands.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.release-innerlands.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.release-innerlands.xcconfig"; sourceTree = "<group>"; };
+		E303C28F435D44F4CA81615E /* Pods-RunnerTests.release-studio.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.release-studio.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.release-studio.xcconfig"; sourceTree = "<group>"; };
 		FA2F4DFDEB8516A32D6C0031 /* Pods-Runner.debug-mindart.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug-mindart.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug-mindart.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -129,6 +136,12 @@
 				9740EEB21CF90195004384FC /* Debug.xcconfig */,
 				7AFA3C8E1D35360C0083082E /* Release.xcconfig */,
 				9740EEB31CF90195004384FC /* Generated.xcconfig */,
+				C0B8426B8C257DCA8BDE83E8 /* Debug-mindart.xcconfig */,
+				D2D9EE65DDFAD7D4FBB20CF5 /* Release-mindart.xcconfig */,
+				1FF281ED1ECBE74CA25D0A9D /* Profile-mindart.xcconfig */,
+				B66535C8950E6E39301B3403 /* Debug-studio.xcconfig */,
+				7CB747DA003F46013633874D /* Release-studio.xcconfig */,
+				6DF0E2D8425D8CA4F6729660 /* Profile-studio.xcconfig */,
 			);
 			name = Flutter;
 			sourceTree = "<group>";
@@ -166,6 +179,7 @@
 				1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */,
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
+				1014C1F58A9B3E1B47C0D18F /* RunnerStudio.entitlements */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -182,15 +196,15 @@
 				FA2F4DFDEB8516A32D6C0031 /* Pods-Runner.debug-mindart.xcconfig */,
 				16EAF3244EDC42DC696F6235 /* Pods-Runner.release-mindart.xcconfig */,
 				89C6D938A783823C62BC5186 /* Pods-Runner.profile-mindart.xcconfig */,
-				C8ECA98F78231A104A3FC9FB /* Pods-Runner.debug-innerlands.xcconfig */,
-				BEB2AD5FEC778A9CA5079762 /* Pods-Runner.release-innerlands.xcconfig */,
-				8B08A32BC790A252203D56F0 /* Pods-Runner.profile-innerlands.xcconfig */,
+				C8ECA98F78231A104A3FC9FB /* Pods-Runner.debug-studio.xcconfig */,
+				BEB2AD5FEC778A9CA5079762 /* Pods-Runner.release-studio.xcconfig */,
+				8B08A32BC790A252203D56F0 /* Pods-Runner.profile-studio.xcconfig */,
 				794D386B8FB67630DE40F513 /* Pods-RunnerTests.debug-mindart.xcconfig */,
 				83E8F1E68896B51E614E1838 /* Pods-RunnerTests.release-mindart.xcconfig */,
 				8418EDD54E8723A706C0A8E8 /* Pods-RunnerTests.profile-mindart.xcconfig */,
-				765F822608643C2D6813BD53 /* Pods-RunnerTests.debug-innerlands.xcconfig */,
-				E303C28F435D44F4CA81615E /* Pods-RunnerTests.release-innerlands.xcconfig */,
-				8E58C723ACBDFE495489B36B /* Pods-RunnerTests.profile-innerlands.xcconfig */,
+				765F822608643C2D6813BD53 /* Pods-RunnerTests.debug-studio.xcconfig */,
+				E303C28F435D44F4CA81615E /* Pods-RunnerTests.release-studio.xcconfig */,
+				8E58C723ACBDFE495489B36B /* Pods-RunnerTests.profile-studio.xcconfig */,
 			);
 			name = Pods;
 			path = Pods;
@@ -544,6 +558,7 @@
 			buildSettings = {
 				APP_DISPLAY_NAME = "Mind Art";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				AUTH_URL_SCHEME = uk.co.visualate.mindart;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = J3ZN4RAVT7;
@@ -611,9 +626,9 @@
 			};
 			name = Profile;
 		};
-		5BAA4D5C3837711BF081A10F /* Debug-innerlands */ = {
+		5BAA4D5C3837711BF081A10F /* Debug-studio */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 765F822608643C2D6813BD53 /* Pods-RunnerTests.debug-innerlands.xcconfig */;
+			baseConfigurationReference = 765F822608643C2D6813BD53 /* Pods-RunnerTests.debug-studio.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
@@ -627,14 +642,15 @@
 				SWIFT_VERSION = 5.0;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Runner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Runner";
 			};
-			name = "Debug-innerlands";
+			name = "Debug-studio";
 		};
 		5D0327BEDA64699CB68F0360 /* Profile-mindart */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			baseConfigurationReference = 1FF281ED1ECBE74CA25D0A9D /* Profile-mindart.xcconfig */;
 			buildSettings = {
 				APP_DISPLAY_NAME = "Mind Art";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				AUTH_URL_SCHEME = uk.co.visualate.mindart;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = J3ZN4RAVT7;
@@ -668,13 +684,15 @@
 			};
 			name = "Profile-mindart";
 		};
-		6DFE96B04EEF433B1DBC6FCF /* Release-innerlands */ = {
+		6DFE96B04EEF433B1DBC6FCF /* Release-studio */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			baseConfigurationReference = 7CB747DA003F46013633874D /* Release-studio.xcconfig */;
 			buildSettings = {
-				APP_DISPLAY_NAME = InnerLands;
+				APP_DISPLAY_NAME = "Mind Art+";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				AUTH_URL_SCHEME = "app-1-566684551620-ios-b933b76a96775ce74b3c91";
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Runner/RunnerStudio.entitlements;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = J3ZN4RAVT7;
 				ENABLE_BITCODE = NO;
@@ -683,17 +701,17 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = uk.co.visualate.innerlands;
+				PRODUCT_BUNDLE_IDENTIFIER = uk.co.visualate.mindartstudio;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
 			};
-			name = "Release-innerlands";
+			name = "Release-studio";
 		};
-		6EAF238FFF50E41FF6CE50C0 /* Release-innerlands */ = {
+		6EAF238FFF50E41FF6CE50C0 /* Release-studio */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = E303C28F435D44F4CA81615E /* Pods-RunnerTests.release-innerlands.xcconfig */;
+			baseConfigurationReference = E303C28F435D44F4CA81615E /* Pods-RunnerTests.release-studio.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
@@ -705,15 +723,17 @@
 				SWIFT_VERSION = 5.0;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Runner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Runner";
 			};
-			name = "Release-innerlands";
+			name = "Release-studio";
 		};
-		7A2E16BD6A16C2F8A2AAD071 /* Debug-innerlands */ = {
+		7A2E16BD6A16C2F8A2AAD071 /* Debug-studio */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
+			baseConfigurationReference = B66535C8950E6E39301B3403 /* Debug-studio.xcconfig */;
 			buildSettings = {
-				APP_DISPLAY_NAME = InnerLands;
+				APP_DISPLAY_NAME = "Mind Art+";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				AUTH_URL_SCHEME = "app-1-566684551620-ios-b933b76a96775ce74b3c91";
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Runner/RunnerStudio.entitlements;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = J3ZN4RAVT7;
 				ENABLE_BITCODE = NO;
@@ -722,14 +742,14 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = uk.co.visualate.innerlands;
+				PRODUCT_BUNDLE_IDENTIFIER = uk.co.visualate.mindartstudio;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
 			};
-			name = "Debug-innerlands";
+			name = "Debug-studio";
 		};
 		7AC068E063DC5AC18D88BC66 /* Release-mindart */ = {
 			isa = XCBuildConfiguration;
@@ -799,9 +819,9 @@
 			};
 			name = "Profile-mindart";
 		};
-		861CA47A29A3BB621E524963 /* Profile-innerlands */ = {
+		861CA47A29A3BB621E524963 /* Profile-studio */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 8E58C723ACBDFE495489B36B /* Pods-RunnerTests.profile-innerlands.xcconfig */;
+			baseConfigurationReference = 8E58C723ACBDFE495489B36B /* Pods-RunnerTests.profile-studio.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
@@ -813,9 +833,9 @@
 				SWIFT_VERSION = 5.0;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Runner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Runner";
 			};
-			name = "Profile-innerlands";
+			name = "Profile-studio";
 		};
-		93BFED1935B5AC22722D86EA /* Debug-innerlands */ = {
+		93BFED1935B5AC22722D86EA /* Debug-studio */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -870,7 +890,7 @@
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
-			name = "Debug-innerlands";
+			name = "Debug-studio";
 		};
 		97C147031CF9000F007C117D /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -989,6 +1009,7 @@
 			buildSettings = {
 				APP_DISPLAY_NAME = "Mind Art";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				AUTH_URL_SCHEME = uk.co.visualate.mindart;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = J3ZN4RAVT7;
@@ -1013,6 +1034,7 @@
 			buildSettings = {
 				APP_DISPLAY_NAME = "Mind Art";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				AUTH_URL_SCHEME = uk.co.visualate.mindart;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = J3ZN4RAVT7;
@@ -1032,10 +1054,11 @@
 		};
 		AB0865A31676D3D2FA913EAE /* Release-mindart */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			baseConfigurationReference = D2D9EE65DDFAD7D4FBB20CF5 /* Release-mindart.xcconfig */;
 			buildSettings = {
 				APP_DISPLAY_NAME = "Mind Art";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				AUTH_URL_SCHEME = uk.co.visualate.mindart;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = J3ZN4RAVT7;
@@ -1053,7 +1076,7 @@
 			};
 			name = "Release-mindart";
 		};
-		B3D57F316D62A5875698E6A9 /* Profile-innerlands */ = {
+		B3D57F316D62A5875698E6A9 /* Profile-studio */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -1103,7 +1126,7 @@
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VALIDATE_PRODUCT = YES;
 			};
-			name = "Profile-innerlands";
+			name = "Profile-studio";
 		};
 		BFB318D6A6A57540AA63AAA9 /* Release-mindart */ = {
 			isa = XCBuildConfiguration;
@@ -1159,13 +1182,15 @@
 			};
 			name = "Release-mindart";
 		};
-		E59F8B1B4F89BF5DFFDCD3D2 /* Profile-innerlands */ = {
+		E59F8B1B4F89BF5DFFDCD3D2 /* Profile-studio */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			baseConfigurationReference = 6DF0E2D8425D8CA4F6729660 /* Profile-studio.xcconfig */;
 			buildSettings = {
-				APP_DISPLAY_NAME = InnerLands;
+				APP_DISPLAY_NAME = "Mind Art+";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				AUTH_URL_SCHEME = "app-1-566684551620-ios-b933b76a96775ce74b3c91";
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Runner/RunnerStudio.entitlements;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = J3ZN4RAVT7;
 				ENABLE_BITCODE = NO;
@@ -1174,20 +1199,21 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = uk.co.visualate.innerlands;
+				PRODUCT_BUNDLE_IDENTIFIER = uk.co.visualate.mindartstudio;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
 			};
-			name = "Profile-innerlands";
+			name = "Profile-studio";
 		};
 		EB15F96AF325ED41B29BAF16 /* Debug-mindart */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
+			baseConfigurationReference = C0B8426B8C257DCA8BDE83E8 /* Debug-mindart.xcconfig */;
 			buildSettings = {
 				APP_DISPLAY_NAME = "Mind Art";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				AUTH_URL_SCHEME = uk.co.visualate.mindart;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = J3ZN4RAVT7;
@@ -1206,7 +1232,7 @@
 			};
 			name = "Debug-mindart";
 		};
-		F67FD3E950F87865468FC41D /* Release-innerlands */ = {
+		F67FD3E950F87865468FC41D /* Release-studio */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -1258,7 +1284,7 @@
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VALIDATE_PRODUCT = YES;
 			};
-			name = "Release-innerlands";
+			name = "Release-studio";
 		};
 		FCB03525919832F6F20ABA57 /* Debug-mindart */ = {
 			isa = XCBuildConfiguration;
@@ -1329,9 +1355,9 @@
 				02FCB43A8DD5FC7480D46430 /* Debug-mindart */,
 				7AC068E063DC5AC18D88BC66 /* Release-mindart */,
 				6010859F6D665A095EC94A6B /* Profile-mindart */,
-				5BAA4D5C3837711BF081A10F /* Debug-innerlands */,
-				6EAF238FFF50E41FF6CE50C0 /* Release-innerlands */,
-				861CA47A29A3BB621E524963 /* Profile-innerlands */,
+				5BAA4D5C3837711BF081A10F /* Debug-studio */,
+				6EAF238FFF50E41FF6CE50C0 /* Release-studio */,
+				861CA47A29A3BB621E524963 /* Profile-studio */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -1345,9 +1371,9 @@
 				FCB03525919832F6F20ABA57 /* Debug-mindart */,
 				BFB318D6A6A57540AA63AAA9 /* Release-mindart */,
 				7B59812FD3D006A0BFA3632F /* Profile-mindart */,
-				93BFED1935B5AC22722D86EA /* Debug-innerlands */,
-				F67FD3E950F87865468FC41D /* Release-innerlands */,
-				B3D57F316D62A5875698E6A9 /* Profile-innerlands */,
+				93BFED1935B5AC22722D86EA /* Debug-studio */,
+				F67FD3E950F87865468FC41D /* Release-studio */,
+				B3D57F316D62A5875698E6A9 /* Profile-studio */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -1361,9 +1387,9 @@
 				EB15F96AF325ED41B29BAF16 /* Debug-mindart */,
 				AB0865A31676D3D2FA913EAE /* Release-mindart */,
 				5D0327BEDA64699CB68F0360 /* Profile-mindart */,
-				7A2E16BD6A16C2F8A2AAD071 /* Debug-innerlands */,
-				6DFE96B04EEF433B1DBC6FCF /* Release-innerlands */,
-				E59F8B1B4F89BF5DFFDCD3D2 /* Profile-innerlands */,
+				7A2E16BD6A16C2F8A2AAD071 /* Debug-studio */,
+				6DFE96B04EEF433B1DBC6FCF /* Release-studio */,
+				E59F8B1B4F89BF5DFFDCD3D2 /* Profile-studio */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

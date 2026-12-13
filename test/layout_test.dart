@@ -1,3 +1,4 @@
+import 'package:mindart_flutter/widgets/sign_in_sheet.dart';
 import 'package:mindart_flutter/widgets/voice_notes_sheet.dart';
 import 'package:mindart_flutter/screens/enhance_screen.dart';
 import 'package:mindart_flutter/services/ai_enhance_service.dart';
@@ -120,6 +121,10 @@ void main() {
     'paint advanced': () => const PaintScreen(meditationId: 1, meditationTitle: 't', sessionTime: 1, drawingIndex: 0, level: DrawingLevel.advanced),
     'draw': () => Scaffold(body: DrawScreen(store: DrawingStore(base: () async => Directory.systemTemp))),
     'voice note': () => const Scaffold(body: Align(alignment: Alignment.bottomCenter, child: AudioRecordDialog())),
+    'sign in': () => Scaffold(
+        body: Align(
+            alignment: Alignment.bottomCenter,
+            child: SignInSheet(ai: FakeAiEnhanceService(delay: Duration.zero, signedIn: false)))),
     'voice notes': () => Scaffold(
         body: Align(
             alignment: Alignment.bottomCenter,
