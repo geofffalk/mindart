@@ -62,7 +62,7 @@ class DrawingStore {
         fills.add({'empty': true, 'layer': f.layer}); // removed by the lasso
         continue;
       }
-      fills.add({'file': await png(f.image, 'fill_$i.png'), 'rect': _rect(f.rect), 'layer': f.layer});
+      fills.add({'file': await png(f.image, 'fill_$i.png'), 'rect': _rect(f.rect), 'layer': f.layer, if (f.mask) 'mask': true});
     }
     final items = <Object?>[];
     for (var i = 0; i < snap.items.length; i++) {
@@ -82,6 +82,7 @@ class DrawingStore {
             'bold': t.bold,
             'italic': t.italic,
             'layer': t.layer,
+            if (t.mask) 'mask': true,
           });
         case ShapeItem sh:
           items.add({
@@ -97,6 +98,7 @@ class DrawingStore {
             'fillPhoto': sh.fillPhoto == null ? null : await png(sh.fillPhoto!, 'photo_$i.png'),
             'fillOpacity': sh.fillOpacity,
             'layer': sh.layer,
+            if (sh.mask) 'mask': true,
           });
       }
     }
@@ -175,7 +177,7 @@ class DrawingStore {
         if (f['empty'] == true) {
           fills.add(FillOperation(image: await _blank(), rect: Rect.zero, layer: layer));
         } else {
-          fills.add(FillOperation(image: await image(f['file'] as String), rect: _toRect(f['rect'] as List), layer: layer));
+          fills.add(FillOperation(image: await image(f['file'] as String), rect: _toRect(f['rect'] as List), layer: layer, mask: (f['mask'] as bool?) ?? false));
         }
       }
       final items = <CanvasItem?>[];
@@ -196,6 +198,7 @@ class DrawingStore {
             bold: m['bold'] as bool,
             italic: m['italic'] as bool,
             layer: (m['layer'] as int?) ?? 0,
+            mask: (m['mask'] as bool?) ?? false,
           ));
         } else {
           final photo = m['fillPhoto'] as String?;
@@ -212,6 +215,7 @@ class DrawingStore {
             fillPhoto: photo == null ? null : await image(photo),
             fillOpacity: (m['fillOpacity'] as num).toDouble(),
             layer: (m['layer'] as int?) ?? 0,
+            mask: (m['mask'] as bool?) ?? false,
           ));
         }
       }

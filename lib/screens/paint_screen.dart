@@ -1072,7 +1072,6 @@ class _PaintScreenState extends State<PaintScreen> {
     void editMask() => act(() {
           if (!active) canvas.setActiveLayer(l.id);
           canvas.maskMode = true;
-          if (_brushSettings.style != BrushStyle.eraser) _applyTool(BrushStyle.pen);
         });
     Widget picture({required bool mask, required bool outlined, required VoidCallback onTap, required String label}) {
       const size = Size(40, 52);
@@ -1215,7 +1214,7 @@ class _PaintScreenState extends State<PaintScreen> {
                     if (editingMask)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 4),
-                        child: Text('The brush hides parts of this layer; the eraser brings them back.',
+                        child: Text('Anything you draw, fill, write or add as a shape hides that part of this layer. The eraser brings it back.',
                             style: TextStyle(color: AppTheme.inkTextSoft, fontSize: 12)),
                       ),
                   ],

@@ -136,6 +136,9 @@ sealed class CanvasItem {
   /// The layer it's on (Advanced; 0 otherwise).
   int get layer;
 
+  /// Part of its layer's mask (Advanced): it hides that much of the layer.
+  bool get mask;
+
   /// The same item on another layer.
   CanvasItem onLayer(int layer);
 
@@ -163,6 +166,9 @@ class TextItem extends CanvasItem {
   final bool italic;
   @override
   final int layer;
+  /// Part of its layer's mask: hides, instead of drawing (Advanced).
+  @override
+  final bool mask;
 
   const TextItem({
     required this.text,
@@ -174,12 +180,13 @@ class TextItem extends CanvasItem {
     this.bold = false,
     this.italic = false,
     this.layer = 0,
+    this.mask = false,
   });
 
   @override
   TextItem onLayer(int layer) => TextItem(
       text: text, origin: origin, fontSize: fontSize, color: color, opacity: opacity,
-      font: font, bold: bold, italic: italic, layer: layer);
+      font: font, bold: bold, italic: italic, layer: layer, mask: mask);
 
   TextStyle get style =>
       font.style(size: fontSize, color: color.withValues(alpha: opacity), bold: bold, italic: italic);
@@ -227,6 +234,7 @@ class TextItem extends CanvasItem {
         bold: bold ?? this.bold,
         italic: italic ?? this.italic,
         layer: layer,
+        mask: mask,
       );
 }
 
@@ -245,6 +253,9 @@ class ShapeItem extends CanvasItem {
   final double fillOpacity;
   @override
   final int layer;
+  /// Part of its layer's mask: hides, instead of drawing (Advanced).
+  @override
+  final bool mask;
 
   const ShapeItem({
     required this.kind,
@@ -258,12 +269,13 @@ class ShapeItem extends CanvasItem {
     this.fillPhoto,
     this.fillOpacity = 1,
     this.layer = 0,
+    this.mask = false,
   });
 
   @override
   ShapeItem onLayer(int layer) => ShapeItem(
       kind: kind, a: a, b: b, color: color, opacity: opacity, filled: filled, strokeWidth: strokeWidth,
-      fillColor: fillColor, fillPhoto: fillPhoto, fillOpacity: fillOpacity, layer: layer);
+      fillColor: fillColor, fillPhoto: fillPhoto, fillOpacity: fillOpacity, layer: layer, mask: mask);
 
   bool get hasInsideFill => !filled && !kind.isLine && (fillColor != null || fillPhoto != null);
 
@@ -271,7 +283,7 @@ class ShapeItem extends CanvasItem {
   /// colour only (no photo or fill inside).
   ShapeItem forBoundaries() => ShapeItem(
       kind: kind, a: a, b: b, color: color, opacity: opacity, filled: filled, strokeWidth: strokeWidth,
-      layer: layer);
+      layer: layer, mask: mask);
 
   Rect get rect => Rect.fromPoints(a, b);
 
@@ -373,6 +385,7 @@ class ShapeItem extends CanvasItem {
         fillPhoto: fillPhoto,
         fillOpacity: fillOpacity,
         layer: layer,
+        mask: mask,
       );
 
   /// Filled in with the fill tool: [colour], or [photo] if given. A solid
@@ -389,6 +402,7 @@ class ShapeItem extends CanvasItem {
           strokeWidth: strokeWidth,
           fillPhoto: photo,
           layer: layer,
+          mask: mask,
         )
       : ShapeItem(
           kind: kind,
@@ -402,6 +416,7 @@ class ShapeItem extends CanvasItem {
           fillPhoto: photo,
           fillOpacity: opacity,
           layer: layer,
+          mask: mask,
         );
 }
 
@@ -524,6 +539,7 @@ class ShapeToolSettings {
       strokeWidth: strokeWidth,
       fillPhoto: photo,
       layer: s.layer,
+      mask: s.mask,
     );
   }
 }

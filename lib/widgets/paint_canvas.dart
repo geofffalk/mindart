@@ -182,8 +182,10 @@ class FillOperation {
   final Rect rect;
   /// The layer it's on (Advanced; 0 otherwise).
   final int layer;
+  /// Part of its layer's mask: hides its area, instead of filling it.
+  final bool mask;
 
-  FillOperation({required this.image, required this.rect, this.layer = 0});
+  FillOperation({required this.image, required this.rect, this.layer = 0, this.mask = false});
 
   /// Removed (by the lasso): kept in its place, drawing nothing.
   bool get isEmpty => rect.isEmpty;
@@ -240,14 +242,7 @@ class PaintCanvasPainter extends CustomPainter {
     if (maskOnly != null) {
       // a mask's picture: white shows, black hides
       canvas.drawPaint(Paint()..color = const Color(0xFFFFFFFF));
-      for (final p in paths) {
-        if (!p.mask || p.layer != maskOnly || p.isEmpty) continue;
-        final reveal = p.settings.style == BrushStyle.eraser;
-        _drawSymmetric(
-            canvas,
-            p.withSettings(BrushSettings.forStyle(BrushStyle.pen).copyWith(
-                color: reveal ? const Color(0xFFFFFFFF) : const Color(0xFF000000), size: p.settings.size)));
-      }
+      _drawMask(canvas, maskOnly!, const Color(0xFF000000), reveal: const Color(0xFFFFFFFF));
       canvas.restore();
       return;
     }
@@ -256,6 +251,8 @@ class PaintCanvasPainter extends CustomPainter {
     for (final layer in layers ?? const [CanvasLayer(id: 0, name: '')]) {
       if (!layer.visible) continue;
       final masked = paths.any((p) => p.mask && p.layer == layer.id) ||
+          fills.any((f) => f.mask && f.layer == layer.id) ||
+          items.any((i) => i != null && i.mask && i.layer == layer.id) ||
           (currentPath?.mask == true && currentPath!.layer == layer.id);
       canvas.saveLayer(null, Paint()..color = Color.fromRGBO(0, 0, 0, layer.opacity));
       _drawContent(canvas, layer.id);
@@ -287,14 +284,15 @@ class PaintCanvasPainter extends CustomPainter {
         if (p.layer == layer && !p.mask && !p.isEmpty) _drawSymmetric(canvas, p);
       } else if (op == 'fill' && nextFill < fills.length) {
         final f = fills[nextFill++];
-        if (f.layer != layer || f.isEmpty) continue;
+        if (f.layer != layer || f.isEmpty || f.mask) continue;
         final src = Rect.fromLTWH(0, 0, f.image.width.toDouble(), f.image.height.toDouble());
         canvas.drawImageRect(f.image, src, f.rect, fillPaint);
       } else if (op.startsWith('item:')) {
         // which item: named in the op, so items can be put in front of or
         // behind other things
         final i = int.parse(op.substring(5));
-        if (i < items.length && i != hiddenItem && items[i]?.layer == layer) items[i]?.paint(canvas);
+        final item = i < items.length ? items[i] : null;
+        if (item != null && i != hiddenItem && item.layer == layer && !item.mask) item.paint(canvas);
       }
     }
     // the stroke being drawn
@@ -302,24 +300,48 @@ class PaintCanvasPainter extends CustomPainter {
     if (c != null && c.layer == layer && !c.mask) _drawSymmetric(canvas, c);
   }
 
-  /// A layer's mask in [colour]: pen strokes hide, eraser strokes bring back.
-  void _drawMask(Canvas canvas, int layer, Color colour) {
-    void one(DrawnPath p) {
+  /// A layer's mask in [colour], in the order it was made: pen strokes,
+  /// fills, shapes and text hide; eraser strokes bring back.
+  void _drawMask(Canvas canvas, int layer, Color colour, {Color? reveal}) {
+    void stroke(DrawnPath p) {
       if (p.isEmpty) return;
+      final erase = p.settings.style == BrushStyle.eraser;
       _drawSymmetric(
           canvas,
-          p.settings.style == BrushStyle.eraser
+          erase && reveal == null
               ? p // clears the mask: shows the layer again
               // solid, whatever the nib: a mask hides completely (a brush's
               // soft strength would leave the layer faintly showing)
-              : p.withSettings(p.settings.copyWith(color: colour, opacity: 1, nib: BrushNib.pen)));
+              : p.withSettings(BrushSettings.forStyle(BrushStyle.pen)
+                  .copyWith(color: erase ? reveal : colour, size: p.settings.size)));
     }
-    for (final p in paths) {
-      if (p.mask && p.layer == layer) one(p);
+    var nextPath = 0, nextFill = 0;
+    for (final op in operationHistory) {
+      if (op == 'path' && nextPath < paths.length) {
+        final p = paths[nextPath++];
+        if (p.mask && p.layer == layer) stroke(p);
+      } else if (op == 'fill' && nextFill < fills.length) {
+        final f = fills[nextFill++];
+        if (!f.mask || f.layer != layer || f.isEmpty) continue;
+        // its area, in the mask's colour
+        final src = Rect.fromLTWH(0, 0, f.image.width.toDouble(), f.image.height.toDouble());
+        canvas.drawImageRect(f.image, src, f.rect, Paint()..colorFilter = ColorFilter.mode(colour, BlendMode.srcIn));
+      } else if (op.startsWith('item:')) {
+        final i = int.parse(op.substring(5));
+        final item = i < items.length ? items[i] : null;
+        if (item == null || !item.mask || item.layer != layer || i == hiddenItem) continue;
+        switch (item) {
+          case ShapeItem sh:
+            sh.copyWith(color: colour, opacity: 1).forBoundaries().paint(canvas);
+          case TextItem t:
+            t.copyWith(color: colour, opacity: 1).paint(canvas);
+        }
+      }
     }
     final c = currentPath;
-    if (c != null && c.mask && c.layer == layer) one(c);
+    if (c != null && c.mask && c.layer == layer) stroke(c);
   }
+
 
   /// A stroke and, with symmetry, its mirrored or rotated copies.
   void _drawSymmetric(Canvas canvas, DrawnPath p) {
@@ -734,17 +756,23 @@ class PaintCanvasState extends State<PaintCanvas> {
   }
 
   /// Whether a layer has a mask (anything drawn on it).
-  bool hasMask(int id) => _paths.any((p) => p.mask && p.layer == id && !p.isEmpty);
+  bool hasMask(int id) =>
+      _paths.any((p) => p.mask && p.layer == id && !p.isEmpty) ||
+      _fills.any((f) => f.mask && f.layer == id && !f.isEmpty) ||
+      _items.any((i) => i != null && i.mask && i.layer == id);
 
   /// Removes a layer's mask (undoable): all of the layer shows again.
   void deleteMask(int id) {
     final masks = [for (var i = 0; i < _paths.length; i++) if (_paths[i].mask && _paths[i].layer == id && !_paths[i].isEmpty) i];
-    if (masks.isEmpty) return;
+    final fills = [for (var i = 0; i < _fills.length; i++) if (_fills[i].mask && _fills[i].layer == id && !_fills[i].isEmpty) i];
+    final items = [for (var i = 0; i < _items.length; i++) if (_items[i] case final it? when it.mask && it.layer == id) i];
+    if (masks.isEmpty && fills.isEmpty && items.isEmpty) return;
     setState(() {
-      _recordGroup(masks, const [], const []);
+      _recordGroup(masks, fills, items);
       _applyGroup(
           {for (final i in masks) i: DrawnPath(points: const [], settings: _paths[i].settings, layer: id, mask: true)},
-          const {}, const {});
+          {for (final i in fills) i: FillOperation(image: _fills[i].image, rect: Rect.zero, layer: id, mask: true)},
+          {for (final i in items) i: null});
       if (_activeLayer == id) _maskMode = false;
     });
   }
@@ -857,7 +885,7 @@ class PaintCanvasState extends State<PaintCanvas> {
     void grow(Rect r) => box = box == null ? r : box!.expandToInclude(r);
     for (var i = 0; i < _paths.length; i++) {
       final p = _paths[i];
-      if (p.isEmpty || p.mask || p.layer != _activeLayer) continue;
+      if (p.isEmpty || p.mask != _maskMode || p.layer != _activeLayer) continue;
       final inCount = p.points.where((q) => _inside(q, poly)).length;
       if (inCount >= p.points.length * 0.6) {
         paths.add(i);
@@ -866,13 +894,13 @@ class PaintCanvasState extends State<PaintCanvas> {
     }
     for (var i = 0; i < _fills.length; i++) {
       final f = _fills[i];
-      if (f.isEmpty || f.layer != _activeLayer || !_inside(f.rect.center, poly)) continue;
+      if (f.isEmpty || f.mask != _maskMode || f.layer != _activeLayer || !_inside(f.rect.center, poly)) continue;
       fills.add(i);
       grow(f.rect);
     }
     for (var i = 0; i < _items.length; i++) {
       final it = _items[i];
-      if (it == null || it.layer != _activeLayer || !_inside(it.bounds.center, poly)) continue;
+      if (it == null || it.mask != _maskMode || it.layer != _activeLayer || !_inside(it.bounds.center, poly)) continue;
       items.add(i);
       grow(it.bounds);
     }
@@ -896,7 +924,8 @@ class PaintCanvasState extends State<PaintCanvas> {
       {for (final e in _origPaths.entries) e.key: e.value.transformed(m, s)},
       {
         for (final e in _origFills.entries)
-          e.key: FillOperation(image: e.value.image, rect: MatrixUtils.transformRect(m, e.value.rect), layer: e.value.layer),
+          e.key: FillOperation(
+              image: e.value.image, rect: MatrixUtils.transformRect(m, e.value.rect), layer: e.value.layer, mask: e.value.mask),
       },
       {for (final e in _origItems.entries) e.key: e.value == null ? null : _mapItem(e.value!, m, s)},
     );
@@ -1091,7 +1120,7 @@ class PaintCanvasState extends State<PaintCanvas> {
             },
             {
               for (final i in _selFills)
-                i: FillOperation(image: _fills[i].image, rect: Rect.zero, layer: _fills[i].layer),
+                i: FillOperation(image: _fills[i].image, rect: Rect.zero, layer: _fills[i].layer, mask: _fills[i].mask),
             },
             {for (final i in _selItems) i: null},
           );
@@ -1522,7 +1551,7 @@ class PaintCanvasState extends State<PaintCanvas> {
     ];
     for (final i in order.reversed) {
       final item = _items[i];
-      if (item == null || (item is TextItem) != wantText || item.layer != _activeLayer) continue;
+      if (item == null || (item is TextItem) != wantText || item.layer != _activeLayer || item.mask != _maskMode) continue;
       if (item.hits(w, 14 / _scale)) return i;
     }
     return null;
@@ -1530,10 +1559,6 @@ class PaintCanvasState extends State<PaintCanvas> {
 
   void _itemDown(Offset screen) {
     _downScreen = screen;
-    if (_maskMode) {
-      _gesture = _ItemGesture.none; // a mask is made with the pen and eraser
-      return;
-    }
     _gestureMoved = false;
     _gestureItem = null;
     _gestureOrig = null;
@@ -1599,7 +1624,7 @@ class PaintCanvasState extends State<PaintCanvas> {
             _gestureItem = _addItem(ShapeItem(
                 kind: st.kind, a: w0, b: w0, color: st.color, opacity: st.opacity,
                 filled: st.filled, strokeWidth: st.strokeWidth,
-                fillPhoto: st.fillsWithPhoto ? st.photo : null, layer: _activeLayer));
+                fillPhoto: st.fillsWithPhoto && !_maskMode ? st.photo : null, layer: _activeLayer, mask: _maskMode));
             _selected = _gestureItem;
           });
           _gestureOrig = _items[_gestureItem!];
@@ -1661,7 +1686,8 @@ class PaintCanvasState extends State<PaintCanvas> {
                 font: t.font,
                 bold: t.bold,
                 italic: t.italic,
-                layer: _activeLayer));
+                layer: _activeLayer,
+                mask: _maskMode));
             _startEditing(i, isNew: true);
           });
         }
@@ -2166,7 +2192,7 @@ class PaintCanvasState extends State<PaintCanvas> {
 
   /// Perform flood fill at the given point using scanline algorithm
   Future<void> _performFloodFill(Offset point) async {
-    if (_canvasSize == null || _maskMode) return; // a mask is made with the pen and eraser
+    if (_canvasSize == null) return;
     
     // The areas are found on an image in the drawing's own orientation (so
     // a turned paper fills properly): the part of the drawing on screen, at
@@ -2225,7 +2251,8 @@ class PaintCanvasState extends State<PaintCanvas> {
     // screen capture above is premultiplied too). Straight colour here made
     // see-through fills show far too strong on screen and save as a
     // different colour.
-    final fillColor = _brushSettings.color.withValues(alpha: _brushSettings.opacity);
+    // a mask fill hides completely, like a mask stroke
+    final fillColor = _brushSettings.color.withValues(alpha: _maskMode ? 1 : _brushSettings.opacity);
     final a = fillColor.a;
     final fillR = (fillColor.r * a * 255).round();
     final fillG = (fillColor.g * a * 255).round();
@@ -2233,7 +2260,7 @@ class PaintCanvasState extends State<PaintCanvas> {
     final fillA = (a * 255).round();
     
     // Don't fill if clicking on same color
-    if (fillPhoto == null && targetR == fillR && targetG == fillG && targetB == fillB && targetA == fillA) {
+    if (fillPhoto == null && !_maskMode && targetR == fillR && targetG == fillG && targetB == fillB && targetA == fillA) {
       return;
     }
     
@@ -2278,12 +2305,12 @@ class PaintCanvasState extends State<PaintCanvas> {
     // an image of only the pixels this fill painted, cropped to them
     if (minFX > maxFX) return; // nothing painted
     final w = maxFX - minFX + 1, h = maxFY - minFY + 1;
-    final photo = fillPhoto;
+    final photo = _maskMode ? null : fillPhoto; // a mask fill just hides
 
     // Filling the inside of a shape: the fill becomes the shape's own, so it
     // moves, resizes and duplicates with it.
     final region = toWorld(Rect.fromLTRB(minFX.toDouble(), minFY.toDouble(), maxFX + 1.0, maxFY + 1.0));
-    final si = _shapeFilledBy(_toCanvas(point), region);
+    final si = _maskMode ? null : _shapeFilledBy(_toCanvas(point), region);
     if (si != null) {
       final shape = _items[si] as ShapeItem;
       final next =
@@ -2323,6 +2350,7 @@ class PaintCanvasState extends State<PaintCanvas> {
           image: fillImage,
           rect: toWorld(Rect.fromLTRB(minFX.toDouble(), minFY.toDouble(), maxFX + 1.0, maxFY + 1.0)),
           layer: _activeLayer,
+          mask: _maskMode,
         ),
       ];
       _operationHistory.add('fill'); // Track operation order
