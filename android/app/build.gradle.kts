@@ -44,6 +44,22 @@ android {
         versionName = flutter.versionName
     }
 
+    // Two apps from one codebase: build with --flavor mindart or --flavor innerlands.
+    // Mind Art keeps its store ID; InnerLands is a separate app (own ID, data and listing).
+    flavorDimensions += "app"
+    productFlavors {
+        create("mindart") {
+            dimension = "app"
+            applicationId = "uk.co.visualate.mindart"
+            resValue("string", "app_name", "Mind Art")
+        }
+        create("innerlands") {
+            dimension = "app"
+            applicationId = "uk.co.visualate.innerlands"
+            resValue("string", "app_name", "InnerLands")
+        }
+    }
+
     signingConfigs {
         create("release") {
             keyAlias = keystoreProperties["keyAlias"] as String?

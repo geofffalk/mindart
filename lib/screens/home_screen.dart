@@ -1,3 +1,4 @@
+import '../config/flavor.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../widgets/meditation_icon.dart';
@@ -315,7 +316,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       Image.asset('assets/images/logo.png', height: constraints.maxHeight < 420 ? 48 : 72),
                       const SizedBox(height: 10),
                       Text(
-                        'Mind Art',
+                        Flavor.appName,
                         style: Theme.of(context).textTheme.displaySmall?.copyWith(
                               fontWeight: FontWeight.bold,
                               color: AppTheme.inkText,
@@ -358,7 +359,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Image.asset('assets/images/logo.png', height: short ? (h * 0.11).clamp(48.0, 96.0) : 96),
             SizedBox(height: short ? 6 : 12),
             Text(
-              'Mind Art',
+              Flavor.appName,
               style: (short
                       ? Theme.of(context).textTheme.displaySmall
                       : Theme.of(context).textTheme.displayMedium)

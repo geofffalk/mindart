@@ -8,6 +8,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
 
+import '../config/flavor.dart';
 import '../firebase_options.dart';
 
 /// How closely the image keeps to the drawing.
@@ -115,14 +116,16 @@ abstract class AiEnhanceService {
   /// build without Firebase configured).
   static AiEnhanceService? instance;
 
-  /// Sets up [instance]. The real service only in a build made with
-  /// --dart-define=AI_ENHANCE=true (once the server is deployed); otherwise
-  /// the stand-in in debug builds or with AI_STANDIN=true; otherwise none
-  /// (the feature is hidden). Never throws, never holds up startup for long.
+  /// Sets up [instance]. Mind Art: none, ever (the feature doesn't exist
+  /// there). InnerLands: the real service (Firebase + Gemini), or the local
+  /// stand-in with --dart-define=AI_STANDIN=true or if Firebase can't start
+  /// in a debug build. Never throws, never holds up startup for long.
   static Future<void> init() async {
+    instance = null;
+    if (!Flavor.aiEnhance) return;
     FirebaseOptions? options;
     try {
-      options = const bool.fromEnvironment('AI_ENHANCE') ? DefaultFirebaseOptions.currentPlatform : null;
+      options = const bool.fromEnvironment('AI_STANDIN') ? null : DefaultFirebaseOptions.currentPlatform;
     } catch (_) {
       options = null; // a platform flutterfire didn't configure
     }

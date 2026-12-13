@@ -8,6 +8,13 @@ project 'Runner', {
   'Debug' => :debug,
   'Profile' => :release,
   'Release' => :release,
+  # one set per app (--flavor mindart / innerlands)
+  'Debug-mindart' => :debug,
+  'Profile-mindart' => :release,
+  'Release-mindart' => :release,
+  'Debug-innerlands' => :debug,
+  'Profile-innerlands' => :release,
+  'Release-innerlands' => :release,
 }
 
 def flutter_root

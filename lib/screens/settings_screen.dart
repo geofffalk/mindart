@@ -1,3 +1,4 @@
+import '../config/flavor.dart';
 import 'package:flutter/material.dart';
 import '../models/drawing_level.dart';
 import '../config/theme.dart';
@@ -307,7 +308,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 padding: const EdgeInsets.all(24.0),
                 child: Center(
                   child: Text(
-                    'MindArt v2.0',
+                    '${Flavor.appName} v2.0',
                     style: TextStyle(color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white24 : Colors.black26, fontSize: 12),
                   ),
                 ),

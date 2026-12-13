@@ -1,3 +1,4 @@
+import 'config/flavor.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -44,7 +45,7 @@ class MindArtApp extends StatelessWidget {
       valueListenable: appStyle,
       builder: (context, theme, _) => MaterialApp(
         key: ValueKey(theme), // rebuild everything in the new style
-        title: 'Mind Art',
+        title: Flavor.appName,
         // no Android stretch/glow overscroll: lists stop firmly at their ends
         scrollBehavior: const _FirmScroll(),
         debugShowCheckedModeBanner: false,

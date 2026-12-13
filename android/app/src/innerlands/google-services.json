@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "566684551620",
+    "project_id": "mindart-visualate",
+    "storage_bucket": "mindart-visualate.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:566684551620:android:fcb52f662f313f044b3c91",
+        "android_client_info": {
+          "package_name": "uk.co.visualate.innerlands"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCtVWwBtty7gd2KlfbnQlnYez5miVn-CUg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:566684551620:android:639536fb917c312e4b3c91",
+        "android_client_info": {
+          "package_name": "uk.co.visualate.mindart"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCtVWwBtty7gd2KlfbnQlnYez5miVn-CUg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
