@@ -582,11 +582,11 @@ Future<void> shareSessionFiles(BuildContext context, SavedSession session) async
       }
     }
     if (files.isEmpty || !context.mounted) return;
-    await Share.shareXFiles(
-      files,
+    await SharePlus.instance.share(ShareParams(
+      files: files,
       text: 'My artwork from ${session.displayTitle}',
       sharePositionOrigin: shareOrigin(context),
-    );
+    ));
   } catch (e) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(

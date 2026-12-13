@@ -46,6 +46,11 @@ android {
 
     // Two apps from one codebase: build with --flavor mindart or --flavor studio.
     // Mind Art keeps its store ID; Mind Art Studio is a separate app (own ID, data and listing).
+    // each flavour sets its app name as a resource value (off by default since AGP 9)
+    buildFeatures {
+        resValues = true
+    }
+
     flavorDimensions += "app"
     productFlavors {
         create("mindart") {

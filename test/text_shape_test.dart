@@ -1,3 +1,4 @@
+import 'support/fonts.dart';
 // The text and shape tools: placing, typing, selecting, moving, resizing,
 // deleting, undo, saving and reopening.
 import 'dart:ui' as ui;
@@ -68,6 +69,7 @@ void main() {
     st.undo();
     await tester.pump();
     expect(live(st), isEmpty);
+    await settleFonts(tester); // the text's font loaded during the test
   });
 
   testWidgets('text: a box left empty is not kept', (tester) async {

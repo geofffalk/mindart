@@ -5,7 +5,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:google_sign_in_platform_interface/google_sign_in_platform_interface.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
 
@@ -266,23 +266,18 @@ class FirebaseAiEnhanceService implements AiEnhanceService {
     }
   }
 
-  /// iPhone: Firebase's own Google sign-in (a secure browser sheet).
-  /// Android: Google's native account picker, via its Android plugin only
-  /// (the iOS Google library clashes with Firebase's).
+  /// Google's own sign-in on both platforms (account picker on Android,
+  /// Google's sheet on iPhone), handed to Firebase.
   @override
   Future<void> signInWithGoogle() async {
-    if (defaultTargetPlatform == TargetPlatform.iOS) {
-      await _auth(() => FirebaseAuth.instance.signInWithProvider(GoogleAuthProvider()));
-      return;
-    }
     try {
-      final google = GoogleSignInPlatform.instance;
+      final google = GoogleSignIn.instance;
       if (!_googleReady) {
-        await google.init(const InitParameters());
+        await google.initialize();
         _googleReady = true;
       }
-      final result = await google.authenticate(const AuthenticateParameters());
-      final idToken = result.authenticationTokens.idToken;
+      final account = await google.authenticate();
+      final idToken = account.authentication.idToken;
       if (idToken == null) throw const AiException(AiProblem.signIn, 'Google didn\'t sign you in. Please try again.');
       await _auth(() => FirebaseAuth.instance.signInWithCredential(GoogleAuthProvider.credential(idToken: idToken)));
     } on GoogleSignInException catch (e) {
@@ -328,7 +323,7 @@ class FirebaseAiEnhanceService implements AiEnhanceService {
 
   @override
   Future<void> signOut() async {
-    if (_googleReady) await GoogleSignInPlatform.instance.signOut(const SignOutParams()).catchError((_) {});
+    if (_googleReady) await GoogleSignIn.instance.signOut().catchError((_) {});
     await FirebaseAuth.instance.signOut();
   }
 

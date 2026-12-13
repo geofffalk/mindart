@@ -1,3 +1,4 @@
+import 'support/fonts.dart';
 import 'package:mindart_flutter/widgets/sign_in_sheet.dart';
 import 'package:mindart_flutter/widgets/voice_notes_sheet.dart';
 import 'package:mindart_flutter/screens/enhance_screen.dart';
@@ -101,6 +102,7 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await tester.pumpWidget(MaterialApp(theme: AppTheme.getThemeData(AppTheme.current), home: screen));
+    await settleFontsOnce(tester);
     await tester.pump(const Duration(milliseconds: 500));
   }
 
