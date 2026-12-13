@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/drawing_level.dart';
 import '../config/theme.dart';
 import '../services/settings_service.dart';
+import '../services/ai_enhance_service.dart';
 import '../models/visual_theme.dart';
 import '../main.dart' show applyStyle, markStyleChanged;
 
@@ -30,6 +31,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _selectedGender = _settingsService.getGender();
     _selectedTheme = _settingsService.getTheme();
     _drawingLevel = _settingsService.getDrawingLevel();
+    _aiConsent = _settingsService.getAiConsent();
+    _loadAiCredits();
+  }
+
+  bool _aiConsent = false;
+  int? _aiCredits;
+
+  /// Asks the server only once the person has agreed to use AI enhance.
+  Future<void> _loadAiCredits() async {
+    final ai = AiEnhanceService.instance;
+    if (ai == null || !_aiConsent) return;
+    try {
+      final c = await ai.credits();
+      if (mounted) setState(() => _aiCredits = c);
+    } catch (_) {
+      // offline: shown as a dash
+    }
   }
 
   void _onGenderChanged(String? value) {
@@ -232,6 +250,55 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
               ),
+
+              // AI enhance: credits, and whether drawings may be sent
+              if (AiEnhanceService.instance != null) ...[
+                const SizedBox(height: 20),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  child: Text(
+                    'AI enhance',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: AppTheme.getPrimaryColor(_selectedTheme),
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 24),
+                  decoration: BoxDecoration(
+                    color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white.withValues(alpha: 0.05) : AppTheme.surface,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white12 : Colors.black12),
+                  ),
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: Column(
+                      children: [
+                        ListTile(
+                          leading: Icon(Icons.auto_awesome_outlined, color: AppTheme.primary),
+                          title: Text('Credits', style: TextStyle(color: AppTheme.inkText)),
+                          subtitle: Text('Each image made uses one', style: TextStyle(color: AppTheme.inkTextSoft, fontSize: 12)),
+                          trailing: Text(_aiCredits == null ? '–' : '$_aiCredits',
+                              style: TextStyle(color: AppTheme.inkText, fontWeight: FontWeight.bold, fontSize: 18)),
+                        ),
+                        Divider(height: 1, color: AppTheme.divider),
+                        SwitchListTile(
+                          title: Text('Offer after each drawing', style: TextStyle(color: AppTheme.inkText)),
+                          subtitle: Text('You can always skip. Only what you choose is sent to the AI, when you tap Create',
+                              style: TextStyle(color: AppTheme.inkTextSoft, fontSize: 12)),
+                          value: _aiConsent,
+                          activeThumbColor: AppTheme.getPrimaryColor(_selectedTheme),
+                          onChanged: (v) {
+                            setState(() => _aiConsent = v);
+                            _settingsService.setAiConsent(v);
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
 
               const SizedBox(height: 40),
 

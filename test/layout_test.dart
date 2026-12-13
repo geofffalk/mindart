@@ -1,3 +1,9 @@
+import 'package:mindart_flutter/widgets/voice_notes_sheet.dart';
+import 'package:mindart_flutter/screens/enhance_screen.dart';
+import 'package:mindart_flutter/services/ai_enhance_service.dart';
+import 'package:mindart_flutter/models/saved_session.dart';
+import 'package:image/image.dart' as img;
+import 'dart:typed_data';
 import 'dart:io';
 // Every main screen and panel must lay out without overflow, and without
 // breaking a word across lines, in portrait and landscape, on small and
@@ -75,6 +81,9 @@ void expectNoBrokenWords(WidgetTester tester) {
   }
 }
 
+/// A small drawing for the enhance screen.
+final _enhancePng = Uint8List.fromList(img.encodePng(img.Image(width: 60, height: 80, numChannels: 4)));
+
 void main() {
   setUpAll(() async {
     await _loadFonts();
@@ -111,6 +120,18 @@ void main() {
     'paint advanced': () => const PaintScreen(meditationId: 1, meditationTitle: 't', sessionTime: 1, drawingIndex: 0, level: DrawingLevel.advanced),
     'draw': () => Scaffold(body: DrawScreen(store: DrawingStore(base: () async => Directory.systemTemp))),
     'voice note': () => const Scaffold(body: Align(alignment: Alignment.bottomCenter, child: AudioRecordDialog())),
+    'voice notes': () => Scaffold(
+        body: Align(
+            alignment: Alignment.bottomCenter,
+            child: VoiceNotesSheet(notes: [Uint8List.fromList([1]), Uint8List.fromList([2]), Uint8List.fromList([3])]))),
+    'enhance': () => EnhanceScreen(
+          service: FakeAiEnhanceService(delay: Duration.zero),
+          index: 0,
+          source: SavedSession(meditationId: 2, meditationTitle: 'Body Scan - Long', sessionTime: 1,
+              drawingLabels: const ['Feet'], drawings: [_enhancePng], voiceNotes: [[Uint8List.fromList([1]), Uint8List.fromList([2])]]),
+          offered: true,
+          moreToCome: true,
+        ),
   };
 
   /// Panels opened from the paint screen.

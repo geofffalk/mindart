@@ -16,8 +16,9 @@ import '../widgets/paint_canvas.dart';
 /// can only be edited while their meditation is open.
 ///
 /// A folder holds doc.json (strokes, items, order, frame), one PNG per fill
-/// and per photo inside a shape, and optionally the voice note
-/// (audio.aac) and a preview (preview.png).
+/// and per photo inside a shape, and optionally voice notes (note_0.aac,
+/// note_1.aac...; older ones saved a single audio.aac) and a preview
+/// (preview.png).
 class DrawingStore {
   /// The folder all drawings live in; the app's documents folder by default.
   final Future<Directory> Function() _base;
@@ -41,7 +42,8 @@ class DrawingStore {
   }
 
   /// Saves [snap] (replacing anything saved under [name] before).
-  Future<void> save(String name, CanvasSnapshot snap, {Uint8List? audio, Uint8List? preview}) async {
+  Future<void> save(String name, CanvasSnapshot snap,
+      {List<Uint8List> voiceNotes = const [], Uint8List? preview}) async {
     final dir = await _dir(name);
     // write to a fresh folder, then swap it in: a failed save never leaves
     // a half-written drawing behind
@@ -132,7 +134,9 @@ class DrawingStore {
       'items': items,
     };
     await File('${tmp.path}/doc.json').writeAsString(jsonEncode(doc));
-    if (audio != null) await File('${tmp.path}/audio.aac').writeAsBytes(audio);
+    for (var i = 0; i < voiceNotes.length; i++) {
+      await File('${tmp.path}/note_$i.aac').writeAsBytes(voiceNotes[i]);
+    }
     if (preview != null) await File('${tmp.path}/preview.png').writeAsBytes(preview);
 
     if (await dir.exists()) await dir.delete(recursive: true);
@@ -257,7 +261,20 @@ class DrawingStore {
     return await f.exists() ? f.readAsBytes() : null;
   }
 
-  Future<Uint8List?> audio(String name) => _file(name, 'audio.aac');
+  /// The voice notes kept with [name], in order.
+  Future<List<Uint8List>> voiceNotes(String name) async {
+    final notes = <Uint8List>[];
+    for (var i = 0;; i++) {
+      final note = await _file(name, 'note_$i.aac');
+      if (note == null) break;
+      notes.add(note);
+    }
+    if (notes.isEmpty) {
+      final old = await _file(name, 'audio.aac'); // saved before several notes
+      if (old != null) notes.add(old);
+    }
+    return notes;
+  }
   Future<Uint8List?> preview(String name) => _file(name, 'preview.png');
 
   static List<double> _offset(Offset o) => [o.dx, o.dy];

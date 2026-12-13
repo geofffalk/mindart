@@ -6,8 +6,17 @@ import '../models/saved_session.dart';
 /// Database service for saving and loading meditation sessions
 class DatabaseService {
   static const String _databaseName = 'mindart_sessions.db';
-  static const int _databaseVersion = 2;
+  static const int _databaseVersion = 4;
   static const String _tableName = 'sessions';
+  static const String _notesTable = 'voice_notes';
+
+  /// For tests: another database factory (e.g. ffi) and file.
+  final DatabaseFactory? _factory;
+  final String? _path;
+
+  DatabaseService({DatabaseFactory? factory, String? path})
+      : _factory = factory,
+        _path = path;
 
   Database? _database;
 
@@ -18,15 +27,13 @@ class DatabaseService {
   }
 
   Future<Database> _initDatabase() async {
-    final dbPath = await getDatabasesPath();
-    final path = join(dbPath, _databaseName);
-
-    return await openDatabase(
-      path,
+    final path = _path ?? join(await getDatabasesPath(), _databaseName);
+    final options = OpenDatabaseOptions(
       version: _databaseVersion,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
+    return (_factory ?? databaseFactory).openDatabase(path, options: options);
   }
 
   Future<void> _onCreate(Database db, int version) async {
@@ -38,38 +45,28 @@ class DatabaseService {
         session_time INTEGER NOT NULL,
         location_x INTEGER,
         location_y INTEGER,
-        drawing1 BLOB,
-        drawing1_label TEXT,
-        drawing2 BLOB,
-        drawing2_label TEXT,
-        drawing3 BLOB,
-        drawing3_label TEXT,
-        drawing4 BLOB,
-        drawing4_label TEXT,
-        drawing5 BLOB,
-        drawing5_label TEXT,
-        drawing6 BLOB,
-        drawing6_label TEXT,
-        drawing7 BLOB,
-        drawing7_label TEXT,
-        drawing8 BLOB,
-        drawing8_label TEXT,
-        drawing9 BLOB,
-        drawing9_label TEXT,
-        drawing10 BLOB,
-        drawing10_label TEXT,
-        audio1 BLOB,
-        audio2 BLOB,
-        audio3 BLOB,
-        audio4 BLOB,
-        audio5 BLOB,
-        audio6 BLOB,
-        audio7 BLOB,
-        audio8 BLOB,
-        audio9 BLOB,
-        audio10 BLOB
+        ${[for (var i = 1; i <= 10; i++) 'drawing$i BLOB, drawing${i}_label TEXT,'].join('\n        ')}
+        ${[for (var i = 1; i <= 10; i++) 'audio$i BLOB,'].join('\n        ')}
+        source_session_time INTEGER,
+        source_drawing_index INTEGER
       )
     ''');
+    await _createNotes(db);
+  }
+
+  /// Voice notes: any number per drawing (drawing_index is 1-based, like
+  /// the drawingN columns), in the order recorded.
+  static Future<void> _createNotes(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE $_notesTable (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        session_time INTEGER NOT NULL,
+        drawing_index INTEGER NOT NULL,
+        position INTEGER NOT NULL,
+        audio BLOB NOT NULL
+      )
+    ''');
+    await db.execute('CREATE INDEX ${_notesTable}_session ON $_notesTable(session_time)');
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
@@ -79,46 +76,97 @@ class DatabaseService {
         await db.execute('ALTER TABLE $_tableName ADD COLUMN audio$i BLOB');
       }
     }
+    if (oldVersion < 3) {
+      // AI-enhanced images name the drawing they were made from
+      await db.execute('ALTER TABLE $_tableName ADD COLUMN source_session_time INTEGER');
+      await db.execute('ALTER TABLE $_tableName ADD COLUMN source_drawing_index INTEGER');
+    }
+    if (oldVersion < 4) {
+      // several voice notes per drawing: the one note each drawing had is
+      // copied into the new table (the old columns are left as they were)
+      await _createNotes(db);
+      for (var i = 1; i <= 10; i++) {
+        await db.execute('''
+          INSERT INTO $_notesTable (session_time, drawing_index, position, audio)
+          SELECT session_time, $i, 0, audio$i FROM $_tableName
+          WHERE audio$i IS NOT NULL AND length(audio$i) > 0
+        ''');
+      }
+    }
   }
 
-  /// Save or update a session
+  /// Every note of the given entries (all entries if null), grouped by
+  /// entry and drawing (0-based).
+  Future<Map<int, List<List<Uint8List>>>> _notes(DatabaseExecutor db, [int? sessionTime]) async {
+    final rows = await db.query(
+      _notesTable,
+      columns: ['session_time', 'drawing_index', 'audio'],
+      where: sessionTime == null ? null : 'session_time = ?',
+      whereArgs: sessionTime == null ? null : [sessionTime],
+      orderBy: 'session_time, drawing_index, position, id',
+    );
+    final out = <int, List<List<Uint8List>>>{};
+    for (final r in rows) {
+      final slots = out.putIfAbsent(r['session_time'] as int, () => []);
+      final i = (r['drawing_index'] as int) - 1;
+      while (slots.length <= i) {
+        slots.add([]);
+      }
+      slots[i].add(r['audio'] as Uint8List);
+    }
+    return out;
+  }
+
+  /// Replaces the voice notes of one drawing (1-based [drawingIndex]).
+  Future<void> _replaceNotes(DatabaseExecutor db, int sessionTime, int drawingIndex, List<Uint8List> notes) async {
+    await db.delete(_notesTable,
+        where: 'session_time = ? AND drawing_index = ?', whereArgs: [sessionTime, drawingIndex]);
+    for (var p = 0; p < notes.length; p++) {
+      await db.insert(_notesTable, {
+        'session_time': sessionTime,
+        'drawing_index': drawingIndex,
+        'position': p,
+        'audio': notes[p],
+      });
+    }
+  }
+
+  /// Adds one voice note to a drawing (1-based [drawingIndex]), after its others.
+  Future<void> addVoiceNote(int sessionTime, int drawingIndex, Uint8List audio) async {
+    final db = await database;
+    final last = await db.rawQuery(
+      'SELECT MAX(position) AS p FROM $_notesTable WHERE session_time = ? AND drawing_index = ?',
+      [sessionTime, drawingIndex],
+    );
+    final p = last.first['p'] as int?;
+    await db.insert(_notesTable, {
+      'session_time': sessionTime,
+      'drawing_index': drawingIndex,
+      'position': p == null ? 0 : p + 1,
+      'audio': audio,
+    });
+  }
+
+  /// Save or update a session (its drawings; notes are saved per drawing)
   Future<int> saveSession(SavedSession session) async {
     final db = await database;
     final values = session.toMap();
 
     if (session.id != null) {
-      // Update existing session
-      await db.update(
-        _tableName,
-        values,
-        where: 'id = ?',
-        whereArgs: [session.id],
-      );
+      await db.update(_tableName, values, where: 'id = ?', whereArgs: [session.id]);
       return session.id!;
-    } else {
-      // Check if session with same timestamp exists
-      final existing = await db.query(
-        _tableName,
-        where: 'session_time = ?',
-        whereArgs: [session.sessionTime],
-      );
-
-      if (existing.isNotEmpty) {
-        final id = existing.first['id'] as int;
-        await db.update(
-          _tableName,
-          values,
-          where: 'id = ?',
-          whereArgs: [id],
-        );
-        return id;
-      } else {
-        return await db.insert(_tableName, values);
-      }
     }
+    final existing = await db.query(_tableName, where: 'session_time = ?', whereArgs: [session.sessionTime]);
+    if (existing.isNotEmpty) {
+      final id = existing.first['id'] as int;
+      await db.update(_tableName, values, where: 'id = ?', whereArgs: [id]);
+      return id;
+    }
+    return db.insert(_tableName, values);
   }
 
-  /// Save a drawing to an existing session
+  /// Save a drawing to an existing session. [voiceNotes], when given,
+  /// replace the drawing's notes (an empty list removes them).
   Future<void> saveDrawing({
     required int meditationId,
     required String meditationTitle,
@@ -126,52 +174,85 @@ class DatabaseService {
     required int drawingIndex,
     required String? drawingName,
     required Uint8List drawing,
-    Uint8List? audio,
+    List<Uint8List>? voiceNotes,
     /// Also rename an existing entry (a free drawing given a new title).
     bool updateTitle = false,
   }) async {
     final db = await database;
-    
-    final values = <String, dynamic>{
-      'drawing$drawingIndex': drawing,
-      'drawing${drawingIndex}_label': drawingName,
-    };
-
-    if (audio != null) {
-      values['audio$drawingIndex'] = audio;
-    }
-
-    // Check if session exists
-    final existing = await db.query(
-      _tableName,
-      where: 'session_time = ?',
-      whereArgs: [sessionTime],
-    );
-
-    if (existing.isNotEmpty) {
-      if (updateTitle) values['meditation_title'] = meditationTitle;
-      await db.update(
-        _tableName,
-        values,
-        where: 'session_time = ?',
-        whereArgs: [sessionTime],
-      );
-    } else {
-      values['meditation_id'] = meditationId;
-      values['meditation_title'] = meditationTitle;
-      values['session_time'] = sessionTime;
-      await db.insert(_tableName, values);
-    }
+    await db.transaction((txn) async {
+      final values = <String, dynamic>{
+        'drawing$drawingIndex': drawing,
+        'drawing${drawingIndex}_label': drawingName,
+      };
+      final existing = await txn.query(_tableName, where: 'session_time = ?', whereArgs: [sessionTime]);
+      if (existing.isNotEmpty) {
+        if (updateTitle) values['meditation_title'] = meditationTitle;
+        await txn.update(_tableName, values, where: 'session_time = ?', whereArgs: [sessionTime]);
+      } else {
+        values['meditation_id'] = meditationId;
+        values['meditation_title'] = meditationTitle;
+        values['session_time'] = sessionTime;
+        await txn.insert(_tableName, values);
+      }
+      if (voiceNotes != null) await _replaceNotes(txn, sessionTime, drawingIndex, voiceNotes);
+    });
   }
+
+  /// Adds an AI-enhanced image as a Journal entry of its own, linked to the
+  /// drawing it came from (which is left as it was). Returns its sessionTime.
+  Future<int> saveAiImage({
+    required String title,
+    required Uint8List image,
+    required int sourceSessionTime,
+    required int sourceDrawingIndex,
+    String? label,
+    int? sessionTime,
+    List<Uint8List> voiceNotes = const [],
+  }) async {
+    final db = await database;
+    var time = sessionTime ?? DateTime.now().millisecondsSinceEpoch;
+    return db.transaction((txn) async {
+      // session times identify entries: never reuse one
+      while ((await txn.query(_tableName, where: 'session_time = ?', whereArgs: [time])).isNotEmpty) {
+        time++;
+      }
+      await txn.insert(_tableName, {
+        'meditation_id': SavedSession.aiImageId,
+        'meditation_title': title,
+        'session_time': time,
+        'drawing1': image,
+        'drawing1_label': label ?? title,
+        'source_session_time': sourceSessionTime,
+        'source_drawing_index': sourceDrawingIndex,
+      });
+      await _replaceNotes(txn, time, 1, voiceNotes);
+      return time;
+    });
+  }
+
+  /// The newest AI image kept from a drawing (1-based [drawingIndex]), if any.
+  Future<Uint8List?> latestAiImageFor(int sessionTime, int drawingIndex) async {
+    final db = await database;
+    final rows = await db.query(
+      _tableName,
+      columns: ['drawing1'],
+      where: 'meditation_id = ? AND source_session_time = ? AND source_drawing_index = ?',
+      whereArgs: [SavedSession.aiImageId, sessionTime, drawingIndex],
+      orderBy: 'session_time DESC',
+      limit: 1,
+    );
+    return rows.isEmpty ? null : rows.first['drawing1'] as Uint8List?;
+  }
+
+  List<SavedSession> _withNotes(List<Map<String, Object?>> rows, Map<int, List<List<Uint8List>>> notes) => [
+        for (final row in rows) SavedSession.fromMap(row, voiceNotes: notes[row['session_time']] ?? const []),
+      ];
 
   /// Get all saved sessions
   Future<List<SavedSession>> getAllSessions() async {
     final db = await database;
-    final results = await db.query(
-      _tableName,
-      orderBy: 'session_time DESC',
-    );
-    return results.map((row) => SavedSession.fromMap(row)).toList();
+    final results = await db.query(_tableName, orderBy: 'session_time DESC');
+    return _withNotes(results, await _notes(db));
   }
 
   /// Get sessions for a specific meditation
@@ -183,30 +264,25 @@ class DatabaseService {
       whereArgs: [meditationId],
       orderBy: 'session_time DESC',
     );
-    return results.map((row) => SavedSession.fromMap(row)).toList();
+    return _withNotes(results, await _notes(db));
   }
 
   /// Get a specific session
   Future<SavedSession?> getSession(int sessionTime) async {
     final db = await database;
-    final results = await db.query(
-      _tableName,
-      where: 'session_time = ?',
-      whereArgs: [sessionTime],
-    );
+    final results = await db.query(_tableName, where: 'session_time = ?', whereArgs: [sessionTime]);
     if (results.isEmpty) return null;
-    return SavedSession.fromMap(results.first);
+    return _withNotes(results, await _notes(db, sessionTime)).first;
   }
 
-  /// Delete a session
+  /// Delete a session, with its voice notes
   Future<bool> deleteSession(int sessionTime) async {
     final db = await database;
-    final count = await db.delete(
-      _tableName,
-      where: 'session_time = ?',
-      whereArgs: [sessionTime],
-    );
-    return count > 0;
+    return db.transaction((txn) async {
+      await txn.delete(_notesTable, where: 'session_time = ?', whereArgs: [sessionTime]);
+      final count = await txn.delete(_tableName, where: 'session_time = ?', whereArgs: [sessionTime]);
+      return count > 0;
+    });
   }
 
   /// Close the database

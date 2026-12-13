@@ -49,6 +49,15 @@ class SettingsService {
     await _prefs?.setString(_keyDrawingLevel, level.name);
   }
 
+  static const String _keyAiConsent = 'ai_enhance_consent';
+
+  /// Whether the person agreed to send drawings to the AI (asked once).
+  bool getAiConsent() => _prefs?.getBool(_keyAiConsent) ?? false;
+
+  Future<void> setAiConsent(bool value) async {
+    await _prefs?.setBool(_keyAiConsent, value);
+  }
+
   /// Set the visual theme (Paper or Neon Glow)
   Future<void> setTheme(AppVisualTheme theme) async {
     final t = theme == AppVisualTheme.blueNeon ? AppVisualTheme.blueNeon : AppVisualTheme.pencil;

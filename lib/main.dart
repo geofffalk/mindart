@@ -6,6 +6,7 @@ import 'models/visual_theme.dart';
 import 'screens/home_screen.dart';
 import 'services/audio_recording_service.dart';
 import 'services/settings_service.dart';
+import 'services/ai_enhance_service.dart';
 
 /// The app style; changing it restyles the whole app.
 final ValueNotifier<AppVisualTheme> appStyle = ValueNotifier(AppVisualTheme.pencil);
@@ -28,6 +29,8 @@ void main() async {
   // Initialize settings service for user preferences
   await SettingsService().init();
   applyStyle(SettingsService().getTheme());
+  // AI enhance (Firebase when configured); never holds up startup for long
+  await AiEnhanceService.init();
 
   runApp(const MindArtApp());
 }

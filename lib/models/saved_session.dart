@@ -10,11 +10,20 @@ class SavedSession {
   static const freeDrawingId = -1;
   bool get isFreeDrawing => meditationId == freeDrawingId;
 
+  /// The meditation id of an AI-enhanced image: a new entry made from one
+  /// of the person's drawings (which itself is never changed).
+  static const aiImageId = -2;
+  bool get isAiImage => meditationId == aiImageId;
+
+  /// A drawing of the person's own making (free or AI-enhanced), as opposed
+  /// to a meditation session: the Journal's "Drawings".
+  bool get isDrawingEntry => isFreeDrawing || isAiImage;
+
   /// The name shown to people: just the meditation, without its version
   /// ("Body Scan - Short" -> "Body Scan"; Relaxation is now "Quick Scan");
   /// a free drawing's own title.
   String get displayTitle {
-    if (isFreeDrawing) return meditationTitle;
+    if (isFreeDrawing || isAiImage) return meditationTitle;
     final main = meditationTitle.split(' - ').first.trim();
     return main == 'Relaxation' ? 'Quick Scan' : main;
   }
@@ -23,9 +32,19 @@ class SavedSession {
   final int sessionTime;
   final List<Uint8List?> drawings;
   final List<String?> drawingLabels;
-  final List<Uint8List?> audioRecordings;
+  /// Voice notes of each drawing (same indexes as [drawings]), oldest first.
+  final List<List<Uint8List>> voiceNotes;
+
+  /// The notes of drawing [index] (0-based).
+  List<Uint8List> notesFor(int index) => index < voiceNotes.length ? voiceNotes[index] : const [];
+
+  bool get hasVoiceNotes => voiceNotes.any((n) => n.isNotEmpty);
   final int? locationX;
   final int? locationY;
+
+  /// An AI image's source: the entry and drawing (1-based) it was made from.
+  final int? sourceSessionTime;
+  final int? sourceDrawingIndex;
 
   const SavedSession({
     this.id,
@@ -34,21 +53,22 @@ class SavedSession {
     required this.sessionTime,
     this.drawings = const [],
     this.drawingLabels = const [],
-    this.audioRecordings = const [],
+    this.voiceNotes = const [],
     this.locationX,
     this.locationY,
+    this.sourceSessionTime,
+    this.sourceDrawingIndex,
   });
 
   /// Create from database row
-  factory SavedSession.fromMap(Map<String, dynamic> map) {
+  /// From a database row; voice notes live in their own table.
+  factory SavedSession.fromMap(Map<String, dynamic> map, {List<List<Uint8List>> voiceNotes = const []}) {
     final drawings = <Uint8List?>[];
     final labels = <String?>[];
-    final audio = <Uint8List?>[];
-    
+
     for (int i = 1; i <= 10; i++) {
       drawings.add(map['drawing$i'] as Uint8List?);
       labels.add(map['drawing${i}_label'] as String?);
-      audio.add(map['audio$i'] as Uint8List?);
     }
 
     return SavedSession(
@@ -58,9 +78,11 @@ class SavedSession {
       sessionTime: map['session_time'] as int,
       drawings: drawings,
       drawingLabels: labels,
-      audioRecordings: audio,
+      voiceNotes: voiceNotes,
       locationX: map['location_x'] as int?,
       locationY: map['location_y'] as int?,
+      sourceSessionTime: map['source_session_time'] as int?,
+      sourceDrawingIndex: map['source_drawing_index'] as int?,
     );
   }
 
@@ -72,15 +94,14 @@ class SavedSession {
       'session_time': sessionTime,
       'location_x': locationX,
       'location_y': locationY,
+      'source_session_time': sourceSessionTime,
+      'source_drawing_index': sourceDrawingIndex,
     };
 
     for (int i = 0; i < drawings.length && i < 10; i++) {
       map['drawing${i + 1}'] = drawings[i];
       if (i < drawingLabels.length) {
         map['drawing${i + 1}_label'] = drawingLabels[i];
-      }
-      if (i < audioRecordings.length) {
-        map['audio${i + 1}'] = audioRecordings[i];
       }
     }
 
@@ -97,21 +118,23 @@ class SavedSession {
   /// Number of drawings in this session
   int get drawingCount => validDrawings.length;
 
-  /// Copy with updated drawings and audio
-  SavedSession copyWithDrawing(int index, Uint8List drawing, String? label, {Uint8List? audio}) {
+  /// Copy with an updated drawing (and, if given, its voice notes)
+  SavedSession copyWithDrawing(int index, Uint8List drawing, String? label, {List<Uint8List>? voiceNotes}) {
     final newDrawings = List<Uint8List?>.from(drawings);
     final newLabels = List<String?>.from(drawingLabels);
-    final newAudio = List<Uint8List?>.from(audioRecordings);
-    
+    final newNotes = [for (final n in this.voiceNotes) List<Uint8List>.from(n)];
+
     while (newDrawings.length <= index) {
       newDrawings.add(null);
       newLabels.add(null);
-      newAudio.add(null);
     }
-    
+    while (newNotes.length <= index) {
+      newNotes.add([]);
+    }
+
     newDrawings[index] = drawing;
     if (label != null) newLabels[index] = label;
-    if (audio != null) newAudio[index] = audio;
+    if (voiceNotes != null) newNotes[index] = List.of(voiceNotes);
     
     return SavedSession(
       id: id,
@@ -120,9 +143,11 @@ class SavedSession {
       sessionTime: sessionTime,
       drawings: newDrawings,
       drawingLabels: newLabels,
-      audioRecordings: newAudio,
+      voiceNotes: newNotes,
       locationX: locationX,
       locationY: locationY,
+      sourceSessionTime: sourceSessionTime,
+      sourceDrawingIndex: sourceDrawingIndex,
     );
   }
 }

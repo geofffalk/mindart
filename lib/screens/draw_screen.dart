@@ -7,6 +7,7 @@ import '../models/saved_session.dart';
 import '../services/drawing_store.dart';
 import '../widgets/paint_canvas.dart';
 import '../services/database_service.dart';
+import 'enhance_screen.dart';
 import 'gallery_screen.dart';
 import 'paint_screen.dart';
 
@@ -106,7 +107,7 @@ class _DrawScreenState extends State<DrawScreen> {
   }
 
   /// Opens the drawing screen: a new sheet, or the draft to carry on.
-  Future<void> _draw({CanvasSnapshot? initial, Uint8List? audio}) async {
+  Future<void> _draw({CanvasSnapshot? initial, List<Uint8List> voiceNotes = const []}) async {
     final id = DateTime.now().millisecondsSinceEpoch;
     final result = await Navigator.of(context).push<PaintResult>(MaterialPageRoute(
       builder: (_) => PaintScreen(
@@ -116,7 +117,7 @@ class _DrawScreenState extends State<DrawScreen> {
         drawingIndex: 1,
         drawingName: 'My Drawing',
         initialCanvas: initial,
-        initialAudio: audio,
+        initialVoiceNotes: voiceNotes,
         keepsDraft: true,
         asksTitle: true,
       ),
@@ -125,20 +126,23 @@ class _DrawScreenState extends State<DrawScreen> {
     if (!result.saved) {
       // closed unfinished: keep it as the draft (or, if blank, none)
       if (result.canvas != null) {
-        await _store.save(DrawingStore.draft, result.canvas!, audio: result.audio, preview: result.display);
+        await _store.save(DrawingStore.draft, result.canvas!, voiceNotes: result.voiceNotes, preview: result.display);
       } else {
         await _store.delete(DrawingStore.draft);
       }
     } else {
       // saved to the Journal: keep it editable there; the draft is done
       if (result.canvas != null) {
-        await _store.save(DrawingStore.nameFor(id), result.canvas!, audio: result.audio, preview: result.display);
+        await _store.save(DrawingStore.nameFor(id), result.canvas!, voiceNotes: result.voiceNotes, preview: result.display);
       }
       await _store.delete(DrawingStore.draft);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Saved to your Journal')),
         );
+        // AI enhance switched on: offered now (with Skip)
+        final saved = await DatabaseService().getSession(result.savedAs ?? id);
+        if (saved != null && mounted) await offerEnhance(Navigator.of(context), [(saved, 0)]);
       }
     }
     await _loadDraft();
@@ -146,9 +150,9 @@ class _DrawScreenState extends State<DrawScreen> {
 
   Future<void> _carryOn() async {
     final snap = await _store.load(DrawingStore.draft);
-    final audio = await _store.audio(DrawingStore.draft);
+    final notes = await _store.voiceNotes(DrawingStore.draft);
     if (!mounted) return;
-    await _draw(initial: snap, audio: audio);
+    await _draw(initial: snap, voiceNotes: notes);
   }
 
   Future<bool> _confirmDiscard() async {

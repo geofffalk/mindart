@@ -1,0 +1,53 @@
+{
+  "_comment": "Context sent to Gemini with each drawing. {label} = the drawing's name in the meditation (e.g. Feet, Before, After). Can be overridden without redeploying by a Firestore document config/ai whose field 'json' holds a whole replacement of this file.",
+
+  "therapeutic": "This is a therapeutic drawing, made during a guided mindfulness meditation to express what the person sensed in their body or mind. Treat it with care. Stay faithful to what they drew and said. Don't guess at hidden meanings, and don't add symbols, figures, injuries or emotions they didn't express. Keep the result gentle and respectful. Where something is unclear, keep it simple rather than inventing detail.",
+
+  "meditations": [
+    {
+      "name": "Body Scan",
+      "ids": [2, 3],
+      "therapeutic": true,
+      "context": "It was drawn during a Body Scan meditation. The person moves their attention through areas of the body in turn and draws whatever image, colour, words or feeling arises in each. This drawing is for the area: {label}. It shows how that area felt to them, not what it looks like, so don't draw anatomy unless they did."
+    },
+    {
+      "name": "Transformation",
+      "ids": [4, 7],
+      "therapeutic": true,
+      "context": "It was drawn during a Transformation meditation. The person first draws how an area of discomfort feels ('Before'), works with it in the meditation, then draws how it feels afterwards ('After'). This is the '{label}' drawing.",
+      "previous": {
+        "enabled": true,
+        "forLabels": ["After"],
+        "fromLabel": "Before",
+        "sendDrawing": true,
+        "sendAiImage": true,
+        "instruction": "Their earlier 'Before' drawing is included, and the image made from it if there is one. The 'After' drawing may be an evolution of it: keep visual continuity with the earlier image (style, palette, setting, recurring shapes) where that fits, while clearly showing what has changed."
+      }
+    },
+    {
+      "name": "Situational Processing",
+      "ids": [5, 6, 8],
+      "therapeutic": true,
+      "context": "It was drawn during a Situational Processing meditation, in which the person brings a situation, emotion or discomfort to mind and draws how it feels before ('Before') and after ('After') working with it. This is the '{label}' drawing.",
+      "previous": {
+        "enabled": false,
+        "forLabels": ["After"],
+        "fromLabel": "Before",
+        "sendDrawing": true,
+        "sendAiImage": true,
+        "instruction": "Their earlier 'Before' drawing is included, and the image made from it if there is one. Keep visual continuity with it where that fits, while clearly showing what has changed."
+      }
+    },
+    {
+      "name": "Quick Scan",
+      "ids": [0, 1],
+      "therapeutic": true,
+      "context": "It was drawn during a short relaxation body scan meditation."
+    }
+  ],
+
+  "freeDrawing": {
+    "therapeutic": false,
+    "context": ""
+  }
+}

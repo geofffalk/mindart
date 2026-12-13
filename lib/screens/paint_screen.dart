@@ -13,7 +13,7 @@ import '../widgets/tool_options.dart';
 import 'package:image_picker/image_picker.dart';
 import '../models/canvas_items.dart';
 import '../widgets/hsl_color_picker.dart';
-import '../widgets/audio_record_dialog.dart';
+import '../widgets/voice_notes_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:typed_data';
 
@@ -35,12 +35,13 @@ class PaintResult {
   final Uint8List? display;
   /// Its strokes and fills, to reopen it for editing.
   final CanvasSnapshot? canvas;
-  final Uint8List? audio;
+  /// Its voice notes, oldest first.
+  final List<Uint8List> voiceNotes;
   /// False when a free drawing was closed unsaved: kept as a draft.
   final bool saved;
   /// The entry it was saved as (a renamed free drawing is a new entry).
   final int? savedAs;
-  const PaintResult({this.display, this.canvas, this.audio, this.saved = true, this.savedAs});
+  const PaintResult({this.display, this.canvas, this.voiceNotes = const [], this.saved = true, this.savedAs});
 }
 
 class PaintScreen extends StatefulWidget {
@@ -55,9 +56,9 @@ class PaintScreen extends StatefulWidget {
   final Widget? underlay;
 
   /// An earlier version of this drawing to carry on editing (going back in
-  /// a meditation), and its voice note.
+  /// a meditation), and its voice notes.
   final CanvasSnapshot? initialCanvas;
-  final Uint8List? initialAudio;
+  final List<Uint8List> initialVoiceNotes;
 
   /// A free drawing: closing it (✕ or Back) hands back what's there as a
   /// draft (saved: false) instead of losing it.
@@ -84,7 +85,7 @@ class PaintScreen extends StatefulWidget {
     this.drawingName,
     this.underlay,
     this.initialCanvas,
-    this.initialAudio,
+    this.initialVoiceNotes = const [],
     this.keepsDraft = false,
     this.level,
     this.asksTitle = false,
@@ -128,7 +129,7 @@ class _PaintScreenState extends State<PaintScreen> {
   Offset _toolbarPosition = const Offset(16, double.infinity); // Will be positioned at bottom
   double _lastScale = 1.0; // Track pinch gesture scale
   
-  late Uint8List? _audioData = widget.initialAudio; // kept when reopening a drawing
+  late List<Uint8List> _voiceNotes = List.of(widget.initialVoiceNotes); // kept when reopening a drawing
 
   @override
   void initState() {
@@ -460,10 +461,11 @@ class _PaintScreenState extends State<PaintScreen> {
     }
   }
 
+  /// None yet: records one; otherwise lists them (play, delete, add another).
   void _onRecordAudio() async {
-    final result = await showVoiceNoteSheet(context, initialData: _audioData);
+    final result = await editVoiceNotes(context, _voiceNotes);
     if (result != null && mounted) {
-      setState(() => _audioData = result);
+      setState(() => _voiceNotes = result);
     }
   }
 
@@ -610,7 +612,7 @@ class _PaintScreenState extends State<PaintScreen> {
           drawingIndex: widget.drawingIndex,
           drawingName: title ?? widget.drawingName,
           drawing: imageData,
-          audio: _audioData,
+          voiceNotes: _voiceNotes,
           updateTitle: title != null,
         );
 
@@ -622,7 +624,7 @@ class _PaintScreenState extends State<PaintScreen> {
           Navigator.of(context).pop(PaintResult(
             display: display,
             canvas: _canvasKey.currentState?.snapshot(),
-            audio: _audioData,
+            voiceNotes: _voiceNotes,
             savedAs: sessionTime,
           ));
         }
@@ -860,7 +862,7 @@ class _PaintScreenState extends State<PaintScreen> {
       if (png != null) preview = await extractDrawing(png);
     }
     if (mounted) {
-      Navigator.of(context).pop(PaintResult(saved: false, canvas: snap, audio: _audioData, display: preview));
+      Navigator.of(context).pop(PaintResult(saved: false, canvas: snap, voiceNotes: _voiceNotes, display: preview));
     }
   }
 
@@ -1226,16 +1228,17 @@ class _PaintScreenState extends State<PaintScreen> {
     );
   }
 
-  /// The voice note (top bar): a crimson dot shows a note is attached.
+  /// Voice notes (top bar): a crimson dot shows one note, a number more.
   Widget _voiceNoteButton() => IconButton(
-        tooltip: 'Voice note',
+        tooltip: 'Voice notes',
         visualDensity: VisualDensity.compact,
         onPressed: _onRecordAudio,
         icon: Badge(
-          isLabelVisible: _audioData != null,
+          isLabelVisible: _voiceNotes.isNotEmpty,
           smallSize: 8,
+          label: _voiceNotes.length > 1 ? Text('${_voiceNotes.length}') : null,
           backgroundColor: AppTheme.accent,
-          child: Icon(_audioData != null ? Icons.mic : Icons.mic_none, color: _ink),
+          child: Icon(_voiceNotes.isNotEmpty ? Icons.mic : Icons.mic_none, color: _ink),
         ),
       );
 

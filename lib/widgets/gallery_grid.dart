@@ -212,7 +212,9 @@ class _GalleryItemState extends State<_GalleryItem>
                               ),
                             ),
                             const Spacer(),
-                            if (widget.session.isFreeDrawing)
+                            if (widget.session.isAiImage)
+                              Icon(Icons.auto_awesome_outlined, size: 16, color: AppTheme.calmBlue)
+                            else if (widget.session.isFreeDrawing)
                               Icon(Icons.brush_outlined, size: 16, color: AppTheme.calmBlue)
                             else
                             Container(

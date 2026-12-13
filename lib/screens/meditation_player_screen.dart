@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 import 'dart:async';
 import 'dart:typed_data';
+import '../services/database_service.dart';
+import 'enhance_screen.dart';
 import '../config/theme.dart';
 import '../models/meditation.dart';
 import '../models/meditation_segment.dart';
@@ -115,7 +117,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   /// Each drawing's strokes and fills, and its voice note, so going back to
   /// its step reopens it for editing (kept for this session only).
   final Map<int, CanvasSnapshot> _drawingCanvas = {};
-  final Map<int, Uint8List> _drawingAudio = {};
+  final Map<int, List<Uint8List>> _drawingNotes = {};
 
   /// Drawings to show over the body at the current step: made at an earlier
   /// drawing step, and no later drawing step reached yet. Worked out from the
@@ -995,7 +997,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
           drawingIndex: _currentDrawingIndex,
           drawingName: segment.drawingName,
           initialCanvas: _drawingCanvas[_currentDrawingIndex],
-          initialAudio: _drawingAudio[_currentDrawingIndex],
+          initialVoiceNotes: _drawingNotes[_currentDrawingIndex] ?? const [],
         ),
       ),
     );
@@ -1003,11 +1005,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     if (result != null && result.saved && mounted) {
       final index = _currentDrawingIndex;
       if (result.canvas != null) _drawingCanvas[index] = result.canvas!;
-      if (result.audio != null) {
-        _drawingAudio[index] = result.audio!;
-      } else {
-        _drawingAudio.remove(index);
-      }
+      _drawingNotes[index] = result.voiceNotes;
       // Store the drawing image for fading display
       if (result.display != null) {
         // already prepared by the paint screen (no sheet colour, cropped);
@@ -1056,10 +1054,22 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
         content: Text(message, style: TextStyle(color: _visualTheme == AppVisualTheme.blueNeon ? Colors.white70 : AppTheme.inkText)),
         actions: [
           TextButton(
-            onPressed: () {
-              Navigator.of(context).pop();
+            onPressed: () async {
+              final navigator = Navigator.of(context);
+              navigator.pop();
               // leave the meditation: straight back to the main menu
-              Navigator.of(context).popUntil((route) => route.isFirst);
+              navigator.popUntil((route) => route.isFirst);
+              // then, with AI enhance switched on, each drawing is offered
+              // (with Skip / Skip all); never during the meditation
+              if (hasDrawing) {
+                final session = await DatabaseService().getSession(_sessionTime);
+                if (session != null) {
+                  await offerEnhance(navigator, [
+                    for (var i = 0; i < session.drawings.length; i++)
+                      if (session.drawings[i] != null) (session, i),
+                  ]);
+                }
+              }
             },
             child: const Text('Finish'),
           ),

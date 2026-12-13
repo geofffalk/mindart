@@ -43,7 +43,7 @@ Future<int> inkedPixels(WidgetTester tester, PaintCanvasState st) async {
 void main() {
   testWidgets('the toolbar has text and shape tools, and the top bar the voice note and save', (tester) async {
     await openCanvas(tester);
-    for (final tip in ['Pen', 'Fill', 'Text', 'Shape', 'Text colour', 'Shape colour', 'Voice note', 'Save']) {
+    for (final tip in ['Pen', 'Fill', 'Text', 'Shape', 'Text colour', 'Shape colour', 'Voice notes', 'Save']) {
       expect(find.byTooltip(tip), findsOneWidget, reason: tip);
     }
   });
