@@ -9,6 +9,7 @@ import '../widgets/meditation_card.dart';
 import 'meditation_choice_screen.dart';
 import 'gallery_screen.dart';
 import 'settings_screen.dart';
+import 'about_screen.dart';
 import 'draw_screen.dart';
 import '../services/settings_service.dart';
 
@@ -183,6 +184,40 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  /// "Based on Transformative Mindfulness Methods." and, beneath it, the
+  /// "Find out more" link to About Mind Art.
+  Widget _aboutLine(BuildContext context) {
+    final style = Theme.of(context).textTheme.bodySmall?.copyWith(color: AppTheme.inkTextSoft);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // two set lines, shrinking rather than breaking a word (a narrow
+        // landscape column with larger text)
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text('Based on Transformative\nMindfulness Methods.',
+              textAlign: TextAlign.center, softWrap: false, style: style),
+        ),
+        Semantics(
+          link: true,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(6),
+            onTap: () => openAbout(context),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              child: Text('Find out more',
+                  style: style?.copyWith(
+                    color: AppTheme.isNeon ? AppTheme.primary : AppTheme.inkText,
+                    fontWeight: FontWeight.w600,
+                    decoration: TextDecoration.underline,
+                  )),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildMeditationList() {
     final all = _meditationService.availableMeditations;
     MeditationInfo byTitle(String t) => all.firstWhere((m) => m.title == t);
@@ -293,6 +328,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppTheme.inkTextSoft),
                       ),
                       const SizedBox(height: 18),
+                      _aboutLine(context),
+                      const SizedBox(height: 6),
                       Text(
                         'Copyright © Dekyi-Lee Oldershaw 2026',
                         textAlign: TextAlign.center,
@@ -334,11 +371,13 @@ class _HomeScreenState extends State<HomeScreen> {
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppTheme.inkTextSoft),
             ),
           ]);
-      final copyright = Text(
+      final copyright = Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [_aboutLine(context), const SizedBox(height: 6), Text(
         'Copyright © Dekyi-Lee Oldershaw 2026',
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppTheme.inkTextMuted),
-      );
+      )]);
       if (h < 480) {
         // tiny: scroll
         return SingleChildScrollView(

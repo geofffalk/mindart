@@ -766,6 +766,7 @@ class _PaintScreenState extends State<PaintScreen> {
                             children: [
                               _cornerButton(
                                 icon: Icons.gesture,
+                                glyph: (c) => CustomPaint(size: const Size(22, 22), painter: _LassoGlyph(c)),
                                 tooltip: 'Select',
                                 selected: _brushSettings.style == BrushStyle.select,
                                 onTap: () => _applyTool(
@@ -773,14 +774,25 @@ class _PaintScreenState extends State<PaintScreen> {
                               ),
                               _cornerButton(icon: Icons.layers_outlined, tooltip: 'Layers', onTap: _openLayers),
                               if (_canvasKey.currentState?.maskMode ?? false)
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFE53935),
-                                    borderRadius: BorderRadius.circular(12),
+                                // tap to stop editing the mask
+                                GestureDetector(
+                                  onTap: () => setState(() => _canvasKey.currentState?.maskMode = false),
+                                  child: Container(
+                                    padding: const EdgeInsets.fromLTRB(10, 5, 6, 5),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFE53935),
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: const Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text('Editing mask',
+                                            style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+                                        SizedBox(width: 4),
+                                        Icon(Icons.close, color: Colors.white, size: 14),
+                                      ],
+                                    ),
                                   ),
-                                  child: const Text('Editing mask',
-                                      style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
                                 ),
                             ],
                           ),
@@ -920,6 +932,7 @@ class _PaintScreenState extends State<PaintScreen> {
     required String tooltip,
     required VoidCallback onTap,
     bool selected = false,
+    Widget Function(Color colour)? glyph,
   }) =>
       Tooltip(
         message: tooltip,
@@ -933,7 +946,10 @@ class _PaintScreenState extends State<PaintScreen> {
             child: SizedBox(
               width: 40,
               height: 40,
-              child: Icon(icon, size: 20, color: selected ? Colors.white : _ink),
+              child: Center(
+                child: glyph?.call(selected ? Colors.white : _ink) ??
+                    Icon(icon, size: 20, color: selected ? Colors.white : _ink),
+              ),
             ),
           ),
         ),
@@ -944,6 +960,8 @@ class _PaintScreenState extends State<PaintScreen> {
   Future<void> _openLayers() async {
     final canvas = _canvasKey.currentState;
     if (canvas == null) return;
+    // layer and mask pictures, made once and remade after each change
+    final thumbs = <String, Future<ui.Image?>>{};
     await showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
@@ -953,6 +971,7 @@ class _PaintScreenState extends State<PaintScreen> {
         builder: (context, setSheet) {
           void act(VoidCallback f) {
             f();
+            thumbs.clear();
             setSheet(() {});
           }
 
@@ -1017,100 +1036,7 @@ class _PaintScreenState extends State<PaintScreen> {
                         ),
                       ],
                     ),
-                    for (final l in layers)
-                      Container(
-                        margin: const EdgeInsets.only(top: 6, right: 8),
-                        decoration: BoxDecoration(
-                          color: l.id == canvas.activeLayer ? AppTheme.primary.withValues(alpha: 0.10) : null,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: l.id == canvas.activeLayer ? AppTheme.primary : AppTheme.divider),
-                        ),
-                        child: Column(
-                          children: [
-                            Row(
-                              children: [
-                                IconButton(
-                                  tooltip: l.visible ? 'Hide ${l.name}' : 'Show ${l.name}',
-                                  icon: Icon(l.visible ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                                      color: AppTheme.inkText),
-                                  onPressed: () => act(() => canvas.updateLayer(l.id, visible: !l.visible)),
-                                ),
-                                Expanded(
-                                  child: InkWell(
-                                    onTap: () => act(() => canvas.setActiveLayer(l.id)),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(vertical: 12),
-                                      child: Text(l.name,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                              color: AppTheme.inkText,
-                                              fontWeight:
-                                                  l.id == canvas.activeLayer ? FontWeight.w700 : FontWeight.w500)),
-                                    ),
-                                  ),
-                                ),
-                                IconButton(
-                                  tooltip: 'Move ${l.name} up',
-                                  icon: Icon(Icons.arrow_upward, color: AppTheme.inkTextSoft, size: 20),
-                                  onPressed: l == layers.first ? null : () => act(() => canvas.moveLayer(l.id, 1)),
-                                ),
-                                IconButton(
-                                  tooltip: 'Move ${l.name} down',
-                                  icon: Icon(Icons.arrow_downward, color: AppTheme.inkTextSoft, size: 20),
-                                  onPressed: l == layers.last ? null : () => act(() => canvas.moveLayer(l.id, -1)),
-                                ),
-                              ],
-                            ),
-                            if (l.id == canvas.activeLayer)
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(12, 0, 8, 6),
-                                // its own Material: the switch's ripple shows on the tinted row
-                                child: Material(
-                                  type: MaterialType.transparency,
-                                  child: Column(
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Text('Opacity', style: TextStyle(color: AppTheme.inkTextSoft, fontSize: 12)),
-                                        Expanded(
-                                          child: Slider(
-                                            value: l.opacity,
-                                            activeColor: AppTheme.primary,
-                                            onChanged: (v) => act(() => canvas.updateLayer(l.id, opacity: v)),
-                                          ),
-                                        ),
-                                        Text('${(l.opacity * 100).round()}%',
-                                            style: TextStyle(color: AppTheme.inkTextSoft, fontSize: 12)),
-                                      ],
-                                    ),
-                                    SwitchListTile(
-                                      contentPadding: EdgeInsets.zero,
-                                      dense: true,
-                                      title: Text('Mask', style: TextStyle(color: AppTheme.inkText)),
-                                      subtitle: Text('The brush hides parts of this layer; the eraser brings them back',
-                                          style: TextStyle(color: AppTheme.inkTextSoft, fontSize: 12)),
-                                      value: canvas.maskMode,
-                                      activeThumbColor: AppTheme.primary,
-                                      onChanged: (v) => act(() {
-                                        canvas.maskMode = v;
-                                        if (v && _brushSettings.style != BrushStyle.eraser) _applyTool(BrushStyle.pen);
-                                      }),
-                                    ),
-                                    Row(
-                                      children: [
-                                        TextButton(onPressed: () => rename(l), child: const Text('Rename')),
-                                        if (canvas.layers.length > 1)
-                                          TextButton(onPressed: () => delete(l), child: const Text('Delete')),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
+                    for (final l in layers) _layerRow(context, canvas, l, layers, act, rename, delete, thumbs),
                   ],
                 ),
               ),
@@ -1120,6 +1046,185 @@ class _PaintScreenState extends State<PaintScreen> {
       ),
     );
     if (mounted) setState(() {}); // e.g. the mask label
+  }
+
+  /// One layer in the Layers panel: visibility, its picture and (if it has
+  /// one) its mask's picture, its name, and moving it up or down. Tap the
+  /// picture or name to draw on the layer, the mask picture to edit the
+  /// mask; what you're working on is outlined. The current layer also
+  /// shows its opacity and what can be done with it.
+  Widget _layerRow(
+    BuildContext context,
+    PaintCanvasState canvas,
+    CanvasLayer l,
+    List<CanvasLayer> layers,
+    void Function(VoidCallback) act,
+    Future<void> Function(CanvasLayer) rename,
+    Future<void> Function(CanvasLayer) delete,
+    Map<String, Future<ui.Image?>> thumbs,
+  ) {
+    final active = l.id == canvas.activeLayer;
+    final masked = canvas.hasMask(l.id);
+    final editingMask = active && canvas.maskMode;
+    void drawOn() => act(() {
+          canvas.setActiveLayer(l.id);
+        });
+    void editMask() => act(() {
+          if (!active) canvas.setActiveLayer(l.id);
+          canvas.maskMode = true;
+          if (_brushSettings.style != BrushStyle.eraser) _applyTool(BrushStyle.pen);
+        });
+    Widget picture({required bool mask, required bool outlined, required VoidCallback onTap, required String label}) {
+      const size = Size(40, 52);
+      final dpr = MediaQuery.devicePixelRatioOf(context);
+      final future = thumbs.putIfAbsent(
+          '${l.id}-$mask', () => canvas.layerThumbnail(l.id, size * dpr, mask: mask));
+      return Semantics(
+        button: true,
+        selected: outlined,
+        label: label,
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            width: size.width,
+            height: size.height,
+            margin: const EdgeInsets.only(right: 6),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(
+                color: outlined ? AppTheme.primary : AppTheme.divider,
+                width: outlined ? 2.5 : 1,
+              ),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: FutureBuilder<ui.Image?>(
+              future: future,
+              builder: (context, snap) => snap.data == null
+                  ? const SizedBox.shrink()
+                  : RawImage(image: snap.data, fit: BoxFit.contain),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      margin: const EdgeInsets.only(top: 6, right: 8),
+      decoration: BoxDecoration(
+        color: active ? AppTheme.primary.withValues(alpha: 0.08) : null,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: active ? AppTheme.primary : AppTheme.divider),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                children: [
+                  IconButton(
+                    tooltip: l.visible ? 'Hide ${l.name}' : 'Show ${l.name}',
+                    icon: Icon(l.visible ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                        color: l.visible ? AppTheme.inkText : AppTheme.inkTextMuted),
+                    onPressed: () => act(() => canvas.updateLayer(l.id, visible: !l.visible)),
+                  ),
+                  picture(mask: false, outlined: active && !editingMask, onTap: drawOn, label: '${l.name}: draw on it'),
+                  if (masked)
+                    picture(mask: true, outlined: editingMask, onTap: editMask, label: '${l.name} mask: edit it'),
+                  Expanded(
+                    child: InkWell(
+                      onTap: drawOn,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(l.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                    color: AppTheme.inkText, fontWeight: active ? FontWeight.w700 : FontWeight.w500)),
+                            if (masked || editingMask)
+                              Text(editingMask ? 'Editing its mask' : 'Has a mask',
+                                  style: TextStyle(
+                                      color: editingMask ? const Color(0xFFE53935) : AppTheme.inkTextSoft,
+                                      fontSize: 11)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Move ${l.name} up',
+                    icon: Icon(Icons.arrow_upward, color: AppTheme.inkTextSoft, size: 20),
+                    onPressed: l == layers.first ? null : () => act(() => canvas.moveLayer(l.id, 1)),
+                  ),
+                  IconButton(
+                    tooltip: 'Move ${l.name} down',
+                    icon: Icon(Icons.arrow_downward, color: AppTheme.inkTextSoft, size: 20),
+                    onPressed: l == layers.last ? null : () => act(() => canvas.moveLayer(l.id, -1)),
+                  ),
+                ],
+              ),
+            ),
+            if (active)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 8, 6),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Text('Opacity', style: TextStyle(color: AppTheme.inkTextSoft, fontSize: 12)),
+                        Expanded(
+                          child: Slider(
+                            value: l.opacity,
+                            activeColor: AppTheme.primary,
+                            onChanged: (v) => act(() => canvas.updateLayer(l.id, opacity: v)),
+                          ),
+                        ),
+                        Text('${(l.opacity * 100).round()}%',
+                            style: TextStyle(color: AppTheme.inkTextSoft, fontSize: 12)),
+                      ],
+                    ),
+                    Wrap(
+                      spacing: 4,
+                      children: [
+                        // a mask hides parts of the layer without erasing them
+                        if (!masked && !editingMask)
+                          TextButton.icon(
+                            onPressed: editMask,
+                            icon: const Icon(Icons.add, size: 18),
+                            label: const Text('Add mask'),
+                          ),
+                        if (masked || editingMask)
+                          TextButton(
+                            onPressed: editingMask ? () => act(() => canvas.maskMode = false) : editMask,
+                            child: Text(editingMask ? 'Stop editing mask' : 'Edit mask'),
+                          ),
+                        if (masked)
+                          TextButton(
+                            onPressed: () => act(() => canvas.deleteMask(l.id)),
+                            child: const Text('Delete mask'),
+                          ),
+                        TextButton(onPressed: () => rename(l), child: const Text('Rename')),
+                        if (layers.length > 1) TextButton(onPressed: () => delete(l), child: const Text('Delete')),
+                      ],
+                    ),
+                    if (editingMask)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Text('The brush hides parts of this layer; the eraser brings them back.',
+                            style: TextStyle(color: AppTheme.inkTextSoft, fontSize: 12)),
+                      ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 
   /// The voice note (top bar): a crimson dot shows a note is attached.
@@ -1623,4 +1728,39 @@ class _Lifted extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The lasso: a dashed loop, with a knot and a trailing rope.
+class _LassoGlyph extends CustomPainter {
+  final Color colour;
+  _LassoGlyph(this.colour);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width, h = size.height;
+    final pen = Paint()
+      ..color = colour
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.8
+      ..strokeCap = StrokeCap.round;
+    // the loop, dashed
+    final loop = Path()..addOval(Rect.fromLTWH(w * 0.08, h * 0.06, w * 0.84, h * 0.56));
+    for (final m in loop.computeMetrics()) {
+      for (var d = 0.0; d < m.length; d += 4.2) {
+        canvas.drawPath(m.extractPath(d, d + 2.4), pen);
+      }
+    }
+    // the knot where the rope meets the loop, and the rope trailing away
+    final knot = Offset(w * 0.32, h * 0.58);
+    canvas.drawCircle(knot, 1.8, Paint()..color = colour);
+    canvas.drawPath(
+      Path()
+        ..moveTo(knot.dx, knot.dy)
+        ..quadraticBezierTo(w * 0.12, h * 0.78, w * 0.28, h * 0.98),
+      pen,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _LassoGlyph old) => old.colour != colour;
 }

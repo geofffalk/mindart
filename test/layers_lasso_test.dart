@@ -178,4 +178,52 @@ void main() {
     expect(find.byTooltip('Select'), findsNothing);
     expect(find.byTooltip('Layers'), findsNothing);
   });
+
+  testWidgets('a mask drawn with the brush nib hides completely', (tester) async {
+    final (st, r) = await open(tester);
+    await stroke(tester, r.center - const Offset(100, 0), const Offset(200, 0), size: 20);
+    st.maskMode = true;
+    st.brushSettings = BrushSettings.forStyle(BrushStyle.pen).copyWith(size: 60, nib: BrushNib.brush);
+    await tester.pump();
+    await tester.dragFrom(r.center - const Offset(0, 60), const Offset(0, 120));
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(await at(tester, st, Offset(r.width / 2, r.height / 2)), isNull);
+  });
+
+  testWidgets('Layers panel: Add mask, the mask picture, Delete mask (undoable)', (tester) async {
+    final (st, r) = await open(tester);
+    await stroke(tester, r.center - const Offset(100, 0), const Offset(200, 0), size: 20);
+    await tester.tap(find.byTooltip('Layers'));
+    await tester.pumpAndSettle();
+    expect(find.text('Add mask'), findsOneWidget);
+    expect(find.bySemanticsLabel('Layer 1 mask: edit it'), findsNothing);
+    await tester.tap(find.text('Add mask'));
+    await tester.pumpAndSettle();
+    expect(st.maskMode, isTrue);
+    expect(find.text('Editing its mask'), findsOneWidget);
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    // mask out the middle
+    st.brushSettings = BrushSettings.forStyle(BrushStyle.pen).copyWith(size: 60);
+    await tester.pump();
+    await tester.dragFrom(r.center - const Offset(0, 60), const Offset(0, 120));
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(find.text('Editing mask'), findsOneWidget); // the label on the canvas
+    await tester.tap(find.byTooltip('Layers'));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Layer 1 mask: edit it'), findsOneWidget);
+    await tester.tap(find.text('Stop editing mask'));
+    await tester.pumpAndSettle();
+    expect(find.text('Has a mask'), findsOneWidget);
+    await tester.tap(find.text('Delete mask'));
+    await tester.pumpAndSettle();
+    expect(st.hasMask(st.activeLayer), isFalse);
+    expect(find.text('Add mask'), findsOneWidget);
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(await at(tester, st, Offset(r.width / 2, r.height / 2)), isNotNull, reason: 'shows again');
+    st.undo();
+    await tester.pump();
+    expect(st.hasMask(st.activeLayer), isTrue);
+  });
 }

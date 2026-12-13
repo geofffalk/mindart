@@ -96,3 +96,20 @@ class AboutScreen extends StatelessWidget {
     );
   }
 }
+
+/// Opens About Mind Art as a page of its own (with a back arrow).
+void openAbout(BuildContext context) {
+  Navigator.of(context).push(MaterialPageRoute(
+    builder: (_) => Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        foregroundColor: AppTheme.inkText,
+        systemOverlayStyle: AppTheme.statusBarStyle,
+      ),
+      body: const AboutScreen(),
+    ),
+  ));
+}

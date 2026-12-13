@@ -215,6 +215,7 @@ class PaintCanvasPainter extends CustomPainter {
     this.rotation = 0,
     this.layers,
     this.maskLayer,
+    this.maskOnly,
   });
 
   /// Advanced: the paper turned by this angle (radians) on screen.
@@ -224,6 +225,8 @@ class PaintCanvasPainter extends CustomPainter {
   final List<CanvasLayer>? layers;
   /// The layer whose mask is being edited: what it hides shows tinted.
   final int? maskLayer;
+  /// Draw only this layer's mask: white, black where it hides (thumbnails).
+  final int? maskOnly;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -234,6 +237,20 @@ class PaintCanvasPainter extends CustomPainter {
     canvas.translate(offset.dx, offset.dy);
     if (rotation != 0) canvas.rotate(rotation);
     canvas.scale(scale);
+    if (maskOnly != null) {
+      // a mask's picture: white shows, black hides
+      canvas.drawPaint(Paint()..color = const Color(0xFFFFFFFF));
+      for (final p in paths) {
+        if (!p.mask || p.layer != maskOnly || p.isEmpty) continue;
+        final reveal = p.settings.style == BrushStyle.eraser;
+        _drawSymmetric(
+            canvas,
+            p.withSettings(BrushSettings.forStyle(BrushStyle.pen).copyWith(
+                color: reveal ? const Color(0xFFFFFFFF) : const Color(0xFF000000), size: p.settings.size)));
+      }
+      canvas.restore();
+      return;
+    }
     // layer by layer, bottom to top; each its own layer (its opacity
     // applies to it as a whole, and an eraser clears only within it)
     for (final layer in layers ?? const [CanvasLayer(id: 0, name: '')]) {
@@ -293,7 +310,9 @@ class PaintCanvasPainter extends CustomPainter {
           canvas,
           p.settings.style == BrushStyle.eraser
               ? p // clears the mask: shows the layer again
-              : p.withSettings(p.settings.copyWith(color: colour, opacity: 1)));
+              // solid, whatever the nib: a mask hides completely (a brush's
+              // soft strength would leave the layer faintly showing)
+              : p.withSettings(p.settings.copyWith(color: colour, opacity: 1, nib: BrushNib.pen)));
     }
     for (final p in paths) {
       if (p.mask && p.layer == layer) one(p);
@@ -712,6 +731,43 @@ class PaintCanvasState extends State<PaintCanvas> {
     final to = (at + by).clamp(0, _layers.length - 1);
     if (to == at) return;
     setState(() => _layers = [..._layers]..removeAt(at)..insert(to, _layers[at]));
+  }
+
+  /// Whether a layer has a mask (anything drawn on it).
+  bool hasMask(int id) => _paths.any((p) => p.mask && p.layer == id && !p.isEmpty);
+
+  /// Removes a layer's mask (undoable): all of the layer shows again.
+  void deleteMask(int id) {
+    final masks = [for (var i = 0; i < _paths.length; i++) if (_paths[i].mask && _paths[i].layer == id && !_paths[i].isEmpty) i];
+    if (masks.isEmpty) return;
+    setState(() {
+      _recordGroup(masks, const [], const []);
+      _applyGroup(
+          {for (final i in masks) i: DrawnPath(points: const [], settings: _paths[i].settings, layer: id, mask: true)},
+          const {}, const {});
+      if (_activeLayer == id) _maskMode = false;
+    });
+  }
+
+  /// A small picture of a layer (or of its mask), fitting [size].
+  Future<ui.Image?> layerThumbnail(int id, Size size, {bool mask = false}) async {
+    final world = _worldSize;
+    if (world == null || world.isEmpty) return null;
+    final s = math.min(size.width / world.width, size.height / world.height);
+    final rec = ui.PictureRecorder();
+    final canvas = Canvas(rec);
+    if (!mask) canvas.drawPaint(Paint()..color = const Color(0xFFFFFFFF));
+    PaintCanvasPainter(
+      paths: _paths,
+      fills: _fills,
+      operationHistory: List.of(_operationHistory),
+      items: _items,
+      scale: s,
+      offset: Offset((size.width - world.width * s) / 2, (size.height - world.height * s) / 2),
+      layers: [for (final l in _layers) if (l.id == id) l.copyWith(visible: true, opacity: 1)],
+      maskOnly: mask ? id : null,
+    ).paint(canvas, size);
+    return rec.endRecording().toImage(size.width.ceil(), size.height.ceil());
   }
 
   void updateLayer(int id, {String? name, bool? visible, double? opacity}) {
