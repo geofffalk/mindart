@@ -17,7 +17,9 @@ import '../services/settings_service.dart';
 /// Home screen showing list of available meditations
 class HomeScreen extends StatefulWidget {
   final int initialTab;
-  const HomeScreen({super.key, this.initialTab = 0});
+  /// Show the Explore tile: Inner Lands only (null), or forced (tests).
+  final bool? showExplore;
+  const HomeScreen({super.key, this.initialTab = 0, this.showExplore});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -246,11 +248,15 @@ class _HomeScreenState extends State<HomeScreen> {
             ('Discomfort', byTitle('Situational Processing - Discomfort')),
           ])),
       // the fifth: body-awareness art practices, a wide tile under the four
-      ('Explore', explore, () => _openChoice('Explore', explore, [
-            for (final m in all.where((m) => m.title.startsWith('Explore - ')))
-              (m.title.substring('Explore - '.length), m),
-          ])),
+      // (Inner Lands only; Mind Art keeps its four)
+      if (widget.showExplore ?? Flavor.isInnerLands)
+        ('Explore', explore, () => _openChoice('Explore', explore, [
+              for (final m in all.where((m) => m.title.startsWith('Explore - ')))
+                (m.title.substring('Explore - '.length), m),
+            ])),
     ];
+    final wide = tiles.length > 4; // the Explore tile, across the width
+    final wideShare = wide ? _wideTileShare : 0.0;
 
     // One label size for all four tiles: the size at which the widest label
     // line fits its tile, so no tile's text is smaller than the others.
@@ -286,7 +292,6 @@ class _HomeScreenState extends State<HomeScreen> {
           final style = labelStyle(tileW - 2 * 16 - 4); // padding and border
           final twoLines = MediaQuery.textScalerOf(context).scale(style.fontSize!) * 1.2 * 2;
           final iconSize = (tileH - 2 * 16 - 4 - twoLines - 14).clamp(28.0, 44.0);
-          final (wideLabel, wideIcon, wideTap) = tiles[4];
           // tall enough for the label at the shared size (never shrunk)
           final line = MediaQuery.textScalerOf(context).scale(style.fontSize!) * 1.2;
           final wideH = math.max(tileH * _wideTileShare, line + 2 * 10 + 4);
@@ -307,15 +312,17 @@ class _HomeScreenState extends State<HomeScreen> {
                         iconSize: iconSize),
                 ],
               ),
-              const SizedBox(height: 16),
               // the fifth, across the width: icon and label in a row
-              SizedBox(
-                height: wideH,
-                width: double.infinity,
-                child: _MeditationTile(
-                    label: wideLabel, icon: wideIcon, onTap: wideTap, neonColour: _neonTile[4], labelStyle: style,
-                    iconSize: math.min(28, line * 1.15), wide: true),
-              ),
+              if (wide) ...[
+                const SizedBox(height: 16),
+                SizedBox(
+                  height: wideH,
+                  width: double.infinity,
+                  child: _MeditationTile(
+                      label: tiles[4].$1, icon: tiles[4].$2, onTap: tiles[4].$3, neonColour: _neonTile[4],
+                      labelStyle: style, iconSize: math.min(28, line * 1.15), wide: true),
+                ),
+              ],
             ],
           );
         });
@@ -327,7 +334,7 @@ class _HomeScreenState extends State<HomeScreen> {
         // tiles get most of the width, the title column at least 180
         final gridW = math.min(constraints.maxWidth * 0.65 - pad, constraints.maxWidth - 3 * pad - 180);
         final gridH = constraints.maxHeight - 2 * pad;
-        final tileW = (gridW - gap) / 2, tileH = (gridH - 2 * gap) / (2 + _wideTileShare);
+        final tileW = (gridW - gap) / 2, tileH = (gridH - (wide ? 2 : 1) * gap) / (2 + wideShare);
         return Padding(
           padding: const EdgeInsets.all(pad),
           child: Row(
@@ -420,7 +427,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: LayoutBuilder(builder: (context, box) {
                 // square tiles when there's room, otherwise wider than tall
                 final tileW = (box.maxWidth - 16) / 2;
-                final tileH = math.min(tileW, (box.maxHeight - 32) / (2 + _wideTileShare));
+                final tileH = math.min(tileW, (box.maxHeight - (wide ? 32 : 16)) / (2 + wideShare));
                 return Align(
                   alignment: Alignment.topCenter,
                   child: tileGrid(aspect: tileW / math.max(1, tileH)),

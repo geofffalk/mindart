@@ -111,6 +111,8 @@ void main() {
 
   final screens = <String, Widget Function()>{
     'home': () => const HomeScreen(),
+    // Inner Lands' home: five tiles (Explore across the bottom)
+    'home inner lands': () => const HomeScreen(showExplore: true),
     'about': () => const Scaffold(body: AboutScreen()),
     'settings': () => const Scaffold(body: SettingsScreen()),
     'choice': () => MeditationChoiceScreen(
@@ -177,7 +179,8 @@ void main() {
           await pumpAt(tester, size, build(), textScale: textScale);
           expect(tester.takeException(), isNull);
           expectNoBrokenWords(tester);
-          if (name == 'home') {
+          if (name == 'home') expect(find.text('Explore'), findsNothing); // Mind Art: four tiles
+          if (name == 'home inner lands') {
             // the wide Explore tile's label is drawn the same size as the others
             final explore = tester.getRect(find.text('Explore')).height;
             final bodyScan = tester.getRect(find.text('Body Scan')).height;
