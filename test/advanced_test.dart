@@ -120,7 +120,7 @@ void main() {
     expect(find.text('Tap your drawing to pick a colour'), findsOneWidget);
     // bare paper first: still picking, and it says so
     await tester.runAsync(() async {
-      await tester.tapAt(r.topLeft + const Offset(30, 30));
+      await tester.tapAt(r.topLeft + const Offset(30, 70));
       await Future<void>.delayed(const Duration(milliseconds: 400));
     });
     await tester.pumpAndSettle();

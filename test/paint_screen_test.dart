@@ -229,7 +229,7 @@ void main() {
 
   testWidgets('saving includes parts of the drawing that are off screen', (tester) async {
     final (st, r) = await openCanvas(tester);
-    await tester.dragFrom(r.topLeft + const Offset(20, 20), const Offset(40, 40)); // top left
+    await tester.dragFrom(r.topLeft + const Offset(20, 70), const Offset(40, 40)); // top left
     await tester.pump(const Duration(milliseconds: 700));
     await tester.dragFrom(r.bottomRight - const Offset(60, 60), const Offset(40, 40)); // bottom right
     await tester.pump(const Duration(milliseconds: 700));
@@ -256,7 +256,7 @@ void main() {
 
   testWidgets('draw, zoom in, fill, zoom out: strokes off screen during the fill are kept', (tester) async {
     final (st, r) = await openCanvas(tester);
-    await tester.dragFrom(r.topLeft + const Offset(20, 20), const Offset(40, 40)); // top left
+    await tester.dragFrom(r.topLeft + const Offset(20, 70), const Offset(40, 40)); // top left
     await tester.pump(const Duration(milliseconds: 700));
     await tester.dragFrom(r.bottomRight - const Offset(60, 60), const Offset(40, 40)); // bottom right
     await tester.pump(const Duration(milliseconds: 700));
@@ -305,7 +305,7 @@ void main() {
 
   testWidgets('a fill made while zoomed in covers the whole sheet, not just the screen', (tester) async {
     final (st, r) = await openCanvas(tester);
-    await tester.dragFrom(r.topLeft + const Offset(20, 20), const Offset(40, 0)); // something drawn
+    await tester.dragFrom(r.topLeft + const Offset(20, 70), const Offset(40, 0)); // something drawn
     await tester.pump(const Duration(milliseconds: 700));
     final a = await tester.startGesture(r.center + const Offset(-20, 0));
     final b = await tester.startGesture(r.center + const Offset(20, 0));

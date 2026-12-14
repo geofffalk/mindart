@@ -796,6 +796,144 @@ class _PaintScreenState extends State<PaintScreen> {
     if (mounted) setState(() {});
   }
 
+  // ---------------------------------------------------------- eyes closed
+
+  /// Drawing with eyes closed: the sheet is dark, the marks hidden, the
+  /// tools away; the finger is felt (light ticks) rather than seen.
+  bool _eyesClosed = false;
+  /// The dark cover is up (it fades away slowly when the eyes open).
+  bool _covered = false;
+  /// The opening words, shown for a few seconds.
+  bool _prompting = false;
+  Offset? _feltAt; // where the last tick was felt
+
+  void _closeEyes() {
+    _canvasKey.currentState?.deselect();
+    // the pen (or eraser) as it is: taps for fill, text or shapes would be lost
+    if (_brushSettings.style != BrushStyle.pen && _brushSettings.style != BrushStyle.eraser) {
+      _applyTool(BrushStyle.pen);
+    }
+    setState(() {
+      _eyesClosed = true;
+      _covered = true;
+      _prompting = true;
+    });
+    Future.delayed(const Duration(seconds: 4), () {
+      if (mounted) setState(() => _prompting = false);
+    });
+  }
+
+  void _openEyes() {
+    setState(() {
+      _covered = false; // the drawing fades in
+      _prompting = false;
+    });
+    Future.delayed(_revealTime, () {
+      if (mounted && !_covered) setState(() => _eyesClosed = false);
+    });
+  }
+
+  static const _revealTime = Duration(seconds: 2);
+
+  /// A light tick every little way the finger moves, so marks are felt.
+  void _feel(Offset p, {bool down = false}) {
+    if (down) {
+      _feltAt = p;
+      HapticFeedback.selectionClick();
+      return;
+    }
+    final last = _feltAt;
+    if (last == null || (p - last).distance >= 36) {
+      _feltAt = p;
+      HapticFeedback.selectionClick();
+    }
+  }
+
+  /// Covers the sheet while eyes are closed: the marks are made, unseen.
+  /// Touches go through to the canvas (and are felt on the way).
+  Widget _eyesClosedCover() {
+    final dark = AppTheme.isNeon ? const Color(0xFF04060B) : const Color(0xFF1C1915);
+    return Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: (e) => _feel(e.localPosition, down: true),
+      onPointerMove: (e) => _feel(e.localPosition),
+      child: IgnorePointer(
+        child: AnimatedOpacity(
+          opacity: _covered ? 1 : 0,
+          duration: _covered ? const Duration(milliseconds: 400) : _revealTime,
+          curve: Curves.easeInOut,
+          child: ColoredBox(
+            color: dark,
+            child: Align(
+              alignment: const Alignment(0, -0.6),
+              child: AnimatedOpacity(
+                opacity: _prompting ? 1 : 0,
+                duration: const Duration(milliseconds: 1200),
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 32),
+                  child: Text(
+                    'Close your eyes and let your hand draw what you feel',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Color(0xCCFFFFFF), fontSize: 18, height: 1.4),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The way back: one wide bar, easy to find on opening the eyes.
+  Widget _openEyesBar() => Semantics(
+        button: true,
+        label: 'Open your eyes',
+        child: Material(
+          color: Colors.white.withValues(alpha: 0.12),
+          shape: StadiumBorder(side: BorderSide(color: Colors.white.withValues(alpha: 0.25))),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: _covered ? _openEyes : null,
+            child: const SizedBox(
+              height: 60,
+              child: Center(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 10,
+                  children: [
+                    Icon(Icons.visibility_outlined, color: Colors.white, size: 22),
+                    Text('Open your eyes',
+                        style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w600)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+  /// The small "Eyes closed" button on the sheet, beside AI enhance.
+  Widget _eyesClosedButton() => Material(
+        color: _paper.withValues(alpha: 0.9),
+        shape: StadiumBorder(side: BorderSide(color: _ink.withValues(alpha: 0.25))),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: _closeEyes,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 6,
+              children: [
+                Icon(Icons.visibility_off_outlined, size: 18, color: _ink),
+                Text('Eyes closed', style: TextStyle(color: _ink, fontSize: 14, fontWeight: FontWeight.w600)),
+              ],
+            ),
+          ),
+        ),
+      );
+
   /// The AI enhance pill, on the sheet: the app's main draw, so a word, not
   /// an icon, in the accent colour.
   Widget _enhancePill() => Material(
@@ -840,16 +978,21 @@ class _PaintScreenState extends State<PaintScreen> {
         foregroundColor: _ink,
         systemOverlayStyle: AppTheme.statusBarStyle,
         iconTheme: IconThemeData(color: _ink),
-        leading: IconButton(
-          icon: Icon(Icons.close),
-          tooltip: 'Close',
-          onPressed: _close,
-        ),
-        title: Text(
-          _shownName ?? 'Your Expression',
-          style: TextStyle(fontSize: 16, color: _ink, fontWeight: FontWeight.w600),
-        ),
-        actions: [
+        // eyes closed: nothing up here to touch by accident
+        leading: _eyesClosed
+            ? const SizedBox.shrink()
+            : IconButton(
+                icon: Icon(Icons.close),
+                tooltip: 'Close',
+                onPressed: _close,
+              ),
+        title: _eyesClosed
+            ? null
+            : Text(
+                _shownName ?? 'Your Expression',
+                style: TextStyle(fontSize: 16, color: _ink, fontWeight: FontWeight.w600),
+              ),
+        actions: _eyesClosed ? const [] : [
           _voiceNoteButton(),
           // compact, so six buttons and the title fit on small phones
           IconButton(
@@ -925,16 +1068,25 @@ class _PaintScreenState extends State<PaintScreen> {
                           },
                         ),
                       ),
-                      // AI enhance (free drawings), top left of the sheet; in
-                      // landscape below the drawing's name label
-                      if (_offersEnhance)
+                      // eyes closed: the marks are made, unseen
+                      if (_eyesClosed) Positioned.fill(child: _eyesClosedCover()),
+                      // AI enhance (free drawings) and Eyes closed, in a row at
+                      // the top left of the sheet; in landscape below the name
+                      if (!_eyesClosed)
                         Positioned(
                           top: landscape && _shownName != null ? 34 : 8,
                           left: 8,
-                          child: _enhancePill(),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            spacing: 8,
+                            children: [
+                              if (_offersEnhance) _enhancePill(),
+                              _eyesClosedButton(),
+                            ],
+                          ),
                         ),
                       // Advanced: the lasso and the layers, at the canvas's corner
-                      if (_advanced)
+                      if (_advanced && !_eyesClosed)
                         Positioned(
                           top: 8,
                           right: 8,
@@ -983,14 +1135,14 @@ class _PaintScreenState extends State<PaintScreen> {
           ),
           // landscape: close / undo / clear / save down the right side, and the
           // body area's name as a small label on the sheet (not saved)
-          if (landscape)
+          if (landscape && !_eyesClosed)
             Positioned(
               right: 8 + pad.right,
               top: 10,
               bottom: 10 + bottomInset,
               child: Center(child: _buildActionRail()),
             ),
-          if (landscape && _shownName != null)
+          if (landscape && _shownName != null && !_eyesClosed)
             Positioned(
               left: 10 + 76 + pad.left + 12,
               top: 18,
@@ -1001,8 +1153,16 @@ class _PaintScreenState extends State<PaintScreen> {
                 ),
               ),
             ),
+          // eyes closed: no tools, just the way back, along the bottom
+          if (_eyesClosed)
+            Positioned(
+              left: landscape ? 10 + 76 + pad.left : 16,
+              right: landscape ? 10 + 64 + pad.right : 16,
+              bottom: bottomInset + (landscape ? 18 : 16),
+              child: _openEyesBar(),
+            )
           // toolbar: at the bottom, or down the left side in landscape
-          if (landscape)
+          else if (landscape)
             Positioned(
               left: 10 + pad.left,
               top: 4,

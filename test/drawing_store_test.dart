@@ -47,7 +47,7 @@ void main() {
     st.brushSettings = BrushSettings.forStyle(BrushStyle.fill).copyWith(color: const Color(0xFFE0B040));
     await tester.pump();
     await tester.runAsync(() async {
-      await tester.tapAt(r.topLeft + const Offset(20, 20));
+      await tester.tapAt(r.topLeft + const Offset(20, 70));
       await Future<void>.delayed(const Duration(milliseconds: 500));
     });
     await tester.pumpAndSettle();

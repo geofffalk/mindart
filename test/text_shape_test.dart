@@ -60,7 +60,7 @@ void main() {
     await tester.enterText(find.byType(EditableText), 'Calm');
     await tester.pump();
     // tap away: finished, kept
-    await tester.tapAt(r.topLeft + const Offset(30, 30));
+    await tester.tapAt(r.topLeft + const Offset(30, 70));
     await tester.pumpAndSettle();
     expect(st.debugEditing, isFalse);
     final items = live(st);
@@ -78,7 +78,7 @@ void main() {
     await tester.pump();
     await tester.tapAt(r.center);
     await tester.pumpAndSettle();
-    await tester.tapAt(r.topLeft + const Offset(30, 30));
+    await tester.tapAt(r.topLeft + const Offset(30, 70));
     await tester.pumpAndSettle();
     expect(live(st), isEmpty);
     expect(st.debugHistoryLength, 0);
@@ -214,7 +214,7 @@ void main() {
 
   testWidgets('with nothing overlapping, forward and back change nothing', (tester) async {
     final (st, r) = await openCanvas(tester);
-    await tester.dragFrom(r.topLeft + const Offset(20, 20), const Offset(30, 0)); // far away
+    await tester.dragFrom(r.topLeft + const Offset(20, 70), const Offset(30, 0)); // far away
     await tester.pump(const Duration(milliseconds: 700));
     await drawShape(tester, r, r.center, const Offset(80, 80));
     await tester.tapAt(st.debugActionButton(ItemAction.back)!);

@@ -108,7 +108,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(EditableText), 'MM');
     await tester.pump();
-    await tester.tapAt(r.topLeft + const Offset(30, 30));
+    await tester.tapAt(r.topLeft + const Offset(30, 70));
     await tester.pumpAndSettle();
     final text = live(st).single as TextItem;
     expect(text.mask, isTrue);
