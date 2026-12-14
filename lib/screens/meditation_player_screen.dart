@@ -488,6 +488,10 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   /// Body Scan: the last region shown (its mist colour while it fades out).
   String? _lastGlassRegion;
 
+  /// The glass body's arrival (drawing back from close up) has played this
+  /// session: once only, so going back or on to other steps doesn't repeat it.
+  bool _glassArrived = false;
+
   /// Inner Lands: the finished drawing the glass figure shows now. Body Scan:
   /// on the step after drawing ("let the image fade"), when it goes into the
   /// body area. Transformation: the latest drawing, in the sphere.
@@ -596,7 +600,10 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
               stops: [0, 0.06, 0.9, 1],
             ).createShader(r),
             child: Center(
-              child: GlassFigure(
+              child: _GlassArrival(
+                travel: !_glassArrived,
+                onArrived: () => _glassArrived = true,
+                child: GlassFigure(
                 key: const ValueKey('glass-figure'),
                 folder: 'assets/innerlands/figures/${SettingsService().getGender()}',
                 crop: kGlassFigureCrop,
@@ -624,6 +631,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
                 sphereRadius: _glassSphereRadius,
                 sphereFrame: _glassSphereFrame,
                 focus: _glassSphere != null,
+              ),
               ),
             ),
           ),
@@ -2054,6 +2062,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   
   /// Builds appearing animation - fade in the path animations
   Widget _buildAppearingAnimation(MeditationSegment segment) {
+    // Inner Lands: the glass body arrives from a star instead (once only)
+    if (_glassFigureShown) return _buildPathAnimation();
     // Calculate canvas size
     final canvasWidth = _canvasW;
     final canvasHeight = _canvasH;
@@ -2512,4 +2522,82 @@ class _BlueCirclePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _BlueCirclePainter old) =>
       old.centre != centre || old.radius != radius || old.blue != blue;
+}
+
+
+/// Inner Lands: the glass body's arrival, the first time it appears in a
+/// meditation: it starts as a single star and grows out of that point to
+/// fill the view, as though travelling towards it through space. Without
+/// [travel] it simply shows.
+class _GlassArrival extends StatefulWidget {
+  final bool travel;
+  final VoidCallback onArrived;
+  final Widget child;
+  const _GlassArrival({required this.travel, required this.onArrived, required this.child});
+
+  @override
+  State<_GlassArrival> createState() => _GlassArrivalState();
+}
+
+class _GlassArrivalState extends State<_GlassArrival> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 6000),
+    value: widget.travel ? 0 : 1,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.travel) {
+      // counted as arrived at once: a rebuild mid-way, or going back,
+      // shows it in place
+      widget.onArrived();
+      _c.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _c,
+      child: widget.child,
+      builder: (context, child) {
+        final v = _c.value;
+        // approaching at a steady speed: the size grows exponentially, from
+        // a point to full size, easing to a stop at the end
+        final t = Curves.easeOut.transform(v);
+        final scale = 0.015 * math.pow(1 / 0.015, t).toDouble();
+        // the star: bright at first, fading as the body takes shape
+        final star = 1 - ((v - 0.12) / 0.4).clamp(0.0, 1.0);
+        return Stack(alignment: Alignment.center, children: [
+          Opacity(
+            opacity: ((v - 0.05) / 0.35).clamp(0.0, 1.0),
+            child: Transform.scale(scale: scale, child: child),
+          ),
+          if (star > 0)
+            IgnorePointer(
+              child: Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(colors: [
+                    Colors.white.withValues(alpha: star),
+                    const Color(0xFF9FD8FF).withValues(alpha: 0.55 * star),
+                    const Color(0xFF9FD8FF).withValues(alpha: 0),
+                  ], stops: const [0.0, 0.18, 1.0]),
+                ),
+              ),
+            ),
+        ]);
+      },
+    );
+  }
 }
