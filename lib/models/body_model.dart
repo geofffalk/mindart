@@ -43,6 +43,9 @@ class BodyModel {
   final List<Vec3> vertices;
   final List<List<int>> triangles;
 
+  /// The top of the head (metres above the soles).
+  late final double top = vertices.fold<double>(0, (m, v) => v.z > m ? v.z : m);
+
   /// Half the body's depth from front to back, for [Projected.back].
   late final double _halfDepth = () {
     var r = 0.0;
@@ -95,10 +98,11 @@ class BodyModel {
   }
 
   /// The point inside the body under frame pixel [at], with the body turned
-  /// by [angle]: midway between where a ray through that pixel enters the
-  /// body and where it leaves (the first part it passes through, so an arm
-  /// in front of the chest gives a point in the arm). Null off the body.
-  Vec3? inside(Offset at, double angle) {
+  /// by [angle]: [depth] of the way from where a ray through that pixel
+  /// enters the body to where it leaves (0.5 = midway; the first part it
+  /// passes through, so an arm in front of the chest gives a point in the
+  /// arm). Null off the body.
+  Vec3? inside(Offset at, double angle, {double depth = 0.5}) {
     // the ray in the turned (world) frame, then turned back into body space
     final dir = Vec3((at.dx - width / 2) / focal, 1, -(at.dy - height / 2) / focal);
     final o = _turn(camera, -angle);
@@ -114,7 +118,7 @@ class BodyModel {
     // the exit: the next surface beyond this one (a lone hit, at a seam,
     // means a sliver: stay just inside)
     final exit = hits.length > 1 ? hits[1] : enter + 0.02;
-    return o + d * ((enter + exit) / 2);
+    return o + d * (enter + (exit - enter) * depth);
   }
 
   /// The point on the skin under frame pixel [at], with the body turned by

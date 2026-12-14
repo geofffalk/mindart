@@ -6,9 +6,10 @@ import 'package:flutter/scheduler.dart';
 import '../utils/body_path_geometry.dart';
 
 /// Inner Lands: the seated figure as a constellation. Stars spaced along the
-/// figure's line drift in from the right (deeper stars further and faster:
-/// parallax), fading in and settling into place in the order the line used
-/// to be drawn; then the stars twinkle gently. Stars only, no joining lines. [progress] 0..1 plays like the old stroke.
+/// figure's line fade up gradually, each in its own place, staggered (broadly
+/// in the order the line used to be drawn, loosely shuffled), so the figure
+/// emerges like a constellation; then they twinkle gently. Stars only, no
+/// joining lines, no movement. [progress] 0..1 plays like the old stroke.
 class ConstellationFigure extends StatefulWidget {
   /// The figure's line, in body-frame coordinates (as the brush stroke).
   final List<Offset> points;
@@ -36,7 +37,7 @@ class _Star {
   final double depth; // 0 far .. 1 near
   final double size;
   final double brightness;
-  final double order; // 0..1 along the line
+  final double order; // 0..1 when it starts to fade up
   final double phase; // twinkle
   const _Star(this.at, this.depth, this.size, this.brightness, this.order, this.phase);
 }
@@ -66,7 +67,7 @@ class _ConstellationFigureState extends State<ConstellationFigure> with SingleTi
 
   /// Stars every ~[spacing] along the line (path breaks skipped), with a
   /// little jitter so it reads as a constellation, not a dotted line.
-  static List<_Star> _place(List<Offset> pts, {double spacing = 9}) {
+  static List<_Star> _place(List<Offset> pts, {double spacing = 18}) {
     final rnd = math.Random(42);
     final segs = <(Offset, Offset)>[];
     for (var i = 1; i < pts.length; i++) {
@@ -89,7 +90,8 @@ class _ConstellationFigureState extends State<ConstellationFigure> with SingleTi
           rnd.nextDouble(),
           anchor ? 2.4 + rnd.nextDouble() : 1.1 + rnd.nextDouble() * 0.9,
           anchor ? 1.0 : 0.55 + rnd.nextDouble() * 0.4,
-          next / total,
+          // broadly along the line, loosely shuffled: a staggered emergence
+          (0.6 * (next / total) + 0.4 * rnd.nextDouble()).clamp(0.0, 1.0),
           rnd.nextDouble() * math.pi * 2,
         ));
         next += spacing * (0.8 + rnd.nextDouble() * 0.4);
@@ -127,10 +129,10 @@ class _ConstellationPainter extends CustomPainter {
     required this.lineColour,
   });
 
-  /// How far each star has come: stars along the line start in turn, each
-  /// taking a share of the whole to drift in.
+  /// How far each star has faded up: each starts at its turn and takes a
+  /// share of the whole to reach full brightness.
   double _arrival(_Star s) {
-    const window = 0.35;
+    const window = 0.3;
     final start = s.order * (1 - window);
     return ((progress - start) / window).clamp(0.0, 1.0);
   }
@@ -138,16 +140,8 @@ class _ConstellationPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final map = FrameMapping.fit(size, viewport);
-    final positions = <Offset>[];
-    final arrived = <double>[];
-    for (final s in stars) {
-      final t = Curves.easeOutCubic.transform(_arrival(s));
-      final home = map.map(s.at);
-      // drift in from the right: nearer (deeper z) stars travel further
-      final travel = size.width * (0.25 + 0.75 * s.depth) * 0.6;
-      positions.add(home + Offset(travel * (1 - t), 0));
-      arrived.add(t);
-    }
+    final positions = [for (final s in stars) map.map(s.at)];
+    final arrived = [for (final s in stars) Curves.easeInOut.transform(_arrival(s))];
 
     // the stars: a soft halo and a bright core, twinkling once in place
     final halo = Paint()..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
@@ -158,7 +152,7 @@ class _ConstellationPainter extends CustomPainter {
       if (t <= 0) continue;
       final twinkle = t >= 1 ? 0.8 + 0.2 * math.sin(time * (0.8 + s.depth) + s.phase) : 1.0;
       final o = (t * s.brightness * twinkle).clamp(0.0, 1.0);
-      final r = s.size * (0.7 + 0.3 * t);
+      final r = s.size * (0.85 + 0.15 * t);
       halo.color = lineColour.withValues(alpha: 0.35 * o);
       canvas.drawCircle(positions[i], r * 2.6, halo);
       core.color = starColour.withValues(alpha: o);

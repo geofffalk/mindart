@@ -159,8 +159,11 @@ def glass_material():
     bsdf = nt.nodes.new('ShaderNodeBsdfPrincipled')
     bsdf.inputs['Base Color'].default_value = (*TINT, 1)
     bsdf.inputs['Transmission Weight'].default_value = 1.0
-    bsdf.inputs['Roughness'].default_value = 0.2
-    bsdf.inputs['IOR'].default_value = 1.45
+    # lightly frosted, low refraction: clear glass showed sharp lines wherever
+    # the number of layers seen through changed (armpits, under the bust, top
+    # of the legs: like clothing edges); this keeps the mist just as clear
+    bsdf.inputs['Roughness'].default_value = 0.4
+    bsdf.inputs['IOR'].default_value = 1.3
     lw = nt.nodes.new('ShaderNodeLayerWeight')
     lw.inputs['Blend'].default_value = 0.45
     pw = nt.nodes.new('ShaderNodeMath')

@@ -8,6 +8,7 @@ import '../config/flavor.dart';
 import '../widgets/space_backdrop.dart';
 import '../widgets/constellation_figure.dart';
 import '../widgets/glass_figure.dart';
+import '../widgets/mist_orb.dart';
 import '../models/body_model.dart' show Vec3;
 import '../services/database_service.dart';
 import 'enhance_screen.dart';
@@ -432,12 +433,19 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
 
   bool get _glassFigureShown => _glassQuickScan || _glassChoosing;
 
-  /// The sphere was grown and let go: as Mind Art's circle, the view zooms in
-  /// on it (GlassFigure.focus; the figure stays as the user turned it), and
-  /// the step moves on.
+  /// The sphere was grown and let go: the figure turns on with the sphere
+  /// in place inside it (no zoom), and the step moves on.
   void _placedSphere(Vec3 centre, double radius, double frame) {
-    if (_userLocationSrc != null) return;
     HapticFeedback.lightImpact();
+    if (_glassSphere != null) {
+      // redone with a later long press: just the new place and size
+      setState(() {
+        _glassSphere = centre;
+        _glassSphereRadius = radius;
+        _glassSphereFrame = frame;
+      });
+      return;
+    }
     setState(() {
       _glassSphere = centre;
       _glassSphereRadius = radius;
@@ -446,8 +454,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
       _userRadiusSrc = 75;
       _userLocation = Offset.zero; // marks the locating step as done
     });
-    // zooming (1.6 s), then the sphere fading (1.5 s)
-    Future.delayed(const Duration(milliseconds: 3600), () {
+    // a moment to see it in place, then on
+    Future.delayed(const Duration(milliseconds: 1800), () {
       if (mounted && _meditation?.currentSegment.segmentType == SegmentType.locating) {
         _skipNext();
       }
@@ -496,8 +504,13 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
               child: GlassFigure(
                 key: const ValueKey('glass-figure'),
                 folder: 'assets/innerlands/figures/${SettingsService().getGender()}',
+                crop: kGlassFigureCrop,
+                mistA: const Color(0xFF2EE6FF), // vibrant cyan-blue, throughout
+                mistB: const Color(0xFF3D7BFF),
                 progressOf: _glassQuickScan ? _routeProgress : null,
-                placeSphere: _glassChoosing && choosing && _glassSphere == null,
+                // the first choice in the choosing step; later long presses
+                // on the body redo it
+                placeSphere: _glassChoosing && (choosing || _glassSphere != null),
                 onSphere: _placedSphere,
                 sphere: _glassSphere,
                 sphereRadius: _glassSphereRadius,
@@ -2120,6 +2133,15 @@ class _BreathingCircleState extends State<_BreathingCircle>
             ? 0.6 + (progress * 1.6)  // 0.6 -> 1.4 (inhale)
             : 1.4 - ((progress - 0.5) * 1.6);  // 1.4 -> 0.6 (exhale)
         
+        if (Flavor.isInnerLands) {
+          // an abstract orb of blue mist breathing in and out (sized, not
+          // scaled: its shader draws in its own pixels)
+          return SizedBox(
+            width: 100 * 1.4 * 2.2,
+            height: 100 * 1.4 * 2.2,
+            child: Center(child: MistOrb(size: 100 * breathScale)),
+          );
+        }
         final c = AppTheme.getPrimaryColor(widget.visualTheme);
         final neon = widget.visualTheme == AppVisualTheme.blueNeon;
         return Transform.scale(

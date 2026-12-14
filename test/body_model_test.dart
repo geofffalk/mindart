@@ -49,6 +49,17 @@ void main() {
       expect(body.surface(const Offset(20, 550), 0), isNull);
     });
 
+    test('$who: the sphere sits a quarter of the way into the body under the finger', () {
+      const at = Offset(300, 380);
+      final skin = body.surface(at, 0)!;
+      final quarter = body.inside(at, 0, depth: 0.25)!;
+      final mid = body.inside(at, 0)!;
+      expect((body.project(quarter, 0).at - at).distance, lessThan(0.5));
+      // between the skin and the middle, a quarter of the way to the back
+      final toMid = (mid - skin).dot(mid - skin);
+      expect((quarter - skin).dot(quarter - skin), closeTo(toMid / 4, toMid / 4 * 0.02));
+    });
+
     test('$who: off the body there is nothing', () {
       expect(body.inside(const Offset(20, 550), 0), isNull);
       expect(body.inside(const Offset(300, 15), 0), isNull);

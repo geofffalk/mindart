@@ -7,9 +7,9 @@
 //
 // Route mode (uProgress >= 0, Quick Scan): the maps hold each body pixel's
 // place on a route through the body (grey 0 = feet .. 1 = crown, alpha =
-// the body); the mist fills everything up to uProgress, with a wispy
-// leading edge, coloured along the route from uPalette (row 0 main colour,
-// row 1 second colour).
+// the body); a section of mist travels along the route (it doesn't fill),
+// wispy at both ends, entering at the feet at 0 and leaving at the crown
+// at 1.
 #version 460 core
 #include <flutter/runtime_effect.glsl>
 
@@ -23,9 +23,15 @@ uniform vec2 uTexel;     // 1 / map size, for the feathered edge
 uniform sampler2D uMaskA;
 uniform float uProgress; // route mode: how far along (0..1); < 0 = region mode
 uniform sampler2D uMaskB;
-uniform sampler2D uPalette;
 
 out vec4 fragColor;
+
+const float kBand = 0.16;  // route mode: the travelling section's length
+// the route's neck..crown part starts at 0.8, right where the hands end:
+// shifted on by a band's length, the mist leaves the hands before it
+// jumps to the neck
+const float kNeck = 0.8;
+float onRoute(float v) { return v > kNeck + 0.002 ? v + kBand : v; }  // (fingertips are exactly 0.8)
 
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -85,7 +91,9 @@ void main() {
     float va = a.a > 0.01 ? a.r / a.a : -1.0;
     float vb = b.a > 0.01 ? b.r / b.a : -1.0;
     route = va < 0.0 ? vb : (vb < 0.0 ? va : mix(va, vb, uMix));
-    if (route < 0.0 || route > uProgress + 0.03) m = 0.0;
+    if (route >= 0.0) route = onRoute(route);
+    float head = uProgress * (1.0 + 2.0 * kBand);
+    if (route < 0.0 || route > head + 0.03 || route < head - kBand - 0.06) m = 0.0;
   }
   if (m <= 0.001 || uFill <= 0.001) {
     fragColor = vec4(0.0);
@@ -110,11 +118,11 @@ void main() {
   vec3 ca = uColorA;
   vec3 cb = uColorB;
   if (uProgress >= 0.0) {
-    // the leading edge: wisps run a little ahead, the rest follows
-    float edge = uProgress - route + (f - 0.5) * 0.05;
-    fill *= smoothstep(-0.005, 0.02, edge);
-    ca = texture(uPalette, vec2(route, 0.25)).rgb;
-    cb = texture(uPalette, vec2(route, 0.75)).rgb;
+    // a travelling section: wisps run a little ahead, and trail off behind
+    float head = uProgress * (1.0 + 2.0 * kBand);
+    float wisp = (f - 0.5) * 0.06;
+    fill *= smoothstep(-0.005, 0.025, head - route + wisp);
+    fill *= smoothstep(-0.01, 0.07, route - (head - kBand) + wisp);
   }
   float alpha = clamp(m * (0.25 + density * 1.1) * fill, 0.0, 1.0);
 
