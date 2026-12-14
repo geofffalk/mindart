@@ -653,6 +653,9 @@ class PaintCanvas extends StatefulWidget {
   final VoidCallback? onHistoryChanged;
   /// Advanced: two fingers also turn the paper.
   final bool allowRotation;
+  /// Advanced: a selected shape can be slanted by handles midway along its
+  /// edges.
+  final bool allowSkew;
 
   const PaintCanvas({
     super.key,
@@ -662,6 +665,7 @@ class PaintCanvas extends StatefulWidget {
     this.onTextStyle,
     this.onHistoryChanged,
     this.allowRotation = false,
+    this.allowSkew = false,
   });
 
   @override
@@ -1575,10 +1579,24 @@ class PaintCanvasState extends State<PaintCanvas> {
     if (item == null || _editing) return const [];
     if (item is ShapeItem) {
       if (item.kind.isLine) return [_toScreen(item.a), _toScreen(item.b)];
-      return _toScreenCorners(item.rect);
+      return item.corners.map(_toScreen).toList();
     }
     return [_toScreenCorners(item.bounds)[2]]; // the text's bottom-right corner
   }
+
+  /// Advanced: the selected shape's slant handles on screen, midway along
+  /// its edges (top, right, bottom, left); none for a line, or when the
+  /// shape is too small on screen to tell them from the corners.
+  List<Offset> _skewHandles() {
+    final item = selectedItem;
+    if (!widget.allowSkew || _editing || item is! ShapeItem || item.kind.isLine) return const [];
+    final r = item.rect;
+    if (r.width * _scale < 72 || r.height * _scale < 72) return const [];
+    return item.edgeMiddles.map(_toScreen).toList();
+  }
+
+  /// Handle numbers from here on are slant handles (top, right, bottom, left).
+  static const _skewHandle0 = 10;
 
   /// Carries on typing after the text panel closes.
   void resumeEditing() {
@@ -1640,6 +1658,16 @@ class PaintCanvasState extends State<PaintCanvas> {
           _gestureItem = _selected;
           _gestureOrig = _items[_selected!];
           _gestureHandle = h;
+          return;
+        }
+      }
+      final ks = _skewHandles();
+      for (var h = 0; h < ks.length; h++) {
+        if ((screen - ks[h]).distance <= 22) {
+          _gesture = _ItemGesture.resize;
+          _gestureItem = _selected;
+          _gestureOrig = _items[_selected!];
+          _gestureHandle = _skewHandle0 + h;
           return;
         }
       }
@@ -1772,15 +1800,21 @@ class PaintCanvasState extends State<PaintCanvas> {
   CanvasItem _resized(CanvasItem item, int h, Offset w) {
     if (item is ShapeItem) {
       if (item.kind.isLine) return h == 0 ? item.copyWith(a: w) : item.copyWith(b: w);
+      if (h >= _skewHandle0) return _slanted(item, h - _skewHandle0, w);
+      // resized in the shape's own (unslanted) box: the opposite corner
+      // stays put on the paper
       final r = item.rect;
       final corners = [r.topLeft, r.topRight, r.bottomRight, r.bottomLeft];
       final fixed = corners[(h + 2) % 4];
-      var d = w - fixed;
+      var d = item.unslant(w) - fixed;
       if (item.kind.keepsSquare) {
         final side = math.max(d.dx.abs(), d.dy.abs());
         d = Offset(side * (d.dx < 0 ? -1 : 1), side * (d.dy < 0 ? -1 : 1));
       }
-      return item.copyWith(a: fixed, b: fixed + d);
+      // the slant is about the centre, which moved: shift so the fixed
+      // corner is drawn where it was
+      final shift = item.shearOf(Rect.fromPoints(fixed, fixed + d).center - r.center);
+      return item.copyWith(a: fixed + shift, b: fixed + d + shift);
     }
     final t = item as TextItem;
     // the text scales about its top-left corner, following the handle
@@ -1791,13 +1825,50 @@ class PaintCanvasState extends State<PaintCanvas> {
     return t.copyWith(fontSize: size);
   }
 
+  /// [item] slanted by its edge handle [edge] (0 top, 1 right, 2 bottom,
+  /// 3 left) dragged to [w]: that edge slides along itself, following the
+  /// finger, and the opposite edge stays put.
+  static ShapeItem _slanted(ShapeItem item, int edge, Offset w) {
+    final r = item.rect;
+    final c = r.center;
+    double k;
+    Offset shift;
+    if (edge == 0 || edge == 2) {
+      if (r.height < 1) return item;
+      final h = r.height;
+      // x of the opposite edge's middle (fixed), and of the finger
+      final opp = edge == 0 ? c.dx + item.skewX * h / 2 : c.dx - item.skewX * h / 2;
+      k = edge == 0 ? (opp - w.dx) / h : (w.dx - opp) / h;
+      shift = Offset((w.dx + opp) / 2 - c.dx, 0);
+      if (!_slantOk(k, item.skewY)) return item;
+      return item.copyWith(a: item.a + shift, b: item.b + shift, skewX: k);
+    }
+    if (r.width < 1) return item;
+    final wd = r.width;
+    final opp = edge == 1 ? c.dy - item.skewY * wd / 2 : c.dy + item.skewY * wd / 2;
+    k = edge == 1 ? (w.dy - opp) / wd : (opp - w.dy) / wd;
+    shift = Offset(0, (w.dy + opp) / 2 - c.dy);
+    if (!_slantOk(item.skewX, k)) return item;
+    return item.copyWith(a: item.a + shift, b: item.b + shift, skewY: k);
+  }
+
+  /// A slant that keeps the shape a shape (not folded flat): at most 3 to 1
+  /// each way.
+  static bool _slantOk(double kx, double ky) => kx.abs() <= 3 && ky.abs() <= 3 && 1 - kx * ky >= 0.2;
+
   /// The selection box, handles and delete button, and the text editor:
   /// over the canvas, outside what is saved or flood-filled.
   Widget _itemOverlay() {
     final item = selectedItem;
     if (item == null) return const SizedBox.shrink();
-    // the item's box, turned with the paper
-    final box = _toScreenCorners(item.bounds.inflate(6 / _scale));
+    // the item's box, turned with the paper (a slanted shape: slanted too)
+    final box = item is ShapeItem && item.skewed
+        ? ShapeItem(kind: item.kind, a: item.rect.topLeft, b: item.rect.bottomRight, color: item.color,
+                skewX: item.skewX, skewY: item.skewY)
+            .corners
+            .map(_toScreen)
+            .toList()
+        : _toScreenCorners(item.bounds.inflate(6 / _scale));
     final children = <Widget>[
       Positioned.fill(
         child: IgnorePointer(
@@ -1808,6 +1879,7 @@ class PaintCanvasState extends State<PaintCanvas> {
                   ? (_toScreen(item.a), _toScreen(item.b))
                   : null,
               handles: _handles(),
+              skewHandles: _skewHandles(),
               delete: null,
               colour: Theme.of(context).colorScheme.primary,
             ),
@@ -2472,9 +2544,9 @@ class PaintCanvasState extends State<PaintCanvas> {
     for (final i in order.reversed) {
       final item = _items[i];
       if (item is! ShapeItem || item.kind.isLine) continue;
-      if (!shapePath(item.kind, item.rect).contains(tap)) continue;
-      final outer = item.rect.inflate(item.strokeWidth + 2);
-      final inner = item.rect.deflate(item.strokeWidth / 2);
+      if (!item.outline.contains(tap)) continue;
+      final outer = item.drawnBox.inflate(item.strokeWidth + 2);
+      final inner = item.drawnBox.deflate(item.strokeWidth / 2);
       final within = outer.contains(region.topLeft) && outer.contains(region.bottomRight);
       final whole = region.width >= inner.width * 0.85 && region.height >= inner.height * 0.85;
       return within && whole ? i : null; // only the topmost shape counts
@@ -2745,6 +2817,8 @@ class _SelectionPainter extends CustomPainter {
   final List<Offset> box;
   final (Offset, Offset)? line;
   final List<Offset> handles;
+  /// Slant handles (Advanced): small bars midway along the edges.
+  final List<Offset> skewHandles;
   final Offset? delete;
   final Color colour;
 
@@ -2752,6 +2826,7 @@ class _SelectionPainter extends CustomPainter {
     required this.box,
     required this.line,
     required this.handles,
+    this.skewHandles = const [],
     required this.delete,
     required this.colour,
   });
@@ -2775,6 +2850,20 @@ class _SelectionPainter extends CustomPainter {
       canvas.drawCircle(h, 9, Paint()..color = Colors.white);
       canvas.drawCircle(h, 9, pen..strokeWidth = 2);
     }
+    // slant handles: a short bar along the edge (so they read as "slide
+    // this edge"), told apart from the round corners
+    for (var i = 0; i < skewHandles.length && box.length == 4; i++) {
+      final h = skewHandles[i];
+      final along = box[(i + 1) % 4] - box[i]; // this edge's direction
+      final dir = along.distance == 0 ? const Offset(1, 0) : along / along.distance;
+      final bar = RRect.fromRectAndRadius(Rect.fromCenter(center: Offset.zero, width: 22, height: 9), const Radius.circular(4.5));
+      canvas.save();
+      canvas.translate(h.dx, h.dy);
+      canvas.rotate(math.atan2(dir.dy, dir.dx));
+      canvas.drawRRect(bar, Paint()..color = Colors.white);
+      canvas.drawRRect(bar, pen..strokeWidth = 2);
+      canvas.restore();
+    }
     if (delete != null) {
       final c = delete!;
       canvas.drawCircle(c, 13, Paint()..color = colour);
@@ -2790,7 +2879,7 @@ class _SelectionPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _SelectionPainter old) =>
       !listEquals(old.box, box) || old.line != line || old.delete != delete || old.colour != colour ||
-      !listEquals(old.handles, handles);
+      !listEquals(old.handles, handles) || !listEquals(old.skewHandles, skewHandles);
 }
 
 /// Symmetry axes: faint dashed lines.

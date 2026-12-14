@@ -256,6 +256,10 @@ class ShapeItem extends CanvasItem {
   /// Part of its layer's mask: hides, instead of drawing (Advanced).
   @override
   final bool mask;
+  /// Slant (Advanced): [skewX] moves the top and bottom edges sideways
+  /// (x += skewX * y), [skewY] the left and right edges up and down
+  /// (y += skewY * x), both about the box's centre. 0 = none. Lines never.
+  final double skewX, skewY;
 
   const ShapeItem({
     required this.kind,
@@ -270,12 +274,81 @@ class ShapeItem extends CanvasItem {
     this.fillOpacity = 1,
     this.layer = 0,
     this.mask = false,
+    this.skewX = 0,
+    this.skewY = 0,
   });
 
   @override
   ShapeItem onLayer(int layer) => ShapeItem(
       kind: kind, a: a, b: b, color: color, opacity: opacity, filled: filled, strokeWidth: strokeWidth,
-      fillColor: fillColor, fillPhoto: fillPhoto, fillOpacity: fillOpacity, layer: layer, mask: mask);
+      fillColor: fillColor, fillPhoto: fillPhoto, fillOpacity: fillOpacity, layer: layer, mask: mask,
+      skewX: skewX, skewY: skewY);
+
+  bool get skewed => !kind.isLine && (skewX != 0 || skewY != 0);
+
+  /// The slant as a change of position: the offset a point [v] from the
+  /// centre gets.
+  Offset shearOf(Offset v) => Offset(skewX * v.dy, skewY * v.dx);
+
+  /// A point of the unslanted box -> where it is drawn.
+  Offset slant(Offset p) {
+    if (!skewed) return p;
+    final c = rect.center;
+    return p + shearOf(p - c);
+  }
+
+  /// Where a drawn point is in the unslanted box (undoes [slant]).
+  Offset unslant(Offset p) {
+    if (!skewed) return p;
+    final c = rect.center;
+    final d = p - c;
+    final det = 1 - skewX * skewY;
+    return c + Offset((d.dx - skewX * d.dy) / det, (d.dy - skewY * d.dx) / det);
+  }
+
+  /// The slant about the centre, as a matrix (drawing coordinates).
+  Matrix4 get _slantMatrix {
+    final c = rect.center;
+    final m = Matrix4.identity()
+      ..setEntry(0, 1, skewX)
+      ..setEntry(1, 0, skewY);
+    return Matrix4.translationValues(c.dx, c.dy, 0)..multiply(m)..multiply(Matrix4.translationValues(-c.dx, -c.dy, 0));
+  }
+
+  /// The box's corners as drawn: top-left, top-right, bottom-right,
+  /// bottom-left.
+  List<Offset> get corners {
+    final r = rect;
+    return [slant(r.topLeft), slant(r.topRight), slant(r.bottomRight), slant(r.bottomLeft)];
+  }
+
+  /// The middle of each edge as drawn: top, right, bottom, left.
+  List<Offset> get edgeMiddles {
+    final r = rect;
+    return [
+      slant(r.topCenter),
+      slant(r.centerRight),
+      slant(r.bottomCenter),
+      slant(r.centerLeft),
+    ];
+  }
+
+  /// The box as drawn (the slanted box's bounds).
+  Rect get drawnBox {
+    if (!skewed) return rect;
+    final c = corners;
+    var r = Rect.fromPoints(c[0], c[1]);
+    for (final p in c.skip(2)) {
+      r = r.expandToInclude(Rect.fromPoints(p, p));
+    }
+    return r;
+  }
+
+  /// The shape's outline as drawn (not a line).
+  Path get outline {
+    final o = shapePath(kind, rect);
+    return skewed ? o.transform(_slantMatrix.storage) : o;
+  }
 
   bool get hasInsideFill => !filled && !kind.isLine && (fillColor != null || fillPhoto != null);
 
@@ -283,14 +356,14 @@ class ShapeItem extends CanvasItem {
   /// colour only (no photo or fill inside).
   ShapeItem forBoundaries() => ShapeItem(
       kind: kind, a: a, b: b, color: color, opacity: opacity, filled: filled, strokeWidth: strokeWidth,
-      layer: layer, mask: mask);
+      layer: layer, mask: mask, skewX: skewX, skewY: skewY);
 
   Rect get rect => Rect.fromPoints(a, b);
 
   double get _arrowHead => math.max(10, strokeWidth * 4);
 
   @override
-  Rect get bounds => rect.inflate(strokeWidth / 2 + (kind == ShapeKind.arrow ? _arrowHead : 1));
+  Rect get bounds => drawnBox.inflate(strokeWidth / 2 + (kind == ShapeKind.arrow ? _arrowHead : 1));
 
   @override
   ShapeItem moved(Offset by) => copyWith(a: a + by, b: b + by);
@@ -322,7 +395,7 @@ class ShapeItem extends CanvasItem {
       canvas.drawPath(path, paint);
       return;
     }
-    final outline = shapePath(kind, rect);
+    final outline = this.outline;
     if (filled && fillPhoto != null) {
       // a solid shape filled with a photo: the photo, no outline
       canvas.drawPath(outline, _photoPaint(fillPhoto!, opacity));
@@ -345,7 +418,7 @@ class ShapeItem extends CanvasItem {
   Paint _photoPaint(ui.Image photo, double alpha) {
     final r = rect;
     final scale = math.max(r.width / photo.width, r.height / photo.height);
-    final m = Matrix4.identity()
+    final m = (skewed ? _slantMatrix : Matrix4.identity()) // slanted with the shape
       ..translateByDouble(r.center.dx - photo.width * scale / 2, r.center.dy - photo.height * scale / 2, 0, 1)
       ..scaleByDouble(scale, scale, 1, 1);
     return Paint()
@@ -356,7 +429,7 @@ class ShapeItem extends CanvasItem {
 
   @override
   bool hits(Offset p, double slop) {
-    if (!kind.isLine) return rect.inflate(slop + strokeWidth / 2).contains(p);
+    if (!kind.isLine) return rect.inflate(slop + strokeWidth / 2).contains(unslant(p));
     // near the line itself
     final d = b - a;
     final len2 = d.dx * d.dx + d.dy * d.dy;
@@ -372,6 +445,8 @@ class ShapeItem extends CanvasItem {
     double? opacity,
     bool? filled,
     double? strokeWidth,
+    double? skewX,
+    double? skewY,
   }) =>
       ShapeItem(
         kind: kind ?? this.kind,
@@ -386,6 +461,8 @@ class ShapeItem extends CanvasItem {
         fillOpacity: fillOpacity,
         layer: layer,
         mask: mask,
+        skewX: skewX ?? this.skewX,
+        skewY: skewY ?? this.skewY,
       );
 
   /// Filled in with the fill tool: [colour], or [photo] if given. A solid
@@ -403,6 +480,8 @@ class ShapeItem extends CanvasItem {
           fillPhoto: photo,
           layer: layer,
           mask: mask,
+          skewX: skewX,
+          skewY: skewY,
         )
       : ShapeItem(
           kind: kind,
@@ -417,6 +496,8 @@ class ShapeItem extends CanvasItem {
           fillOpacity: opacity,
           layer: layer,
           mask: mask,
+          skewX: skewX,
+          skewY: skewY,
         );
 }
 
@@ -540,6 +621,8 @@ class ShapeToolSettings {
       fillPhoto: photo,
       layer: s.layer,
       mask: s.mask,
+      skewX: s.skewX,
+      skewY: s.skewY,
     );
   }
 }

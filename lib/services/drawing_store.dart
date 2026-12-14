@@ -101,6 +101,8 @@ class DrawingStore {
             'fillOpacity': sh.fillOpacity,
             'layer': sh.layer,
             if (sh.mask) 'mask': true,
+            if (sh.skewX != 0) 'skewX': sh.skewX,
+            if (sh.skewY != 0) 'skewY': sh.skewY,
           });
       }
     }
@@ -223,6 +225,8 @@ class DrawingStore {
             fillOpacity: (m['fillOpacity'] as num).toDouble(),
             layer: (m['layer'] as int?) ?? 0,
             mask: (m['mask'] as bool?) ?? false,
+            skewX: (m['skewX'] as num?)?.toDouble() ?? 0,
+            skewY: (m['skewY'] as num?)?.toDouble() ?? 0,
           ));
         }
       }

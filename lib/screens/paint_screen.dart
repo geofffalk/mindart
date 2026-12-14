@@ -917,6 +917,7 @@ class _PaintScreenState extends State<PaintScreen> {
                           initial: widget.initialCanvas,
                           onTextStyle: () => _openToolPanel(BrushStyle.text),
                           allowRotation: _advanced, // two fingers also turn the paper
+                          allowSkew: _advanced, // slant handles on shapes
                           // undo / redo buttons follow what can be undone
                           onHistoryChanged: () {
                             _changedSinceSave = true;
