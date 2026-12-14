@@ -91,4 +91,7 @@ test("transformation After brings the Before drawing and its image", () => {
   assert.deepEqual(order, ["t", "t", "t", "BEFORE", "t", "BEFORE_AI", "t", "NOW", "t"]);
   // no rule: just context, drawing, prompt
   assert.equal(imageInput({ context: "", drawing: img("NOW"), prompt: "p", previousDrawing: img("X") }).length, 2);
+  // painted over last round's image: that image, then the picture now
+  const again = imageInput({ context: "", drawing: img("NOW"), prompt: "p", lastRound: img("LAST") });
+  assert.deepEqual(again.map((b) => (b.type === "image" ? b.data : "t")), ["t", "LAST", "t", "NOW", "t"]);
 });

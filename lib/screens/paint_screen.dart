@@ -17,6 +17,8 @@ import '../widgets/voice_notes_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:typed_data';
 import '../services/ai_enhance_service.dart';
+import '../services/drawing_store.dart';
+import 'enhance_screen.dart';
 
 /// Paint screen for drawing during meditation
 /// Ink and paper, matching the rest of the app.
@@ -45,9 +47,9 @@ class PaintResult {
   final bool saved;
   /// The entry it was saved as (a renamed free drawing is a new entry).
   final int? savedAs;
-  /// Saved with ✨ (Save and enhance): open AI enhance on it straight away.
-  final bool enhance;
-  const PaintResult({this.display, this.canvas, this.voiceNotes = const [], this.saved = true, this.savedAs, this.enhance = false});
+  /// AI enhance was already used on this screen: don't offer it again.
+  final bool enhanced;
+  const PaintResult({this.display, this.canvas, this.voiceNotes = const [], this.saved = true, this.savedAs, this.enhanced = false});
 }
 
 class PaintScreen extends StatefulWidget {
@@ -140,6 +142,12 @@ class _PaintScreenState extends State<PaintScreen> {
   @override
   void initState() {
     super.initState();
+    // reopened while painted over an AI image: the rounds carry on
+    final initial = widget.initialCanvas;
+    if (initial?.base != null) {
+      _lastRound = initial!.base!.png;
+      _original = initial.enhanceOf;
+    }
     // Load each tool's saved settings
     _loadToolSettings();
   }
@@ -586,78 +594,192 @@ class _PaintScreenState extends State<PaintScreen> {
   }
 
   /// Free drawings (named as they're saved), with AI enhance available:
-  /// a ✨ beside the tick saves and then opens Enhance.
+  /// the AI enhance pill on the sheet.
   bool get _offersEnhance => widget.asksTitle && AiEnhanceService.instance != null;
 
-  Future<void> _onSave({bool enhance = false}) async {
-    if (_isSaving) return;
+  // Saved on this screen already (AI enhance saves without leaving):
+  // the entry it went to and its name; later saves go there silently.
+  int? _savedAs;
+  String? _savedTitle;
+  bool _changedSinceSave = false;
+  /// AI enhance was used here (not offered again on leaving).
+  bool _enhanced = false;
+  /// The first saved drawing (entry, 1-based index): every image kept here
+  /// joins its AI entry as a version.
+  (int, int)? _original;
+  /// The image kept last round, now painted over: the picture is a new
+  /// drawing ("... (continued)"), saved apart from the original, and the
+  /// image goes with it to the AI so the next one builds on it.
+  Uint8List? _lastRound;
+  /// The "(continued)" entry, once saved: each round's picture replaces it.
+  int? _continuedAs;
+
+  /// Where the next save goes: (title, sessionTime, new name?), or null if
+  /// the person cancelled. Asks for the name only the first time.
+  Future<(String?, int)?> _saveTarget() async {
+    if (_savedAs != null) return (_savedTitle, _savedAs!);
+    if (_lastRound != null && _savedTitle != null) {
+      // painted over an AI image: a new entry beside the original
+      final name = _baseTitle!.endsWith(' (continued)') ? _baseTitle! : '$_baseTitle (continued)';
+      return (name, DateTime.now().millisecondsSinceEpoch);
+    }
+    if (!widget.asksTitle) return (null, widget.sessionTime);
     // a free drawing is named as it's saved
-    String? title;
+    _canvasKey.currentState?.finishEditing();
+    final title = await _askTitle();
+    if (title == null || !mounted) return null; // cancelled: keep drawing
     var sessionTime = widget.sessionTime;
-    if (widget.asksTitle) {
-      _canvasKey.currentState?.finishEditing();
-      title = await _askTitle();
-      if (title == null || !mounted) return; // cancelled: keep drawing
-      if (widget.savedBefore) {
-        if (title == widget.meditationTitle) {
-          // the same name: save over the saved one, once confirmed
-          if (!await _confirmReplace(title) || !mounted) return;
-        } else {
-          // a new name: a new drawing; the saved one stays as it was
-          sessionTime = DateTime.now().millisecondsSinceEpoch;
-        }
+    if (widget.savedBefore) {
+      if (title == widget.meditationTitle) {
+        // the same name: save over the saved one, once confirmed
+        if (!await _confirmReplace(title) || !mounted) return null;
+      } else {
+        // a new name: a new drawing; the saved one stays as it was
+        sessionTime = DateTime.now().millisecondsSinceEpoch;
       }
     }
+    return (title, sessionTime);
+  }
 
+  /// The name chosen first (before any "(continued)").
+  String? _baseTitle;
+
+  /// The drawing as it stands, with its link to the original drawing when
+  /// it's painted over an AI image (so a later visit carries on the rounds).
+  CanvasSnapshot? _snap() => _canvasKey.currentState?.snapshot()?.withEnhanceOf(_lastRound == null ? null : _original);
+
+
+  /// Saves the drawing to the Journal; returns (png, sessionTime), or null.
+  Future<(Uint8List, int)?> _saveDrawing() async {
+    final target = await _saveTarget();
+    if (target == null || !mounted) return null;
+    final (title, sessionTime) = target;
+    // named: now it's saving (not while the name is being asked)
     setState(() => _isSaving = true);
+    final imageData = await _canvasKey.currentState?.export();
+    if (imageData == null) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Failed to save drawing')));
+      }
+      return null;
+    }
+    await _databaseService.saveDrawing(
+      meditationId: widget.meditationId,
+      meditationTitle: title ?? widget.meditationTitle,
+      sessionTime: sessionTime,
+      drawingIndex: widget.drawingIndex,
+      drawingName: title ?? widget.drawingName,
+      drawing: imageData,
+      voiceNotes: _voiceNotes,
+      updateTitle: title != null,
+    );
+    if (title != null) {
+      _baseTitle ??= title;
+      _savedTitle = title;
+      _savedAs = sessionTime;
+      if (_lastRound != null) _continuedAs = sessionTime;
+    }
+    _changedSinceSave = false;
+    return (imageData, sessionTime);
+  }
 
+  /// A save is under way (from the name prompt on): taps on save or AI
+  /// enhance meanwhile do nothing.
+  bool _busy = false;
+
+  Future<void> _onSave() async {
+    if (_busy) return;
+    _busy = true;
     try {
-      final imageData = await _canvasKey.currentState?.export();
-      
-      if (imageData != null) {
-        await _databaseService.saveDrawing(
-          meditationId: widget.meditationId,
-          meditationTitle: title ?? widget.meditationTitle,
-          sessionTime: sessionTime,
-          drawingIndex: widget.drawingIndex,
-          drawingName: title ?? widget.drawingName,
-          drawing: imageData,
+      final saved = await _saveDrawing();
+      if (saved == null) return;
+      final (imageData, sessionTime) = saved;
+      // prepare the version shown back in the meditation (no sheet colour,
+      // cropped to the drawing) before leaving, so it can appear at once
+      final display = await extractDrawing(imageData);
+      if (mounted) {
+        // with the strokes and fills, so the drawing can be reopened
+        Navigator.of(context).pop(PaintResult(
+          display: display,
+          canvas: _snap(),
           voiceNotes: _voiceNotes,
-          updateTitle: title != null,
-        );
+          savedAs: sessionTime,
+          enhanced: _enhanced,
+        ));
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error saving: $e')));
+      }
+    } finally {
+      _busy = false;
+      if (mounted) setState(() => _isSaving = false);
+    }
+  }
 
-        // prepare the version shown back in the meditation (no sheet colour,
-        // cropped to the drawing) before leaving, so it can appear at once
-        final display = await extractDrawing(imageData);
-        if (mounted) {
-          // with the strokes and fills, so the drawing can be reopened
-          Navigator.of(context).pop(PaintResult(
-            display: display,
-            canvas: _canvasKey.currentState?.snapshot(),
-            voiceNotes: _voiceNotes,
-            savedAs: sessionTime,
-            enhance: enhance,
-          ));
-        }
-      } else {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Failed to save drawing')),
-          );
+  /// AI enhance, without leaving: saves the drawing (named the first time,
+  /// then quietly), opens Enhance on it and, if an image is kept, carries
+  /// on with that image as the sheet to paint over. Round after round.
+  Future<void> _onEnhance() async {
+    if (_busy) return;
+    if (_snap() == null) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Draw something first')));
+      return;
+    }
+    _busy = true;
+    (Uint8List, int)? saved;
+    try {
+      saved = await _saveDrawing();
+      if (saved != null) {
+        // its editable copy too, so it can be reopened from the Journal
+        final snap = _snap();
+        if (snap != null) {
+          await DrawingStore().save(DrawingStore.nameFor(saved.$2), snap,
+              voiceNotes: _voiceNotes, preview: await extractDrawing(saved.$1));
         }
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error saving: $e')),
-        );
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error saving: $e')));
       }
+      saved = null;
     } finally {
-      if (mounted) {
-        setState(() => _isSaving = false);
-      }
+      _busy = false;
+      if (mounted) setState(() => _isSaving = false);
     }
+    if (saved == null || !mounted) return;
+    final session = await _databaseService.getSession(saved.$2);
+    if (session == null || !mounted) return;
+    _original ??= (saved.$2, 1);
+    final outcome = await openEnhanceFor(context, session, 0, linkTo: _original, lastRound: _lastRound);
+    if (!mounted || outcome == null) return;
+    _enhanced = true;
+    final image = outcome.image;
+    if (image == null) return;
+    // paint over the kept image from here: a new drawing beside the original
+    _lastRound = image;
+    _savedAs = _continuedAs; // null the first time: a new entry, named "... (continued)"
+    await _canvasKey.currentState?.paintOver(image);
+    if (mounted) setState(() {});
   }
+
+  /// The AI enhance pill, on the sheet: the app's main draw, so a word, not
+  /// an icon, in the accent colour.
+  Widget _enhancePill() => Material(
+        color: AppTheme.accent,
+        shape: const StadiumBorder(),
+        elevation: 2,
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: _isSaving ? null : _onEnhance,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            child: _isSaving
+                ? const SizedBox(width: 72, height: 18, child: Center(child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))))
+                : const Text('AI enhance', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700, letterSpacing: 0.2)),
+          ),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -690,8 +812,7 @@ class _PaintScreenState extends State<PaintScreen> {
           tooltip: 'Close',
           onPressed: _close,
         ),
-        // narrow phones: no room for the title beside seven buttons
-        title: _offersEnhance && MediaQuery.sizeOf(context).width < 400 ? null : Text(
+        title: Text(
           widget.drawingName ?? 'Your Expression',
           style: TextStyle(fontSize: 16, color: _ink, fontWeight: FontWeight.w600),
         ),
@@ -713,7 +834,6 @@ class _PaintScreenState extends State<PaintScreen> {
               onPressed: _onClear,
               tooltip: 'Clear',
               visualDensity: VisualDensity.compact),
-          if (_offersEnhance) _enhanceButton(),
           Padding(
             padding: const EdgeInsets.only(left: 2, right: 10),
             child: _saveButton(),
@@ -766,10 +886,19 @@ class _PaintScreenState extends State<PaintScreen> {
                           allowRotation: _advanced, // two fingers also turn the paper
                           // undo / redo buttons follow what can be undone
                           onHistoryChanged: () {
+                            _changedSinceSave = true;
                             if (mounted) setState(() {});
                           },
                         ),
                       ),
+                      // AI enhance (free drawings), top left of the sheet; in
+                      // landscape below the drawing's name label
+                      if (_offersEnhance)
+                        Positioned(
+                          top: landscape && widget.drawingName != null ? 34 : 8,
+                          left: 8,
+                          child: _enhancePill(),
+                        ),
                       // Advanced: the lasso and the layers, at the canvas's corner
                       if (_advanced)
                         Positioned(
@@ -863,12 +992,17 @@ class _PaintScreenState extends State<PaintScreen> {
   /// Leaves the drawing screen. A free drawing is handed back as a draft
   /// (with a preview for the Draw tab), so nothing is lost.
   Future<void> _close() async {
+    if (_savedAs != null && !_changedSinceSave) {
+      // saved here (AI enhance) and not changed since: done, not a draft
+      Navigator.of(context).pop(PaintResult(savedAs: _savedAs, voiceNotes: _voiceNotes, enhanced: _enhanced));
+      return;
+    }
     if (!widget.keepsDraft) {
       Navigator.of(context).pop();
       return;
     }
     final canvas = _canvasKey.currentState;
-    final snap = canvas?.snapshot();
+    final snap = _snap();
     Uint8List? preview;
     if (snap != null) {
       final png = await canvas!.export();
@@ -933,8 +1067,6 @@ class _PaintScreenState extends State<PaintScreen> {
             action(Icons.undo, 'Undo', _canUndo ? _onUndo : null),
             action(Icons.redo, 'Redo', _canRedo ? _onRedo : null),
             action(Icons.delete_outline, 'Clear', _onClear),
-            if (_offersEnhance)
-              action(Icons.auto_awesome_outlined, 'Save and enhance with AI', _isSaving ? null : () => _onSave(enhance: true)),
             const SizedBox(height: 6),
             _saveButton(),
           ],
@@ -1258,15 +1390,6 @@ class _PaintScreenState extends State<PaintScreen> {
       );
 
   /// Save: a round tick button.
-  /// ✨ Save and enhance (free drawings): saves like the tick, then the
-  /// Draw tab / Journal opens AI enhance on the saved drawing.
-  Widget _enhanceButton() => IconButton(
-        icon: Icon(Icons.auto_awesome_outlined, color: _ink),
-        tooltip: 'Save and enhance with AI',
-        onPressed: _isSaving ? null : () => _onSave(enhance: true),
-        visualDensity: VisualDensity.compact,
-      );
-
   Widget _saveButton() => Material(
         color: _selFill,
         shape: AppTheme.isNeon ? CircleBorder(side: BorderSide(color: _selBorder)) : const CircleBorder(),

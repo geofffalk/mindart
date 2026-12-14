@@ -491,12 +491,8 @@ Future<int?> editFreeDrawing(BuildContext context, SavedSession session, {Drawin
   if (context.mounted) {
     final saved = await DatabaseService().getSession(savedAs);
     if (saved != null && context.mounted) {
-      // ✨ Save and enhance: straight in (asks consent the first time)
-      if (result.enhance) {
-        await openEnhance(context, saved, 0);
-      } else {
-        await offerEnhance(Navigator.of(context), [(saved, 0)]);
-      }
+      // AI enhance used while drawing: not offered again
+      if (!result.enhanced) await offerEnhance(Navigator.of(context), [(saved, 0)]);
     }
   }
   return savedAs;

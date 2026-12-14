@@ -143,12 +143,8 @@ class _DrawScreenState extends State<DrawScreen> {
         // AI enhance switched on: offered now (with Skip)
         final saved = await DatabaseService().getSession(result.savedAs ?? id);
         if (saved != null && mounted) {
-          // ✨ Save and enhance: straight in (asks consent the first time)
-          if (result.enhance) {
-            await openEnhance(context, saved, 0);
-          } else {
-            await offerEnhance(Navigator.of(context), [(saved, 0)]);
-          }
+          // AI enhance used while drawing: not offered again
+          if (!result.enhanced) await offerEnhance(Navigator.of(context), [(saved, 0)]);
         }
       }
     }

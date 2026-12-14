@@ -224,6 +224,7 @@ interface CreateData {
   label?: string; // the drawing's name in its meditation, e.g. Feet, Before, After
   previousDrawing?: string; // base64 PNG: an earlier drawing it may follow on from
   previousAiImage?: string; // base64 PNG: the image made from that earlier drawing
+  lastRound?: string; // base64 PNG: the image kept last round, since painted over
 }
 
 /** Makes a new image from a drawing (1 credit). */
@@ -274,6 +275,7 @@ export const aiCreate = onCall(options, async (req: CallableRequest<CreateData>)
         rule,
         previousDrawing: png(d.previousDrawing),
         previousAiImage: png(d.previousAiImage),
+        lastRound: png(d.lastRound),
       }),
       response_format: {
         type: "image",

@@ -132,7 +132,10 @@ class DrawingStore {
       'activeLayer': snap.activeLayer,
       'fills': fills,
       'items': items,
+      if (snap.base != null) 'base': {'file': 'base.png', 'rect': _rect(snap.base!.rect)},
+      if (snap.enhanceOf != null) 'enhanceOf': [snap.enhanceOf!.$1, snap.enhanceOf!.$2],
     };
+    if (snap.base != null) await File('${tmp.path}/base.png').writeAsBytes(snap.base!.png);
     await File('${tmp.path}/doc.json').writeAsString(jsonEncode(doc));
     for (var i = 0; i < voiceNotes.length; i++) {
       await File('${tmp.path}/note_$i.aac').writeAsBytes(voiceNotes[i]);
@@ -224,7 +227,14 @@ class DrawingStore {
         }
       }
       final world = (doc['world'] as List).cast<num>();
+      final baseDoc = doc['base'] as Map<String, dynamic>?;
+      final base = baseDoc == null
+          ? null
+          : await BaseImage.decode(await File('${dir.path}/${baseDoc['file']}').readAsBytes(), _toRect(baseDoc['rect'] as List));
+      final link = doc['enhanceOf'] as List?;
       return CanvasSnapshot(
+        base: base,
+        enhanceOf: link == null ? null : (link[0] as int, link[1] as int),
         paths: paths,
         fills: fills,
         history: (doc['history'] as List).cast<String>(),

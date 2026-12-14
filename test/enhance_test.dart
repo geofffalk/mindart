@@ -150,6 +150,25 @@ void main() {
     expect(find.byType(EnhanceScreen), findsNothing);
   });
 
+  testWidgets('a picture painted over last round\'s image: that image goes along, the kept one joins the original\'s versions', (tester) async {
+    final ai = _Ai(credits: 5);
+    final db = _Db();
+    final last = _png(30, 30);
+    await _open(tester, EnhanceScreen(source: _session(), index: 1, service: ai, database: db, linkTo: (777, 1), lastRound: last));
+    await tester.pump();
+    await tester.ensureVisible(find.text('Create · 1 credit'));
+    await tester.pump();
+    await tester.tap(find.text('Create · 1 credit'));
+    await tester.pump();
+    await _settle(tester);
+    expect(ai.requests.single.lastRound, last);
+    await tester.tap(find.text('Keep'));
+    await tester.pump();
+    await tester.pumpAndSettle();
+    expect(db.saved.single['from'], 777);
+    expect(db.saved.single['index'], 1);
+  });
+
   testWidgets('voice notes can be left out; no credits disables Create', (tester) async {
     final ai = _Ai(credits: 1);
     final a = Uint8List.fromList([1]), b = Uint8List.fromList([2]);

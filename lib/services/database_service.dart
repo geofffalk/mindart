@@ -5,6 +5,9 @@ import '../models/saved_session.dart';
 
 /// Database service for saving and loading meditation sessions
 class DatabaseService {
+  /// drawing1..drawing10 columns per entry.
+  static const _maxDrawings = 10;
+
   static const String _databaseName = 'mindart_sessions.db';
   static const int _databaseVersion = 4;
   static const String _tableName = 'sessions';
@@ -198,8 +201,10 @@ class DatabaseService {
     });
   }
 
-  /// Adds an AI-enhanced image as a Journal entry of its own, linked to the
-  /// drawing it came from (which is left as it was). Returns its sessionTime.
+  /// Keeps an AI-enhanced image in the Journal, linked to the drawing it
+  /// came from (which is left as it was). A drawing has one AI entry: each
+  /// image kept from it is added there as the next version (up to 10; then
+  /// a new entry starts). Returns the entry's sessionTime.
   Future<int> saveAiImage({
     required String title,
     required Uint8List image,
@@ -212,6 +217,24 @@ class DatabaseService {
     final db = await database;
     var time = sessionTime ?? DateTime.now().millisecondsSinceEpoch;
     return db.transaction((txn) async {
+      // a later version of the same drawing's AI image: into its entry
+      final rows = await txn.query(_tableName,
+          where: 'meditation_id = ? AND source_session_time = ? AND source_drawing_index = ?',
+          whereArgs: [SavedSession.aiImageId, sourceSessionTime, sourceDrawingIndex],
+          orderBy: 'session_time DESC',
+          limit: 1);
+      if (rows.isNotEmpty) {
+        final row = rows.first;
+        final used = [for (var i = 1; i <= _maxDrawings; i++) if (row['drawing$i'] != null) i];
+        final next = (used.isEmpty ? 0 : used.last) + 1;
+        if (next <= _maxDrawings) {
+          final at = row['session_time'] as int;
+          await txn.update(_tableName, {'drawing$next': image, 'drawing${next}_label': label ?? title},
+              where: 'session_time = ?', whereArgs: [at]);
+          await _replaceNotes(txn, at, next, voiceNotes);
+          return at;
+        }
+      }
       // session times identify entries: never reuse one
       while ((await txn.query(_tableName, where: 'session_time = ?', whereArgs: [time])).isNotEmpty) {
         time++;
@@ -230,18 +253,24 @@ class DatabaseService {
     });
   }
 
-  /// The newest AI image kept from a drawing (1-based [drawingIndex]), if any.
+  /// The newest AI image kept from a drawing (1-based [drawingIndex]), if any:
+  /// the last version in its newest AI entry.
   Future<Uint8List?> latestAiImageFor(int sessionTime, int drawingIndex) async {
     final db = await database;
     final rows = await db.query(
       _tableName,
-      columns: ['drawing1'],
+      columns: [for (var i = 1; i <= _maxDrawings; i++) 'drawing$i'],
       where: 'meditation_id = ? AND source_session_time = ? AND source_drawing_index = ?',
       whereArgs: [SavedSession.aiImageId, sessionTime, drawingIndex],
       orderBy: 'session_time DESC',
       limit: 1,
     );
-    return rows.isEmpty ? null : rows.first['drawing1'] as Uint8List?;
+    if (rows.isEmpty) return null;
+    for (var i = _maxDrawings; i >= 1; i--) {
+      final d = rows.first['drawing$i'] as Uint8List?;
+      if (d != null) return d;
+    }
+    return null;
   }
 
   List<SavedSession> _withNotes(List<Map<String, Object?>> rows, Map<int, List<List<Uint8List>>> notes) => [

@@ -218,7 +218,11 @@ class PaintCanvasPainter extends CustomPainter {
     this.layers,
     this.maskLayer,
     this.maskOnly,
+    this.base,
   });
+
+  /// Painted over this (under every layer; the eraser never reaches it).
+  final BaseImage? base;
 
   /// Advanced: the paper turned by this angle (radians) on screen.
   final double rotation;
@@ -245,6 +249,11 @@ class PaintCanvasPainter extends CustomPainter {
       _drawMask(canvas, maskOnly!, const Color(0xFF000000), reveal: const Color(0xFFFFFFFF));
       canvas.restore();
       return;
+    }
+    final b = base;
+    if (b != null) {
+      canvas.drawImageRect(b.image, Offset.zero & Size(b.image.width.toDouble(), b.image.height.toDouble()), b.rect,
+          Paint()..filterQuality = FilterQuality.medium);
     }
     // layer by layer, bottom to top; each its own layer (its opacity
     // applies to it as a whole, and an eraser clears only within it)
@@ -520,12 +529,34 @@ class PaintCanvasPainter extends CustomPainter {
            oldDelegate.rotation != rotation ||
            !identical(oldDelegate.layers, layers) ||
            oldDelegate.maskLayer != maskLayer ||
+           oldDelegate.base != base ||
            oldDelegate.offset != offset;
   }
 }
 
 /// Everything needed to reopen a drawing for editing (kept in memory while
 /// a meditation is open): its strokes, fills, their order and its frame.
+/// A picture the drawing is painted over: an AI image made from it, brought
+/// back to keep painting on. Drawn under every layer (never erased), in the
+/// drawing's coordinates.
+class BaseImage {
+  final ui.Image image;
+  final Uint8List png;
+  final Rect rect;
+  const BaseImage(this.image, this.png, this.rect);
+
+  static Future<BaseImage> decode(Uint8List png, Rect rect) async {
+    final codec = await ui.instantiateImageCodec(png);
+    return BaseImage((await codec.getNextFrame()).image, png, rect);
+  }
+
+  /// [png] (w x h) fitted inside [area], centred, keeping its shape.
+  static Rect fitted(Size image, Rect area) {
+    final k = math.min(area.width / image.width, area.height / image.height);
+    return Rect.fromCenter(center: area.center, width: image.width * k, height: image.height * k);
+  }
+}
+
 class CanvasSnapshot {
   final List<DrawnPath> paths;
   final List<FillOperation> fills;
@@ -536,6 +567,11 @@ class CanvasSnapshot {
   /// Advanced: its layers, bottom to top (null: one layer).
   final List<CanvasLayer>? layers;
   final int activeLayer;
+  /// What it's painted over (an AI image), if anything.
+  final BaseImage? base;
+  /// Painted over an AI image: the original drawing (entry, 1-based
+  /// drawing) whose AI entry later images join.
+  final (int, int)? enhanceOf;
   const CanvasSnapshot({
     required this.paths,
     required this.fills,
@@ -545,7 +581,22 @@ class CanvasSnapshot {
     this.itemChanges = const [],
     this.layers,
     this.activeLayer = 0,
+    this.base,
+    this.enhanceOf,
   });
+
+  CanvasSnapshot withEnhanceOf((int, int)? link) => CanvasSnapshot(
+        paths: paths,
+        fills: fills,
+        history: history,
+        worldSize: worldSize,
+        items: items,
+        itemChanges: itemChanges,
+        layers: layers,
+        activeLayer: activeLayer,
+        base: base,
+        enhanceOf: link,
+      );
 }
 
 /// An edit to a text or shape (moved, resized, retyped, restyled, deleted,
@@ -644,6 +695,11 @@ class PaintCanvasState extends State<PaintCanvas> {
   // fresh fit (computed from the frame and the content, never from the
   // previous fit), so rotating back and forth doesn't shrink the drawing.
   Size? _worldSize;
+  /// What the drawing is painted over (an AI image), if anything.
+  BaseImage? _base;
+  /// The area (drawing coordinates) the last export showed: where an AI
+  /// image made from it goes.
+  Rect? _lastExport;
   double _scale = 1.0;
   Offset _offset = Offset.zero;
   /// How far the paper is turned (radians); Advanced only. Screen =
@@ -668,9 +724,10 @@ class PaintCanvasState extends State<PaintCanvas> {
   /// The drawing as it stands, to reopen later; null when blank.
   CanvasSnapshot? snapshot() {
     finishEditing();
-    return _operationHistory.isEmpty || _worldSize == null
+    return (_operationHistory.isEmpty && _base == null) || _worldSize == null
         ? null
         : CanvasSnapshot(
+            base: _base,
             paths: List.of(_paths),
             fills: List.of(_fills),
             history: List.of(_operationHistory),
@@ -1186,6 +1243,7 @@ class PaintCanvasState extends State<PaintCanvas> {
       offset: _offset,
       rotation: _rotation,
       layers: _layers,
+      base: _base,
     ).paint(Canvas(rec), size);
     final w = size.width.ceil(), h = size.height.ceil();
     final image = await rec.endRecording().toImage(w, h);
@@ -1857,6 +1915,7 @@ class PaintCanvasState extends State<PaintCanvas> {
       _fills = List.of(initial.fills);
       _operationHistory.addAll(initial.history);
       _worldSize = initial.worldSize;
+      _base = initial.base;
       _items = List.of(initial.items);
       _itemChanges.addAll(initial.itemChanges);
       if (initial.layers != null && initial.layers!.isNotEmpty) {
@@ -1915,6 +1974,7 @@ class PaintCanvasState extends State<PaintCanvas> {
       _items = [];
       _itemChanges.clear();
       _redo.clear();
+      _base = null;
       _layers = const [CanvasLayer(id: 0, name: 'Layer 1')];
       _activeLayer = 0;
       _maskMode = false;
@@ -1925,6 +1985,40 @@ class PaintCanvasState extends State<PaintCanvas> {
       if (_canvasSize != null) _fitTo(_canvasSize!);
     });
   }
+
+  /// Paint over [png] from now on (an AI image made from this drawing): it
+  /// takes the place of everything drawn, laid where the drawing was when
+  /// it was last exported, and the drawing carries on from there.
+  Future<void> paintOver(Uint8List png) async {
+    finishEditing();
+    final area = _lastExport ?? _contentBounds(withFills: true) ?? (_worldSize == null ? null : Offset.zero & _worldSize!);
+    if (area == null) return;
+    final decoded = await BaseImage.decode(png, area);
+    final img = decoded.image;
+    final base = BaseImage(img, png, BaseImage.fitted(Size(img.width.toDouble(), img.height.toDouble()), area));
+    if (!mounted) return;
+    _dotTimes.clear();
+    setState(() {
+      _paths.clear();
+      _fills.clear();
+      _operationHistory.clear();
+      _items = [];
+      _itemChanges.clear();
+      _redo.clear();
+      _layers = const [CanvasLayer(id: 0, name: 'Layer 1')];
+      _activeLayer = 0;
+      _maskMode = false;
+      _selected = null;
+      _editing = false;
+      _currentPath = null;
+      _base = base;
+      if (_canvasSize != null) _fitTo(_canvasSize!);
+    });
+    widget.onHistoryChanged?.call();
+  }
+
+  /// Painted over an AI image.
+  bool get hasBase => _base != null;
 
   /// Undo last stroke or fill (in order of creation)
   void undo() {
@@ -1983,6 +2077,7 @@ class PaintCanvasState extends State<PaintCanvas> {
               (_worldSize == null ? null : Offset.zero & _worldSize!))
           ?.inflate(4);
       if (bounds == null || bounds.isEmpty) return null;
+      _lastExport = bounds;
       // about twice the on-screen resolution, capped for very large drawings
       var ratio = 2.0 * _scale.clamp(0.5, 1.0);
       final longest = bounds.longestSide * ratio;
@@ -1995,6 +2090,7 @@ class PaintCanvasState extends State<PaintCanvas> {
         operationHistory: List.from(_operationHistory),
         items: _items,
         layers: _layers,
+        base: _base,
         scale: ratio,
         offset: -bounds.topLeft * ratio,
       ).paint(Canvas(recorder), size);
@@ -2057,7 +2153,7 @@ class PaintCanvasState extends State<PaintCanvas> {
     });
   }
 
-  bool get _hasContent => _paths.isNotEmpty || _fills.isNotEmpty || _items.any((i) => i != null);
+  bool get _hasContent => _base != null || _paths.isNotEmpty || _fills.isNotEmpty || _items.any((i) => i != null);
 
   /// Bounds of the strokes (drawing coordinates): what has to stay in view
   /// when the canvas changes shape. Fills are left out: a fill of an open
@@ -2065,7 +2161,7 @@ class PaintCanvasState extends State<PaintCanvas> {
   /// would shrink the drawing on every rotate-and-fill. (Zooming out is the
   /// pinch's job.)
   Rect? _contentBounds({bool withFills = false}) {
-    Rect? r;
+    Rect? r = _base?.rect;
     if (withFills) {
       for (final f in _fills) {
         if (f.isEmpty) continue;
@@ -2538,6 +2634,7 @@ class PaintCanvasState extends State<PaintCanvas> {
                           rotation: _rotation,
                           layers: _layers,
                           maskLayer: _maskMode ? _activeLayer : null,
+                          base: _base,
                         ),
                         size: Size.infinite,
                       ),

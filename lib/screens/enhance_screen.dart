@@ -18,6 +18,12 @@ import '../widgets/sign_in_sheet.dart';
 /// asking first, once, whether drawings may be sent to the AI. Returns the
 /// sessionTime of the new entry if an image was kept.
 Future<int?> openEnhance(BuildContext context, SavedSession source, int index) async {
+  final outcome = await openEnhanceFor(context, source, index);
+  return outcome?.savedAs;
+}
+
+/// Whether drawings may be sent to the AI: asked the first time, then on.
+Future<bool> _askConsent(BuildContext context) async {
   final settings = SettingsService();
   if (!settings.getAiConsent()) {
     final ok = await showDialog<bool>(
@@ -48,14 +54,23 @@ Future<int?> openEnhance(BuildContext context, SavedSession source, int index) a
         ],
       ),
     );
-    if (ok != true) return null;
+    if (ok != true) return false;
     await settings.setAiConsent(true);
   }
-  if (!context.mounted) return null;
-  final outcome = await Navigator.of(context).push<EnhanceOutcome>(MaterialPageRoute(
-    builder: (_) => EnhanceScreen(source: source, index: index),
+  return true;
+}
+
+/// Opens Enhance on [source]'s drawing [index] (consent asked first, once
+/// ever), returning how it was left. For a picture painted over an earlier
+/// round's image: [linkTo] (entry, 1-based drawing) is the original drawing
+/// whose AI entry the kept image joins as a version, and [lastRound] that
+/// earlier image, sent along so the new one builds on it.
+Future<EnhanceOutcome?> openEnhanceFor(BuildContext context, SavedSession source, int index,
+    {(int, int)? linkTo, Uint8List? lastRound}) async {
+  if (!await _askConsent(context) || !context.mounted) return null;
+  return Navigator.of(context).push<EnhanceOutcome>(MaterialPageRoute(
+    builder: (_) => EnhanceScreen(source: source, index: index, linkTo: linkTo, lastRound: lastRound),
   ));
-  return outcome?.savedAs;
 }
 
 /// How the Enhance screen was left: an image kept (its entry), or, when it
@@ -63,7 +78,9 @@ Future<int?> openEnhance(BuildContext context, SavedSession source, int index) a
 class EnhanceOutcome {
   final int? savedAs;
   final bool skipAll;
-  const EnhanceOutcome({this.savedAs, this.skipAll = false});
+  /// The image kept, if one was.
+  final Uint8List? image;
+  const EnhanceOutcome({this.savedAs, this.skipAll = false, this.image});
 }
 
 /// After drawings are saved, with AI enhance switched on: offers each in
@@ -113,7 +130,16 @@ class EnhanceScreen extends StatefulWidget {
     this.database,
     this.offered = false,
     this.moreToCome = false,
+    this.linkTo,
+    this.lastRound,
   });
+
+  /// Kept images join this drawing's AI entry (entry, 1-based drawing)
+  /// instead of [source]'s: the original, when [source] is it painted over.
+  final (int, int)? linkTo;
+
+  /// The image kept last round, which [source] is painted over.
+  final Uint8List? lastRound;
 
   @override
   State<EnhanceScreen> createState() => _EnhanceScreenState();
@@ -274,6 +300,7 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
       label: _label,
       previousDrawing: _previousDrawing,
       previousAiImage: _previousAiImage,
+      lastRound: widget.lastRound,
     );
     _run(() => _ai.create(request), 'Creating your image');
   }
@@ -291,11 +318,11 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
     final saved = await _db.saveAiImage(
       title: _title,
       image: chosen.image,
-      sourceSessionTime: widget.source.sessionTime,
-      sourceDrawingIndex: widget.index + 1,
+      sourceSessionTime: widget.linkTo?.$1 ?? widget.source.sessionTime,
+      sourceDrawingIndex: widget.linkTo?.$2 ?? widget.index + 1,
       voiceNotes: _recordedHere,
     );
-    if (mounted) Navigator.of(context).pop(EnhanceOutcome(savedAs: saved));
+    if (mounted) Navigator.of(context).pop(EnhanceOutcome(savedAs: saved, image: chosen.image));
   }
 
   /// Leaving with images not kept, or while one is being made, asks first.

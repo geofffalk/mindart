@@ -38,6 +38,10 @@ class AiRequest {
   final Uint8List? previousDrawing;
   final Uint8List? previousAiImage;
 
+  /// The image kept from this drawing's last round, which the person has
+  /// since painted over (the drawing is that image with their new marks).
+  final Uint8List? lastRound;
+
   const AiRequest({
     required this.drawing,
     this.voiceNotes = const [],
@@ -47,6 +51,7 @@ class AiRequest {
     this.label,
     this.previousDrawing,
     this.previousAiImage,
+    this.lastRound,
   });
 }
 
@@ -406,6 +411,7 @@ class FirebaseAiEnhanceService implements AiEnhanceService {
         png == null ? null : base64Encode(await compute((Uint8List p) => flattenForAi(p, maxSide: 1024), png));
     final previousDrawing = await small(r.previousDrawing);
     final previousAiImage = await small(r.previousAiImage);
+    final lastRound = await small(r.lastRound);
     return _image(await _call('aiCreate', {
       'image': base64Encode(drawing),
       'width': w,
@@ -418,6 +424,7 @@ class FirebaseAiEnhanceService implements AiEnhanceService {
       if (r.label != null) 'label': r.label,
       if (previousDrawing != null) 'previousDrawing': previousDrawing,
       if (previousAiImage != null) 'previousAiImage': previousAiImage,
+      if (lastRound != null) 'lastRound': lastRound,
     }));
   }
 

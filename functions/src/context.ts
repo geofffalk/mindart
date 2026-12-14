@@ -90,6 +90,9 @@ export function imageInput(opts: {
   rule?: PreviousRule;
   previousDrawing?: Img;
   previousAiImage?: Img;
+  /** The image kept from this drawing's previous round, which they have
+   * since painted over (the drawing is that image with their new marks). */
+  lastRound?: Img;
 }): (Img | Txt)[] {
   const out: (Img | Txt)[] = [];
   if (opts.context) out.push({ type: "text", text: opts.context });
@@ -101,6 +104,12 @@ export function imageInput(opts: {
     if (prevDrawing) out.push({ type: "text", text: `Their earlier '${rule.fromLabel}' drawing:` }, prevDrawing);
     if (prevAi) out.push({ type: "text", text: `The image made from their '${rule.fromLabel}' drawing:` }, prevAi);
     out.push({ type: "text", text: "The drawing to turn into an image now:" });
+  } else if (opts.lastRound) {
+    out.push(
+      { type: "text", text: "The image made in their previous round. They have since painted over it; " +
+        "keep its look and build on it, bringing in what they added:" },
+      opts.lastRound,
+      { type: "text", text: "Their picture now (that image with their new marks):" });
   }
   out.push(opts.drawing, { type: "text", text: opts.prompt });
   return out;
