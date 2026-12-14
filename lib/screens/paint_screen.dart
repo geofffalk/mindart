@@ -181,12 +181,38 @@ class _PaintScreenState extends State<PaintScreen> {
   }
 
   
+  /// Once: the colours saved before tools started in a colour of their own
+  /// were plain black (the old default, saved for every tool whenever any
+  /// setting changed): forget those, and the old shared colour, so each
+  /// tool starts in the default again. Colours actually chosen are kept.
+  static Future<void> _forgetOldBlack(SharedPreferences prefs) async {
+    const done = 'tool_colours_v2';
+    if (prefs.getBool(done) ?? false) return;
+    const black = 0xFF000000;
+    // the old single colour, if one was really chosen, goes to the pen
+    // and fill (as it used to seed them)
+    final legacy = prefs.getInt('brush_color');
+    if (legacy != null && legacy != black) {
+      for (final k in const ['pen_color', 'fill_color']) {
+        if (!prefs.containsKey(k)) await prefs.setInt(k, legacy);
+      }
+    }
+    await prefs.remove('brush_color');
+    for (final k in const ['pen_color', 'fill_color', 'basic_color', 'text_color', 'shape_color']) {
+      if (prefs.getInt(k) == black) await prefs.remove(k);
+    }
+    final recent = prefs.getStringList('recent_colors');
+    if (recent != null) {
+      await prefs.setStringList('recent_colors', [for (final v in recent) if (int.tryParse(v) != black) v]);
+    }
+    await prefs.setBool(done, true);
+  }
+
   Future<void> _loadToolSettings() async {
     final prefs = await SharedPreferences.getInstance();
-    // the old single colour seeds both tools
-    final legacy = prefs.getInt('brush_color');
+    await _forgetOldBlack(prefs);
     Color? c(String k) {
-      final v = prefs.getInt(k) ?? legacy;
+      final v = prefs.getInt(k);
       return v == null ? null : Color(v);
     }
     if (!mounted) return;
@@ -228,25 +254,29 @@ class _PaintScreenState extends State<PaintScreen> {
 
   Future<void> _saveToolSettings() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('pen_color', _penColor.toARGB32());
+    // a tool's colour is kept only once one is chosen: a default isn't
+    // pinned (it follows the style, and may change)
+    Future<void> colour(String key, Color c) =>
+        c.toARGB32() == _defaultInk.toARGB32() ? prefs.remove(key) : prefs.setInt(key, c.toARGB32());
+    await colour('pen_color', _penColor);
     await prefs.setDouble('pen_opacity', _penOpacity);
     await prefs.setDouble('pen_size', _penSize);
     await prefs.setString('pen_nib', _penNib.name);
     await prefs.setDouble('pen_smoothing', _penSmoothing);
     await prefs.setString('pen_symmetry', _symmetry.name);
-    await prefs.setInt('fill_color', _fillColor.toARGB32());
+    await colour('fill_color', _fillColor);
     await prefs.setDouble('fill_opacity', _fillOpacity);
     await prefs.setDouble('eraser_size', _eraserSize);
-    await prefs.setInt('basic_color', _basicColor.toARGB32());
+    await colour('basic_color', _basicColor);
     await prefs.setDouble('basic_size', _basicSize);
-    await prefs.setInt('text_color', _textSettings.color.toARGB32());
+    await colour('text_color', _textSettings.color);
     await prefs.setDouble('text_opacity', _textSettings.opacity);
     await prefs.setDouble('text_size', _textSettings.size);
     await prefs.setString('text_font', _textSettings.font.name);
     await prefs.setBool('text_bold', _textSettings.bold);
     await prefs.setBool('text_italic', _textSettings.italic);
     await prefs.setString('shape_kind', _shapeSettings.kind.name);
-    await prefs.setInt('shape_color', _shapeSettings.color.toARGB32());
+    await colour('shape_color', _shapeSettings.color);
     await prefs.setDouble('shape_opacity', _shapeSettings.opacity);
     await prefs.setBool('shape_filled', _shapeSettings.filled);
     await prefs.setDouble('shape_width', _shapeSettings.strokeWidth);
