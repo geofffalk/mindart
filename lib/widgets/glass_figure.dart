@@ -94,6 +94,10 @@ class GlassFigure extends StatefulWidget {
   final bool ground;
   final double groundLevel;
 
+  /// How strongly the horizon glows (1 = full; dimmer once attention has
+  /// moved on from the feet). Changes fade.
+  final double groundGlow;
+
   /// Kept up to date with the sphere's height on the figure, as a fraction
   /// of this widget's height (0 top .. 1 bottom), for things placed beside
   /// the body at that level.
@@ -133,6 +137,7 @@ class GlassFigure extends StatefulWidget {
     this.sphereLevel,
     this.ground = false,
     this.groundLevel = 0.87,
+    this.groundGlow = 1,
   });
 
   @override
@@ -161,8 +166,10 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
   ui.FragmentShader? _shader;
   ui.FragmentShader? _orb; // the sphere: swirling blue mist (mist_orb.frag)
   ui.FragmentShader? _line; // the ground horizon (mist_line.frag)
+  late final AnimationController _groundGlow =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 2500), value: widget.groundGlow);
   late final AnimationController _groundFade =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 2500), value: widget.ground ? 1 : 0);
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 2200), value: widget.ground ? 1 : 0);
   final _images = <String, ui.Image>{};
   final _loading = <String>{};
 
@@ -231,6 +238,7 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
     super.didUpdateWidget(old);
     if (widget.band != null) _band = widget.band;
     if (widget.ground != old.ground) widget.ground ? _groundFade.forward() : _groundFade.reverse();
+    if (widget.groundGlow != old.groundGlow) _groundGlow.animateTo(widget.groundGlow, curve: Curves.easeInOut);
     if (old.fill != widget.fill) {
       _fill.animateTo(widget.fill, curve: Curves.easeInOut);
     }
@@ -256,6 +264,7 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
     _orb?.dispose();
     _line?.dispose();
     _groundFade.dispose();
+    _groundGlow.dispose();
     for (final i in _images.values) {
       i.dispose();
     }
@@ -449,7 +458,7 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
         onPointerUp: _up,
         onPointerCancel: _up,
         child: AnimatedBuilder(
-          animation: Listenable.merge([_fill, _grow, _zoom, _sphereShown, _groundFade]),
+          animation: Listenable.merge([_fill, _grow, _zoom, _sphereShown, _groundFade, _groundGlow]),
           builder: (_, __) => CustomPaint(
             painter: _GlassFigurePainter(
               glassA: _images[_glass(a)],
@@ -489,6 +498,7 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
               zoom: _zoom.value,
               line: _line,
               ground: _groundFade.value,
+              groundGlow: _groundGlow.value,
               groundLevel: widget.groundLevel,
               groundSpan: outer.maxWidth.isFinite ? outer.maxWidth : 0,
             ),
@@ -527,7 +537,7 @@ class _GlassFigurePainter extends CustomPainter {
   /// The ground horizon: its shader, strength (0 = none), height (fraction
   /// of the box) and width (the whole area this figure is centred in).
   final ui.FragmentShader? line;
-  final double ground, groundLevel, groundSpan;
+  final double ground, groundLevel, groundSpan, groundGlow;
 
   _GlassFigurePainter({
     required this.glassA,
@@ -563,6 +573,7 @@ class _GlassFigurePainter extends CustomPainter {
     required this.ground,
     required this.groundLevel,
     required this.groundSpan,
+    required this.groundGlow,
   });
 
   void _image(Canvas canvas, Size size, ui.Image img, double opacity, {BlendMode blend = BlendMode.srcOver}) {
@@ -615,7 +626,8 @@ class _GlassFigurePainter extends CustomPainter {
     f(size.height);
     f(y);
     f(time);
-    f(Curves.easeInOut.transform(ground));
+    f((ground * 4).clamp(0.0, 1.0) * groundGlow); // bright at once: it bursts out
+    f(Curves.easeOutCubic.transform(ground)); // opening from the middle
     for (final col in const [Color(0xFF2EE6FF), Color(0xFF3D7BFF)]) {
       f(col.r);
       f(col.g);

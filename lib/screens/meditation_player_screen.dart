@@ -489,6 +489,13 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   /// session: once only, so going back or on to other steps doesn't repeat it.
   bool _glassArrived = false;
 
+  /// The arrival has finished: the body has settled in place.
+  bool _glassSettled = false;
+
+  /// The event horizon has opened (Body Scan's feet): it stays open for the
+  /// rest of the meditation (user).
+  bool _horizonOpen = false;
+
   /// Inner Lands: the finished drawing the glass figure shows now. Body Scan:
   /// on the step after drawing ("let the image fade"), when it goes into the
   /// body area. Transformation: the latest drawing, in the sphere.
@@ -596,6 +603,9 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
               child: _GlassArrival(
                 travel: !_glassArrived,
                 onArrived: () => _glassArrived = true,
+                onSettled: () {
+                  if (mounted && !_glassSettled) setState(() => _glassSettled = true);
+                },
                 child: GlassFigure(
                 key: const ValueKey('glass-figure'),
                 folder: 'assets/innerlands/figures/${SettingsService().getGender()}',
@@ -605,7 +615,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
                 mistA: const Color(0xFF2EE6FF),
                 mistB: const Color(0xFF3D7BFF),
                 band: region == null ? null : RegionColours.bands[region],
-                fill: region == null ? 0 : 1,
+                // (only once the body has settled from its arrival)
+                fill: region == null || !_glassSettled ? 0 : 1,
                 // thickening in while the region is traced
                 fadeIn: region != null &&
                     (_meditation?.currentSegment.graphic.animationPathIds.contains(region) ?? false),
@@ -615,13 +626,14 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
                 drawingOpacityOf: _glassDrawingOpacity,
                 drawingBackground: AppTheme.sheet,
                 sphereLevel: _sphereLevel,
-                // Body Scan: once the feet have filled, a horizon of mist behind
-                // the body just above the heels (the feet grounded)
-                ground: _glassBodyScan &&
-                    region == 'feet' &&
-                    (!(_meditation?.currentSegment.graphic.animationPathIds.contains('feet') ?? false) ||
-                        _allAnimationsComplete),
+                // Body Scan: the event horizon, behind the body just above the
+                // heels, bursting open as the feet step begins ("Allow your
+                // awareness to move down to both your feet"), once the body has
+                // settled from its arrival
+                ground: _horizonOpen || (_horizonOpen = _glassBodyScan && region == 'feet' && _glassSettled),
                 groundLevel: 0.915,
+                // softer once attention has moved on from the feet
+                groundGlow: region == 'feet' ? 1.0 : 0.4,
                 progressOf: _glassQuickScan ? _routeProgress : null,
                 // the first choice in the choosing step; later long presses
                 // on the body redo it
@@ -675,7 +687,10 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     if (feetFilled && feetPts != null && feetPts.isNotEmpty && outline != null) {
       final ankle = feetPts.where((o) => !isPathBreak(o)).fold<double>(0, (m, o) => o.dy > m ? o.dy : m) - 20; // just above the heel
       final x0 = viewport.left - viewport.width * 0.1, x1 = viewport.right + viewport.width * 0.1;
-      final line = [for (var k = 0; k <= 40; k++) Offset(x0 + (x1 - x0) * k / 40, ankle)];
+      // drawn outward from the middle to both sides (a horizon opening)
+      final mid = (x0 + x1) / 2;
+      final toLeft = [for (var k = 0; k <= 20; k++) Offset(mid + (x0 - mid) * k / 20, ankle)];
+      final toRight = [for (var k = 0; k <= 20; k++) Offset(mid + (x1 - mid) * k / 20, ankle)];
       // drawn across after the feet are traced; already there on later steps
       layers.add(Positioned.fill(
         child: ClipPath(
@@ -686,7 +701,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
             duration: const Duration(milliseconds: 1800),
             curve: Curves.easeInOut,
             builder: (context, p, _) => Stack(children: [
-              _pencilLayer(line, viewport, stroke: PencilStroke.region, color: _ink, width: 2.2, progress: p),
+              _pencilLayer(toLeft, viewport, stroke: PencilStroke.region, color: _ink, width: 2.2, progress: p),
+              _pencilLayer(toRight, viewport, stroke: PencilStroke.region, color: _ink, width: 2.2, progress: p),
             ]),
           ),
         ),
@@ -2562,8 +2578,10 @@ class _BlueCirclePainter extends CustomPainter {
 class _GlassArrival extends StatefulWidget {
   final bool travel;
   final VoidCallback onArrived;
+  /// When it has finished growing (at once without [travel]).
+  final VoidCallback onSettled;
   final Widget child;
-  const _GlassArrival({required this.travel, required this.onArrived, required this.child});
+  const _GlassArrival({required this.travel, required this.onArrived, required this.onSettled, required this.child});
 
   @override
   State<_GlassArrival> createState() => _GlassArrivalState();
@@ -2583,7 +2601,13 @@ class _GlassArrivalState extends State<_GlassArrival> with SingleTickerProviderS
       // counted as arrived at once: a rebuild mid-way, or going back,
       // shows it in place
       widget.onArrived();
-      _c.forward();
+      _c.forward().whenComplete(() {
+        if (mounted) widget.onSettled();
+      });
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onSettled();
+      });
     }
   }
 
