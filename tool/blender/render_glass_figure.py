@@ -10,6 +10,10 @@ Run (Blender 5.x, the bundle from blender.org/download/demo-files):
   Blender -b --factory-startup --disable-autoexec --python tool/blender/render_glass_figure.py -- \
       <human_base_meshes_bundle.blend> <out_dir> <woman|man> [frames=48] [first=0] [last=frames-1] [what=glass,mask]
 
+what: any of glass, mask (region maps), path (Quick Scan route maps,
+path_###.png, on the CPU), mesh (body.json, the light body + camera for the
+Transformation sphere; `mesh` alone exits after writing it).
+
 Writes <out_dir>/glass_###.png (RGBA) and <out_dir>/heart_###.png (the region's
 silhouette; tool/convert_figure_frames.py trims it to the body outline).
 """
@@ -280,8 +284,139 @@ scene.render.resolution_x, scene.render.resolution_y = 600, 1100
 scene.render.image_settings.file_format = 'PNG'
 scene.render.image_settings.color_mode = 'RGBA'
 
+
+
+def path_values():
+    """Each vertex's place on Quick Scan's route through the body, 0..1:
+    feet up the legs and torso to the shoulders (0..0.55), then down both
+    arms to the fingertips (0.55..0.8), then the neck up to the crown
+    (0.8..1). Stored as the colour attribute 'pathv'."""
+    me = body.data
+    H = HEIGHT
+    # the gap between torso and arms, from slices between hips and armpits
+    torso_max, arm_min = 0.0, 9.0
+    for f in [0.58 + 0.02 * k for k in range(8)]:
+        xs = sorted(abs(v.co.x) for v in me.vertices if abs(v.co.z / H - f) < 0.006)
+        best = max(((xs[i + 1] - xs[i], i) for i in range(len(xs) - 1) if xs[i] > 0.06), default=None)
+        if best and best[0] > 0.03:
+            torso_max = max(torso_max, xs[best[1]])
+            arm_min = min(arm_min, xs[best[1] + 1])
+    cut = (torso_max + arm_min) / 2
+    neck = 0.835
+    joint = Vector((cut, 0.0, 0.80 * H))
+    # the arms: the parts beyond the cut joined to each side's fingertips
+    out = [abs(v.co.x) > cut and v.co.z / H < neck for v in me.vertices]
+    nbr = [[] for _ in me.vertices]
+    for e in me.edges:
+        a, b = e.vertices
+        if out[a] and out[b]:
+            nbr[a].append(b); nbr[b].append(a)
+    arm = [False] * len(out)
+    # (the man's mesh has a stray loose vertex out at x = 2.3 m: ignore it)
+    real = [v for v in me.vertices if abs(v.co.x) < 0.8 and v.co.z > 0.2 * H]
+    for tip in (max(real, key=lambda v: v.co.x), min(real, key=lambda v: v.co.x)):
+        stack = [tip.index]
+        arm[tip.index] = True
+        while stack:
+            for n in nbr[stack.pop()]:
+                if not arm[n]:
+                    arm[n] = True; stack.append(n)
+    tip = max(real, key=lambda v: v.co.x)
+    reach = (Vector((abs(tip.co.x), tip.co.y, tip.co.z)) - joint).length
+    vals = []
+    for v, a in zip(me.vertices, arm):
+        z = v.co.z / H
+        if a:
+            d = (Vector((abs(v.co.x), v.co.y, v.co.z)) - joint).length / reach
+            vals.append(0.55 + 0.25 * min(1.0, d))
+        elif z < neck:
+            vals.append(0.55 * max(0.0, z) / neck)
+        else:
+            vals.append(0.8 + 0.2 * min(1.0, (z - neck) / (1 - neck)))
+    print('path: torso/arm cut', round(cut, 3), 'arm reach', round(reach, 3))
+    attr = me.color_attributes.new('pathv', 'FLOAT_COLOR', 'POINT')
+    for i, val in enumerate(vals):
+        attr.data[i].color = (val, val, val, 1.0)
+    m = bpy.data.materials.new('path')
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    at = nt.nodes.new('ShaderNodeAttribute')
+    at.attribute_name = 'pathv'
+    em = nt.nodes.new('ShaderNodeEmission')
+    out = nt.nodes.new('ShaderNodeOutputMaterial')
+    nt.links.new(at.outputs['Color'], em.inputs['Color'])
+    nt.links.new(em.outputs[0], out.inputs['Surface'])
+    return m
+
+
+def export_mesh():
+    """A light copy of the body (about 1000 triangles) for the app's ray
+    test, with the camera, so the app can project body points onto frames.
+    Body space: metres, z up from the soles, turning about the z axis."""
+    import bmesh, json
+    from bpy_extras.object_utils import world_to_camera_view
+    dg = bpy.context.evaluated_depsgraph_get()
+    bm = bmesh.new()
+    bm.from_mesh(body.data)
+    bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    tmp = bpy.data.meshes.new('lo')
+    bm.to_mesh(tmp)
+    bm.free()
+    lo = bpy.data.objects.new('lo', tmp)
+    scene.collection.objects.link(lo)
+    dec = lo.modifiers.new('dec', 'DECIMATE')
+    dec.ratio = 1000 / max(1, len(tmp.polygons))
+    lo_eval = lo.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    me = lo_eval.to_mesh()
+    me.calc_loop_triangles()
+    keep = [abs(v.co.x) < 0.8 for v in me.vertices]  # no stray vertices
+    index = {}
+    verts = []
+    for v, k in zip(me.vertices, keep):
+        if k:
+            index[v.index] = len(verts)
+            verts.append([round(c, 4) for c in v.co])
+    tris = [[index[i] for i in t.vertices] for t in me.loop_triangles if all(keep[i] for i in t.vertices)]
+    W, Hp = scene.render.resolution_x, scene.render.resolution_y
+    cd = cam.data
+    sensor = cd.sensor_width  # AUTO fit: the sensor spans the larger side
+    f = cd.lens / sensor * max(W, Hp)
+    data = {'width': W, 'height': Hp, 'focal': f,
+            'camera': list(cam.location), 'frames': FRAMES,
+            'height_m': HEIGHT, 'vertices': verts, 'triangles': tris}
+    # check the app's projection against Blender's own, at a turned frame
+    body.rotation_euler = (0, 0, 2 * math.pi * 37 / FRAMES)
+    bpy.context.view_layer.update()
+    worst = 0.0
+    for v in list(body.data.vertices)[::997]:
+        w = body.matrix_world @ v.co
+        c = world_to_camera_view(scene, cam, w)
+        bx, by = c.x * W, (1 - c.y) * Hp
+        th = 2 * math.pi * 37 / FRAMES
+        x = v.co.x * math.cos(th) - v.co.y * math.sin(th)
+        y = v.co.x * math.sin(th) + v.co.y * math.cos(th)
+        d = y - cam.location.y
+        ax = W / 2 + f * (x - cam.location.x) / d
+        ay = Hp / 2 - f * (v.co.z - cam.location.z) / d
+        worst = max(worst, abs(ax - bx), abs(ay - by))
+    print('mesh: %d verts %d tris, projection check worst %.3f px' % (len(verts), len(tris), worst))
+    body.rotation_euler = (0, 0, 0)
+    with open(os.path.join(OUT, 'body.json'), 'w') as fh:
+        json.dump(data, fh, separators=(',', ':'))
+    lo_eval.to_mesh_clear()
+    bpy.data.objects.remove(lo)
+
 glass = glass_material()
 masks = {name: region_object(name, *v) for name, v in REGIONS.items()}
+pathm = path_values() if 'path' in WHAT else None
+if 'mesh' in WHAT:
+    export_mesh()
+if WHAT == ['mesh']:
+    sys.exit(0)
+if WHAT == ['path']:
+    # light work: the CPU, leaving the GPU to any glass render
+    scene.cycles.device = 'CPU'
 
 for i in range(FIRST, LAST + 1):
     body.rotation_euler = (0, 0, 2 * math.pi * i / FRAMES)
@@ -305,5 +440,17 @@ for i in range(FIRST, LAST + 1):
         for obj in masks.values():
             obj.hide_render = True
         body.hide_render = False
+    if 'path' in WHAT:
+        body.data.materials.clear(); body.data.materials.append(pathm)
+        for l in lights:
+            l.hide_render = True
+        scene.view_settings.view_transform = 'Raw'
+        scene.render.dither_intensity = 0
+        scene.render.image_settings.color_depth = '16'
+        scene.cycles.samples, scene.cycles.use_denoising = 16, False
+        scene.render.filepath = os.path.join(OUT, 'path_%03d.png' % i)
+        bpy.ops.render.render(write_still=True)
+        scene.render.image_settings.color_depth = '8'
+        scene.view_settings.view_transform = 'AgX'
     print('FRAME', i)
 print('DONE')

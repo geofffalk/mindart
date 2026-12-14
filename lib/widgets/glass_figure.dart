@@ -1,16 +1,26 @@
+import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
+import '../config/region_colours.dart';
+import '../models/body_model.dart';
+
 /// InnerLands' glass figure: pre-rendered turntable frames (Blender, see
 /// tool/blender/render_glass_figure.py) that turn slowly, with swirling
-/// mist (shaders/mist.frag) inside a body region, screen-blended over the
-/// glass so it glows within it; each frame's region map keeps it in place
-/// as the figure turns.
+/// mist (shaders/mist.frag) screen-blended over the glass so it glows
+/// within it; each frame's map keeps the mist in place as the figure turns.
+///
+/// The mist either fills a body [region] (its maps <region>_###.png), or,
+/// with [progress], travels along Quick Scan's route through the body
+/// (maps path_###.png: feet, legs, torso, shoulders, arms, neck, head,
+/// crown). With [placeSphere], pressing and holding on the body grows a
+/// sphere inside it, at the tapped spot, which then turns with the body.
 class GlassFigure extends StatefulWidget {
-  /// Asset folder holding glass_000.webp... and <region>_000.png...
+  /// Asset folder holding glass_000.webp..., the maps and body.json.
   final String folder;
   final int frames;
 
@@ -19,9 +29,25 @@ class GlassFigure extends StatefulWidget {
 
   /// 0 = no mist, 1 = filled; changes animate.
   final double fill;
+
+  /// Route mode: how far along Quick Scan's route the mist has travelled
+  /// (0..1). Null = off. Set by the caller every frame (not animated here).
+  final double? progress;
+
+  /// Or asked each frame (e.g. from a meditation's step clock); wins over
+  /// [progress]. Returning null = no mist.
+  final double? Function()? progressOf;
+
   final Duration turn;
   final Color mistA;
   final Color mistB;
+
+  /// Press and hold on the body to grow a sphere inside it.
+  final bool placeSphere;
+  final Color sphereColor;
+
+  /// The sphere's centre (body space, metres) and radius, on release.
+  final void Function(Vec3 centre, double radius)? onSphere;
 
   /// Frame image size (all frames the same).
   final Size frameSize;
@@ -32,9 +58,14 @@ class GlassFigure extends StatefulWidget {
     this.frames = 240,
     this.region,
     this.fill = 0,
+    this.progress,
+    this.progressOf,
     this.turn = const Duration(seconds: 36),
     this.mistA = const Color(0xFFFF4FA3), // rose / neon pink
     this.mistB = const Color(0xFFA66BFF), // violet
+    this.placeSphere = false,
+    this.sphereColor = const Color(0xFF5AB4FF),
+    this.onSphere,
     this.frameSize = const Size(600, 1100),
   });
 
@@ -45,20 +76,89 @@ class GlassFigure extends StatefulWidget {
 class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin {
   late final Ticker _ticker;
   Duration _elapsed = Duration.zero;
-  double _dragFrames = 0;
+  Duration _lastTick = Duration.zero;
+
+  /// The turn, in frames: advanced each tick at [_speed] (0 = paused,
+  /// 1 = a full turn per [GlassFigure.turn]), plus any dragging.
+  late double _spin = _clock.elapsedMicroseconds / widget.turn.inMicroseconds * widget.frames;
+
+  /// One clock for every glass figure, so a figure rebuilt between steps
+  /// carries on turning from where it was.
+  static final Stopwatch _clock = Stopwatch()..start();
+  double _speed = 1;
   late final AnimationController _fill =
       AnimationController(vsync: this, duration: const Duration(seconds: 4), value: widget.fill);
 
   ui.FragmentShader? _shader;
+  ui.Image? _palette;
   final _images = <String, ui.Image>{};
   final _loading = <String>{};
+
+  // the sphere
+  BodyModel? _body;
+  Vec3? _sphere;
+  late final AnimationController _grow =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 2500));
+  Offset? _downAt;
+  bool _pressing = false;
+  bool _dragging = false;
+  Timer? _holdTimer;
+
+  /// Mind Art's press-and-hold growth (16 -> 120 px on a ~1.7 m figure
+  /// about 1400 px tall, eased) in body terms.
+  double get _radius => 0.02 + 0.13 * Curves.easeOut.transform(_grow.value);
 
   @override
   void initState() {
     super.initState();
-    _ticker = createTicker((e) => setState(() => _elapsed = e))..start();
+    _ticker = createTicker(_tick)..start();
     ui.FragmentProgram.fromAsset('shaders/mist.frag').then((p) {
       if (mounted) setState(() => _shader = p.fragmentShader());
+    });
+    _makePalette();
+    if (widget.placeSphere) _loadBody();
+  }
+
+  void _tick(Duration e) {
+    final dt = (e - _lastTick).inMicroseconds / 1e6;
+    _lastTick = e;
+    // ease the turning to a stop while pressed, and gently back after
+    final target = _pressing ? 0.0 : 1.0;
+    _speed += (target - _speed) * (1 - math.exp(-dt * (_pressing ? 12 : 1.5)));
+    _spin += dt * _speed * widget.frames / (widget.turn.inMicroseconds / 1e6);
+    setState(() => _elapsed = e);
+  }
+
+  Future<void> _loadBody() async {
+    try {
+      final model = BodyModel.fromJson(await rootBundle.loadString('${widget.folder}/body.json'));
+      if (mounted) setState(() => _body = model);
+    } catch (e) {
+      debugPrint('Glass figure: no body model in ${widget.folder}: $e');
+    }
+  }
+
+  /// The route's colours, 64 steps, as a 64 x 2 image (row 0 main, row 1
+  /// second shade) for the shader.
+  void _makePalette() {
+    const n = 64;
+    final px = Uint8List(n * 2 * 4);
+    for (var row = 0; row < 2; row++) {
+      for (var i = 0; i < n; i++) {
+        final c = RegionColours.alongRoute(i / (n - 1), second: row == 1);
+        final o = (row * n + i) * 4;
+        px[o] = (c.r * 255).round();
+        px[o + 1] = (c.g * 255).round();
+        px[o + 2] = (c.b * 255).round();
+        px[o + 3] = 255;
+      }
+    }
+    ui.decodeImageFromPixels(px, n, 2, ui.PixelFormat.rgba8888, (img) {
+      if (mounted) {
+        setState(() => _palette = img);
+      } else {
+        img.dispose();
+      }
     });
   }
 
@@ -68,13 +168,17 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
     if (old.fill != widget.fill) {
       _fill.animateTo(widget.fill, curve: Curves.easeInOut);
     }
+    if (widget.placeSphere && _body == null) _loadBody();
   }
 
   @override
   void dispose() {
     _ticker.dispose();
     _fill.dispose();
+    _grow.dispose();
+    _holdTimer?.cancel();
     _shader?.dispose();
+    _palette?.dispose();
     for (final i in _images.values) {
       i.dispose();
     }
@@ -83,13 +187,20 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
 
   /// Where in the turn we are, in frames (fractional).
   double get _position {
-    final turns = _elapsed.inMicroseconds / widget.turn.inMicroseconds;
-    final p = (turns * widget.frames + _dragFrames) % widget.frames;
+    final p = _spin % widget.frames;
     return p < 0 ? p + widget.frames : p;
   }
 
+  /// Route mode (Quick Scan): `progressOf` (which may switch the mist off
+  /// by returning null) or `progress`.
+  bool get _route => widget.progressOf != null || widget.progress != null;
+  double? get _progress => widget.progressOf != null ? widget.progressOf!() : widget.progress;
+
+  String get _mapName => _route ? 'path' : (widget.region ?? '');
+  bool get _hasMaps => _route || widget.region != null;
+
   String _glass(int i) => '${widget.folder}/glass_${i.toString().padLeft(3, '0')}.webp';
-  String _map(int i) => '${widget.folder}/${widget.region}_${i.toString().padLeft(3, '0')}.png';
+  String _map(int i) => '${widget.folder}/${_mapName}_${i.toString().padLeft(3, '0')}.png';
 
   /// Loads the frames around [i] and lets go of the rest (memory stays small).
   void _keepNear(int i) {
@@ -97,7 +208,7 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
     for (var d = -4; d <= 14; d++) {
       final k = (i + d) % widget.frames;
       want.add(_glass(k < 0 ? k + widget.frames : k));
-      if (widget.region != null) want.add(_map(k < 0 ? k + widget.frames : k));
+      if (_hasMaps) want.add(_map(k < 0 ? k + widget.frames : k));
     }
     for (final path in want) {
       if (_images.containsKey(path) || _loading.contains(path)) continue;
@@ -132,6 +243,53 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
     return null;
   }
 
+  /// The frame position actually on screen (set in build).
+  double _shown = 0;
+
+  // touch: a quick sideways move turns the figure; holding still grows a
+  // sphere (with placeSphere) where the finger is
+  void _down(PointerDownEvent e) {
+    _downAt = e.localPosition;
+    _pressing = true;
+    _dragging = false;
+    _holdTimer?.cancel();
+    if (!widget.placeSphere) return;
+    _holdTimer = Timer(const Duration(milliseconds: 180), () {
+      if (!mounted || !_pressing || _dragging) return;
+      final body = _body;
+      final size = context.size;
+      if (body == null || size == null) return;
+      final k = widget.frameSize.width / size.width;
+      final p = body.inside(_downAt! * k, body.angleAt(_shown));
+      if (p == null) return; // off the body
+      setState(() => _sphere = p);
+      _grow.forward(from: 0);
+    });
+  }
+
+  void _move(PointerMoveEvent e) {
+    if (_downAt == null) return;
+    if (!_dragging && !_grow.isAnimating && (e.localPosition - _downAt!).distance > 10) {
+      _dragging = true;
+      _holdTimer?.cancel();
+    }
+    if (_dragging) {
+      final w = context.size?.width ?? 1;
+      _spin -= e.delta.dx / w * widget.frames * 0.6;
+    }
+  }
+
+  void _up(PointerEvent e) {
+    _holdTimer?.cancel();
+    final grew = _grow.isAnimating;
+    _grow.stop();
+    _pressing = false;
+    _downAt = null;
+    final s = _sphere;
+    if (s != null && grew) widget.onSphere?.call(s, _radius);
+    _dragging = false;
+  }
+
   @override
   Widget build(BuildContext context) {
     final pos = _position;
@@ -145,28 +303,37 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
       b = a;
       t = 0;
     }
+    _shown = a + t;
+    final sphere = _sphere;
+    final body = _body;
+    final sp = sphere != null && body != null ? body.project(sphere, body.angleAt(_shown)) : null;
     return AspectRatio(
       aspectRatio: widget.frameSize.width / widget.frameSize.height,
-      child: GestureDetector(
-        // drag sideways to turn the figure
-        onHorizontalDragUpdate: (d) {
-          final w = context.size?.width ?? 1;
-          setState(() => _dragFrames -= d.delta.dx / w * widget.frames * 0.6);
-        },
+      child: Listener(
+        onPointerDown: _down,
+        onPointerMove: _move,
+        onPointerUp: _up,
+        onPointerCancel: _up,
         child: AnimatedBuilder(
-          animation: _fill,
+          animation: Listenable.merge([_fill, _grow]),
           builder: (_, __) => CustomPaint(
             painter: _GlassFigurePainter(
               glassA: _images[_glass(a)],
               glassB: _images[_glass(b)],
-              mapA: widget.region == null ? null : _images[_map(a)],
-              mapB: widget.region == null ? null : _images[_map(b)],
+              mapA: _hasMaps ? _images[_map(a)] : null,
+              mapB: _hasMaps ? _images[_map(b)] : null,
+              palette: _palette,
               t: t,
               shader: _shader,
               time: _elapsed.inMicroseconds / 1e6,
-              fill: _fill.value,
+              fill: _route ? (_progress == null ? 0 : 1) : _fill.value,
+              progress: _route ? (_progress ?? 0) : null,
               mistA: widget.mistA,
               mistB: widget.mistB,
+              frameWidth: widget.frameSize.width,
+              sphere: sp,
+              sphereRadius: _radius,
+              sphereColor: widget.sphereColor,
             ),
           ),
         ),
@@ -176,22 +343,33 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
 }
 
 class _GlassFigurePainter extends CustomPainter {
-  final ui.Image? glassA, glassB, mapA, mapB;
+  final ui.Image? glassA, glassB, mapA, mapB, palette;
   final double t, time, fill;
+  final double? progress;
   final ui.FragmentShader? shader;
   final Color mistA, mistB;
+  final double frameWidth;
+  final Projected? sphere;
+  final double sphereRadius;
+  final Color sphereColor;
 
   _GlassFigurePainter({
     required this.glassA,
     required this.glassB,
     required this.mapA,
     required this.mapB,
+    required this.palette,
     required this.t,
     required this.shader,
     required this.time,
     required this.fill,
+    required this.progress,
     required this.mistA,
     required this.mistB,
+    required this.frameWidth,
+    required this.sphere,
+    required this.sphereRadius,
+    required this.sphereColor,
   });
 
   void _image(Canvas canvas, Size size, ui.Image img, double opacity, {BlendMode blend = BlendMode.srcOver}) {
@@ -227,7 +405,9 @@ class _GlassFigurePainter extends CustomPainter {
     // glass's own shading and edges still show through the mist
     final s = shader;
     final ma = mapA, mb = mapB ?? mapA;
-    if (s != null && ma != null && mb != null && fill > 0.001) {
+    final route = progress;
+    final ready = route == null || (palette != null && route > 0);
+    if (s != null && ma != null && mb != null && fill > 0.001 && ready) {
       var i = 0;
       void f(double v) => s.setFloat(i++, v);
       f(size.width);
@@ -242,8 +422,10 @@ class _GlassFigurePainter extends CustomPainter {
       }
       f(1 / ma.width);
       f(1 / ma.height);
+      f(route ?? -1);
       s.setImageSampler(0, ma);
       s.setImageSampler(1, mb);
+      s.setImageSampler(2, palette ?? ma);
       canvas.drawRect(
         Offset.zero & size,
         Paint()
@@ -251,6 +433,42 @@ class _GlassFigurePainter extends CustomPainter {
           ..blendMode = BlendMode.screen,
       );
     }
+
+    final sp = sphere;
+    if (sp != null) _sphere(canvas, size, sp);
+  }
+
+  /// A glowing sphere inside the glass: lit from the upper left, with a
+  /// soft halo; dimmer when it's on the far side of the body.
+  void _sphere(Canvas canvas, Size size, Projected sp) {
+    final k = size.width / frameWidth;
+    final c = sp.at * k;
+    final r = sphereRadius * sp.scale * k;
+    if (r <= 0.5) return;
+    final light = 1 - 0.45 * ((sp.back + 0.2) / 0.8).clamp(0.0, 1.0);
+    final col = sphereColor;
+    Color o(Color x, double a) => x.withValues(alpha: a * light);
+    canvas.drawCircle(
+      c,
+      r * 1.7,
+      Paint()
+        ..blendMode = BlendMode.screen
+        ..shader = RadialGradient(colors: [o(col, 0.45), o(col, 0.0)]).createShader(
+          Rect.fromCircle(center: c, radius: r * 1.7),
+        ),
+    );
+    canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..blendMode = BlendMode.screen
+        ..shader = RadialGradient(
+          center: const Alignment(-0.35, -0.4),
+          radius: 1.15,
+          colors: [o(Colors.white, 0.95), o(col, 0.85), o(col, 0.45), o(col, 0.15)],
+          stops: const [0, 0.35, 0.8, 1],
+        ).createShader(Rect.fromCircle(center: c, radius: r)),
+    );
   }
 
   @override

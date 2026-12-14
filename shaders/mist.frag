@@ -4,6 +4,12 @@
 // feathered edge) to a region map rendered from the 3D figure. Two maps
 // (neighbouring turntable frames) are blended so the region follows the
 // figure smoothly as it turns. Output is premultiplied.
+//
+// Route mode (uProgress >= 0, Quick Scan): the maps hold each body pixel's
+// place on a route through the body (grey 0 = feet .. 1 = crown, alpha =
+// the body); the mist fills everything up to uProgress, with a wispy
+// leading edge, coloured along the route from uPalette (row 0 main colour,
+// row 1 second colour).
 #version 460 core
 #include <flutter/runtime_effect.glsl>
 
@@ -15,7 +21,9 @@ uniform vec3 uColorA;    // mist colours (0..1)
 uniform vec3 uColorB;
 uniform vec2 uTexel;     // 1 / map size, for the feathered edge
 uniform sampler2D uMaskA;
+uniform float uProgress; // route mode: how far along (0..1); < 0 = region mode
 uniform sampler2D uMaskB;
+uniform sampler2D uPalette;
 
 out vec4 fragColor;
 
@@ -69,6 +77,16 @@ void main() {
   vec2 frag = FlutterFragCoord().xy;
   vec2 uv = frag / uSize;
   float m = maskAt(uv);
+  // route mode: nothing beyond the leading edge (cheap test first)
+  float route = 0.0;
+  if (uProgress >= 0.0 && m > 0.001) {
+    vec4 a = texture(uMaskA, uv);
+    vec4 b = texture(uMaskB, uv);
+    float va = a.a > 0.01 ? a.r / a.a : -1.0;
+    float vb = b.a > 0.01 ? b.r / b.a : -1.0;
+    route = va < 0.0 ? vb : (vb < 0.0 ? va : mix(va, vb, uMix));
+    if (route < 0.0 || route > uProgress + 0.03) m = 0.0;
+  }
   if (m <= 0.001 || uFill <= 0.001) {
     fragColor = vec4(0.0);
     return;
@@ -89,9 +107,18 @@ void main() {
 
   // filling: the mist thickens in, the densest wisps first
   float fill = smoothstep(1.0 - uFill * 1.25, 1.0 - uFill * 1.25 + 0.35, f + 0.25);
+  vec3 ca = uColorA;
+  vec3 cb = uColorB;
+  if (uProgress >= 0.0) {
+    // the leading edge: wisps run a little ahead, the rest follows
+    float edge = uProgress - route + (f - 0.5) * 0.05;
+    fill *= smoothstep(-0.005, 0.02, edge);
+    ca = texture(uPalette, vec2(route, 0.25)).rgb;
+    cb = texture(uPalette, vec2(route, 0.75)).rgb;
+  }
   float alpha = clamp(m * (0.25 + density * 1.1) * fill, 0.0, 1.0);
 
-  vec3 col = mix(uColorA, uColorB, smoothstep(0.2, 0.9, r.x));
+  vec3 col = mix(ca, cb, smoothstep(0.2, 0.9, r.x));
   col = mix(col, vec3(1.0, 0.92, 0.97), 0.45 * smoothstep(0.62, 0.95, f));  // glowing cores
   fragColor = vec4(col * alpha, alpha);
 }

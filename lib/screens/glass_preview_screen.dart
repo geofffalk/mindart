@@ -18,8 +18,16 @@ class GlassPreviewScreen extends StatefulWidget {
   State<GlassPreviewScreen> createState() => _GlassPreviewScreenState();
 }
 
-class _GlassPreviewScreenState extends State<GlassPreviewScreen> {
+class _GlassPreviewScreenState extends State<GlassPreviewScreen> with SingleTickerProviderStateMixin {
   bool _filled = false;
+
+  /// What to try: the heart's mist, Quick Scan's travelling mist, or the
+  /// Transformation sphere.
+  String _mode = 'heart';
+
+  /// Quick Scan's mist, sped up here (the meditation takes the tracing time).
+  late final AnimationController _scan =
+      AnimationController(vsync: this, duration: const Duration(seconds: 45));
 
   /// Which figure: from Settings (Biological Form), switchable here.
   late String _who = SettingsService().getGender();
@@ -48,6 +56,7 @@ class _GlassPreviewScreenState extends State<GlassPreviewScreen> {
   @override
   void dispose() {
     SchedulerBinding.instance.removeTimingsCallback(_onTimings);
+    _scan.dispose();
     super.dispose();
   }
 
@@ -73,17 +82,36 @@ class _GlassPreviewScreenState extends State<GlassPreviewScreen> {
             children: [
               Expanded(
                 child: Center(
-                  child: GlassFigure(
-                    key: ValueKey(_who),
-                    folder: 'assets/innerlands/figures/$_who',
-                    frames: 240,
-                    region: 'heart',
-                    mistA: RegionColours.of('heart').main,
-                    mistB: RegionColours.of('heart').second,
-                    fill: _filled ? 1 : 0,
+                  child: AnimatedBuilder(
+                    animation: _scan,
+                    builder: (_, __) => GlassFigure(
+                      key: ValueKey('$_who $_mode'),
+                      folder: 'assets/innerlands/figures/$_who',
+                      frames: 240,
+                      region: _mode == 'heart' ? 'heart' : null,
+                      progress: _mode == 'scan' ? _scan.value : null,
+                      placeSphere: _mode == 'sphere',
+                      mistA: RegionColours.of('heart').main,
+                      mistB: RegionColours.of('heart').second,
+                      fill: _filled ? 1 : 0,
+                    ),
                   ),
                 ),
+                ),
+              SegmentedButton<String>(
+                segments: const [
+                  ButtonSegment(value: 'heart', label: Text('Heart')),
+                  ButtonSegment(value: 'scan', label: Text('Quick Scan')),
+                  ButtonSegment(value: 'sphere', label: Text('Sphere')),
+                ],
+                selected: {_mode},
+                showSelectedIcon: false,
+                onSelectionChanged: (v) {
+                  setState(() => _mode = v.first);
+                  if (_mode == 'scan') _scan.forward(from: 0);
+                },
               ),
+              const SizedBox(height: 8),
               SegmentedButton<String>(
                 segments: const [
                   ButtonSegment(value: 'woman', label: Text('Woman')),
@@ -103,8 +131,16 @@ class _GlassPreviewScreenState extends State<GlassPreviewScreen> {
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
                   ),
-                  onPressed: () => setState(() => _filled = !_filled),
-                  child: Text(_filled ? 'Clear the mist' : 'Fill the heart with mist'),
+                  onPressed: switch (_mode) {
+                    'heart' => () => setState(() => _filled = !_filled),
+                    'scan' => () => _scan.forward(from: 0),
+                    _ => null,
+                  },
+                  child: Text(switch (_mode) {
+                    'heart' => _filled ? 'Clear the mist' : 'Fill the heart with mist',
+                    'scan' => 'Scan again',
+                    _ => 'Turn, then press and hold on the body',
+                  }),
                 ),
               ),
             ],

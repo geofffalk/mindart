@@ -3,11 +3,16 @@
 glass_###.png -> glass_###.webp (lossy with alpha, much smaller)
 <region>_###.png -> <region>_###.png at half size, alpha only (the mist's
 edge is feathered anyway)
+path_###.png -> path_###.png at half size, grey = place on Quick Scan's
+route through the body (0 feet .. 1 crown), alpha = the body; not blurred
+(the values must stay true)
+body.json -> copied (the light body for the Transformation sphere)
 
 Run:  python tool/convert_figure_frames.py <render_dir> assets/innerlands/figures/<woman|man>
 Needs: pillow.
 """
 import os
+import shutil
 import sys
 
 from PIL import Image, ImageChops, ImageFilter
@@ -16,10 +21,20 @@ src, dst = sys.argv[1], sys.argv[2]
 os.makedirs(dst, exist_ok=True)
 total = 0
 for name in sorted(os.listdir(src)):
+    if name == 'body.json':
+        out = os.path.join(dst, name)
+        shutil.copyfile(os.path.join(src, name), out)
+        total += os.path.getsize(out)
+        continue
     if not name.endswith('.png'):
         continue
     img = Image.open(os.path.join(src, name)).convert('RGBA')
-    if name.startswith('glass_'):
+    if name.startswith('path_'):
+        la = Image.merge('LA', (img.getchannel('R'), img.getchannel('A')))
+        la = la.resize((img.width // 2, img.height // 2), Image.LANCZOS)
+        out = os.path.join(dst, name)
+        la.save(out, optimize=True)
+    elif name.startswith('glass_'):
         out = os.path.join(dst, name[:-4] + '.webp')
         img.save(out, 'WEBP', quality=86, method=6)
     else:

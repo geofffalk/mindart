@@ -1,0 +1,60 @@
+import 'dart:io';
+import 'dart:math' as math;
+import 'dart:ui';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mindart_flutter/models/body_model.dart';
+
+void main() {
+  for (final who in ['woman', 'man']) {
+    final body = BodyModel.fromJson(File('assets/innerlands/figures/$who/body.json').readAsStringSync());
+
+    test('$who: the body stands in the middle of the frame', () {
+      final mid = body.project(const Vec3(0, 0, 0.9), 0);
+      expect(mid.at.dx, closeTo(body.width / 2, 1));
+      expect(mid.at.dy, inInclusiveRange(0, body.height));
+      // the soles near the bottom, the crown near the top
+      final feet = body.project(const Vec3(0, 0, 0), 0).at.dy;
+      expect(feet, greaterThan(body.height * 0.8));
+    });
+
+    test('$who: a spot pressed on the body is found inside it, under the finger, at any turn', () {
+      var found = 0;
+      for (final turn in [0.0, 0.7, math.pi / 2, 2.5, math.pi, 4.4]) {
+        for (final at in const [Offset(300, 380), Offset(300, 520), Offset(300, 700), Offset(300, 180)]) {
+          final p = body.inside(at, turn);
+          if (p == null) continue;
+          found++;
+          // seen from the same turn it is exactly under the finger
+          final back = body.project(p, turn).at;
+          expect((back - at).distance, lessThan(0.5), reason: '$turn $at');
+          // and it is inside the body (trunk, or an arm at the side), not out in front
+          expect(math.sqrt(p.x * p.x + p.y * p.y), lessThan(0.5), reason: '$p');
+          expect(p.z, inInclusiveRange(0, 1.8));
+        }
+      }
+      expect(found, greaterThan(18)); // the trunk and head are hit from every side
+    });
+
+    test('$who: off the body there is nothing', () {
+      expect(body.inside(const Offset(20, 550), 0), isNull);
+      expect(body.inside(const Offset(300, 15), 0), isNull);
+    });
+
+    test('$who: a point inside turns with the body (front, side, behind)', () {
+      // a point in the arm, found from the side, away from the turning axis
+      final p = body.inside(const Offset(300, 520), math.pi / 2)!;
+      final r = math.sqrt(p.x * p.x + p.y * p.y);
+      expect(r, greaterThan(0.2));
+      // facing the camera at one turn, on the far side half a turn later
+      final near = body.project(p, math.atan2(p.x, p.y) + math.pi); // turned toward the camera
+      final far = body.project(p, math.atan2(p.x, p.y));
+      expect(near.back, lessThan(-0.5));
+      expect(far.back, greaterThan(0.5));
+      expect(near.scale, greaterThan(far.scale)); // nearer looks bigger
+      // a point in the middle of the chest stays in the middle
+      final c = body.inside(const Offset(300, 380), 0)!;
+      expect(body.project(c, 1.3).back.abs(), lessThan(0.3));
+    });
+  }
+}

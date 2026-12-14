@@ -7,6 +7,7 @@ import 'dart:typed_data';
 import '../config/flavor.dart';
 import '../widgets/space_backdrop.dart';
 import '../widgets/constellation_figure.dart';
+import '../widgets/glass_figure.dart';
 import '../services/database_service.dart';
 import 'enhance_screen.dart';
 import '../config/theme.dart';
@@ -405,8 +406,42 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     );
   }
 
+  /// Inner Lands' Quick Scan shows the glass figure wherever Mind Art shows
+  /// the body outline: no tracing round it; in the last step the mist
+  /// travels through it instead.
+  bool get _glassQuickScan {
+    final m = _meditation;
+    if (!Flavor.isInnerLands || m == null || !m.title.startsWith('Relaxation')) return false;
+    return [..._currentStrokePaths, ..._currentAnimationPaths].any((id) => id.startsWith('body_'));
+  }
+
+  /// How far the mist has travelled through the body (0..1) in Quick Scan's
+  /// last step: the time Mind Art takes to trace round the body (the step,
+  /// less its start delay and 10 s to rest on the filled figure). Null in
+  /// the other steps (no mist).
+  double? _routeProgress() {
+    final segment = _meditation?.currentSegment;
+    if (segment == null || !_tracingFillsStep(segment)) return null;
+    final delay = segment.graphic.sequenceTiming / 1000.0;
+    final available = math.max(1.0, segment.duration - delay - 10.0);
+    return ((_segmentElapsed - delay) / available).clamp(0.0, 1.0);
+  }
+
   /// The figure, region washes and outlines, and (optionally) the trace.
   List<Widget> _figureLayers(Rect viewport, {bool withTrace = true}) {
+    if (_glassQuickScan) {
+      return [
+        Positioned.fill(
+          child: Center(
+            child: GlassFigure(
+              key: const ValueKey('glass-figure'),
+              folder: 'assets/innerlands/figures/${SettingsService().getGender()}',
+              progressOf: _routeProgress,
+            ),
+          ),
+        ),
+      ];
+    }
     final layers = <Widget>[];
     final segmentAnimating = _currentAnimationPaths.isNotEmpty;
 
