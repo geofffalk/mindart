@@ -45,6 +45,7 @@ flutter:
     - shaders/mist.frag
     - shaders/mist_orb.frag
     - shaders/mist_line.frag
+    - shaders/dissolve.frag
   
   assets:
     - assets/audio/

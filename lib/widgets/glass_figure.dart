@@ -189,6 +189,7 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
 
   ui.FragmentShader? _shader;
   ui.FragmentShader? _orb; // the sphere: swirling blue mist (mist_orb.frag)
+  ui.FragmentShader? _dissolve; // letting go: a drawing dissolving into mist (dissolve.frag)
   ui.FragmentShader? _line; // the ground horizon (mist_line.frag)
   late final AnimationController _groundGlow =
       AnimationController(vsync: this, duration: const Duration(milliseconds: 2500), value: widget.groundGlow);
@@ -233,6 +234,9 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
     });
     ui.FragmentProgram.fromAsset('shaders/mist_line.frag').then((p) {
       if (mounted) setState(() => _line = p.fragmentShader());
+    });
+    ui.FragmentProgram.fromAsset('shaders/dissolve.frag').then((p) {
+      if (mounted) setState(() => _dissolve = p.fragmentShader());
     });
     if (widget.placeSphere || widget.sphere != null || widget.drawing != null || widget.marks.isNotEmpty) _loadBody();
     if (widget.fadeIn && widget.fill > 0) _fill.animateTo(widget.fill, curve: Curves.easeInOut);
@@ -499,6 +503,7 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
               t: t,
               shader: _shader,
               orb: _orb,
+              dissolve: _dissolve,
               time: _elapsed.inMicroseconds / 1e6,
               fill: _route ? (_progress == null ? 0 : 1) : _fill.value,
               progress: _route ? (_progress ?? 0) : null,
@@ -553,6 +558,9 @@ class _GlassFigurePainter extends CustomPainter {
   final double? progress;
   final (double, double)? band;
   final ui.FragmentShader? shader, orb;
+  /// Letting go: the drawing dissolving into mist (Body Scan's vanishing
+  /// drawing; null: it shrinks away into its area as before).
+  final ui.FragmentShader? dissolve;
   final Color mistA, mistB;
   final double frameWidth, frameHeight;
   final Rect? crop;
@@ -589,6 +597,7 @@ class _GlassFigurePainter extends CustomPainter {
     required this.t,
     required this.shader,
     required this.orb,
+    this.dissolve,
     required this.time,
     required this.fill,
     required this.progress,
@@ -700,6 +709,11 @@ class _GlassFigurePainter extends CustomPainter {
     final img = drawing;
     final at = drawingAt;
     if (img == null || at == null || drawingOpacity <= 0.001) return;
+    final d = dissolve;
+    if (drawingVanishes && d != null) {
+      _lettingGo(canvas, box, img, d);
+      return;
+    }
     final c = crop ?? Rect.fromLTWH(0, 0, frameWidth, frameHeight);
     final k = box.width / c.width;
     final target = at.at * k - c.topLeft * k;
@@ -744,6 +758,40 @@ class _GlassFigurePainter extends CustomPainter {
       Rect.fromCenter(center: centre, width: w, height: h),
       Paint()..filterQuality = FilterQuality.medium,
     );
+    canvas.restore();
+    canvas.restore();
+  }
+
+  /// Letting go (Body Scan): the drawing, large in the middle, dissolves
+  /// into soft mist of its colours that rises and fades into the stars; its
+  /// card melts away first.
+  void _lettingGo(Canvas canvas, Size box, ui.Image img, ui.FragmentShader d) {
+    final p = Curves.easeInOutSine.transform(drawingProgress.clamp(0.0, 1.0));
+    if (p >= 0.999) return;
+    const pad = 0.08;
+    final aspect = img.width / img.height;
+    final h = math.min(box.width * 0.8 / aspect, box.height * 0.6);
+    final w = h * aspect;
+    // drifting gently upwards as it goes
+    final centre = box.center(Offset.zero) - Offset(0, h * 0.12 * p);
+    final card = Rect.fromCenter(center: centre, width: w * (1 + pad), height: h * (1 + pad));
+    canvas.saveLayer(null, Paint()..color = Color.fromRGBO(255, 255, 255, drawingOpacity));
+    final cardFade = 1 - Curves.easeOut.transform((p / 0.4).clamp(0.0, 1.0));
+    if (cardFade > 0.01) {
+      canvas.drawRRect(RRect.fromRectAndRadius(card, Radius.circular(h * 0.06 + 2)),
+          Paint()..color = drawingBackground.withValues(alpha: 0.5 * cardFade));
+    }
+    final rect = Rect.fromCenter(center: centre, width: w, height: h);
+    var i = 0;
+    void f(double v) => d.setFloat(i++, v);
+    f(rect.width);
+    f(rect.height);
+    f(p);
+    f(time);
+    d.setImageSampler(0, img);
+    canvas.save();
+    canvas.translate(rect.left, rect.top);
+    canvas.drawRect(Offset.zero & rect.size, Paint()..shader = d);
     canvas.restore();
     canvas.restore();
   }

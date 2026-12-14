@@ -1148,7 +1148,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
       // chosen location) keeps its slow fade across the whole step.
       final fadeMs = _userLocationSrc == null
           // (Inner Lands: the drawing goes gradually into the body area)
-          ? math.min(segment.duration * 1000, Flavor.isInnerLands ? 7000 : 4500)
+          ? math.min(segment.duration * 1000, Flavor.isInnerLands ? 9000 : 4500) // (letting go takes its time)
           : segment.duration * 1000;
       _fadeAnimationController.duration = Duration(milliseconds: fadeMs);
       _fadeAnimationController.reverse(from: 1.0);
