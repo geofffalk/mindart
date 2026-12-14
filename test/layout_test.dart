@@ -121,6 +121,13 @@ void main() {
     'paint': () => const PaintScreen(meditationId: 1, meditationTitle: 't', sessionTime: 1, drawingIndex: 0),
     'paint basic': () => const PaintScreen(meditationId: 1, meditationTitle: 't', sessionTime: 1, drawingIndex: 0, level: DrawingLevel.basic),
     'paint advanced': () => const PaintScreen(meditationId: 1, meditationTitle: 't', sessionTime: 1, drawingIndex: 0, level: DrawingLevel.advanced),
+    // a free drawing with AI enhance: seven buttons (✨ beside the tick)
+    'paint free enhance': () {
+      AiEnhanceService.instance = FakeAiEnhanceService(delay: Duration.zero);
+      addTearDown(() => AiEnhanceService.instance = null);
+      return const PaintScreen(meditationId: -1, meditationTitle: 'My Drawing', sessionTime: 1, drawingIndex: 1,
+          drawingName: 'My Drawing', asksTitle: true, keepsDraft: true);
+    },
     'draw': () => Scaffold(body: DrawScreen(store: DrawingStore(base: () async => Directory.systemTemp))),
     'voice note': () => const Scaffold(body: Align(alignment: Alignment.bottomCenter, child: AudioRecordDialog())),
     'sign in': () => Scaffold(

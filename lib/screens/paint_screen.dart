@@ -16,6 +16,7 @@ import '../widgets/hsl_color_picker.dart';
 import '../widgets/voice_notes_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:typed_data';
+import '../services/ai_enhance_service.dart';
 
 /// Paint screen for drawing during meditation
 /// Ink and paper, matching the rest of the app.
@@ -44,7 +45,9 @@ class PaintResult {
   final bool saved;
   /// The entry it was saved as (a renamed free drawing is a new entry).
   final int? savedAs;
-  const PaintResult({this.display, this.canvas, this.voiceNotes = const [], this.saved = true, this.savedAs});
+  /// Saved with ✨ (Save and enhance): open AI enhance on it straight away.
+  final bool enhance;
+  const PaintResult({this.display, this.canvas, this.voiceNotes = const [], this.saved = true, this.savedAs, this.enhance = false});
 }
 
 class PaintScreen extends StatefulWidget {
@@ -582,7 +585,11 @@ class _PaintScreenState extends State<PaintScreen> {
     return t.isEmpty ? 'My Drawing' : t;
   }
 
-  Future<void> _onSave() async {
+  /// Free drawings (named as they're saved), with AI enhance available:
+  /// a ✨ beside the tick saves and then opens Enhance.
+  bool get _offersEnhance => widget.asksTitle && AiEnhanceService.instance != null;
+
+  Future<void> _onSave({bool enhance = false}) async {
     if (_isSaving) return;
     // a free drawing is named as it's saved
     String? title;
@@ -629,6 +636,7 @@ class _PaintScreenState extends State<PaintScreen> {
             canvas: _canvasKey.currentState?.snapshot(),
             voiceNotes: _voiceNotes,
             savedAs: sessionTime,
+            enhance: enhance,
           ));
         }
       } else {
@@ -682,7 +690,8 @@ class _PaintScreenState extends State<PaintScreen> {
           tooltip: 'Close',
           onPressed: _close,
         ),
-        title: Text(
+        // narrow phones: no room for the title beside seven buttons
+        title: _offersEnhance && MediaQuery.sizeOf(context).width < 400 ? null : Text(
           widget.drawingName ?? 'Your Expression',
           style: TextStyle(fontSize: 16, color: _ink, fontWeight: FontWeight.w600),
         ),
@@ -704,6 +713,7 @@ class _PaintScreenState extends State<PaintScreen> {
               onPressed: _onClear,
               tooltip: 'Clear',
               visualDensity: VisualDensity.compact),
+          if (_offersEnhance) _enhanceButton(),
           Padding(
             padding: const EdgeInsets.only(left: 2, right: 10),
             child: _saveButton(),
@@ -923,6 +933,8 @@ class _PaintScreenState extends State<PaintScreen> {
             action(Icons.undo, 'Undo', _canUndo ? _onUndo : null),
             action(Icons.redo, 'Redo', _canRedo ? _onRedo : null),
             action(Icons.delete_outline, 'Clear', _onClear),
+            if (_offersEnhance)
+              action(Icons.auto_awesome_outlined, 'Save and enhance with AI', _isSaving ? null : () => _onSave(enhance: true)),
             const SizedBox(height: 6),
             _saveButton(),
           ],
@@ -1246,6 +1258,15 @@ class _PaintScreenState extends State<PaintScreen> {
       );
 
   /// Save: a round tick button.
+  /// ✨ Save and enhance (free drawings): saves like the tick, then the
+  /// Draw tab / Journal opens AI enhance on the saved drawing.
+  Widget _enhanceButton() => IconButton(
+        icon: Icon(Icons.auto_awesome_outlined, color: _ink),
+        tooltip: 'Save and enhance with AI',
+        onPressed: _isSaving ? null : () => _onSave(enhance: true),
+        visualDensity: VisualDensity.compact,
+      );
+
   Widget _saveButton() => Material(
         color: _selFill,
         shape: AppTheme.isNeon ? CircleBorder(side: BorderSide(color: _selBorder)) : const CircleBorder(),

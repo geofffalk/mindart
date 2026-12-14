@@ -26,7 +26,7 @@ class RegionColours {
   /// Mind Art's own regions. Mind Art's heart region takes in the arms.
   static const bands = <String, (double, double)>{
     'feet': (0.0, 0.066),
-    'base': (0.066, 0.35),
+    'base': (0.066, 0.31), // fades out by ~0.34 = top of the pelvis (glass body ~0.52 H; 0.35 reached the lower back)
     'sacral': (0.316, 0.389),
     'solarplexus': (0.382, 0.461),
     'heart': (0.461, 0.8),
