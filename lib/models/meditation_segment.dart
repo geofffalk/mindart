@@ -70,6 +70,11 @@ class MeditationSegment {
   final String audioLocation;
   final int duration;
   final SegmentGraphic graphic;
+  /// A locating step that places a feeling (Explore's Body Map): its name
+  /// and colour (0xAARRGGBB). Each such step adds its own coloured orb;
+  /// null on ordinary locating steps (one place, chosen once).
+  final String? feelingName;
+  final int? feelingColour;
 
   const MeditationSegment({
     required this.id,
@@ -81,6 +86,8 @@ class MeditationSegment {
     required this.audioLocation,
     required this.duration,
     required this.graphic,
+    this.feelingName,
+    this.feelingColour,
   });
 
   factory MeditationSegment.fromJson(Map<String, dynamic> json) {
@@ -94,8 +101,20 @@ class MeditationSegment {
       audioLocation: json['audioLocation'] ?? '',
       duration: json['duration'] ?? 0,
       graphic: SegmentGraphic.fromJson(json['graphic'] ?? {}),
+      feelingName: (json['feeling'] as Map?)?['name'] as String?,
+      feelingColour: _colour((json['feeling'] as Map?)?['colour'] as String?),
     );
   }
+
+  /// '#RRGGBB' -> 0xFFRRGGBB.
+  static int? _colour(String? hex) {
+    if (hex == null || !hex.startsWith('#') || hex.length != 7) return null;
+    final v = int.tryParse(hex.substring(1), radix: 16);
+    return v == null ? null : 0xFF000000 | v;
+  }
+
+  /// Places a feeling's coloured orb (see [feelingName]).
+  bool get placesFeeling => segmentType == SegmentType.locating && feelingColour != null;
 
   /// Whether this segment requires user to draw
   bool get isRecordingSegment => segmentType == SegmentType.recording;

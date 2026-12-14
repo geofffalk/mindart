@@ -107,22 +107,26 @@ MEDITATIONS = {
         ('opening', 'This place is yours. You can return to it whenever you need.', 20),
         ('reviewing', 'Take a moment with your drawing before you finish.', 60),
     ]),
+    # several feelings in turn, each placed in the body in its own colour
+    # (a 'feel' step: locating, with the feeling's name and colour); any can
+    # be skipped; then the whole map is shown before drawing
     12: ('Body Map', [
         *SETTLE,
         ('appearing', 'Bring your attention to your body, from your feet up to the top of your head.', 25),
         SAFE,
-        ('scanning', "Bring to mind a feeling that is with you today. It doesn't need a name.", 25),
-        ('scanning', 'Slowly scan your body. Where do you notice it?', 30),
-        ('locating', 'Touch the place where you feel it most strongly.', 22),
-        ('focusing', 'What colour is it there?', 18),
-        ('focusing', 'What shape is it, and how large?', 20),
-        ('focusing', 'What is its texture? Rough, smooth, sharp, soft?', 22),
-        ('focusing', 'Does it move, or stay still?', 18),
-        ('focusing', 'Is it anywhere else in your body too, perhaps more quietly?', 25),
-        ('focusing', 'Now draw a simple outline of a body, and map the feeling onto it with colour, shape and line.', 20),
+        ('scanning', 'Bring to mind how you feel today. Several feelings may be here at once.', 25),
+        ('scanning', "We'll look for a few of them in turn. Hold your finger where you feel each one. "
+                     "If one isn't there today, skip ahead.", 20),
+        ('feel', 'Calm', '#6FB7FF', 'Calm. Where do you feel calm, if anywhere?', 30),
+        ('feel', 'Discomfort', '#D7263D', 'Discomfort. Where do you feel any discomfort?', 30),
+        ('feel', 'Excitement', '#FFB627', 'Excitement. Where do you feel excitement or energy?', 30),
+        ('feel', 'Sadness', '#8E6CFF', 'Sadness. Where do you feel any sadness?', 30),
+        ('feel', 'Tension', '#FF7A1A', 'Tension. Where do you feel tension or holding?', 30),
+        ('focusing', 'Look at the map of your feelings. Notice where they are, and where there is space.', 30),
+        ('focusing', 'Which one is asking for your attention most? Notice its colour, its shape, its texture.', 30),
+        ('focusing', 'Now draw your body map: the feelings, their colours, and where they live.', 15),
         (*BEGIN, 1, 'Body map'),
-        ('opening', "Look at your map. Notice where the feeling lives, and where it doesn't.", 25),
-        ('opening', 'Is there a place in your body that feels calm or neutral? Rest your attention there for a moment.', 30),
+        ('opening', 'Look at your map. Is there a place that feels calm or neutral? Rest your attention there for a moment.', 30),
         ('reviewing', 'Take a moment with your map before you finish.', 60),
     ]),
     13: ('Breath', [
@@ -163,10 +167,16 @@ MEDITATIONS = {
 
 
 def segment(step):
-    kind, text, duration = step[:3]
-    index, name = (step[3], step[4]) if len(step) > 3 else (0, '')
+    feeling = None
+    if step[0] == 'feel':
+        _, fname, colour, text, duration = step
+        kind, index, name = 'locating', 0, ''
+        feeling = {'name': fname, 'colour': colour}
+    else:
+        kind, text, duration = step[:3]
+        index, name = (step[3], step[4]) if len(step) > 3 else (0, '')
     g = GRAPHIC[kind]
-    return {
+    seg = {
         'title': '',
         'description': text,
         'id': GRAPHIC_ID[kind],
@@ -185,6 +195,9 @@ def segment(step):
         'audioLocation': '',  # no recording yet: the words show, the step runs its duration
         'duration': duration,
     }
+    if feeling:
+        seg['feeling'] = feeling
+    return seg
 
 
 def main():
@@ -206,7 +219,7 @@ def main():
         path = os.path.join(ROOT, 'assets', 'meditations', f'meditation_{mid}.json')
         with open(path, 'w') as f:
             json.dump(doc, f, indent=2, ensure_ascii=False)
-        mins = sum(s[2] for s in steps if s[0] != 'recording') / 60
+        mins = sum((s[4] if s[0] == 'feel' else s[2]) for s in steps if s[0] != 'recording') / 60
         print(f'{path}: {title}, {len(steps)} steps, ~{mins:.0f} min without drawing')
 
 

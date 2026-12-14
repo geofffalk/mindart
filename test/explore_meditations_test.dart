@@ -36,4 +36,18 @@ void main() {
       expect(types.indexOf(SegmentType.locating), lessThan(m.segments.lastIndexWhere((s) => s.segmentType == SegmentType.recording)));
     });
   }
+
+  test('Body Map places five feelings, each in its own colour', () {
+    final info = explore.firstWhere((m) => m.title == 'Explore - Body Map');
+    final m = Meditation.fromJson(jsonDecode(File(info.assetPath).readAsStringSync()) as Map<String, dynamic>);
+    final feelings = m.segments.where((s) => s.placesFeeling).toList();
+    expect(feelings.map((s) => s.feelingName), ['Calm', 'Discomfort', 'Excitement', 'Sadness', 'Tension']);
+    expect(feelings.map((s) => s.feelingColour).toSet(), hasLength(5));
+    expect(feelings.first.feelingColour, 0xFF6FB7FF);
+    // the other Explore meditations keep one ordinary locating step
+    for (final other in explore.where((i) => i != info)) {
+      final o = Meditation.fromJson(jsonDecode(File(other.assetPath).readAsStringSync()) as Map<String, dynamic>);
+      expect(o.segments.where((s) => s.placesFeeling), isEmpty);
+    }
+  });
 }

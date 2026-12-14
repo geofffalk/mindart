@@ -124,7 +124,7 @@
     },
     {
       "title": "",
-      "description": "Bring to mind a feeling that is with you today. It doesn't need a name.",
+      "description": "Bring to mind how you feel today. Several feelings may be here at once.",
       "id": 1,
       "segmentName": "scanning",
       "drawingIndex": 0,
@@ -147,7 +147,7 @@
     },
     {
       "title": "",
-      "description": "Slowly scan your body. Where do you notice it?",
+      "description": "We'll look for a few of them in turn. Hold your finger where you feel each one. If one isn't there today, skip ahead.",
       "id": 1,
       "segmentName": "scanning",
       "drawingIndex": 0,
@@ -166,11 +166,11 @@
         ]
       },
       "audioLocation": "",
-      "duration": 30
+      "duration": 20
     },
     {
       "title": "",
-      "description": "Touch the place where you feel it most strongly.",
+      "description": "Calm. Where do you feel calm, if anywhere?",
       "id": 1,
       "segmentName": "locating",
       "drawingIndex": 0,
@@ -189,11 +189,123 @@
         ]
       },
       "audioLocation": "",
-      "duration": 22
+      "duration": 30,
+      "feeling": {
+        "name": "Calm",
+        "colour": "#6FB7FF"
+      }
     },
     {
       "title": "",
-      "description": "What colour is it there?",
+      "description": "Discomfort. Where do you feel any discomfort?",
+      "id": 1,
+      "segmentName": "locating",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 5,
+        "animationSpeed": 600,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 30,
+      "feeling": {
+        "name": "Discomfort",
+        "colour": "#D7263D"
+      }
+    },
+    {
+      "title": "",
+      "description": "Excitement. Where do you feel excitement or energy?",
+      "id": 1,
+      "segmentName": "locating",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 5,
+        "animationSpeed": 600,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 30,
+      "feeling": {
+        "name": "Excitement",
+        "colour": "#FFB627"
+      }
+    },
+    {
+      "title": "",
+      "description": "Sadness. Where do you feel any sadness?",
+      "id": 1,
+      "segmentName": "locating",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 5,
+        "animationSpeed": 600,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 30,
+      "feeling": {
+        "name": "Sadness",
+        "colour": "#8E6CFF"
+      }
+    },
+    {
+      "title": "",
+      "description": "Tension. Where do you feel tension or holding?",
+      "id": 1,
+      "segmentName": "locating",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 5,
+        "animationSpeed": 600,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 30,
+      "feeling": {
+        "name": "Tension",
+        "colour": "#FF7A1A"
+      }
+    },
+    {
+      "title": "",
+      "description": "Look at the map of your feelings. Notice where they are, and where there is space.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -212,11 +324,11 @@
         ]
       },
       "audioLocation": "",
-      "duration": 18
+      "duration": 30
     },
     {
       "title": "",
-      "description": "What shape is it, and how large?",
+      "description": "Which one is asking for your attention most? Notice its colour, its shape, its texture.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -235,11 +347,11 @@
         ]
       },
       "audioLocation": "",
-      "duration": 20
+      "duration": 30
     },
     {
       "title": "",
-      "description": "What is its texture? Rough, smooth, sharp, soft?",
+      "description": "Now draw your body map: the feelings, their colours, and where they live.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -258,76 +370,7 @@
         ]
       },
       "audioLocation": "",
-      "duration": 22
-    },
-    {
-      "title": "",
-      "description": "Does it move, or stay still?",
-      "id": 8,
-      "segmentName": "focusing",
-      "drawingIndex": 0,
-      "drawingName": "",
-      "graphic": {
-        "startStrokeBitmapIds": [
-          "body_full"
-        ],
-        "startFillBitmapIds": [],
-        "sequenceTiming": 0,
-        "animationSpeed": 100,
-        "animationPathIds": [],
-        "animationStyle": 2,
-        "endStrokeBitmapIds": [
-          "body_full"
-        ]
-      },
-      "audioLocation": "",
-      "duration": 18
-    },
-    {
-      "title": "",
-      "description": "Is it anywhere else in your body too, perhaps more quietly?",
-      "id": 8,
-      "segmentName": "focusing",
-      "drawingIndex": 0,
-      "drawingName": "",
-      "graphic": {
-        "startStrokeBitmapIds": [
-          "body_full"
-        ],
-        "startFillBitmapIds": [],
-        "sequenceTiming": 0,
-        "animationSpeed": 100,
-        "animationPathIds": [],
-        "animationStyle": 2,
-        "endStrokeBitmapIds": [
-          "body_full"
-        ]
-      },
-      "audioLocation": "",
-      "duration": 25
-    },
-    {
-      "title": "",
-      "description": "Now draw a simple outline of a body, and map the feeling onto it with colour, shape and line.",
-      "id": 8,
-      "segmentName": "focusing",
-      "drawingIndex": 0,
-      "drawingName": "",
-      "graphic": {
-        "startStrokeBitmapIds": [
-          "body_full"
-        ],
-        "startFillBitmapIds": [],
-        "sequenceTiming": 0,
-        "animationSpeed": 100,
-        "animationPathIds": [],
-        "animationStyle": 2,
-        "endStrokeBitmapIds": [
-          "body_full"
-        ]
-      },
-      "audioLocation": "",
-      "duration": 20
+      "duration": 15
     },
     {
       "title": "",
@@ -354,30 +397,7 @@
     },
     {
       "title": "",
-      "description": "Look at your map. Notice where the feeling lives, and where it doesn't.",
-      "id": 2,
-      "segmentName": "opening",
-      "drawingIndex": 0,
-      "drawingName": "",
-      "graphic": {
-        "startStrokeBitmapIds": [
-          "body_full"
-        ],
-        "startFillBitmapIds": [],
-        "sequenceTiming": 5,
-        "animationSpeed": 100,
-        "animationPathIds": [],
-        "animationStyle": 2,
-        "endStrokeBitmapIds": [
-          "body_full"
-        ]
-      },
-      "audioLocation": "",
-      "duration": 25
-    },
-    {
-      "title": "",
-      "description": "Is there a place in your body that feels calm or neutral? Rest your attention there for a moment.",
+      "description": "Look at your map. Is there a place that feels calm or neutral? Rest your attention there for a moment.",
       "id": 2,
       "segmentName": "opening",
       "drawingIndex": 0,

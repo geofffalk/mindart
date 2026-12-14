@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
@@ -110,6 +111,16 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   /// Radius of the chosen circle in body-frame units.
   double? _userRadiusSrc;
   /// Inner Lands: the sphere chosen inside the glass body (body space, m).
+  /// Feelings placed in the body (Explore's Body Map), by the step that
+  /// placed each: each its own coloured orb (Mind Art: a soft circle).
+  final Map<int, _Feeling> _feelings = {};
+  /// This step places a feeling (not the single chosen place).
+  bool get _placingFeeling => _meditation?.currentSegment.placesFeeling ?? false;
+  /// Mind Art: a feeling's circle at most this big (the figure's frame is
+  /// 580 x 756): about the size of the glass body's orbs.
+  static const _feelingMaxRadius = 60.0;
+  Color get _feelingColour => Color(_meditation?.currentSegment.feelingColour ?? 0xFF5AB4FF);
+
   Vec3? _glassSphere;
   double? _glassSphereRadius;
   double? _glassSphereFrame; // the turn it was chosen at (the figure stays there)
@@ -182,6 +193,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     
     // HandScanAnimation disabled - all meditations use body CSV paths
     _isHandScanMeditation = false;
+    _feelings.clear(); // a new session: no feelings placed yet
     
     _loadMeditation();
     
@@ -531,6 +543,20 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     return fading ? _fadeAnimationController.value : 1;
   }
 
+  /// A feeling's orb was grown and let go: it stays, in its colour, and the
+  /// step moves on (to the next feeling).
+  void _placedFeeling(Vec3 centre, double radius, double frame) {
+    HapticFeedback.lightImpact();
+    final step = _meditation!.cursorPosition;
+    setState(() {
+      _feelings[step] = _Feeling(colour: _feelingColour, at: centre, radius: radius);
+      _userLocation = Offset.zero; // marks the step as done
+    });
+    Future.delayed(const Duration(milliseconds: 1800), () {
+      if (mounted && _meditation?.cursorPosition == step) _skipNext();
+    });
+  }
+
   /// The sphere was grown and let go: the figure turns on with the sphere
   /// in place inside it (no zoom), and the step moves on.
   void _placedSphere(Vec3 centre, double radius, double frame) {
@@ -638,7 +664,14 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
                 // the first choice in the choosing step; later long presses
                 // on the body redo it
                 placeSphere: _glassChoosing && (choosing || _glassSphere != null),
-                onSphere: _placedSphere,
+                onSphere: _placingFeeling ? _placedFeeling : _placedSphere,
+                // a feeling: its own colour, handed over as one of the marks
+                sphereColours: _placingFeeling ? GlassMark.orbColours(_feelingColour) : null,
+                keepsSphere: !_placingFeeling,
+                marks: [
+                  for (final f in _feelings.values)
+                    if (f.at != null) GlassMark(f.at!, f.radius!, f.colour),
+                ],
                 sphere: _glassSphere,
                 sphereRadius: _glassSphereRadius,
                 sphereFrame: _glassSphereFrame,
@@ -762,6 +795,23 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
       traced.sort((a, b) => a.$1.compareTo(b.$1));
       layers.addAll(traced.map((t) => t.$2));
     }
+    // feelings placed so far: soft circles, each in its colour
+    if (_feelings.values.any((f) => f.src != null)) {
+      layers.add(Positioned.fill(
+        child: IgnorePointer(
+          child: LayoutBuilder(builder: (context, c) {
+            final m = FrameMapping.fit(Size(c.maxWidth, c.maxHeight), viewport);
+            return CustomPaint(
+              size: Size.infinite,
+              painter: _FeelingsPainter([
+                for (final f in _feelings.values)
+                  if (f.src != null) (m.map(f.src!), f.srcRadius! * m.scale, f.colour),
+              ]),
+            );
+          }),
+        ),
+      ));
+    }
     if (_holdSrc != null && _meditation?.currentSegment.segmentType == SegmentType.locating) {
       layers.add(Positioned.fill(child: _locationCircle(viewport)));
     }
@@ -774,12 +824,15 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   /// The blue circle the user grows by holding a finger on the body. It
   /// grows while held, is zoomed into on release, then fades away.
   Widget _locationCircle(Rect viewport) {
-    final blue = AppTheme.getPrimaryColor(_visualTheme);
+    // a feeling grows in its own colour
+    final blue = _placingFeeling ? _feelingColour : AppTheme.getPrimaryColor(_visualTheme);
     return IgnorePointer(
       child: AnimatedBuilder(
         animation: _holdCtrl,
         builder: (context, _) {
-          final rSrc = _userRadiusSrc ?? (_holdRadiusPx / _holdScale);
+          var rSrc = _userRadiusSrc ?? (_holdRadiusPx / _holdScale);
+          // a feeling: no bigger than a part of the body, so several fit
+          if (_placingFeeling) rSrc = math.min(rSrc, _feelingMaxRadius);
           return LayoutBuilder(builder: (context, c) {
             final m = FrameMapping.fit(Size(c.maxWidth, c.maxHeight), viewport);
             return TweenAnimationBuilder<double>(
@@ -832,6 +885,19 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     _holdCtrl.stop();
     final radius = math.max(_holdRadiusPx / _holdScale, 22.0);
     HapticFeedback.lightImpact();
+    if (_placingFeeling) {
+      // a feeling: it stays where it was placed (no zoom), and on to the next
+      final step = _meditation!.cursorPosition;
+      setState(() {
+        _feelings[step] = _Feeling(colour: _feelingColour, src: _holdSrc, srcRadius: math.min(radius, _feelingMaxRadius));
+        _holdSrc = null;
+        _userLocation = Offset.zero;
+      });
+      Future.delayed(const Duration(milliseconds: 1800), () {
+        if (mounted && _meditation?.cursorPosition == step) _skipNext();
+      });
+      return;
+    }
     setState(() {
       _userLocationSrc = _holdSrc; // zooms in smoothly (see _focusTarget)
       _userRadiusSrc = radius;
@@ -993,6 +1059,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
 
     // (Re)entering the choosing step: start the choice afresh
     if (segment.segmentType == SegmentType.locating) {
+      _feelings.remove(_meditation!.cursorPosition); // placed afresh
       _holdCtrl.stop();
       _holdSrc = null;
       _userLocationSrc = null;
@@ -2689,4 +2756,39 @@ class _OutsideBody extends CustomClipper<Path> {
 
   @override
   bool shouldReclip(_OutsideBody old) => old.viewport != viewport || !identical(old.outline, outline);
+}
+
+/// A feeling placed in the body (Explore's Body Map): Inner Lands, a point
+/// in the glass body ([at], [radius] in metres); Mind Art, a place on the
+/// outline ([src], [srcRadius] in the figure's frame).
+class _Feeling {
+  final Color colour;
+  final Vec3? at;
+  final double? radius;
+  final Offset? src;
+  final double? srcRadius;
+  const _Feeling({required this.colour, this.at, this.radius, this.src, this.srcRadius});
+}
+
+/// Mind Art: the feelings placed so far, soft glowing circles in their colours.
+class _FeelingsPainter extends CustomPainter {
+  final List<(Offset, double, Color)> marks;
+  _FeelingsPainter(this.marks);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (final (c, r, colour) in marks) {
+      canvas.drawCircle(c, r + 8,
+          Paint()..color = colour.withValues(alpha: 0.22)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 16));
+      canvas.drawCircle(
+          c,
+          r,
+          Paint()
+            ..shader = RadialGradient(colors: [colour.withValues(alpha: 0.55), colour.withValues(alpha: 0.2)])
+                .createShader(Rect.fromCircle(center: c, radius: r)));
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _FeelingsPainter old) => !listEquals(old.marks, marks);
 }

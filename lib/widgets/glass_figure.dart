@@ -12,6 +12,20 @@ import '../models/body_model.dart';
 /// all turns, with a little room): showing only this makes the body bigger.
 const kGlassFigureCrop = Rect.fromLTRB(60, 125, 540, 985);
 
+/// A feeling placed in the body (Explore's Body Map): an orb of mist in
+/// its own colour, at [at] (body space, metres), [radius] across, that turns
+/// with the body and stays.
+class GlassMark {
+  final Vec3 at;
+  final double radius;
+  final Color colour;
+  const GlassMark(this.at, this.radius, this.colour);
+
+  /// The orb's three colours for a feeling's [c]: deep, lighter, near-white.
+  static List<Color> orbColours(Color c) =>
+      [c, Color.lerp(c, const Color(0xFFFFFFFF), 0.35)!, Color.lerp(c, const Color(0xFFFFFFFF), 0.85)!];
+}
+
 /// InnerLands' glass figure: pre-rendered turntable frames (Blender, see
 /// tool/blender/render_glass_figure.py) that turn slowly, with swirling
 /// mist (shaders/mist.frag) screen-blended over the glass so it glows
@@ -56,6 +70,13 @@ class GlassFigure extends StatefulWidget {
   /// Press and hold on the body to grow a sphere inside it.
   final bool placeSphere;
   final Color sphereColor;
+  /// The growing orb's colours (deep, lighter, near-white); blue if null.
+  final List<Color>? sphereColours;
+  /// False: once grown and handed to [onSphere], the orb isn't kept here
+  /// (the caller turns it into one of [marks]).
+  final bool keepsSphere;
+  /// Feelings placed in the body, each its own coloured orb.
+  final List<GlassMark> marks;
 
   /// The sphere's centre (body space, metres), radius, and the turn (in
   /// frames) the figure was held at, on release.
@@ -122,6 +143,9 @@ class GlassFigure extends StatefulWidget {
     this.mistB = const Color(0xFFA66BFF), // violet
     this.placeSphere = false,
     this.sphereColor = const Color(0xFF5AB4FF),
+    this.sphereColours,
+    this.keepsSphere = true,
+    this.marks = const [],
     this.onSphere,
     this.sphere,
     this.sphereRadius,
@@ -210,7 +234,7 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
     ui.FragmentProgram.fromAsset('shaders/mist_line.frag').then((p) {
       if (mounted) setState(() => _line = p.fragmentShader());
     });
-    if (widget.placeSphere || widget.sphere != null || widget.drawing != null) _loadBody();
+    if (widget.placeSphere || widget.sphere != null || widget.drawing != null || widget.marks.isNotEmpty) _loadBody();
     if (widget.fadeIn && widget.fill > 0) _fill.animateTo(widget.fill, curve: Curves.easeInOut);
   }
 
@@ -242,7 +266,10 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
     if (old.fill != widget.fill) {
       _fill.animateTo(widget.fill, curve: Curves.easeInOut);
     }
-    if ((widget.placeSphere || widget.sphere != null || widget.drawing != null) && _body == null) _loadBody();
+    if ((widget.placeSphere || widget.sphere != null || widget.drawing != null || widget.marks.isNotEmpty) &&
+        _body == null) {
+      _loadBody();
+    }
     if (old.sphere != null && widget.sphere == null) {
       // the choice was undone (going back to the choosing step)
       _sphere = null;
@@ -284,7 +311,8 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
 
   /// Sphere mode: the route maps' alpha (the body's silhouette, per frame)
   /// keeps the orb inside the body.
-  bool get _sphereMode => widget.placeSphere || widget.sphere != null;
+  // (the silhouette maps keep orbs inside the body)
+  bool get _sphereMode => widget.placeSphere || widget.sphere != null || widget.marks.isNotEmpty;
   String get _mapName => _route || _sphereMode || _band != null ? 'path' : (widget.region ?? '');
   bool get _hasMaps => _route || _sphereMode || _band != null || widget.region != null;
 
@@ -415,7 +443,10 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
     _pressing = false;
     _downAt = null;
     final s = _sphere;
-    if (s != null && grew) widget.onSphere?.call(s, _radius, _chosenFrame);
+    if (s != null && grew) {
+      widget.onSphere?.call(s, _radius, _chosenFrame);
+      if (!widget.keepsSphere) setState(() => _sphere = null);
+    }
     _dragging = false;
   }
 
@@ -480,6 +511,13 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
               sphere: sp,
               sphereRadius: widget.sphere != null && !_growing ? (widget.sphereRadius ?? _radius) : _radius,
               sphereColor: widget.sphereColor,
+              sphereColours: widget.sphereColours ?? _GlassFigurePainter.blueOrb,
+              marks: [
+                if (body != null)
+                  for (final m in widget.marks)
+                    (body.project(m.at, body.angleAt(_shown)), m.radius, GlassMark.orbColours(m.colour),
+                        !(m.at.z > body.top * 0.93)),
+              ],
               drawing: dp == null ? null : widget.drawing,
               drawingAt: dp,
               drawingVanishes: widget.drawingAtHeight != null,
@@ -521,6 +559,10 @@ class _GlassFigurePainter extends CustomPainter {
   final Projected? sphere;
   final double sphereRadius;
   final Color sphereColor;
+  final List<Color> sphereColours;
+  /// Feelings' orbs: where, how big, their colours, kept inside the body.
+  final List<(Projected, double, List<Color>, bool)> marks;
+  static const blueOrb = [Color(0xFF3D7BFF), Color(0xFF38D6F5), Color(0xFFE4F3FF)];
   final double sphereOpacity;
   final bool sphereClipped;
   final ui.Image? drawing;
@@ -559,6 +601,8 @@ class _GlassFigurePainter extends CustomPainter {
     required this.sphere,
     required this.sphereRadius,
     required this.sphereColor,
+    required this.sphereColours,
+    required this.marks,
     required this.sphereOpacity,
     required this.sphereClipped,
     required this.drawing,
@@ -722,6 +766,9 @@ class _GlassFigurePainter extends CustomPainter {
       canvas.translate(-c.dx, -c.dy);
     }
     _paintFigure(canvas, size);
+    for (final (at, radius, colours, clipped) in marks) {
+      _orbAt(canvas, size, at, radius, colours, colours.first, 1, clipped);
+    }
     if (sp != null && sphereOpacity > 0.001) _sphere(canvas, size, sp);
     if (zoomed) canvas.restore();
   }
@@ -779,12 +826,17 @@ class _GlassFigurePainter extends CustomPainter {
 
   /// The sphere: an orb of moving blue mist (as the breathing form), glowing
   /// within the glass; dimmer when it's on the far side of the body.
-  void _sphere(Canvas canvas, Size size, Projected sp) {
+  void _sphere(Canvas canvas, Size size, Projected sp) =>
+      _orbAt(canvas, size, sp, sphereRadius, sphereColours, sphereColor, sphereOpacity, sphereClipped);
+
+  /// An orb of moving mist in [colours] (deep, lighter, near-white) at [sp].
+  void _orbAt(Canvas canvas, Size size, Projected sp, double radius, List<Color> colours, Color flat,
+      double opacity, bool clipped) {
     final k = size.width / frameWidth;
     final c = sp.at * k;
-    final r = sphereRadius * sp.scale * k;
+    final r = radius * sp.scale * k;
     if (r <= 0.5) return;
-    final light = (1 - 0.45 * ((sp.back + 0.2) / 0.8).clamp(0.0, 1.0)) * sphereOpacity;
+    final light = (1 - 0.45 * ((sp.back + 0.2) / 0.8).clamp(0.0, 1.0)) * opacity;
     final ms = orb;
     if (ms != null) {
       // the orb shader draws round the middle of its own square
@@ -795,7 +847,7 @@ class _GlassFigurePainter extends CustomPainter {
       f(side);
       f(r);
       f(time);
-      for (final col in const [Color(0xFF3D7BFF), Color(0xFF38D6F5), Color(0xFFE4F3FF)]) {
+      for (final col in colours) {
         f(col.r);
         f(col.g);
         f(col.b);
@@ -808,7 +860,7 @@ class _GlassFigurePainter extends CustomPainter {
       canvas.restore();
       // only inside the body: keep it where this frame's silhouette is
       final mask = mapA;
-      if (sphereClipped && mask != null) {
+      if (clipped && mask != null) {
         canvas.drawImageRect(
           mask,
           Rect.fromLTWH(0, 0, mask.width.toDouble(), mask.height.toDouble()),
@@ -821,7 +873,7 @@ class _GlassFigurePainter extends CustomPainter {
       canvas.restore();
       return;
     }
-    final col = sphereColor;
+    final col = flat;
     Color o(Color x, double a) => x.withValues(alpha: a * light);
     canvas.drawCircle(
       c,
