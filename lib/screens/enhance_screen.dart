@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
+import '../config/flavor.dart';
+
 import '../config/theme.dart';
 import '../models/saved_session.dart';
 import '../services/ai_enhance_service.dart';
@@ -28,7 +30,7 @@ Future<int?> openEnhance(BuildContext context, SavedSession source, int index) a
         title: Text('AI enhance', style: TextStyle(color: AppTheme.inkText)),
         content: Text(
           'Your drawing, and the voice notes and words you choose to add, are sent to Google\'s Gemini AI '
-          'to make the image. Mind Art doesn\'t keep them.\n\nIt will also be offered after each drawing, '
+          'to make the image. ${Flavor.appName} doesn\'t keep them.\n\nIt will also be offered after each drawing, '
           'which you can skip. Change this in Settings.',
           style: TextStyle(color: AppTheme.inkTextSoft),
         ),

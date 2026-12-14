@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../config/flavor.dart';
+
 import '../config/theme.dart';
 
 /// About Mind Art: Transformative Mindfulness Methods and Dekyi-Lee
@@ -37,14 +39,14 @@ class AboutScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'About Mind Art',
+                    'About ${Flavor.appName}',
                     style: text.displayMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: AppTheme.inkText,
                     ),
                   ),
                   const SizedBox(height: 16),
-                  para('Mind Art brings together meditation with artistic expression. It is '
+                  para('${Flavor.appName} brings together meditation with artistic expression. It is '
                       'based on Transformative Mindfulness Methods, developed by '
                       'Dekyi-Lee Oldershaw, and every meditation in the app is written '
                       'and narrated by her.'),
@@ -62,7 +64,7 @@ class AboutScreen extends StatelessWidget {
                       'anyone, of any belief or background, and simple enough for most '
                       'ages. They have been used by parents, educators, caregivers and '
                       'health professionals in more than 13 countries.'),
-                  para('In Mind Art you bring your attention to an area of your body, '
+                  para('In ${Flavor.appName} you bring your attention to an area of your body, '
                       'explore the sensation there (its size, shape, colour and '
                       'texture) and give it form by drawing it. Drawing again later '
                       'lets you see how it has changed.'),

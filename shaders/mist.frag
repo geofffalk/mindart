@@ -22,6 +22,7 @@ uniform vec3 uColorB;
 uniform vec2 uTexel;     // 1 / map size, for the feathered edge
 uniform sampler2D uMaskA;
 uniform float uProgress; // route mode: how far along (0..1); < 0 = region mode
+uniform vec2 uBand;      // band mode (Body Scan): the region's window on the route; x < 0 = off
 uniform sampler2D uMaskB;
 
 out vec4 fragColor;
@@ -85,15 +86,22 @@ void main() {
   float m = maskAt(uv);
   // route mode: nothing beyond the leading edge (cheap test first)
   float route = 0.0;
-  if (uProgress >= 0.0 && m > 0.001) {
+  bool band = uBand.x >= 0.0;
+  if ((uProgress >= 0.0 || band) && m > 0.001) {
     vec4 a = texture(uMaskA, uv);
     vec4 b = texture(uMaskB, uv);
     float va = a.a > 0.01 ? a.r / a.a : -1.0;
     float vb = b.a > 0.01 ? b.r / b.a : -1.0;
     route = va < 0.0 ? vb : (vb < 0.0 ? va : mix(va, vb, uMix));
-    if (route >= 0.0) route = onRoute(route);
-    float head = uProgress * (1.0 + 2.0 * kBand);
-    if (route < 0.0 || route > head + 0.03 || route < head - kBand - 0.06) m = 0.0;
+    if (band) {
+      // a Body Scan region: the body where the route lies in the window
+      if (route < 0.0) m = 0.0;
+      else m *= smoothstep(uBand.x - 0.03, uBand.x + 0.02, route) * (1.0 - smoothstep(uBand.y - 0.02, uBand.y + 0.03, route));  // soft edges, no hems
+    } else {
+      if (route >= 0.0) route = onRoute(route);
+      float head = uProgress * (1.0 + 2.0 * kBand);
+      if (route < 0.0 || route > head + 0.03 || route < head - kBand - 0.06) m = 0.0;
+    }
   }
   if (m <= 0.001 || uFill <= 0.001) {
     fragColor = vec4(0.0);
@@ -117,7 +125,7 @@ void main() {
   float fill = smoothstep(1.0 - uFill * 1.25, 1.0 - uFill * 1.25 + 0.35, f + 0.25);
   vec3 ca = uColorA;
   vec3 cb = uColorB;
-  if (uProgress >= 0.0) {
+  if (uProgress >= 0.0 && !band) {
     // a travelling section: wisps run a little ahead, and trail off behind
     float head = uProgress * (1.0 + 2.0 * kBand);
     float wisp = (f - 0.5) * 0.06;

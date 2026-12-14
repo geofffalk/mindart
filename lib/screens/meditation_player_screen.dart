@@ -1,13 +1,16 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 import 'dart:async';
 import 'dart:typed_data';
 import '../config/flavor.dart';
+import '../config/region_colours.dart';
 import '../widgets/space_backdrop.dart';
 import '../widgets/constellation_figure.dart';
 import '../widgets/glass_figure.dart';
+import '../widgets/side_drawings.dart';
 import '../widgets/mist_orb.dart';
 import '../models/body_model.dart' show Vec3;
 import '../services/database_service.dart';
@@ -120,6 +123,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   
   // Drawing persistence for fading segments
   final Map<int, Uint8List> _savedDrawings = {};
+  /// Inner Lands: the drawings decoded, for the glass figure to draw.
+  final Map<int, ui.Image> _drawingImages = {};
   /// What each drawing is of (e.g. "Feet"), shown as its title when reviewing.
   final Map<int, String> _drawingNames = {};
   /// For each drawing, the step (segment index) where it was made.
@@ -215,6 +220,10 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     _audioService.dispose();
     _pathAnimationController.dispose();
     _fadeAnimationController.dispose();
+    for (final img in _drawingImages.values) {
+      img.dispose();
+    }
+    _sphereLevel.dispose();
     super.dispose();
   }
 
@@ -428,10 +437,91 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     final m = _meditation;
     if (!Flavor.isInnerLands || m == null) return false;
     if (!m.segments.any((s) => s.segmentType == SegmentType.locating)) return false;
+    // the review: the figure with Before and After beside it, to compare
+    if (m.currentSegment.segmentType == SegmentType.reviewing && _glassSphere != null) return true;
     return [..._currentStrokePaths, ..._currentAnimationPaths].any((id) => id.startsWith('body_'));
   }
 
-  bool get _glassFigureShown => _glassQuickScan || _glassChoosing;
+  /// The chosen sphere's height on the figure (from the glass figure), for
+  /// the drawings placed beside the body.
+  final ValueNotifier<double?> _sphereLevel = ValueNotifier(null);
+
+  /// Transformation: the drawings made so far, in order (Before, After),
+  /// beside the body; the one just made comes in large first.
+  Widget? _sideDrawings() {
+    final m = _meditation;
+    if (m == null || !_glassChoosing) return null;
+    final made = _drawingImages.keys.where((k) => (_drawingStep[k] ?? 1 << 30) < m.cursorPosition).toList()..sort();
+    if (made.isEmpty) return null;
+    final fresh = made.indexWhere((k) => _drawingStep[k] == m.cursorPosition - 1);
+    return SideDrawings(
+      drawings: [for (final k in made) _drawingImages[k]!],
+      fresh: fresh < 0 ? null : fresh,
+      level: _sphereLevel,
+      figureAspect: kGlassFigureCrop.width / kGlassFigureCrop.height,
+      background: AppTheme.sheet,
+    );
+  }
+
+  /// Inner Lands' Body Scan: the glass figure, each region filling with
+  /// mist in its own colour (in place of the traced outline and wash).
+  bool get _glassBodyScan {
+    final m = _meditation;
+    if (!Flavor.isInnerLands || m == null || m.title.startsWith('Relaxation')) return false;
+    if (m.segments.any((s) => s.segmentType == SegmentType.locating)) return false;
+    return [..._currentStrokePaths, ..._currentAnimationPaths].any((id) => id.startsWith('body_'));
+  }
+
+  /// The Body Scan region to fill with mist now: the one being traced, or
+  /// the one this step keeps filled.
+  String? get _glassRegion {
+    final segment = _meditation?.currentSegment;
+    if (segment == null) return null;
+    final traced = segment.graphic.animationPathIds.where(_isRegion).toList();
+    if (traced.isNotEmpty) return traced.last;
+    final filled = segment.graphic.startFillBitmapIds.where(_isRegion).toList();
+    return filled.isNotEmpty ? filled.last : null;
+  }
+
+  bool get _glassFigureShown => _glassQuickScan || _glassChoosing || _glassBodyScan;
+
+  /// Body Scan: the last region shown (its mist colour while it fades out).
+  String? _lastGlassRegion;
+
+  /// Inner Lands: the finished drawing the glass figure shows now. Body Scan:
+  /// on the step after drawing ("let the image fade"), when it goes into the
+  /// body area. Transformation: the latest drawing, in the sphere.
+  int? get _glassDrawing {
+    final segment = _meditation?.currentSegment;
+    if (segment == null) return null;
+    if (_glassBodyScan) {
+      return segment.segmentType == SegmentType.fading && _savedDrawings.containsKey(segment.drawingIndex)
+          ? segment.drawingIndex
+          : null;
+    }
+    return null;
+  }
+
+  /// How far the drawing has gone into the body (0 = large in the middle).
+  /// Body Scan: across its fade; Transformation: over the first 3 s of the
+  /// step after the drawing, then it stays in the sphere.
+  double _glassDrawingProgress() {
+    final m = _meditation;
+    final k = _glassDrawing;
+    if (m == null || k == null) return 1;
+    if (_glassBodyScan) return 1 - _fadeAnimationController.value;
+    final made = _drawingStep[k];
+    if (made != null && m.cursorPosition == made + 1) return (_segmentElapsed / 3.0).clamp(0.0, 1.0);
+    return 1;
+  }
+
+  /// Transformation: the drawing fades where the meditation fades it.
+  double _glassDrawingOpacity() {
+    final segment = _meditation?.currentSegment;
+    if (segment == null || _glassBodyScan) return 1;
+    final fading = segment.segmentType == SegmentType.fading || _fadesOutDrawing(segment);
+    return fading ? _fadeAnimationController.value : 1;
+  }
 
   /// The sphere was grown and let go: the figure turns on with the sphere
   /// in place inside it (no zoom), and the step moves on.
@@ -488,6 +578,11 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   List<Widget> _figureLayers(Rect viewport, {bool withTrace = true}) {
     if (_glassFigureShown) {
       final choosing = _meditation?.currentSegment.segmentType == SegmentType.locating;
+      final region = _glassBodyScan ? _glassRegion : null;
+      if (region != null) _lastGlassRegion = region;
+      // the mist keeps its region's colour while it fades out between regions
+      final tint = _glassBodyScan ? (region ?? _lastGlassRegion) : null;
+      final regionColours = RegionColours.of(tint ?? 'heart');
       return [
         Positioned.fill(
           // zoomed in, the figure runs off the figure area: fade its top and
@@ -505,8 +600,21 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
                 key: const ValueKey('glass-figure'),
                 folder: 'assets/innerlands/figures/${SettingsService().getGender()}',
                 crop: kGlassFigureCrop,
-                mistA: const Color(0xFF2EE6FF), // vibrant cyan-blue, throughout
-                mistB: const Color(0xFF3D7BFF),
+                // Quick Scan: vibrant cyan-blue throughout; Body Scan: each
+                // region in its own colour
+                mistA: tint != null ? regionColours.main : const Color(0xFF2EE6FF),
+                mistB: tint != null ? regionColours.second : const Color(0xFF3D7BFF),
+                band: region == null ? null : RegionColours.bands[region],
+                fill: region == null ? 0 : 1,
+                // thickening in while the region is traced
+                fadeIn: region != null &&
+                    (_meditation?.currentSegment.graphic.animationPathIds.contains(region) ?? false),
+                drawing: _glassDrawing == null ? null : _drawingImages[_glassDrawing],
+                drawingAtHeight: _glassBodyScan && region != null ? RegionColours.centres[region] : null,
+                drawingProgressOf: _glassDrawingProgress,
+                drawingOpacityOf: _glassDrawingOpacity,
+                drawingBackground: AppTheme.sheet,
+                sphereLevel: _sphereLevel,
                 progressOf: _glassQuickScan ? _routeProgress : null,
                 // the first choice in the choosing step; later long presses
                 // on the body redo it
@@ -520,8 +628,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
             ),
           ),
         ),
-        if (_userLocationSrc != null && _shownDrawings.isNotEmpty)
-          Positioned.fill(child: _drawingOverlay(viewport)),
+        if (_sideDrawings() case final side?) Positioned.fill(child: side),
       ];
     }
     final layers = <Widget>[];
@@ -919,7 +1026,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
       // in 4.5 s, leaving a pause before the next area. Transformation (a
       // chosen location) keeps its slow fade across the whole step.
       final fadeMs = _userLocationSrc == null
-          ? math.min(segment.duration * 1000, 4500)
+          // (Inner Lands: the drawing goes gradually into the body area)
+          ? math.min(segment.duration * 1000, Flavor.isInnerLands ? 7000 : 4500)
           : segment.duration * 1000;
       _fadeAnimationController.duration = Duration(milliseconds: fadeMs);
       _fadeAnimationController.reverse(from: 1.0);
@@ -1143,6 +1251,16 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
         // already prepared by the paint screen (no sheet colour, cropped);
         // stored synchronously so the drawing replaces the body outline at once
         _savedDrawings[_currentDrawingIndex] = result.display!;
+        if (Flavor.isInnerLands) {
+          final k = _currentDrawingIndex;
+          ui.decodeImageFromList(result.display!, (img) {
+            if (!mounted) return img.dispose();
+            setState(() {
+              _drawingImages.remove(k)?.dispose();
+              _drawingImages[k] = img;
+            });
+          });
+        }
         _drawingStep[_currentDrawingIndex] = _meditation!.cursorPosition;
         if (segment.drawingName.isNotEmpty) {
           _drawingNames[_currentDrawingIndex] = segment.drawingName;
@@ -1476,11 +1594,13 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     
     // For REVIEWING segments: show saved drawings as horizontal carousel
     if (segment.segmentType == SegmentType.reviewing) {
+      // Inner Lands' Transformation: the figure with Before and After beside it
+      if (_glassChoosing) return _buildPathAnimation();
       return _buildReviewingCarousel();
     }
     
     // For FADING segments: display the saved drawing with a fade-out animation
-    if (segment.segmentType == SegmentType.fading && _userLocationSrc != null) {
+    if (segment.segmentType == SegmentType.fading && (_userLocationSrc != null || _glassBodyScan)) {
       return _buildPathAnimation(); // the drawing fades out on the body
     }
     if (segment.segmentType == SegmentType.fading) {

@@ -33,6 +33,14 @@ class GlassFigure extends StatefulWidget {
   /// 0 = no mist, 1 = filled; changes animate.
   final double fill;
 
+  /// Body Scan: the region as a window on the route maps (lo, hi); the mist
+  /// fills the body there (in place of [region]'s own maps).
+  final (double, double)? band;
+
+  /// Start with no mist and let it thicken in (a region just being traced),
+  /// rather than starting at [fill].
+  final bool fadeIn;
+
   /// Route mode: how far along Quick Scan's route the mist has travelled
   /// (0..1). Null = off. Set by the caller every frame (not animated here).
   final double? progress;
@@ -69,6 +77,22 @@ class GlassFigure extends StatefulWidget {
   /// Frame image size (all frames the same).
   final Size frameSize;
 
+  /// A finished drawing (Inner Lands), on [drawingBackground]: it starts
+  /// large in the middle and, as [drawingProgressOf] goes 0 -> 1, moves into
+  /// the body: into the sphere (sitting in its middle and turning round with
+  /// the body), or, with [drawingAtHeight] (Body Scan), into the middle of
+  /// the body at that height, shrinking away to nothing.
+  final ui.Image? drawing;
+  final double? drawingAtHeight;
+  final double Function()? drawingProgressOf;
+  final double Function()? drawingOpacityOf;
+  final Color drawingBackground;
+
+  /// Kept up to date with the sphere's height on the figure, as a fraction
+  /// of this widget's height (0 top .. 1 bottom), for things placed beside
+  /// the body at that level.
+  final ValueNotifier<double?>? sphereLevel;
+
   /// The part of each frame to show (frame pixels), cutting the empty
   /// margins so the body is bigger; null = the whole frame.
   final Rect? crop;
@@ -79,6 +103,8 @@ class GlassFigure extends StatefulWidget {
     this.frames = 240,
     this.region,
     this.fill = 0,
+    this.band,
+    this.fadeIn = false,
     this.progress,
     this.progressOf,
     this.turn = const Duration(seconds: 36),
@@ -93,6 +119,12 @@ class GlassFigure extends StatefulWidget {
     this.focus = false,
     this.frameSize = const Size(600, 1100),
     this.crop,
+    this.drawing,
+    this.drawingAtHeight,
+    this.drawingProgressOf,
+    this.drawingOpacityOf,
+    this.drawingBackground = const Color(0xFF0F1622),
+    this.sphereLevel,
   });
 
   @override
@@ -113,7 +145,10 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
   static final Stopwatch _clock = Stopwatch()..start();
   double _speed = 1;
   late final AnimationController _fill =
-      AnimationController(vsync: this, duration: const Duration(seconds: 4), value: widget.fill);
+      AnimationController(vsync: this, duration: const Duration(seconds: 4), value: widget.fadeIn ? 0 : widget.fill);
+
+  /// The last region band shown, kept while its mist fades out.
+  late (double, double)? _band = widget.band;
 
   ui.FragmentShader? _shader;
   ui.FragmentShader? _orb; // the sphere: swirling blue mist (mist_orb.frag)
@@ -154,8 +189,8 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
     ui.FragmentProgram.fromAsset('shaders/mist_orb.frag').then((p) {
       if (mounted) setState(() => _orb = p.fragmentShader());
     });
-    if (widget.placeSphere || widget.sphere != null) _loadBody();
-    final s = widget.sphere;
+    if (widget.placeSphere || widget.sphere != null || widget.drawing != null) _loadBody();
+    if (widget.fadeIn && widget.fill > 0) _fill.animateTo(widget.fill, curve: Curves.easeInOut);
   }
 
   void _tick(Duration e) {
@@ -180,10 +215,11 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
   @override
   void didUpdateWidget(GlassFigure old) {
     super.didUpdateWidget(old);
+    if (widget.band != null) _band = widget.band;
     if (old.fill != widget.fill) {
       _fill.animateTo(widget.fill, curve: Curves.easeInOut);
     }
-    if ((widget.placeSphere || widget.sphere != null) && _body == null) _loadBody();
+    if ((widget.placeSphere || widget.sphere != null || widget.drawing != null) && _body == null) _loadBody();
     if (old.sphere != null && widget.sphere == null) {
       // the choice was undone (going back to the choosing step)
       _sphere = null;
@@ -223,8 +259,8 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
   /// Sphere mode: the route maps' alpha (the body's silhouette, per frame)
   /// keeps the orb inside the body.
   bool get _sphereMode => widget.placeSphere || widget.sphere != null;
-  String get _mapName => _route || _sphereMode ? 'path' : (widget.region ?? '');
-  bool get _hasMaps => _route || _sphereMode || widget.region != null;
+  String get _mapName => _route || _sphereMode || _band != null ? 'path' : (widget.region ?? '');
+  bool get _hasMaps => _route || _sphereMode || _band != null || widget.region != null;
 
   String _glass(int i) => '${widget.folder}/glass_${i.toString().padLeft(3, '0')}.webp';
   String _map(int i) => '${widget.folder}/${_mapName}_${i.toString().padLeft(3, '0')}.png';
@@ -285,6 +321,16 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
       }
     }
     return null;
+  }
+
+  /// How far a card facing straight out of the body at [p] is turned from
+  /// facing the viewer, with the body turned by [angle] (0 = facing us).
+  static double _outwardTurn(Vec3 p, double angle) {
+    final r = math.sqrt(p.x * p.x + p.y * p.y);
+    if (r < 1e-4) return 0;
+    final c = math.cos(angle), s = math.sin(angle);
+    final nx = (p.x * c - p.y * s) / r, ny = (p.x * s + p.y * c) / r;
+    return math.atan2(nx, -ny); // the camera looks along +y: facing it is (0, -1)
   }
 
   /// The frame position actually on screen (set in build).
@@ -363,6 +409,18 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
     final sphere = _chosen;
     final body = _body;
     final sp = sphere != null && body != null ? body.project(sphere, body.angleAt(_shown)) : null;
+    final level = widget.sphereLevel;
+    if (level != null) {
+      final c = widget.crop ?? Offset.zero & widget.frameSize;
+      final v = sp == null ? null : (sp.at.dy - c.top) / c.height;
+      if (level.value != v) WidgetsBinding.instance.addPostFrameCallback((_) => level.value = v);
+    }
+    // where the drawing goes: the sphere, or the body's middle at a height
+    Projected? dp;
+    if (widget.drawing != null && body != null) {
+      final h = widget.drawingAtHeight;
+      dp = h != null ? body.project(Vec3(0, 0, h * body.top), body.angleAt(_shown)) : sp;
+    }
     final view = widget.crop ?? Offset.zero & widget.frameSize;
     return AspectRatio(
       aspectRatio: view.width / view.height,
@@ -385,6 +443,7 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
               time: _elapsed.inMicroseconds / 1e6,
               fill: _route ? (_progress == null ? 0 : 1) : _fill.value,
               progress: _route ? (_progress ?? 0) : null,
+              band: _band,
               mistA: widget.mistA,
               mistB: widget.mistB,
               frameWidth: widget.frameSize.width,
@@ -393,6 +452,17 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
               sphere: sp,
               sphereRadius: widget.sphere != null && !_growing ? (widget.sphereRadius ?? _radius) : _radius,
               sphereColor: widget.sphereColor,
+              drawing: dp == null ? null : widget.drawing,
+              drawingAt: dp,
+              drawingVanishes: widget.drawingAtHeight != null,
+              drawingProgress: widget.drawingProgressOf?.call() ?? 1,
+              drawingOpacity: widget.drawingOpacityOf?.call() ?? 1,
+              drawingBackground: widget.drawingBackground,
+              // the card faces straight out of the body at the sphere (away
+              // from the body's turning axis), and turns with it
+              drawingTurn: body == null || sphere == null || widget.drawingAtHeight != null
+                  ? 0
+                  : _outwardTurn(sphere, body.angleAt(_shown)),
               sphereOpacity: _sphereShown.value,
               // at the crown the orb may rise out of the head; elsewhere it
               // stays inside the body
@@ -410,6 +480,7 @@ class _GlassFigurePainter extends CustomPainter {
   final ui.Image? glassA, glassB, mapA, mapB;
   final double t, time, fill;
   final double? progress;
+  final (double, double)? band;
   final ui.FragmentShader? shader, orb;
   final Color mistA, mistB;
   final double frameWidth, frameHeight;
@@ -419,6 +490,13 @@ class _GlassFigurePainter extends CustomPainter {
   final Color sphereColor;
   final double sphereOpacity;
   final bool sphereClipped;
+  final ui.Image? drawing;
+  final Projected? drawingAt;
+  final bool drawingVanishes;
+  final double drawingProgress, drawingOpacity;
+  final Color drawingBackground;
+  /// How far the body has turned since the drawing's card faced the viewer.
+  final double drawingTurn;
 
   /// 0 = whole figure .. 1 = zoomed in on the sphere.
   final double zoom;
@@ -434,6 +512,7 @@ class _GlassFigurePainter extends CustomPainter {
     required this.time,
     required this.fill,
     required this.progress,
+    required this.band,
     required this.mistA,
     required this.mistB,
     required this.frameWidth,
@@ -444,6 +523,13 @@ class _GlassFigurePainter extends CustomPainter {
     required this.sphereColor,
     required this.sphereOpacity,
     required this.sphereClipped,
+    required this.drawing,
+    required this.drawingAt,
+    required this.drawingVanishes,
+    required this.drawingProgress,
+    required this.drawingOpacity,
+    required this.drawingBackground,
+    required this.drawingTurn,
     required this.zoom,
   });
 
@@ -473,6 +559,61 @@ class _GlassFigurePainter extends CustomPainter {
     }
     _paintAll(canvas, size);
     if (c != null) canvas.restore();
+    _paintDrawing(canvas, box);
+  }
+
+  /// The finished drawing on its card, moving from the middle of the view
+  /// into the body (see GlassFigure.drawing).
+  void _paintDrawing(Canvas canvas, Size box) {
+    final img = drawing;
+    final at = drawingAt;
+    if (img == null || at == null || drawingOpacity <= 0.001) return;
+    final c = crop ?? Rect.fromLTWH(0, 0, frameWidth, frameHeight);
+    final k = box.width / c.width;
+    final target = at.at * k - c.topLeft * k;
+    final p = Curves.easeInOutCubic.transform(drawingProgress.clamp(0.0, 1.0));
+    // the card: the drawing with a little margin, at first large in the middle
+    const pad = 0.08;
+    final aspect = img.width / img.height;
+    final fit = math.min(box.width * 0.8 / aspect, box.height * 0.6);
+    final startH = fit;
+    // in the sphere: at least about a fifth of the figure's height, so the
+    // drawing can still be made out (user)
+    final endH = drawingVanishes ? 0.0 : math.max(sphereRadius * at.scale * k * 2.2, box.height * 0.2);
+    final h = startH + (endH - startH) * p;
+    if (h < 1) return;
+    final w = h * aspect;
+    final centre = Offset.lerp(box.center(Offset.zero), target, p)!;
+    final rect = Rect.fromCenter(center: centre, width: w * (1 + pad), height: h * (1 + pad));
+    var opacity = drawingOpacity;
+    if (drawingVanishes) opacity *= 1 - Curves.easeIn.transform(((p - 0.55) / 0.45).clamp(0.0, 1.0));
+    if (!drawingVanishes) opacity *= 1 - 0.45 * (((at.back + 0.2) / 0.8).clamp(0.0, 1.0)) * p;
+    // turning with the body, in perspective (as it settles in it takes up
+    // the body's turn); its back, seen through the glass, is dimmer
+    final turn = drawingVanishes ? 0.0 : drawingTurn * p;
+    if (math.cos(turn) < 0) opacity *= 0.7;
+    canvas.save();
+    canvas.translate(centre.dx, centre.dy);
+    canvas.transform((Matrix4.identity()
+          ..setEntry(3, 2, 0.0012)
+          ..rotateY(-turn))
+        .storage);
+    canvas.translate(-centre.dx, -centre.dy);
+    canvas.saveLayer(null, Paint()..color = Color.fromRGBO(255, 255, 255, opacity));
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect, Radius.circular(h * 0.06 + 2)),
+      // see-through: the body shows behind it, and the drawing still reads
+      // when the card turns away
+      Paint()..color = drawingBackground.withValues(alpha: 0.5),
+    );
+    canvas.drawImageRect(
+      img,
+      Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()),
+      Rect.fromCenter(center: centre, width: w, height: h),
+      Paint()..filterQuality = FilterQuality.medium,
+    );
+    canvas.restore();
+    canvas.restore();
   }
 
   void _paintAll(Canvas canvas, Size size) {
@@ -535,6 +676,8 @@ class _GlassFigurePainter extends CustomPainter {
       f(1 / ma.width);
       f(1 / ma.height);
       f(route ?? -1);
+      f(band?.$1 ?? -1);
+      f(band?.$2 ?? -1);
       s.setImageSampler(0, ma);
       s.setImageSampler(1, mb);
       canvas.drawRect(

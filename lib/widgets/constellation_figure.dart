@@ -67,7 +67,7 @@ class _ConstellationFigureState extends State<ConstellationFigure> with SingleTi
 
   /// Stars every ~[spacing] along the line (path breaks skipped), with a
   /// little jitter so it reads as a constellation, not a dotted line.
-  static List<_Star> _place(List<Offset> pts, {double spacing = 18}) {
+  static List<_Star> _place(List<Offset> pts, {double spacing = 28}) {
     final rnd = math.Random(42);
     final segs = <(Offset, Offset)>[];
     for (var i = 1; i < pts.length; i++) {
@@ -83,18 +83,19 @@ class _ConstellationFigureState extends State<ConstellationFigure> with SingleTi
       final len = (b - a).distance;
       while (next <= walked + len) {
         final p = Offset.lerp(a, b, (next - walked) / len)!;
-        final jitter = Offset((rnd.nextDouble() - 0.5) * 3.0, (rnd.nextDouble() - 0.5) * 3.0);
-        final anchor = rnd.nextDouble() < 0.12; // a few brighter stars
+        // scattered well off the line, so the figure is only just made out
+        final jitter = Offset((rnd.nextDouble() - 0.5) * 11.0, (rnd.nextDouble() - 0.5) * 11.0);
+        final anchor = rnd.nextDouble() < 0.18; // a few brighter stars
         stars.add(_Star(
           p + jitter,
           rnd.nextDouble(),
-          anchor ? 2.4 + rnd.nextDouble() : 1.1 + rnd.nextDouble() * 0.9,
-          anchor ? 1.0 : 0.55 + rnd.nextDouble() * 0.4,
+          anchor ? 1.6 + rnd.nextDouble() * 0.8 : 0.7 + rnd.nextDouble() * 0.7,
+          anchor ? 1.0 : 0.45 + rnd.nextDouble() * 0.45,
           // broadly along the line, loosely shuffled: a staggered emergence
           (0.6 * (next / total) + 0.4 * rnd.nextDouble()).clamp(0.0, 1.0),
           rnd.nextDouble() * math.pi * 2,
         ));
-        next += spacing * (0.8 + rnd.nextDouble() * 0.4);
+        next += spacing * (0.55 + rnd.nextDouble() * 0.9); // uneven gaps
       }
       walked += len;
     }
@@ -143,9 +144,14 @@ class _ConstellationPainter extends CustomPainter {
     final positions = [for (final s in stars) map.map(s.at)];
     final arrived = [for (final s in stars) Curves.easeInOut.transform(_arrival(s))];
 
-    // the stars: a soft halo and a bright core, twinkling once in place
-    final halo = Paint()..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
+    // the stars: a wide soft glow, a tighter glow, a tiny bright core, and
+    // faint cross spikes on the brighter ones (stars, not dots); twinkling
+    final wide = Paint()..maskFilter = const MaskFilter.blur(BlurStyle.normal, 9);
+    final halo = Paint()..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
     final core = Paint();
+    final spike = Paint()
+      ..strokeCap = StrokeCap.round
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2);
     for (var i = 0; i < stars.length; i++) {
       final s = stars[i];
       final t = arrived[i];
@@ -153,10 +159,21 @@ class _ConstellationPainter extends CustomPainter {
       final twinkle = t >= 1 ? 0.8 + 0.2 * math.sin(time * (0.8 + s.depth) + s.phase) : 1.0;
       final o = (t * s.brightness * twinkle).clamp(0.0, 1.0);
       final r = s.size * (0.85 + 0.15 * t);
-      halo.color = lineColour.withValues(alpha: 0.35 * o);
-      canvas.drawCircle(positions[i], r * 2.6, halo);
+      final p = positions[i];
+      wide.color = lineColour.withValues(alpha: 0.28 * o);
+      canvas.drawCircle(p, r * 6, wide);
+      halo.color = lineColour.withValues(alpha: 0.55 * o);
+      canvas.drawCircle(p, r * 2.4, halo);
       core.color = starColour.withValues(alpha: o);
-      canvas.drawCircle(positions[i], r, core);
+      canvas.drawCircle(p, r * 0.8, core);
+      if (s.size > 1.5) {
+        final len = r * 7;
+        spike
+          ..color = starColour.withValues(alpha: 0.45 * o)
+          ..strokeWidth = r * 0.45;
+        canvas.drawLine(p - Offset(len, 0), p + Offset(len, 0), spike);
+        canvas.drawLine(p - Offset(0, len), p + Offset(0, len), spike);
+      }
     }
   }
 
