@@ -1565,7 +1565,8 @@ class _PaintScreenState extends State<PaintScreen> {
           _SplitToolButton(
             icon: _penNib.icon, // shows the chosen nib
             label: _penNib.displayName,
-            swatch: _penColor.withValues(alpha: _penOpacity),
+            // smudging lays no colour of its own: a plain, neutral pill
+            swatch: _penNib == BrushNib.smudge ? _ink.withValues(alpha: 0.22) : _penColor.withValues(alpha: _penOpacity),
             vertical: vertical,
             isSelected: _brushSettings.style == BrushStyle.pen,
             onTool: () => _onToolTap(BrushStyle.pen),

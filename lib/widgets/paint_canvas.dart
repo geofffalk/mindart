@@ -10,6 +10,7 @@ import 'dart:typed_data';
 import 'package:perfect_freehand/perfect_freehand.dart';
 import '../models/brush_settings.dart';
 import '../models/canvas_items.dart';
+import 'smudge.dart';
 
 
 /// A single stroke/path drawn on the canvas
@@ -184,8 +185,11 @@ class FillOperation {
   final int layer;
   /// Part of its layer's mask: hides its area, instead of filling it.
   final bool mask;
+  /// A smudge: where [image] replaces what was there (white = replaced),
+  /// over the same [rect]. Null for an ordinary fill, laid over the top.
+  final ui.Image? cut;
 
-  FillOperation({required this.image, required this.rect, this.layer = 0, this.mask = false});
+  FillOperation({required this.image, required this.rect, this.layer = 0, this.mask = false, this.cut});
 
   /// Removed (by the lasso): kept in its place, drawing nothing.
   bool get isEmpty => rect.isEmpty;
@@ -295,6 +299,20 @@ class PaintCanvasPainter extends CustomPainter {
         final f = fills[nextFill++];
         if (f.layer != layer || f.isEmpty || f.mask) continue;
         final src = Rect.fromLTWH(0, 0, f.image.width.toDouble(), f.image.height.toDouble());
+        final cut = f.cut;
+        if (cut != null) {
+          // a smudge: the old paint goes where the new replaces it
+          canvas.drawImageRect(cut, Rect.fromLTWH(0, 0, cut.width.toDouble(), cut.height.toDouble()), f.rect,
+              Paint()
+                ..filterQuality = FilterQuality.medium
+                ..blendMode = BlendMode.dstOut);
+          // added, not laid over: where the cut is partial (its soft,
+          // scaled edge) old and new make up exactly the whole, no ring
+          canvas.drawImageRect(f.image, src, f.rect, Paint()
+            ..filterQuality = FilterQuality.medium
+            ..blendMode = BlendMode.plus);
+          continue;
+        }
         canvas.drawImageRect(f.image, src, f.rect, fillPaint);
       } else if (op.startsWith('item:')) {
         // which item: named in the op, so items can be put in front of or
@@ -999,7 +1017,8 @@ class PaintCanvasState extends State<PaintCanvas> {
       {
         for (final e in _origFills.entries)
           e.key: FillOperation(
-              image: e.value.image, rect: MatrixUtils.transformRect(m, e.value.rect), layer: e.value.layer, mask: e.value.mask),
+              image: e.value.image, rect: MatrixUtils.transformRect(m, e.value.rect), layer: e.value.layer, mask: e.value.mask,
+              cut: e.value.cut),
       },
       {for (final e in _origItems.entries) e.key: e.value == null ? null : _mapItem(e.value!, m, s)},
     );
@@ -1139,7 +1158,7 @@ class PaintCanvasState extends State<PaintCanvas> {
           case 'fill':
             final f = _fills[t.$2];
             selFills.add(_fills.length);
-            _fills = [..._fills, FillOperation(image: f.image, rect: f.rect.shift(d), layer: f.layer, mask: f.mask)];
+            _fills = [..._fills, FillOperation(image: f.image, rect: f.rect.shift(d), layer: f.layer, mask: f.mask, cut: f.cut)];
             _operationHistory.add('fill');
           case 'item':
             final it = _items[t.$2];
@@ -2466,6 +2485,10 @@ class PaintCanvasState extends State<PaintCanvas> {
     _discardStroke = false;
     // Don't draw with fill tool - it uses taps; text and shapes have their own
     if (_brushSettings.style == BrushStyle.fill || _itemTool || _lassoTool) return;
+    if (_smudgeTool) {
+      _smudgeBegin(p);
+      return;
+    }
     final pressure = _stylusPressure(e);
     _lastRaw = p;
     final mirrored = _brushSettings.style == BrushStyle.pen && symmetry != SymmetryMode.off;
@@ -2484,6 +2507,10 @@ class PaintCanvasState extends State<PaintCanvas> {
   }
 
   void _strokeMove(Offset p, PointerEvent e) {
+    if (_smudgeOn) {
+      _smudgeTo(p);
+      return;
+    }
     if (_currentPath == null) return;
     final c = _currentPath!;
     final pressure = _stylusPressure(e);
@@ -2522,6 +2549,10 @@ class PaintCanvasState extends State<PaintCanvas> {
   }
 
   void _strokeEnd() {
+    if (_smudgeOn) {
+      _smudgeEnd();
+      return;
+    }
     if (_currentPath == null) return;
     if (_discardStroke) {
       // the second tap of a double-tap
@@ -2541,6 +2572,144 @@ class PaintCanvasState extends State<PaintCanvas> {
       _currentPath = null;
     });
     _changed();
+  }
+
+  // ---------------------------------------------------------- smudge
+
+  /// The pen with the Smudge nib (not while editing a mask: mask strokes
+  /// are solid).
+  bool get _smudgeTool =>
+      _brushSettings.style == BrushStyle.pen && _brushSettings.nib == BrushNib.smudge && !_maskMode;
+
+  Smudge? _smudge;
+  bool _smudgeOn = false; // a smudge stroke is under way
+  final List<Offset> _smudgeWaiting = []; // points before the picture was ready
+  int? _smudgeFill; // its fill, once it has changed something
+  bool _smudgeBusy = false, _smudgeDirty = false;
+  Future<void>? _smudgeReady;
+  int _smudgeRun = 0; // which stroke (a cancelled one's late results are dropped)
+
+  double get _smudgeRadius => 8 + _brushSettings.size * 1.5;
+
+  void _smudgeBegin(Offset p) {
+    final size = _canvasSize;
+    if (size == null) return;
+    _smudgeOn = true;
+    _smudge = null;
+    _smudgeFill = null;
+    _smudgeWaiting
+      ..clear()
+      ..add(p);
+    final run = ++_smudgeRun;
+    // a picture of the current layer (and, on the bottom layer, the image
+    // it's painted over), as on screen
+    final view = Offset.zero & size;
+    final c0 = _toCanvas(view.topLeft);
+    var frame = Rect.fromPoints(c0, c0);
+    for (final c in [view.topRight, view.bottomLeft, view.bottomRight]) {
+      final w = _toCanvas(c);
+      frame = frame.expandToInclude(Rect.fromPoints(w, w));
+    }
+    final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1.0;
+    final k = math.min(_scale * dpr.clamp(1.0, 2.0), 2048 / math.max(1, frame.longestSide));
+    final w = (frame.width * k).ceil().clamp(1, 2048), h = (frame.height * k).ceil().clamp(1, 2048);
+    final layer = _layers.firstWhere((l) => l.id == _activeLayer, orElse: () => _layers.first);
+    final bottom = _layers.isEmpty || _layers.first.id == _activeLayer;
+    final rec = ui.PictureRecorder();
+    PaintCanvasPainter(
+      paths: _paths,
+      fills: _fills,
+      operationHistory: List.of(_operationHistory),
+      items: _items,
+      layers: [layer.copyWith(visible: true, opacity: 1)],
+      base: bottom ? _base : null,
+      scale: k,
+      offset: -frame.topLeft * k,
+    ).paint(Canvas(rec), Size(w.toDouble(), h.toDouble()));
+    _smudgeReady = () async {
+      final img = await rec.endRecording().toImage(w, h);
+      final data = await img.toByteData(format: ui.ImageByteFormat.rawRgba);
+      if (data == null || run != _smudgeRun || !_smudgeOn) return;
+      final s = Smudge.fromRgba(data.buffer.asUint8List(), w, h, frame, k);
+      for (final q in _smudgeWaiting) {
+        s.to(q, _smudgeRadius);
+      }
+      _smudgeWaiting.clear();
+      _smudge = s;
+      _smudgeShow();
+    }();
+  }
+
+  void _smudgeTo(Offset p) {
+    final s = _smudge;
+    if (s == null) {
+      _smudgeWaiting.add(p);
+      return;
+    }
+    s.to(p, _smudgeRadius);
+    _smudgeShow();
+  }
+
+  /// Shows what the smudge has done so far (one update at a time).
+  Future<void> _smudgeShow() async {
+    if (_smudgeBusy) {
+      _smudgeDirty = true;
+      return;
+    }
+    final s = _smudge, run = _smudgeRun;
+    final res = s?.result();
+    if (res == null) return;
+    _smudgeBusy = true;
+    _smudgeDirty = false;
+    try {
+      final image = await imageFromRgba(res.patch, res.width, res.height);
+      final cut = await imageFromRgba(res.cut, res.width, res.height);
+      if (!mounted || run != _smudgeRun) return;
+      final f = FillOperation(image: image, rect: res.rect, layer: _activeLayer, cut: cut);
+      setState(() {
+        if (_smudgeFill == null) {
+          _fills = [..._fills, f];
+          _operationHistory.add('fill');
+          _smudgeFill = _fills.length - 1;
+        } else {
+          _fills = List.of(_fills)..[_smudgeFill!] = f;
+        }
+      });
+    } finally {
+      _smudgeBusy = false;
+    }
+    if (_smudgeDirty && run == _smudgeRun) await _smudgeShow();
+  }
+
+  Future<void> _smudgeEnd() async {
+    final run = _smudgeRun;
+    await _smudgeReady;
+    if (run != _smudgeRun) return;
+    // the last of it shown, then it's one step (undo removes it)
+    while (_smudgeBusy) {
+      await Future<void>.delayed(const Duration(milliseconds: 8));
+    }
+    await _smudgeShow();
+    if (run != _smudgeRun) return;
+    _smudgeOn = false;
+    _smudge = null;
+    if (_smudgeFill != null) _changed();
+    _smudgeFill = null;
+  }
+
+  /// A second finger: the smudge so far is taken away.
+  void _smudgeCancel() {
+    if (!_smudgeOn) return;
+    _smudgeRun++;
+    _smudgeOn = false;
+    _smudge = null;
+    _smudgeWaiting.clear();
+    final i = _smudgeFill;
+    if (i != null && i == _fills.length - 1) {
+      _fills = List.of(_fills)..removeLast();
+      _operationHistory.removeLast();
+    }
+    _smudgeFill = null;
   }
 
   /// Perform flood fill at the given point using scanline algorithm
@@ -2806,6 +2975,7 @@ class PaintCanvasState extends State<PaintCanvas> {
                 _currentPath = null;
                 _itemCancel();
                 _lassoCancel();
+                _smudgeCancel();
               });
               _pinchStart();
             } else if (_picking != null) {
@@ -2842,6 +3012,7 @@ class PaintCanvasState extends State<PaintCanvas> {
             // single-finger strokes get treated as a pinch and ignored
             _pointerCount = (_pointerCount - 1).clamp(0, 10);
             if (_currentPath != null) setState(() => _currentPath = null);
+            if (_smudgeOn) setState(_smudgeCancel);
             if (_gesture != _ItemGesture.none) setState(_itemCancel);
             if (_pointerCount <= 1 && _isScaling) setState(() => _isScaling = false);
           },

@@ -64,7 +64,13 @@ class DrawingStore {
         fills.add({'empty': true, 'layer': f.layer}); // removed by the lasso
         continue;
       }
-      fills.add({'file': await png(f.image, 'fill_$i.png'), 'rect': _rect(f.rect), 'layer': f.layer, if (f.mask) 'mask': true});
+      fills.add({
+        'file': await png(f.image, 'fill_$i.png'),
+        'rect': _rect(f.rect),
+        'layer': f.layer,
+        if (f.mask) 'mask': true,
+        if (f.cut != null) 'cut': await png(f.cut!, 'fill_${i}_cut.png'), // a smudge
+      });
     }
     final items = <Object?>[];
     for (var i = 0; i < snap.items.length; i++) {
@@ -186,7 +192,13 @@ class DrawingStore {
         if (f['empty'] == true) {
           fills.add(FillOperation(image: await _blank(), rect: Rect.zero, layer: layer));
         } else {
-          fills.add(FillOperation(image: await image(f['file'] as String), rect: _toRect(f['rect'] as List), layer: layer, mask: (f['mask'] as bool?) ?? false));
+          final cut = f['cut'] as String?;
+          fills.add(FillOperation(
+              image: await image(f['file'] as String),
+              rect: _toRect(f['rect'] as List),
+              layer: layer,
+              mask: (f['mask'] as bool?) ?? false,
+              cut: cut == null ? null : await image(cut)));
         }
       }
       final items = <CanvasItem?>[];

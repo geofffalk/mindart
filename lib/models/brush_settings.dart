@@ -23,6 +23,9 @@ enum BrushNib {
   pencil,
   /// a paintbrush: full when slow, thin and tapering when flicked
   brush,
+  /// a finger through wet paint: drags and blends what's there (draws
+  /// nothing of its own)
+  smudge,
 }
 
 extension BrushNibInfo on BrushNib {
@@ -30,12 +33,14 @@ extension BrushNibInfo on BrushNib {
         BrushNib.pen => 'Pen',
         BrushNib.pencil => 'Pencil',
         BrushNib.brush => 'Brush',
+        BrushNib.smudge => 'Smudge',
       };
 
   IconData get icon => switch (this) {
         BrushNib.pen => Icons.draw,
         BrushNib.pencil => Icons.edit,
         BrushNib.brush => Icons.brush,
+        BrushNib.smudge => Icons.blur_on,
       };
 }
 

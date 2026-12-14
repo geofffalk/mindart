@@ -156,6 +156,10 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
     widget.onColorChanged(color);
   }
 
+  /// No colour to choose: hidden by the caller, or the Smudge nib (it
+  /// moves the paint that's there and lays none of its own).
+  bool get _noColour => (widget.colourHidden?.value ?? false) || _nib == BrushNib.smudge;
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -174,20 +178,20 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
             children: [
               Expanded(
                 child: Text(
-                  widget.title ?? 'Colour',
+                  _nib == BrushNib.smudge ? 'Smudge' : widget.title ?? 'Colour',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         color: AppTheme.inkText,
                         fontWeight: FontWeight.w600,
                       ),
                 ),
               ),
-              if (widget.onEyedropper != null && !(widget.colourHidden?.value ?? false))
+              if (widget.onEyedropper != null && !_noColour)
                 IconButton(
                   tooltip: 'Pick a colour from the drawing',
                   icon: Icon(Icons.colorize, color: AppTheme.inkText),
                   onPressed: widget.onEyedropper,
                 ),
-              if (!(widget.colourHidden?.value ?? false))
+              if (!_noColour)
                 Semantics(
                   label: 'Chosen colour',
                   child: Container(
@@ -212,7 +216,7 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
             widget.options!,
             const SizedBox(height: 16),
           ],
-          if (!(widget.colourHidden?.value ?? false)) ...[
+          if (!_noColour) ...[
             // Saturation/Lightness square
             _buildSaturationLightnessSquare(),
             const SizedBox(height: 16),
@@ -222,9 +226,11 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
             const SizedBox(height: 16),
           ],
           
-          // Opacity slider
-          _buildOpacitySlider(),
-          const SizedBox(height: 16),
+          // Opacity slider (not for smudging: it lays no paint)
+          if (_nib != BrushNib.smudge) ...[
+            _buildOpacitySlider(),
+            const SizedBox(height: 16),
+          ],
           
           // Thickness slider (strokes only)
           if (widget.showThickness) ...[
@@ -232,7 +238,7 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
             const SizedBox(height: 16),
           ],
           
-          if (!(widget.colourHidden?.value ?? false)) ...[
+          if (!_noColour) ...[
           // Preview and hex input row
           _buildPreviewAndHexRow(),
           
