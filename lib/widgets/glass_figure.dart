@@ -88,6 +88,12 @@ class GlassFigure extends StatefulWidget {
   final double Function()? drawingOpacityOf;
   final Color drawingBackground;
 
+  /// Body Scan: the feet grounded, a horizon of mist across the whole area
+  /// at [groundLevel] (fraction of this widget's height), behind the body
+  /// (cut away by its silhouette). Fades in and out with [ground].
+  final bool ground;
+  final double groundLevel;
+
   /// Kept up to date with the sphere's height on the figure, as a fraction
   /// of this widget's height (0 top .. 1 bottom), for things placed beside
   /// the body at that level.
@@ -125,6 +131,8 @@ class GlassFigure extends StatefulWidget {
     this.drawingOpacityOf,
     this.drawingBackground = const Color(0xFF0F1622),
     this.sphereLevel,
+    this.ground = false,
+    this.groundLevel = 0.87,
   });
 
   @override
@@ -152,6 +160,9 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
 
   ui.FragmentShader? _shader;
   ui.FragmentShader? _orb; // the sphere: swirling blue mist (mist_orb.frag)
+  ui.FragmentShader? _line; // the ground horizon (mist_line.frag)
+  late final AnimationController _groundFade =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 2500), value: widget.ground ? 1 : 0);
   final _images = <String, ui.Image>{};
   final _loading = <String>{};
 
@@ -189,6 +200,9 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
     ui.FragmentProgram.fromAsset('shaders/mist_orb.frag').then((p) {
       if (mounted) setState(() => _orb = p.fragmentShader());
     });
+    ui.FragmentProgram.fromAsset('shaders/mist_line.frag').then((p) {
+      if (mounted) setState(() => _line = p.fragmentShader());
+    });
     if (widget.placeSphere || widget.sphere != null || widget.drawing != null) _loadBody();
     if (widget.fadeIn && widget.fill > 0) _fill.animateTo(widget.fill, curve: Curves.easeInOut);
   }
@@ -216,6 +230,7 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
   void didUpdateWidget(GlassFigure old) {
     super.didUpdateWidget(old);
     if (widget.band != null) _band = widget.band;
+    if (widget.ground != old.ground) widget.ground ? _groundFade.forward() : _groundFade.reverse();
     if (old.fill != widget.fill) {
       _fill.animateTo(widget.fill, curve: Curves.easeInOut);
     }
@@ -239,6 +254,8 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
     _holdTimer?.cancel();
     _shader?.dispose();
     _orb?.dispose();
+    _line?.dispose();
+    _groundFade.dispose();
     for (final i in _images.values) {
       i.dispose();
     }
@@ -375,7 +392,9 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
     }
     if (_dragging) {
       final w = context.size?.width ?? 1;
-      _spin -= e.delta.dx / w * widget.frames * 0.6;
+      // the body's front moves right as the turn advances: dragging right
+      // turns it that way, so the surface follows the finger
+      _spin += e.delta.dx / w * widget.frames * 0.6;
     }
   }
 
@@ -422,7 +441,7 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
       dp = h != null ? body.project(Vec3(0, 0, h * body.top), body.angleAt(_shown)) : sp;
     }
     final view = widget.crop ?? Offset.zero & widget.frameSize;
-    return AspectRatio(
+    return LayoutBuilder(builder: (context, outer) => AspectRatio(
       aspectRatio: view.width / view.height,
       child: Listener(
         onPointerDown: _down,
@@ -430,7 +449,7 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
         onPointerUp: _up,
         onPointerCancel: _up,
         child: AnimatedBuilder(
-          animation: Listenable.merge([_fill, _grow, _zoom, _sphereShown]),
+          animation: Listenable.merge([_fill, _grow, _zoom, _sphereShown, _groundFade]),
           builder: (_, __) => CustomPaint(
             painter: _GlassFigurePainter(
               glassA: _images[_glass(a)],
@@ -468,11 +487,15 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
               // stays inside the body
               sphereClipped: !(body != null && sphere != null && sphere.z > body.top * 0.93),
               zoom: _zoom.value,
+              line: _line,
+              ground: _groundFade.value,
+              groundLevel: widget.groundLevel,
+              groundSpan: outer.maxWidth.isFinite ? outer.maxWidth : 0,
             ),
           ),
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -500,6 +523,11 @@ class _GlassFigurePainter extends CustomPainter {
 
   /// 0 = whole figure .. 1 = zoomed in on the sphere.
   final double zoom;
+
+  /// The ground horizon: its shader, strength (0 = none), height (fraction
+  /// of the box) and width (the whole area this figure is centred in).
+  final ui.FragmentShader? line;
+  final double ground, groundLevel, groundSpan;
 
   _GlassFigurePainter({
     required this.glassA,
@@ -531,6 +559,10 @@ class _GlassFigurePainter extends CustomPainter {
     required this.drawingBackground,
     required this.drawingTurn,
     required this.zoom,
+    required this.line,
+    required this.ground,
+    required this.groundLevel,
+    required this.groundSpan,
   });
 
   void _image(Canvas canvas, Size size, ui.Image img, double opacity, {BlendMode blend = BlendMode.srcOver}) {
@@ -557,9 +589,53 @@ class _GlassFigurePainter extends CustomPainter {
       canvas.save();
       canvas.translate(-c.left * k, -c.top * k);
     }
+    _paintGround(canvas, box, size);
     _paintAll(canvas, size);
     if (c != null) canvas.restore();
     _paintDrawing(canvas, box);
+  }
+
+  /// The ground horizon, behind the glass: a wisp of mist across the whole
+  /// area, dimmed wherever the body is (this frame's silhouette): seen
+  /// beside and between the legs, and faintly through the glass.
+  void _paintGround(Canvas canvas, Size box, Size size) {
+    final s = line;
+    final mask = mapA;
+    if (s == null || ground <= 0.001 || groundSpan <= 0) return;
+    final c = crop ?? Rect.fromLTWH(0, 0, frameWidth, frameHeight);
+    final k = box.width / c.width;
+    final left = c.left * k - (groundSpan - box.width) / 2;
+    final y = c.top * k + groundLevel * box.height;
+    canvas.saveLayer(null, Paint()..blendMode = BlendMode.screen);
+    canvas.save();
+    canvas.translate(left, 0);
+    var i = 0;
+    void f(double v) => s.setFloat(i++, v);
+    f(groundSpan);
+    f(size.height);
+    f(y);
+    f(time);
+    f(Curves.easeInOut.transform(ground));
+    for (final col in const [Color(0xFF2EE6FF), Color(0xFF3D7BFF)]) {
+      f(col.r);
+      f(col.g);
+      f(col.b);
+    }
+    canvas.drawRect(Rect.fromLTWH(0, 0, groundSpan, size.height), Paint()..shader = s);
+    canvas.restore();
+    if (mask != null) {
+      canvas.drawImageRect(
+        mask,
+        Rect.fromLTWH(0, 0, mask.width.toDouble(), mask.height.toDouble()),
+        Offset.zero & size,
+        // the body is glass: the horizon still shows through it, dimmed
+        Paint()
+          ..blendMode = BlendMode.dstOut
+          ..color = const Color.fromRGBO(0, 0, 0, 0.55)
+          ..filterQuality = FilterQuality.medium,
+      );
+    }
+    canvas.restore();
   }
 
   /// The finished drawing on its card, moving from the middle of the view

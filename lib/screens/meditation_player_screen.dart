@@ -485,9 +485,6 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
 
   bool get _glassFigureShown => _glassQuickScan || _glassChoosing || _glassBodyScan;
 
-  /// Body Scan: the last region shown (its mist colour while it fades out).
-  String? _lastGlassRegion;
-
   /// The glass body's arrival (drawing back from close up) has played this
   /// session: once only, so going back or on to other steps doesn't repeat it.
   bool _glassArrived = false;
@@ -583,10 +580,6 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     if (_glassFigureShown) {
       final choosing = _meditation?.currentSegment.segmentType == SegmentType.locating;
       final region = _glassBodyScan ? _glassRegion : null;
-      if (region != null) _lastGlassRegion = region;
-      // the mist keeps its region's colour while it fades out between regions
-      final tint = _glassBodyScan ? (region ?? _lastGlassRegion) : null;
-      final regionColours = RegionColours.of(tint ?? 'heart');
       return [
         Positioned.fill(
           // zoomed in, the figure runs off the figure area: fade its top and
@@ -607,10 +600,10 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
                 key: const ValueKey('glass-figure'),
                 folder: 'assets/innerlands/figures/${SettingsService().getGender()}',
                 crop: kGlassFigureCrop,
-                // Quick Scan: vibrant cyan-blue throughout; Body Scan: each
-                // region in its own colour
-                mistA: tint != null ? regionColours.main : const Color(0xFF2EE6FF),
-                mistB: tint != null ? regionColours.second : const Color(0xFF3D7BFF),
+                // vibrant cyan-blue, in Quick Scan and every Body Scan region
+                // (the regions' own chakra colours didn't work on the glass)
+                mistA: const Color(0xFF2EE6FF),
+                mistB: const Color(0xFF3D7BFF),
                 band: region == null ? null : RegionColours.bands[region],
                 fill: region == null ? 0 : 1,
                 // thickening in while the region is traced
@@ -622,6 +615,13 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
                 drawingOpacityOf: _glassDrawingOpacity,
                 drawingBackground: AppTheme.sheet,
                 sphereLevel: _sphereLevel,
+                // Body Scan: once the feet have filled, a horizon of mist behind
+                // the body just above the heels (the feet grounded)
+                ground: _glassBodyScan &&
+                    region == 'feet' &&
+                    (!(_meditation?.currentSegment.graphic.animationPathIds.contains('feet') ?? false) ||
+                        _allAnimationsComplete),
+                groundLevel: 0.915,
                 progressOf: _glassQuickScan ? _routeProgress : null,
                 // the first choice in the choosing step; later long presses
                 // on the body redo it
@@ -661,6 +661,36 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
               : (_isFilledFigure(id) ? PencilStroke.figure : PencilStroke.region),
           width: _isBrushDrawing(id) ? 5.0 : (_isFilledFigure(id) ? 2.4 : 2.2),
           dotted: template));
+    }
+
+    // Body Scan: once the feet are filled, a horizon drawn across the whole
+    // view just above the heels, behind the body (cut away wherever the
+    // body is): the feet grounded, the body standing in front of it
+    final feetTraced = _currentAnimationPaths.contains('feet');
+    final feetFilled = (feetTraced && _allAnimationsComplete) ||
+        _currentFillPaths.contains('feet') ||
+        (_allAnimationsComplete && _currentFillBitmapIds.contains('feet'));
+    final feetPts = _loadedPaths['feet'];
+    final outline = _loadedPaths['body_outer'];
+    if (feetFilled && feetPts != null && feetPts.isNotEmpty && outline != null) {
+      final ankle = feetPts.where((o) => !isPathBreak(o)).fold<double>(0, (m, o) => o.dy > m ? o.dy : m) - 20; // just above the heel
+      final x0 = viewport.left - viewport.width * 0.1, x1 = viewport.right + viewport.width * 0.1;
+      final line = [for (var k = 0; k <= 40; k++) Offset(x0 + (x1 - x0) * k / 40, ankle)];
+      // drawn across after the feet are traced; already there on later steps
+      layers.add(Positioned.fill(
+        child: ClipPath(
+          clipper: _OutsideBody(outline, viewport),
+          child: TweenAnimationBuilder<double>(
+            key: ValueKey('ground-${_meditation?.cursorPosition}'),
+            tween: Tween(begin: feetTraced ? 0.0 : 1.0, end: 1.0),
+            duration: const Duration(milliseconds: 1800),
+            curve: Curves.easeInOut,
+            builder: (context, p, _) => Stack(children: [
+              _pencilLayer(line, viewport, stroke: PencilStroke.region, color: _ink, width: 2.2, progress: p),
+            ]),
+          ),
+        ),
+      ));
     }
 
     // 2. colour washes for regions (persisting, or once tracing completes)
@@ -2600,4 +2630,39 @@ class _GlassArrivalState extends State<_GlassArrival> with SingleTickerProviderS
       },
     );
   }
+}
+
+
+/// Everything except the body (its outline, in body-frame coordinates, drawn
+/// into [viewport]): lines behind the figure don't show through it.
+class _OutsideBody extends CustomClipper<Path> {
+  final List<Offset> outline;
+  final Rect viewport;
+  _OutsideBody(this.outline, this.viewport);
+
+  @override
+  Path getClip(Size size) {
+    final m = FrameMapping.fit(size, viewport);
+    final body = Path();
+    var start = true;
+    for (final p in outline) {
+      if (isPathBreak(p)) {
+        body.close();
+        start = true;
+        continue;
+      }
+      final q = m.map(p);
+      if (start) {
+        body.moveTo(q.dx, q.dy);
+        start = false;
+      } else {
+        body.lineTo(q.dx, q.dy);
+      }
+    }
+    body.close();
+    return Path.combine(PathOperation.difference, Path()..addRect(Offset.zero & size), body);
+  }
+
+  @override
+  bool shouldReclip(_OutsideBody old) => old.viewport != viewport || !identical(old.outline, outline);
 }

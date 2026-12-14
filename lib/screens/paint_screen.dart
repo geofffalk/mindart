@@ -27,6 +27,9 @@ Color get _selBorder =>
     AppTheme.isNeon ? AppTheme.primary.withValues(alpha: 0.55) : AppTheme.primary;
 Color get _paper => AppTheme.surface;
 // plain frame around the sheet
+/// The tools' colour until one is chosen (never black): a luminous cyan on
+/// Neon Glow / Inner Lands' dark sheet, an ink blue on Paper.
+Color get _defaultInk => AppTheme.isNeon ? const Color(0xFF7FE3FF) : const Color(0xFF2F5DA8);
 Color get _chrome => AppTheme.isNeon ? const Color(0xFF0B111B) : const Color(0xFFF4F1EA);
 
 /// What a saved drawing hands back to the meditation.
@@ -102,11 +105,11 @@ class _PaintScreenState extends State<PaintScreen> {
   
   BrushSettings _brushSettings = BrushSettings.forStyle(BrushStyle.pen);
   // Each tool keeps its own settings (remembered between drawings).
-  Color _penColor = Colors.black;
+  Color _penColor = _defaultInk;
   double _penOpacity = 1.0;
   double _penSize = BrushStyle.pen.defaultSize;
   BrushNib _penNib = BrushNib.pen;
-  Color _fillColor = Colors.black;
+  Color _fillColor = _defaultInk;
   // Basic tools: one colour (from a grid) and one of three sizes for all
   late final DrawingLevel _level = widget.level ?? SettingsService().getDrawingLevel();
   bool get _basic => _level == DrawingLevel.basic;
@@ -114,7 +117,7 @@ class _PaintScreenState extends State<PaintScreen> {
   // Advanced pen: smoothing and symmetry
   double _penSmoothing = 0;
   SymmetryMode _symmetry = SymmetryMode.off;
-  Color _basicColor = kBasicColours.first.$1;
+  Color _basicColor = _defaultInk;
   double _basicSize = kBasicSizes[1].$1;
   // the fill tool can fill with a photo from the phone instead of its colour
   bool _fillUsesPhoto = false;
@@ -123,8 +126,8 @@ class _PaintScreenState extends State<PaintScreen> {
   double _fillOpacity = 1.0;
   double _eraserSize = BrushStyle.eraser.defaultSize;
   List<Color> _recentColors = []; // shared by all the tools
-  TextToolSettings _textSettings = const TextToolSettings();
-  ShapeToolSettings _shapeSettings = const ShapeToolSettings();
+  TextToolSettings _textSettings = TextToolSettings(color: _defaultInk);
+  ShapeToolSettings _shapeSettings = ShapeToolSettings(color: _defaultInk);
   bool _isSaving = false;
   Offset _toolbarPosition = const Offset(16, double.infinity); // Will be positioned at bottom
   double _lastScale = 1.0; // Track pinch gesture scale
