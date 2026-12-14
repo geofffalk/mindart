@@ -641,6 +641,9 @@ class _PaintScreenState extends State<PaintScreen> {
     return (title, sessionTime);
   }
 
+  /// The name shown at the top: the one it was saved under here, once named.
+  String? get _shownName => _savedTitle ?? widget.drawingName;
+
   /// The name chosen first (before any "(continued)").
   String? _baseTitle;
 
@@ -813,7 +816,7 @@ class _PaintScreenState extends State<PaintScreen> {
           onPressed: _close,
         ),
         title: Text(
-          widget.drawingName ?? 'Your Expression',
+          _shownName ?? 'Your Expression',
           style: TextStyle(fontSize: 16, color: _ink, fontWeight: FontWeight.w600),
         ),
         actions: [
@@ -895,7 +898,7 @@ class _PaintScreenState extends State<PaintScreen> {
                       // landscape below the drawing's name label
                       if (_offersEnhance)
                         Positioned(
-                          top: landscape && widget.drawingName != null ? 34 : 8,
+                          top: landscape && _shownName != null ? 34 : 8,
                           left: 8,
                           child: _enhancePill(),
                         ),
@@ -956,13 +959,13 @@ class _PaintScreenState extends State<PaintScreen> {
               bottom: 10 + bottomInset,
               child: Center(child: _buildActionRail()),
             ),
-          if (landscape && widget.drawingName != null)
+          if (landscape && _shownName != null)
             Positioned(
               left: 10 + 76 + pad.left + 12,
               top: 18,
               child: IgnorePointer(
                 child: Text(
-                  widget.drawingName!,
+                  _shownName!,
                   style: TextStyle(fontSize: 13, color: _ink.withValues(alpha: 0.6), fontWeight: FontWeight.w600),
                 ),
               ),
