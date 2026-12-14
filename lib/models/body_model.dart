@@ -117,6 +117,21 @@ class BodyModel {
     return o + d * ((enter + exit) / 2);
   }
 
+  /// The point on the skin under frame pixel [at], with the body turned by
+  /// [angle] (where the ray through that pixel first meets the body).
+  /// Null off the body.
+  Vec3? surface(Offset at, double angle) {
+    final dir = Vec3((at.dx - width / 2) / focal, 1, -(at.dy - height / 2) / focal);
+    final o = _turn(camera, -angle);
+    final d = _turn(dir, -angle);
+    double? nearest;
+    for (final t in triangles) {
+      final h = _hit(o, d, vertices[t[0]], vertices[t[1]], vertices[t[2]]);
+      if (h != null && (nearest == null || h < nearest)) nearest = h;
+    }
+    return nearest == null ? null : o + d * nearest;
+  }
+
   /// Ray/triangle intersection (Moller-Trumbore): distance along [d], or null.
   static double? _hit(Vec3 o, Vec3 d, Vec3 a, Vec3 b, Vec3 c) {
     const eps = 1e-9;

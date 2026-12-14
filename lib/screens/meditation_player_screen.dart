@@ -8,6 +8,7 @@ import '../config/flavor.dart';
 import '../widgets/space_backdrop.dart';
 import '../widgets/constellation_figure.dart';
 import '../widgets/glass_figure.dart';
+import '../models/body_model.dart' show Vec3;
 import '../services/database_service.dart';
 import 'enhance_screen.dart';
 import '../config/theme.dart';
@@ -104,6 +105,10 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   Offset? _userLocationSrc;
   /// Radius of the chosen circle in body-frame units.
   double? _userRadiusSrc;
+  /// Inner Lands: the sphere chosen inside the glass body (body space, m).
+  Vec3? _glassSphere;
+  double? _glassSphereRadius;
+  double? _glassSphereFrame; // the turn it was chosen at (the figure stays there)
   /// Press-and-hold on the body: the circle grows while held.
   late final AnimationController _holdCtrl;
   Offset? _holdSrc;
@@ -415,6 +420,40 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     return [..._currentStrokePaths, ..._currentAnimationPaths].any((id) => id.startsWith('body_'));
   }
 
+  /// Inner Lands' Transformation and Situational Processing (the meditations
+  /// with a choosing step): the glass figure wherever Mind Art shows the
+  /// body; the user turns it and grows a sphere inside it.
+  bool get _glassChoosing {
+    final m = _meditation;
+    if (!Flavor.isInnerLands || m == null) return false;
+    if (!m.segments.any((s) => s.segmentType == SegmentType.locating)) return false;
+    return [..._currentStrokePaths, ..._currentAnimationPaths].any((id) => id.startsWith('body_'));
+  }
+
+  bool get _glassFigureShown => _glassQuickScan || _glassChoosing;
+
+  /// The sphere was grown and let go: as Mind Art's circle, the view zooms in
+  /// on it (GlassFigure.focus; the figure stays as the user turned it), and
+  /// the step moves on.
+  void _placedSphere(Vec3 centre, double radius, double frame) {
+    if (_userLocationSrc != null) return;
+    HapticFeedback.lightImpact();
+    setState(() {
+      _glassSphere = centre;
+      _glassSphereRadius = radius;
+      _glassSphereFrame = frame;
+      _userLocationSrc = Offset.zero; // chosen (the outline's zoom is unused)
+      _userRadiusSrc = 75;
+      _userLocation = Offset.zero; // marks the locating step as done
+    });
+    // zooming (1.6 s), then the sphere fading (1.5 s)
+    Future.delayed(const Duration(milliseconds: 3600), () {
+      if (mounted && _meditation?.currentSegment.segmentType == SegmentType.locating) {
+        _skipNext();
+      }
+    });
+  }
+
   /// How far the mist has travelled through the body (0..1) in Quick Scan's
   /// last step: the time Mind Art takes to trace round the body (the step,
   /// less its start delay and 10 s to rest on the filled figure). Null in
@@ -427,19 +466,49 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     return ((_segmentElapsed - delay) / available).clamp(0.0, 1.0);
   }
 
+  /// A step's words. Inner Lands' Quick Scan has mist travelling through
+  /// the glass figure instead of an outline being drawn, so its tracing
+  /// step says so.
+  String _wordsFor(MeditationSegment segment) {
+    if (Flavor.isInnerLands && segment.description.startsWith("Follow the outline I'm drawing")) {
+      return 'Follow the mist as it travels round the body.';
+    }
+    return segment.description;
+  }
+
   /// The figure, region washes and outlines, and (optionally) the trace.
   List<Widget> _figureLayers(Rect viewport, {bool withTrace = true}) {
-    if (_glassQuickScan) {
+    if (_glassFigureShown) {
+      final choosing = _meditation?.currentSegment.segmentType == SegmentType.locating;
       return [
         Positioned.fill(
-          child: Center(
-            child: GlassFigure(
-              key: const ValueKey('glass-figure'),
-              folder: 'assets/innerlands/figures/${SettingsService().getGender()}',
-              progressOf: _routeProgress,
+          // zoomed in, the figure runs off the figure area: fade its top and
+          // bottom edges into the stars rather than cutting them off
+          child: ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (r) => const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Colors.transparent, Colors.white, Colors.white, Colors.transparent],
+              stops: [0, 0.06, 0.9, 1],
+            ).createShader(r),
+            child: Center(
+              child: GlassFigure(
+                key: const ValueKey('glass-figure'),
+                folder: 'assets/innerlands/figures/${SettingsService().getGender()}',
+                progressOf: _glassQuickScan ? _routeProgress : null,
+                placeSphere: _glassChoosing && choosing && _glassSphere == null,
+                onSphere: _placedSphere,
+                sphere: _glassSphere,
+                sphereRadius: _glassSphereRadius,
+                sphereFrame: _glassSphereFrame,
+                focus: _glassSphere != null,
+              ),
             ),
           ),
         ),
+        if (_userLocationSrc != null && _shownDrawings.isNotEmpty)
+          Positioned.fill(child: _drawingOverlay(viewport)),
       ];
     }
     final layers = <Widget>[];
@@ -756,6 +825,9 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
       _userRadiusSrc = null;
       _userLocation = null;
       _locCircleFading = false;
+      _glassSphere = null;
+      _glassSphereRadius = null;
+      _glassSphereFrame = null;
     }
     
     // Increment transaction ID at start to invalidate any previous listeners/timers
@@ -1275,7 +1347,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
           height: landscape ? null : math.max(100.0, MediaQuery.textScalerOf(context).scale(_wordsStyle.fontSize!) * 1.3 * 4),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: _fittedWords(segment.description),
+            child: _fittedWords(_wordsFor(segment)),
           ),
         ),
 
@@ -1624,8 +1696,9 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
               Positioned.fill(
                 child: _bodyCanvas((viewport) => _figureLayers(viewport, withTrace: false)),
               ),
-              // press and hold: the circle grows; release to choose
-              if (_userLocationSrc == null)
+              // press and hold: the circle grows; release to choose (Inner
+              // Lands: the glass figure takes the touches itself)
+              if (_userLocationSrc == null && !_glassFigureShown)
                 Positioned.fill(
                   child: Listener(
                     behavior: HitTestBehavior.opaque,

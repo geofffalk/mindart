@@ -36,6 +36,19 @@ void main() {
       expect(found, greaterThan(18)); // the trunk and head are hit from every side
     });
 
+    test('$who: the sphere starts on the skin under the finger, in front of the middle', () {
+      for (final turn in [0.0, 1.2, math.pi, 4.0]) {
+        const at = Offset(300, 380);
+        final skin = body.surface(at, turn);
+        final mid = body.inside(at, turn);
+        if (skin == null) continue;
+        expect((body.project(skin, turn).at - at).distance, lessThan(0.5));
+        // nearer the camera than the middle of the body there
+        expect(body.project(skin, turn).back, lessThan(body.project(mid!, turn).back));
+      }
+      expect(body.surface(const Offset(20, 550), 0), isNull);
+    });
+
     test('$who: off the body there is nothing', () {
       expect(body.inside(const Offset(20, 550), 0), isNull);
       expect(body.inside(const Offset(300, 15), 0), isNull);

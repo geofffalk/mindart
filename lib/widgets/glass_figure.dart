@@ -46,8 +46,23 @@ class GlassFigure extends StatefulWidget {
   final bool placeSphere;
   final Color sphereColor;
 
-  /// The sphere's centre (body space, metres) and radius, on release.
-  final void Function(Vec3 centre, double radius)? onSphere;
+  /// The sphere's centre (body space, metres), radius, and the turn (in
+  /// frames) the figure was held at, on release.
+  final void Function(Vec3 centre, double radius, double frame)? onSphere;
+
+  /// A sphere already chosen (kept by the caller, so it survives the figure
+  /// being rebuilt between steps). Overrides one grown here.
+  final Vec3? sphere;
+  final double? sphereRadius;
+
+  /// The turn the user chose the sphere at (frames): the figure stays there.
+  final double? sphereFrame;
+
+  /// Stay still exactly as the user turned it and zoom in on [sphere] while
+  /// the sphere fades (Transformation, after choosing): no further turning.
+  /// A figure created with [focus] already set starts zoomed. (Route/region
+  /// mist is not drawn zoomed: the mist shader works in screen pixels.)
+  final bool focus;
 
   /// Frame image size (all frames the same).
   final Size frameSize;
@@ -66,6 +81,10 @@ class GlassFigure extends StatefulWidget {
     this.placeSphere = false,
     this.sphereColor = const Color(0xFF5AB4FF),
     this.onSphere,
+    this.sphere,
+    this.sphereRadius,
+    this.sphereFrame,
+    this.focus = false,
     this.frameSize = const Size(600, 1100),
   });
 
@@ -104,6 +123,14 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
   bool _dragging = false;
   Timer? _holdTimer;
 
+  // zooming in on the chosen sphere
+  late final AnimationController _zoom =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 1600));
+  late final AnimationController _sphereShown =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 1500), value: 1);
+
+  Vec3? get _chosen => widget.sphere ?? _sphere;
+
   /// Mind Art's press-and-hold growth (16 -> 120 px on a ~1.7 m figure
   /// about 1400 px tall, eased) in body terms.
   double get _radius => 0.02 + 0.13 * Curves.easeOut.transform(_grow.value);
@@ -116,12 +143,33 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
       if (mounted) setState(() => _shader = p.fragmentShader());
     });
     _makePalette();
-    if (widget.placeSphere) _loadBody();
+    if (widget.placeSphere || widget.sphere != null) _loadBody();
+    final s = widget.sphere;
+    if (widget.focus && s != null) {
+      // rebuilt after choosing: held where chosen, zoomed, the sphere gone
+      _spin = widget.sphereFrame ?? _spin;
+      _speed = 0;
+      _zoom.value = 1;
+      _sphereShown.value = 0;
+    }
+    _zoom.addStatusListener((st) {
+      if (st == AnimationStatus.completed) _sphereShown.reverse();
+    });
   }
 
   void _tick(Duration e) {
     final dt = (e - _lastTick).inMicroseconds / 1e6;
     _lastTick = e;
+    if (widget.focus && _chosen != null) {
+      // stay exactly as the user turned it, and zoom in on the sphere
+      if (widget.sphereFrame != null) _spin = widget.sphereFrame!;
+      _speed = 0;
+      if (_zoom.status == AnimationStatus.dismissed) {
+        _zoom.animateTo(1, curve: Curves.easeInOutCubic);
+      }
+      setState(() => _elapsed = e);
+      return;
+    }
     // ease the turning to a stop while pressed, and gently back after
     final target = _pressing ? 0.0 : 1.0;
     _speed += (target - _speed) * (1 - math.exp(-dt * (_pressing ? 12 : 1.5)));
@@ -168,7 +216,14 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
     if (old.fill != widget.fill) {
       _fill.animateTo(widget.fill, curve: Curves.easeInOut);
     }
-    if (widget.placeSphere && _body == null) _loadBody();
+    if ((widget.placeSphere || widget.sphere != null) && _body == null) _loadBody();
+    if (old.sphere != null && widget.sphere == null) {
+      // the choice was undone (going back to the choosing step)
+      _sphere = null;
+      _grow.value = 0;
+      _zoom.value = 0;
+      _sphereShown.value = 1;
+    }
   }
 
   @override
@@ -176,6 +231,8 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
     _ticker.dispose();
     _fill.dispose();
     _grow.dispose();
+    _zoom.dispose();
+    _sphereShown.dispose();
     _holdTimer?.cancel();
     _shader?.dispose();
     _palette?.dispose();
@@ -205,10 +262,21 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
   /// Loads the frames around [i] and lets go of the rest (memory stays small).
   void _keepNear(int i) {
     final want = <String>{};
-    for (var d = -4; d <= 14; d++) {
+    // ahead in the direction of turning (both ways while turning to face
+    // a sphere, which may go either way), nearest first so the frame wanted
+    // now decodes first
+    final behind = widget.focus ? -14 : -4;
+    final order = [for (var d = behind; d <= 14; d++) d]..sort((x, y) => x.abs().compareTo(y.abs()));
+    for (final d in order) {
       final k = (i + d) % widget.frames;
       want.add(_glass(k < 0 ? k + widget.frames : k));
       if (_hasMaps) want.add(_map(k < 0 ? k + widget.frames : k));
+    }
+    // keep the frame on screen until a nearer one is ready (never blank)
+    final last = _lastShown;
+    if (last != null) {
+      want.add(_glass(last));
+      if (_hasMaps) want.add(_map(last));
     }
     for (final path in want) {
       if (_images.containsKey(path) || _loading.contains(path)) continue;
@@ -240,11 +308,21 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
       final k = (i - d) % widget.frames;
       if (_images.containsKey(_glass(k))) return k;
     }
+    // further off (a quick turn): the nearest loaded frame either way
+    for (var d = 1; d <= widget.frames ~/ 2; d++) {
+      for (final k in [(i + d) % widget.frames, (i - d) % widget.frames]) {
+        if (_images.containsKey(_glass(k))) return k;
+      }
+    }
     return null;
   }
 
   /// The frame position actually on screen (set in build).
   double _shown = 0;
+  int? _lastShown;
+
+  /// The turn the sphere was placed at.
+  double _chosenFrame = 0;
 
   // touch: a quick sideways move turns the figure; holding still grows a
   // sphere (with placeSphere) where the finger is
@@ -253,22 +331,25 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
     _pressing = true;
     _dragging = false;
     _holdTimer?.cancel();
-    if (!widget.placeSphere) return;
+    if (!widget.placeSphere || widget.sphere != null) return;
     _holdTimer = Timer(const Duration(milliseconds: 180), () {
       if (!mounted || !_pressing || _dragging) return;
       final body = _body;
       final size = context.size;
       if (body == null || size == null) return;
       final k = widget.frameSize.width / size.width;
-      final p = body.inside(_downAt! * k, body.angleAt(_shown));
+      // the sphere starts at the skin under the finger and grows both
+      // inward and outward from there
+      final p = body.surface(_downAt! * k, body.angleAt(_shown));
       if (p == null) return; // off the body
+      _chosenFrame = _shown;
       setState(() => _sphere = p);
       _grow.forward(from: 0);
     });
   }
 
   void _move(PointerMoveEvent e) {
-    if (_downAt == null) return;
+    if (_downAt == null || widget.focus) return;
     if (!_dragging && !_grow.isAnimating && (e.localPosition - _downAt!).distance > 10) {
       _dragging = true;
       _holdTimer?.cancel();
@@ -286,7 +367,7 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
     _pressing = false;
     _downAt = null;
     final s = _sphere;
-    if (s != null && grew) widget.onSphere?.call(s, _radius);
+    if (s != null && grew) widget.onSphere?.call(s, _radius, _chosenFrame);
     _dragging = false;
   }
 
@@ -304,7 +385,8 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
       t = 0;
     }
     _shown = a + t;
-    final sphere = _sphere;
+    if (_images.containsKey(_glass(a))) _lastShown = a;
+    final sphere = _chosen;
     final body = _body;
     final sp = sphere != null && body != null ? body.project(sphere, body.angleAt(_shown)) : null;
     return AspectRatio(
@@ -315,7 +397,7 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
         onPointerUp: _up,
         onPointerCancel: _up,
         child: AnimatedBuilder(
-          animation: Listenable.merge([_fill, _grow]),
+          animation: Listenable.merge([_fill, _grow, _zoom, _sphereShown]),
           builder: (_, __) => CustomPaint(
             painter: _GlassFigurePainter(
               glassA: _images[_glass(a)],
@@ -332,8 +414,10 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
               mistB: widget.mistB,
               frameWidth: widget.frameSize.width,
               sphere: sp,
-              sphereRadius: _radius,
+              sphereRadius: widget.sphere != null ? (widget.sphereRadius ?? _radius) : _radius,
               sphereColor: widget.sphereColor,
+              sphereOpacity: _sphereShown.value,
+              zoom: _zoom.value,
             ),
           ),
         ),
@@ -352,6 +436,10 @@ class _GlassFigurePainter extends CustomPainter {
   final Projected? sphere;
   final double sphereRadius;
   final Color sphereColor;
+  final double sphereOpacity;
+
+  /// 0 = whole figure .. 1 = zoomed in on the sphere.
+  final double zoom;
 
   _GlassFigurePainter({
     required this.glassA,
@@ -370,6 +458,8 @@ class _GlassFigurePainter extends CustomPainter {
     required this.sphere,
     required this.sphereRadius,
     required this.sphereColor,
+    required this.sphereOpacity,
+    required this.zoom,
   });
 
   void _image(Canvas canvas, Size size, ui.Image img, double opacity, {BlendMode blend = BlendMode.srcOver}) {
@@ -387,13 +477,36 @@ class _GlassFigurePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    final sp = sphere;
+    final zoomed = sp != null && zoom > 0;
+    if (zoomed) {
+      // move the sphere to the middle and enlarge, so it (as it was when
+      // chosen) fills about two thirds of the width; at most 3.5x
+      final k = size.width / frameWidth;
+      final c = sp.at * k;
+      final r = math.max(1.0, sphereRadius * sp.scale * k);
+      final target = (size.width * 0.66 / (2 * r)).clamp(1.0, 3.5);
+      final z = 1 + (target - 1) * zoom;
+      final to = Offset.lerp(c, size.center(Offset.zero), zoom)!;
+      canvas.save();
+      canvas.translate(to.dx, to.dy);
+      canvas.scale(z);
+      canvas.translate(-c.dx, -c.dy);
+    }
+    _paintFigure(canvas, size);
+    if (sp != null && sphereOpacity > 0.001) _sphere(canvas, size, sp);
+    if (zoomed) canvas.restore();
+  }
+
+  void _paintFigure(Canvas canvas, Size size) {
     // the glass: a true blend of this frame and the next, A*(1-t) + B*t, in a
     // layer of its own. (Laying B over a fully drawn A made the see-through
     // glass denser through each step and snap back at the next: flicker.)
     final a = glassA;
     final b = glassB;
     if (a != null && b != null && t > 0.005) {
-      canvas.saveLayer(Offset.zero & size, Paint());
+      // (unbounded: when zoomed in, the figure reaches past its own box)
+      canvas.saveLayer(null, Paint());
       _image(canvas, size, a, 1 - t);
       _image(canvas, size, b, t, blend: BlendMode.plus);
       canvas.restore();
@@ -433,9 +546,6 @@ class _GlassFigurePainter extends CustomPainter {
           ..blendMode = BlendMode.screen,
       );
     }
-
-    final sp = sphere;
-    if (sp != null) _sphere(canvas, size, sp);
   }
 
   /// A glowing sphere inside the glass: lit from the upper left, with a
@@ -445,7 +555,7 @@ class _GlassFigurePainter extends CustomPainter {
     final c = sp.at * k;
     final r = sphereRadius * sp.scale * k;
     if (r <= 0.5) return;
-    final light = 1 - 0.45 * ((sp.back + 0.2) / 0.8).clamp(0.0, 1.0);
+    final light = (1 - 0.45 * ((sp.back + 0.2) / 0.8).clamp(0.0, 1.0)) * sphereOpacity;
     final col = sphereColor;
     Color o(Color x, double a) => x.withValues(alpha: a * light);
     canvas.drawCircle(
