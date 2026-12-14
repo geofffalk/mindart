@@ -614,13 +614,26 @@ class ItemChange {
   final Map<int, DrawnPath>? groupPaths;
   final Map<int, FillOperation>? groupFills;
   final Map<int, CanvasItem?>? groupItems;
+  /// A lasso reorder or duplicate: everything as it was before.
+  final Arrangement? arrangement;
   const ItemChange(this.at, this.index, this.previous,
-      {this.moveFrom, this.moveTo, this.groupPaths, this.groupFills, this.groupItems});
+      {this.moveFrom, this.moveTo, this.groupPaths, this.groupFills, this.groupItems, this.arrangement});
   bool get isReorder => moveFrom != null;
+  bool get isArrangement => arrangement != null;
   bool get isGroup => groupPaths != null;
 }
 
 /// Redo of a lasso edit: what it changed things to.
+/// The whole drawing's steps, strokes, fills and items as they stood: what
+/// undo goes back to (and redo forward to) after the lasso reorders or
+/// duplicates a selection (one step, however much it changed).
+typedef Arrangement = ({List<String> history, List<DrawnPath> paths, List<FillOperation> fills, List<CanvasItem?> items});
+
+class _ArrangementRedo {
+  final Arrangement to;
+  const _ArrangementRedo(this.to);
+}
+
 class _GroupRedo {
   final Map<int, DrawnPath> paths;
   final Map<int, FillOperation> fills;
@@ -632,7 +645,7 @@ class _GroupRedo {
 enum _LassoGesture { none, draw, move, scale, action }
 
 /// The buttons above a lasso selection.
-enum LassoAction { recolour, delete, done }
+enum LassoAction { forward, back, duplicate, recolour, delete, done }
 
 /// What a single-finger gesture on the text or shape tool is doing.
 enum _ItemGesture { none, move, resize, create, tapEmpty, action }
@@ -993,7 +1006,160 @@ class PaintCanvasState extends State<PaintCanvas> {
     _selBox = MatrixUtils.transformRect(m, _selBox0!);
   }
 
-  /// The buttons above a selection: Recolour, Delete, Done.
+  /// The drawing's steps, strokes, fills and items as they stand.
+  Arrangement _arrangement() =>
+      (history: List.of(_operationHistory), paths: List.of(_paths), fills: List.of(_fills), items: List.of(_items));
+
+  void _arrange(Arrangement a) {
+    _operationHistory
+      ..clear()
+      ..addAll(a.history);
+    _paths = List.of(a.paths);
+    _fills = List.of(a.fills);
+    _items = List.of(a.items);
+    _dotTimes.clear();
+  }
+
+  /// Each history step as (kind, index): 'path' / 'fill' with its index in
+  /// the strokes or fills (the n-th such step is the n-th one), 'item' with
+  /// the item's index.
+  List<(String, int)> _steps() {
+    var pi = 0, fi = 0;
+    return [
+      for (final op in _operationHistory)
+        if (op == 'path')
+          ('path', pi++)
+        else if (op == 'fill')
+          ('fill', fi++)
+        else if (op.startsWith('item:'))
+          ('item', int.parse(op.substring(5)))
+        else
+          (op, -1),
+    ];
+  }
+
+  bool _stepSelectedByLasso((String, int) t) => switch (t.$1) {
+        'path' => _selPaths.contains(t.$2),
+        'fill' => _selFills.contains(t.$2),
+        'item' => _selItems.contains(t.$2),
+        _ => false,
+      };
+
+  /// What a step covers on the current layer (null: nothing, or another
+  /// layer, whose order doesn't matter here).
+  Rect? _stepArea((String, int) t) {
+    switch (t.$1) {
+      case 'path':
+        final p = _paths[t.$2];
+        return p.points.isEmpty || p.layer != _activeLayer ? null : _pathBounds(p);
+      case 'fill':
+        final f = _fills[t.$2];
+        return f.isEmpty || f.layer != _activeLayer ? null : f.rect;
+      case 'item':
+        final it = _items[t.$2];
+        return it == null || it.layer != _activeLayer ? null : it.bounds;
+    }
+    return null;
+  }
+
+  /// Puts the lassoed selection, as one block (its own order kept), in
+  /// front of (or behind) the next thing it overlaps. One undo step.
+  void _stepGroup({required bool forward}) {
+    final box = _selBox;
+    if (box == null) return;
+    final steps = _steps();
+    final sel = [for (final t in steps) if (_stepSelectedByLasso(t)) t];
+    final rest = [for (final t in steps) if (!_stepSelectedByLasso(t)) t];
+    if (sel.isEmpty) return;
+    int restBefore(int pos) => steps.take(pos).where((t) => !_stepSelectedByLasso(t)).length;
+    bool overlaps((String, int) t) => _stepArea(t)?.overlaps(box) ?? false;
+    int? at;
+    if (forward) {
+      for (var k = restBefore(steps.lastIndexWhere(_stepSelectedByLasso)); k < rest.length; k++) {
+        if (overlaps(rest[k])) {
+          at = k + 1;
+          break;
+        }
+      }
+    } else {
+      for (var k = restBefore(steps.indexWhere(_stepSelectedByLasso)) - 1; k >= 0; k--) {
+        if (overlaps(rest[k])) {
+          at = k;
+          break;
+        }
+      }
+    }
+    if (at == null) return; // already in front of (or behind) all it overlaps
+    final order = [...rest.take(at), ...sel, ...rest.skip(at)];
+    final before = _arrangement();
+    final history = <String>[], paths = <DrawnPath>[], fills = <FillOperation>[];
+    final selPaths = <int>{}, selFills = <int>{};
+    for (final t in order) {
+      switch (t.$1) {
+        case 'path':
+          if (_selPaths.contains(t.$2)) selPaths.add(paths.length);
+          paths.add(_paths[t.$2]);
+          history.add('path');
+        case 'fill':
+          if (_selFills.contains(t.$2)) selFills.add(fills.length);
+          fills.add(_fills[t.$2]);
+          history.add('fill');
+        case 'item':
+          history.add('item:${t.$2}');
+        default:
+          history.add(t.$1);
+      }
+    }
+    setState(() {
+      _arrange((history: history, paths: paths, fills: fills, items: _items));
+      _selPaths = selPaths;
+      _selFills = selFills;
+      _itemChanges.add(ItemChange(_operationHistory.length, -1, null, arrangement: before));
+      _changed();
+    });
+  }
+
+  /// A copy of the lassoed selection, a little down and to the right, on
+  /// top; the copy becomes the selection. One undo step.
+  void _duplicateGroup() {
+    final box = _selBox;
+    if (box == null) return;
+    final d = const Offset(18, 18) / _scale;
+    final m = Matrix4.translationValues(d.dx, d.dy, 0);
+    final before = _arrangement();
+    final selPaths = <int>{}, selFills = <int>{}, selItems = <int>{};
+    setState(() {
+      for (final t in _steps()) {
+        if (!_stepSelectedByLasso(t)) continue;
+        switch (t.$1) {
+          case 'path':
+            selPaths.add(_paths.length);
+            _paths = [..._paths, _paths[t.$2].transformed(m, 1)];
+            _operationHistory.add('path');
+          case 'fill':
+            final f = _fills[t.$2];
+            selFills.add(_fills.length);
+            _fills = [..._fills, FillOperation(image: f.image, rect: f.rect.shift(d), layer: f.layer, mask: f.mask)];
+            _operationHistory.add('fill');
+          case 'item':
+            final it = _items[t.$2];
+            if (it == null) continue;
+            selItems.add(_items.length);
+            _items = [..._items, it.moved(d)];
+            _operationHistory.add('item:${_items.length - 1}');
+        }
+      }
+      _selPaths = selPaths;
+      _selFills = selFills;
+      _selItems = selItems;
+      _selBox = box.shift(d);
+      _itemChanges.add(ItemChange(_operationHistory.length, -1, null, arrangement: before));
+      _changed();
+    });
+  }
+
+  /// The buttons above a selection: forward, back, duplicate, Recolour,
+  /// Delete, Done.
   List<(Offset, LassoAction)> _lassoButtons() {
     final box = _selBox;
     if (box == null || _lassoGesture == _LassoGesture.draw) return const [];
@@ -1111,6 +1277,9 @@ class PaintCanvasState extends State<PaintCanvas> {
         ),
       ));
       const icons = {
+        LassoAction.forward: (Icons.flip_to_front, 'Bring forward'),
+        LassoAction.back: (Icons.flip_to_back, 'Send back'),
+        LassoAction.duplicate: (Icons.content_copy, 'Duplicate selection'),
         LassoAction.recolour: (Icons.format_paint_outlined, 'Recolour'),
         LassoAction.delete: (Icons.delete_outline, 'Delete selection'),
         LassoAction.done: (Icons.check, 'Done'),
@@ -1169,6 +1338,12 @@ class PaintCanvasState extends State<PaintCanvas> {
 
   void _lassoAction(LassoAction a) {
     switch (a) {
+      case LassoAction.forward:
+        _stepGroup(forward: true);
+      case LassoAction.back:
+        _stepGroup(forward: false);
+      case LassoAction.duplicate:
+        _duplicateGroup();
       case LassoAction.done:
         setState(_clearLasso);
       case LassoAction.delete:
@@ -1384,6 +1559,12 @@ class PaintCanvasState extends State<PaintCanvas> {
           _setItem(index, value);
         case (int from, int to, int index):
           _reorder(index, from, to);
+        case _ArrangementRedo a:
+          final before = _arrangement();
+          _arrange(a.to);
+          _itemChanges.add(ItemChange(_operationHistory.length, -1, null, arrangement: before));
+          _changed();
+          _clearLasso();
         case _GroupRedo g:
           _recordGroup(g.paths.keys, g.fills.keys, g.items.keys);
           _applyGroup(g.paths, g.fills, g.items);
@@ -2103,7 +2284,11 @@ class PaintCanvasState extends State<PaintCanvas> {
       // the latest edit to a text or shape, if nothing was added since
       if (_itemChanges.isNotEmpty && _itemChanges.last.at == _operationHistory.length) {
         final c = _itemChanges.removeLast();
-        if (c.isGroup) {
+        if (c.isArrangement) {
+          _redo.add(_ArrangementRedo(_arrangement()));
+          _arrange(c.arrangement!);
+          _clearLasso();
+        } else if (c.isGroup) {
           _redo.add(_currentOf(c.groupPaths!, c.groupFills!, c.groupItems!));
           _applyGroup(c.groupPaths!, c.groupFills!, c.groupItems!);
           _clearLasso();
