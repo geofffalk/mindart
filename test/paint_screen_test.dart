@@ -303,6 +303,84 @@ void main() {
     expect(inked(0.85, 0.85, 1, 1), isTrue, reason: 'bottom-right stroke lost');
   });
 
+  testWidgets('a fill made while zoomed in covers the whole sheet, not just the screen', (tester) async {
+    final (st, r) = await openCanvas(tester);
+    await tester.dragFrom(r.topLeft + const Offset(20, 20), const Offset(40, 0)); // something drawn
+    await tester.pump(const Duration(milliseconds: 700));
+    final a = await tester.startGesture(r.center + const Offset(-20, 0));
+    final b = await tester.startGesture(r.center + const Offset(20, 0));
+    for (var i = 0; i < 10; i++) {
+      await a.moveBy(const Offset(-15, 0));
+      await b.moveBy(const Offset(15, 0));
+      await tester.pump();
+    }
+    await a.up();
+    await b.up();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(st.debugScale, greaterThan(3));
+    await tester.tap(find.byTooltip('Fill'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.runAsync(() async {
+      await tester.tapAt(tester.getRect(find.byType(PaintCanvas)).center);
+      await Future<void>.delayed(const Duration(milliseconds: 800));
+    });
+    await tester.pumpAndSettle();
+    // zoom back out (double-tap refits): the sheet's far corners are filled
+    final c = tester.getRect(find.byType(PaintCanvas)).center;
+    await tester.tapAt(c);
+    await tester.pump(const Duration(milliseconds: 80));
+    await tester.tapAt(c);
+    await tester.pump(const Duration(milliseconds: 700));
+    final size = tester.getSize(find.byType(PaintCanvas));
+    for (final p in [Offset(size.width - 6, size.height - 6), Offset(6, size.height - 6), Offset(size.width - 6, 6)]) {
+      expect(await tester.runAsync(() => st.debugColourAt(p)), isNotNull, reason: 'not filled at $p');
+    }
+  });
+
+  testWidgets('zoomed in, a fill still stops at lines that are off screen', (tester) async {
+    final (st, r) = await openCanvas(tester);
+    // a closed box in the bottom-left corner: off screen once zoomed in
+    final box = Offset(r.left + 30, r.bottom - 160);
+    final g = await tester.startGesture(box);
+    for (final step in const [Offset(120, 0), Offset(0, 120), Offset(-120, 0), Offset(0, -124)]) {
+      for (var i = 0; i < 6; i++) {
+        await g.moveBy(step / 6);
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+    }
+    await g.up();
+    await tester.pump(const Duration(milliseconds: 700));
+    final a = await tester.startGesture(r.center + const Offset(-20, 0));
+    final b = await tester.startGesture(r.center + const Offset(20, 0));
+    for (var i = 0; i < 10; i++) {
+      await a.moveBy(const Offset(-15, 0));
+      await b.moveBy(const Offset(15, 0));
+      await tester.pump();
+    }
+    await a.up();
+    await b.up();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(st.debugScale, greaterThan(3));
+    await tester.tap(find.byTooltip('Fill'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.runAsync(() async {
+      await tester.tapAt(tester.getRect(find.byType(PaintCanvas)).center);
+      await Future<void>.delayed(const Duration(milliseconds: 800));
+    });
+    await tester.pumpAndSettle();
+    final c = tester.getRect(find.byType(PaintCanvas)).center;
+    await tester.tapAt(c);
+    await tester.pump(const Duration(milliseconds: 80));
+    await tester.tapAt(c);
+    await tester.pump(const Duration(milliseconds: 700));
+    final size = tester.getSize(find.byType(PaintCanvas));
+    // around the box: filled; inside it: not (the box was off screen)
+    expect(await tester.runAsync(() => st.debugColourAt(Offset(size.width / 2, 20))), isNotNull);
+    expect(await tester.runAsync(() => st.debugColourAt(Offset(size.width - 20, size.height - 20))), isNotNull);
+    final inside = st.debugToScreen(box - r.topLeft + const Offset(60, 60)) - tester.getRect(find.byType(PaintCanvas)).topLeft;
+    expect(await tester.runAsync(() => st.debugColourAt(inside)), isNull, reason: 'the fill went inside the box');
+  });
+
   testWidgets('a see-through fill saves in the colour it shows (premultiplied pixels)', (tester) async {
     final (st, r) = await openCanvas(tester);
     st.brushSettings = BrushSettings.forStyle(BrushStyle.fill)

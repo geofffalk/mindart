@@ -2291,8 +2291,9 @@ class PaintCanvasState extends State<PaintCanvas> {
     if (_canvasSize == null) return;
     
     // The areas are found on an image in the drawing's own orientation (so
-    // a turned paper fills properly): the part of the drawing on screen, at
-    // the screen's scale. Unturned, that is simply the screen.
+    // a turned paper fills properly), covering the WHOLE drawing: what's on
+    // screen, the whole sheet and anything drawn beyond it. (Only the part on
+    // screen, when zoomed in, left a fill stopping at the screen's edge.)
     final view = Offset.zero & _canvasSize!;
     final firstCorner = _toCanvas(view.topLeft);
     var frame = Rect.fromPoints(firstCorner, firstCorner);
@@ -2300,7 +2301,12 @@ class PaintCanvasState extends State<PaintCanvas> {
       final w = _toCanvas(c);
       frame = frame.expandToInclude(Rect.fromPoints(w, w));
     }
-    final s = _scale;
+    if (_worldSize != null) frame = frame.expandToInclude(Offset.zero & _worldSize!);
+    final drawn = _contentBounds(withFills: true);
+    if (drawn != null) frame = frame.expandToInclude(drawn);
+    // at the screen's scale, but at most 4096 px on the longest side (the
+    // scale shrinks to fit rather than the image being cut off)
+    final s = math.min(_scale, 4096 / math.max(frame.longestSide, 1));
     final width = (frame.width * s).ceil().clamp(1, 4096);
     final height = (frame.height * s).ceil().clamp(1, 4096);
     final tapPx = (_toCanvas(point) - frame.topLeft) * s;
