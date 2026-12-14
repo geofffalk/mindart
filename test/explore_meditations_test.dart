@@ -1,0 +1,39 @@
+// The Explore meditations: each config loads, has the app's steps (a
+// locating step, at least one drawing, a review), words on every step and
+// no audio yet; the Explore tile lists all six.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mindart_flutter/models/meditation.dart';
+import 'package:mindart_flutter/models/meditation_segment.dart';
+import 'package:mindart_flutter/services/meditation_service.dart';
+
+void main() {
+  final explore = MeditationService().availableMeditations.where((m) => m.title.startsWith('Explore - ')).toList();
+
+  test('six Explore meditations, each with its own config', () {
+    expect(explore.map((m) => m.title.substring(10)),
+        ['Felt Sense', 'Clearing a Space', 'Safe Place', 'Body Map', 'Breath', 'Inner Helper']);
+    expect(explore.map((m) => m.id).toSet(), hasLength(6));
+  });
+
+  for (final info in explore) {
+    test('${info.title}: loads, with the usual steps and words throughout', () {
+      final m = Meditation.fromJson(jsonDecode(File(info.assetPath).readAsStringSync()) as Map<String, dynamic>);
+      final types = m.segments.map((s) => s.segmentType).toList();
+      expect(types, isNot(contains(SegmentType.reading)), reason: "every step name is one the player knows");
+      expect(types.first, SegmentType.breathing);
+      expect(types, contains(SegmentType.locating));
+      expect(types.last, SegmentType.reviewing);
+      final drawings = m.segments.where((s) => s.segmentType == SegmentType.recording).toList();
+      expect(drawings, isNotEmpty);
+      expect(drawings.map((s) => s.drawingIndex), [for (var i = 1; i <= drawings.length; i++) i]);
+      expect(drawings.every((s) => s.drawingName.isNotEmpty), isTrue);
+      expect(m.segments.every((s) => s.description.trim().isNotEmpty && s.duration > 0), isTrue);
+      expect(m.segments.every((s) => s.audioLocation.isEmpty), isTrue, reason: 'no recordings yet');
+      // the locating step comes before the first drawing that sits on the body
+      expect(types.indexOf(SegmentType.locating), lessThan(m.segments.lastIndexWhere((s) => s.segmentType == SegmentType.recording)));
+    });
+  }
+}

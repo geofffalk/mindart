@@ -78,6 +78,44 @@ class MeditationService {
       description: 'Transforming discomfort',
       assetPath: 'assets/meditations/meditation_8.json',
     ),
+    // Explore: body-awareness art practices (tool/gen_explore_meditations.py;
+    // words on screen, no audio yet; drafts for review)
+    MeditationInfo(
+      id: 9,
+      title: 'Explore - Felt Sense',
+      description: 'Sensing a feeling in the body, drawing it, and noticing it shift',
+      assetPath: 'assets/meditations/meditation_9.json',
+    ),
+    MeditationInfo(
+      id: 10,
+      title: 'Explore - Clearing a Space',
+      description: 'Setting concerns down and drawing the place that feels all right',
+      assetPath: 'assets/meditations/meditation_10.json',
+    ),
+    MeditationInfo(
+      id: 11,
+      title: 'Explore - Safe Place',
+      description: 'A calm inner place, felt in the body and drawn',
+      assetPath: 'assets/meditations/meditation_11.json',
+    ),
+    MeditationInfo(
+      id: 12,
+      title: 'Explore - Body Map',
+      description: 'Mapping a feeling onto the body in colour, shape and line',
+      assetPath: 'assets/meditations/meditation_12.json',
+    ),
+    MeditationInfo(
+      id: 13,
+      title: 'Explore - Breath',
+      description: 'Drawing before and after a short breath practice',
+      assetPath: 'assets/meditations/meditation_13.json',
+    ),
+    MeditationInfo(
+      id: 14,
+      title: 'Explore - Inner Helper',
+      description: 'A wise, kind presence, felt in the body and drawn',
+      assetPath: 'assets/meditations/meditation_14.json',
+    ),
   ];
 
   /// Get list of available meditations

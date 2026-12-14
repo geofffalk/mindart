@@ -118,6 +118,14 @@ void main() {
           icon: quickScanIcon,
           options: [('Beginner', info('Body Scan - Long')), ('Advanced', info('Body Scan - Short'))],
         ),
+    'choice explore': () => MeditationChoiceScreen(
+          title: 'Explore',
+          icon: quickScanIcon,
+          options: [
+            for (final m in infos.where((m) => m.title.startsWith('Explore - ')))
+              (m.title.substring('Explore - '.length), m),
+          ],
+        ),
     'paint': () => const PaintScreen(meditationId: 1, meditationTitle: 't', sessionTime: 1, drawingIndex: 0),
     'paint basic': () => const PaintScreen(meditationId: 1, meditationTitle: 't', sessionTime: 1, drawingIndex: 0, level: DrawingLevel.basic),
     'paint advanced': () => const PaintScreen(meditationId: 1, meditationTitle: 't', sessionTime: 1, drawingIndex: 0, level: DrawingLevel.advanced),
@@ -169,6 +177,13 @@ void main() {
           await pumpAt(tester, size, build(), textScale: textScale);
           expect(tester.takeException(), isNull);
           expectNoBrokenWords(tester);
+          if (name == 'home') {
+            // the wide Explore tile's label is drawn the same size as the others
+            final explore = tester.getRect(find.text('Explore')).height;
+            final bodyScan = tester.getRect(find.text('Body Scan')).height;
+            expect(explore, moreOrLessEquals(bodyScan / 2, epsilon: 1.5),
+                reason: 'Body Scan has room for two lines; Explore one');
+          }
         }, variant: TargetPlatformVariant.only(platform));
       }
     }

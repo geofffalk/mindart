@@ -1,0 +1,214 @@
+#!/usr/bin/env python3
+"""The "Explore" meditations: body-awareness art-making practices drawn from
+art therapy (Focusing-Oriented Art Therapy's felt sense and clearing a space,
+safe-place imagery, body mapping, breath before/after drawing, an inner
+helper), written for the app's steps: breathing, appearing, scanning,
+locating, focusing, recording, opening, reviewing.
+
+The words are original (written for the app, not copied from any source) and
+make no therapeutic claims; they need review (Dekyi-Lee) before release. No
+audio yet: each step runs for its `duration` with the words on screen. When
+recordings exist, set each step's "audio" below (an asset name, as the other
+meditations use) and re-run.
+
+    python3 tool/gen_explore_meditations.py      # writes assets/meditations/meditation_9..14.json
+"""
+import json
+import os
+
+ROOT = os.path.join(os.path.dirname(__file__), '..')
+
+# the graphic each kind of step uses (as in the Transformation meditations)
+BODY = ['body_full']
+GRAPHIC = {
+    'breathing': dict(start=[], style=1, speed=100),
+    'appearing': dict(start=BODY, style=1, speed=50),
+    'scanning': dict(start=BODY, style=1, speed=100),
+    'locating': dict(start=BODY, style=2, speed=600, seq=5),
+    'focusing': dict(start=BODY, style=2, speed=100),
+    'recording': dict(start=BODY, style=2, speed=100),
+    'opening': dict(start=BODY, style=2, speed=100, seq=5),
+    'reviewing': dict(start=BODY, style=2, speed=100),
+}
+GRAPHIC_ID = {'breathing': 1, 'appearing': 1, 'scanning': 1, 'locating': 1, 'focusing': 8,
+              'recording': 8, 'opening': 2, 'reviewing': 17}
+
+# shared openings
+SETTLE = [
+    ('breathing', 'Take a deep breath.', 12),
+    ('breathing', 'Let your breath find its own easy rhythm.', 15),
+]
+SAFE = ('focusing', 'If at any point this feels like too much, open your eyes, feel your feet on the ground '
+        'and look around the room.', 12)
+BEGIN = ('recording', 'Press the paintbrush button to begin.', 120)
+READY = ('recording', "Press the paintbrush button when you're ready.", 120)
+
+MEDITATIONS = {
+    9: ('Felt Sense', [
+        *SETTLE,
+        ('appearing', 'Bring your attention gently inside, to the middle of your body.', 20),
+        SAFE,
+        ('scanning', 'Ask yourself, "How am I, right now?" Don\'t answer straight away.', 25),
+        ('scanning', 'Let a feeling come, in its own time. It may be vague at first.', 25),
+        ('locating', 'Touch the place on the screen where you feel it most.', 22),
+        ('focusing', 'Stay with it in a friendly way, as you would with a shy animal.', 20),
+        ('focusing', 'How big is it? Where are its edges?', 20),
+        ('focusing', 'Does it have a shape?', 18),
+        ('focusing', 'If it had a colour, what would it be?', 20),
+        ('focusing', 'What is its texture? Is it heavy or light, still or moving?', 25),
+        ('focusing', 'Is there a word, a phrase or an image that fits it just right?', 30),
+        ('focusing', 'Check it against the feeling. Does it fit? If not, let a better one come.', 30),
+        ('focusing', 'Now draw the feeling, or its image, just as it is.', 15),
+        (*BEGIN, 1, 'Felt sense'),
+        ('opening', 'Look at your drawing, then back at the feeling in your body.', 20),
+        ('opening', 'Does the drawing fit the feeling? What is it like now?', 25),
+        ('opening', 'Ask it gently: what does it need?', 30),
+        ('opening', 'Listen, without needing an answer. Notice if anything shifts.', 40),
+        ('focusing', 'Now draw the feeling as it is now.', 15),
+        (*READY, 2, 'Now'),
+        ('reviewing', 'Swipe between your drawings to compare them. What has changed?', 120),
+    ]),
+    10: ('Clearing a Space', [
+        *SETTLE,
+        ('appearing', 'Turn your attention to the middle of your body, your chest and belly.', 20),
+        SAFE,
+        ('scanning', 'Ask yourself, "How am I right now? What is between me and feeling all right?"', 25),
+        ('scanning', "Let one concern come. You don't need to go into it.", 20),
+        ('focusing', 'Give it a simple image: a box, a stone, a parcel, a colour.', 20),
+        ('focusing', 'Now imagine setting it down outside you, at whatever distance feels comfortable.', 25),
+        ('focusing', "It hasn't gone. It's waiting there, a little way off.", 15),
+        ('focusing', 'Is there anything else between you and feeling all right?', 20),
+        ('focusing', 'Let each one come, give it an image, and set it down beside the first.', 40),
+        ('opening', 'When the space feels clear, ask: "Apart from all these, can I feel all right?"', 25),
+        ('scanning', 'Notice where in your body that all-right feeling is.', 25),
+        ('locating', 'Touch the place where you feel it.', 22),
+        ('focusing', 'Let it spread a little. Notice its colour, its warmth, its texture.', 30),
+        ('focusing', 'Now draw the place that feels all right, as an image, colour or words.', 15),
+        (*BEGIN, 1, 'All right'),
+        ('opening', "Look at what you set aside. Is there one you'd like to take back now, or leave for later?", 30),
+        ('opening', 'Whatever you choose is fine.', 10),
+        ('reviewing', 'Take a moment with your drawing. You can come back to this place whenever you need.', 60),
+    ]),
+    11: ('Safe Place', [
+        *SETTLE,
+        ('appearing', 'Bring your attention to your body, from your feet up to the top of your head.', 25),
+        SAFE,
+        ('scanning', 'Imagine a place where you feel completely safe and at ease. It can be real or imagined.', 25),
+        ('scanning', 'Look around it. What do you see? What can you hear? Is it warm or cool?', 30),
+        ('scanning', 'Notice how your body feels as you rest there.', 25),
+        ('locating', 'Touch the place in your body where you feel that ease most.', 22),
+        ('focusing', 'What colour is the feeling?', 18),
+        ('focusing', 'Is it soft or firm, warm or cool, still or flowing?', 25),
+        ('focusing', 'Breathe into it and let it grow a little, as far as feels comfortable.', 30),
+        ('focusing', 'Is there a word or a small gesture that could bring this feeling back?', 25),
+        ('focusing', 'Now draw your safe place, or the feeling of it, as an image, colour or words.', 15),
+        (*BEGIN, 1, 'Safe place'),
+        ('opening', 'Look at your drawing and notice the feeling in your body again.', 25),
+        ('opening', 'This place is yours. You can return to it whenever you need.', 20),
+        ('reviewing', 'Take a moment with your drawing before you finish.', 60),
+    ]),
+    12: ('Body Map', [
+        *SETTLE,
+        ('appearing', 'Bring your attention to your body, from your feet up to the top of your head.', 25),
+        SAFE,
+        ('scanning', "Bring to mind a feeling that is with you today. It doesn't need a name.", 25),
+        ('scanning', 'Slowly scan your body. Where do you notice it?', 30),
+        ('locating', 'Touch the place where you feel it most strongly.', 22),
+        ('focusing', 'What colour is it there?', 18),
+        ('focusing', 'What shape is it, and how large?', 20),
+        ('focusing', 'What is its texture? Rough, smooth, sharp, soft?', 22),
+        ('focusing', 'Does it move, or stay still?', 18),
+        ('focusing', 'Is it anywhere else in your body too, perhaps more quietly?', 25),
+        ('focusing', 'Now draw a simple outline of a body, and map the feeling onto it with colour, shape and line.', 20),
+        (*BEGIN, 1, 'Body map'),
+        ('opening', "Look at your map. Notice where the feeling lives, and where it doesn't.", 25),
+        ('opening', 'Is there a place in your body that feels calm or neutral? Rest your attention there for a moment.', 30),
+        ('reviewing', 'Take a moment with your map before you finish.', 60),
+    ]),
+    13: ('Breath', [
+        ('breathing', 'Take a deep breath.', 12),
+        ('appearing', 'Notice how you feel right now, just as you are.', 20),
+        SAFE,
+        ('focusing', 'Before you begin, draw how you feel right now, quickly, without thinking too much.', 15),
+        (*BEGIN, 1, 'Before'),
+        ('breathing', 'Now breathe slowly in... and slowly out.', 20),
+        ('breathing', 'Let each out-breath be a little longer than the in-breath.', 30),
+        ('scanning', 'Feel the breath moving in your body.', 25),
+        ('locating', 'Touch the place where you feel your breath most clearly.', 22),
+        ('focusing', 'Rest your attention there. Feel it rise and fall.', 30),
+        ('focusing', 'Notice its rhythm, its temperature, its texture.', 30),
+        ('focusing', 'With each out-breath, let your body soften a little.', 40),
+        ('focusing', 'Now draw how you feel now.', 15),
+        (*READY, 2, 'After'),
+        ('reviewing', 'Swipe between your two drawings. What is different?', 120),
+    ]),
+    14: ('Inner Helper', [
+        *SETTLE,
+        ('appearing', 'Bring your attention to your body, from your feet up to the top of your head.', 25),
+        SAFE,
+        ('scanning', 'Imagine a presence that is wise and kind towards you: a person, an animal, a light, or simply a feeling.', 30),
+        ('scanning', "Let it come in its own way. If what comes doesn't feel kind, let it go and invite another.", 30),
+        ('scanning', 'Notice how your body responds to its presence.', 25),
+        ('locating', 'Touch the place in your body where you feel its support.', 22),
+        ('focusing', 'What is that support like there? Warm, steady, light?', 25),
+        ('focusing', "Is there something you'd like to ask it?", 20),
+        ('focusing', 'Ask, and listen for an answer. It may come as words, an image or a feeling.', 40),
+        ('focusing', 'Thank it, and know you can return to it.', 15),
+        ('focusing', 'Now draw your helper, or how its support feels, as an image, colour or words.', 15),
+        (*BEGIN, 1, 'Helper'),
+        ('opening', 'Look at your drawing and feel that support in your body again.', 25),
+        ('reviewing', 'Take a moment with your drawing before you finish.', 60),
+    ]),
+}
+
+
+def segment(step):
+    kind, text, duration = step[:3]
+    index, name = (step[3], step[4]) if len(step) > 3 else (0, '')
+    g = GRAPHIC[kind]
+    return {
+        'title': '',
+        'description': text,
+        'id': GRAPHIC_ID[kind],
+        'segmentName': kind,
+        'drawingIndex': index,
+        'drawingName': name,
+        'graphic': {
+            'startStrokeBitmapIds': list(g['start']),
+            'startFillBitmapIds': [],
+            'sequenceTiming': g.get('seq', 0),
+            'animationSpeed': g['speed'],
+            'animationPathIds': [],
+            'animationStyle': g['style'],
+            'endStrokeBitmapIds': list(g['start']),
+        },
+        'audioLocation': '',  # no recording yet: the words show, the step runs its duration
+        'duration': duration,
+    }
+
+
+def main():
+    for mid, (title, steps) in MEDITATIONS.items():
+        doc = {
+            'title': title,
+            'id': mid,
+            'description': f'Explore: {title}',
+            'author': 'Mind Art (draft for review)',
+            'touchRegionElement': 'body_outer',
+            'coordinateBounds': [580, 756],
+            'pathOnlyInventory': [],
+            'fillBitmapInventory': ['body_full', 'feet', 'base', 'sacral', 'solarplexus', 'heart', 'throat', 'head', 'crown'],
+            'fillBitmapColors': ['brown', 'red', 'orange', 'yellow', 'green', 'aqua', 'blue', 'purple'],
+            'strokeBitmapInventory': ['body_outer'],
+            'strokeBitmapColors': ['white', 'white'],
+            'segments': [segment(s) for s in steps],
+        }
+        path = os.path.join(ROOT, 'assets', 'meditations', f'meditation_{mid}.json')
+        with open(path, 'w') as f:
+            json.dump(doc, f, indent=2, ensure_ascii=False)
+        mins = sum(s[2] for s in steps if s[0] != 'recording') / 60
+        print(f'{path}: {title}, {len(steps)} steps, ~{mins:.0f} min without drawing')
+
+
+if __name__ == '__main__':
+    main()

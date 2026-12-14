@@ -226,6 +226,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final bodyScan = iconOf(Icons.accessibility_new_outlined);
     final transformation = iconOf(Icons.change_circle_outlined);
     final situational = iconOf(Icons.psychology_outlined);
+    final explore = iconOf(Icons.spa_outlined);
     final tiles = <(String, MeditationIcon, VoidCallback)>[
       ('Body Scan', bodyScan, () => _openChoice('Body Scan', bodyScan, [
             ('Beginner', byTitle('Body Scan - Long')),
@@ -243,6 +244,11 @@ class _HomeScreenState extends State<HomeScreen> {
             ('Situations', byTitle('Situational Processing - Situations')),
             ('Emotions', byTitle('Situational Processing - Emotions')),
             ('Discomfort', byTitle('Situational Processing - Discomfort')),
+          ])),
+      // the fifth: body-awareness art practices, a wide tile under the four
+      ('Explore', explore, () => _openChoice('Explore', explore, [
+            for (final m in all.where((m) => m.title.startsWith('Explore - ')))
+              (m.title.substring('Explore - '.length), m),
           ])),
     ];
 
@@ -280,18 +286,36 @@ class _HomeScreenState extends State<HomeScreen> {
           final style = labelStyle(tileW - 2 * 16 - 4); // padding and border
           final twoLines = MediaQuery.textScalerOf(context).scale(style.fontSize!) * 1.2 * 2;
           final iconSize = (tileH - 2 * 16 - 4 - twoLines - 14).clamp(28.0, 44.0);
-          return GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 16,
-            crossAxisSpacing: 16,
-            childAspectRatio: aspect,
+          final (wideLabel, wideIcon, wideTap) = tiles[4];
+          // tall enough for the label at the shared size (never shrunk)
+          final line = MediaQuery.textScalerOf(context).scale(style.fontSize!) * 1.2;
+          final wideH = math.max(tileH * _wideTileShare, line + 2 * 10 + 4);
+          return Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              for (final (i, (label, icon, onTap)) in tiles.indexed)
-                _MeditationTile(
-                    label: label, icon: icon, onTap: onTap, neonColour: _neonTile[i % 4], labelStyle: style,
-                    iconSize: iconSize),
+              GridView.count(
+                crossAxisCount: 2,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                mainAxisSpacing: 16,
+                crossAxisSpacing: 16,
+                childAspectRatio: aspect,
+                children: [
+                  for (final (i, (label, icon, onTap)) in tiles.take(4).indexed)
+                    _MeditationTile(
+                        label: label, icon: icon, onTap: onTap, neonColour: _neonTile[i], labelStyle: style,
+                        iconSize: iconSize),
+                ],
+              ),
+              const SizedBox(height: 16),
+              // the fifth, across the width: icon and label in a row
+              SizedBox(
+                height: wideH,
+                width: double.infinity,
+                child: _MeditationTile(
+                    label: wideLabel, icon: wideIcon, onTap: wideTap, neonColour: _neonTile[4], labelStyle: style,
+                    iconSize: math.min(28, line * 1.15), wide: true),
+              ),
             ],
           );
         });
@@ -303,7 +327,7 @@ class _HomeScreenState extends State<HomeScreen> {
         // tiles get most of the width, the title column at least 180
         final gridW = math.min(constraints.maxWidth * 0.65 - pad, constraints.maxWidth - 3 * pad - 180);
         final gridH = constraints.maxHeight - 2 * pad;
-        final tileW = (gridW - gap) / 2, tileH = (gridH - gap) / 2;
+        final tileW = (gridW - gap) / 2, tileH = (gridH - 2 * gap) / (2 + _wideTileShare);
         return Padding(
           padding: const EdgeInsets.all(pad),
           child: Row(
@@ -396,7 +420,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: LayoutBuilder(builder: (context, box) {
                 // square tiles when there's room, otherwise wider than tall
                 final tileW = (box.maxWidth - 16) / 2;
-                final tileH = math.min(tileW, (box.maxHeight - 16) / 2);
+                final tileH = math.min(tileW, (box.maxHeight - 32) / (2 + _wideTileShare));
                 return Align(
                   alignment: Alignment.topCenter,
                   child: tileGrid(aspect: tileW / math.max(1, tileH)),
@@ -416,7 +440,11 @@ class _HomeScreenState extends State<HomeScreen> {
     Color(0xFFFF4FD8), // magenta
     Color(0xFF9D7BFF), // violet
     Color(0xFF7CFFB2), // mint
+    Color(0xFFFFC857), // amber (Explore)
   ];
+
+  /// The wide fifth tile's height, as a share of a square tile's.
+  static const _wideTileShare = 0.45;
 
   void _openChoice(String title, MeditationIcon icon, List<(String?, MeditationInfo)> options) {
     Navigator.of(context)
@@ -438,13 +466,16 @@ class _MeditationTile extends StatelessWidget {
   final TextStyle labelStyle;
   /// Smaller on short tiles (landscape), leaving the label its size.
   final double iconSize;
+  /// Across the width (the fifth tile): icon and label side by side.
+  final bool wide;
   const _MeditationTile(
       {required this.label,
       required this.icon,
       required this.onTap,
       required this.neonColour,
       required this.labelStyle,
-      this.iconSize = 44});
+      this.iconSize = 44,
+      this.wide = false});
 
   @override
   Widget build(BuildContext context) {
@@ -474,11 +505,17 @@ class _MeditationTile extends StatelessWidget {
                 ? [BoxShadow(color: neonColour.withValues(alpha: 0.35), blurRadius: 18, spreadRadius: 1)]
                 : null,
           ),
-          padding: const EdgeInsets.all(16),
+          padding: wide ? const EdgeInsets.symmetric(horizontal: 16, vertical: 10) : const EdgeInsets.all(16),
           // shrinks to fit shorter tiles (landscape)
           child: FittedBox(
             fit: BoxFit.scaleDown,
-            child: Column(
+            child: wide
+                ? Row(mainAxisSize: MainAxisSize.min, children: [
+                    glyph,
+                    const SizedBox(width: 14),
+                    Text(label, maxLines: 1, softWrap: false, style: labelStyle),
+                  ])
+                : Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 glyph,
