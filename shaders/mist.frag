@@ -95,8 +95,11 @@ void main() {
     route = va < 0.0 ? vb : (vb < 0.0 ? va : mix(va, vb, uMix));
     if (band) {
       // a Body Scan region: the body where the route lies in the window
-      if (route < 0.0) m = 0.0;
-      else m *= smoothstep(uBand.x - 0.03, uBand.x + 0.02, route) * (1.0 - smoothstep(uBand.y - 0.02, uBand.y + 0.03, route));  // soft edges, no hems
+      // (neck and up shifted on past the fingertips, as in route mode, so
+      // the arms' and the neck's areas never run into each other)
+      if (route >= 0.0) route = onRoute(route);
+      // (the soft edges come later, broken up by the mist itself)
+      if (route < 0.0 || route < uBand.x - 0.09 || route > uBand.y + 0.09) m = 0.0;
     } else {
       if (route >= 0.0) route = onRoute(route);
       float head = uProgress * (1.0 + 2.0 * kBand);
@@ -131,6 +134,14 @@ void main() {
     float wisp = (f - 0.5) * 0.06;
     fill *= smoothstep(-0.005, 0.025, head - route + wisp);
     fill *= smoothstep(-0.01, 0.07, route - (head - kBand) + wisp);
+  }
+  if (band) {
+    // a Body Scan region's edges: wide, soft and wispy (the mist's own
+    // swirl moves them), each fade centred where the region begins/ends;
+    // none at the soles or the top of the head
+    float w = route + (f - 0.5) * 0.07;
+    if (uBand.x > 0.001) fill *= smoothstep(uBand.x - 0.05, uBand.x + 0.04, w);
+    if (uBand.y < 1.15) fill *= 1.0 - smoothstep(uBand.y - 0.04, uBand.y + 0.05, w);
   }
   float alpha = clamp(m * (0.25 + density * 1.1) * fill, 0.0, 1.0);
 
