@@ -40,6 +40,16 @@ class RegionColours {
     'crown': (1.135, 1.16),
   };
 
+  /// Parts narrower than a Body Scan region, for Tension and Release (user:
+  /// the arms step shows only the arms and hands, the shoulders step only
+  /// the shoulders): windows on the same route maps. The arms run 0.55
+  /// (shoulder joint) to 0.8 (fingertips); the top of the torso, at the
+  /// shoulders, is just below 0.55.
+  static const partBands = <String, (double, double)>{
+    'arms': (0.6, 0.84),
+    'shoulders': (0.53, 0.6),
+  };
+
   /// The middle of each Body Scan region, as a fraction of the body's height
   /// (where a finished drawing goes into the body).
   static const centres = <String, double>{

@@ -88,6 +88,15 @@ class GlassFigure extends StatefulWidget {
   /// spectrum, grey included (HoldColour); the colour at release is kept.
   final bool cyclesColour;
 
+  /// Asked each frame: the mist's two colours and a strength (0..1, times
+  /// [fill]), overriding [mistA]/[mistB] (Tension and Release's area going
+  /// from tight red to soft blue). Null = the fixed colours.
+  final (Color, Color, double)? Function()? mistOf;
+
+  /// The chosen sphere's visibility: changes fade over 4 s (Balloon: the
+  /// worry's place fading once it's let go).
+  final double sphereVisible;
+
   /// Colour Breathing: the breath flowing in to the chosen [sphere] and
   /// the old colour leaving (see BreathFlow). Null = none.
   final BreathFlow? breath;
@@ -157,6 +166,8 @@ class GlassFigure extends StatefulWidget {
     this.keepsSphere = true,
     this.cyclesColour = false,
     this.breath,
+    this.mistOf,
+    this.sphereVisible = 1,
     this.marks = const [],
     this.onSphere,
     this.sphere,
@@ -300,6 +311,9 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
     if ((widget.placeSphere || widget.sphere != null || widget.drawing != null || widget.marks.isNotEmpty) &&
         _body == null) {
       _loadBody();
+    }
+    if (old.sphereVisible != widget.sphereVisible) {
+      _sphereShown.animateTo(widget.sphereVisible, duration: const Duration(seconds: 4), curve: Curves.easeInOut);
     }
     if (old.sphere != null && widget.sphere == null) {
       // the choice was undone (going back to the choosing step)
@@ -515,6 +529,7 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
     final breath = flow != null && body != null && sphere != null && !_growing
         ? flow.frame(body, body.angleAt(_shown), sphere)
         : null;
+    final mist = widget.mistOf?.call();
     final view = widget.crop ?? Offset.zero & widget.frameSize;
     return LayoutBuilder(builder: (context, outer) => AspectRatio(
       aspectRatio: view.width / view.height,
@@ -536,11 +551,11 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
               orb: _orb,
               dissolve: _dissolve,
               time: _elapsed.inMicroseconds / 1e6,
-              fill: _route ? (_progress == null ? 0 : 1) : _fill.value,
+              fill: _route ? (_progress == null ? 0 : 1) : _fill.value * (mist?.$3 ?? 1),
               progress: _route ? (_progress ?? 0) : null,
               band: _band,
-              mistA: widget.mistA,
-              mistB: widget.mistB,
+              mistA: mist?.$1 ?? widget.mistA,
+              mistB: mist?.$2 ?? widget.mistB,
               frameWidth: widget.frameSize.width,
               frameHeight: widget.frameSize.height,
               crop: widget.crop,

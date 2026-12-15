@@ -6,6 +6,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mindart_flutter/config/region_colours.dart';
 import 'package:mindart_flutter/screens/home_screen.dart';
 import 'package:mindart_flutter/models/meditation.dart';
 import 'package:mindart_flutter/models/meditation_segment.dart';
@@ -14,12 +15,38 @@ import 'package:mindart_flutter/services/meditation_service.dart';
 void main() {
   final explore = MeditationService().availableMeditations.where((m) => m.title.startsWith('Explore - ')).toList();
 
-  test('nine Explore meditations, each with its own config', () {
+  test('twelve Explore meditations, each with its own config', () {
     expect(explore.map((m) => m.title.substring(10)), [
       'Felt Sense', 'Clearing a Space', 'Safe Place', 'Body Map', 'Breath', 'Inner Helper',
-      'Inner Listening', 'Turning Toward', 'Colour Breathing',
+      'Inner Listening', 'Turning Toward', 'Colour Breathing', 'Tension and Release', 'Balloon', 'Inner Weather',
     ]);
-    expect(explore.map((m) => m.id).toSet(), hasLength(9));
+    expect(explore.map((m) => m.id).toSet(), hasLength(12));
+  });
+
+  test('Tension and Release: each area tensed, then released', () {
+    final info = explore.firstWhere((m) => m.title == 'Explore - Tension and Release');
+    final m = Meditation.fromJson(jsonDecode(File(info.assetPath).readAsStringSync()) as Map<String, dynamic>);
+    final steps = m.segments.where((s) => s.tension != null).toList();
+    expect(steps.map((s) => s.tension), [for (var i = 0; i < 6; i++) ...['tense', 'release']]);
+    for (var i = 0; i < steps.length; i += 2) {
+      expect(steps[i].graphic.startFillBitmapIds, hasLength(1));
+      expect(steps[i + 1].graphic.startFillBitmapIds, steps[i].graphic.startFillBitmapIds);
+    }
+    expect(steps.map((s) => s.graphic.startFillBitmapIds.single).toSet(), {'feet', 'base', 'solarplexus', 'heart', 'head'});
+    // the arms and the shoulders each on their own, not the whole chest area
+    expect(steps.map((s) => s.bodyPart).whereType<String>().toSet(), {'arms', 'shoulders'});
+    for (final s in steps.where((s) => s.bodyPart != null)) {
+      expect(RegionColours.partBands[s.bodyPart], isNotNull);
+    }
+  });
+
+  test('Balloon: the worry is drawn, held in the bubble, then let go', () {
+    final info = explore.firstWhere((m) => m.title == 'Explore - Balloon');
+    final m = Meditation.fromJson(jsonDecode(File(info.assetPath).readAsStringSync()) as Map<String, dynamic>);
+    final s = m.segments;
+    final firstBubble = s.indexWhere((x) => x.balloon != null);
+    expect(s[firstBubble - 1].segmentType, SegmentType.recording);
+    expect(s.where((x) => x.balloon != null).map((x) => x.balloon), ['hold', 'hold', 'away']);
   });
 
   test('Colour Breathing: guide in the middle, then the corner; choose, then flow', () {
@@ -48,7 +75,9 @@ void main() {
       final types = m.segments.map((s) => s.segmentType).toList();
       expect(types, isNot(contains(SegmentType.reading)), reason: "every step name is one the player knows");
       expect(types.first, SegmentType.breathing);
-      expect(types, contains(SegmentType.locating));
+      // (Tension and Release moves through the body's areas instead)
+      final areas = info.title == 'Explore - Tension and Release';
+      if (!areas) expect(types, contains(SegmentType.locating));
       expect(types.last, SegmentType.reviewing);
       final drawings = m.segments.where((s) => s.segmentType == SegmentType.recording).toList();
       expect(drawings, isNotEmpty);
@@ -57,7 +86,7 @@ void main() {
       expect(m.segments.every((s) => s.description.trim().isNotEmpty && s.duration > 0), isTrue);
       expect(m.segments.every((s) => s.audioLocation.isEmpty), isTrue, reason: 'no recordings yet');
       // the locating step comes before the first drawing that sits on the body
-      expect(types.indexOf(SegmentType.locating), lessThan(m.segments.lastIndexWhere((s) => s.segmentType == SegmentType.recording)));
+      if (!areas) expect(types.indexOf(SegmentType.locating), lessThan(m.segments.lastIndexWhere((s) => s.segmentType == SegmentType.recording)));
     });
   }
 

@@ -8,6 +8,7 @@ import 'dart:async';
 import 'dart:typed_data';
 import '../config/flavor.dart';
 import '../config/region_colours.dart';
+import '../widgets/glass_bubble.dart';
 import '../widgets/breath_flow.dart';
 import '../widgets/space_backdrop.dart';
 import '../widgets/constellation_figure.dart';
@@ -603,7 +604,11 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   Widget? _sideDrawings() {
     final m = _meditation;
     if (m == null || !_glassChoosing) return null;
-    final made = _drawingImages.keys.where((k) => (_drawingStep[k] ?? 1 << 30) < m.cursorPosition).toList()..sort();
+    final worry = _balloonDrawing;
+    final made = _drawingImages.keys
+        .where((k) => (_drawingStep[k] ?? 1 << 30) < m.cursorPosition && k != worry)
+        .toList()
+      ..sort();
     if (made.isEmpty) return null;
     final fresh = made.indexWhere((k) => _drawingStep[k] == m.cursorPosition - 1);
     return SideDrawings(
@@ -613,6 +618,47 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
       figureAspect: kGlassFigureCrop.width / kGlassFigureCrop.height,
       background: AppTheme.sheet,
     );
+  }
+
+  /// Tension and Release: the area's mist, tight warm red while tensed,
+  /// melting to the soft blue of the Body Scan as it's let go, then thinning.
+  (Color, Color, double)? _tensionMist() {
+    final phase = _meditation?.currentSegment.tension;
+    if (phase == null) return null;
+    const tightA = Color(0xFFFF4A3D), tightB = Color(0xFFFF9A3C);
+    const easeA = Color(0xFF2EE6FF), easeB = Color(0xFF3D7BFF);
+    final t = _segmentElapsed;
+    double smooth(double x) {
+      final k = x.clamp(0.0, 1.0);
+      return k * k * (3 - 2 * k);
+    }
+
+    if (phase == 'tense') return (tightA, tightB, 0.55 + 0.45 * smooth(t / 4));
+    final k = smooth(t / 4);
+    return (Color.lerp(tightA, easeA, k)!, Color.lerp(tightB, easeB, k)!, 1 - 0.45 * smooth((t - 3) / 10));
+  }
+
+  /// Balloon: the worry's drawing has been let go (it rises away and the
+  /// place in the body fades).
+  bool _balloonReleased = false;
+
+  /// Balloon: which drawing is the worry (the one made just before the
+  /// bubble first shows), or null in other meditations.
+  int? get _balloonDrawing {
+    final m = _meditation;
+    if (m == null) return null;
+    final first = m.segments.indexWhere((s) => s.balloon != null);
+    if (first < 0) return null;
+    for (var i = first - 1; i >= 0; i--) {
+      if (m.segments[i].segmentType == SegmentType.recording) return m.segments[i].drawingIndex;
+    }
+    return null;
+  }
+
+  void _releaseBalloon() {
+    if (_balloonReleased) return;
+    HapticFeedback.lightImpact();
+    setState(() => _balloonReleased = true);
   }
 
   /// Inner Lands' Body Scan: the glass figure, each region filling with
@@ -782,7 +828,9 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
                 // (the regions' own chakra colours didn't work on the glass)
                 mistA: const Color(0xFF2EE6FF),
                 mistB: const Color(0xFF3D7BFF),
-                band: region == null ? null : RegionColours.bands[region],
+                band: region == null
+                    ? null
+                    : RegionColours.partBands[_meditation?.currentSegment.bodyPart] ?? RegionColours.bands[region],
                 // (only once the body has settled from its arrival)
                 fill: region == null || !_glassSettled ? 0 : 1,
                 // thickening in while the region is traced
@@ -811,6 +859,9 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
                 sphereColours: _placingFeeling
                     ? GlassMark.orbColours(_feelingColour)
                     : (_placeColourNow == null ? null : GlassMark.orbColours(_placeColourNow!)),
+                mistOf: _meditation?.currentSegment.tension != null ? _tensionMist : null,
+                // Balloon: the worry's place fades once it's let go
+                sphereVisible: _balloonReleased && _balloonDrawing != null ? 0 : 1,
                 // Colour Breathing: the breath carries the soothing colour in
                 breath: _meditation?.currentSegment.colourBreath == 'flow' &&
                         _glassSphere != null
@@ -839,6 +890,19 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
           ),
         ),
         if (_sideDrawings() case final side?) Positioned.fill(child: side),
+        if (_meditation?.currentSegment.balloon != null &&
+            _balloonDrawing != null &&
+            _drawingImages[_balloonDrawing] != null)
+          Positioned.fill(
+            child: GlassBubble(
+              key: const ValueKey('balloon'),
+              image: _drawingImages[_balloonDrawing]!,
+              level: _sphereLevel,
+              figureAspect: kGlassFigureCrop.width / kGlassFigureCrop.height,
+              released: _balloonReleased,
+              onRelease: _releaseBalloon,
+            ),
+          ),
       ];
     }
     final layers = <Widget>[];
@@ -1222,6 +1286,13 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
 
     final segment = _meditation!.currentSegment;
 
+    if (segment.balloon == 'away') {
+      _balloonReleased = true; // let go now, if it wasn't
+    } else if (segment.segmentType == SegmentType.locating ||
+        (segment.balloon == 'hold' &&
+            _meditation!.cursorPosition == _meditation!.segments.indexWhere((s) => s.balloon != null))) {
+      _balloonReleased = false; // the first bubble step (or before it): held again
+    }
     if (_sootheHolding && segment.colourBreath != 'choose') {
       // the step ended while the light was held: that colour is the choice
       _sootheColour = _guideColour;

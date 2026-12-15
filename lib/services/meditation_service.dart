@@ -134,6 +134,24 @@ class MeditationService {
       description: 'Breathing a soothing colour in to where a feeling sits',
       assetPath: 'assets/meditations/meditation_17.json',
     ),
+    MeditationInfo(
+      id: 18,
+      title: 'Explore - Tension and Release',
+      description: 'Gently tightening and letting go, part by part',
+      assetPath: 'assets/meditations/meditation_18.json',
+    ),
+    MeditationInfo(
+      id: 19,
+      title: 'Explore - Balloon',
+      description: 'Letting a worry float away',
+      assetPath: 'assets/meditations/meditation_19.json',
+    ),
+    MeditationInfo(
+      id: 20,
+      title: 'Explore - Inner Weather',
+      description: 'Your feelings as weather, drawn as they are, then a little kinder',
+      assetPath: 'assets/meditations/meditation_20.json',
+    ),
   ];
 
   /// Get list of available meditations

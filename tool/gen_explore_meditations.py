@@ -11,7 +11,7 @@ audio yet: each step runs for its `duration` with the words on screen. When
 recordings exist, set each step's "audio" below (an asset name, as the other
 meditations use) and re-run.
 
-    python3 tool/gen_explore_meditations.py      # writes assets/meditations/meditation_9..17.json
+    python3 tool/gen_explore_meditations.py      # writes assets/meditations/meditation_9..20.json
 """
 import json
 import os
@@ -250,6 +250,80 @@ MEDITATIONS = {
         (*READY, 2, 'After'),
         ('reviewing', 'Swipe between your drawings. What has changed?', 120),
     ]),
+
+    # Progressive relaxation (a public-domain method; the words are ours):
+    # each area tensed gently, then let go. Inner Lands: the area's mist goes
+    # a tight warm red while tensed and melts to soft blue as it's released.
+    18: ('Tension and Release', [
+        *SETTLE,
+        ('appearing', 'Bring your attention to your body, from your feet up to the top of your head.', 25),
+        SAFE,
+        ('focusing', 'Before you begin, draw how your body feels right now: where it is tight, and where it is easy.', 15),
+        (*BEGIN, 1, 'Before'),
+        ('scanning', 'We will move up through the body, gently tightening each part, then letting it go. '
+                     'Use about half your strength, and skip any part that hurts.', 20),
+        *[step for (area, tense, release) in [
+            ('feet', 'Your feet. Curl your toes and tighten your feet. Hold, and notice the tension.',
+             'And let go. Let your feet soften and spread. Notice the difference.'),
+            ('base', 'Your legs. Tighten your thighs and calves. Hold it there.',
+             'And release. Feel your legs grow heavy and warm as they let go.'),
+            ('solarplexus', 'Your belly. Draw it in and hold it firm.',
+             'And let it go. Let your belly be soft, and your breath move freely.'),
+            (('heart', 'arms'), 'Your hands and arms. Make fists and tighten your arms. Hold.',
+             'And release. Let your hands open and your arms rest.'),
+            (('heart', 'shoulders'), 'Your shoulders. Lift your shoulders up towards your ears, and hold them there.',
+             'And drop them. Let your shoulders fall, a little lower than before.'),
+            ('head', 'Your face. Squeeze your eyes, wrinkle your nose, tighten your jaw. Hold.',
+             'And let go. Let your forehead smooth, your jaw loosen, your eyes rest.'),
+        ] for (fill, part) in [area if isinstance(area, tuple) else (area, None)] for step in [
+            ('focusing', tense, 12, {'fill': fill, 'tension': 'tense', **({'part': part} if part else {})}),
+            ('focusing', release, 20, {'fill': fill, 'tension': 'release', **({'part': part} if part else {})}),
+        ]],
+        ('scanning', 'Now rest, and feel your whole body. If any part is still holding on, breathe into it and let it soften.', 30),
+        ('focusing', 'Draw how your body feels now.', 15),
+        (*READY, 2, 'After'),
+        ('reviewing', 'Swipe between your drawings. What has changed?', 120),
+    ]),
+    # Letting a worry go: drawn, held in a glass bubble, released into the stars.
+    19: ('Balloon', [
+        *SETTLE,
+        ('appearing', 'Bring your attention to your body, from your feet up to the top of your head.', 25),
+        SAFE,
+        ('scanning', 'Bring to mind a worry that has been with you lately. Choose something that is not overwhelming.', 25),
+        ('scanning', 'Notice where in your body you carry it.', 20),
+        ('locating', 'Press and hold that place. Keep holding until the colour matches the worry, then let go.', 40),
+        ('focusing', 'Notice its size, its weight, its colour.', 20),
+        ('focusing', 'Now draw the worry: as a picture, a shape, a colour or words.', 15),
+        (*BEGIN, 1, 'Worry'),
+        ('focusing', "Your worry is held in a glass bubble, light as air. Look at it for a moment. You don't need to solve it now.",
+         25, {'balloon': 'hold'}),
+        ('focusing', 'When you are ready, swipe the bubble upwards to let it go.', 45, {'balloon': 'hold'}),
+        ('focusing', 'Watch it rise, higher and smaller, until it is one of the stars.', 25, {'balloon': 'away'}),
+        ('focusing', 'Notice the place in your body where you carried it. What is it like now?', 25),
+        ('focusing', 'If the worry comes back later, that is all right. You can let it go again.', 15),
+        ('focusing', 'Draw how you feel now.', 15),
+        (*READY, 2, 'Now'),
+        ('reviewing', 'Take a moment with your drawing before you finish.', 60),
+    ]),
+    # An inner landscape or weather, drawn as it is, then a little kinder.
+    20: ('Inner Weather', [
+        *SETTLE,
+        ('appearing', 'Bring your attention to your body, from your feet up to the top of your head.', 25),
+        SAFE,
+        ('scanning', 'If how you feel right now were weather, what would it be? Sunshine, mist, a storm, a still grey day...', 30),
+        ('scanning', 'Or perhaps a landscape: wide or narrow, wild or frozen, bare or green. Let an image come.', 25),
+        ('scanning', 'Where in your body do you feel this weather most?', 20),
+        ('locating', 'Press and hold that place. Keep holding until the colour matches the weather, then let go.', 40),
+        ('focusing', 'Look around this inner landscape. What is the light like? Is there wind? What is underfoot?', 30),
+        ('focusing', 'Draw your inner weather just as it is.', 15),
+        (*BEGIN, 1, 'Now'),
+        ('focusing', 'Look at your weather with kindness. There is no right or wrong weather.', 20),
+        ('focusing', 'Imagine it changing a little, only as far as feels right: a gap in the clouds, a softer wind, a little warmth.', 35),
+        ('opening', 'Notice how your body feels as the weather changes.', 30),
+        ('focusing', 'Draw the weather as it is now, a little kinder.', 15),
+        (*READY, 2, 'Kinder'),
+        ('reviewing', 'Swipe between your drawings. What has changed?', 120),
+    ]),
 }
 
 
@@ -291,6 +365,11 @@ def segment(step):
         seg['breathGuide'] = opts['guide']
     if 'colourBreath' in opts:
         seg['colourBreath'] = opts['colourBreath']
+    for key in ('tension', 'balloon', 'part'):
+        if key in opts:
+            seg[key] = opts[key]
+    if 'fill' in opts:  # a Body Scan area this step fills with mist
+        seg['graphic']['startFillBitmapIds'] = [opts['fill']]
     return seg
 
 

@@ -81,6 +81,13 @@ class MeditationSegment {
   /// Colour Breathing: 'choose' = hold the guide to pick the soothing
   /// colour; 'flow' = the breath carries it in to the chosen place.
   final String? colourBreath;
+  /// Tension and Release: 'tense' or 'release' the area this step fills.
+  final String? tension;
+  /// Balloon: 'hold' = the worry's drawing in a glass bubble, swiped up to
+  /// let go; 'away' = it rises into the stars (let go now if it wasn't).
+  final String? balloon;
+  /// A part narrower than this step's Body Scan area (RegionColours.partBands).
+  final String? bodyPart;
 
   const MeditationSegment({
     required this.id,
@@ -96,6 +103,9 @@ class MeditationSegment {
     this.feelingColour,
     this.breathGuide,
     this.colourBreath,
+    this.tension,
+    this.balloon,
+    this.bodyPart,
   });
 
   factory MeditationSegment.fromJson(Map<String, dynamic> json) {
@@ -113,6 +123,9 @@ class MeditationSegment {
       feelingColour: _colour((json['feeling'] as Map?)?['colour'] as String?),
       breathGuide: json['breathGuide'] as String?,
       colourBreath: json['colourBreath'] as String?,
+      tension: json['tension'] as String?,
+      balloon: json['balloon'] as String?,
+      bodyPart: json['part'] as String?,
     );
   }
 
