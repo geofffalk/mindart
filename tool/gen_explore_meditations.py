@@ -327,6 +327,23 @@ MEDITATIONS = {
 }
 
 
+# One line each for the meditation index (assets/meditations/index.json).
+DESCRIPTIONS = {
+    9: "Sensing a feeling in the body, drawing it, and noticing it shift",
+    10: "Setting concerns down and drawing the place that feels all right",
+    11: "A calm inner place, felt in the body and drawn",
+    12: "Mapping a feeling onto the body in colour, shape and line",
+    13: "Drawing before and after a short breath practice",
+    14: "A wise, kind presence, felt in the body and drawn",
+    15: "Listening to a feeling in the body until it shifts (Focusing)",
+    16: "Meeting a difficult feeling with kindness (RAIN)",
+    17: "Breathing a soothing colour in to where a feeling sits",
+    18: "Gently tightening and letting go, part by part",
+    19: "Letting a worry float away",
+    20: "Your feelings as weather, drawn as they are, then a little kinder"
+}
+
+
 def segment(step):
     opts = {}
     if isinstance(step[-1], dict):
@@ -387,6 +404,9 @@ def main():
             'fillBitmapColors': ['brown', 'red', 'orange', 'yellow', 'green', 'aqua', 'blue', 'purple'],
             'strokeBitmapInventory': ['body_outer'],
             'strokeBitmapColors': ['white', 'white'],
+            # Inner Lands' glass figure: a place chosen in it, or (with no
+            # locating step) its Body Scan areas filling with mist
+            'glassFigure': 'choose' if any(s[0] in ('locating', 'feel') for s in steps) else 'regions',
             'segments': [segment(s) for s in steps],
         }
         path = os.path.join(ROOT, 'assets', 'meditations', f'meditation_{mid}.json')
@@ -394,6 +414,25 @@ def main():
             json.dump(doc, f, indent=2, ensure_ascii=False)
         mins = sum((s[4] if s[0] == 'feel' else s[2]) for s in steps if s[0] != 'recording') / 60
         print(f'{path}: {title}, {len(steps)} steps, ~{mins:.0f} min without drawing')
+    write_index()
+
+
+def write_index():
+    """These meditations in the index, and the Explore group listing them
+    (the rest of the index is edited by hand)."""
+    path = os.path.join(ROOT, 'assets', 'meditations', 'index.json')
+    with open(path) as f:
+        index = json.load(f)
+    ours = [{'id': mid, 'title': f'Explore - {title}', 'name': 'Explore', 'description': DESCRIPTIONS[mid],
+             'file': f'meditation_{mid}.json'} for mid, (title, _) in MEDITATIONS.items()]
+    index['meditations'] = [m for m in index['meditations'] if m['id'] not in MEDITATIONS] + ours
+    index['meditations'].sort(key=lambda m: m['id'])
+    group = next(g for g in index['groups'] if g['title'] == 'Explore')
+    group['options'] = [{'meditation': mid, 'label': title} for mid, (title, _) in MEDITATIONS.items()]
+    with open(path, 'w') as f:
+        json.dump(index, f, indent=2, ensure_ascii=False)
+        f.write('\n')
+    print(f'{path}: {len(ours)} Explore meditations listed')
 
 
 if __name__ == '__main__':

@@ -16,6 +16,15 @@ class Meditation {
   final List<String> strokeBitmapInventory;
   final List<String> strokeBitmapColors;
   final List<MeditationSegment> segments;
+  /// Inner Lands' glass figure: 'route' (Quick Scan: mist travelling through
+  /// it), 'regions' (Body Scan's areas filling with mist), 'choose' (a place
+  /// chosen inside it), or null (none).
+  final String? glassFigure;
+  /// The last step's tracing is paced to end 10 s before the meditation
+  /// does (Quick Scan).
+  final bool traceFillsLastStep;
+  /// Its last recording already ends with the bell (no bell added).
+  final bool audioEndsWithBell;
 
   int _cursorPosition = 0;
 
@@ -32,6 +41,9 @@ class Meditation {
     required this.strokeBitmapInventory,
     required this.strokeBitmapColors,
     required this.segments,
+    this.glassFigure,
+    this.traceFillsLastStep = false,
+    this.audioEndsWithBell = false,
   });
 
   factory Meditation.fromJson(Map<String, dynamic> json) {
@@ -53,6 +65,9 @@ class Meditation {
       strokeBitmapInventory: List<String>.from(json['strokeBitmapInventory'] ?? []),
       strokeBitmapColors: List<String>.from(json['strokeBitmapColors'] ?? []),
       segments: segmentsList,
+      glassFigure: json['glassFigure'] as String?,
+      traceFillsLastStep: json['traceFillsLastStep'] as bool? ?? false,
+      audioEndsWithBell: json['audioEndsWithBell'] as bool? ?? false,
     );
   }
 

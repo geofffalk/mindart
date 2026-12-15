@@ -5,8 +5,6 @@ import '../widgets/meditation_icon.dart';
 import '../config/theme.dart';
 import '../services/meditation_service.dart';
 import '../models/visual_theme.dart';
-import '../models/meditation.dart';
-import '../widgets/meditation_card.dart';
 import 'meditation_choice_screen.dart';
 import 'gallery_screen.dart';
 import 'settings_screen.dart';
@@ -29,7 +27,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final MeditationService _meditationService = MeditationService();
   final SettingsService _settingsService = SettingsService();
   late int _selectedIndex = widget.initialTab;
   late AppVisualTheme _visualTheme;
@@ -247,39 +244,14 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildMeditationList() {
-    final all = _meditationService.availableMeditations;
-    MeditationInfo byTitle(String t) => all.firstWhere((m) => m.title == t);
-
-    final bodyScan = iconOf(Icons.accessibility_new_outlined);
-    final transformation = iconOf(Icons.change_circle_outlined);
-    final situational = iconOf(Icons.psychology_outlined);
-    final explore = iconOf(Icons.spa_outlined);
-    // every meditation, in its group (the tile's label may break onto two lines)
+    // every meditation, in its group, from the index; a group may be for
+    // one app only (Explore: Inner Lands)
+    final index = MeditationService.loaded;
+    if (index == null) return const SizedBox.shrink();
+    final app = (widget.showExplore ?? Flavor.isInnerLands) ? 'innerlands' : 'mindart';
     final groups = <(String tile, String title, MeditationIcon icon, List<(String?, MeditationInfo)> options)>[
-      ('Body Scan', 'Body Scan', bodyScan, [
-        ('Beginner', byTitle('Body Scan - Long')),
-        ('Advanced', byTitle('Body Scan - Short')),
-      ]),
-      ('Transformation', 'Transformation', transformation, [
-        ('Beginner', byTitle('Transformation - Long')),
-        ('Advanced', byTitle('Transformation - Short')),
-      ]),
-      ('Quick Scan', 'Quick Scan', quickScanIcon, [
-        (null, byTitle('Relaxation - Short')), // labelled "N minute session"
-        (null, byTitle('Relaxation - Long')),
-      ]),
-      ('Situational\nProcessing', 'Situational Processing', situational, [
-        ('Situations', byTitle('Situational Processing - Situations')),
-        ('Emotions', byTitle('Situational Processing - Emotions')),
-        ('Discomfort', byTitle('Situational Processing - Discomfort')),
-      ]),
-      // the fifth: body-awareness art practices, a wide tile under the four
-      // (Inner Lands only; Mind Art keeps its four)
-      if (widget.showExplore ?? Flavor.isInnerLands)
-        ('Explore', 'Explore', explore, [
-          for (final m in all.where((m) => m.title.startsWith('Explore - ')))
-            (m.title.substring('Explore - '.length), m),
-        ]),
+      for (final g in index.groups)
+        if (g.shownIn(app) && g.options.isNotEmpty) (g.tile, g.title, _icons[g.icon] ?? _fallbackIcon, g.options),
     ];
     // Inner Lands: every meditation in one scrolling list (no tiles)
     if (widget.inlineList ?? Flavor.isInnerLands) return _inlineList(groups);
@@ -581,6 +553,16 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     });
   }
+
+  /// The icons a group in the index can name.
+  static final _icons = <String, MeditationIcon>{
+    'bodyScan': iconOf(Icons.accessibility_new_outlined),
+    'transformation': iconOf(Icons.change_circle_outlined),
+    'quickScan': quickScanIcon,
+    'situational': iconOf(Icons.psychology_outlined),
+    'explore': iconOf(Icons.spa_outlined),
+  };
+  static final _fallbackIcon = iconOf(Icons.self_improvement_outlined);
 
   static const _neonTile = [
     Color(0xFF5CE8F7), // cyan

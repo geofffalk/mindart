@@ -4,10 +4,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import '../models/meditation.dart';
 
-/// Metadata for meditation list display
+/// One meditation in the index (assets/meditations/index.json).
 class MeditationInfo {
+  /// Stored with saved sessions: never reused or renumbered.
   final int id;
   final String title;
+  /// What the Journal calls a session of it (e.g. "Quick Scan").
+  final String name;
   final String description;
   final String assetPath;
 
@@ -16,146 +19,98 @@ class MeditationInfo {
     required this.title,
     required this.description,
     required this.assetPath,
+    String? name,
+  }) : name = name ?? title;
+}
+
+/// A group on the Meditate screen: a tile (Mind Art) or a heading (Inner
+/// Lands), with the meditations it offers.
+class MeditationGroup {
+  final String title;
+  /// The tile's label (may break onto two lines); the title if not given.
+  final String tile;
+  /// A name from the app's icon set (see home_screen's _icons).
+  final String icon;
+  /// The apps showing it (mindart, innerlands); empty = both.
+  final List<String> apps;
+  /// Each option's label (null: shown by its length) and meditation.
+  final List<(String?, MeditationInfo)> options;
+
+  const MeditationGroup({
+    required this.title,
+    required this.tile,
+    required this.icon,
+    required this.apps,
+    required this.options,
   });
+
+  bool shownIn(String app) => apps.isEmpty || apps.contains(app);
+}
+
+/// The index: every meditation, and how the Meditate screen groups them.
+class MeditationIndex {
+  final List<MeditationInfo> meditations;
+  final List<MeditationGroup> groups;
+  const MeditationIndex(this.meditations, this.groups);
+
+  factory MeditationIndex.fromJson(String source) {
+    final j = jsonDecode(source) as Map<String, dynamic>;
+    final meditations = [
+      for (final m in j['meditations'] as List<dynamic>)
+        MeditationInfo(
+          id: m['id'] as int,
+          title: m['title'] as String,
+          name: m['name'] as String?,
+          description: (m['description'] as String?) ?? '',
+          assetPath: 'assets/meditations/${m['file']}',
+        ),
+    ];
+    final byId = {for (final m in meditations) m.id: m};
+    final groups = [
+      for (final g in j['groups'] as List<dynamic>)
+        MeditationGroup(
+          title: g['title'] as String,
+          tile: (g['tile'] as String?) ?? g['title'] as String,
+          icon: (g['icon'] as String?) ?? '',
+          apps: [for (final a in (g['apps'] as List<dynamic>?) ?? const []) a as String],
+          options: [
+            for (final o in g['options'] as List<dynamic>)
+              if (byId[o['meditation']] case final info?) (o['label'] as String?, info),
+          ],
+        ),
+    ];
+    return MeditationIndex(meditations, groups);
+  }
+
+  MeditationInfo? byId(int id) {
+    for (final m in meditations) {
+      if (m.id == id) return m;
+    }
+    return null;
+  }
 }
 
 /// Service for loading and managing meditations
 class MeditationService {
-  static const List<MeditationInfo> _availableMeditations = [
-    MeditationInfo(
-      id: 0,
-      title: 'Relaxation - Short',
-      description: 'A short relaxation meditation',
-      assetPath: 'assets/meditations/meditation_0.json',
-    ),
-    MeditationInfo(
-      id: 1,
-      title: 'Relaxation - Long',
-      description: 'A longer relaxation meditation',
-      assetPath: 'assets/meditations/meditation_1.json',
-    ),
-    MeditationInfo(
-      id: 2,
-      title: 'Body Scan - Short',
-      description: 'Quick body scan meditation',
-      assetPath: 'assets/meditations/meditation_3.json', // ~22 min
-    ),
-    MeditationInfo(
-      id: 3,
-      title: 'Body Scan - Long',
-      description: 'Full body scan meditation',
-      assetPath: 'assets/meditations/meditation_2.json', // ~37 min
-    ),
-    MeditationInfo(
-      id: 4,
-      title: 'Transformation - Long', // Beginner (Body Area Transformation)
-      description: 'Transformation meditation for emotional release',
-      assetPath: 'assets/meditations/meditation_4.json',
-    ),
-    MeditationInfo(
-      id: 5,
-      title: 'Situational Processing - Situations',
-      description: 'Process difficult situations mindfully',
-      // "Transforming a situation": the original app's Situations button
-      // (tag 7). Until Dec 2026 this wrongly pointed at meditation_5.
-      assetPath: 'assets/meditations/meditation_7.json',
-    ),
-    MeditationInfo(
-      id: 6,
-      title: 'Situational Processing - Emotions',
-      description: 'Transforming an emotion',
-      assetPath: 'assets/meditations/meditation_6.json',
-    ),
-    MeditationInfo(
-      id: 7,
-      title: 'Transformation - Short', // Advanced (Quick Transformation)
-      description: 'A shorter Transformation',
-      assetPath: 'assets/meditations/meditation_5.json',
-    ),
-    MeditationInfo(
-      id: 8,
-      title: 'Situational Processing - Discomfort',
-      description: 'Transforming discomfort',
-      assetPath: 'assets/meditations/meditation_8.json',
-    ),
-    // Explore: body-awareness art practices (tool/gen_explore_meditations.py;
-    // words on screen, no audio yet; drafts for review)
-    MeditationInfo(
-      id: 9,
-      title: 'Explore - Felt Sense',
-      description: 'Sensing a feeling in the body, drawing it, and noticing it shift',
-      assetPath: 'assets/meditations/meditation_9.json',
-    ),
-    MeditationInfo(
-      id: 10,
-      title: 'Explore - Clearing a Space',
-      description: 'Setting concerns down and drawing the place that feels all right',
-      assetPath: 'assets/meditations/meditation_10.json',
-    ),
-    MeditationInfo(
-      id: 11,
-      title: 'Explore - Safe Place',
-      description: 'A calm inner place, felt in the body and drawn',
-      assetPath: 'assets/meditations/meditation_11.json',
-    ),
-    MeditationInfo(
-      id: 12,
-      title: 'Explore - Body Map',
-      description: 'Mapping a feeling onto the body in colour, shape and line',
-      assetPath: 'assets/meditations/meditation_12.json',
-    ),
-    MeditationInfo(
-      id: 13,
-      title: 'Explore - Breath',
-      description: 'Drawing before and after a short breath practice',
-      assetPath: 'assets/meditations/meditation_13.json',
-    ),
-    MeditationInfo(
-      id: 14,
-      title: 'Explore - Inner Helper',
-      description: 'A wise, kind presence, felt in the body and drawn',
-      assetPath: 'assets/meditations/meditation_14.json',
-    ),
-    MeditationInfo(
-      id: 15,
-      title: 'Explore - Inner Listening',
-      description: 'Listening to a feeling in the body until it shifts (Focusing)',
-      assetPath: 'assets/meditations/meditation_15.json',
-    ),
-    MeditationInfo(
-      id: 16,
-      title: 'Explore - Turning Toward',
-      description: 'Meeting a difficult feeling with kindness (RAIN)',
-      assetPath: 'assets/meditations/meditation_16.json',
-    ),
-    MeditationInfo(
-      id: 17,
-      title: 'Explore - Colour Breathing',
-      description: 'Breathing a soothing colour in to where a feeling sits',
-      assetPath: 'assets/meditations/meditation_17.json',
-    ),
-    MeditationInfo(
-      id: 18,
-      title: 'Explore - Tension and Release',
-      description: 'Gently tightening and letting go, part by part',
-      assetPath: 'assets/meditations/meditation_18.json',
-    ),
-    MeditationInfo(
-      id: 19,
-      title: 'Explore - Balloon',
-      description: 'Letting a worry float away',
-      assetPath: 'assets/meditations/meditation_19.json',
-    ),
-    MeditationInfo(
-      id: 20,
-      title: 'Explore - Inner Weather',
-      description: 'Your feelings as weather, drawn as they are, then a little kinder',
-      assetPath: 'assets/meditations/meditation_20.json',
-    ),
-  ];
+  static const indexAsset = 'assets/meditations/index.json';
 
-  /// Get list of available meditations
-  List<MeditationInfo> get availableMeditations => _availableMeditations;
+  /// The index, once loaded (main() loads it before the app starts).
+  static MeditationIndex? loaded;
+  static Future<MeditationIndex>? _loading;
+
+  /// Loads the index (once).
+  static Future<MeditationIndex> loadIndex() => _loading ??= rootBundle.loadString(indexAsset).then((s) {
+        return loaded = MeditationIndex.fromJson(s);
+      });
+
+  /// Uses [source] as the index (tests: read from the file directly).
+  static void useIndex(String source) {
+    loaded = MeditationIndex.fromJson(source);
+    _loading = Future.value(loaded);
+  }
+
+  /// Every meditation in the index (empty until it's loaded).
+  List<MeditationInfo> get availableMeditations => loaded?.meditations ?? const [];
 
   /// Load a full meditation from assets
   Future<Meditation> loadMeditation(MeditationInfo info) async {

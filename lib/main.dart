@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'config/theme.dart';
 import 'models/visual_theme.dart';
 import 'screens/home_screen.dart';
+import 'services/meditation_service.dart';
 import 'services/audio_recording_service.dart';
 import 'services/settings_service.dart';
 import 'services/ai_enhance_service.dart';
@@ -28,6 +29,8 @@ void main() async {
   await AudioRecordingService.usePlaybackAudio()
       .timeout(const Duration(seconds: 2), onTimeout: () {});
 
+  // the meditations and how the Meditate screen groups them
+  await MeditationService.loadIndex();
   // Initialize settings service for user preferences
   await SettingsService().init();
   applyStyle(SettingsService().getTheme());

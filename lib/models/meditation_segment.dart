@@ -88,6 +88,9 @@ class MeditationSegment {
   final String? balloon;
   /// A part narrower than this step's Body Scan area (RegionColours.partBands).
   final String? bodyPart;
+  /// Inner Lands' words for this step, where they differ (e.g. the mist
+  /// travelling where Mind Art draws an outline).
+  final String? innerLandsDescription;
 
   const MeditationSegment({
     required this.id,
@@ -106,6 +109,7 @@ class MeditationSegment {
     this.tension,
     this.balloon,
     this.bodyPart,
+    this.innerLandsDescription,
   });
 
   factory MeditationSegment.fromJson(Map<String, dynamic> json) {
@@ -126,6 +130,7 @@ class MeditationSegment {
       tension: json['tension'] as String?,
       balloon: json['balloon'] as String?,
       bodyPart: json['part'] as String?,
+      innerLandsDescription: json['innerLandsDescription'] as String?,
     );
   }
 

@@ -1,3 +1,4 @@
+import '../services/meditation_service.dart';
 import 'dart:typed_data';
 
 /// A saved meditation session with drawings
@@ -19,13 +20,12 @@ class SavedSession {
   /// to a meditation session: the Journal's "Drawings".
   bool get isDrawingEntry => isFreeDrawing || isAiImage;
 
-  /// The name shown to people: just the meditation, without its version
-  /// ("Body Scan - Short" -> "Body Scan"; Relaxation is now "Quick Scan");
-  /// a free drawing's own title.
+  /// The name shown to people: the meditation's name in the index (e.g.
+  /// "Quick Scan" for "Relaxation - Short"), else its title without the
+  /// version; a free drawing's own title.
   String get displayTitle {
     if (isFreeDrawing || isAiImage) return meditationTitle;
-    final main = meditationTitle.split(' - ').first.trim();
-    return main == 'Relaxation' ? 'Quick Scan' : main;
+    return MeditationService.loaded?.byId(meditationId)?.name ?? meditationTitle.split(' - ').first.trim();
   }
 
   final String meditationTitle;

@@ -1,0 +1,270 @@
+{
+  "about": "Every meditation in the app and how the Meditate screen groups them. A group is a tile (Mind Art) or a heading (Inner Lands); its options open the meditations listed, by id. \"apps\" limits a group to some apps (mindart, innerlands); an option without a label shows its length. \"name\" is what the Journal calls a session. Ids are stored with saved sessions: never reuse or renumber one. The Explore group and meditations 9 on are written by tool/gen_explore_meditations.py.",
+  "groups": [
+    {
+      "title": "Body Scan",
+      "icon": "bodyScan",
+      "options": [
+        {
+          "meditation": 3,
+          "label": "Beginner"
+        },
+        {
+          "meditation": 2,
+          "label": "Advanced"
+        }
+      ]
+    },
+    {
+      "title": "Transformation",
+      "icon": "transformation",
+      "options": [
+        {
+          "meditation": 4,
+          "label": "Beginner"
+        },
+        {
+          "meditation": 7,
+          "label": "Advanced"
+        }
+      ]
+    },
+    {
+      "title": "Quick Scan",
+      "icon": "quickScan",
+      "options": [
+        {
+          "meditation": 0
+        },
+        {
+          "meditation": 1
+        }
+      ]
+    },
+    {
+      "title": "Situational Processing",
+      "tile": "Situational\nProcessing",
+      "icon": "situational",
+      "options": [
+        {
+          "meditation": 5,
+          "label": "Situations"
+        },
+        {
+          "meditation": 6,
+          "label": "Emotions"
+        },
+        {
+          "meditation": 8,
+          "label": "Discomfort"
+        }
+      ]
+    },
+    {
+      "title": "Explore",
+      "icon": "explore",
+      "apps": [
+        "innerlands"
+      ],
+      "options": [
+        {
+          "meditation": 9,
+          "label": "Felt Sense"
+        },
+        {
+          "meditation": 10,
+          "label": "Clearing a Space"
+        },
+        {
+          "meditation": 11,
+          "label": "Safe Place"
+        },
+        {
+          "meditation": 12,
+          "label": "Body Map"
+        },
+        {
+          "meditation": 13,
+          "label": "Breath"
+        },
+        {
+          "meditation": 14,
+          "label": "Inner Helper"
+        },
+        {
+          "meditation": 15,
+          "label": "Inner Listening"
+        },
+        {
+          "meditation": 16,
+          "label": "Turning Toward"
+        },
+        {
+          "meditation": 17,
+          "label": "Colour Breathing"
+        },
+        {
+          "meditation": 18,
+          "label": "Tension and Release"
+        },
+        {
+          "meditation": 19,
+          "label": "Balloon"
+        },
+        {
+          "meditation": 20,
+          "label": "Inner Weather"
+        }
+      ]
+    }
+  ],
+  "meditations": [
+    {
+      "id": 0,
+      "title": "Relaxation - Short",
+      "name": "Quick Scan",
+      "description": "A short relaxation meditation",
+      "file": "meditation_0.json"
+    },
+    {
+      "id": 1,
+      "title": "Relaxation - Long",
+      "name": "Quick Scan",
+      "description": "A longer relaxation meditation",
+      "file": "meditation_1.json"
+    },
+    {
+      "id": 2,
+      "title": "Body Scan - Short",
+      "name": "Body Scan",
+      "description": "Quick body scan meditation",
+      "file": "meditation_3.json"
+    },
+    {
+      "id": 3,
+      "title": "Body Scan - Long",
+      "name": "Body Scan",
+      "description": "Full body scan meditation",
+      "file": "meditation_2.json"
+    },
+    {
+      "id": 4,
+      "title": "Transformation - Long",
+      "name": "Transformation",
+      "description": "Transformation meditation for emotional release",
+      "file": "meditation_4.json"
+    },
+    {
+      "id": 5,
+      "title": "Situational Processing - Situations",
+      "name": "Situational Processing",
+      "description": "Process difficult situations mindfully",
+      "file": "meditation_7.json"
+    },
+    {
+      "id": 6,
+      "title": "Situational Processing - Emotions",
+      "name": "Situational Processing",
+      "description": "Transforming an emotion",
+      "file": "meditation_6.json"
+    },
+    {
+      "id": 7,
+      "title": "Transformation - Short",
+      "name": "Transformation",
+      "description": "A shorter Transformation",
+      "file": "meditation_5.json"
+    },
+    {
+      "id": 8,
+      "title": "Situational Processing - Discomfort",
+      "name": "Situational Processing",
+      "description": "Transforming discomfort",
+      "file": "meditation_8.json"
+    },
+    {
+      "id": 9,
+      "title": "Explore - Felt Sense",
+      "name": "Explore",
+      "description": "Sensing a feeling in the body, drawing it, and noticing it shift",
+      "file": "meditation_9.json"
+    },
+    {
+      "id": 10,
+      "title": "Explore - Clearing a Space",
+      "name": "Explore",
+      "description": "Setting concerns down and drawing the place that feels all right",
+      "file": "meditation_10.json"
+    },
+    {
+      "id": 11,
+      "title": "Explore - Safe Place",
+      "name": "Explore",
+      "description": "A calm inner place, felt in the body and drawn",
+      "file": "meditation_11.json"
+    },
+    {
+      "id": 12,
+      "title": "Explore - Body Map",
+      "name": "Explore",
+      "description": "Mapping a feeling onto the body in colour, shape and line",
+      "file": "meditation_12.json"
+    },
+    {
+      "id": 13,
+      "title": "Explore - Breath",
+      "name": "Explore",
+      "description": "Drawing before and after a short breath practice",
+      "file": "meditation_13.json"
+    },
+    {
+      "id": 14,
+      "title": "Explore - Inner Helper",
+      "name": "Explore",
+      "description": "A wise, kind presence, felt in the body and drawn",
+      "file": "meditation_14.json"
+    },
+    {
+      "id": 15,
+      "title": "Explore - Inner Listening",
+      "name": "Explore",
+      "description": "Listening to a feeling in the body until it shifts (Focusing)",
+      "file": "meditation_15.json"
+    },
+    {
+      "id": 16,
+      "title": "Explore - Turning Toward",
+      "name": "Explore",
+      "description": "Meeting a difficult feeling with kindness (RAIN)",
+      "file": "meditation_16.json"
+    },
+    {
+      "id": 17,
+      "title": "Explore - Colour Breathing",
+      "name": "Explore",
+      "description": "Breathing a soothing colour in to where a feeling sits",
+      "file": "meditation_17.json"
+    },
+    {
+      "id": 18,
+      "title": "Explore - Tension and Release",
+      "name": "Explore",
+      "description": "Gently tightening and letting go, part by part",
+      "file": "meditation_18.json"
+    },
+    {
+      "id": 19,
+      "title": "Explore - Balloon",
+      "name": "Explore",
+      "description": "Letting a worry float away",
+      "file": "meditation_19.json"
+    },
+    {
+      "id": 20,
+      "title": "Explore - Inner Weather",
+      "name": "Explore",
+      "description": "Your feelings as weather, drawn as they are, then a little kinder",
+      "file": "meditation_20.json"
+    }
+  ]
+}

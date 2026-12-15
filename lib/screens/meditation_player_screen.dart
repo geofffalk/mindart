@@ -433,7 +433,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   bool _tracingFillsStep(MeditationSegment segment) {
     final m = _meditation;
     if (m == null || m.segments.isEmpty) return false;
-    return m.title.startsWith('Relaxation') &&
+    return m.traceFillsLastStep &&
         identical(segment, m.segments.last) &&
         segment.graphic.animationPathIds.isNotEmpty &&
         segment.duration > 0;
@@ -579,7 +579,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   /// travels through it instead.
   bool get _glassQuickScan {
     final m = _meditation;
-    if (!Flavor.isInnerLands || m == null || !m.title.startsWith('Relaxation')) return false;
+    if (!Flavor.isInnerLands || m == null || m.glassFigure != 'route') return false;
     return [..._currentStrokePaths, ..._currentAnimationPaths].any((id) => id.startsWith('body_'));
   }
 
@@ -588,8 +588,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   /// body; the user turns it and grows a sphere inside it.
   bool get _glassChoosing {
     final m = _meditation;
-    if (!Flavor.isInnerLands || m == null) return false;
-    if (!m.segments.any((s) => s.segmentType == SegmentType.locating)) return false;
+    if (!Flavor.isInnerLands || m == null || m.glassFigure != 'choose') return false;
     // the review: the figure with Before and After beside it, to compare
     if (m.currentSegment.segmentType == SegmentType.reviewing && _glassSphere != null) return true;
     return [..._currentStrokePaths, ..._currentAnimationPaths].any((id) => id.startsWith('body_'));
@@ -665,8 +664,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   /// mist in its own colour (in place of the traced outline and wash).
   bool get _glassBodyScan {
     final m = _meditation;
-    if (!Flavor.isInnerLands || m == null || m.title.startsWith('Relaxation')) return false;
-    if (m.segments.any((s) => s.segmentType == SegmentType.locating)) return false;
+    if (!Flavor.isInnerLands || m == null || m.glassFigure != 'regions') return false;
     return [..._currentStrokePaths, ..._currentAnimationPaths].any((id) => id.startsWith('body_'));
   }
 
@@ -790,9 +788,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   /// the glass figure instead of an outline being drawn, so its tracing
   /// step says so.
   String _wordsFor(MeditationSegment segment) {
-    if (Flavor.isInnerLands && segment.description.startsWith("Follow the outline I'm drawing")) {
-      return 'Follow the mist as it travels round the body.';
-    }
+    if (Flavor.isInnerLands && segment.innerLandsDescription != null) return segment.innerLandsDescription!;
     return segment.description;
   }
 
@@ -1648,8 +1644,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   }
 
   /// Quick Scan's last track already ends with the bell recorded in it.
-  bool get _audioEndsWithBell =>
-      _meditation?.currentSegment.audioLocation.startsWith('relax3') ?? false;
+  bool get _audioEndsWithBell => _meditation?.audioEndsWithBell ?? false;
 
   void _showCompletionDialog() {
     // Quick Scan's recording carries its own bell (left to play out if the

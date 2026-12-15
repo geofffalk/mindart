@@ -21,6 +21,9 @@
         "white",
         "white"
     ],
+    "glassFigure": "route",
+    "traceFillsLastStep": true,
+    "audioEndsWithBell": true,
     "segments": [
         {
             "title": "Step 1",
@@ -139,7 +142,8 @@
                 ]
             },
             "audioLocation": "relax3",
-            "duration": 126
+            "duration": 126,
+            "innerLandsDescription": "Follow the mist as it travels round the body."
         }
     ]
 }
