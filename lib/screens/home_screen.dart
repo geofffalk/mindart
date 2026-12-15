@@ -19,7 +19,10 @@ class HomeScreen extends StatefulWidget {
   final int initialTab;
   /// Show the Explore tile: Inner Lands only (null), or forced (tests).
   final bool? showExplore;
-  const HomeScreen({super.key, this.initialTab = 0, this.showExplore});
+  /// Every meditation in one scrolling list rather than tiles: Inner Lands
+  /// (null), or forced (tests).
+  final bool? inlineList;
+  const HomeScreen({super.key, this.initialTab = 0, this.showExplore, this.inlineList});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -200,9 +203,14 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  /// Whether "Find out more" (to the About page) shows under Meditate.
+  static const _aboutLinkShown = false;
+
   /// "Based on Transformative Mindfulness Methods." and, beneath it, the
-  /// "Find out more" link to About Mind Art.
+  /// "Find out more" link to About Mind Art (switched off).
   Widget _aboutLine(BuildContext context) {
+    // Inner Lands has no about section (user): nothing here
+    if (Flavor.isInnerLands) return const SizedBox.shrink();
     final style = Theme.of(context).textTheme.bodySmall?.copyWith(color: AppTheme.inkTextSoft);
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -214,8 +222,10 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Text('Based on Transformative\nMindfulness Methods.',
               textAlign: TextAlign.center, softWrap: false, style: style),
         ),
-        // (Mind Art has an About tab: no link needed)
-        if (Flavor.isInnerLands)
+        // Neither app links to About from here now: Mind Art has its About
+        // tab, and Inner Lands doesn't name Dekyi-Lee (the About page is
+        // about her). (Kept, switched off.)
+        if (_aboutLinkShown)
         Semantics(
           link: true,
           child: InkWell(
@@ -244,31 +254,37 @@ class _HomeScreenState extends State<HomeScreen> {
     final transformation = iconOf(Icons.change_circle_outlined);
     final situational = iconOf(Icons.psychology_outlined);
     final explore = iconOf(Icons.spa_outlined);
-    final tiles = <(String, MeditationIcon, VoidCallback)>[
-      ('Body Scan', bodyScan, () => _openChoice('Body Scan', bodyScan, [
-            ('Beginner', byTitle('Body Scan - Long')),
-            ('Advanced', byTitle('Body Scan - Short')),
-          ])),
-      ('Transformation', transformation, () => _openChoice('Transformation', transformation, [
-            ('Beginner', byTitle('Transformation - Long')),
-            ('Advanced', byTitle('Transformation - Short')),
-          ])),
-      ('Quick Scan', quickScanIcon, () => _openChoice('Quick Scan', quickScanIcon, [
-            (null, byTitle('Relaxation - Short')), // labelled "N minute session"
-            (null, byTitle('Relaxation - Long')),
-          ])),
-      ('Situational\nProcessing', situational, () => _openChoice('Situational Processing', situational, [
-            ('Situations', byTitle('Situational Processing - Situations')),
-            ('Emotions', byTitle('Situational Processing - Emotions')),
-            ('Discomfort', byTitle('Situational Processing - Discomfort')),
-          ])),
+    // every meditation, in its group (the tile's label may break onto two lines)
+    final groups = <(String tile, String title, MeditationIcon icon, List<(String?, MeditationInfo)> options)>[
+      ('Body Scan', 'Body Scan', bodyScan, [
+        ('Beginner', byTitle('Body Scan - Long')),
+        ('Advanced', byTitle('Body Scan - Short')),
+      ]),
+      ('Transformation', 'Transformation', transformation, [
+        ('Beginner', byTitle('Transformation - Long')),
+        ('Advanced', byTitle('Transformation - Short')),
+      ]),
+      ('Quick Scan', 'Quick Scan', quickScanIcon, [
+        (null, byTitle('Relaxation - Short')), // labelled "N minute session"
+        (null, byTitle('Relaxation - Long')),
+      ]),
+      ('Situational\nProcessing', 'Situational Processing', situational, [
+        ('Situations', byTitle('Situational Processing - Situations')),
+        ('Emotions', byTitle('Situational Processing - Emotions')),
+        ('Discomfort', byTitle('Situational Processing - Discomfort')),
+      ]),
       // the fifth: body-awareness art practices, a wide tile under the four
       // (Inner Lands only; Mind Art keeps its four)
       if (widget.showExplore ?? Flavor.isInnerLands)
-        ('Explore', explore, () => _openChoice('Explore', explore, [
-              for (final m in all.where((m) => m.title.startsWith('Explore - ')))
-                (m.title.substring('Explore - '.length), m),
-            ])),
+        ('Explore', 'Explore', explore, [
+          for (final m in all.where((m) => m.title.startsWith('Explore - ')))
+            (m.title.substring('Explore - '.length), m),
+        ]),
+    ];
+    // Inner Lands: every meditation in one scrolling list (no tiles)
+    if (widget.inlineList ?? Flavor.isInnerLands) return _inlineList(groups);
+    final tiles = <(String, MeditationIcon, VoidCallback)>[
+      for (final (tile, title, icon, options) in groups) (tile, icon, () => _openChoice(title, icon, options)),
     ];
     final wide = tiles.length > 4; // the Explore tile, across the width
     final wideShare = wide ? _wideTileShare : 0.0;
@@ -376,12 +392,15 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(height: 18),
                       _aboutLine(context),
-                      const SizedBox(height: 6),
-                      Text(
-                        'Copyright © Dekyi-Lee Oldershaw 2026',
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppTheme.inkTextMuted),
-                      ),
+                      // (Mind Art only: Inner Lands doesn't name her)
+                      if (!Flavor.isInnerLands) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          'Copyright © Dekyi-Lee Oldershaw 2026',
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppTheme.inkTextMuted),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -420,11 +439,18 @@ class _HomeScreenState extends State<HomeScreen> {
           ]);
       final copyright = Column(
         mainAxisSize: MainAxisSize.min,
-        children: [_aboutLine(context), const SizedBox(height: 6), Text(
-        'Copyright © Dekyi-Lee Oldershaw 2026',
-        textAlign: TextAlign.center,
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppTheme.inkTextMuted),
-      )]);
+        children: [
+          _aboutLine(context),
+          // (Mind Art only: Inner Lands doesn't name her)
+          if (!Flavor.isInnerLands) ...[
+            const SizedBox(height: 6),
+            Text(
+              'Copyright © Dekyi-Lee Oldershaw 2026',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppTheme.inkTextMuted),
+            ),
+          ],
+        ]);
       if (h < 480) {
         // tiny: scroll
         return SingleChildScrollView(
@@ -453,6 +479,105 @@ class _HomeScreenState extends State<HomeScreen> {
             copyright,
           ],
         ),
+      );
+    });
+  }
+
+  /// Inner Lands' Meditate screen: the logo and title, then every
+  /// meditation under its group's heading, all in one scrolling list (in
+  /// landscape, the title on the left and the list beside it).
+  Widget _inlineList(List<(String, String, MeditationIcon, List<(String?, MeditationInfo)>)> groups) {
+    // one label size for every card in the list
+    final allLabels = [for (final g in groups) for (final (l, _) in g.$4) if (l != null) l];
+    final baseHeading = Theme.of(context).textTheme.titleLarge?.copyWith(
+          fontWeight: FontWeight.bold,
+          color: AppTheme.inkText,
+        );
+    // One heading size for every section: shrink them all together so the
+    // longest word fits on one line (never break a word, never per-heading).
+    TextStyle? headingStyle(double listWidth) {
+      final room = listWidth - 8 - 28 - 12;
+      final scaler = MediaQuery.textScalerOf(context);
+      var widest = 0.0;
+      for (final g in groups) {
+        for (final word in g.$2.split(RegExp(r'\s+'))) {
+          final tp = TextPainter(
+            text: TextSpan(text: word, style: baseHeading),
+            textDirection: TextDirection.ltr,
+            textScaler: scaler,
+          )..layout();
+          if (tp.width > widest) widest = tp.width;
+          tp.dispose();
+        }
+      }
+      if (widest <= room || baseHeading?.fontSize == null) return baseHeading;
+      return baseHeading!.copyWith(fontSize: baseHeading.fontSize! * room / widest * 0.98);
+    }
+
+    List<Widget> sections(double listWidth) {
+      final heading = headingStyle(listWidth);
+      return [
+          for (final (i, (_, title, icon, options)) in groups.indexed) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 20, 4, 12),
+              child: Row(
+                children: [
+                  icon(28, AppTheme.isNeon ? _neonTile[i % _neonTile.length] : AppTheme.inkText),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(title, style: heading)),
+                ],
+              ),
+            ),
+            for (final (label, info) in options) ...[
+              MeditationOptionCard(label: label, info: info, allLabels: allLabels),
+              const SizedBox(height: 12),
+            ],
+          ],
+        ];
+    }
+
+    Widget header({double logo = 88}) => Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(Flavor.isInnerLands ? 'assets/images/innerlands/logo.png' : 'assets/images/logo.png',
+                height: logo),
+            const SizedBox(height: 10),
+            Text(Flavor.appName,
+                textAlign: TextAlign.center,
+                style: Theme.of(context)
+                    .textTheme
+                    .displaySmall
+                    ?.copyWith(fontWeight: FontWeight.bold, color: AppTheme.inkText)),
+            const SizedBox(height: 4),
+            Text('Guided meditation with creative expression',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppTheme.inkTextSoft)),
+          ],
+        );
+    return LayoutBuilder(builder: (context, box) {
+      if (box.maxWidth > box.maxHeight) {
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
+          child: Row(
+            children: [
+              Expanded(child: Center(child: SingleChildScrollView(child: header(logo: 64)))),
+              const SizedBox(width: 24),
+              Expanded(
+                flex: 2,
+                child: LayoutBuilder(
+                  builder: (context, col) => ListView(
+                    padding: const EdgeInsets.only(bottom: 24),
+                    children: sections(col.maxWidth),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      }
+      return ListView(
+        padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+        children: [header(), const SizedBox(height: 8), ...sections(box.maxWidth - 48)],
       );
     });
   }

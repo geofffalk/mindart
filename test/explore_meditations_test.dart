@@ -4,7 +4,9 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mindart_flutter/screens/home_screen.dart';
 import 'package:mindart_flutter/models/meditation.dart';
 import 'package:mindart_flutter/models/meditation_segment.dart';
 import 'package:mindart_flutter/services/meditation_service.dart';
@@ -50,6 +52,22 @@ void main() {
     for (final other in explore.where((i) => i != info)) {
       final o = Meditation.fromJson(jsonDecode(File(other.assetPath).readAsStringSync()) as Map<String, dynamic>);
       expect(o.segments.where((s) => s.placesFeeling), isEmpty);
+    }
+  });
+
+  testWidgets("Inner Lands' Meditate lists every meditation under its group", (tester) async {
+    tester.view.physicalSize = const Size(1080, 2220);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(home: HomeScreen(showExplore: true, inlineList: true)));
+    await tester.pump(const Duration(milliseconds: 500));
+    for (final heading in ['Body Scan', 'Transformation', 'Quick Scan', 'Situational Processing', 'Explore']) {
+      await tester.scrollUntilVisible(find.text(heading), 300, scrollable: find.byType(Scrollable).first);
+      expect(find.text(heading), findsOneWidget);
+    }
+    for (final label in ['Situations', 'Emotions', 'Discomfort', 'Felt Sense', 'Turning Toward']) {
+      await tester.scrollUntilVisible(find.text(label), 300, scrollable: find.byType(Scrollable).first);
+      expect(find.text(label), findsOneWidget);
     }
   });
 }

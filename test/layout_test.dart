@@ -115,6 +115,8 @@ void main() {
     'home': () => const HomeScreen(),
     // Inner Lands' home: five tiles (Explore across the bottom)
     'home inner lands': () => const HomeScreen(showExplore: true),
+    // Inner Lands' Meditate: every meditation in one list
+    'home list': () => const HomeScreen(showExplore: true, inlineList: true),
     'plus': () => PlusScreen(
         purchases: FakePurchasesService(delay: Duration.zero),
         ai: FakeAiEnhanceService(delay: Duration.zero, credits: 3)),

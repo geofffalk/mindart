@@ -55,7 +55,7 @@ class MeditationChoiceScreen extends StatelessWidget {
             ];
             final cards = [
               for (final (label, info) in options) ...[
-                _OptionCard(label: label, info: info, allLabels: [for (final (l, _) in options) if (l != null) l]),
+                MeditationOptionCard(label: label, info: info, allLabels: [for (final (l, _) in options) if (l != null) l]),
                 const SizedBox(height: 16),
               ],
             ];
@@ -94,13 +94,16 @@ class MeditationChoiceScreen extends StatelessWidget {
   }
 }
 
-class _OptionCard extends StatelessWidget {
+/// One meditation to start: its label (or, with none, its length as the
+/// label) and its length, and a play button. Also used for Inner Lands'
+/// list of every meditation on its Meditate screen.
+class MeditationOptionCard extends StatelessWidget {
   final String? label;
   final MeditationInfo info;
   /// Every card's label: all are drawn at the size that fits the widest,
   /// so they always match.
   final List<String> allLabels;
-  const _OptionCard({required this.label, required this.info, required this.allLabels});
+  const MeditationOptionCard({super.key, required this.label, required this.info, required this.allLabels});
 
   Future<int> _minutes() async {
     final meditation = await MeditationService().loadMeditation(info);
