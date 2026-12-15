@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mindart_flutter/models/saved_session.dart';
+import 'package:mindart_flutter/config/flavor.dart';
 import 'package:mindart_flutter/models/visual_theme.dart';
 import 'package:mindart_flutter/screens/draw_screen.dart';
 import 'package:mindart_flutter/screens/gallery_screen.dart';
@@ -73,8 +74,12 @@ void main() {
     expect(tester.state<PaintCanvasState>(find.byType(PaintCanvas)).debugHistoryLength, 1);
   });
 
-  for (final free in [true, false]) {
-    testWidgets('a ${free ? 'free drawing' : 'meditation'} entry ${free ? 'can' : 'cannot'} be edited', (tester) async {
+  for (final (free, innerLands) in [(true, true), (false, true), (true, false)]) {
+    testWidgets(
+        '${innerLands ? 'Inner Lands' : 'Mind Art'}: a ${free ? 'free drawing' : 'meditation'} entry '
+        '${free && innerLands ? 'can' : 'cannot'} be edited', (tester) async {
+      Flavor.debugOverride = innerLands ? AppFlavor.innerlands : AppFlavor.mindart;
+      addTearDown(() => Flavor.debugOverride = null);
       final png = Uint8List.fromList(const [
         0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52,
         0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4,
@@ -92,7 +97,7 @@ void main() {
         home: SessionDetailScreen(session: session, visualTheme: AppVisualTheme.pencil),
       ));
       await tester.pump();
-      expect(find.byTooltip('Edit'), free ? findsOneWidget : findsNothing);
+      expect(find.byTooltip('Edit'), free && innerLands ? findsOneWidget : findsNothing);
     });
   }
 

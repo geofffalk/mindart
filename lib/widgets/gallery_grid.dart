@@ -1,3 +1,4 @@
+import '../config/flavor.dart';
 import 'package:flutter/material.dart';
 import '../config/theme.dart';
 import '../models/saved_session.dart';
@@ -214,8 +215,11 @@ class _GalleryItemState extends State<_GalleryItem>
                             const Spacer(),
                             if (widget.session.isAiImage)
                               Icon(Icons.auto_awesome_outlined, size: 16, color: AppTheme.calmBlue)
-                            else if (widget.session.isFreeDrawing)
+                            else if (widget.session.isFreeDrawing && Flavor.isInnerLands)
                               Icon(Icons.brush_outlined, size: 16, color: AppTheme.calmBlue)
+                            // (Mind Art: an old free drawing just shows its date)
+                            else if (widget.session.isFreeDrawing)
+                              const SizedBox.shrink()
                             else
                             Container(
                               padding: const EdgeInsets.symmetric(

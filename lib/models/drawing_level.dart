@@ -1,3 +1,4 @@
+import '../config/flavor.dart';
 /// How much the drawing tools offer (Settings → Drawing tools).
 enum DrawingLevel {
   /// Draw, Fill and Eraser, one colour from a grid, three sizes.
@@ -23,6 +24,7 @@ extension DrawingLevelInfo on DrawingLevel {
         DrawingLevel.advanced => 'Standard, plus canvas rotation, colour picking, smoothing and symmetry',
       };
 
-  /// Every level can be chosen.
-  bool get available => true;
+  /// Whether it can be chosen: Advanced is Inner Lands only (Mind Art went
+  /// back to Basic and Standard; anyone on Advanced there gets Standard).
+  bool get available => this != DrawingLevel.advanced || Flavor.isInnerLands;
 }

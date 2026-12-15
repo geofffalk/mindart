@@ -1,3 +1,4 @@
+import '../config/flavor.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
@@ -216,7 +217,9 @@ class _GalleryScreenState extends State<GalleryScreen> {
             side: BorderSide(color: AppTheme.divider),
           ),
         );
-    final filters = _sessions.any((s) => s.isDrawingEntry) && _sessions.any((s) => !s.isDrawingEntry)
+    // (Inner Lands only: Mind Art has no free drawing; any made on earlier
+    // test builds are simply listed with the rest)
+    final filters = Flavor.isInnerLands && _sessions.any((s) => s.isDrawingEntry) && _sessions.any((s) => !s.isDrawingEntry)
         ? Padding(
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
             child: Wrap(children: [chip('All', null), chip('Meditations', false), chip('Drawings', true)]),
@@ -325,7 +328,7 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
               icon: const Icon(Icons.auto_awesome_outlined),
               onPressed: () => _enhance(context),
             ),
-          if (session.isFreeDrawing)
+          if (session.isFreeDrawing && Flavor.isInnerLands)
             IconButton(
               tooltip: 'Edit',
               icon: const Icon(Icons.edit_outlined),

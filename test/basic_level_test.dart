@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mindart_flutter/models/brush_settings.dart';
 import 'package:mindart_flutter/models/drawing_level.dart';
+import 'package:mindart_flutter/config/flavor.dart';
 import 'package:mindart_flutter/screens/paint_screen.dart';
 import 'package:mindart_flutter/widgets/basic_colour_sheet.dart';
 import 'package:mindart_flutter/widgets/paint_canvas.dart';
@@ -60,9 +61,13 @@ void main() {
     expect(hues.length, greaterThanOrEqualTo(10)); // most of the 12 sectors of the colour wheel
   });
 
-  test('every level can be chosen', () {
+  test('Inner Lands offers every level; Mind Art only Basic and Standard', () {
+    addTearDown(() => Flavor.debugOverride = null);
+    Flavor.debugOverride = AppFlavor.innerlands;
     for (final l in DrawingLevel.values) {
       expect(l.available, isTrue);
     }
+    Flavor.debugOverride = AppFlavor.mindart;
+    expect(DrawingLevel.values.where((l) => l.available), [DrawingLevel.basic, DrawingLevel.standard]);
   });
 }

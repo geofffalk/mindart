@@ -61,12 +61,23 @@ class _HomeScreenState extends State<HomeScreen> {
     final isDark = _visualTheme == AppVisualTheme.blueNeon;
     
     final landscape = MediaQuery.orientationOf(context) == Orientation.landscape;
-    const tabs = [
-      (0, Icons.self_improvement, 'Meditate'),
-      (1, Icons.brush_outlined, 'Draw'),
-      (2, Icons.auto_stories_outlined, 'Journal'),
-      (3, Icons.settings_outlined, 'Settings'),
-    ];
+    // Inner Lands: Meditate · Draw · Journal · Settings. Mind Art, as in its
+    // earlier builds: Meditate · Journal · About · Settings (no free drawing).
+    // (The numbers name the screens: 0 Meditate, 1 Draw, 2 Journal,
+    // 3 Settings, 4 About.)
+    final tabs = Flavor.isInnerLands
+        ? const [
+            (0, Icons.self_improvement, 'Meditate'),
+            (1, Icons.brush_outlined, 'Draw'),
+            (2, Icons.auto_stories_outlined, 'Journal'),
+            (3, Icons.settings_outlined, 'Settings'),
+          ]
+        : const [
+            (0, Icons.self_improvement, 'Meditate'),
+            (2, Icons.auto_stories_outlined, 'Journal'),
+            (4, Icons.info_outline, 'About'),
+            (3, Icons.settings_outlined, 'Settings'),
+          ];
     Widget tab(int i, IconData icon, String label) => _NavItem(
           icon: icon,
           label: label,
@@ -182,6 +193,8 @@ class _HomeScreenState extends State<HomeScreen> {
         return GalleryScreen(visualTheme: _visualTheme);
       case 3:
         return SettingsScreen(onThemeChanged: _refreshTheme);
+      case 4:
+        return const AboutScreen(); // (Mind Art's own tab)
       default:
         return _buildMeditationList();
     }
@@ -201,6 +214,8 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Text('Based on Transformative\nMindfulness Methods.',
               textAlign: TextAlign.center, softWrap: false, style: style),
         ),
+        // (Mind Art has an About tab: no link needed)
+        if (Flavor.isInnerLands)
         Semantics(
           link: true,
           child: InkWell(

@@ -3,6 +3,9 @@ import '../models/visual_theme.dart';
 import '../models/drawing_level.dart';
 import '../config/flavor.dart';
 
+/// Whether Mind Art offers its Neon Glow look (hidden for now: Paper only).
+const kNeonGlowOffered = false;
+
 /// Service for managing app settings with local persistence
 class SettingsService {
   static final SettingsService _instance = SettingsService._internal();
@@ -38,6 +41,8 @@ class SettingsService {
   AppVisualTheme getTheme() {
     // InnerLands has one look: Neon Glow, in deep space
     if (Flavor.isInnerLands) return AppVisualTheme.blueNeon;
+    // Mind Art: Paper only for now (Neon Glow hidden; its code is kept)
+    if (!kNeonGlowOffered) return AppVisualTheme.pencil;
     final name = _prefs?.getString(_keyTheme);
     return name == AppVisualTheme.blueNeon.name ? AppVisualTheme.blueNeon : AppVisualTheme.pencil;
   }

@@ -262,8 +262,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
               const SizedBox(height: 20),
 
-              // Appearance (Mind Art only: InnerLands is always Neon)
-              if (!Flavor.isInnerLands) ...[
+              // Appearance (Mind Art only: InnerLands is always Neon; and
+              // hidden while Mind Art offers only Paper)
+              if (!Flavor.isInnerLands && kNeonGlowOffered) ...[
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 child: Text(
@@ -332,7 +333,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   type: MaterialType.transparency,
                   child: Column(
                     children: [
-                      for (final level in DrawingLevel.values) ...[
+                      for (final level in DrawingLevel.values.where((l) => l.available)) ...[
                         RadioListTile<DrawingLevel>(
                           title: Text(level.displayName,
                               style: TextStyle(
@@ -350,7 +351,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           activeColor: AppTheme.getPrimaryColor(_selectedTheme),
                           contentPadding: const EdgeInsets.symmetric(horizontal: 8),
                         ),
-                        if (level != DrawingLevel.values.last) Divider(height: 1, color: AppTheme.divider),
+                        if (level != DrawingLevel.values.lastWhere((l) => l.available))
+                          Divider(height: 1, color: AppTheme.divider),
                       ],
                     ],
                   ),
