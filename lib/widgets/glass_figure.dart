@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
+import '../models/hold_colour.dart';
 import '../models/body_model.dart';
 
 /// The part of the 600 x 1100 frames the body ever occupies (both figures,
@@ -80,7 +81,11 @@ class GlassFigure extends StatefulWidget {
 
   /// The sphere's centre (body space, metres), radius, and the turn (in
   /// frames) the figure was held at, on release.
-  final void Function(Vec3 centre, double radius, double frame)? onSphere;
+  /// [colour]: with [cyclesColour], the orb's colour at release.
+  final void Function(Vec3 centre, double radius, double frame, Color? colour)? onSphere;
+  /// Held on past full size, the growing orb's colour moves through the
+  /// spectrum, grey included (HoldColour); the colour at release is kept.
+  final bool cyclesColour;
 
   /// A sphere already chosen (kept by the caller, so it survives the figure
   /// being rebuilt between steps). Overrides one grown here.
@@ -145,6 +150,7 @@ class GlassFigure extends StatefulWidget {
     this.sphereColor = const Color(0xFF5AB4FF),
     this.sphereColours,
     this.keepsSphere = true,
+    this.cyclesColour = false,
     this.marks = const [],
     this.onSphere,
     this.sphere,
@@ -201,8 +207,10 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
   // the sphere
   BodyModel? _body;
   Vec3? _sphere;
+  /// Runs for 10 minutes: its value x 600 = seconds held.
   late final AnimationController _grow =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 2500));
+      AnimationController(vsync: this, duration: const Duration(minutes: 10));
+  double get _heldSecs => _grow.value * 600;
   Offset? _downAt;
   bool _pressing = false;
   bool _dragging = false;
@@ -220,7 +228,20 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
 
   /// Mind Art's press-and-hold growth (16 -> 120 px on a ~1.7 m figure
   /// about 1400 px tall, eased) in body terms.
-  double get _radius => 0.02 + 0.13 * Curves.easeOut.transform(_grow.value);
+  double get _radius =>
+      0.02 + 0.13 * Curves.easeOut.transform((_heldSecs * 1e6 / HoldColour.growFor.inMicroseconds).clamp(0.0, 1.0));
+
+  /// The growing orb's colour, while held (blue until fully grown).
+  Color get _heldColour => HoldColour.at(_GlassFigurePainter.blueOrb.first, _heldSecs);
+
+  /// The growing orb's three colours: blue until it starts changing.
+  List<Color> get _heldColours {
+    final t = _heldSecs - HoldColour.growFor.inMicroseconds / 1e6;
+    if (t <= 0) return _GlassFigurePainter.blueOrb;
+    final k = (t / 1.0).clamp(0.0, 1.0); // eased into its own colours
+    final own = GlassMark.orbColours(_heldColour);
+    return [for (var i = 0; i < 3; i++) Color.lerp(_GlassFigurePainter.blueOrb[i], own[i], k)!];
+  }
 
   @override
   void initState() {
@@ -448,7 +469,7 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
     _downAt = null;
     final s = _sphere;
     if (s != null && grew) {
-      widget.onSphere?.call(s, _radius, _chosenFrame);
+      widget.onSphere?.call(s, _radius, _chosenFrame, widget.cyclesColour ? _heldColour : null);
       if (!widget.keepsSphere) setState(() => _sphere = null);
     }
     _dragging = false;
@@ -516,7 +537,9 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
               sphere: sp,
               sphereRadius: widget.sphere != null && !_growing ? (widget.sphereRadius ?? _radius) : _radius,
               sphereColor: widget.sphereColor,
-              sphereColours: widget.sphereColours ?? _GlassFigurePainter.blueOrb,
+              sphereColours: _growing && widget.cyclesColour
+                  ? _heldColours
+                  : widget.sphereColours ?? _GlassFigurePainter.blueOrb,
               marks: [
                 if (body != null)
                   for (final m in widget.marks)

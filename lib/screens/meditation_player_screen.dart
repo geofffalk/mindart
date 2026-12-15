@@ -13,6 +13,7 @@ import '../widgets/constellation_figure.dart';
 import '../widgets/glass_figure.dart';
 import '../widgets/side_drawings.dart';
 import '../widgets/mist_orb.dart';
+import '../models/hold_colour.dart';
 import '../models/body_model.dart' show Vec3;
 import '../services/database_service.dart';
 import 'enhance_screen.dart';
@@ -124,13 +125,21 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   Vec3? _glassSphere;
   double? _glassSphereRadius;
   double? _glassSphereFrame; // the turn it was chosen at (the figure stays there)
+  Color? _glassSphereColour; // its colour at release (held on, it changes)
   /// Press-and-hold on the body: the circle grows while held.
   late final AnimationController _holdCtrl;
   Offset? _holdSrc;
   double _holdScale = 1;
   /// After zooming in on the chosen circle, it fades away.
   bool _locCircleFading = false;
-  double get _holdRadiusPx => 16 + 104 * Curves.easeOut.transform(_holdCtrl.value);
+  /// Seconds the finger has been held (the controller runs for 10 minutes).
+  double get _holdSecs => _holdCtrl.value * 600;
+  double get _holdRadiusPx => 16 +
+      104 * Curves.easeOut.transform((_holdSecs * 1e6 / HoldColour.growFor.inMicroseconds).clamp(0.0, 1.0));
+  /// The chosen place's colour: held on past full size, it moves through
+  /// the spectrum (grey included); the colour at release is kept.
+  Color? _locColour;
+  Color get _locStartColour => AppTheme.getPrimaryColor(_visualTheme);
   
   // Drawing persistence for fading segments
   final Map<int, Uint8List> _savedDrawings = {};
@@ -199,7 +208,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     
     _clockTicker = AnimationController(vsync: this, duration: const Duration(seconds: 1))
       ..repeat();
-    _holdCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 2500));
+    _holdCtrl = AnimationController(vsync: this, duration: const Duration(minutes: 10));
   }
 
   Future<void> _loadMeditation() async {
@@ -545,7 +554,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
 
   /// A feeling's orb was grown and let go: it stays, in its colour, and the
   /// step moves on (to the next feeling).
-  void _placedFeeling(Vec3 centre, double radius, double frame) {
+  void _placedFeeling(Vec3 centre, double radius, double frame, Color? _) {
     HapticFeedback.lightImpact();
     final step = _meditation!.cursorPosition;
     setState(() {
@@ -559,7 +568,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
 
   /// The sphere was grown and let go: the figure turns on with the sphere
   /// in place inside it (no zoom), and the step moves on.
-  void _placedSphere(Vec3 centre, double radius, double frame) {
+  void _placedSphere(Vec3 centre, double radius, double frame, Color? colour) {
     HapticFeedback.lightImpact();
     if (_glassSphere != null) {
       // redone with a later long press: just the new place and size
@@ -567,6 +576,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
         _glassSphere = centre;
         _glassSphereRadius = radius;
         _glassSphereFrame = frame;
+        _glassSphereColour = colour;
       });
       return;
     }
@@ -574,6 +584,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
       _glassSphere = centre;
       _glassSphereRadius = radius;
       _glassSphereFrame = frame;
+      _glassSphereColour = colour;
       _userLocationSrc = Offset.zero; // chosen (the outline's zoom is unused)
       _userRadiusSrc = 75;
       _userLocation = Offset.zero; // marks the locating step as done
@@ -666,7 +677,12 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
                 placeSphere: _glassChoosing && (choosing || _glassSphere != null),
                 onSphere: _placingFeeling ? _placedFeeling : _placedSphere,
                 // a feeling: its own colour, handed over as one of the marks
-                sphereColours: _placingFeeling ? GlassMark.orbColours(_feelingColour) : null,
+                sphereColours: _placingFeeling
+                    ? GlassMark.orbColours(_feelingColour)
+                    : (_glassSphereColour == null ? null : GlassMark.orbColours(_glassSphereColour!)),
+                // held on past full size, the chosen place's colour moves
+                // through the spectrum (a feeling keeps its own)
+                cyclesColour: !_placingFeeling,
                 keepsSphere: !_placingFeeling,
                 marks: [
                   for (final f in _feelings.values)
@@ -825,7 +841,13 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   /// grows while held, is zoomed into on release, then fades away.
   Widget _locationCircle(Rect viewport) {
     // a feeling grows in its own colour
-    final blue = _placingFeeling ? _feelingColour : AppTheme.getPrimaryColor(_visualTheme);
+    // a feeling grows in its own colour; Inner Lands: the chosen place moves
+    // through the spectrum once fully grown, if held on (not Mind Art)
+    final blue = _placingFeeling
+        ? _feelingColour
+        : !Flavor.isInnerLands
+            ? _locStartColour
+            : (_locColour ?? HoldColour.at(_locStartColour, _holdSecs));
     return IgnorePointer(
       child: AnimatedBuilder(
         animation: _holdCtrl,
@@ -875,6 +897,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     setState(() {
       _holdSrc = Offset((p.dx - m.offset.dx) / m.scale, (p.dy - m.offset.dy) / m.scale);
       _holdScale = m.scale;
+      _locColour = null;
       _locCircleFading = false;
     });
     _holdCtrl.forward(from: 0);
@@ -899,6 +922,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
       return;
     }
     setState(() {
+      _locColour = HoldColour.at(_locStartColour, _holdSecs);
       _userLocationSrc = _holdSrc; // zooms in smoothly (see _focusTarget)
       _userRadiusSrc = radius;
       _userLocation = Offset.zero; // marks the locating step as done
@@ -1066,9 +1090,11 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
       _userRadiusSrc = null;
       _userLocation = null;
       _locCircleFading = false;
+      _locColour = null;
       _glassSphere = null;
       _glassSphereRadius = null;
       _glassSphereFrame = null;
+      _glassSphereColour = null;
     }
     
     // Increment transaction ID at start to invalidate any previous listeners/timers
