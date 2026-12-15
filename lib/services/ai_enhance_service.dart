@@ -80,7 +80,10 @@ class AiAccount {
   final String? email;
   final String provider; // google.com, apple.com, password
   final bool emailVerified;
-  const AiAccount({this.email, required this.provider, this.emailVerified = true});
+  /// The account's id (Firebase uid): purchases are made under it, so Plus
+  /// and top-ups follow the person to any device.
+  final String? uid;
+  const AiAccount({this.email, required this.provider, this.emailVerified = true, this.uid});
 
   /// Email sign-ups must confirm their address before using AI.
   bool get ready => provider != 'password' || emailVerified;
@@ -172,6 +175,9 @@ abstract class AiEnhanceService {
   /// Known after [credits]: this account makes images free (owner, chosen people).
   bool get unlimited;
 
+  /// Known after [credits]: Plus is active (top-ups are for subscribers).
+  bool get plus;
+
   /// Known after [credits]: which drawings bring an earlier one.
   List<PreviousRule> get previousRules;
 
@@ -239,7 +245,7 @@ class FirebaseAiEnhanceService implements AiEnhanceService {
   static AiAccount? _toAccount(User? u) {
     if (u == null || u.isAnonymous) return null;
     final provider = u.providerData.isEmpty ? 'password' : u.providerData.first.providerId;
-    return AiAccount(email: u.email, provider: provider, emailVerified: u.emailVerified);
+    return AiAccount(email: u.email, provider: provider, emailVerified: u.emailVerified, uid: u.uid);
   }
 
   @override
@@ -392,6 +398,9 @@ class FirebaseAiEnhanceService implements AiEnhanceService {
   bool unlimited = false;
 
   @override
+  bool plus = false;
+
+  @override
   Future<int> credits() async {
     if (_account.value?.ready != true) return 0;
     final m = await _call('aiCredits', {});
@@ -399,6 +408,7 @@ class FirebaseAiEnhanceService implements AiEnhanceService {
       for (final r in (m['previous'] as List? ?? const [])) PreviousRule.fromJson(Map<String, dynamic>.from(r as Map)),
     ];
     unlimited = m['unlimited'] == true;
+    plus = m['plus'] == true;
     return (m['credits'] as num?)?.toInt() ?? 0;
   }
 
@@ -451,6 +461,9 @@ class FakeAiEnhanceService implements AiEnhanceService {
 
   @override
   bool unlimited = false;
+
+  @override
+  bool plus = false;
 
   Future<void> _as(String provider, {String? email, bool verified = true}) async {
     await Future<void>.delayed(delay ~/ 4);

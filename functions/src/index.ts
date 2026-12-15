@@ -3,7 +3,8 @@
 // credits are only ever counted here.
 //
 // Firestore:
-//   users/{uid}   { trial, monthly, topup, createdAt }   (written only by these functions)
+//   users/{uid}   { trial, monthly, topup, createdAt, plusUntil?, monthlyFrom? }   (written only by these functions;
+//                 plusUntil/monthlyFrom: the Plus subscription's end and its allowance's last refill, ms)
 //   grants/{eventId}  { uid, kind, amount, at }      (each payment event once)
 //   usage/{id}    { uid, kind, free, ok, model, at }   (one per image, for costs)
 //   config/free   { emails, uids }   (accounts that pay nothing; edited in the console)
@@ -14,18 +15,21 @@
 import { initializeApp } from "firebase-admin/app";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { getAuth } from "firebase-admin/auth";
-import { HttpsError, onCall, CallableRequest } from "firebase-functions/v2/https";
+import { HttpsError, onCall, onRequest, CallableRequest } from "firebase-functions/v2/https";
 import { defineBoolean, defineInt, defineSecret, defineString } from "firebase-functions/params";
 import { logger } from "firebase-functions";
 import { Block, closestAspectRatio, GeminiError, interact, InteractionResult } from "./gemini";
 import { briefPrompt, Follow, imagePrompt, tweakPrompt } from "./prompts";
 import { AiConfig, bundledConfig, contextText, imageInput, previousRule, previousRulesForApp } from "./context";
 import { applyGrant, Balances, balancesOf, Bucket, GrantKind, isFreeAccount, refundOne, spendOne, total } from "./ledger";
+import { actionFor, MONTHLY_ALLOWANCE, monthlyRefillDue, RcEvent } from "./revenuecat";
 
 initializeApp();
 const db = getFirestore();
 
 const GEMINI_API_KEY = defineSecret("GEMINI_API_KEY");
+// the password RevenueCat sends with each webhook (set in both places)
+const REVENUECAT_WEBHOOK_AUTH = defineSecret("REVENUECAT_WEBHOOK_AUTH");
 const IMAGE_MODEL = defineString("IMAGE_MODEL", { default: "gemini-nano-banana-3" });
 const BRIEF_MODEL = defineString("BRIEF_MODEL", { default: "gemini-4-hydrogen" });
 const FREE_CREDITS = defineInt("FREE_CREDITS", { default: 10 });
@@ -85,12 +89,20 @@ async function isFree(user: User): Promise<boolean> {
 
 const userRef = (uid: string) => db.collection("users").doc(uid);
 
-/** The balances now, giving a new account its free trial. */
+/** The balances now, giving a new account its free trial (and Plus its monthly refill). */
 async function balances(uid: string): Promise<Balances> {
   const ref = userRef(uid);
   return db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
-    if (snap.exists) return balancesOf(snap.data());
+    if (snap.exists) {
+      const data = snap.data()!;
+      const due = monthlyRefillDue(data.plusUntil as number | undefined, data.monthlyFrom as number | undefined, Date.now());
+      if (due == null) return balancesOf(data);
+      // a month of Plus has passed (the yearly plan): its allowance is set afresh
+      const b = applyGrant(balancesOf(data), "monthly", MONTHLY_ALLOWANCE);
+      tx.set(ref, { ...b, monthlyFrom: due }, { merge: true });
+      return b;
+    }
     const b: Balances = { trial: FREE_CREDITS.value(), monthly: 0, topup: 0 };
     tx.set(ref, { ...b, createdAt: FieldValue.serverTimestamp() });
     return b;
@@ -132,6 +144,85 @@ export async function grant(uid: string, kind: GrantKind, amount: number, eventI
     return true;
   });
 }
+
+/**
+ * Applies a RevenueCat event once (webhooks retry): Plus starting or
+ * renewing sets the monthly allowance and when Plus ends; a plan change only
+ * moves the end; Plus ending takes the allowance away; top-ups add (or, if
+ * refunded, take back) their images.
+ */
+async function applyPurchase(e: RcEvent): Promise<string> {
+  const a = actionFor(e);
+  if (a.kind === "ignore") return `ignored: ${a.reason}`;
+  await balances(a.uid);
+  const ref = userRef(a.uid);
+  const seen = db.collection("grants").doc(`rc_${a.eventId}`);
+  return db.runTransaction(async (tx) => {
+    if ((await tx.get(seen)).exists) return "already applied";
+    let b = balancesOf((await tx.get(ref)).data());
+    const extra: Record<string, unknown> = {};
+    let kind: GrantKind | null = null;
+    let amount = 0;
+    switch (a.kind) {
+      case "plusStart":
+        kind = "monthly";
+        amount = MONTHLY_ALLOWANCE;
+        extra.plusUntil = a.until ?? FieldValue.delete();
+        extra.monthlyFrom = Date.now();
+        break;
+      case "plusUpdate":
+        extra.plusUntil = a.until ?? FieldValue.delete();
+        break;
+      case "plusEnd":
+        kind = "monthlyEnd";
+        extra.plusUntil = FieldValue.delete();
+        extra.monthlyFrom = FieldValue.delete();
+        break;
+      case "topup":
+        kind = "topup";
+        amount = a.amount;
+        break;
+      case "topupRefund":
+        kind = "topupRefund";
+        amount = a.amount;
+        break;
+    }
+    if (kind) b = applyGrant(b, kind, amount);
+    tx.set(ref, { ...b, ...extra }, { merge: true });
+    tx.set(seen, { uid: a.uid, kind: a.kind, amount, at: FieldValue.serverTimestamp() });
+    return a.kind;
+  });
+}
+
+/**
+ * RevenueCat's webhook: every purchase, renewal, expiry and refund. Checked
+ * against the shared password; answered 200 once applied (or ignored), 500
+ * on a failure so RevenueCat tries again.
+ */
+export const revenueCatWebhook = onRequest(
+  { region: "europe-west2", secrets: [REVENUECAT_WEBHOOK_AUTH], timeoutSeconds: 30 },
+  async (req, res) => {
+    if (req.method !== "POST") {
+      res.status(405).send("POST only");
+      return;
+    }
+    const secret = REVENUECAT_WEBHOOK_AUTH.value();
+    const auth = req.get("authorization") ?? "";
+    if (!secret || (auth !== secret && auth !== `Bearer ${secret}`)) {
+      res.status(401).send("unauthorised");
+      return;
+    }
+    const event = (req.body?.event ?? {}) as RcEvent;
+    try {
+      const result = await applyPurchase(event);
+      logger.info("revenuecat", { type: event.type, product: event.product_id, result });
+      res.status(200).send(result);
+    } catch (e) {
+      logger.error("revenuecat failed", { type: event.type, error: String(e) });
+      res.status(500).send("failed");
+    }
+  },
+);
 
 /** One line per image made, to see usage and cost (no content). */
 function logUsage(uid: string, kind: "create" | "tweak", free: boolean, ok: boolean) {
@@ -201,9 +292,12 @@ export const aiCredits = onCall(options, async (req) => {
   const user = userOf(req);
   const free = await isFree(user);
   const b = await balances(user.uid);
+  const plusUntil = (await userRef(user.uid).get()).data()?.plusUntil as number | undefined;
   return {
     credits: free ? null : total(b), // null = unlimited
     unlimited: free,
+    // Plus active (top-ups are for subscribers)
+    plus: typeof plusUntil === "number" && plusUntil > Date.now(),
     trial: b.trial,
     monthly: b.monthly,
     topup: b.topup,

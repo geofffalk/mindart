@@ -1,3 +1,5 @@
+import 'package:mindart_flutter/screens/plus_screen.dart';
+import 'package:mindart_flutter/services/purchases_service.dart';
 import 'support/fonts.dart';
 import 'package:mindart_flutter/widgets/sign_in_sheet.dart';
 import 'package:mindart_flutter/widgets/voice_notes_sheet.dart';
@@ -113,6 +115,12 @@ void main() {
     'home': () => const HomeScreen(),
     // Inner Lands' home: five tiles (Explore across the bottom)
     'home inner lands': () => const HomeScreen(showExplore: true),
+    'plus': () => PlusScreen(
+        purchases: FakePurchasesService(delay: Duration.zero),
+        ai: FakeAiEnhanceService(delay: Duration.zero, credits: 3)),
+    'plus active': () => PlusScreen(
+        purchases: FakePurchasesService(delay: Duration.zero),
+        ai: FakeAiEnhanceService(delay: Duration.zero, credits: 30)..plus = true),
     'about': () => const Scaffold(body: AboutScreen()),
     'settings': () => const Scaffold(body: SettingsScreen()),
     'choice': () => MeditationChoiceScreen(

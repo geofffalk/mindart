@@ -7,6 +7,8 @@ import '../config/flavor.dart';
 
 import '../config/theme.dart';
 import '../models/saved_session.dart';
+import '../services/purchases_service.dart';
+import 'plus_screen.dart';
 import '../services/ai_enhance_service.dart';
 import '../services/audio_recording_service.dart';
 import '../services/database_service.dart';
@@ -559,6 +561,17 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
           label: Text(_outOfCredits ? 'No credits left' : _unlimited ? 'Create' : 'Create · 1 credit'),
           onPressed: _outOfCredits ? null : _create,
         ),
+        // out of images: Plus or a top-up (when purchases are set up)
+        if (_outOfCredits && PurchasesService.instance != null) ...[
+          const SizedBox(height: 8),
+          TextButton.icon(
+            icon: const Icon(Icons.workspace_premium_outlined),
+            label: const Text('Get more images'),
+            onPressed: () async {
+              if (await openPlus(context)) _refreshCredits();
+            },
+          ),
+        ],
         if (widget.offered) ...[
           const SizedBox(height: 8),
           Row(

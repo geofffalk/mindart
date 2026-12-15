@@ -8,6 +8,7 @@ import 'screens/home_screen.dart';
 import 'services/audio_recording_service.dart';
 import 'services/settings_service.dart';
 import 'services/ai_enhance_service.dart';
+import 'services/purchases_service.dart';
 
 /// The app style; changing it restyles the whole app.
 final ValueNotifier<AppVisualTheme> appStyle = ValueNotifier(AppVisualTheme.pencil);
@@ -32,6 +33,7 @@ void main() async {
   applyStyle(SettingsService().getTheme());
   // AI enhance (Firebase when configured); never holds up startup for long
   await AiEnhanceService.init();
+  await PurchasesService.init(); // Inner Lands Plus (after AI: purchases follow its account)
 
   runApp(const MindArtApp());
 }

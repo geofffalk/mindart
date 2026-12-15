@@ -9,6 +9,8 @@
     <!-- from Google sign-in (InnerLands only) -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" tools:node="remove"/>
     <uses-permission android:name="android.permission.USE_FINGERPRINT" tools:node="remove"/>
+    <!-- from RevenueCat (Inner Lands Plus): Mind Art sells nothing -->
+    <uses-permission android:name="com.android.vending.BILLING" tools:node="remove"/>
     <application>
         <!-- and Firebase doesn't start itself -->
         <provider

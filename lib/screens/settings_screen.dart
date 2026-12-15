@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../models/drawing_level.dart';
 import '../config/theme.dart';
 import '../services/settings_service.dart';
+import '../services/purchases_service.dart';
+import 'plus_screen.dart';
 import '../services/ai_enhance_service.dart';
 import '../widgets/sign_in_sheet.dart';
 import 'glass_preview_screen.dart';
@@ -42,6 +44,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   int? _aiCredits;
 
   bool _aiUnlimited = false;
+  bool _aiPlus = false;
 
   /// Asks the server only when someone is signed in.
   Future<void> _loadAiCredits() async {
@@ -56,6 +59,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         setState(() {
           _aiCredits = c;
           _aiUnlimited = ai.unlimited;
+          _aiPlus = ai.plus;
         });
       }
     } catch (_) {
@@ -384,6 +388,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           trailing: Text(_aiUnlimited ? 'Unlimited' : _aiCredits == null ? '–' : '$_aiCredits',
                               style: TextStyle(color: AppTheme.inkText, fontWeight: FontWeight.bold, fontSize: 18)),
                         ),
+                        // Plus: more images (Inner Lands, when purchases are set up)
+                        if (PurchasesService.instance != null && !_aiUnlimited) ...[
+                          Divider(height: 1, color: AppTheme.divider),
+                          ListTile(
+                            leading: Icon(Icons.workspace_premium_outlined, color: AppTheme.primary),
+                            title: Text('Inner Lands Plus', style: TextStyle(color: AppTheme.inkText)),
+                            subtitle: Text(_aiPlus ? 'Active: 40 images a month' : '40 images a month, and top-ups',
+                                style: TextStyle(color: AppTheme.inkTextSoft, fontSize: 12)),
+                            trailing: Icon(Icons.chevron_right, color: AppTheme.inkTextSoft),
+                            onTap: () async {
+                              if (await openPlus(context)) _loadAiCredits();
+                            },
+                          ),
+                        ],
                         Divider(height: 1, color: AppTheme.divider),
                         _accountRows(),
                         Divider(height: 1, color: AppTheme.divider),
