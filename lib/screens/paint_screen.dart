@@ -12,6 +12,7 @@ import '../widgets/paint_canvas.dart';
 import '../widgets/tool_options.dart';
 import 'package:image_picker/image_picker.dart';
 import '../models/canvas_items.dart';
+import '../models/paper.dart';
 import '../widgets/hsl_color_picker.dart';
 import '../widgets/voice_notes_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -913,6 +914,97 @@ class _PaintScreenState extends State<PaintScreen> {
         ),
       );
 
+  /// The paper this drawing is on (the canvas keeps it).
+  PaperGround get _ground => _canvasKey.currentState?.ground ?? widget.initialCanvas?.ground ?? PaperGround.plain;
+
+  /// The small round "Paper" button, beside Eyes closed.
+  Widget _paperButton() => Tooltip(
+        message: 'Paper',
+        child: Material(
+          color: _paper.withValues(alpha: 0.9),
+          shape: CircleBorder(side: BorderSide(color: _ink.withValues(alpha: 0.25))),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: _choosePaper,
+            child: SizedBox(
+              width: 38,
+              height: 38,
+              child: Center(
+                // the paper it's on, as a small swatch
+                child: _PaperSwatch(ground: _ground, size: 20, sheet: AppTheme.sheet, ink: _ink),
+              ),
+            ),
+          ),
+        ),
+      );
+
+  Future<void> _choosePaper() async {
+    await PaperGround.ensureTiles();
+    if (!mounted) return;
+    final chosen = await showModalBottomSheet<PaperGround>(
+      context: context,
+      backgroundColor: AppTheme.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Paper', style: Theme.of(ctx).textTheme.titleMedium?.copyWith(color: AppTheme.inkText, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 14),
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  for (final g in PaperGround.values)
+                    Semantics(
+                      button: true,
+                      selected: g == _ground,
+                      label: g.displayName,
+                      child: GestureDetector(
+                        onTap: () => Navigator.pop(ctx, g),
+                        child: SizedBox(
+                          width: 84,
+                          child: Column(
+                            children: [
+                              Container(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                      color: g == _ground ? AppTheme.primary : AppTheme.divider,
+                                      width: g == _ground ? 3 : 1),
+                                ),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(10),
+                                  child: _PaperSwatch(ground: g, size: 72, sheet: AppTheme.sheet, ink: AppTheme.inkText),
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(g.displayName,
+                                  maxLines: 1,
+                                  softWrap: false,
+                                  overflow: TextOverflow.fade,
+                                  style: TextStyle(color: AppTheme.inkText, fontSize: 12, fontWeight: FontWeight.w600)),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (chosen != null && mounted) {
+      _canvasKey.currentState?.ground = chosen;
+      setState(() {});
+    }
+  }
+
   /// The small "Eyes closed" button on the sheet, beside AI enhance.
   Widget _eyesClosedButton() => Material(
         color: _paper.withValues(alpha: 0.9),
@@ -1076,12 +1168,15 @@ class _PaintScreenState extends State<PaintScreen> {
                         Positioned(
                           top: landscape && _shownName != null ? 34 : 8,
                           left: 8,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
+                          // clear of the Advanced corner buttons; wraps if narrow
+                          right: _advanced ? 64 : 8,
+                          child: Wrap(
                             spacing: 8,
+                            runSpacing: 8,
                             children: [
                               if (_offersEnhance) _enhancePill(),
                               _eyesClosedButton(),
+                              _paperButton(),
                             ],
                           ),
                         ),
@@ -2107,4 +2202,48 @@ class _LassoGlyph extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _LassoGlyph old) => old.colour != colour;
+}
+
+/// A paper's look: its colour (Plain: the app's sheet) with its grain.
+class _PaperSwatch extends StatelessWidget {
+  final PaperGround ground;
+  final double size;
+  final Color sheet;
+  final Color ink;
+  const _PaperSwatch({required this.ground, required this.size, required this.sheet, required this.ink});
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+        size: Size.square(size),
+        painter: _PaperSwatchPainter(ground, sheet, ink),
+      );
+}
+
+class _PaperSwatchPainter extends CustomPainter {
+  final PaperGround ground;
+  final Color sheet, ink;
+  _PaperSwatchPainter(this.ground, this.sheet, this.ink);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(size.width * 0.2));
+    canvas.drawRRect(r, Paint()..color = ground.colour ?? sheet);
+    final tile = ground.tile;
+    if (tile != null) {
+      canvas.save();
+      canvas.clipRRect(r);
+      canvas.drawPaint(Paint()
+        ..shader = ground.grainShader()
+        ..color = Color.fromRGBO(0, 0, 0, ground.grainStrength));
+      canvas.restore();
+    }
+    canvas.drawRRect(r, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..color = ink.withValues(alpha: 0.2));
+  }
+
+  @override
+  bool shouldRepaint(covariant _PaperSwatchPainter old) =>
+      old.ground != ground || old.sheet != sheet || old.ink != ink || old.ground.tile == null;
 }

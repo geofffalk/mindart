@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../models/brush_settings.dart';
 import '../models/canvas_items.dart';
+import '../models/paper.dart';
 import '../widgets/paint_canvas.dart';
 
 /// Keeps free drawings (the Draw tab) editable: each drawing's strokes,
@@ -142,6 +143,7 @@ class DrawingStore {
       'items': items,
       if (snap.base != null) 'base': {'file': 'base.png', 'rect': _rect(snap.base!.rect)},
       if (snap.enhanceOf != null) 'enhanceOf': [snap.enhanceOf!.$1, snap.enhanceOf!.$2],
+      if (snap.ground != PaperGround.plain) 'ground': snap.ground.name,
     };
     if (snap.base != null) await File('${tmp.path}/base.png').writeAsBytes(snap.base!.png);
     await File('${tmp.path}/doc.json').writeAsString(jsonEncode(doc));
@@ -251,6 +253,7 @@ class DrawingStore {
       return CanvasSnapshot(
         base: base,
         enhanceOf: link == null ? null : (link[0] as int, link[1] as int),
+        ground: PaperGround.values.asNameMap()[doc['ground']] ?? PaperGround.plain,
         paths: paths,
         fills: fills,
         history: (doc['history'] as List).cast<String>(),

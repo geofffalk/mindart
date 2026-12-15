@@ -12,6 +12,7 @@ import '../models/brush_settings.dart';
 import '../models/canvas_items.dart';
 import 'smudge.dart';
 import 'brush_styles.dart';
+import '../models/paper.dart';
 
 
 /// A single stroke/path drawn on the canvas
@@ -226,10 +227,13 @@ class PaintCanvasPainter extends CustomPainter {
     this.maskLayer,
     this.maskOnly,
     this.base,
+    this.ground = PaperGround.plain,
   });
 
   /// Painted over this (under every layer; the eraser never reaches it).
   final BaseImage? base;
+  /// The paper: its colour under everything, its grain over the paint.
+  final PaperGround ground;
 
   /// Advanced: the paper turned by this angle (radians) on screen.
   final double rotation;
@@ -257,6 +261,8 @@ class PaintCanvasPainter extends CustomPainter {
       canvas.restore();
       return;
     }
+    final paper = ground.colour;
+    if (paper != null) canvas.drawPaint(Paint()..color = paper);
     final b = base;
     if (b != null) {
       canvas.drawImageRect(b.image, Offset.zero & Size(b.image.width.toDouble(), b.image.height.toDouble()), b.rect,
@@ -285,6 +291,14 @@ class PaintCanvasPainter extends CustomPainter {
         _drawMask(canvas, layer.id, const Color(0xFFE53935));
         canvas.restore();
       }
+    }
+    // the paper's grain, showing through everything on it
+    final tile = ground.tile;
+    if (tile != null) {
+      canvas.drawPaint(Paint()
+        ..shader = ground.grainShader()
+        ..color = Color.fromRGBO(0, 0, 0, ground.grainStrength)
+        ..blendMode = BlendMode.srcATop);
     }
     canvas.restore();
   }
@@ -552,6 +566,7 @@ class PaintCanvasPainter extends CustomPainter {
            !identical(oldDelegate.layers, layers) ||
            oldDelegate.maskLayer != maskLayer ||
            oldDelegate.base != base ||
+           oldDelegate.ground != ground ||
            oldDelegate.offset != offset;
   }
 }
@@ -594,6 +609,8 @@ class CanvasSnapshot {
   /// Painted over an AI image: the original drawing (entry, 1-based
   /// drawing) whose AI entry later images join.
   final (int, int)? enhanceOf;
+  /// The paper it's on.
+  final PaperGround ground;
   const CanvasSnapshot({
     required this.paths,
     required this.fills,
@@ -605,6 +622,7 @@ class CanvasSnapshot {
     this.activeLayer = 0,
     this.base,
     this.enhanceOf,
+    this.ground = PaperGround.plain,
   });
 
   CanvasSnapshot withEnhanceOf((int, int)? link) => CanvasSnapshot(
@@ -618,6 +636,7 @@ class CanvasSnapshot {
         activeLayer: activeLayer,
         base: base,
         enhanceOf: link,
+        ground: ground,
       );
 }
 
@@ -736,6 +755,14 @@ class PaintCanvasState extends State<PaintCanvas> {
   Size? _worldSize;
   /// What the drawing is painted over (an AI image), if anything.
   BaseImage? _base;
+  /// The paper (chosen per drawing).
+  PaperGround _ground = PaperGround.plain;
+  PaperGround get ground => _ground;
+  set ground(PaperGround g) {
+    if (g == _ground) return;
+    setState(() => _ground = g);
+    widget.onHistoryChanged?.call(); // (a change to save)
+  }
   /// The area (drawing coordinates) the last export showed: where an AI
   /// image made from it goes.
   Rect? _lastExport;
@@ -767,6 +794,7 @@ class PaintCanvasState extends State<PaintCanvas> {
         ? null
         : CanvasSnapshot(
             base: _base,
+            ground: _ground,
             paths: List.of(_paths),
             fills: List.of(_fills),
             history: List.of(_operationHistory),
@@ -1446,6 +1474,7 @@ class PaintCanvasState extends State<PaintCanvas> {
       rotation: _rotation,
       layers: _layers,
       base: _base,
+      ground: _ground, // what shows there, paper and its grain included
     ).paint(Canvas(rec), size);
     final w = size.width.ceil(), h = size.height.ceil();
     final image = await rec.endRecording().toImage(w, h);
@@ -2192,6 +2221,7 @@ class PaintCanvasState extends State<PaintCanvas> {
       _operationHistory.addAll(initial.history);
       _worldSize = initial.worldSize;
       _base = initial.base;
+      _ground = initial.ground;
       _items = List.of(initial.items);
       _itemChanges.addAll(initial.itemChanges);
       if (initial.layers != null && initial.layers!.isNotEmpty) {
@@ -2200,6 +2230,9 @@ class PaintCanvasState extends State<PaintCanvas> {
       }
     }
     PaintCanvasPainter.ensurePencilGrain().then((_) {
+      if (mounted) setState(() {});
+    });
+    PaperGround.ensureTiles().then((_) {
       if (mounted) setState(() {});
     });
   }
@@ -2371,6 +2404,7 @@ class PaintCanvasState extends State<PaintCanvas> {
         items: _items,
         layers: _layers,
         base: _base,
+        ground: _ground,
         scale: ratio,
         offset: -bounds.topLeft * ratio,
       ).paint(Canvas(recorder), size);
@@ -3073,6 +3107,7 @@ class PaintCanvasState extends State<PaintCanvas> {
                           layers: _layers,
                           maskLayer: _maskMode ? _activeLayer : null,
                           base: _base,
+                          ground: _ground,
                         ),
                         size: Size.infinite,
                       ),

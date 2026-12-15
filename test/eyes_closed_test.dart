@@ -9,7 +9,8 @@ import 'package:mindart_flutter/widgets/paint_canvas.dart';
 
 Future<PaintCanvasState> _open(WidgetTester tester, {bool free = false}) async {
   SharedPreferences.setMockInitialValues({});
-  tester.view.physicalSize = const Size(1080, 2220);
+  // (wide: the test font's square letters make the pills wider than real ones)
+  tester.view.physicalSize = const Size(1600, 2220);
   tester.view.devicePixelRatio = 2.75;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(MaterialApp(
