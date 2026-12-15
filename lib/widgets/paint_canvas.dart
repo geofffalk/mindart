@@ -276,7 +276,10 @@ class PaintCanvasPainter extends CustomPainter {
           fills.any((f) => f.mask && f.layer == layer.id) ||
           items.any((i) => i != null && i.mask && i.layer == layer.id) ||
           (currentPath?.mask == true && currentPath!.layer == layer.id);
-      canvas.saveLayer(null, Paint()..color = Color.fromRGBO(0, 0, 0, layer.opacity));
+      canvas.saveLayer(null, Paint()
+        ..color = Color.fromRGBO(0, 0, 0, layer.opacity)
+        // combined with what's beneath: normally laid over it
+        ..blendMode = layer.blend.mode);
       _drawContent(canvas, layer.id);
       if (masked) {
         // the mask cuts away what it hides (the strokes themselves stay)
@@ -922,9 +925,10 @@ class PaintCanvasState extends State<PaintCanvas> {
     return rec.endRecording().toImage(size.width.ceil(), size.height.ceil());
   }
 
-  void updateLayer(int id, {String? name, bool? visible, double? opacity}) {
+  void updateLayer(int id, {String? name, bool? visible, double? opacity, LayerBlend? blend}) {
     setState(() => _layers = [
-          for (final l in _layers) l.id == id ? l.copyWith(name: name, visible: visible, opacity: opacity) : l,
+          for (final l in _layers)
+            l.id == id ? l.copyWith(name: name, visible: visible, opacity: opacity, blend: blend) : l,
         ]);
   }
 

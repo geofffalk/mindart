@@ -687,14 +687,49 @@ extension SymmetryModeInfo on SymmetryMode {
 /// Advanced drawing: a layer. Everything drawn is on one; they're drawn
 /// bottom to top, each with its own opacity, and can be hidden. A layer's
 /// mask hides parts of it without erasing them.
+/// How a layer combines with what's beneath it (Advanced).
+enum LayerBlend {
+  normal,
+  multiply,
+  screen,
+  overlay,
+  softLight,
+  lighten;
+
+  String get displayName => switch (this) {
+        LayerBlend.normal => 'Normal',
+        LayerBlend.multiply => 'Multiply',
+        LayerBlend.screen => 'Screen',
+        LayerBlend.overlay => 'Overlay',
+        LayerBlend.softLight => 'Soft light',
+        LayerBlend.lighten => 'Lighten',
+      };
+
+  BlendMode get mode => switch (this) {
+        LayerBlend.normal => BlendMode.srcOver,
+        LayerBlend.multiply => BlendMode.multiply,
+        LayerBlend.screen => BlendMode.screen,
+        LayerBlend.overlay => BlendMode.overlay,
+        LayerBlend.softLight => BlendMode.softLight,
+        LayerBlend.lighten => BlendMode.lighten,
+      };
+}
+
 class CanvasLayer {
   final int id;
   final String name;
   final bool visible;
   final double opacity;
+  /// How it combines with the layers (and paper) beneath it.
+  final LayerBlend blend;
 
-  const CanvasLayer({required this.id, required this.name, this.visible = true, this.opacity = 1});
+  const CanvasLayer(
+      {required this.id, required this.name, this.visible = true, this.opacity = 1, this.blend = LayerBlend.normal});
 
-  CanvasLayer copyWith({String? name, bool? visible, double? opacity}) => CanvasLayer(
-      id: id, name: name ?? this.name, visible: visible ?? this.visible, opacity: opacity ?? this.opacity);
+  CanvasLayer copyWith({String? name, bool? visible, double? opacity, LayerBlend? blend}) => CanvasLayer(
+      id: id,
+      name: name ?? this.name,
+      visible: visible ?? this.visible,
+      opacity: opacity ?? this.opacity,
+      blend: blend ?? this.blend);
 }

@@ -1625,6 +1625,30 @@ class _PaintScreenState extends State<PaintScreen> {
                             style: TextStyle(color: AppTheme.inkTextSoft, fontSize: 12)),
                       ],
                     ),
+                    // how the layer combines with what's beneath it
+                    Row(
+                      children: [
+                        Text('Blend', style: TextStyle(color: AppTheme.inkTextSoft, fontSize: 12)),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              spacing: 6,
+                              children: [
+                                for (final b in LayerBlend.values)
+                                  ChoiceChip(
+                                    label: Text(b.displayName, style: const TextStyle(fontSize: 12)),
+                                    selected: l.blend == b,
+                                    visualDensity: VisualDensity.compact,
+                                    onSelected: (_) => act(() => canvas.updateLayer(l.id, blend: b)),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                     Wrap(
                       spacing: 4,
                       children: [

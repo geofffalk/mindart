@@ -136,7 +136,13 @@ class DrawingStore {
       ],
       'layers': [
         for (final l in snap.layers ?? const [CanvasLayer(id: 0, name: 'Layer 1')])
-          {'id': l.id, 'name': l.name, 'visible': l.visible, 'opacity': l.opacity},
+          {
+            'id': l.id,
+            'name': l.name,
+            'visible': l.visible,
+            'opacity': l.opacity,
+            if (l.blend != LayerBlend.normal) 'blend': l.blend.name,
+          },
       ],
       'activeLayer': snap.activeLayer,
       'fills': fills,
@@ -268,6 +274,7 @@ class DrawingStore {
                     name: l['name'] as String,
                     visible: l['visible'] as bool,
                     opacity: (l['opacity'] as num).toDouble(),
+                    blend: LayerBlend.values.asNameMap()[l['blend']] ?? LayerBlend.normal,
                   ),
               ],
         activeLayer: (doc['activeLayer'] as int?) ?? 0,
