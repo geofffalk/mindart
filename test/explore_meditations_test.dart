@@ -6,7 +6,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mindart_flutter/config/region_colours.dart';
 import 'package:mindart_flutter/screens/home_screen.dart';
 import 'package:mindart_flutter/models/meditation.dart';
 import 'package:mindart_flutter/models/meditation_segment.dart';
@@ -23,47 +22,54 @@ void main() {
     expect(explore.map((m) => m.id).toSet(), hasLength(12));
   });
 
-  test('Tension and Release: each area tensed, then released', () {
+  test('Tension and Release: each area tensed (tight red), then released (melting to blue)', () {
     final info = explore.firstWhere((m) => m.title == 'Explore - Tension and Release');
     final m = Meditation.fromJson(jsonDecode(File(info.assetPath).readAsStringSync()) as Map<String, dynamic>);
-    final steps = m.segments.where((s) => s.tension != null).toList();
-    expect(steps.map((s) => s.tension), [for (var i = 0; i < 6; i++) ...['tense', 'release']]);
+    expect(m.look.figure, 'regions');
+    final steps = m.segments.where((s) => s.look.mist != null).toList();
+    expect(steps, hasLength(12));
     for (var i = 0; i < steps.length; i += 2) {
-      expect(steps[i].graphic.startFillBitmapIds, hasLength(1));
-      expect(steps[i + 1].graphic.startFillBitmapIds, steps[i].graphic.startFillBitmapIds);
+      expect(steps[i].look.area, isNotNull);
+      expect(steps[i + 1].look.area, steps[i].look.area);
+      expect(steps[i].look.mist!.to, isNull, reason: 'tensed: stays red');
+      expect(steps[i + 1].look.mist!.to, isNotNull, reason: 'released: changes colour');
     }
-    expect(steps.map((s) => s.graphic.startFillBitmapIds.single).toSet(), {'feet', 'base', 'solarplexus', 'heart', 'head'});
     // the arms and the shoulders each on their own, not the whole chest area
-    expect(steps.map((s) => s.bodyPart).whereType<String>().toSet(), {'arms', 'shoulders'});
-    for (final s in steps.where((s) => s.bodyPart != null)) {
-      expect(RegionColours.partBands[s.bodyPart], isNotNull);
-    }
+    expect(steps.map((s) => s.look.area).toSet(), {'feet', 'base', 'solarplexus', 'arms', 'shoulders', 'head'});
+    // released: red at first, blue 4 s in, and thinner after
+    final release = steps[1].look.mist!;
+    expect(release.at(0).$1, release.from.first);
+    expect(release.at(5).$1, release.to!.first);
+    expect(release.at(20).$3, lessThan(release.at(0).$3));
   });
 
   test('Balloon: the worry is drawn, held in the bubble, then let go', () {
     final info = explore.firstWhere((m) => m.title == 'Explore - Balloon');
     final m = Meditation.fromJson(jsonDecode(File(info.assetPath).readAsStringSync()) as Map<String, dynamic>);
     final s = m.segments;
-    final firstBubble = s.indexWhere((x) => x.balloon != null);
+    final firstBubble = s.indexWhere((x) => x.look.bubble != null);
     expect(s[firstBubble - 1].segmentType, SegmentType.recording);
-    expect(s.where((x) => x.balloon != null).map((x) => x.balloon), ['hold', 'hold', 'away']);
+    expect(s.where((x) => x.look.bubble != null).map((x) => x.look.bubble), ['hold', 'hold', 'away']);
   });
 
-  test('Colour Breathing: guide in the middle, then the corner; choose, then flow', () {
+  test('Colour Breathing: guide in the middle, then the corner; choose, then breathe in', () {
     final info = explore.firstWhere((m) => m.title == 'Explore - Colour Breathing');
     final m = Meditation.fromJson(jsonDecode(File(info.assetPath).readAsStringSync()) as Map<String, dynamic>);
     final s = m.segments;
-    expect(s.first.breathGuide, 'centre');
-    final firstCorner = s.indexWhere((x) => x.breathGuide == 'corner');
-    expect(s.take(firstCorner).every((x) => x.breathGuide == 'centre'), isTrue);
+    expect(s.first.look.guide, 'centre');
+    final firstCorner = s.indexWhere((x) => x.look.guide == 'corner');
+    expect(s.take(firstCorner).every((x) => x.look.guide == 'centre'), isTrue);
     final locate = s.indexWhere((x) => x.segmentType == SegmentType.locating);
-    final choose = s.indexWhere((x) => x.colourBreath == 'choose');
-    final flows = [for (var i = 0; i < s.length; i++) if (s[i].colourBreath == 'flow') i];
+    final choose = s.indexWhere((x) => x.look.choose == 'colour');
+    final flows = [for (var i = 0; i < s.length; i++) if (s[i].look.breath != null) i];
     expect(locate, lessThan(choose));
-    expect(s[choose].breathGuide, 'centre');
+    expect(s[choose].look.guide, 'centre');
     expect(flows, isNotEmpty);
     expect(flows.first, greaterThan(choose));
-    expect(flows.every((i) => s[i].breathGuide == 'corner'), isTrue);
+    expect(flows.every((i) => s[i].look.guide == 'corner'), isTrue);
+    // in at the nostrils, the lungs fill, then through the whole body
+    final b = s[flows.first].look.breath!;
+    expect((b.enter, b.lungs, b.then, b.inColour, b.outColour), ('nostrils', true, 'body', 'chosen', 'place'));
     final drawings = [for (var i = 0; i < s.length; i++) if (s[i].segmentType == SegmentType.recording) i];
     expect(drawings.first, lessThan(choose), reason: 'Before is drawn before the breathing');
     expect(drawings.last, greaterThan(flows.last), reason: 'After, once it has changed');

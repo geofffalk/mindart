@@ -39,7 +39,12 @@
         "white",
         "white"
     ],
-    "glassFigure": "regions",
+    "look": {
+        "figure": "regions",
+        "horizon": {
+            "at": "feet"
+        }
+    },
     "segments": [
         {
             "title": "",

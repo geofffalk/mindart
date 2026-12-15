@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mindart_flutter/models/look.dart';
 import 'package:mindart_flutter/models/meditation.dart';
 import 'package:mindart_flutter/services/meditation_service.dart';
 
@@ -17,7 +18,12 @@ void main() {
       expect(file.existsSync(), isTrue, reason: m.assetPath);
       final med = Meditation.fromJson(jsonDecode(file.readAsStringSync()) as Map<String, dynamic>);
       expect(med.segments, isNotEmpty, reason: m.title);
-      expect(['route', 'regions', 'choose'], contains(med.glassFigure), reason: '${m.title}: glassFigure');
+      expect(['route', 'regions', 'choose'], contains(med.look.figure), reason: '${m.title}: look.figure');
+      for (final step in med.segments) {
+        if (step.look.area != null) {
+          expect(BodyAreas.of(step.look.area), isNotNull, reason: '${m.title}: area ${step.look.area}');
+        }
+      }
     }
   });
 

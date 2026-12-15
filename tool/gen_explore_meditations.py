@@ -378,16 +378,40 @@ def segment(step):
     }
     if feeling:
         seg['feeling'] = feeling
-    if 'guide' in opts:
-        seg['breathGuide'] = opts['guide']
-    if 'colourBreath' in opts:
-        seg['colourBreath'] = opts['colourBreath']
-    for key in ('tension', 'balloon', 'part'):
-        if key in opts:
-            seg[key] = opts[key]
-    if 'fill' in opts:  # a Body Scan area this step fills with mist
-        seg['graphic']['startFillBitmapIds'] = [opts['fill']]
+    look = step_look(opts)
+    if look:
+        seg['look'] = look
     return seg
+
+
+# Tension and Release's mist: tight warm red while tensed, melting to the
+# Body Scan's soft blue as it's let go, then thinning.
+TIGHT = ['#FF4A3D', '#FF9A3C']
+EASE = ['#2EE6FF', '#3D7BFF']
+
+
+def step_look(opts):
+    """A step's look in Inner Lands (see lib/models/look.dart)."""
+    look = {}
+    if 'guide' in opts:
+        look['guide'] = opts['guide']
+    if opts.get('colourBreath') == 'choose':
+        look['choose'] = 'colour'  # holding the guide picks the colour breathed in
+    if opts.get('colourBreath') == 'flow':
+        # in at the nostrils, the lungs fill, then it diffuses through the
+        # whole body (user: not straight to the place); the place's old
+        # colour leaves on the breath out
+        look['breath'] = {'enter': 'nostrils', 'lungs': True, 'then': 'body', 'in': 'chosen', 'out': 'place'}
+    if 'fill' in opts:  # a body area this step fills with mist
+        look['area'] = opts.get('part') or opts['fill']
+    if opts.get('tension') == 'tense':
+        look['mist'] = {'colours': TIGHT, 'strength': [0.55, 1], 'strengthSeconds': [0, 4]}
+    if opts.get('tension') == 'release':
+        look['mist'] = {'colours': TIGHT, 'to': EASE, 'changeSeconds': 4,
+                        'strength': [1, 0.55], 'strengthSeconds': [3, 10]}
+    if 'balloon' in opts:
+        look['bubble'] = opts['balloon']
+    return look
 
 
 def main():
@@ -404,9 +428,11 @@ def main():
             'fillBitmapColors': ['brown', 'red', 'orange', 'yellow', 'green', 'aqua', 'blue', 'purple'],
             'strokeBitmapInventory': ['body_outer'],
             'strokeBitmapColors': ['white', 'white'],
-            # Inner Lands' glass figure: a place chosen in it, or (with no
-            # locating step) its Body Scan areas filling with mist
-            'glassFigure': 'choose' if any(s[0] in ('locating', 'feel') for s in steps) else 'regions',
+            # Inner Lands' look: the glass figure with a place chosen in it,
+            # or (with no locating step) its areas filling with mist, the
+            # horizon opening at the feet as in Body Scan
+            'look': ({'figure': 'choose'} if any(s[0] in ('locating', 'feel') for s in steps)
+                     else {'figure': 'regions', 'horizon': {'at': 'feet'}}),
             'segments': [segment(s) for s in steps],
         }
         path = os.path.join(ROOT, 'assets', 'meditations', f'meditation_{mid}.json')

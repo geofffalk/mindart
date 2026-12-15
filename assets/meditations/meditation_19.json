@@ -37,7 +37,9 @@
     "white",
     "white"
   ],
-  "glassFigure": "choose",
+  "look": {
+    "figure": "choose"
+  },
   "segments": [
     {
       "title": "",
@@ -283,7 +285,9 @@
       },
       "audioLocation": "",
       "duration": 25,
-      "balloon": "hold"
+      "look": {
+        "bubble": "hold"
+      }
     },
     {
       "title": "",
@@ -307,7 +311,9 @@
       },
       "audioLocation": "",
       "duration": 45,
-      "balloon": "hold"
+      "look": {
+        "bubble": "hold"
+      }
     },
     {
       "title": "",
@@ -331,7 +337,9 @@
       },
       "audioLocation": "",
       "duration": 25,
-      "balloon": "away"
+      "look": {
+        "bubble": "away"
+      }
     },
     {
       "title": "",

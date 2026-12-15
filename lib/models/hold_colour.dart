@@ -19,10 +19,10 @@ class HoldColour {
   static const _greyValue = 0.66;
 
   /// The colour after holding for [heldSeconds], starting from [start].
-  static Color at(Color start, double heldSeconds) {
-    final t = heldSeconds - growFor.inMicroseconds / 1e6;
+  static Color at(Color start, double heldSeconds, {double? growSeconds, double cycle = cycleSeconds}) {
+    final t = heldSeconds - (growSeconds ?? growFor.inMicroseconds / 1e6);
     if (t <= 0) return start;
-    final p = (t / cycleSeconds) % 1.0;
+    final p = (t / cycle) % 1.0;
     final s = HSVColor.fromColor(start);
     final vivid = HSVColor.fromAHSV(1, s.hue, _saturation, _value);
     HSVColor c;

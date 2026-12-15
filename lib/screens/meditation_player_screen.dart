@@ -7,7 +7,6 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import 'dart:async';
 import 'dart:typed_data';
 import '../config/flavor.dart';
-import '../config/region_colours.dart';
 import '../widgets/glass_bubble.dart';
 import '../widgets/breath_flow.dart';
 import '../widgets/space_backdrop.dart';
@@ -15,6 +14,7 @@ import '../widgets/constellation_figure.dart';
 import '../widgets/glass_figure.dart';
 import '../widgets/side_drawings.dart';
 import '../widgets/mist_orb.dart';
+import '../models/look.dart';
 import '../models/hold_colour.dart';
 import '../models/body_model.dart' show Vec3;
 import '../services/database_service.dart';
@@ -137,20 +137,39 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   late final AnimationController _sootheHold;
   bool _sootheHolding = false;
   Color? _sootheColour;
-  static const _guideBlue = Color(0xFF3D7BFF);
+  /// The meditation's look, and this step's (Inner Lands; from the configs).
+  MeditationLook get _look => _meditation?.look ?? const MeditationLook();
+  StepLook get _stepLook => _meditation?.currentSegment.look ?? StepLook.none;
+  Color get _guideBlue => _look.guideColour;
   bool get _hasBreathGuide =>
-      Flavor.isInnerLands && (_meditation?.segments.any((s) => s.breathGuide != null) ?? false);
+      Flavor.isInnerLands && (_meditation?.segments.any((s) => s.look.guide != null) ?? false);
 
-  /// The guide's colour: blue, cycling while held to choose, then the
-  /// soothing colour chosen.
+  /// The guide's colour: its own, cycling while held to choose, then the
+  /// colour chosen.
   Color get _guideColour {
     if (_sootheHolding) {
       // (cycling almost at once: there is no growing first here)
-      final grow = HoldColour.growFor.inMicroseconds / 1e6;
-      return HoldColour.at(_guideBlue, _sootheHold.value * 600 + grow - 0.4);
+      final o = _look.orb;
+      return HoldColour.at(_guideBlue, _sootheHold.value * 600 + o.growSeconds - 0.4,
+          growSeconds: o.growSeconds, cycle: o.cycleSeconds);
     }
     return _sootheColour ?? _guideBlue;
   }
+
+  /// The colour a breathing step brings in: the one chosen (the guide's own
+  /// if none was), or the config's.
+  Color _breathIn(BreathLook b) => b.inColour == 'chosen' ? (_sootheColour ?? _guideBlue) : colourOf(b.inColour);
+
+  /// The place's old colour (its orb's colour if it had none of its own).
+  Color get _placeOld => _glassSphereColour ?? _look.orb.colours.first;
+
+  /// What a breathing step lets go of on the breath out: the place's old
+  /// colour, the config's, or nothing.
+  Color? _breathOut(BreathLook b) => switch (b.outColour) {
+        'place' => _placeOld,
+        'none' => null,
+        final hex => colourOf(hex),
+      };
 
   /// How far the chosen place has changed to the soothing colour: through
   /// the breathing steps (all of it by 85% of the way through them).
@@ -160,7 +179,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     var total = 0.0, done = 0.0;
     for (var i = 0; i < m.segments.length; i++) {
       final seg = m.segments[i];
-      if (seg.colourBreath != 'flow') continue;
+      if (seg.look.breath == null) continue;
       total += seg.duration;
       if (i < m.cursorPosition) done += seg.duration;
       if (i == m.cursorPosition) done += math.min(_segmentElapsed, seg.duration.toDouble());
@@ -171,10 +190,10 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   /// The chosen place's colour after the breathing (the old colour before).
   Color? get _placeColourNow {
     final old = _glassSphereColour;
-    // (not chosen: the guide's blue)
-    final soothe = _sootheColour ?? _guideBlue;
     if (old == null) return old;
-    return Color.lerp(old, soothe, _placeChange())!;
+    final breaths = _meditation?.segments.where((s) => s.look.breath != null) ?? const <MeditationSegment>[];
+    if (breaths.isEmpty) return old;
+    return Color.lerp(old, _breathIn(breaths.first.look.breath!), _placeChange())!;
   }
 
   void _startSoothe() {
@@ -200,9 +219,9 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   /// The breathing guide over the figure area: in the middle or the top
   /// left corner, moving between them; hidden on other steps.
   Widget _breathGuide(MeditationSegment segment) {
-    final where = segment.breathGuide;
+    final where = segment.look.guide;
     final corner = where == 'corner';
-    final choosing = segment.colourBreath == 'choose';
+    final choosing = segment.look.choose == 'colour';
     return Stack(children: [
       Positioned.fill(
         child: IgnorePointer(
@@ -348,6 +367,10 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
         _meditation = meditation;
         _playerState = PlayerState.paused;
       });
+      // the breathing guide's pace (one breath)
+      _breathCtrl
+        ..duration = Duration(milliseconds: (meditation.look.breathSeconds * 1000).round())
+        ..repeat();
       // Autoplay meditation
       _play();
     } catch (e) {
@@ -619,23 +642,9 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     );
   }
 
-  /// Tension and Release: the area's mist, tight warm red while tensed,
-  /// melting to the soft blue of the Body Scan as it's let go, then thinning.
-  (Color, Color, double)? _tensionMist() {
-    final phase = _meditation?.currentSegment.tension;
-    if (phase == null) return null;
-    const tightA = Color(0xFFFF4A3D), tightB = Color(0xFFFF9A3C);
-    const easeA = Color(0xFF2EE6FF), easeB = Color(0xFF3D7BFF);
-    final t = _segmentElapsed;
-    double smooth(double x) {
-      final k = x.clamp(0.0, 1.0);
-      return k * k * (3 - 2 * k);
-    }
-
-    if (phase == 'tense') return (tightA, tightB, 0.55 + 0.45 * smooth(t / 4));
-    final k = smooth(t / 4);
-    return (Color.lerp(tightA, easeA, k)!, Color.lerp(tightB, easeB, k)!, 1 - 0.45 * smooth((t - 3) / 10));
-  }
+  /// This step's mist colours and strength now (its look's `mist`: e.g.
+  /// Tension and Release's tight red melting to blue), or null.
+  (Color, Color, double)? _stepMist() => _stepLook.mist?.at(_segmentElapsed);
 
   /// Balloon: the worry's drawing has been let go (it rises away and the
   /// place in the body fades).
@@ -646,7 +655,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   int? get _balloonDrawing {
     final m = _meditation;
     if (m == null) return null;
-    final first = m.segments.indexWhere((s) => s.balloon != null);
+    final first = m.segments.indexWhere((s) => s.look.bubble != null);
     if (first < 0) return null;
     for (var i = first - 1; i >= 0; i--) {
       if (m.segments[i].segmentType == SegmentType.recording) return m.segments[i].drawingIndex;
@@ -796,7 +805,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   List<Widget> _figureLayers(Rect viewport, {bool withTrace = true}) {
     if (_glassFigureShown) {
       final choosing = _meditation?.currentSegment.segmentType == SegmentType.locating;
-      final region = _glassBodyScan ? _glassRegion : null;
+      final region = _glassBodyScan ? (_stepLook.area ?? _glassRegion) : null;
       return [
         Positioned.fill(
           // zoomed in, the figure runs off the figure area: fade its top and
@@ -820,20 +829,21 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
                 key: const ValueKey('glass-figure'),
                 folder: 'assets/innerlands/figures/${SettingsService().getGender()}',
                 crop: kGlassFigureCrop,
-                // vibrant cyan-blue, in Quick Scan and every Body Scan region
-                // (the regions' own chakra colours didn't work on the glass)
-                mistA: const Color(0xFF2EE6FF),
-                mistB: const Color(0xFF3D7BFF),
-                band: region == null
-                    ? null
-                    : RegionColours.partBands[_meditation?.currentSegment.bodyPart] ?? RegionColours.bands[region],
+                // the meditation's mist (vibrant cyan-blue by default: the
+                // regions' own chakra colours didn't work on the glass)
+                mistA: _look.mist.first,
+                mistB: _look.mist[_look.mist.length > 1 ? 1 : 0],
+                turn: Duration(milliseconds: (_look.turnSeconds * 1000).round()),
+                turning: _stepLook.turning ?? _look.turning,
+                orb: _look.orb,
+                band: BodyAreas.of(region)?.route,
                 // (only once the body has settled from its arrival)
                 fill: region == null || !_glassSettled ? 0 : 1,
                 // thickening in while the region is traced
                 fadeIn: region != null &&
                     (_meditation?.currentSegment.graphic.animationPathIds.contains(region) ?? false),
                 drawing: _glassDrawing == null ? null : _drawingImages[_glassDrawing],
-                drawingAtHeight: _glassBodyScan && region != null ? RegionColours.centres[region] : null,
+                drawingAtHeight: _glassBodyScan ? BodyAreas.of(region)?.centre : null,
                 drawingProgressOf: _glassDrawingProgress,
                 drawingOpacityOf: _glassDrawingOpacity,
                 drawingBackground: AppTheme.sheet,
@@ -842,10 +852,11 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
                 // heels, bursting open as the feet step begins ("Allow your
                 // awareness to move down to both your feet"), once the body has
                 // settled from its arrival
-                ground: _horizonOpen || (_horizonOpen = _glassBodyScan && region == 'feet' && _glassSettled),
+                ground: _horizonOpen ||
+                    (_horizonOpen = _look.horizonAt != null && region == _look.horizonAt && _glassSettled),
                 groundLevel: 0.915,
                 // softer once attention has moved on from the feet
-                groundGlow: region == 'feet' ? 1.0 : 0.4,
+                groundGlow: region == _look.horizonAt ? 1.0 : _look.horizonGlowAway,
                 progressOf: _glassQuickScan ? _routeProgress : null,
                 // the first choice in the choosing step; later long presses
                 // on the body redo it
@@ -855,17 +866,18 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
                 sphereColours: _placingFeeling
                     ? GlassMark.orbColours(_feelingColour)
                     : (_placeColourNow == null ? null : GlassMark.orbColours(_placeColourNow!)),
-                mistOf: _meditation?.currentSegment.tension != null ? _tensionMist : null,
+                mistOf: _stepLook.mist != null ? _stepMist : null,
                 // Balloon: the worry's place fades once it's let go
                 sphereVisible: _balloonReleased && _balloonDrawing != null ? 0 : 1,
                 // Colour Breathing: the breath carries the soothing colour in
-                breath: _meditation?.currentSegment.colourBreath == 'flow' &&
-                        _glassSphere != null
+                breath: _stepLook.breath != null && _glassSphere != null
                     ? BreathFlow(
                         phaseOf: () => _breathCtrl.value,
-                        soothe: _sootheColour ?? _guideBlue,
-                        old: _glassSphereColour ?? _guideBlue,
+                        soothe: _breathIn(_stepLook.breath!),
+                        old: _placeOld,
+                        outColour: _breathOut(_stepLook.breath!),
                         changeOf: _placeChange,
+                        look: _stepLook.breath!,
                       )
                     : null,
                 // held on past full size, the chosen place's colour moves
@@ -886,7 +898,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
           ),
         ),
         if (_sideDrawings() case final side?) Positioned.fill(child: side),
-        if (_meditation?.currentSegment.balloon != null &&
+        if (_stepLook.bubble != null &&
             _balloonDrawing != null &&
             _drawingImages[_balloonDrawing] != null)
           Positioned.fill(
@@ -896,6 +908,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
               level: _sphereLevel,
               figureAspect: kGlassFigureCrop.width / kGlassFigureCrop.height,
               released: _balloonReleased,
+              size: _look.bubbleSize,
+              riseSeconds: _look.bubbleRiseSeconds,
               onRelease: _releaseBalloon,
             ),
           ),
@@ -1282,20 +1296,20 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
 
     final segment = _meditation!.currentSegment;
 
-    if (segment.balloon == 'away') {
+    if (segment.look.bubble == 'away') {
       _balloonReleased = true; // let go now, if it wasn't
     } else if (segment.segmentType == SegmentType.locating ||
-        (segment.balloon == 'hold' &&
-            _meditation!.cursorPosition == _meditation!.segments.indexWhere((s) => s.balloon != null))) {
+        (segment.look.bubble == 'hold' &&
+            _meditation!.cursorPosition == _meditation!.segments.indexWhere((s) => s.look.bubble != null))) {
       _balloonReleased = false; // the first bubble step (or before it): held again
     }
-    if (_sootheHolding && segment.colourBreath != 'choose') {
+    if (_sootheHolding && segment.look.choose != 'colour') {
       // the step ended while the light was held: that colour is the choice
       _sootheColour = _guideColour;
       _sootheHolding = false;
       _sootheHold.stop();
     }
-    if (segment.colourBreath == 'choose') {
+    if (segment.look.choose == 'colour') {
       _sootheHold.stop();
       _sootheHolding = false;
       _sootheColour = null;
@@ -2408,7 +2422,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   /// Builds breathing animation - pulsing circle for breathing exercises
   Widget _buildBreathingAnimation(MeditationSegment segment) {
     // Colour Breathing: the guide over the area is the breathing orb
-    if (_hasBreathGuide && segment.breathGuide != null) return SizedBox(width: _canvasW, height: _canvasH);
+    if (_hasBreathGuide && segment.look.guide != null) return SizedBox(width: _canvasW, height: _canvasH);
     return Align(
       alignment: Alignment.topCenter,
       child: SizedBox(

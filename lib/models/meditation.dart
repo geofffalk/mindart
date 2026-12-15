@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/services.dart';
+import 'look.dart';
 import 'meditation_segment.dart';
 
 /// A complete meditation with segments and graphics configuration
@@ -16,10 +17,10 @@ class Meditation {
   final List<String> strokeBitmapInventory;
   final List<String> strokeBitmapColors;
   final List<MeditationSegment> segments;
-  /// Inner Lands' glass figure: 'route' (Quick Scan: mist travelling through
-  /// it), 'regions' (Body Scan's areas filling with mist), 'choose' (a place
-  /// chosen inside it), or null (none).
-  final String? glassFigure;
+  /// How it looks in Inner Lands (figure, turning, colours, orb...).
+  final MeditationLook look;
+  /// Inner Lands' glass figure (see [MeditationLook.figure]).
+  String? get glassFigure => look.figure;
   /// The last step's tracing is paced to end 10 s before the meditation
   /// does (Quick Scan).
   final bool traceFillsLastStep;
@@ -41,7 +42,7 @@ class Meditation {
     required this.strokeBitmapInventory,
     required this.strokeBitmapColors,
     required this.segments,
-    this.glassFigure,
+    this.look = const MeditationLook(),
     this.traceFillsLastStep = false,
     this.audioEndsWithBell = false,
   });
@@ -65,7 +66,7 @@ class Meditation {
       strokeBitmapInventory: List<String>.from(json['strokeBitmapInventory'] ?? []),
       strokeBitmapColors: List<String>.from(json['strokeBitmapColors'] ?? []),
       segments: segmentsList,
-      glassFigure: json['glassFigure'] as String?,
+      look: MeditationLook.fromJson(json['look']),
       traceFillsLastStep: json['traceFillsLastStep'] as bool? ?? false,
       audioEndsWithBell: json['audioEndsWithBell'] as bool? ?? false,
     );

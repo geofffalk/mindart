@@ -37,7 +37,9 @@
     "white",
     "white"
   ],
-  "glassFigure": "choose",
+  "look": {
+    "figure": "choose"
+  },
   "segments": [
     {
       "title": "",
@@ -57,7 +59,9 @@
       },
       "audioLocation": "",
       "duration": 12,
-      "breathGuide": "centre"
+      "look": {
+        "guide": "centre"
+      }
     },
     {
       "title": "",
@@ -77,7 +81,9 @@
       },
       "audioLocation": "",
       "duration": 25,
-      "breathGuide": "centre"
+      "look": {
+        "guide": "centre"
+      }
     },
     {
       "title": "",
@@ -101,7 +107,9 @@
       },
       "audioLocation": "",
       "duration": 25,
-      "breathGuide": "corner"
+      "look": {
+        "guide": "corner"
+      }
     },
     {
       "title": "",
@@ -125,7 +133,9 @@
       },
       "audioLocation": "",
       "duration": 12,
-      "breathGuide": "corner"
+      "look": {
+        "guide": "corner"
+      }
     },
     {
       "title": "",
@@ -149,7 +159,9 @@
       },
       "audioLocation": "",
       "duration": 25,
-      "breathGuide": "corner"
+      "look": {
+        "guide": "corner"
+      }
     },
     {
       "title": "",
@@ -173,7 +185,9 @@
       },
       "audioLocation": "",
       "duration": 20,
-      "breathGuide": "corner"
+      "look": {
+        "guide": "corner"
+      }
     },
     {
       "title": "",
@@ -197,7 +211,9 @@
       },
       "audioLocation": "",
       "duration": 40,
-      "breathGuide": "corner"
+      "look": {
+        "guide": "corner"
+      }
     },
     {
       "title": "",
@@ -221,7 +237,9 @@
       },
       "audioLocation": "",
       "duration": 20,
-      "breathGuide": "corner"
+      "look": {
+        "guide": "corner"
+      }
     },
     {
       "title": "",
@@ -287,8 +305,10 @@
       },
       "audioLocation": "",
       "duration": 40,
-      "breathGuide": "centre",
-      "colourBreath": "choose"
+      "look": {
+        "guide": "centre",
+        "choose": "colour"
+      }
     },
     {
       "title": "",
@@ -312,8 +332,16 @@
       },
       "audioLocation": "",
       "duration": 30,
-      "breathGuide": "corner",
-      "colourBreath": "flow"
+      "look": {
+        "guide": "corner",
+        "breath": {
+          "enter": "nostrils",
+          "lungs": true,
+          "then": "body",
+          "in": "chosen",
+          "out": "place"
+        }
+      }
     },
     {
       "title": "",
@@ -337,8 +365,16 @@
       },
       "audioLocation": "",
       "duration": 30,
-      "breathGuide": "corner",
-      "colourBreath": "flow"
+      "look": {
+        "guide": "corner",
+        "breath": {
+          "enter": "nostrils",
+          "lungs": true,
+          "then": "body",
+          "in": "chosen",
+          "out": "place"
+        }
+      }
     },
     {
       "title": "",
@@ -362,8 +398,16 @@
       },
       "audioLocation": "",
       "duration": 30,
-      "breathGuide": "corner",
-      "colourBreath": "flow"
+      "look": {
+        "guide": "corner",
+        "breath": {
+          "enter": "nostrils",
+          "lungs": true,
+          "then": "body",
+          "in": "chosen",
+          "out": "place"
+        }
+      }
     },
     {
       "title": "",
@@ -387,8 +431,16 @@
       },
       "audioLocation": "",
       "duration": 40,
-      "breathGuide": "corner",
-      "colourBreath": "flow"
+      "look": {
+        "guide": "corner",
+        "breath": {
+          "enter": "nostrils",
+          "lungs": true,
+          "then": "body",
+          "in": "chosen",
+          "out": "place"
+        }
+      }
     },
     {
       "title": "",
@@ -412,8 +464,16 @@
       },
       "audioLocation": "",
       "duration": 40,
-      "breathGuide": "corner",
-      "colourBreath": "flow"
+      "look": {
+        "guide": "corner",
+        "breath": {
+          "enter": "nostrils",
+          "lungs": true,
+          "then": "body",
+          "in": "chosen",
+          "out": "place"
+        }
+      }
     },
     {
       "title": "",
@@ -437,7 +497,9 @@
       },
       "audioLocation": "",
       "duration": 25,
-      "breathGuide": "corner"
+      "look": {
+        "guide": "corner"
+      }
     },
     {
       "title": "",

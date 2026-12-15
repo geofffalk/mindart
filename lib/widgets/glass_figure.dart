@@ -7,6 +7,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import 'breath_flow.dart';
+import '../models/look.dart';
 import '../models/hold_colour.dart';
 import '../models/body_model.dart';
 
@@ -85,8 +86,15 @@ class GlassFigure extends StatefulWidget {
   /// [colour]: with [cyclesColour], the orb's colour at release.
   final void Function(Vec3 centre, double radius, double frame, Color? colour)? onSphere;
   /// Held on past full size, the growing orb's colour moves through the
-  /// spectrum, grey included (HoldColour); the colour at release is kept.
+  /// spectrum, grey included (HoldColour, if [orb] cycles); the colour at
+  /// release is kept.
   final bool cyclesColour;
+
+  /// The chosen place's orb: colours, growth, size, depth, colour cycling.
+  final OrbLook orb;
+
+  /// Turning by itself (eases to a stop when false; dragging still turns it).
+  final bool turning;
 
   /// Asked each frame: the mist's two colours and a strength (0..1, times
   /// [fill]), overriding [mistA]/[mistB] (Tension and Release's area going
@@ -165,6 +173,8 @@ class GlassFigure extends StatefulWidget {
     this.sphereColours,
     this.keepsSphere = true,
     this.cyclesColour = false,
+    this.orb = const OrbLook(),
+    this.turning = true,
     this.breath,
     this.mistOf,
     this.sphereVisible = 1,
@@ -245,19 +255,23 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
 
   /// Mind Art's press-and-hold growth (16 -> 120 px on a ~1.7 m figure
   /// about 1400 px tall, eased) in body terms.
-  double get _radius =>
-      0.02 + 0.13 * Curves.easeOut.transform((_heldSecs * 1e6 / HoldColour.growFor.inMicroseconds).clamp(0.0, 1.0));
+  double get _radius {
+    final o = widget.orb;
+    return 0.02 + (o.size - 0.02) * Curves.easeOut.transform((_heldSecs / o.growSeconds).clamp(0.0, 1.0));
+  }
 
-  /// The growing orb's colour, while held (blue until fully grown).
-  Color get _heldColour => HoldColour.at(_GlassFigurePainter.blueOrb.first, _heldSecs);
+  /// The growing orb's colour, while held (its own until fully grown).
+  Color get _heldColour =>
+      HoldColour.at(widget.orb.colours.first, _heldSecs, growSeconds: widget.orb.growSeconds, cycle: widget.orb.cycleSeconds);
 
-  /// The growing orb's three colours: blue until it starts changing.
+  /// The growing orb's three colours: its own until it starts changing.
   List<Color> get _heldColours {
-    final t = _heldSecs - HoldColour.growFor.inMicroseconds / 1e6;
-    if (t <= 0) return _GlassFigurePainter.blueOrb;
+    final base = widget.orb.colours;
+    final t = _heldSecs - widget.orb.growSeconds;
+    if (t <= 0) return base;
     final k = (t / 1.0).clamp(0.0, 1.0); // eased into its own colours
     final own = GlassMark.orbColours(_heldColour);
-    return [for (var i = 0; i < 3; i++) Color.lerp(_GlassFigurePainter.blueOrb[i], own[i], k)!];
+    return [for (var i = 0; i < 3; i++) Color.lerp(base[i % base.length], own[i], k)!];
   }
 
   @override
@@ -284,7 +298,7 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
     final dt = (e - _lastTick).inMicroseconds / 1e6;
     _lastTick = e;
     // ease the turning to a stop while pressed, and gently back after
-    final target = _pressing ? 0.0 : 1.0;
+    final target = _pressing || !widget.turning ? 0.0 : 1.0;
     _speed += (target - _speed) * (1 - math.exp(-dt * (_pressing ? 12 : 1.5)));
     _spin += dt * _speed * widget.frames / (widget.turn.inMicroseconds / 1e6);
     setState(() => _elapsed = e);
@@ -455,7 +469,7 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
       final c = widget.crop ?? Offset.zero & widget.frameSize;
       // the sphere's centre: a quarter of the way into the body under the
       // finger (user), growing out from there
-      final p = body.inside(c.topLeft + _downAt! * (c.width / size.width), body.angleAt(_shown), depth: 0.25);
+      final p = body.inside(c.topLeft + _downAt! * (c.width / size.width), body.angleAt(_shown), depth: widget.orb.depth);
       if (p == null) return; // off the body
       _chosenFrame = _shown;
       setState(() {
@@ -489,7 +503,8 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
     _downAt = null;
     final s = _sphere;
     if (s != null && grew) {
-      widget.onSphere?.call(s, _radius, _chosenFrame, widget.cyclesColour ? _heldColour : null);
+      widget.onSphere?.call(s, _radius, _chosenFrame,
+          widget.cyclesColour && widget.orb.holdCycles ? _heldColour : widget.orb.colours.first);
       if (!widget.keepsSphere) setState(() => _sphere = null);
     }
     _dragging = false;
@@ -563,11 +578,11 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
               sphereRadius: widget.sphere != null && !_growing ? (widget.sphereRadius ?? _radius) : _radius,
               sphereColor: widget.sphereColor,
               breath: breath,
-              sphereColours: _growing && widget.cyclesColour
+              sphereColours: _growing && widget.cyclesColour && widget.orb.holdCycles
                   ? _heldColours
                   : flow != null && !_growing
                       ? GlassMark.orbColours(flow.placeColour)
-                      : widget.sphereColours ?? _GlassFigurePainter.blueOrb,
+                      : widget.sphereColours ?? widget.orb.colours,
               marks: [
                 if (body != null)
                   for (final m in widget.marks)
@@ -622,7 +637,6 @@ class _GlassFigurePainter extends CustomPainter {
   /// Feelings' orbs: where, how big, their colours, kept inside the body.
   final List<(Projected, double, List<Color>, bool)> marks;
   final BreathFrame? breath;
-  static const blueOrb = [Color(0xFF3D7BFF), Color(0xFF38D6F5), Color(0xFFE4F3FF)];
   final double sphereOpacity;
   final bool sphereClipped;
   final ui.Image? drawing;

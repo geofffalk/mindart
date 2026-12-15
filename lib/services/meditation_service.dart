@@ -2,6 +2,7 @@ import '../utils/body_path_geometry.dart';
 import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
+import '../models/look.dart';
 import '../models/meditation.dart';
 
 /// One meditation in the index (assets/meditations/index.json).
@@ -99,13 +100,16 @@ class MeditationService {
   static Future<MeditationIndex>? _loading;
 
   /// Loads the index (once).
-  static Future<MeditationIndex> loadIndex() => _loading ??= rootBundle.loadString(indexAsset).then((s) {
-        return loaded = MeditationIndex.fromJson(s);
-      });
+  /// Loads the index and the named body areas (once).
+  static Future<MeditationIndex> loadIndex() => _loading ??= () async {
+        BodyAreas.use(await rootBundle.loadString(BodyAreas.asset));
+        return loaded = MeditationIndex.fromJson(await rootBundle.loadString(indexAsset));
+      }();
 
-  /// Uses [source] as the index (tests: read from the file directly).
-  static void useIndex(String source) {
-    loaded = MeditationIndex.fromJson(source);
+  /// Uses [index] and [areas] (tests: read from the files directly).
+  static void useIndex(String index, {String? areas}) {
+    if (areas != null) BodyAreas.use(areas);
+    loaded = MeditationIndex.fromJson(index);
     _loading = Future.value(loaded);
   }
 

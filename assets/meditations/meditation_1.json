@@ -21,7 +21,9 @@
         "white",
         "white"
     ],
-    "glassFigure": "route",
+    "look": {
+        "figure": "route"
+    },
     "traceFillsLastStep": true,
     "audioEndsWithBell": true,
     "segments": [

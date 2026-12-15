@@ -20,6 +20,10 @@ class GlassBubble extends StatefulWidget {
   final bool released;
   /// The user swiped it upwards.
   final VoidCallback onRelease;
+  /// Its size (radius, a fraction of the width) and how long it takes to
+  /// rise away.
+  final double size;
+  final double riseSeconds;
 
   const GlassBubble({
     super.key,
@@ -28,6 +32,8 @@ class GlassBubble extends StatefulWidget {
     required this.figureAspect,
     required this.released,
     required this.onRelease,
+    this.size = 0.15,
+    this.riseSeconds = 9,
   });
 
   @override
@@ -38,7 +44,10 @@ class _GlassBubbleState extends State<GlassBubble> with TickerProviderStateMixin
   late final AnimationController _appear =
       AnimationController(vsync: this, duration: const Duration(milliseconds: 2600))..forward();
   late final AnimationController _rise =
-      AnimationController(vsync: this, duration: const Duration(seconds: 9), value: widget.released ? 1 : 0);
+      AnimationController(
+          vsync: this,
+          duration: Duration(milliseconds: (widget.riseSeconds * 1000).round()),
+          value: widget.released ? 1 : 0);
   late final Ticker _ticker;
   double _time = 0;
   double _drag = 0; // pulled upwards by the finger (px, <= 0)
@@ -73,7 +82,7 @@ class _GlassBubbleState extends State<GlassBubble> with TickerProviderStateMixin
       final w = c.maxWidth, h = c.maxHeight;
       final boxH = h < w / widget.figureAspect ? h : w / widget.figureAspect;
       final placeY = (h - boxH) / 2 + (widget.level.value ?? 0.45) * boxH;
-      final full = math.min(w * 0.15, h * 0.1);
+      final full = math.min(w * widget.size, h * widget.size * 2 / 3);
       final a = Curves.easeOutCubic.transform(_appear.value);
       final r = _rise.value;
       final up = Curves.easeInOutSine.transform(r);

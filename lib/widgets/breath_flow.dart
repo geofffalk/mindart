@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import '../models/body_model.dart';
+import '../models/look.dart';
 
 /// Colour Breathing (Inner Lands). On each breath in, a soothing mist comes
 /// in at the nostrils, through the back of the nose and down the windpipe,
@@ -19,27 +20,38 @@ import '../models/body_model.dart';
 class BreathFlow {
   /// Where in the breath (0..1; 0..0.5 breathing in, 0.5..1 out).
   final double Function() phaseOf;
-  /// The soothing colour coming in.
+  /// The colour coming in.
   final Color soothe;
-  /// The old colour leaving.
+  /// The chosen place's old colour (it changes from this to [soothe]).
   final Color old;
+  /// The colour leaving on the breath out; null = nothing leaves.
+  final Color? outColour;
   /// How far the place has changed from [old] to [soothe] (0..1), asked
   /// each frame; less old colour leaves, and more soothing colour stays in
   /// the body, as it does.
   final double Function() changeOf;
+  /// Where it enters, whether the lungs fill, and where it goes after.
+  final BreathLook look;
 
-  const BreathFlow({required this.phaseOf, required this.soothe, required this.old, required this.changeOf});
+  const BreathFlow({
+    required this.phaseOf,
+    required this.soothe,
+    required this.old,
+    required this.changeOf,
+    this.outColour,
+    this.look = const BreathLook(),
+  });
 
   /// The chosen place's colour now.
   Color get placeColour => Color.lerp(old, soothe, changeOf().clamp(0.0, 1.0))!;
 
-  /// Where the chest is on the glass figures' route maps (feet 0 .. torso
-  /// .. arms .. head 1.16; see RegionColours.bands), and how far the
-  /// diffusion reaches each way: down to the feet, and out along the arms
-  /// and up to the crown, arriving together.
-  static const _chest = 0.47;
-  static const _down = 0.47;
-  static const _up = 0.69;
+  /// Where the chest is on the glass figures' route maps (the top of the
+  /// heart area's window: see areas.json), and how far the diffusion
+  /// reaches each way: down to the feet, and out along the arms and up to
+  /// the crown (the top of the head's window), arriving together.
+  static double get _chest => BodyAreas.of('heart')?.route.$1 ?? 0.47;
+  static double get _down => _chest - (BodyAreas.of('feet')?.route.$1 ?? 0);
+  static double get _up => (BodyAreas.of('head')?.route.$2 ?? 1.16) - _chest;
 
   /// The breath's shapes on the frame at [angle], with the chosen place at
   /// [place] (body space).
@@ -49,66 +61,89 @@ class BreathFlow {
     Projected p(Vec3 v) => body.project(v, angle);
     List<Projected> line(List<Vec3> pts) => [for (final v in _sample(pts, 0.01)) p(v)];
 
-    // the airway: each nostril, back through the nose, down the throat to
-    // where the windpipe divides
-    List<Vec3> nose(double s) => [at(0.011 * s, -0.104, 0.902), at(0.008 * s, -0.075, 0.905), at(0, -0.04, 0.896)];
+    // the airway: each nostril (or the mouth), back through the nose, down
+    // the throat to where the windpipe divides
+    final mouth = look.enter == 'mouth';
+    List<Vec3> entry(double s) => mouth
+        ? [at(0, -0.075, 0.888), at(0, -0.045, 0.882)]
+        : [at(0.011 * s, -0.104, 0.902), at(0.008 * s, -0.075, 0.905), at(0, -0.04, 0.896)];
     final windpipe = [at(0, -0.032, 0.87), at(0, -0.024, 0.84), at(0, -0.016, 0.80), at(0, -0.012, 0.77)];
-    final out = [at(0, -0.104, 0.902), at(0, -0.15, 0.888), at(0, -0.2, 0.872), at(0, -0.25, 0.87)];
+    final out = mouth
+        ? [at(0, -0.075, 0.888), at(0, -0.14, 0.89), at(0, -0.21, 0.92), at(0, -0.27, 0.96)]
+        : [at(0, -0.104, 0.902), at(0, -0.15, 0.888), at(0, -0.2, 0.872), at(0, -0.25, 0.87)];
     final side = place.x >= 0 ? 1.0 : -1.0;
+    final toBody = look.then == 'body';
+    // the lung nearer the place sends the mist on ('place')
+    final fromLung = at(0.072 * side, 0.0, 0.70);
+    final toPlace = <Vec3>[fromLung, ..._via(top, place, side).reversed, place];
 
     final change = changeOf().clamp(0.0, 1.0);
     final ph = phaseOf() % 1.0;
-    final f = BreathFrame(soothe, 0.05 + 0.17 * change);
+    final f = BreathFrame(soothe, toBody ? 0.05 + 0.17 * change : 0);
     final tree = _tree(top);
     if (ph < 0.5) {
       final u = ph * 2;
-      // 1. in at both nostrils and down the windpipe
+      // 1. in at the nostrils (or mouth) and down the windpipe
       final h1 = _ease((u / 0.3).clamp(0.0, 1.0));
       final a1 = 1 - _smooth(0.5, 0.75, u);
       if (a1 > 0.01) {
-        for (final s in [-1.0, 1.0]) {
-          final path = line([...nose(s), ...windpipe]);
+        for (final s in mouth ? [0.0] : [-1.0, 1.0]) {
+          final path = line([...entry(s), ...windpipe]);
           f.inside.add(BreathThread(_part(path, h1 - 0.6, h1), 0.014, soothe, a1));
         }
       }
-      // 2. on through the bronchi, branching into each lung, generation by
-      // generation
-      final grow = ((u - 0.24) / 0.3).clamp(0.0, 1.0);
-      if (grow > 0) _branches(f, tree, p, grow * _generations, 1 - _smooth(0.75, 1.0, u) * 0.4);
-      // 3. the lungs fill and swell, most at their bases
-      final fill = _smooth(0.36, 0.72, u);
-      _lungs(f, p, at, fill, fill);
-      // 4. it diffuses out from the chest through the whole body
-      final d = _ease(((u - 0.55) / 0.45).clamp(0.0, 1.0));
-      if (u > 0.55) f.diffuse = (_chest - _down * d, _chest + _up * d, 0.4 * _smooth(0.55, 0.65, u));
-      // and soaks into the chosen place
+      if (look.lungs) {
+        // 2. on through the bronchi, branching into each lung, generation
+        // by generation
+        final grow = ((u - 0.24) / 0.3).clamp(0.0, 1.0);
+        if (grow > 0) _branches(f, tree, p, grow * _generations, 1 - _smooth(0.75, 1.0, u) * 0.4);
+        // 3. the lungs fill and swell, most at their bases
+        final fill = _smooth(0.36, 0.72, u);
+        _lungs(f, p, at, fill, fill);
+      }
+      if (toBody) {
+        // 4. it diffuses out from the chest through the whole body
+        final d = _ease(((u - 0.55) / 0.45).clamp(0.0, 1.0));
+        if (u > 0.55) f.diffuse = (_chest - _down * d, _chest + _up * d, 0.4 * _smooth(0.55, 0.65, u));
+      } else if (u > 0.45) {
+        // 4. or it flows on from the lungs to the place
+        final h2 = _ease(((u - 0.45) / 0.5).clamp(0.0, 1.0));
+        final path = line(toPlace);
+        f.inside.add(BreathThread(_part(path, h2 - 0.45, h2), 0.018, soothe, 0.85));
+        f.inside.add(BreathOrb(_at(path, h2), 0.026, soothe, 0.9));
+      }
+      // and soaks into (gathers at) the chosen place
       final soak = _smooth(0.85, 1.0, u);
       if (soak > 0) f.inside.add(BreathOrb(p(place), 0.07, soothe, 0.45 * soak));
     } else {
       final v = (ph - 0.5) * 2;
-      // the airways empty and the lungs shrink, slowly
-      final fade = 1 - _smooth(0.0, 0.45, v);
-      if (fade > 0.01) _branches(f, tree, p, _generations.toDouble(), 0.6 * fade);
-      _lungs(f, p, at, 1 - 0.7 * _smooth(0.0, 0.8, v), 1 - _smooth(0.0, 0.7, v));
+      if (look.lungs) {
+        // the airways empty and the lungs shrink, slowly
+        final fade = 1 - _smooth(0.0, 0.45, v);
+        if (fade > 0.01) _branches(f, tree, p, _generations.toDouble(), 0.6 * fade);
+        _lungs(f, p, at, 1 - 0.7 * _smooth(0.0, 0.8, v), 1 - _smooth(0.0, 0.7, v));
+      }
       // the whole-body glow settles to what stays
       final settle = 1 - _smooth(0.0, 0.6, v);
-      if (settle > 0.01) f.diffuse = (0.0, 1.2, 0.4 * settle);
+      if (toBody && settle > 0.01) f.diffuse = (0.0, 1.2, 0.4 * settle);
       final soak = 1 - _smooth(0.0, 0.35, v);
       if (soak > 0.01) f.inside.add(BreathOrb(p(place), 0.07, soothe, 0.45 * soak));
-      // a wisp of the old colour rises from the place and leaves by the nose
+      // a wisp of the old colour rises from the place and leaves by the
+      // nose (or mouth)
+      final leaving = outColour;
       final oldStrength = 1 - 0.85 * change;
-      if (oldStrength > 0.02) {
-        final inPath = line([place, ..._via(top, place, side), ...windpipe.reversed, ...nose(0).reversed]);
+      if (leaving != null && oldStrength > 0.02) {
+        final inPath = line([place, ..._via(top, place, side), ...windpipe.reversed, ...entry(0).reversed]);
         final h3 = _ease((v / 0.8).clamp(0.0, 1.0));
         final strength = oldStrength * (1 - _smooth(0.85, 1.0, v));
-        f.inside.add(BreathThread(_part(inPath, h3 - 0.35, h3), 0.016, old, 0.8 * strength));
-        if (h3 < 1) f.inside.add(BreathOrb(_at(inPath, h3), 0.024, old, 0.85 * strength));
+        f.inside.add(BreathThread(_part(inPath, h3 - 0.35, h3), 0.016, leaving, 0.8 * strength));
+        if (h3 < 1) f.inside.add(BreathOrb(_at(inPath, h3), 0.024, leaving, 0.85 * strength));
         // out into the stars, fading as it goes
         final o = _smooth(0.7, 1.0, v);
         if (o > 0) {
           final outPath = line(out);
-          f.outside.add(BreathThread(_part(outPath, o - 0.5, o), 0.025, old, 0.45 * strength * (1 - o * 0.7)));
-          f.outside.add(BreathOrb(_at(outPath, o), 0.025 + 0.03 * o, old, 0.7 * strength * (1 - o)));
+          f.outside.add(BreathThread(_part(outPath, o - 0.5, o), 0.025, leaving, 0.45 * strength * (1 - o * 0.7)));
+          f.outside.add(BreathOrb(_at(outPath, o), 0.025 + 0.03 * o, leaving, 0.7 * strength * (1 - o)));
         }
       }
     }

@@ -1,3 +1,4 @@
+import 'look.dart';
 /// Types of meditation segments
 enum SegmentType {
   focusing,
@@ -75,19 +76,9 @@ class MeditationSegment {
   /// null on ordinary locating steps (one place, chosen once).
   final String? feelingName;
   final int? feelingColour;
-  /// Colour Breathing: where the breathing guide (a mist orb) is on this
-  /// step: 'centre' or 'corner'; null = none.
-  final String? breathGuide;
-  /// Colour Breathing: 'choose' = hold the guide to pick the soothing
-  /// colour; 'flow' = the breath carries it in to the chosen place.
-  final String? colourBreath;
-  /// Tension and Release: 'tense' or 'release' the area this step fills.
-  final String? tension;
-  /// Balloon: 'hold' = the worry's drawing in a glass bubble, swiped up to
-  /// let go; 'away' = it rises into the stars (let go now if it wasn't).
-  final String? balloon;
-  /// A part narrower than this step's Body Scan area (RegionColours.partBands).
-  final String? bodyPart;
+  /// How this step looks in Inner Lands (area, mist, guide, breath,
+  /// bubble...), only where it differs from the meditation's look.
+  final StepLook look;
   /// Inner Lands' words for this step, where they differ (e.g. the mist
   /// travelling where Mind Art draws an outline).
   final String? innerLandsDescription;
@@ -104,11 +95,7 @@ class MeditationSegment {
     required this.graphic,
     this.feelingName,
     this.feelingColour,
-    this.breathGuide,
-    this.colourBreath,
-    this.tension,
-    this.balloon,
-    this.bodyPart,
+    this.look = StepLook.none,
     this.innerLandsDescription,
   });
 
@@ -125,11 +112,7 @@ class MeditationSegment {
       graphic: SegmentGraphic.fromJson(json['graphic'] ?? {}),
       feelingName: (json['feeling'] as Map?)?['name'] as String?,
       feelingColour: _colour((json['feeling'] as Map?)?['colour'] as String?),
-      breathGuide: json['breathGuide'] as String?,
-      colourBreath: json['colourBreath'] as String?,
-      tension: json['tension'] as String?,
-      balloon: json['balloon'] as String?,
-      bodyPart: json['part'] as String?,
+      look: StepLook.fromJson(json['look']),
       innerLandsDescription: json['innerLandsDescription'] as String?,
     );
   }

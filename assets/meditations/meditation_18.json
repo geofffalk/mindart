@@ -37,7 +37,12 @@
     "white",
     "white"
   ],
-  "glassFigure": "regions",
+  "look": {
+    "figure": "regions",
+    "horizon": {
+      "at": "feet"
+    }
+  },
   "segments": [
     {
       "title": "",
@@ -203,9 +208,7 @@
         "startStrokeBitmapIds": [
           "body_full"
         ],
-        "startFillBitmapIds": [
-          "feet"
-        ],
+        "startFillBitmapIds": [],
         "sequenceTiming": 0,
         "animationSpeed": 100,
         "animationPathIds": [],
@@ -216,7 +219,23 @@
       },
       "audioLocation": "",
       "duration": 12,
-      "tension": "tense"
+      "look": {
+        "area": "feet",
+        "mist": {
+          "colours": [
+            "#FF4A3D",
+            "#FF9A3C"
+          ],
+          "strength": [
+            0.55,
+            1
+          ],
+          "strengthSeconds": [
+            0,
+            4
+          ]
+        }
+      }
     },
     {
       "title": "",
@@ -229,9 +248,7 @@
         "startStrokeBitmapIds": [
           "body_full"
         ],
-        "startFillBitmapIds": [
-          "feet"
-        ],
+        "startFillBitmapIds": [],
         "sequenceTiming": 0,
         "animationSpeed": 100,
         "animationPathIds": [],
@@ -242,7 +259,28 @@
       },
       "audioLocation": "",
       "duration": 20,
-      "tension": "release"
+      "look": {
+        "area": "feet",
+        "mist": {
+          "colours": [
+            "#FF4A3D",
+            "#FF9A3C"
+          ],
+          "to": [
+            "#2EE6FF",
+            "#3D7BFF"
+          ],
+          "changeSeconds": 4,
+          "strength": [
+            1,
+            0.55
+          ],
+          "strengthSeconds": [
+            3,
+            10
+          ]
+        }
+      }
     },
     {
       "title": "",
@@ -255,9 +293,7 @@
         "startStrokeBitmapIds": [
           "body_full"
         ],
-        "startFillBitmapIds": [
-          "base"
-        ],
+        "startFillBitmapIds": [],
         "sequenceTiming": 0,
         "animationSpeed": 100,
         "animationPathIds": [],
@@ -268,7 +304,23 @@
       },
       "audioLocation": "",
       "duration": 12,
-      "tension": "tense"
+      "look": {
+        "area": "base",
+        "mist": {
+          "colours": [
+            "#FF4A3D",
+            "#FF9A3C"
+          ],
+          "strength": [
+            0.55,
+            1
+          ],
+          "strengthSeconds": [
+            0,
+            4
+          ]
+        }
+      }
     },
     {
       "title": "",
@@ -281,9 +333,7 @@
         "startStrokeBitmapIds": [
           "body_full"
         ],
-        "startFillBitmapIds": [
-          "base"
-        ],
+        "startFillBitmapIds": [],
         "sequenceTiming": 0,
         "animationSpeed": 100,
         "animationPathIds": [],
@@ -294,7 +344,28 @@
       },
       "audioLocation": "",
       "duration": 20,
-      "tension": "release"
+      "look": {
+        "area": "base",
+        "mist": {
+          "colours": [
+            "#FF4A3D",
+            "#FF9A3C"
+          ],
+          "to": [
+            "#2EE6FF",
+            "#3D7BFF"
+          ],
+          "changeSeconds": 4,
+          "strength": [
+            1,
+            0.55
+          ],
+          "strengthSeconds": [
+            3,
+            10
+          ]
+        }
+      }
     },
     {
       "title": "",
@@ -307,9 +378,7 @@
         "startStrokeBitmapIds": [
           "body_full"
         ],
-        "startFillBitmapIds": [
-          "solarplexus"
-        ],
+        "startFillBitmapIds": [],
         "sequenceTiming": 0,
         "animationSpeed": 100,
         "animationPathIds": [],
@@ -320,7 +389,23 @@
       },
       "audioLocation": "",
       "duration": 12,
-      "tension": "tense"
+      "look": {
+        "area": "solarplexus",
+        "mist": {
+          "colours": [
+            "#FF4A3D",
+            "#FF9A3C"
+          ],
+          "strength": [
+            0.55,
+            1
+          ],
+          "strengthSeconds": [
+            0,
+            4
+          ]
+        }
+      }
     },
     {
       "title": "",
@@ -333,9 +418,7 @@
         "startStrokeBitmapIds": [
           "body_full"
         ],
-        "startFillBitmapIds": [
-          "solarplexus"
-        ],
+        "startFillBitmapIds": [],
         "sequenceTiming": 0,
         "animationSpeed": 100,
         "animationPathIds": [],
@@ -346,7 +429,28 @@
       },
       "audioLocation": "",
       "duration": 20,
-      "tension": "release"
+      "look": {
+        "area": "solarplexus",
+        "mist": {
+          "colours": [
+            "#FF4A3D",
+            "#FF9A3C"
+          ],
+          "to": [
+            "#2EE6FF",
+            "#3D7BFF"
+          ],
+          "changeSeconds": 4,
+          "strength": [
+            1,
+            0.55
+          ],
+          "strengthSeconds": [
+            3,
+            10
+          ]
+        }
+      }
     },
     {
       "title": "",
@@ -359,9 +463,7 @@
         "startStrokeBitmapIds": [
           "body_full"
         ],
-        "startFillBitmapIds": [
-          "heart"
-        ],
+        "startFillBitmapIds": [],
         "sequenceTiming": 0,
         "animationSpeed": 100,
         "animationPathIds": [],
@@ -372,8 +474,23 @@
       },
       "audioLocation": "",
       "duration": 12,
-      "tension": "tense",
-      "part": "arms"
+      "look": {
+        "area": "arms",
+        "mist": {
+          "colours": [
+            "#FF4A3D",
+            "#FF9A3C"
+          ],
+          "strength": [
+            0.55,
+            1
+          ],
+          "strengthSeconds": [
+            0,
+            4
+          ]
+        }
+      }
     },
     {
       "title": "",
@@ -386,9 +503,7 @@
         "startStrokeBitmapIds": [
           "body_full"
         ],
-        "startFillBitmapIds": [
-          "heart"
-        ],
+        "startFillBitmapIds": [],
         "sequenceTiming": 0,
         "animationSpeed": 100,
         "animationPathIds": [],
@@ -399,8 +514,28 @@
       },
       "audioLocation": "",
       "duration": 20,
-      "tension": "release",
-      "part": "arms"
+      "look": {
+        "area": "arms",
+        "mist": {
+          "colours": [
+            "#FF4A3D",
+            "#FF9A3C"
+          ],
+          "to": [
+            "#2EE6FF",
+            "#3D7BFF"
+          ],
+          "changeSeconds": 4,
+          "strength": [
+            1,
+            0.55
+          ],
+          "strengthSeconds": [
+            3,
+            10
+          ]
+        }
+      }
     },
     {
       "title": "",
@@ -413,9 +548,7 @@
         "startStrokeBitmapIds": [
           "body_full"
         ],
-        "startFillBitmapIds": [
-          "heart"
-        ],
+        "startFillBitmapIds": [],
         "sequenceTiming": 0,
         "animationSpeed": 100,
         "animationPathIds": [],
@@ -426,8 +559,23 @@
       },
       "audioLocation": "",
       "duration": 12,
-      "tension": "tense",
-      "part": "shoulders"
+      "look": {
+        "area": "shoulders",
+        "mist": {
+          "colours": [
+            "#FF4A3D",
+            "#FF9A3C"
+          ],
+          "strength": [
+            0.55,
+            1
+          ],
+          "strengthSeconds": [
+            0,
+            4
+          ]
+        }
+      }
     },
     {
       "title": "",
@@ -440,9 +588,7 @@
         "startStrokeBitmapIds": [
           "body_full"
         ],
-        "startFillBitmapIds": [
-          "heart"
-        ],
+        "startFillBitmapIds": [],
         "sequenceTiming": 0,
         "animationSpeed": 100,
         "animationPathIds": [],
@@ -453,8 +599,28 @@
       },
       "audioLocation": "",
       "duration": 20,
-      "tension": "release",
-      "part": "shoulders"
+      "look": {
+        "area": "shoulders",
+        "mist": {
+          "colours": [
+            "#FF4A3D",
+            "#FF9A3C"
+          ],
+          "to": [
+            "#2EE6FF",
+            "#3D7BFF"
+          ],
+          "changeSeconds": 4,
+          "strength": [
+            1,
+            0.55
+          ],
+          "strengthSeconds": [
+            3,
+            10
+          ]
+        }
+      }
     },
     {
       "title": "",
@@ -467,9 +633,7 @@
         "startStrokeBitmapIds": [
           "body_full"
         ],
-        "startFillBitmapIds": [
-          "head"
-        ],
+        "startFillBitmapIds": [],
         "sequenceTiming": 0,
         "animationSpeed": 100,
         "animationPathIds": [],
@@ -480,7 +644,23 @@
       },
       "audioLocation": "",
       "duration": 12,
-      "tension": "tense"
+      "look": {
+        "area": "head",
+        "mist": {
+          "colours": [
+            "#FF4A3D",
+            "#FF9A3C"
+          ],
+          "strength": [
+            0.55,
+            1
+          ],
+          "strengthSeconds": [
+            0,
+            4
+          ]
+        }
+      }
     },
     {
       "title": "",
@@ -493,9 +673,7 @@
         "startStrokeBitmapIds": [
           "body_full"
         ],
-        "startFillBitmapIds": [
-          "head"
-        ],
+        "startFillBitmapIds": [],
         "sequenceTiming": 0,
         "animationSpeed": 100,
         "animationPathIds": [],
@@ -506,7 +684,28 @@
       },
       "audioLocation": "",
       "duration": 20,
-      "tension": "release"
+      "look": {
+        "area": "head",
+        "mist": {
+          "colours": [
+            "#FF4A3D",
+            "#FF9A3C"
+          ],
+          "to": [
+            "#2EE6FF",
+            "#3D7BFF"
+          ],
+          "changeSeconds": 4,
+          "strength": [
+            1,
+            0.55
+          ],
+          "strengthSeconds": [
+            3,
+            10
+          ]
+        }
+      }
     },
     {
       "title": "",

@@ -1,0 +1,74 @@
+// Inner Lands' looks from the configs: defaults match the app as it was,
+// and the breath's options change what's drawn.
+import 'dart:io';
+import 'dart:ui';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mindart_flutter/models/body_model.dart';
+import 'package:mindart_flutter/models/look.dart';
+import 'package:mindart_flutter/widgets/breath_flow.dart';
+
+void main() {
+  test('an empty look is the app as it was', () {
+    final m = MeditationLook.fromJson(const {});
+    expect(m.turning, isTrue);
+    expect(m.turnSeconds, 36);
+    expect(m.mist, [const Color(0xFF2EE6FF), const Color(0xFF3D7BFF)]);
+    expect(m.orb.size, 0.15);
+    expect(m.orb.holdCycles, isTrue);
+    expect(m.breathSeconds, 10);
+    expect(StepLook.fromJson(null).breath, isNull);
+    const b = BreathLook();
+    expect((b.enter, b.lungs, b.then, b.inColour, b.outColour), ('nostrils', true, 'body', 'chosen', 'place'));
+  });
+
+  test('a step look overrides only what it states', () {
+    final s = StepLook.fromJson(const {
+      'area': 'arms',
+      'turning': false,
+      'breath': {'then': 'place', 'enter': 'mouth'},
+    });
+    expect(s.area, 'arms');
+    expect(s.turning, isFalse);
+    expect(s.breath!.then, 'place');
+    expect(s.breath!.enter, 'mouth');
+    expect(s.breath!.lungs, isTrue, reason: 'unstated: default');
+  });
+
+  group('the breath', () {
+    final body = BodyModel.fromJson(File('assets/innerlands/figures/woman/body.json').readAsStringSync());
+    final place = Vec3(0, 0, 0.55 * body.top);
+    BreathFrame at(double phase, BreathLook look, {Color? out = const Color(0xFFFF0000)}) => BreathFlow(
+          phaseOf: () => phase,
+          soothe: const Color(0xFF00FF00),
+          old: const Color(0xFFFF0000),
+          outColour: out,
+          changeOf: () => 0,
+          look: look,
+        ).frame(body, 0, place);
+
+    test("'body' diffuses through the whole body; 'place' flows to the place instead", () {
+      expect(at(0.4, const BreathLook()).diffuse, isNotNull);
+      final toPlace = at(0.4, const BreathLook(then: 'place'));
+      expect(toPlace.diffuse, isNull);
+      expect(toPlace.residual, 0);
+      expect(toPlace.inside.whereType<BreathThread>(), isNotEmpty);
+    });
+
+    test('in at both nostrils, or one thread from the mouth', () {
+      int threads(BreathLook l) => at(0.05, l).inside.whereType<BreathThread>().length;
+      expect(threads(const BreathLook()), 2);
+      expect(threads(const BreathLook(enter: 'mouth')), 1);
+    });
+
+    test('no lungs: no bronchial tree', () {
+      expect(at(0.3, const BreathLook()).inside.whereType<BreathTree>(), isNotEmpty);
+      expect(at(0.3, const BreathLook(lungs: false)).inside.whereType<BreathTree>(), isEmpty);
+    });
+
+    test("out 'none': nothing leaves on the breath out", () {
+      expect(at(0.92, const BreathLook()).outside, isNotEmpty);
+      expect(at(0.92, const BreathLook(outColour: 'none'), out: null).outside, isEmpty);
+    });
+  });
+}

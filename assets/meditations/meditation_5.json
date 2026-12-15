@@ -37,7 +37,9 @@
         "white",
         "white"
     ],
-    "glassFigure": "choose",
+    "look": {
+        "figure": "choose"
+    },
     "segments": [
         {
             "title": "",
