@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import '../config/theme.dart';
 import '../models/brush_settings.dart';
+import '../models/feeling_palettes.dart';
 
 /// Advanced HSL color picker with opacity and thickness controls
 class HSLColorPicker extends StatefulWidget {
@@ -218,6 +219,9 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
             const SizedBox(height: 16),
           ],
           if (!_noColour) ...[
+            // colours by feeling: a mood's six, to pick from
+            _buildFeelings(),
+            const SizedBox(height: 16),
             // Saturation/Lightness square
             _buildSaturationLightnessSquare(),
             const SizedBox(height: 16),
@@ -593,6 +597,89 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
     );
   }
   
+  /// The mood that's open (its colours showing), if any.
+  FeelingPalette? _mood;
+
+  /// Mood chips (Calm, Joy, Anger...) in a scrolling row; tapping one shows
+  /// its six colours beneath, tapping it again closes them.
+  Widget _buildFeelings() {
+    final mood = _mood;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            spacing: 8,
+            children: [
+              for (final p in FeelingPalette.all)
+                Semantics(
+                  button: true,
+                  selected: p == mood,
+                  child: Material(
+                    color: p == mood ? AppTheme.primary : Colors.transparent,
+                    shape: StadiumBorder(side: BorderSide(color: p == mood ? AppTheme.primary : AppTheme.divider)),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () => setState(() => _mood = p == mood ? null : p),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: 6,
+                          children: [
+                            // a hint of the mood's colours
+                            for (final c in p.colours.take(3))
+                              Container(width: 8, height: 8, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
+                            Text(p.name,
+                                style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: p == mood ? Colors.white : AppTheme.inkText)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        if (mood != null) ...[
+          const SizedBox(height: 10),
+          Row(
+            spacing: 8,
+            children: [
+              for (final c in mood.colours)
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    label: '${mood.name} colour',
+                    child: GestureDetector(
+                      onTap: () => _selectRecentColor(c),
+                      child: AspectRatio(
+                        aspectRatio: 1,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: c,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: c.toARGB32() == _hslColor.toColor().toARGB32() ? AppTheme.primary : AppTheme.divider,
+                              width: 2,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+
   Widget _buildRecentColors() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
