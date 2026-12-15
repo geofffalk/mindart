@@ -11,6 +11,7 @@ import 'package:perfect_freehand/perfect_freehand.dart';
 import '../models/brush_settings.dart';
 import '../models/canvas_items.dart';
 import 'smudge.dart';
+import 'brush_styles.dart';
 
 
 /// A single stroke/path drawn on the canvas
@@ -82,6 +83,8 @@ class DrawnPath {
   // cached shapes of a finished stroke (they never change)
   Path? _outline;
   ui.Vertices? _ribbon;
+  /// The expressive brushes' worked-out shapes, once the stroke is finished.
+  Object? renderCache;
   double _dotAlpha = 1;
 }
 
@@ -387,7 +390,8 @@ class PaintCanvasPainter extends CustomPainter {
   void _drawPath(Canvas canvas, DrawnPath drawnPath) {
     if (drawnPath.points.isEmpty) return;
     final nib = drawnPath.settings.nib;
-    if (drawnPath.settings.style == BrushStyle.pen && nib != BrushNib.pen) {
+    if (drawnPath.settings.style == BrushStyle.pen && nib != BrushNib.pen && nib != BrushNib.smudge) {
+      if (drawExpressive(canvas, drawnPath, grain: pencilGrain)) return;
       nib == BrushNib.brush ? _drawBrush(canvas, drawnPath) : _drawPencil(canvas, drawnPath);
       return;
     }
@@ -1608,7 +1612,7 @@ class PaintCanvasState extends State<PaintCanvas> {
     for (final q in p.points) {
       b = b.expandToInclude(Rect.fromPoints(q, q));
     }
-    b = b.inflate(p.settings.size + 2); // a brush can be wider than its size
+    b = b.inflate(math.max(p.settings.size + 2, nibReach(p.settings))); // a brush can be wider than its size
     if (p.symmetry == SymmetryMode.off) return b;
     // and its mirrored / rotated copies
     var all = b;

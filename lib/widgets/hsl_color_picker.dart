@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import '../config/theme.dart';
@@ -442,50 +443,68 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
   }
   
   /// Three equal choices; the chosen one is filled.
+  /// The nibs as a grid (three across, five on wide panels); the chosen
+  /// one is filled. Every label shares one size: if the widest wouldn't
+  /// fit, they all shrink alike.
   Widget _buildNibChoice() {
-    return Row(
-      spacing: 8,
-      children: [
-        for (final nib in BrushNib.values)
-          Expanded(
-            child: Material(
-              color: _nib == nib ? AppTheme.primary : Colors.transparent,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-                side: BorderSide(color: _nib == nib ? AppTheme.primary : AppTheme.divider),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: () {
-                  setState(() => _nib = nib);
-                  widget.onNibChanged?.call(nib);
-                },
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(nib.icon, size: 22,
-                          color: _nib == nib ? Colors.white : AppTheme.inkText),
-                      const SizedBox(height: 2),
-                      Text(
-                        nib.displayName,
-                        maxLines: 1,
-                        softWrap: false,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: _nib == nib ? Colors.white : AppTheme.inkText,
+    return LayoutBuilder(builder: (context, box) {
+      const spacing = 8.0;
+      final cols = box.maxWidth >= 480 ? 5 : 3;
+      final itemW = (box.maxWidth - spacing * (cols - 1)) / cols;
+      const base = TextStyle(fontSize: 12, fontWeight: FontWeight.w600);
+      final scaler = MediaQuery.textScalerOf(context);
+      var widest = 0.0;
+      for (final nib in BrushNib.values) {
+        final tp = TextPainter(text: TextSpan(text: nib.displayName, style: base), textDirection: TextDirection.ltr,
+            textScaler: scaler)
+          ..layout();
+        widest = math.max(widest, tp.width);
+      }
+      final fit = math.min(1.0, (itemW - 10) / math.max(1, widest));
+      return Wrap(
+        spacing: spacing,
+        runSpacing: spacing,
+        children: [
+          for (final nib in BrushNib.values)
+            SizedBox(
+              width: itemW,
+              child: Material(
+                color: _nib == nib ? AppTheme.primary : Colors.transparent,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  side: BorderSide(color: _nib == nib ? AppTheme.primary : AppTheme.divider),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () {
+                    setState(() => _nib = nib);
+                    widget.onNibChanged?.call(nib);
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(nib.icon, size: 22, color: _nib == nib ? Colors.white : AppTheme.inkText),
+                        const SizedBox(height: 2),
+                        Text(
+                          nib.displayName,
+                          maxLines: 1,
+                          softWrap: false,
+                          style: base.copyWith(
+                            fontSize: base.fontSize! * fit,
+                            color: _nib == nib ? Colors.white : AppTheme.inkText,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-      ],
-    );
+        ],
+      );
+    });
   }
 
   Widget _buildThicknessSlider() {

@@ -23,6 +23,16 @@ enum BrushNib {
   pencil,
   /// a paintbrush: full when slow, thin and tapering when flicked
   brush,
+  /// flat, see-through felt-tip ink, darker where strokes cross
+  marker,
+  /// a soft cloud of fine dots that builds up where it lingers
+  spray,
+  /// soft, wide and grainy
+  charcoal,
+  /// see-through washes with bleeding edges and darker rims
+  watercolour,
+  /// thick opaque paint with bristle streaks
+  oil,
   /// a finger through wet paint: drags and blends what's there (draws
   /// nothing of its own)
   smudge,
@@ -33,6 +43,11 @@ extension BrushNibInfo on BrushNib {
         BrushNib.pen => 'Pen',
         BrushNib.pencil => 'Pencil',
         BrushNib.brush => 'Brush',
+        BrushNib.marker => 'Marker',
+        BrushNib.spray => 'Spray',
+        BrushNib.charcoal => 'Charcoal',
+        BrushNib.watercolour => 'Watercolour',
+        BrushNib.oil => 'Oils',
         BrushNib.smudge => 'Smudge',
       };
 
@@ -40,6 +55,11 @@ extension BrushNibInfo on BrushNib {
         BrushNib.pen => Icons.draw,
         BrushNib.pencil => Icons.edit,
         BrushNib.brush => Icons.brush,
+        BrushNib.marker => Icons.border_color,
+        BrushNib.spray => Icons.grain,
+        BrushNib.charcoal => Icons.texture,
+        BrushNib.watercolour => Icons.water_drop_outlined,
+        BrushNib.oil => Icons.format_paint_outlined,
         BrushNib.smudge => Icons.blur_on,
       };
 }

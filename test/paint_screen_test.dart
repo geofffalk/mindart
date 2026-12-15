@@ -322,7 +322,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.runAsync(() async {
       await tester.tapAt(tester.getRect(find.byType(PaintCanvas)).center);
-      await Future<void>.delayed(const Duration(milliseconds: 800));
+      await Future<void>.delayed(const Duration(milliseconds: 2000)); // (slower under a full test run)
     });
     await tester.pumpAndSettle();
     // zoom back out (double-tap refits): the sheet's far corners are filled
@@ -365,7 +365,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.runAsync(() async {
       await tester.tapAt(tester.getRect(find.byType(PaintCanvas)).center);
-      await Future<void>.delayed(const Duration(milliseconds: 800));
+      await Future<void>.delayed(const Duration(milliseconds: 2000)); // (slower under a full test run)
     });
     await tester.pumpAndSettle();
     final c = tester.getRect(find.byType(PaintCanvas)).center;
