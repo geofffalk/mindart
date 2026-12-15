@@ -1,0 +1,586 @@
+{
+  "title": "Inner Listening",
+  "id": 15,
+  "description": "Explore: Inner Listening",
+  "author": "Mind Art (draft for review)",
+  "touchRegionElement": "body_outer",
+  "coordinateBounds": [
+    580,
+    756
+  ],
+  "pathOnlyInventory": [],
+  "fillBitmapInventory": [
+    "body_full",
+    "feet",
+    "base",
+    "sacral",
+    "solarplexus",
+    "heart",
+    "throat",
+    "head",
+    "crown"
+  ],
+  "fillBitmapColors": [
+    "brown",
+    "red",
+    "orange",
+    "yellow",
+    "green",
+    "aqua",
+    "blue",
+    "purple"
+  ],
+  "strokeBitmapInventory": [
+    "body_outer"
+  ],
+  "strokeBitmapColors": [
+    "white",
+    "white"
+  ],
+  "segments": [
+    {
+      "title": "",
+      "description": "Take a slow breath in, and let it go.",
+      "id": 1,
+      "segmentName": "breathing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 1,
+        "endStrokeBitmapIds": []
+      },
+      "audioLocation": "",
+      "duration": 12
+    },
+    {
+      "title": "",
+      "description": "Let your body be held by whatever is underneath you.",
+      "id": 1,
+      "segmentName": "breathing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 1,
+        "endStrokeBitmapIds": []
+      },
+      "audioLocation": "",
+      "duration": 15
+    },
+    {
+      "title": "",
+      "description": "Bring your attention inside, to your throat, your chest and your belly.",
+      "id": 1,
+      "segmentName": "appearing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 50,
+        "animationPathIds": [],
+        "animationStyle": 1,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 20
+    },
+    {
+      "title": "",
+      "description": "If at any point this feels like too much, open your eyes, feel your feet on the ground and look around the room.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 12
+    },
+    {
+      "title": "",
+      "description": "Ask quietly inside, \"What is here for me right now?\" Then wait.",
+      "id": 1,
+      "segmentName": "scanning",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 1,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 25
+    },
+    {
+      "title": "",
+      "description": "Notice whatever comes, without sorting it or trying to fix it.",
+      "id": 1,
+      "segmentName": "scanning",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 1,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 20
+    },
+    {
+      "title": "",
+      "description": "If several things come, set each one down beside you for now, and choose one to be with.",
+      "id": 1,
+      "segmentName": "scanning",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 1,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 30
+    },
+    {
+      "title": "",
+      "description": "Touch the place in your body where this one lives.",
+      "id": 1,
+      "segmentName": "locating",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 5,
+        "animationSpeed": 600,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 22
+    },
+    {
+      "title": "",
+      "description": "Keep it company, as you would sit with a friend who is still finding their words.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 20
+    },
+    {
+      "title": "",
+      "description": "It may be hazy at first: a whole feeling about the matter, not yet clear.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 20
+    },
+    {
+      "title": "",
+      "description": "Is it heavy or light? Tight, jumpy, warm, cold?",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 25
+    },
+    {
+      "title": "",
+      "description": "Let a word, a picture or a phrase come that describes it.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 30
+    },
+    {
+      "title": "",
+      "description": "Offer that word back to the feeling. Does it match? If not, wait for a truer one.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 30
+    },
+    {
+      "title": "",
+      "description": "Now draw it, just as it is.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 15
+    },
+    {
+      "title": "",
+      "description": "Press the paintbrush button to begin.",
+      "id": 8,
+      "segmentName": "recording",
+      "drawingIndex": 1,
+      "drawingName": "Before",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 120
+    },
+    {
+      "title": "",
+      "description": "Come back to the place in your body, and greet the feeling again.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 20
+    },
+    {
+      "title": "",
+      "description": "Gently wonder: what is it about all this that makes it feel this way?",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 30
+    },
+    {
+      "title": "",
+      "description": "Then ask it: what would help you feel a little easier?",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 30
+    },
+    {
+      "title": "",
+      "description": "Wait, and welcome whatever answer comes, even if it is small or unexpected.",
+      "id": 2,
+      "segmentName": "opening",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 5,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 40
+    },
+    {
+      "title": "",
+      "description": "Notice any easing, shifting or release in your body, however slight.",
+      "id": 2,
+      "segmentName": "opening",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 5,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 30
+    },
+    {
+      "title": "",
+      "description": "Thank this part of you for what it showed you.",
+      "id": 2,
+      "segmentName": "opening",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 5,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 15
+    },
+    {
+      "title": "",
+      "description": "Now draw how it is now.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 15
+    },
+    {
+      "title": "",
+      "description": "Press the paintbrush button when you're ready.",
+      "id": 8,
+      "segmentName": "recording",
+      "drawingIndex": 2,
+      "drawingName": "After",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 120
+    },
+    {
+      "title": "",
+      "description": "Swipe between your drawings to compare them. What has changed?",
+      "id": 17,
+      "segmentName": "reviewing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 120
+    }
+  ]
+}

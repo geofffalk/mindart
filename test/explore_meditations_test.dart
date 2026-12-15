@@ -12,10 +12,12 @@ import 'package:mindart_flutter/services/meditation_service.dart';
 void main() {
   final explore = MeditationService().availableMeditations.where((m) => m.title.startsWith('Explore - ')).toList();
 
-  test('six Explore meditations, each with its own config', () {
-    expect(explore.map((m) => m.title.substring(10)),
-        ['Felt Sense', 'Clearing a Space', 'Safe Place', 'Body Map', 'Breath', 'Inner Helper']);
-    expect(explore.map((m) => m.id).toSet(), hasLength(6));
+  test('eight Explore meditations, each with its own config', () {
+    expect(explore.map((m) => m.title.substring(10)), [
+      'Felt Sense', 'Clearing a Space', 'Safe Place', 'Body Map', 'Breath', 'Inner Helper',
+      'Inner Listening', 'Turning Toward',
+    ]);
+    expect(explore.map((m) => m.id).toSet(), hasLength(8));
   });
 
   for (final info in explore) {

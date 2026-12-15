@@ -116,6 +116,18 @@ class MeditationService {
       description: 'A wise, kind presence, felt in the body and drawn',
       assetPath: 'assets/meditations/meditation_14.json',
     ),
+    MeditationInfo(
+      id: 15,
+      title: 'Explore - Inner Listening',
+      description: 'Listening to a feeling in the body until it shifts (Focusing)',
+      assetPath: 'assets/meditations/meditation_15.json',
+    ),
+    MeditationInfo(
+      id: 16,
+      title: 'Explore - Turning Toward',
+      description: 'Meeting a difficult feeling with kindness (RAIN)',
+      assetPath: 'assets/meditations/meditation_16.json',
+    ),
   ];
 
   /// Get list of available meditations

@@ -11,7 +11,7 @@ audio yet: each step runs for its `duration` with the words on screen. When
 recordings exist, set each step's "audio" below (an asset name, as the other
 meditations use) and re-run.
 
-    python3 tool/gen_explore_meditations.py      # writes assets/meditations/meditation_9..14.json
+    python3 tool/gen_explore_meditations.py      # writes assets/meditations/meditation_9..16.json
 """
 import json
 import os
@@ -162,6 +162,60 @@ MEDITATIONS = {
         (*BEGIN, 1, 'Helper'),
         ('opening', 'Look at your drawing and feel that support in your body again.', 25),
         ('reviewing', 'Take a moment with your drawing before you finish.', 60),
+    ]),
+    # Focusing-based (Gendlin's method; the words are our own): sensing a
+    # whole bodily feeling, finding words or an image that fit it, asking
+    # what it needs, noticing it shift. Transformation's shape: Before, After.
+    15: ('Inner Listening', [
+        ('breathing', 'Take a slow breath in, and let it go.', 12),
+        ('breathing', 'Let your body be held by whatever is underneath you.', 15),
+        ('appearing', 'Bring your attention inside, to your throat, your chest and your belly.', 20),
+        SAFE,
+        ('scanning', 'Ask quietly inside, "What is here for me right now?" Then wait.', 25),
+        ('scanning', 'Notice whatever comes, without sorting it or trying to fix it.', 20),
+        ('scanning', 'If several things come, set each one down beside you for now, and choose one to be with.', 30),
+        ('locating', 'Touch the place in your body where this one lives.', 22),
+        ('focusing', 'Keep it company, as you would sit with a friend who is still finding their words.', 20),
+        ('focusing', 'It may be hazy at first: a whole feeling about the matter, not yet clear.', 20),
+        ('focusing', 'Is it heavy or light? Tight, jumpy, warm, cold?', 25),
+        ('focusing', 'Let a word, a picture or a phrase come that describes it.', 30),
+        ('focusing', 'Offer that word back to the feeling. Does it match? If not, wait for a truer one.', 30),
+        ('focusing', 'Now draw it, just as it is.', 15),
+        (*BEGIN, 1, 'Before'),
+        ('focusing', 'Come back to the place in your body, and greet the feeling again.', 20),
+        ('focusing', 'Gently wonder: what is it about all this that makes it feel this way?', 30),
+        ('focusing', 'Then ask it: what would help you feel a little easier?', 30),
+        ('opening', 'Wait, and welcome whatever answer comes, even if it is small or unexpected.', 40),
+        ('opening', 'Notice any easing, shifting or release in your body, however slight.', 30),
+        ('opening', 'Thank this part of you for what it showed you.', 15),
+        ('focusing', 'Now draw how it is now.', 15),
+        (*READY, 2, 'After'),
+        ('reviewing', 'Swipe between your drawings to compare them. What has changed?', 120),
+    ]),
+    # The four movements of RAIN (recognise, allow, investigate, care), in
+    # words of our own: meeting a difficult feeling with kindness.
+    16: ('Turning Toward', [
+        *SETTLE,
+        ('appearing', 'Bring your attention to your body, from your feet up to the top of your head.', 25),
+        SAFE,
+        ('scanning', 'Think of something that has been weighing on you lately. Choose something that is not overwhelming.', 25),
+        ('scanning', 'Notice which feeling arrives with it. Give it a simple name, if you can: worry, hurt, anger...', 25),
+        ('locating', 'Touch the place in your body where you feel it most.', 22),
+        ('focusing', "Now let it be here. You don't need to like it or change it. Just let it stay.", 25),
+        ('focusing', 'You might say to yourself, "This can be here for now."', 15),
+        ('focusing', 'Breathe gently around it, as if making a little more room.', 25),
+        ('focusing', 'Draw this feeling as it is right now.', 15),
+        (*BEGIN, 1, 'Before'),
+        ('focusing', 'Look at the feeling with curiosity, as you would at something new.', 20),
+        ('focusing', 'How does it feel in your body? Where are its edges? Does it move?', 30),
+        ('focusing', 'What might this feeling be trying to protect?', 30),
+        ('focusing', 'What would comfort it most right now? Company, patience, gentleness, reassurance?', 30),
+        ('opening', 'Offer it that, as warmly as you can. You might rest a hand over the place you touched.', 30),
+        ('opening', 'If warmth is hard to find, imagine someone who cares about you offering it instead.', 25),
+        ('opening', 'Rest here, and notice how your body feels as it receives this care.', 40),
+        ('focusing', 'Draw the feeling as it is now.', 15),
+        (*READY, 2, 'After'),
+        ('reviewing', 'Swipe between your drawings. What has changed, and what has stayed?', 120),
     ]),
 }
 
