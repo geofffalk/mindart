@@ -10,6 +10,7 @@ import 'package:mindart_flutter/models/drawing_level.dart';
 import 'package:mindart_flutter/screens/paint_screen.dart';
 import 'package:mindart_flutter/services/drawing_store.dart';
 import 'package:mindart_flutter/widgets/paint_canvas.dart';
+import 'package:mindart_flutter/widgets/basic_colour_sheet.dart';
 
 Future<(PaintCanvasState, Rect)> open(WidgetTester tester, {CanvasSnapshot? initial, Size size = const Size(1080, 2220)}) async {
   SharedPreferences.setMockInitialValues({});
@@ -120,10 +121,14 @@ void main() {
     }
     await g2.up();
     await tester.pump();
-    st.lassoColour = Colors.red;
+    // Recolour asks which colour: the grid's Red
     await tester.tapAt(st.debugLassoAction(LassoAction.recolour)!);
-    await tester.pump();
-    expect(st.snapshot()!.paths[0].settings.color, Colors.red);
+    await tester.pumpAndSettle();
+    final red = kBasicColours[6].$1;
+    await tester.tap(find.byWidgetPredicate((w) =>
+        w is Container && w.decoration is BoxDecoration && (w.decoration as BoxDecoration).color == red).first);
+    await tester.pumpAndSettle();
+    expect(st.snapshot()!.paths[0].settings.color, kBasicColours[6].$1);
     expect(st.snapshot()!.paths[1].settings.color, Colors.black, reason: 'B not selected');
     await tester.tapAt(st.debugLassoAction(LassoAction.delete)!);
     await tester.pump();
@@ -225,5 +230,51 @@ void main() {
     st.undo();
     await tester.pump();
     expect(st.hasMask(st.activeLayer), isTrue);
+  });
+
+  testWidgets('lasso Recolour repaints a fill too', (tester) async {
+    final (st, r) = await open(tester);
+    // a closed box in the middle, then fill inside it
+    final box = await tester.startGesture(r.center + const Offset(-60, -60));
+    for (final d in const [Offset(120, 0), Offset(0, 120), Offset(-120, 0), Offset(0, -124)]) {
+      for (var i = 0; i < 6; i++) {
+        await box.moveBy(d / 6);
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+    }
+    await box.up();
+    await tester.pump(const Duration(milliseconds: 700));
+    st.brushSettings = BrushSettings.forStyle(BrushStyle.fill).copyWith(color: const Color(0xFF2050C0));
+    await tester.pump();
+    await tester.runAsync(() async {
+      await tester.tapAt(r.center);
+      await Future<void>.delayed(const Duration(milliseconds: 1500));
+    });
+    await tester.pumpAndSettle();
+    expect((await at(tester, st, Offset(r.width / 2, r.height / 2)))!.b, greaterThan(0.5));
+    // lasso round the middle (the fill's centre)
+    st.brushSettings = BrushSettings.forStyle(BrushStyle.select);
+    await tester.pump();
+    final g = await tester.startGesture(r.center + const Offset(-100, -100));
+    for (final d in const [Offset(200, 0), Offset(0, 200), Offset(-200, 0), Offset(0, -200)]) {
+      for (var i = 0; i < 5; i++) {
+        await g.moveBy(d / 5);
+        await tester.pump();
+      }
+    }
+    await g.up();
+    await tester.pump();
+    expect(st.debugSelection.fills, 1);
+    expect(st.debugSelection.paths, 1); // the box
+    await tester.tapAt(st.debugLassoAction(LassoAction.recolour)!);
+    await tester.pumpAndSettle();
+    final red = kBasicColours[6].$1;
+    await tester.tap(find.byWidgetPredicate((w) =>
+        w is Container && w.decoration is BoxDecoration && (w.decoration as BoxDecoration).color == red).first);
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await tester.pumpAndSettle();
+    final c = (await at(tester, st, Offset(r.width / 2, r.height / 2)))!;
+    expect(c.r, greaterThan(0.7));
+    expect(c.b, lessThan(0.4));
   });
 }

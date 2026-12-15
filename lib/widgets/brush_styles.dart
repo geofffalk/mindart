@@ -32,8 +32,6 @@ bool drawExpressive(Canvas canvas, DrawnPath p, {ui.Image? grain}) {
       _marker(canvas, p);
     case BrushNib.charcoal:
       _charcoal(canvas, p, grain);
-    case BrushNib.watercolour:
-      _watercolour(canvas, p);
     case BrushNib.oil:
       _oil(canvas, p);
     default:
@@ -252,39 +250,9 @@ void _charcoal(Canvas canvas, DrawnPath p, ui.Image? grain) {
 
 // ------------------------------------------------------------------ watercolour
 
-double _watercolourSize(BrushSettings s) => s.size * 2.4 + 8;
+double _watercolourSize(BrushSettings s) => s.size * 1.5 + 4;
 
-/// A see-through wash with soft, bleeding edges and a darker rim where the
-/// paint pools; washes laid over each other darken.
-void _watercolour(Canvas canvas, DrawnPath p) {
-  final size = _watercolourSize(p.settings);
-  // one shape (the outline of a curving stroke overlaps itself; drawn as is,
-  // its rim showed circles inside the wash)
-  final outline = _cached<Path>(p, () {
-    final o = _outline(p, size, thinning: 0.35);
-    return Path.combine(PathOperation.union, o, Path()..addRect(Rect.fromCircle(center: p.points.first, radius: 0.01)));
-  });
-  final c = p.settings.color, o = p.settings.opacity;
-  // the wash, bleeding a little at its edge
-  canvas.drawPath(
-      outline,
-      Paint()
-        ..color = c.withValues(alpha: 0.22 * o)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.2));
-  // a second, slightly shifted wash: uneven, as real paint dries
-  canvas.save();
-  canvas.translate(size * 0.04, size * 0.03);
-  canvas.drawPath(outline, Paint()..color = c.withValues(alpha: 0.1 * o));
-  canvas.restore();
-  // the darker rim where the paint pooled as it dried
-  canvas.drawPath(
-      outline,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = math.max(1.2, size * 0.05)
-        ..color = _shade(c, -0.12).withValues(alpha: 0.32 * o)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.8));
-}
+// (watercolour is drawn by the canvas, on the brush's speed-sensitive shape)
 
 // ------------------------------------------------------------------ oils
 

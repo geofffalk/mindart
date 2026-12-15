@@ -165,10 +165,13 @@ double _taper(DrawnPath p, double size, {required bool atEnd}) {
 
 StrokeOptions _nibOptions(DrawnPath p) {
   final size = p.settings.size;
-  final brush = p.settings.nib == BrushNib.brush;
+  // watercolour is laid like the brush (width from speed, tapered ends),
+  // wider, as a wash
+  final water = p.settings.nib == BrushNib.watercolour;
+  final brush = p.settings.nib == BrushNib.brush || water;
   return StrokeOptions(
-    size: brush ? size * 0.75 : size * 0.7,
-    thinning: brush ? 0.88 : 0.3,
+    size: water ? size * 1.5 + 4 : (brush ? size * 0.75 : size * 0.7),
+    thinning: water ? 0.7 : (brush ? 0.88 : 0.3),
     smoothing: 0.6,
     streamline: 0.25,
     simulatePressure: false,
@@ -408,6 +411,10 @@ class PaintCanvasPainter extends CustomPainter {
     if (drawnPath.points.isEmpty) return;
     final nib = drawnPath.settings.nib;
     if (drawnPath.settings.style == BrushStyle.pen && nib != BrushNib.pen && nib != BrushNib.smudge) {
+      if (nib == BrushNib.watercolour) {
+        _drawWatercolour(canvas, drawnPath);
+        return;
+      }
       if (drawExpressive(canvas, drawnPath, grain: pencilGrain)) return;
       nib == BrushNib.brush ? _drawBrush(canvas, drawnPath) : _drawPencil(canvas, drawnPath);
       return;
@@ -516,6 +523,40 @@ class PaintCanvasPainter extends CustomPainter {
     // (with no shader, the vertices' own colours are used)
     canvas.drawVertices(band, BlendMode.dst, Paint());
     canvas.restore();
+  }
+
+  /// Watercolour: the brush's shape (width and strength following the
+  /// speed, tapered ends), as a see-through, softly bleeding wash with a
+  /// darker rim where the paint pools; washes laid over each other deepen.
+  void _drawWatercolour(Canvas canvas, DrawnPath p) {
+    final (path, band, dotAlpha) = _nibShapes(p, ribbon: true);
+    final colour = p.settings.color;
+    final bounds = path.getBounds().inflate(6);
+    canvas.saveLayer(
+        bounds,
+        Paint()
+          ..color = const Color.fromRGBO(0, 0, 0, 0.4)
+          ..imageFilter = ui.ImageFilter.blur(sigmaX: 1.3, sigmaY: 1.3));
+    if (band == null) {
+      canvas.drawPath(path, Paint()..color = colour.withValues(alpha: p.settings.opacity * dotAlpha));
+    } else {
+      canvas.clipPath(path);
+      canvas.drawVertices(band, BlendMode.dst, Paint());
+    }
+    canvas.restore();
+    // the rim: one shape (a curving outline overlaps itself)
+    final rim = p.complete && p.renderCache is Path
+        ? p.renderCache as Path
+        : Path.combine(PathOperation.union, path, Path()..addRect(Rect.fromCircle(center: p.points.first, radius: 0.01)));
+    if (p.complete) p.renderCache = rim;
+    final hsl = HSLColor.fromColor(colour);
+    canvas.drawPath(
+        rim,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = math.max(1.0, p.settings.size * 0.08)
+          ..color = hsl.withLightness((hsl.lightness - 0.12).clamp(0.0, 1.0)).toColor().withValues(alpha: 0.3 * p.settings.opacity)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.8));
   }
 
   void _drawPencil(Canvas canvas, DrawnPath p) {
@@ -706,6 +747,9 @@ class PaintCanvas extends StatefulWidget {
   /// The "Aa" button on a text being typed: opens the text panel (the
   /// keyboard covers the toolbar).
   final VoidCallback? onTextStyle;
+  /// The lasso's Recolour: asks which colour (null: cancelled). Without it,
+  /// Recolour uses [PaintCanvasState.lassoColour].
+  final Future<Color?> Function()? onPickRecolour;
   /// Something was drawn, undone or redone (the undo / redo buttons).
   final VoidCallback? onHistoryChanged;
   /// Advanced: two fingers also turn the paper.
@@ -720,6 +764,7 @@ class PaintCanvas extends StatefulWidget {
     this.onExport,
     this.initial,
     this.onTextStyle,
+    this.onPickRecolour,
     this.onHistoryChanged,
     this.allowRotation = false,
     this.allowSkew = false,
@@ -1352,7 +1397,7 @@ class PaintCanvasState extends State<PaintCanvas> {
                 width: 34,
                 height: 34,
                 decoration: BoxDecoration(
-                  color: action == LassoAction.recolour ? lassoColour : colour,
+                  color: action == LassoAction.recolour && widget.onPickRecolour == null ? lassoColour : colour,
                   shape: BoxShape.circle,
                   border: Border.all(color: Colors.white, width: 2),
                   boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 1))],
@@ -1418,11 +1463,34 @@ class PaintCanvasState extends State<PaintCanvas> {
           _clearLasso();
         });
       case LassoAction.recolour:
+        _recolourSelection();
+    }
+  }
+
+  /// Recolour: asks for a colour, then repaints the selection in it:
+  /// strokes, text, shapes and fills (a fill keeps its shape and
+  /// see-through edges; smudges are left as they are).
+  Future<void> _recolourSelection() async {
+    final pick = widget.onPickRecolour;
+    final colour = pick == null ? lassoColour : await pick();
+    if (colour == null || !mounted || _selBox == null) return;
+    final fills = [for (final i in _selFills) if (_fills[i].cut == null && !_fills[i].isEmpty) i];
+    final tinted = <int, FillOperation>{};
+    for (final i in fills) {
+      final f = _fills[i];
+      final rec = ui.PictureRecorder();
+      Canvas(rec).drawImage(f.image, Offset.zero, Paint()..colorFilter = ColorFilter.mode(colour, BlendMode.srcIn));
+      final img = await rec.endRecording().toImage(f.image.width, f.image.height);
+      tinted[i] = FillOperation(image: img, rect: f.rect, layer: f.layer, mask: f.mask);
+    }
+    if (!mounted) return;
+    {
+      final lassoColour = colour;
         setState(() {
-          _recordGroup(_selPaths, const [], _selItems);
+          _recordGroup(_selPaths, tinted.keys, _selItems);
           _applyGroup(
             {for (final i in _selPaths) i: _paths[i].withSettings(_paths[i].settings.copyWith(color: lassoColour))},
-            const {},
+            tinted,
             {
               for (final i in _selItems)
                 i: switch (_items[i]) {

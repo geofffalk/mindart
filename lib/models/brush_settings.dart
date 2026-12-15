@@ -59,7 +59,7 @@ extension BrushNibInfo on BrushNib {
         BrushNib.spray => Icons.grain,
         BrushNib.charcoal => Icons.texture,
         BrushNib.watercolour => Icons.water_drop_outlined,
-        BrushNib.oil => Icons.format_paint_outlined,
+        BrushNib.oil => Icons.palette_outlined,
         BrushNib.smudge => Icons.blur_on,
       };
 }

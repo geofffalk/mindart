@@ -914,6 +914,50 @@ class _PaintScreenState extends State<PaintScreen> {
         ),
       );
 
+  /// The lasso's Recolour: which colour to repaint the selection in (your
+  /// recent colours first, then the full grid).
+  Future<Color?> _pickRecolour() {
+    Widget swatch(BuildContext ctx, Color c) => Semantics(
+          button: true,
+          label: 'Recolour',
+          child: GestureDetector(
+            onTap: () => Navigator.pop(ctx, c),
+            child: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: c,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: AppTheme.divider, width: 2),
+              ),
+            ),
+          ),
+        );
+    return showModalBottomSheet<Color>(
+      context: context,
+      backgroundColor: AppTheme.surface,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Recolour to', style: Theme.of(ctx).textTheme.titleMedium?.copyWith(color: AppTheme.inkText, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 12),
+              if (_recentColors.isNotEmpty) ...[
+                Wrap(spacing: 8, runSpacing: 8, children: [for (final c in _recentColors) swatch(ctx, c)]),
+                const SizedBox(height: 14),
+              ],
+              Wrap(spacing: 8, runSpacing: 8, children: [for (final (c, _) in kBasicColours) swatch(ctx, c)]),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   /// The paper this drawing is on (the canvas keeps it).
   PaperGround get _ground => _canvasKey.currentState?.ground ?? widget.initialCanvas?.ground ?? PaperGround.plain;
 
@@ -1151,6 +1195,7 @@ class _PaintScreenState extends State<PaintScreen> {
                           key: _canvasKey,
                           initial: widget.initialCanvas,
                           onTextStyle: () => _openToolPanel(BrushStyle.text),
+                          onPickRecolour: _pickRecolour, // the lasso's Recolour
                           allowRotation: _advanced, // two fingers also turn the paper
                           allowSkew: _advanced, // slant handles on shapes
                           // undo / redo buttons follow what can be undone
@@ -1164,7 +1209,10 @@ class _PaintScreenState extends State<PaintScreen> {
                       if (_eyesClosed) Positioned.fill(child: _eyesClosedCover()),
                       // AI enhance (free drawings) and Eyes closed, in a row at
                       // the top left of the sheet; in landscape below the name
-                      if (!_eyesClosed)
+                      // (not with Select, Text or Shape: their own buttons
+                      // appear on the sheet, and must not be hidden behind these)
+                      if (!_eyesClosed &&
+                          !const {BrushStyle.select, BrushStyle.text, BrushStyle.shape}.contains(_brushSettings.style))
                         Positioned(
                           top: landscape && _shownName != null ? 34 : 8,
                           left: 8,
