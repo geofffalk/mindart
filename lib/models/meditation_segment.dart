@@ -75,6 +75,12 @@ class MeditationSegment {
   /// null on ordinary locating steps (one place, chosen once).
   final String? feelingName;
   final int? feelingColour;
+  /// Colour Breathing: where the breathing guide (a mist orb) is on this
+  /// step: 'centre' or 'corner'; null = none.
+  final String? breathGuide;
+  /// Colour Breathing: 'choose' = hold the guide to pick the soothing
+  /// colour; 'flow' = the breath carries it in to the chosen place.
+  final String? colourBreath;
 
   const MeditationSegment({
     required this.id,
@@ -88,6 +94,8 @@ class MeditationSegment {
     required this.graphic,
     this.feelingName,
     this.feelingColour,
+    this.breathGuide,
+    this.colourBreath,
   });
 
   factory MeditationSegment.fromJson(Map<String, dynamic> json) {
@@ -103,6 +111,8 @@ class MeditationSegment {
       graphic: SegmentGraphic.fromJson(json['graphic'] ?? {}),
       feelingName: (json['feeling'] as Map?)?['name'] as String?,
       feelingColour: _colour((json['feeling'] as Map?)?['colour'] as String?),
+      breathGuide: json['breathGuide'] as String?,
+      colourBreath: json['colourBreath'] as String?,
     );
   }
 

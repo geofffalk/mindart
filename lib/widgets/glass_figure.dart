@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
+import 'breath_flow.dart';
 import '../models/hold_colour.dart';
 import '../models/body_model.dart';
 
@@ -87,6 +88,10 @@ class GlassFigure extends StatefulWidget {
   /// spectrum, grey included (HoldColour); the colour at release is kept.
   final bool cyclesColour;
 
+  /// Colour Breathing: the breath flowing in to the chosen [sphere] and
+  /// the old colour leaving (see BreathFlow). Null = none.
+  final BreathFlow? breath;
+
   /// A sphere already chosen (kept by the caller, so it survives the figure
   /// being rebuilt between steps). Overrides one grown here.
   final Vec3? sphere;
@@ -151,6 +156,7 @@ class GlassFigure extends StatefulWidget {
     this.sphereColours,
     this.keepsSphere = true,
     this.cyclesColour = false,
+    this.breath,
     this.marks = const [],
     this.onSphere,
     this.sphere,
@@ -505,6 +511,10 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
       final h = widget.drawingAtHeight;
       dp = h != null ? body.project(Vec3(0, 0, h * body.top), body.angleAt(_shown)) : sp;
     }
+    final flow = widget.breath;
+    final breath = flow != null && body != null && sphere != null && !_growing
+        ? flow.frame(body, body.angleAt(_shown), sphere)
+        : null;
     final view = widget.crop ?? Offset.zero & widget.frameSize;
     return LayoutBuilder(builder: (context, outer) => AspectRatio(
       aspectRatio: view.width / view.height,
@@ -537,9 +547,12 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
               sphere: sp,
               sphereRadius: widget.sphere != null && !_growing ? (widget.sphereRadius ?? _radius) : _radius,
               sphereColor: widget.sphereColor,
+              breath: breath,
               sphereColours: _growing && widget.cyclesColour
                   ? _heldColours
-                  : widget.sphereColours ?? _GlassFigurePainter.blueOrb,
+                  : flow != null && !_growing
+                      ? GlassMark.orbColours(flow.placeColour)
+                      : widget.sphereColours ?? _GlassFigurePainter.blueOrb,
               marks: [
                 if (body != null)
                   for (final m in widget.marks)
@@ -593,6 +606,7 @@ class _GlassFigurePainter extends CustomPainter {
   final List<Color> sphereColours;
   /// Feelings' orbs: where, how big, their colours, kept inside the body.
   final List<(Projected, double, List<Color>, bool)> marks;
+  final BreathFrame? breath;
   static const blueOrb = [Color(0xFF3D7BFF), Color(0xFF38D6F5), Color(0xFFE4F3FF)];
   final double sphereOpacity;
   final bool sphereClipped;
@@ -635,6 +649,7 @@ class _GlassFigurePainter extends CustomPainter {
     required this.sphereColor,
     required this.sphereColours,
     required this.marks,
+    this.breath,
     required this.sphereOpacity,
     required this.sphereClipped,
     required this.drawing,
@@ -841,7 +856,127 @@ class _GlassFigurePainter extends CustomPainter {
       _orbAt(canvas, size, at, radius, colours, colours.first, 1, clipped);
     }
     if (sp != null && sphereOpacity > 0.001) _sphere(canvas, size, sp);
+    final br = breath;
+    if (br != null) _paintBreath(canvas, size, br);
     if (zoomed) canvas.restore();
+  }
+
+  /// Colour Breathing's mist: threads and orbs inside the body (in one
+  /// layer, kept to this frame's silhouette), then what leaves the mouth.
+  void _paintBreath(Canvas canvas, Size size, BreathFrame br) {
+    final k = size.width / frameWidth;
+    final light2 = Color.lerp(br.colour, const Color(0xFFFFFFFF), 0.3)!;
+    // what earlier breaths left in the whole body, and this breath
+    // spreading out from the chest
+    if (br.residual > 0.01) _mist(canvas, size, br.residual, (0.0, 1.2), br.colour, light2, null);
+    final d = br.diffuse;
+    if (d != null && d.$3 > 0.01) _mist(canvas, size, d.$3, (d.$1, d.$2), br.colour, light2, null);
+    double light(Projected p) => 1 - 0.45 * ((p.back + 0.2) / 0.8).clamp(0.0, 1.0);
+    // threads together in one layer, kept to the silhouette; orbs each
+    // clipped on their own (a nested layer inside the clipped one escaped
+    // the clip on device)
+    void draw(List<BreathShape> shapes, {required bool orbs, required bool clip}) {
+      for (final s in shapes) {
+        if ((s is BreathOrb) != orbs) continue;
+        if (s is BreathTree) {
+          if (s.alpha <= 0.01 || s.lines.isEmpty) continue;
+          final path = Path();
+          var scale = 0.0, n = 0;
+          for (final l in s.lines) {
+            if (l.length < 2) continue;
+            path.moveTo(l.first.at.dx * k, l.first.at.dy * k);
+            for (final q in l.skip(1)) {
+              path.lineTo(q.at.dx * k, q.at.dy * k);
+            }
+            scale += l.first.scale;
+            n++;
+          }
+          if (n == 0) continue;
+          final w = s.width * scale / n * k;
+          for (final (wide, blur, a, c) in [
+            (3.2, 1.6, 0.3, s.colour),
+            (1.1, 0.7, 0.45, Color.lerp(s.colour, const Color(0xFFFFFFFF), 0.25)!),
+          ]) {
+            canvas.drawPath(
+                path,
+                Paint()
+                  ..style = PaintingStyle.stroke
+                  ..strokeCap = StrokeCap.round
+                  ..strokeJoin = StrokeJoin.round
+                  ..strokeWidth = w * wide
+                  ..color = c.withValues(alpha: a * s.alpha)
+                  ..maskFilter = MaskFilter.blur(BlurStyle.normal, math.max(0.5, w * blur))
+                  ..blendMode = BlendMode.screen);
+          }
+          continue;
+        }
+        switch (s) {
+          case BreathThread(:final points, :final width, :final colour, :final alpha):
+            if (points.length < 2 || alpha <= 0.01) continue;
+            final mid = points[points.length ~/ 2];
+            final w = width * mid.scale * k;
+            final a = alpha * light(mid);
+            final core = Color.lerp(colour, const Color(0xFFFFFFFF), 0.25)!;
+            // a misty trail, fading in from its tail to its leading end
+            const pieces = 6;
+            final n = points.length - 1;
+            for (var j = 0; j < pieces; j++) {
+              final from = (n * j / pieces).floor(), to = math.min(n, (n * (j + 1) / pieces).ceil());
+              if (to <= from) continue;
+              final path = Path()..moveTo(points[from].at.dx * k, points[from].at.dy * k);
+              for (var q = from + 1; q <= to; q++) {
+                path.lineTo(points[q].at.dx * k, points[q].at.dy * k);
+              }
+              final ramp = a * (0.2 + 0.8 * (j + 1) / pieces);
+              canvas.drawPath(
+                  path,
+                  Paint()
+                    ..style = PaintingStyle.stroke
+                    ..strokeCap = StrokeCap.round
+                    ..strokeJoin = StrokeJoin.round
+                    ..strokeWidth = w * 4
+                    ..color = colour.withValues(alpha: 0.28 * ramp)
+                    ..maskFilter = MaskFilter.blur(BlurStyle.normal, w * 2.2)
+                    ..blendMode = BlendMode.screen);
+              canvas.drawPath(
+                  path,
+                  Paint()
+                    ..style = PaintingStyle.stroke
+                    ..strokeCap = StrokeCap.round
+                    ..strokeJoin = StrokeJoin.round
+                    ..strokeWidth = w * 1.4
+                    ..color = core.withValues(alpha: 0.42 * ramp)
+                    ..maskFilter = MaskFilter.blur(BlurStyle.normal, w * 1.1)
+                    ..blendMode = BlendMode.screen);
+            }
+          case BreathTree():
+            break;
+          case BreathOrb(:final at, :final radius, :final colour, :final alpha):
+            if (alpha <= 0.01) continue;
+            _orbAt(canvas, size, at, radius, GlassMark.orbColours(colour), colour, alpha, clip);
+        }
+      }
+    }
+
+    final mask = mapA;
+    if (br.inside.isNotEmpty) {
+      canvas.saveLayer(null, Paint());
+      draw(br.inside, orbs: false, clip: true);
+      if (mask != null) {
+        canvas.drawImageRect(
+          mask,
+          Rect.fromLTWH(0, 0, mask.width.toDouble(), mask.height.toDouble()),
+          Offset.zero & size,
+          Paint()
+            ..blendMode = BlendMode.dstIn
+            ..filterQuality = FilterQuality.medium,
+        );
+      }
+      canvas.restore();
+      draw(br.inside, orbs: true, clip: true);
+    }
+    draw(br.outside, orbs: false, clip: false);
+    draw(br.outside, orbs: true, clip: false);
   }
 
   void _paintFigure(Canvas canvas, Size size) {
@@ -862,11 +997,17 @@ class _GlassFigurePainter extends CustomPainter {
 
     // the mist, glowing within it: screen-blended over the glass, so the
     // glass's own shading and edges still show through the mist
+    final route = progress;
+    if (route == null || route > 0) _mist(canvas, size, fill, band, mistA, mistB, route);
+  }
+
+  /// The mist shader over the whole figure (see mist.frag): [fill] strength,
+  /// [band] a window on the route, [route] Quick Scan's progress.
+  void _mist(Canvas canvas, Size size, double fill, (double, double)? band, Color mistA, Color mistB,
+      double? route) {
     final s = shader;
     final ma = mapA, mb = mapB ?? mapA;
-    final route = progress;
-    final ready = route == null || route > 0;
-    if (s != null && ma != null && mb != null && fill > 0.001 && ready) {
+    if (s != null && ma != null && mb != null && fill > 0.001) {
       var i = 0;
       void f(double v) => s.setFloat(i++, v);
       f(size.width);

@@ -128,6 +128,12 @@ class MeditationService {
       description: 'Meeting a difficult feeling with kindness (RAIN)',
       assetPath: 'assets/meditations/meditation_16.json',
     ),
+    MeditationInfo(
+      id: 17,
+      title: 'Explore - Colour Breathing',
+      description: 'Breathing a soothing colour in to where a feeling sits',
+      assetPath: 'assets/meditations/meditation_17.json',
+    ),
   ];
 
   /// Get list of available meditations

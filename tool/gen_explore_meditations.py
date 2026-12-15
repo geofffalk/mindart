@@ -11,7 +11,7 @@ audio yet: each step runs for its `duration` with the words on screen. When
 recordings exist, set each step's "audio" below (an asset name, as the other
 meditations use) and re-run.
 
-    python3 tool/gen_explore_meditations.py      # writes assets/meditations/meditation_9..16.json
+    python3 tool/gen_explore_meditations.py      # writes assets/meditations/meditation_9..17.json
 """
 import json
 import os
@@ -217,10 +217,46 @@ MEDITATIONS = {
         (*READY, 2, 'After'),
         ('reviewing', 'Swipe between your drawings. What has changed, and what has stayed?', 120),
     ]),
+    # Colour Breathing (Inner Lands): a soothing colour breathed in to the
+    # place where a feeling sits. The mist orb paces the breath, in the
+    # middle at first, then in the corner as a guide. Step options (a dict
+    # as the last item): guide 'centre'/'corner', colourBreath 'choose'
+    # (hold the orb to pick the colour) or 'flow' (the breath carries it in).
+    17: ('Colour Breathing', [
+        ('breathing', 'Take a deep breath.', 12, {'guide': 'centre'}),
+        ('breathing', 'Let your breathing follow the light: in as it grows, out as it fades.', 25, {'guide': 'centre'}),
+        ('appearing', 'Bring your attention to your body, from your feet up to the top of your head.', 25, {'guide': 'corner'}),
+        (*SAFE, {'guide': 'corner'}),
+        ('scanning', 'Think of a feeling you would like to ease. Choose something that is not overwhelming.', 25, {'guide': 'corner'}),
+        ('scanning', 'Notice where in your body you feel it.', 20, {'guide': 'corner'}),
+        ('locating', 'Press and hold that place. Keep holding until the colour matches the feeling, then let go.', 40, {'guide': 'corner'}),
+        ('focusing', 'Notice its colour, its size, and how heavy or light it feels.', 20, {'guide': 'corner'}),
+        ('focusing', 'Draw the feeling just as it is.', 15),
+        (*BEGIN, 1, 'Before'),
+        ('breathing', 'Now imagine a colour that would soothe this feeling. Press and hold the light until it turns '
+                      'that colour, then let go.', 40, {'guide': 'centre', 'colourBreath': 'choose'}),
+        ('focusing', 'Breathe in slowly as the light grows. Imagine the soothing colour coming in with your breath, '
+                     'down your throat and filling your lungs.', 30, {'guide': 'corner', 'colourBreath': 'flow'}),
+        ('focusing', 'As you breathe in, let it flow on from your lungs to the place you chose, and gather there.',
+         30, {'guide': 'corner', 'colourBreath': 'flow'}),
+        ('focusing', 'As you breathe out, let a little of the old colour rise and leave with your breath.', 30,
+         {'guide': 'corner', 'colourBreath': 'flow'}),
+        ('focusing', 'With each breath, a little more of the soothing colour gathers there.', 40,
+         {'guide': 'corner', 'colourBreath': 'flow'}),
+        ('focusing', 'Keep breathing at your own pace. Notice how the place feels as its colour changes.', 40,
+         {'guide': 'corner', 'colourBreath': 'flow'}),
+        ('focusing', 'Rest for a moment. Notice the colour there now, and how your body feels.', 25, {'guide': 'corner'}),
+        ('focusing', 'Draw the place as it is now.', 15),
+        (*READY, 2, 'After'),
+        ('reviewing', 'Swipe between your drawings. What has changed?', 120),
+    ]),
 }
 
 
 def segment(step):
+    opts = {}
+    if isinstance(step[-1], dict):
+        opts, step = step[-1], step[:-1]
     feeling = None
     if step[0] == 'feel':
         _, fname, colour, text, duration = step
@@ -251,6 +287,10 @@ def segment(step):
     }
     if feeling:
         seg['feeling'] = feeling
+    if 'guide' in opts:
+        seg['breathGuide'] = opts['guide']
+    if 'colourBreath' in opts:
+        seg['colourBreath'] = opts['colourBreath']
     return seg
 
 

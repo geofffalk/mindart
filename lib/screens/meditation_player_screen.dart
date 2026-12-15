@@ -8,6 +8,7 @@ import 'dart:async';
 import 'dart:typed_data';
 import '../config/flavor.dart';
 import '../config/region_colours.dart';
+import '../widgets/breath_flow.dart';
 import '../widgets/space_backdrop.dart';
 import '../widgets/constellation_figure.dart';
 import '../widgets/glass_figure.dart';
@@ -126,6 +127,132 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   double? _glassSphereRadius;
   double? _glassSphereFrame; // the turn it was chosen at (the figure stays there)
   Color? _glassSphereColour; // its colour at release (held on, it changes)
+
+  // Colour Breathing (Inner Lands): a mist orb paces the breath (10 s: 5 in,
+  // 5 out), in the middle at first, then as a guide in the corner; holding
+  // it picks the soothing colour, which the breath then carries in to the
+  // chosen place.
+  late final AnimationController _breathCtrl;
+  late final AnimationController _sootheHold;
+  bool _sootheHolding = false;
+  Color? _sootheColour;
+  static const _guideBlue = Color(0xFF3D7BFF);
+  bool get _hasBreathGuide =>
+      Flavor.isInnerLands && (_meditation?.segments.any((s) => s.breathGuide != null) ?? false);
+
+  /// The guide's colour: blue, cycling while held to choose, then the
+  /// soothing colour chosen.
+  Color get _guideColour {
+    if (_sootheHolding) {
+      // (cycling almost at once: there is no growing first here)
+      final grow = HoldColour.growFor.inMicroseconds / 1e6;
+      return HoldColour.at(_guideBlue, _sootheHold.value * 600 + grow - 0.4);
+    }
+    return _sootheColour ?? _guideBlue;
+  }
+
+  /// How far the chosen place has changed to the soothing colour: through
+  /// the breathing steps (all of it by 85% of the way through them).
+  double _placeChange() {
+    final m = _meditation;
+    if (m == null) return 0;
+    var total = 0.0, done = 0.0;
+    for (var i = 0; i < m.segments.length; i++) {
+      final seg = m.segments[i];
+      if (seg.colourBreath != 'flow') continue;
+      total += seg.duration;
+      if (i < m.cursorPosition) done += seg.duration;
+      if (i == m.cursorPosition) done += math.min(_segmentElapsed, seg.duration.toDouble());
+    }
+    return total <= 0 ? 0 : (done / (total * 0.85)).clamp(0.0, 1.0);
+  }
+
+  /// The chosen place's colour after the breathing (the old colour before).
+  Color? get _placeColourNow {
+    final old = _glassSphereColour;
+    // (not chosen: the guide's blue)
+    final soothe = _sootheColour ?? _guideBlue;
+    if (old == null) return old;
+    return Color.lerp(old, soothe, _placeChange())!;
+  }
+
+  void _startSoothe() {
+    setState(() => _sootheHolding = true);
+    _sootheHold.forward(from: 0);
+  }
+
+  void _endSoothe() {
+    if (!_sootheHolding) return;
+    final colour = _guideColour;
+    _sootheHold.stop();
+    HapticFeedback.lightImpact();
+    setState(() {
+      _sootheHolding = false;
+      _sootheColour = colour;
+    });
+    final step = _meditation!.cursorPosition;
+    Future.delayed(const Duration(milliseconds: 1800), () {
+      if (mounted && _meditation?.cursorPosition == step) _skipNext();
+    });
+  }
+
+  /// The breathing guide over the figure area: in the middle or the top
+  /// left corner, moving between them; hidden on other steps.
+  Widget _breathGuide(MeditationSegment segment) {
+    final where = segment.breathGuide;
+    final corner = where == 'corner';
+    final choosing = segment.colourBreath == 'choose';
+    return Stack(children: [
+      Positioned.fill(
+        child: IgnorePointer(
+          child: AnimatedOpacity(
+            opacity: where == null ? 0 : 1,
+            duration: const Duration(milliseconds: 900),
+            child: AnimatedAlign(
+              alignment: corner ? const Alignment(-0.92, -0.94) : Alignment.center,
+              duration: const Duration(milliseconds: 2600),
+              curve: Curves.easeInOut,
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(end: corner ? 30 : 100),
+                duration: const Duration(milliseconds: 2600),
+                curve: Curves.easeInOut,
+                builder: (context, base, _) => AnimatedBuilder(
+                  animation: Listenable.merge([_breathCtrl, _sootheHold]),
+                  builder: (context, _) {
+                    final p = _breathCtrl.value;
+                    final scale = p < 0.5 ? 0.6 + p * 1.6 : 1.4 - (p - 0.5) * 1.6;
+                    final c = _guideColour;
+                    return SizedBox(
+                      width: base * 1.4 * 2.2,
+                      height: base * 1.4 * 2.2,
+                      child: Center(
+                        child: MistOrb(
+                          size: base * scale,
+                          colorA: c,
+                          colorB: Color.lerp(c, const Color(0xFFFFFFFF), 0.35)!,
+                          core: Color.lerp(c, const Color(0xFFFFFFFF), 0.85)!,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+      // holding anywhere here picks the soothing colour
+      if (choosing && _sootheColour == null || choosing && _sootheHolding)
+        Positioned.fill(
+          child: Listener(
+            behavior: HitTestBehavior.opaque,
+            onPointerDown: (_) => _startSoothe(),
+            onPointerUp: (_) => _endSoothe(),
+            onPointerCancel: (_) => _endSoothe(),
+          ),
+        ),
+    ]);
+  }
   /// Press-and-hold on the body: the circle grows while held.
   late final AnimationController _holdCtrl;
   Offset? _holdSrc;
@@ -209,6 +336,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     _clockTicker = AnimationController(vsync: this, duration: const Duration(seconds: 1))
       ..repeat();
     _holdCtrl = AnimationController(vsync: this, duration: const Duration(minutes: 10));
+    _breathCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 10))..repeat();
+    _sootheHold = AnimationController(vsync: this, duration: const Duration(minutes: 10));
   }
 
   Future<void> _loadMeditation() async {
@@ -238,6 +367,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     _positionSubscription?.cancel();
     _clockTicker.dispose();
     _holdCtrl.dispose();
+    _breathCtrl.dispose();
+    _sootheHold.dispose();
     _audioService.dispose();
     _pathAnimationController.dispose();
     _fadeAnimationController.dispose();
@@ -679,7 +810,17 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
                 // a feeling: its own colour, handed over as one of the marks
                 sphereColours: _placingFeeling
                     ? GlassMark.orbColours(_feelingColour)
-                    : (_glassSphereColour == null ? null : GlassMark.orbColours(_glassSphereColour!)),
+                    : (_placeColourNow == null ? null : GlassMark.orbColours(_placeColourNow!)),
+                // Colour Breathing: the breath carries the soothing colour in
+                breath: _meditation?.currentSegment.colourBreath == 'flow' &&
+                        _glassSphere != null
+                    ? BreathFlow(
+                        phaseOf: () => _breathCtrl.value,
+                        soothe: _sootheColour ?? _guideBlue,
+                        old: _glassSphereColour ?? _guideBlue,
+                        changeOf: _placeChange,
+                      )
+                    : null,
                 // held on past full size, the chosen place's colour moves
                 // through the spectrum (a feeling keeps its own)
                 cyclesColour: !_placingFeeling,
@@ -1081,6 +1222,17 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
 
     final segment = _meditation!.currentSegment;
 
+    if (_sootheHolding && segment.colourBreath != 'choose') {
+      // the step ended while the light was held: that colour is the choice
+      _sootheColour = _guideColour;
+      _sootheHolding = false;
+      _sootheHold.stop();
+    }
+    if (segment.colourBreath == 'choose') {
+      _sootheHold.stop();
+      _sootheHolding = false;
+      _sootheColour = null;
+    }
     // (Re)entering the choosing step: start the choice afresh
     if (segment.segmentType == SegmentType.locating) {
       _feelings.remove(_meditation!.cursorPosition); // placed afresh
@@ -1575,7 +1727,9 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   /// The figure area, remembering its size for the step builders.
   Widget _measuredArea(MeditationSegment segment) => LayoutBuilder(builder: (context, box) {
         _areaSize = Size(box.maxWidth, box.maxHeight);
-        return Center(child: _buildAnimationArea(segment));
+        final area = Center(child: _buildAnimationArea(segment));
+        if (!_hasBreathGuide) return area;
+        return Stack(children: [Positioned.fill(child: area), Positioned.fill(child: _breathGuide(segment))]);
       });
 
   TextStyle get _wordsStyle => Theme.of(context).textTheme.titleMedium!.copyWith(
@@ -2187,6 +2341,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   
   /// Builds breathing animation - pulsing circle for breathing exercises
   Widget _buildBreathingAnimation(MeditationSegment segment) {
+    // Colour Breathing: the guide over the area is the breathing orb
+    if (_hasBreathGuide && segment.breathGuide != null) return SizedBox(width: _canvasW, height: _canvasH);
     return Align(
       alignment: Alignment.topCenter,
       child: SizedBox(

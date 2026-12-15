@@ -1,0 +1,297 @@
+import 'dart:math' as math;
+import 'dart:ui';
+
+import '../models/body_model.dart';
+
+/// Colour Breathing (Inner Lands). On each breath in, a soothing mist comes
+/// in at the nostrils, through the back of the nose and down the windpipe,
+/// which divides into the bronchi and their branches through both lungs;
+/// the lungs fill and swell, then the colour diffuses out from the chest
+/// through the whole body (torso, arms and legs, up to the head). A little
+/// stays after each breath, building up. On each breath out the lungs
+/// shrink, and a wisp of the chosen place's old colour rises from it and
+/// leaves through the nose into the stars.
+///
+/// Everything is laid out in the glass body's 3D space (metres, z up, the
+/// face towards -y, heights as fractions of [BodyModel.top] so both figures
+/// fit) and projected onto each frame, so it turns with the body. No organ
+/// outlines: the airways and lungs only show as the mist in them.
+class BreathFlow {
+  /// Where in the breath (0..1; 0..0.5 breathing in, 0.5..1 out).
+  final double Function() phaseOf;
+  /// The soothing colour coming in.
+  final Color soothe;
+  /// The old colour leaving.
+  final Color old;
+  /// How far the place has changed from [old] to [soothe] (0..1), asked
+  /// each frame; less old colour leaves, and more soothing colour stays in
+  /// the body, as it does.
+  final double Function() changeOf;
+
+  const BreathFlow({required this.phaseOf, required this.soothe, required this.old, required this.changeOf});
+
+  /// The chosen place's colour now.
+  Color get placeColour => Color.lerp(old, soothe, changeOf().clamp(0.0, 1.0))!;
+
+  /// Where the chest is on the glass figures' route maps (feet 0 .. torso
+  /// .. arms .. head 1.16; see RegionColours.bands), and how far the
+  /// diffusion reaches each way: down to the feet, and out along the arms
+  /// and up to the crown, arriving together.
+  static const _chest = 0.47;
+  static const _down = 0.47;
+  static const _up = 0.69;
+
+  /// The breath's shapes on the frame at [angle], with the chosen place at
+  /// [place] (body space).
+  BreathFrame frame(BodyModel body, double angle, Vec3 place) {
+    final top = body.top;
+    Vec3 at(double x, double y, double h) => Vec3(x, y, h * top);
+    Projected p(Vec3 v) => body.project(v, angle);
+    List<Projected> line(List<Vec3> pts) => [for (final v in _sample(pts, 0.01)) p(v)];
+
+    // the airway: each nostril, back through the nose, down the throat to
+    // where the windpipe divides
+    List<Vec3> nose(double s) => [at(0.011 * s, -0.104, 0.902), at(0.008 * s, -0.075, 0.905), at(0, -0.04, 0.896)];
+    final windpipe = [at(0, -0.032, 0.87), at(0, -0.024, 0.84), at(0, -0.016, 0.80), at(0, -0.012, 0.77)];
+    final out = [at(0, -0.104, 0.902), at(0, -0.15, 0.888), at(0, -0.2, 0.872), at(0, -0.25, 0.87)];
+    final side = place.x >= 0 ? 1.0 : -1.0;
+
+    final change = changeOf().clamp(0.0, 1.0);
+    final ph = phaseOf() % 1.0;
+    final f = BreathFrame(soothe, 0.05 + 0.17 * change);
+    final tree = _tree(top);
+    if (ph < 0.5) {
+      final u = ph * 2;
+      // 1. in at both nostrils and down the windpipe
+      final h1 = _ease((u / 0.3).clamp(0.0, 1.0));
+      final a1 = 1 - _smooth(0.5, 0.75, u);
+      if (a1 > 0.01) {
+        for (final s in [-1.0, 1.0]) {
+          final path = line([...nose(s), ...windpipe]);
+          f.inside.add(BreathThread(_part(path, h1 - 0.6, h1), 0.014, soothe, a1));
+        }
+      }
+      // 2. on through the bronchi, branching into each lung, generation by
+      // generation
+      final grow = ((u - 0.24) / 0.3).clamp(0.0, 1.0);
+      if (grow > 0) _branches(f, tree, p, grow * _generations, 1 - _smooth(0.75, 1.0, u) * 0.4);
+      // 3. the lungs fill and swell, most at their bases
+      final fill = _smooth(0.36, 0.72, u);
+      _lungs(f, p, at, fill, fill);
+      // 4. it diffuses out from the chest through the whole body
+      final d = _ease(((u - 0.55) / 0.45).clamp(0.0, 1.0));
+      if (u > 0.55) f.diffuse = (_chest - _down * d, _chest + _up * d, 0.4 * _smooth(0.55, 0.65, u));
+      // and soaks into the chosen place
+      final soak = _smooth(0.85, 1.0, u);
+      if (soak > 0) f.inside.add(BreathOrb(p(place), 0.07, soothe, 0.45 * soak));
+    } else {
+      final v = (ph - 0.5) * 2;
+      // the airways empty and the lungs shrink, slowly
+      final fade = 1 - _smooth(0.0, 0.45, v);
+      if (fade > 0.01) _branches(f, tree, p, _generations.toDouble(), 0.6 * fade);
+      _lungs(f, p, at, 1 - 0.7 * _smooth(0.0, 0.8, v), 1 - _smooth(0.0, 0.7, v));
+      // the whole-body glow settles to what stays
+      final settle = 1 - _smooth(0.0, 0.6, v);
+      if (settle > 0.01) f.diffuse = (0.0, 1.2, 0.4 * settle);
+      final soak = 1 - _smooth(0.0, 0.35, v);
+      if (soak > 0.01) f.inside.add(BreathOrb(p(place), 0.07, soothe, 0.45 * soak));
+      // a wisp of the old colour rises from the place and leaves by the nose
+      final oldStrength = 1 - 0.85 * change;
+      if (oldStrength > 0.02) {
+        final inPath = line([place, ..._via(top, place, side), ...windpipe.reversed, ...nose(0).reversed]);
+        final h3 = _ease((v / 0.8).clamp(0.0, 1.0));
+        final strength = oldStrength * (1 - _smooth(0.85, 1.0, v));
+        f.inside.add(BreathThread(_part(inPath, h3 - 0.35, h3), 0.016, old, 0.8 * strength));
+        if (h3 < 1) f.inside.add(BreathOrb(_at(inPath, h3), 0.024, old, 0.85 * strength));
+        // out into the stars, fading as it goes
+        final o = _smooth(0.7, 1.0, v);
+        if (o > 0) {
+          final outPath = line(out);
+          f.outside.add(BreathThread(_part(outPath, o - 0.5, o), 0.025, old, 0.45 * strength * (1 - o * 0.7)));
+          f.outside.add(BreathOrb(_at(outPath, o), 0.025 + 0.03 * o, old, 0.7 * strength * (1 - o)));
+        }
+      }
+    }
+    return f;
+  }
+
+  /// The lungs: soft mist, three orbs a side from apex to base, the lower
+  /// ones fuller (the bases fill most as the diaphragm draws down).
+  void _lungs(BreathFrame f, Projected Function(Vec3) p, Vec3 Function(double, double, double) at, double size,
+      double light) {
+    if (light <= 0.01) return;
+    for (final s in [-1.0, 1.0]) {
+      for (final (h, x, r) in [(0.758, 0.064, 0.046), (0.727, 0.072, 0.058), (0.695, 0.078, 0.064)]) {
+        // the base drawing down a little as it fills
+        final drop = h < 0.7 ? 0.008 * size : 0.0;
+        f.inside.add(BreathOrb(p(at(x * s, 0.004, h - drop)), r * (0.5 + 0.6 * size), soothe, 0.5 * light));
+      }
+    }
+  }
+
+  static const _generations = 4;
+
+  /// The branches revealed up to [reach] generations (fractional: the last
+  /// one part grown), as one tree shape per generation.
+  void _branches(BreathFrame f, List<List<_Branch>> tree, Projected Function(Vec3) p, double reach, double alpha) {
+    for (var g = 0; g < tree.length; g++) {
+      final t = (reach - g).clamp(0.0, 1.0);
+      if (t <= 0) break;
+      final lines = <List<Projected>>[];
+      for (final b in tree[g]) {
+        final pts = _sample([b.from, b.to], 0.008);
+        final n = math.max(1, (t * (pts.length - 1)).round());
+        lines.add([for (final v in pts.take(n + 1)) p(v)]);
+      }
+      // thinner and fainter towards the tips
+      f.inside.add(BreathTree(lines, 0.013 * math.pow(0.75, g), soothe, (1.0 - 0.1 * g) * alpha));
+    }
+  }
+
+  static final _trees = <double, List<List<_Branch>>>{};
+
+  /// The bronchial tree for a body [top] metres tall: the two main bronchi
+  /// from the division of the windpipe, then three (to the upper, middle and
+  /// lower lung) and two each after, spreading through each lung's space.
+  /// Fixed, so every breath is alike.
+  static List<List<_Branch>> _tree(double top) => _trees.putIfAbsent(top, () {
+        Vec3 at(double x, double y, double h) => Vec3(x, y, h * top);
+        final fork = at(0, -0.012, 0.77);
+        final rnd = math.Random(11);
+        final gens = <List<_Branch>>[[], [], [], []];
+        Vec3 norm(Vec3 v) => v * (1 / math.sqrt(v.dot(v)));
+        // kept inside each lung's space, an ellipsoid
+        Vec3 inLung(Vec3 v, double s) {
+          final c = at(0.072 * s, 0.004, 0.72);
+          final d = v - c;
+          final q = math.sqrt(math.pow(d.x / 0.052, 2) + math.pow(d.y / 0.055, 2) + math.pow(d.z / 0.078, 2));
+          return q > 1 ? c + d * (1 / q) : v;
+        }
+
+        void grow(Vec3 from, Vec3 dir, double length, int g, double s) {
+          final to = inLung(from + dir * length, s);
+          gens[g].add(_Branch(from, to));
+          if (g == gens.length - 1) return;
+          final children = g == 0 ? 3 : 2;
+          for (var i = 0; i < children; i++) {
+            final r = Vec3(rnd.nextDouble() - 0.5, rnd.nextDouble() - 0.5, rnd.nextDouble() - 0.5);
+            final lobe = g == 0
+                ? [Vec3(0.3 * s, 0, 0.9), Vec3(0.9 * s, -0.2, -0.1), Vec3(0.4 * s, 0.1, -0.9)][i]
+                : const Vec3(0, 0, 0);
+            grow(to, norm(dir * 0.5 + r * 0.9 + lobe), length * 0.72, g + 1, s);
+          }
+        }
+
+        for (final s in [-1.0, 1.0]) {
+          grow(fork, norm(Vec3(0.75 * s, 0.05, -0.55)), 0.045, 0, s);
+        }
+        return gens;
+      });
+
+  /// From the place back to the chest: by the shoulder for an arm, by the
+  /// hip for a leg (a straight line would leave the body).
+  static List<Vec3> _via(double top, Vec3 place, double side) {
+    final h = place.z / top;
+    if (place.x.abs() > 0.19 && h > 0.5 && h < 0.83) return [Vec3(0.17 * side, 0, 0.80 * top)];
+    if (h < 0.5) return [Vec3(0.09 * side, 0, 0.49 * top), Vec3(0.02 * side, 0, 0.56 * top)];
+    return const [];
+  }
+
+  /// Rounded corners: Chaikin's corner cutting, ends kept.
+  static List<Vec3> _round(List<Vec3> pts, [int times = 3]) {
+    var p = pts;
+    for (var t = 0; t < times && p.length > 2; t++) {
+      final q = <Vec3>[p.first];
+      for (var i = 0; i < p.length - 1; i++) {
+        final a = p[i], b = p[i + 1];
+        if (i > 0) q.add(a * 0.75 + b * 0.25);
+        if (i < p.length - 2) q.add(a * 0.25 + b * 0.75);
+      }
+      q.add(p.last);
+      p = q;
+    }
+    return p;
+  }
+
+  /// Points along [raw] (corners rounded) about [step] metres apart.
+  static List<Vec3> _sample(List<Vec3> raw, double step) {
+    final pts = _round(raw);
+    final out = <Vec3>[pts.first];
+    for (var i = 1; i < pts.length; i++) {
+      final a = pts[i - 1], b = pts[i];
+      final d = b - a;
+      final n = math.max(1, (math.sqrt(d.dot(d)) / step).ceil());
+      for (var j = 1; j <= n; j++) {
+        out.add(a + d * (j / n));
+      }
+    }
+    return out;
+  }
+
+  /// The stretch of [path] between fractions [from] and [to] of its points.
+  static List<Projected> _part(List<Projected> path, double from, double to) {
+    final n = path.length - 1;
+    final a = (from.clamp(0.0, 1.0) * n).round();
+    final b = (to.clamp(0.0, 1.0) * n).round();
+    return b <= a ? const [] : path.sublist(a, b + 1);
+  }
+
+  static Projected _at(List<Projected> path, double t) => path[(t.clamp(0.0, 1.0) * (path.length - 1)).round()];
+
+  static double _ease(double t) => 1 - math.pow(1 - t, 2).toDouble();
+  static double _smooth(double a, double b, double x) {
+    final t = ((x - a) / (b - a)).clamp(0.0, 1.0);
+    return t * t * (3 - 2 * t);
+  }
+}
+
+class _Branch {
+  final Vec3 from, to;
+  const _Branch(this.from, this.to);
+}
+
+/// One frame of the breath: shapes kept inside the body, those outside it
+/// (leaving the nose), and the mist through the whole body.
+class BreathFrame {
+  /// The soothing colour (the whole-body mist's).
+  final Color colour;
+  /// What earlier breaths have left in the whole body (mist strength).
+  final double residual;
+  /// This breath's mist spreading through the body: a window on the route
+  /// maps (from, to) and its strength.
+  (double, double, double)? diffuse;
+  final inside = <BreathShape>[];
+  final outside = <BreathShape>[];
+  BreathFrame(this.colour, this.residual);
+}
+
+sealed class BreathShape {
+  const BreathShape();
+}
+
+/// A thread of mist along projected points, [width] metres across.
+class BreathThread extends BreathShape {
+  final List<Projected> points;
+  final double width;
+  final Color colour;
+  final double alpha;
+  const BreathThread(this.points, this.width, this.colour, this.alpha);
+}
+
+/// Many fine threads drawn as one (a generation of the bronchial tree).
+class BreathTree extends BreathShape {
+  final List<List<Projected>> lines;
+  final double width;
+  final Color colour;
+  final double alpha;
+  const BreathTree(this.lines, this.width, this.colour, this.alpha);
+}
+
+/// A soft orb of mist, [radius] metres.
+class BreathOrb extends BreathShape {
+  final Projected at;
+  final double radius;
+  final Color colour;
+  final double alpha;
+  const BreathOrb(this.at, this.radius, this.colour, this.alpha);
+}

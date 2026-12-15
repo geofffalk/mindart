@@ -14,12 +14,32 @@ import 'package:mindart_flutter/services/meditation_service.dart';
 void main() {
   final explore = MeditationService().availableMeditations.where((m) => m.title.startsWith('Explore - ')).toList();
 
-  test('eight Explore meditations, each with its own config', () {
+  test('nine Explore meditations, each with its own config', () {
     expect(explore.map((m) => m.title.substring(10)), [
       'Felt Sense', 'Clearing a Space', 'Safe Place', 'Body Map', 'Breath', 'Inner Helper',
-      'Inner Listening', 'Turning Toward',
+      'Inner Listening', 'Turning Toward', 'Colour Breathing',
     ]);
-    expect(explore.map((m) => m.id).toSet(), hasLength(8));
+    expect(explore.map((m) => m.id).toSet(), hasLength(9));
+  });
+
+  test('Colour Breathing: guide in the middle, then the corner; choose, then flow', () {
+    final info = explore.firstWhere((m) => m.title == 'Explore - Colour Breathing');
+    final m = Meditation.fromJson(jsonDecode(File(info.assetPath).readAsStringSync()) as Map<String, dynamic>);
+    final s = m.segments;
+    expect(s.first.breathGuide, 'centre');
+    final firstCorner = s.indexWhere((x) => x.breathGuide == 'corner');
+    expect(s.take(firstCorner).every((x) => x.breathGuide == 'centre'), isTrue);
+    final locate = s.indexWhere((x) => x.segmentType == SegmentType.locating);
+    final choose = s.indexWhere((x) => x.colourBreath == 'choose');
+    final flows = [for (var i = 0; i < s.length; i++) if (s[i].colourBreath == 'flow') i];
+    expect(locate, lessThan(choose));
+    expect(s[choose].breathGuide, 'centre');
+    expect(flows, isNotEmpty);
+    expect(flows.first, greaterThan(choose));
+    expect(flows.every((i) => s[i].breathGuide == 'corner'), isTrue);
+    final drawings = [for (var i = 0; i < s.length; i++) if (s[i].segmentType == SegmentType.recording) i];
+    expect(drawings.first, lessThan(choose), reason: 'Before is drawn before the breathing');
+    expect(drawings.last, greaterThan(flows.last), reason: 'After, once it has changed');
   });
 
   for (final info in explore) {
