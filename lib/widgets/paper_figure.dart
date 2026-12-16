@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -9,6 +8,7 @@ import 'package:flutter/services.dart';
 
 import '../models/body_model.dart' show Projected, Vec3;
 import 'breath_flow.dart';
+import 'geodesic.dart';
 import '../models/look.dart';
 import '../services/meditation_service.dart';
 import 'glass_figure.dart' show GlassMark;
@@ -114,8 +114,12 @@ class _PaperFigureState extends State<PaperFigure> with TickerProviderStateMixin
   static const _ink = Color(0xFF243B58);
 
   List<Offset> _outline = const [];
-  ui.Image? _map, _partsA, _partsB;
-  ByteData? _pxA, _pxB;
+  ui.Image? _map;
+  /// The body, for spreading a pool through it (see [GeodesicField]).
+  GeodesicField? _field;
+  /// Each pool's distances through the body from where it was put.
+  final _fields = <Offset, ui.Image>{};
+  final _computing = <Offset>{};
   ui.FragmentProgram? _program, _bloom;
   late final Ticker _ticker;
   final _time = ValueNotifier<double>(0);
@@ -134,7 +138,6 @@ class _PaperFigureState extends State<PaperFigure> with TickerProviderStateMixin
   double _hueShift = 0, _valueShift = 0;
   double _lastMoved = -1;
   Offset? _held; // the place being chosen
-  int _heldPart = -1;
   Duration _lastTick = Duration.zero;
 
   @override
@@ -171,18 +174,13 @@ class _PaperFigureState extends State<PaperFigure> with TickerProviderStateMixin
     final who = widget.who;
     final outline = await MeditationService().loadBodyPath('body_outer', who, PaperFigure.frame);
     final map = await image('route_$who');
-    final a = await image('parts_${who}_a');
-    final b = await image('parts_${who}_b');
-    final pa = await a.toByteData(format: ui.ImageByteFormat.rawRgba);
-    final pb = await b.toByteData(format: ui.ImageByteFormat.rawRgba);
-    if (!mounted) return;
+    final px = await map.toByteData(format: ui.ImageByteFormat.rawRgba);
+    if (!mounted || px == null) return;
     setState(() {
       _outline = outline;
       _map = map;
-      _partsA = a;
-      _partsB = b;
-      _pxA = pa;
-      _pxB = pb;
+      _field = GeodesicField.fromRgba(px, map.width, map.height);
+      _fields.clear();
     });
   }
 
@@ -208,24 +206,36 @@ class _PaperFigureState extends State<PaperFigure> with TickerProviderStateMixin
     _reportLevel();
   }
 
-  /// The part (0-5: head, trunk, leg on the left, leg on the right, arm on
-  /// the left, arm on the right) at [p] (frame), or -1 off the body.
-  int _partAt(Offset p) {
-    final a = _partsA, pa = _pxA, pb = _pxB;
-    if (a == null || pa == null || pb == null) return -1;
-    final x = (p.dx / PaperFigure.frame.width * a.width).floor();
-    final y = (p.dy / PaperFigure.frame.height * a.height).floor();
-    if (x < 0 || y < 0 || x >= a.width || y >= a.height) return -1;
-    final i = (y * a.width + x) * 4;
-    final v = [pa.getUint8(i), pa.getUint8(i + 1), pa.getUint8(i + 2), pb.getUint8(i), pb.getUint8(i + 1), pb.getUint8(i + 2)];
-    var best = -1, most = 60;
-    for (var k = 0; k < 6; k++) {
-      if (v[k] > most) {
-        most = v[k];
-        best = k;
-      }
+  /// Grid point of the field for frame point [p].
+  Offset _grid(Offset p) {
+    final f = _field!;
+    return Offset(p.dx / PaperFigure.frame.width * f.width, p.dy / PaperFigure.frame.height * f.height);
+  }
+
+  /// On the body at [p] (frame)?
+  bool _onBody(Offset p) {
+    final f = _field;
+    if (f == null) return false;
+    final g = _grid(p);
+    return f.contains(g.dx, g.dy);
+  }
+
+  /// The distances through the body from [p], once worked out (null till then).
+  ui.Image? _distancesFrom(Offset p) {
+    final done = _fields[p];
+    if (done != null) return done;
+    final f = _field;
+    if (f != null && _computing.add(p)) {
+      final g = _grid(p);
+      f.from(g.dx, g.dy).then((img) {
+        _computing.remove(p);
+        if (!mounted) return;
+        // keep a few (the held place, the chosen one, the feelings)
+        if (_fields.length > 12) _fields.remove(_fields.keys.first);
+        setState(() => _fields[p] = img);
+      });
     }
-    return best;
+    return null;
   }
 
   double get _radius {
@@ -257,11 +267,9 @@ class _PaperFigureState extends State<PaperFigure> with TickerProviderStateMixin
     _holdTimer = Timer(const Duration(milliseconds: 180), () {
       final at = _downAt;
       if (!mounted || at == null) return;
-      final part = _partAt(at);
-      if (part < 0) return; // off the body
+      if (!_onBody(at)) return; // off the body
       setState(() {
         _held = at;
-        _heldPart = part;
         _growing = true;
         _sizePhase = 0;
         _hueShift = 0;
@@ -309,19 +317,23 @@ class _PaperFigureState extends State<PaperFigure> with TickerProviderStateMixin
 
   @override
   Widget build(BuildContext context) {
-    final ready = _program != null && _map != null && _partsA != null;
-    // the pools: the place being held (live), the chosen one, the feelings
-    final pools = <(Offset, double, Color, int)>[];
+    final ready = _program != null && _map != null && _field != null;
+    // the pools: the place being held (live), the chosen one, the feelings;
+    // each spreading through the body from where it was put
+    final pools = <(Offset, double, Color, ui.Image)>[];
+    void pool(Offset p, double radius, Color c) {
+      final d = ready ? _distancesFrom(p) : null;
+      if (d != null) pools.add((p, radius, c, d));
+    }
+
     for (final m in widget.marks) {
-      final p = Offset(m.at.x, m.at.y);
-      pools.add((p, m.radius, m.colour, _partAt(p)));
+      pool(Offset(m.at.x, m.at.y), m.radius, m.colour);
     }
     if (_growing && _held != null) {
-      pools.add((_held!, _radius, _heldColour, _heldPart));
+      pool(_held!, _radius, _heldColour);
     } else if (widget.sphere != null && widget.sphereVisible > 0) {
-      final p = Offset(widget.sphere!.x, widget.sphere!.y);
-      final c = (widget.sphereColours ?? widget.orb.colours).first;
-      pools.add((p, widget.sphereRadius ?? 0.1, c, _partAt(p)));
+      pool(Offset(widget.sphere!.x, widget.sphere!.y), widget.sphereRadius ?? 0.1,
+          (widget.sphereColours ?? widget.orb.colours).first);
     }
     return Listener(
       onPointerDown: _down,
@@ -354,7 +366,7 @@ class _PaperFigureState extends State<PaperFigure> with TickerProviderStateMixin
   }
 
   /// The figure, its wash and the horizon, in the 580 x 756 frame.
-  Widget _figure(bool ready, List<(Offset, double, Color, int)> pools) {
+  Widget _figure(bool ready, List<(Offset, double, Color, ui.Image)> pools) {
     return Stack(
             fit: StackFit.expand,
             children: [
@@ -382,8 +394,6 @@ class _PaperFigureState extends State<PaperFigure> with TickerProviderStateMixin
                   painter: _WashPainter(
                     program: _program!,
                     map: _map!,
-                    partsA: _partsA!,
-                    partsB: _partsB!,
                     time: _time,
                     fill: _fill,
                     widget: widget,
@@ -525,19 +535,17 @@ class _RootsPainter extends CustomPainter {
 
 class _WashPainter extends CustomPainter {
   final ui.FragmentProgram program;
-  final ui.Image map, partsA, partsB;
+  final ui.Image map;
   final ValueNotifier<double> time;
   final Animation<double> fill;
   final PaperFigure widget;
-  final List<(Offset, double, Color, int)> pools;
+  final List<(Offset, double, Color, ui.Image)> pools;
   final FlatBody flat;
   final ui.FragmentProgram? bloom;
 
   _WashPainter({
     required this.program,
     required this.map,
-    required this.partsA,
-    required this.partsB,
     required this.time,
     required this.fill,
     required this.widget,
@@ -561,7 +569,7 @@ class _WashPainter extends CustomPainter {
       (double, double)? band,
       Offset? poolAt,
       double poolRadius = 0,
-      int part = -1}) {
+      ui.Image? distances}) {
     final shader = program.fragmentShader();
     var i = 0;
     void f(double v) => shader.setFloat(i++, v);
@@ -591,12 +599,10 @@ class _WashPainter extends CustomPainter {
     f(band?.$1 ?? -1);
     f(band?.$2 ?? -1);
     f(1); // live: wet and always moving
-    for (var p = 0; p < 6; p++) {
-      f(p == part ? 1 : 0);
-    }
+    // the distance map's red to canvas pixels (its grid is the route map's)
+    f(GeodesicField.maxDistance * size.width / map.width);
     shader.setImageSampler(0, map, filterQuality: FilterQuality.medium);
-    shader.setImageSampler(1, partsA, filterQuality: FilterQuality.medium);
-    shader.setImageSampler(2, partsB, filterQuality: FilterQuality.medium);
+    shader.setImageSampler(1, distances ?? map, filterQuality: FilterQuality.medium);
     canvas.drawRect(Offset.zero & size, Paint()
       ..shader = shader
       ..blendMode = BlendMode.multiply);
@@ -617,9 +623,8 @@ class _WashPainter extends CustomPainter {
     if (progress != null || f > 0) {
       _pass(canvas, size, a: a, b: b, progress: progress ?? -1, fill: f, band: widget.band);
     }
-    for (final (at, radius, colour, part) in pools) {
-      if (part < 0) continue;
-      _pass(canvas, size, a: colour, b: Color.lerp(colour, Colors.black, 0.25)!, poolAt: at, poolRadius: radius, part: part);
+    for (final (at, radius, colour, distances) in pools) {
+      _pass(canvas, size, a: colour, b: Color.lerp(colour, Colors.black, 0.25)!, poolAt: at, poolRadius: radius, distances: distances);
     }
     final flow = widget.breath, place = widget.sphere;
     if (flow != null && place != null) _paintBreath(canvas, size, flow, Offset(place.x, place.y));

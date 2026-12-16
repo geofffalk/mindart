@@ -97,7 +97,6 @@ def build(who):
     _, (iy, ix) = ndimage.distance_transform_edt(~assigned, return_indices=True)
     stray = inside & ~assigned
     route[stray] = route[iy[stray], ix[stray]]
-    write_parts(who, inside, arm, neck, armpit, cx, h, w)
     grey = (np.clip(route, 0, 1) * 255).round().astype(np.uint8)
     # a soft edge (the wash bleeds to the line, not as a hard cut)
     alpha = Image.fromarray((inside * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8))
@@ -105,53 +104,6 @@ def build(who):
     path = os.path.join(ROOT, 'assets', 'innerlands', 'paper', f'route_{who}.png')
     out.save(path, optimize=True)
     print(path, 'armpit', armpit * S, 'neck', neck * S, 'top', top * S, 'bottom', bottom * S)
-
-
-def write_parts(who, inside, arm, neck, armpit, cx, h, w):
-    """Soft masks of the body's parts, so a pool of wash stays in the part
-    it was put in (never the other leg, or a hand beside the thigh): head,
-    trunk, left leg / right leg, left arm / right arm (as seen). Two RGB
-    images (no alpha: decoding would premultiply the data), A = head, trunk,
-    leg on the left; B = leg on the right, arm on the left, arm on the right.
-    Blurred wide where parts join (the shader's noise makes that edge wander),
-    zero on parts they don't touch."""
-    yy, xx = np.mgrid[0:h, 0:w]
-    trunk = inside & ~arm & (yy >= neck)
-    head = inside & ~arm & (yy < neck)
-    # the crotch: the top of the gap between the legs (from the feet up, the
-    # last row where the trunk crosses twice)
-    crotch = None
-    for y in range(h - 1, neck, -1):
-        _, n = ndimage.label(trunk[y])
-        if n >= 2:
-            crotch = y
-        elif crotch is not None:
-            break
-    # legs below a groin line rising from the crotch to the hips
-    legs = trunk & (yy > crotch - 0.55 * np.abs(xx - cx))
-    torso = trunk & ~legs
-    left = xx < cx
-    masks = [head, torso, legs & left, legs & ~left, arm & left, arm & ~left]
-    # soft (wide) where a part joins its neighbours, but nothing at all on a
-    # part it doesn't touch: a thigh's wash may creep up into the hip, never
-    # onto the other leg or the hand beside it
-    joins = {0: [1], 1: [0, 2, 3, 4, 5], 2: [1], 3: [1], 4: [1], 5: [1]}
-    soft = []
-    for k, m in enumerate(masks):
-        allowed = m.copy()
-        for j in joins[k]:
-            other = masks[j]
-            # arms and trunk join only at the shoulder (below the armpits
-            # they're apart: no creeping across the gap)
-            if {k, j} & {4, 5} and 1 in (k, j):
-                other = other & (yy < armpit)
-            allowed |= other
-        soft.append(ndimage.gaussian_filter(m.astype(np.float32), 7.0) * 1.6 * allowed)
-    for name, chans in (('a', soft[:3]), ('b', soft[3:])):
-        rgb = np.stack([np.clip(c, 0, 1) * 255 for c in chans], -1).round().astype(np.uint8)
-        Image.fromarray(rgb).save(os.path.join(ROOT, 'assets', 'innerlands', 'paper', f'parts_{who}_{name}.png'),
-                                         optimize=True)
-    print(who, 'crotch', crotch * S)
 
 
 if __name__ == '__main__':

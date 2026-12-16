@@ -130,6 +130,9 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
   // Basic tools: one colour (from a grid) and one of three sizes for all
   late final DrawingLevel _level = widget.level ?? SettingsService().getDrawingLevel();
   bool get _basic => _level == DrawingLevel.basic;
+  /// Inner Lands' Standard: the paper in the top bar, no Eyes closed (user);
+  /// Mind Art's Standard keeps both on the sheet, as before.
+  bool get _standard => _level == DrawingLevel.standard && Flavor.isInnerLands;
   bool get _advanced => _level == DrawingLevel.advanced;
   // Advanced pen: smoothing and symmetry
   double _penSmoothing = 0;
@@ -1186,6 +1189,15 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
   /// The paper this drawing is on (the canvas keeps it).
   PaperGround get _ground => _canvasKey.currentState?.ground ?? widget.initialCanvas?.ground ?? PaperGround.plain;
 
+  /// Standard: the paper's button in the top bar, its swatch as the icon.
+  Widget _topPaperButton() => IconButton(
+        key: const ValueKey('paper-top'),
+        tooltip: 'Paper',
+        visualDensity: VisualDensity.compact,
+        onPressed: _choosePaper,
+        icon: _PaperSwatch(ground: _ground, size: 22, sheet: AppTheme.sheet, ink: _ink),
+      );
+
   /// The small round "Paper" button, beside Eyes closed.
   Widget _paperButton() => Tooltip(
         message: 'Paper',
@@ -1376,6 +1388,8 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
                 style: TextStyle(fontSize: 16, color: _ink, fontWeight: FontWeight.w600),
               ),
         actions: _eyesClosed ? const [] : [
+          // Standard: the paper in the top bar (no Eyes closed: user)
+          if (_standard) _topPaperButton(),
           _voiceNoteButton(),
           // compact, so six buttons and the title fit on small phones
           IconButton(
@@ -1483,8 +1497,9 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
                             children: [
                               if (_offersEnhance) _enhancePill(),
                               // (Advanced: these two are in the corner menu)
-                              if (!_advanced && !_toolHasSheetButtons) _eyesClosedButton(),
-                              if (!_advanced && !_toolHasSheetButtons) _paperButton(),
+                              // (Standard: no Eyes closed, the paper in the top bar)
+                              if (!_advanced && !_standard && !_toolHasSheetButtons) _eyesClosedButton(),
+                              if (!_advanced && !_standard && !_toolHasSheetButtons) _paperButton(),
                             ],
                           ),
                         ),
@@ -1664,6 +1679,7 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
           spacing: 2,
           children: [
             action(Icons.close, 'Close', _close),
+            if (_standard) _topPaperButton(),
             _voiceNoteButton(),
             action(Icons.undo, 'Undo', _canUndo ? _onUndo : null),
             action(Icons.redo, 'Redo', _canRedo ? _onRedo : null),

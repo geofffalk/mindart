@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:mindart_flutter/config/flavor.dart';
 import 'package:mindart_flutter/models/brush_settings.dart';
 import 'package:mindart_flutter/models/paper.dart';
 import 'package:mindart_flutter/screens/paint_screen.dart';
@@ -89,5 +90,17 @@ void main() {
       if (c != null) seen.add((c.b * 255).round());
     }
     expect(seen.length, greaterThan(2));
+  });
+
+  testWidgets('Inner Lands, Standard: the paper in the top bar, no Eyes closed', (tester) async {
+    Flavor.debugOverride = AppFlavor.innerlands;
+    addTearDown(() => Flavor.debugOverride = null);
+    await _open(tester);
+    expect(find.byKey(const ValueKey('paper-top')), findsOneWidget);
+    expect(find.descendant(of: find.byType(AppBar), matching: find.byKey(const ValueKey('paper-top'))), findsOneWidget);
+    expect(find.text('Eyes closed'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('paper-top')));
+    await tester.pumpAndSettle();
+    expect(find.text('Watercolour paper'), findsOneWidget);
   });
 }

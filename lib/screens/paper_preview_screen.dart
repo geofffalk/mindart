@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../services/database_service.dart';
 import '../services/meditation_service.dart';
 import '../services/settings_service.dart';
+import '../widgets/geodesic.dart';
 import '../widgets/path_animation.dart';
 
 /// Temporary (Inner Lands): the Paper look to judge before it goes into the
@@ -41,9 +42,9 @@ class _PaperPreviewScreenState extends State<PaperPreviewScreen> with SingleTick
   ui.Image? _map;
   /// Soft part masks (head, trunk, legs, arms) and their pixels, to find
   /// the part a tap is in.
-  ui.Image? _partsA, _partsB;
-  ByteData? _partsPxA, _partsPxB;
-  int _part = -1;
+  /// The body (for a pool spreading through it) and the pool's distances.
+  GeodesicField? _field;
+  ui.Image? _distances;
 
   // "Let go": a drawing (the newest in the Journal, or a sample) and its
   // colours blurred, for the wash it runs into
@@ -137,18 +138,13 @@ class _PaperPreviewScreenState extends State<PaperPreviewScreen> with SingleTick
       return (await (await ui.instantiateImageCodec(d.buffer.asUint8List())).getNextFrame()).image;
     }
 
-    final a = await image('parts_${_who}_a');
-    final b = await image('parts_${_who}_b');
-    final pa = await a.toByteData(format: ui.ImageByteFormat.rawRgba);
-    final pb = await b.toByteData(format: ui.ImageByteFormat.rawRgba);
-    if (!mounted) return;
+    final px = await map.toByteData(format: ui.ImageByteFormat.rawRgba);
+    if (!mounted || px == null) return;
     setState(() {
       _outline = outline;
       _map = map;
-      _partsA = a;
-      _partsB = b;
-      _partsPxA = pa;
-      _partsPxB = pb;
+      _field = GeodesicField.fromRgba(px, map.width, map.height);
+      _distances = null;
     });
   }
 
@@ -187,12 +183,17 @@ class _PaperPreviewScreenState extends State<PaperPreviewScreen> with SingleTick
                         onTapDown: (d) {
                           if (_wash != _Wash.pool) return;
                           final at = d.localPosition / scale;
-                          final part = _partAt(at);
-                          if (part < 0) return; // not on the body
-                          setState(() {
-                            _poolAt = at;
-                            _part = part;
-                            _poolSince = _time.value;
+                          final f = _field;
+                          if (f == null) return;
+                          final g = Offset(at.dx / 580 * f.width, at.dy / 756 * f.height);
+                          if (!f.contains(g.dx, g.dy)) return; // not on the body
+                          f.from(g.dx, g.dy).then((img) {
+                            if (!mounted) return;
+                            setState(() {
+                              _poolAt = at;
+                              _distances = img;
+                              _poolSince = _time.value;
+                            });
                           });
                         },
                         // one layer: the wash multiplies onto the paper and the figure under it
@@ -230,7 +231,7 @@ class _PaperPreviewScreenState extends State<PaperPreviewScreen> with SingleTick
                                   dotted: true,
                                   pencil: true,
                                 ),
-                              if (_wash != _Wash.release && _program != null && _map != null && _partsA != null)
+                              if (_wash != _Wash.release && _program != null && _map != null)
                                 CustomPaint(
                                   painter: _WashPainter(
                                     program: _program!,
@@ -240,9 +241,7 @@ class _PaperPreviewScreenState extends State<PaperPreviewScreen> with SingleTick
                                     colours: _pigments[_pigment]!,
                                     poolAt: _poolAt == null ? null : _poolAt! * scale,
                                     poolSince: _poolSince,
-                                    part: _part,
-                                    partsA: _partsA!,
-                                    partsB: _partsB!,
+                                    distances: _distances,
                                   ),
                                 ),
                             ],
@@ -259,25 +258,6 @@ class _PaperPreviewScreenState extends State<PaperPreviewScreen> with SingleTick
         ),
       ),
     );
-  }
-
-  /// The part (0-5: head, trunk, left leg, right leg, left arm, right arm)
-  /// at [p] in the 580 x 756 frame, or -1 off the body.
-  int _partAt(Offset p) {
-    final a = _partsA, pa = _partsPxA, pb = _partsPxB;
-    if (a == null || pa == null || pb == null) return -1;
-    final x = (p.dx / 580 * a.width).floor(), y = (p.dy / 756 * a.height).floor();
-    if (x < 0 || y < 0 || x >= a.width || y >= a.height) return -1;
-    final i = (y * a.width + x) * 4;
-    final v = [pa.getUint8(i), pa.getUint8(i + 1), pa.getUint8(i + 2), pb.getUint8(i), pb.getUint8(i + 1), pb.getUint8(i + 2)];
-    var best = -1, most = 60;
-    for (var k = 0; k < 6; k++) {
-      if (v[k] > most) {
-        most = v[k];
-        best = k;
-      }
-    }
-    return best;
   }
 
   Widget _chip(String label, bool on, VoidCallback tap) => Padding(
@@ -334,8 +314,7 @@ class _WashPainter extends CustomPainter {
   final (Color, Color) colours;
   final Offset? poolAt;
   final double poolSince;
-  final int part;
-  final ui.Image partsA, partsB;
+  final ui.Image? distances;
 
   _WashPainter({
     required this.program,
@@ -345,9 +324,7 @@ class _WashPainter extends CustomPainter {
     required this.colours,
     required this.poolAt,
     required this.poolSince,
-    required this.part,
-    required this.partsA,
-    required this.partsB,
+    required this.distances,
   }) : super(repaint: time);
 
   @override
@@ -387,13 +364,9 @@ class _WashPainter extends CustomPainter {
     f(-1); // no region band
     f(-1);
     f(0); // settled (the look to judge)
-    // which part the pool stays in
-    for (var k = 0; k < 6; k++) {
-      f(k == part ? 1 : 0);
-    }
+    f(GeodesicField.maxDistance * size.width / map.width);
     shader.setImageSampler(0, map, filterQuality: FilterQuality.medium);
-    shader.setImageSampler(1, partsA, filterQuality: FilterQuality.medium);
-    shader.setImageSampler(2, partsB, filterQuality: FilterQuality.medium);
+    shader.setImageSampler(1, distances ?? map, filterQuality: FilterQuality.medium);
     canvas.drawRect(
       Offset.zero & size,
       Paint()

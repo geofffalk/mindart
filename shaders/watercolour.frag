@@ -26,11 +26,11 @@ uniform float uStrength; // overall depth of colour (0..1)
 uniform vec2 uBand;      // region: its window on the route (Body Scan); x < 0 = off
 uniform float uLive;     // 0 = a settled wash (rim, grain); 1 = wet and always moving (the meditations:
                          //   never a still stain over the place someone is feeling into)
-uniform vec3 uPartA;     // pool: which part it stays in (one-hot over the
-uniform vec3 uPartB;     //   part maps' channels; all 0 = anywhere)
+uniform float uDistScale; // pool: canvas pixels per unit of the distance map's red
 uniform sampler2D uMap;
-uniform sampler2D uPartsA; // soft part masks: head, trunk, leg on the left
-uniform sampler2D uPartsB; //   leg on the right, arm on the left, arm on the right
+uniform sampler2D uDist;   // pool: how far each point is from it, through the body
+                           //   (GeodesicField: it spreads evenly through the body,
+                           //   never across a gap)
 
 out vec4 fragColor;
 
@@ -101,20 +101,10 @@ void main() {
     want = max(want, lead * tail);
   }
   if (uPool.z > 0.0) {
-    // in a leg or an arm the wash runs along the limb, as paint would
-    float limb = uPartA.z + uPartB.x + uPartB.y + uPartB.z;
-    vec2 off = frag - uPool.xy;
-    off.y *= limb > 0.5 ? 0.7 : 1.0;
-    // and its edge wanders, never a clean circle
-    float d = length(off) / uPool.z + (warp.x - 0.5) * 0.5 + (warp.y - 0.5) * 0.3;
+    // how far through the body from where it was put (not straight across
+    // gaps), its edge wandering, never a clean line
+    float d = texture(uDist, uv).r * uDistScale / uPool.z + (warp.x - 0.5) * 0.5 + (warp.y - 0.5) * 0.3;
     float pool = 1.0 - smoothstep(0.55, 1.0, d);
-    // only in the part it was put in (a leg, never the other leg or the
-    // hand beside it), a little bleed where that part joins the body
-    if (dot(uPartA, uPartA) + dot(uPartB, uPartB) > 0.0) {
-      float part = dot(texture(uPartsA, uv).rgb, uPartA) + dot(texture(uPartsB, uv).rgb, uPartB);
-      // the edge wanders with the paint instead of following the map
-      pool *= smoothstep(0.35 - 0.2 * uLive, 0.75 + 0.15 * uLive, part + (warp.x - 0.5) * 0.9 + (warp.y - 0.5) * 0.5);
-    }
     want = max(want, pool);
   }
 
