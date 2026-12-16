@@ -18,7 +18,7 @@ void main() {
       expect(file.existsSync(), isTrue, reason: m.assetPath);
       final med = Meditation.fromJson(jsonDecode(file.readAsStringSync()) as Map<String, dynamic>);
       expect(med.segments, isNotEmpty, reason: m.title);
-      expect(['route', 'regions', 'choose', 'mandala'], contains(med.look.figure), reason: '${m.title}: look.figure');
+      expect(['route', 'regions', 'choose', 'mandala', 'horizon'], contains(med.look.figure), reason: '${m.title}: look.figure');
       for (final step in med.segments) {
         if (step.look.area != null) {
           expect(BodyAreas.of(step.look.area), isNotNull, reason: '${m.title}: area ${step.look.area}');

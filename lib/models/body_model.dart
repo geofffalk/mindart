@@ -2,6 +2,16 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:ui' show Offset;
 
+/// Keeping something inside one part of the body on a frame (frame pixels):
+/// cut away [cut]'s triangles, keep to [keep]'s (if given), and to the band
+/// of screen height [band] (top, bottom).
+class PartMask {
+  final List<List<Offset>> cut;
+  final List<List<Offset>>? keep;
+  final (double, double)? band;
+  const PartMask({this.cut = const [], this.keep, this.band});
+}
+
 /// A point in body space: metres, z up from the soles, turning about z.
 class Vec3 {
   final double x, y, z;
@@ -54,6 +64,143 @@ class BodyModel {
     }
     return math.max(0.05, r * 0.5);
   }();
+
+  // ---------------------------------------------------------- body parts
+
+  /// Each vertex's part of the body: 'head' (and neck), 'torso', 'armL',
+  /// 'armR', 'legL', 'legR' ('L' = -x). Arms: traced from each fingertip
+  /// along the mesh as far as the gap between arm and torso (measured where
+  /// the arms hang clear of the body, 0.58-0.72 of the height); legs: below
+  /// the crotch, by side; head: above the neck (0.835 of the height).
+  /// (The man's mesh has a stray vertex far out at x 2.3 m: ignored.)
+  late final List<String> vertexParts = () {
+    final n = vertices.length;
+    final parts = List.filled(n, 'torso');
+    final neck = neckZ;
+    final crotch = crotchZ;
+    final neighbours = List.generate(n, (_) => <int>{});
+    for (final t in triangles) {
+      for (var i = 0; i < 3; i++) {
+        neighbours[t[i]]
+          ..add(t[(i + 1) % 3])
+          ..add(t[(i + 2) % 3]);
+      }
+    }
+    for (final side in [-1.0, 1.0]) {
+      // the gap between torso and arm on this side
+      final xs = [
+        for (final v in vertices)
+          if (v.x * side > 0 && v.x.abs() < 0.8 && v.z > 0.58 * top && v.z < 0.72 * top) v.x.abs(),
+      ]..sort();
+      var gapX = 0.2, widest = 0.0;
+      for (var i = 1; i < xs.length; i++) {
+        final g = xs[i] - xs[i - 1];
+        // (between torso and arm: the man's right arm hangs close, and its own
+        // vertices have wider gaps further out)
+        final mid = (xs[i] + xs[i - 1]) / 2;
+        if (mid > 0.12 && mid < 0.26 && g > widest) {
+          widest = g;
+          gapX = (xs[i] + xs[i - 1]) / 2;
+        }
+      }
+      // the fingertip: furthest out on this side
+      var tip = -1;
+      for (var i = 0; i < n; i++) {
+        final v = vertices[i];
+        if (v.x.abs() > 0.8 || v.x * side <= 0 || v.z < crotch || v.z > neck) continue;
+        if (tip < 0 || v.x.abs() > vertices[tip].x.abs()) tip = i;
+      }
+      if (tip < 0) continue;
+      final arm = side < 0 ? 'armL' : 'armR';
+      final stack = [tip];
+      parts[tip] = arm;
+      while (stack.isNotEmpty) {
+        for (final j in neighbours[stack.removeLast()]) {
+          final v = vertices[j];
+          // (up at the shoulder, where arm and chest meet, only the outer
+          // part: the chest's sides stay torso)
+          final limit = v.z > 0.72 * top ? gapX + 0.05 : gapX;
+          if (parts[j] == arm || v.x.abs() <= limit || v.x.abs() > 0.8 || v.z > neck) continue;
+          parts[j] = arm;
+          stack.add(j);
+        }
+      }
+    }
+    for (var i = 0; i < n; i++) {
+      final v = vertices[i];
+      if (parts[i] != 'torso') continue;
+      if (v.z > neck) {
+        parts[i] = 'head';
+      } else if (v.z < crotch) {
+        parts[i] = v.x < 0 ? 'legL' : 'legR';
+      }
+    }
+    return parts;
+  }();
+
+  /// The neck (where the head part begins) and the crotch (where the legs
+  /// end), metres above the soles.
+  late final double neckZ = 0.835 * top;
+  late final double crotchZ = () {
+    // the lowest point of the body near the middle
+    var crotch = 0.45 * top;
+    for (final v in vertices) {
+      if (v.x.abs() < 0.03 && v.z > 0.25 * top && v.z < 0.6 * top && v.z < crotch) crotch = v.z;
+    }
+    return crotch;
+  }();
+
+  /// How to keep something inside [part] on the frame at [angle]: the
+  /// triangles of the parts to cut away (the arms; for a leg, the other
+  /// leg too), the part's own triangles to keep to (an arm), and the band of
+  /// screen height it lies in (frame pixels: torso between neck and crotch,
+  /// head above the neck, legs below the crotch; null: any).
+  PartMask partMask(String part, double angle) {
+    List<List<Offset>> of(Set<String> parts) => [
+          for (var i = 0; i < triangles.length; i++)
+            if (parts.contains(triangleParts[i])) [for (final k in triangles[i]) project(vertices[k], angle).at],
+        ];
+    double y(double z) => project(Vec3(0, 0, z), angle).at.dy;
+    const arms = {'armL', 'armR'};
+    return switch (part) {
+      'torso' => PartMask(cut: of(arms), band: (y(neckZ), y(crotchZ))),
+      'head' => PartMask(cut: of(arms), band: (double.negativeInfinity, y(neckZ))),
+      'legL' => PartMask(cut: of({...arms, 'legR'}), band: (y(crotchZ), double.infinity)),
+      'legR' => PartMask(cut: of({...arms, 'legL'}), band: (y(crotchZ), double.infinity)),
+      _ => PartMask(keep: of({part})),
+    };
+  }
+
+  /// Each triangle's part: most of its corners'.
+  late final List<String> triangleParts = [
+    for (final t in triangles)
+      () {
+        final a = vertexParts[t[0]], b = vertexParts[t[1]], c = vertexParts[t[2]];
+        return a == b || a == c ? a : (b == c ? b : a);
+      }(),
+  ];
+
+  /// The part of the body [p] (inside it) is in: its nearest vertex's.
+  String partAt(Vec3 p) {
+    var best = 0, d = double.infinity;
+    for (var i = 0; i < vertices.length; i++) {
+      final q = vertices[i] - p;
+      final dd = q.dot(q);
+      if (dd < d) {
+        d = dd;
+        best = i;
+      }
+    }
+    return vertexParts[best];
+  }
+
+  /// [part]'s triangles on the frame at [angle] (frame pixels), front and
+  /// back alike (the glass is see-through): to keep something inside that
+  /// part only.
+  List<List<Offset>> partOutline(String part, double angle) => [
+        for (var i = 0; i < triangles.length; i++)
+          if (triangleParts[i] == part) [for (final k in triangles[i]) project(vertices[k], angle).at],
+      ];
 
   BodyModel({
     required this.width,

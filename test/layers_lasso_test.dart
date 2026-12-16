@@ -159,10 +159,16 @@ void main() {
     expect(st.layers, hasLength(2));
   });
 
-  testWidgets('Advanced shows Select and Layers; the Layers panel fits a small phone', (tester) async {
+  testWidgets('Advanced: More opens Select, Layers, Paper and Eyes closed; the Layers panel fits a small phone',
+      (tester) async {
     await open(tester, size: const Size(360 * 2.75, 640 * 2.75));
-    expect(find.byTooltip('Select'), findsOneWidget);
-    await tester.tap(find.byTooltip('Layers'));
+    expect(find.text('Select'), findsNothing, reason: 'folded away until More is tapped');
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    for (final item in ['Select', 'Layers', 'Paper', 'Eyes closed']) {
+      expect(find.text(item), findsOneWidget, reason: item);
+    }
+    await tester.tap(find.text('Layers'));
     await tester.pumpAndSettle();
     expect(find.text('New layer'), findsOneWidget);
     await tester.tap(find.text('New layer'));
@@ -180,8 +186,9 @@ void main() {
       home: PaintScreen(meditationId: 1, meditationTitle: 't', sessionTime: 1, drawingIndex: 0, level: DrawingLevel.standard),
     ));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Select'), findsNothing);
-    expect(find.byTooltip('Layers'), findsNothing);
+    expect(find.byTooltip('More'), findsNothing);
+    expect(find.text('Select'), findsNothing);
+    expect(find.text('Layers'), findsNothing);
   });
 
   testWidgets('a mask drawn with the brush nib hides completely', (tester) async {
@@ -198,7 +205,9 @@ void main() {
   testWidgets('Layers panel: Add mask, the mask picture, Delete mask (undoable)', (tester) async {
     final (st, r) = await open(tester);
     await stroke(tester, r.center - const Offset(100, 0), const Offset(200, 0), size: 20);
-    await tester.tap(find.byTooltip('Layers'));
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Layers'));
     await tester.pumpAndSettle();
     expect(find.text('Add mask'), findsOneWidget);
     expect(find.bySemanticsLabel('Layer 1 mask: edit it'), findsNothing);
@@ -214,7 +223,9 @@ void main() {
     await tester.dragFrom(r.center - const Offset(0, 60), const Offset(0, 120));
     await tester.pump(const Duration(milliseconds: 700));
     expect(find.text('Editing mask'), findsOneWidget); // the label on the canvas
-    await tester.tap(find.byTooltip('Layers'));
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Layers'));
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('Layer 1 mask: edit it'), findsOneWidget);
     await tester.tap(find.text('Stop editing mask'));

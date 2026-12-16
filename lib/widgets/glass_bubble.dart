@@ -141,74 +141,7 @@ class _BubblePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (fade <= 0) return;
     final glass = (1 - starness) * fade;
-    if (glass > 0.01 && r > 1) {
-      final circle = Rect.fromCircle(center: c, radius: r);
-      // a soft glow round it
-      canvas.drawCircle(
-        c,
-        r * 1.35,
-        Paint()
-          ..shader = RadialGradient(colors: [
-            const Color(0xFF9FD8FF).withValues(alpha: 0.22 * glass),
-            const Color(0xFF9FD8FF).withValues(alpha: 0),
-          ], stops: const [0.6, 1]).createShader(Rect.fromCircle(center: c, radius: r * 1.35)),
-      );
-      // inside: a faint tint, and the drawing
-      canvas.save();
-      canvas.clipPath(Path()..addOval(circle));
-      canvas.drawRect(circle, Paint()..color = const Color(0xFF0F1622).withValues(alpha: 0.72 * glass));
-      final iw = image.width.toDouble(), ih = image.height.toDouble();
-      final fit = math.min(r * 1.5 / iw, r * 1.5 / ih);
-      final dst = Rect.fromCenter(center: c, width: iw * fit, height: ih * fit);
-      canvas.drawImageRect(
-        image,
-        Rect.fromLTWH(0, 0, iw, ih),
-        dst,
-        Paint()
-          ..filterQuality = FilterQuality.medium
-          ..color = Color.fromRGBO(255, 255, 255, glass),
-      );
-      // the glass: clear in the middle, brighter towards the rim
-      canvas.drawCircle(
-        c,
-        r,
-        Paint()
-          ..shader = RadialGradient(colors: [
-            const Color(0x00FFFFFF),
-            const Color(0x00FFFFFF),
-            const Color(0xFFBFE6FF).withValues(alpha: 0.18 * glass),
-            const Color(0xFFE8F6FF).withValues(alpha: 0.45 * glass),
-          ], stops: const [0, 0.62, 0.88, 1]).createShader(circle),
-      );
-      canvas.restore();
-      // the rim, and a highlight up on the left, a smaller one low right
-      canvas.drawCircle(
-        c,
-        r,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = math.max(1, r * 0.012)
-          ..color = Colors.white.withValues(alpha: 0.5 * glass),
-      );
-      void highlight(Offset at, double w, double h, double angle, double alpha) {
-        canvas.save();
-        canvas.translate(at.dx, at.dy);
-        canvas.rotate(angle);
-        final rect = Rect.fromCenter(center: Offset.zero, width: w, height: h);
-        canvas.drawOval(
-          rect,
-          Paint()
-            ..shader = RadialGradient(colors: [
-              Colors.white.withValues(alpha: alpha * glass),
-              Colors.white.withValues(alpha: 0),
-            ]).createShader(rect),
-        );
-        canvas.restore();
-      }
-
-      highlight(c + Offset(-r * 0.42, -r * 0.5), r * 0.62, r * 0.3, -0.6, 0.7);
-      highlight(c + Offset(r * 0.5, r * 0.55), r * 0.3, r * 0.12, -0.6, 0.35);
-    }
+    if (glass > 0.01 && r > 1) paintGlassBubble(canvas, image, c, r, glass);
     // becoming a star
     if (starness > 0) {
       // bright as it arrives, settling to a star like the others
@@ -234,3 +167,75 @@ class _BubblePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _BubblePainter o) => true;
 }
+
+/// A drawing held in a glass sphere at [c], radius [r]: a soft glow, the
+/// drawing inside on a faint dark tint, the glass brighter towards its rim,
+/// and highlights (Balloon's bubble; Envision's drawings).
+void paintGlassBubble(Canvas canvas, ui.Image image, Offset c, double r, [double glass = 1]) {
+    final circle = Rect.fromCircle(center: c, radius: r);
+    // a soft glow round it
+    canvas.drawCircle(
+      c,
+      r * 1.35,
+      Paint()
+        ..shader = RadialGradient(colors: [
+          const Color(0xFF9FD8FF).withValues(alpha: 0.22 * glass),
+          const Color(0xFF9FD8FF).withValues(alpha: 0),
+        ], stops: const [0.6, 1]).createShader(Rect.fromCircle(center: c, radius: r * 1.35)),
+    );
+    // inside: a faint tint, and the drawing
+    canvas.save();
+    canvas.clipPath(Path()..addOval(circle));
+    canvas.drawRect(circle, Paint()..color = const Color(0xFF0F1622).withValues(alpha: 0.72 * glass));
+    final iw = image.width.toDouble(), ih = image.height.toDouble();
+    final fit = math.min(r * 1.5 / iw, r * 1.5 / ih);
+    final dst = Rect.fromCenter(center: c, width: iw * fit, height: ih * fit);
+    canvas.drawImageRect(
+      image,
+      Rect.fromLTWH(0, 0, iw, ih),
+      dst,
+      Paint()
+        ..filterQuality = FilterQuality.medium
+        ..color = Color.fromRGBO(255, 255, 255, glass),
+    );
+    // the glass: clear in the middle, brighter towards the rim
+    canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..shader = RadialGradient(colors: [
+          const Color(0x00FFFFFF),
+          const Color(0x00FFFFFF),
+          const Color(0xFFBFE6FF).withValues(alpha: 0.18 * glass),
+          const Color(0xFFE8F6FF).withValues(alpha: 0.45 * glass),
+        ], stops: const [0, 0.62, 0.88, 1]).createShader(circle),
+    );
+    canvas.restore();
+    // the rim, and a highlight up on the left, a smaller one low right
+    canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = math.max(1, r * 0.012)
+        ..color = Colors.white.withValues(alpha: 0.5 * glass),
+    );
+    void highlight(Offset at, double w, double h, double angle, double alpha) {
+      canvas.save();
+      canvas.translate(at.dx, at.dy);
+      canvas.rotate(angle);
+      final rect = Rect.fromCenter(center: Offset.zero, width: w, height: h);
+      canvas.drawOval(
+        rect,
+        Paint()
+          ..shader = RadialGradient(colors: [
+            Colors.white.withValues(alpha: alpha * glass),
+            Colors.white.withValues(alpha: 0),
+          ]).createShader(rect),
+      );
+      canvas.restore();
+    }
+
+    highlight(c + Offset(-r * 0.42, -r * 0.5), r * 0.62, r * 0.3, -0.6, 0.7);
+    highlight(c + Offset(r * 0.5, r * 0.55), r * 0.3, r * 0.12, -0.6, 0.35);
+  }

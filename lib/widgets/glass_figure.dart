@@ -233,6 +233,16 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
   /// The last region band shown, kept while its mist fades out.
   late (double, double)? _band = widget.band;
 
+  // moving from one area to another: the old area's mist fades out as the
+  // new one fades in (no jump between steps)
+  (double, double)? _prevBand;
+  Color _prevA = const Color(0x00000000), _prevB = const Color(0x00000000);
+  double _prevFill = 0;
+  Color _lastA = const Color(0x00000000), _lastB = const Color(0x00000000);
+  double _lastFill = 0;
+  late final AnimationController _bandFade =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 1400), value: 1);
+
   ui.FragmentShader? _shader;
   ui.FragmentShader? _orb; // the sphere: swirling blue mist (mist_orb.frag)
   ui.FragmentShader? _dissolve; // letting go: a drawing dissolving into mist (dissolve.frag)
@@ -250,7 +260,6 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
   /// Runs for 10 minutes: its value x 600 = seconds held.
   late final AnimationController _grow =
       AnimationController(vsync: this, duration: const Duration(minutes: 10));
-  double get _heldSecs => _grow.value * 600;
   Offset? _downAt;
   bool _pressing = false;
   bool _dragging = false;
@@ -268,19 +277,30 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
 
   /// Mind Art's press-and-hold growth (16 -> 120 px on a ~1.7 m figure
   /// about 1400 px tall, eased) in body terms.
+  // Pressing and holding (user): held still, the mist swells out to its
+  // largest and shrinks back to its smallest, round and round; slid away
+  // from where it was pressed (any way), the size holds and the colour moves
+  // through the spectrum, faster the further the finger is; back on the
+  // spot, the swelling and shrinking carries on. Let go: that size and colour.
+  double _sizePhase = 0; // 0 smallest, 0.5 largest, 1 smallest again...
+  double _colourSecs = 0; // time spent moving through the colours
+  double _slide = 0; // how far the finger is from where it pressed (px)
+  static const _slideFrom = 24.0;
+
   double get _radius {
     final o = widget.orb;
-    return 0.02 + (o.size - 0.02) * Curves.easeOut.transform((_heldSecs / o.growSeconds).clamp(0.0, 1.0));
+    final k = 0.5 - 0.5 * math.cos(2 * math.pi * _sizePhase);
+    return 0.02 + (o.size - 0.02) * k;
   }
 
-  /// The growing orb's colour, while held (its own until fully grown).
-  Color get _heldColour =>
-      HoldColour.at(widget.orb.colours.first, _heldSecs, growSeconds: widget.orb.growSeconds, cycle: widget.orb.cycleSeconds);
+  /// The held orb's colour: its own, until the finger slides.
+  Color get _heldColour => HoldColour.at(widget.orb.colours.first, widget.orb.growSeconds + _colourSecs,
+      growSeconds: widget.orb.growSeconds, cycle: widget.orb.cycleSeconds);
 
-  /// The growing orb's three colours: its own until it starts changing.
+  /// The held orb's three colours: its own until it starts changing.
   List<Color> get _heldColours {
     final base = widget.orb.colours;
-    final t = _heldSecs - widget.orb.growSeconds;
+    final t = _colourSecs;
     if (t <= 0) return base;
     final k = (t / 1.0).clamp(0.0, 1.0); // eased into its own colours
     final own = GlassMark.orbColours(_heldColour);
@@ -314,6 +334,15 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
     final target = _pressing || !widget.turning ? 0.0 : 1.0;
     _speed += (target - _speed) * (1 - math.exp(-dt * (_pressing ? 12 : 1.5)));
     _spin += dt * _speed * widget.frames / (widget.turn.inMicroseconds / 1e6);
+    if (_growing) {
+      if (_slide > _slideFrom && widget.cyclesColour && widget.orb.holdCycles) {
+        // further from the spot: through the colours faster (up to 3x)
+        _colourSecs += dt * (0.6 + 2.4 * ((_slide - _slideFrom) / 160).clamp(0.0, 1.0));
+      } else {
+        // largest after growSeconds, smallest again after twice that
+        _sizePhase += dt / (2 * widget.orb.growSeconds);
+      }
+    }
     setState(() => _elapsed = e);
   }
 
@@ -329,7 +358,16 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
   @override
   void didUpdateWidget(GlassFigure old) {
     super.didUpdateWidget(old);
-    if (widget.band != null) _band = widget.band;
+    if (widget.band != null && widget.band != _band) {
+      if (_band != null && _lastFill > 0.01) {
+        _prevBand = _band;
+        _prevA = _lastA;
+        _prevB = _lastB;
+        _prevFill = _lastFill;
+        _bandFade.forward(from: 0);
+      }
+      _band = widget.band;
+    }
     if (widget.ground != old.ground) widget.ground ? _groundFade.forward() : _groundFade.reverse();
     if (widget.groundGlow != old.groundGlow) _groundGlow.animateTo(widget.groundGlow, curve: Curves.easeInOut);
     if (old.fill != widget.fill) {
@@ -353,6 +391,7 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
   @override
   void dispose() {
     _ticker.dispose();
+    _bandFade.dispose();
     _fill.dispose();
     _grow.dispose();
     _zoom.dispose();
@@ -495,6 +534,9 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
       final p = body.inside(c.topLeft + _downAt! * (c.width / size.width), body.angleAt(_shown), depth: widget.orb.depth);
       if (p == null) return; // off the body
       _chosenFrame = _shown;
+      _sizePhase = 0;
+      _colourSecs = 0;
+      _slide = 0;
       setState(() {
         _sphere = p;
         _growing = true;
@@ -505,6 +547,11 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
 
   void _move(PointerMoveEvent e) {
     if (_downAt == null) return;
+    // holding the orb: sliding changes its colour (not the turn)
+    if (_growing) {
+      _slide = (e.localPosition - _downAt!).distance;
+      return;
+    }
     if (!_dragging && !_grow.isAnimating && (e.localPosition - _downAt!).distance > 10) {
       _dragging = true;
       _holdTimer?.cancel();
@@ -551,6 +598,9 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
     final sphere = _chosen;
     final body = _body;
     final sp = sphere != null && body != null ? body.project(sphere, body.angleAt(_shown)) : null;
+    // the chosen place stays in its own part of the body (user: an orb in
+    // the middle doesn't spread into an arm, nor one in a leg into the other)
+    PartMask? partOf(Vec3 p) => body?.partMask(body.partAt(p), body.angleAt(_shown));
     final level = widget.sphereLevel;
     if (level != null) {
       final c = widget.crop ?? Offset.zero & widget.frameSize;
@@ -596,9 +646,19 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
         onPointerUp: _up,
         onPointerCancel: _up,
         child: AnimatedBuilder(
-          animation: Listenable.merge([_fill, _grow, _zoom, _sphereShown, _groundFade, _groundGlow]),
-          builder: (_, __) => CustomPaint(
+          animation: Listenable.merge([_fill, _grow, _zoom, _sphereShown, _groundFade, _groundGlow, _bandFade]),
+          builder: (_, __) {
+            final fill = _route ? (_progress == null ? 0.0 : 1.0) : _fill.value * (mist?.$3 ?? 1);
+            final colourA = mist?.$1 ?? widget.mistA, colourB = mist?.$2 ?? widget.mistB;
+            final fading = !_route && _prevBand != null && _bandFade.value < 1;
+            if (!_route) {
+              _lastA = colourA;
+              _lastB = colourB;
+              _lastFill = fill;
+            }
+            return CustomPaint(
             painter: _GlassFigurePainter(
+              prevMist: fading ? (_prevBand!, _prevA, _prevB, _prevFill * (1 - _bandFade.value)) : null,
               glassA: _images[_glass(a)],
               glassB: _images[_glass(b)],
               mapA: _hasMaps ? _images[_map(a)] : null,
@@ -608,12 +668,12 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
               orb: _orb,
               dissolve: _dissolve,
               time: _elapsed.inMicroseconds / 1e6,
-              fill: _route ? (_progress == null ? 0 : 1) : _fill.value * (mist?.$3 ?? 1),
+              fill: fading ? fill * _bandFade.value : fill,
               progress: _route ? (_progress ?? 0) : null,
               // (travelling mist: no area window)
               band: _route ? null : _band,
-              mistA: mist?.$1 ?? widget.mistA,
-              mistB: mist?.$2 ?? widget.mistB,
+              mistA: colourA,
+              mistB: colourB,
               frameWidth: widget.frameSize.width,
               frameHeight: widget.frameSize.height,
               crop: widget.crop,
@@ -622,6 +682,7 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
               sphereColor: widget.sphereColor,
               breath: breath,
               roots: roots,
+              spherePart: sphere == null ? null : partOf(sphere),
               moons: moons,
               sphereColours: _growing && widget.cyclesColour && widget.orb.holdCycles
                   ? _heldColours
@@ -629,11 +690,11 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
                       ? GlassMark.orbColours(flow.placeColour)
                       : widget.sphereColours ?? widget.orb.colours,
               marks: [
-                ...placed,
+                for (final (at, r, colours, clip) in placed) (at, r, colours, clip, null),
                 if (body != null)
                   for (final m in widget.marks)
                     (body.project(m.at, body.angleAt(_shown)), m.radius, GlassMark.orbColours(m.colour),
-                        !(m.at.z > body.top * 0.93)),
+                        !(m.at.z > body.top * 0.93), partOf(m.at)),
               ],
               drawing: dp == null ? null : widget.drawing,
               drawingAt: dp,
@@ -657,7 +718,8 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
               groundLevel: widget.groundLevel,
               groundSpan: outer.maxWidth.isFinite ? outer.maxWidth : 0,
             ),
-          ),
+          );
+          },
         ),
       ),
     ));
@@ -681,9 +743,14 @@ class _GlassFigurePainter extends CustomPainter {
   final Color sphereColor;
   final List<Color> sphereColours;
   /// Feelings' orbs: where, how big, their colours, kept inside the body.
-  final List<(Projected, double, List<Color>, bool)> marks;
+  final List<(Projected, double, List<Color>, bool, PartMask?)> marks;
+  /// The chosen place's part of the body on this frame: the orb stays
+  /// inside it.
+  final PartMask? spherePart;
   final BreathFrame? breath;
   final BreathFrame? roots;
+  /// The previous area's mist, fading out (band, colours, strength).
+  final ((double, double), Color, Color, double)? prevMist;
   /// Moons: where, how big (metres), their colours (light, mid, dark).
   final List<(Projected, double, List<Color>)> moons;
   final double sphereOpacity;
@@ -729,6 +796,8 @@ class _GlassFigurePainter extends CustomPainter {
     required this.marks,
     this.breath,
     this.roots,
+    this.spherePart,
+    this.prevMist,
     this.moons = const [],
     required this.sphereOpacity,
     required this.sphereClipped,
@@ -935,8 +1004,8 @@ class _GlassFigurePainter extends CustomPainter {
     final rt = roots;
     if (rt != null) _paintBreath(canvas, size, rt);
     _paintFigure(canvas, size);
-    for (final (at, radius, colours, clipped) in marks) {
-      _orbAt(canvas, size, at, radius, colours, colours.first, 1, clipped);
+    for (final (at, radius, colours, clipped, part) in marks) {
+      _inPart(canvas, size, clipped ? part : null, () => _orbAt(canvas, size, at, radius, colours, colours.first, 1, clipped));
     }
     if (sp != null && sphereOpacity > 0.001) _sphere(canvas, size, sp);
     for (final (at, radius, colours) in moons) {
@@ -1120,6 +1189,8 @@ class _GlassFigurePainter extends CustomPainter {
     // the mist, glowing within it: screen-blended over the glass, so the
     // glass's own shading and edges still show through the mist
     final route = progress;
+    final prev = prevMist;
+    if (prev != null && prev.$4 > 0.001) _mist(canvas, size, prev.$4, prev.$1, prev.$2, prev.$3, null);
     if (route == null || route > 0) _mist(canvas, size, fill, band, mistA, mistB, route);
   }
 
@@ -1160,8 +1231,74 @@ class _GlassFigurePainter extends CustomPainter {
 
   /// The sphere: an orb of moving blue mist (as the breathing form), glowing
   /// within the glass; dimmer when it's on the far side of the body.
-  void _sphere(Canvas canvas, Size size, Projected sp) =>
-      _orbAt(canvas, size, sp, sphereRadius, sphereColours, sphereColor, sphereOpacity, sphereClipped);
+  void _sphere(Canvas canvas, Size size, Projected sp) => _inPart(canvas, size, sphereClipped ? spherePart : null,
+      () => _orbAt(canvas, size, sp, sphereRadius, sphereColours, sphereColor, sphereOpacity, sphereClipped));
+
+  /// Draws [draw] kept inside its part of the body, with soft edges: the
+  /// other parts cut away (blurred, so the coarse body model's triangles
+  /// don't show), and faded out beyond the part's band of height.
+  void _inPart(Canvas canvas, Size size, PartMask? part, void Function() draw) {
+    if (part == null) return draw();
+    final k = size.width / frameWidth;
+    Path triangles(List<List<Offset>> ts) {
+      final path = Path();
+      for (final t in ts) {
+        // all wound the same way, so front and back triangles add up
+        final a = t[0] * k, b = t[1] * k, c = t[2] * k;
+        final cross = (b.dx - a.dx) * (c.dy - a.dy) - (b.dy - a.dy) * (c.dx - a.dx);
+        path.addPolygon(cross >= 0 ? [a, b, c] : [a, c, b], true);
+      }
+      return path;
+    }
+
+    final soft = 6.0 * k;
+    canvas.saveLayer(null, Paint());
+    draw();
+    final keep = part.keep;
+    if (keep != null) {
+      canvas.drawPath(
+          triangles(keep),
+          Paint()
+            ..blendMode = BlendMode.dstIn
+            ..maskFilter = MaskFilter.blur(BlurStyle.normal, soft));
+    }
+    if (part.cut.isNotEmpty) {
+      canvas.drawPath(
+          triangles(part.cut),
+          Paint()
+            ..blendMode = BlendMode.dstOut
+            ..maskFilter = MaskFilter.blur(BlurStyle.normal, soft));
+    }
+    final band = part.band;
+    if (band != null) {
+      final feather = 14.0 * k;
+      final top = band.$1.isFinite ? band.$1 * k : -1e5, bottom = band.$2.isFinite ? band.$2 * k : 1e5;
+      final from = math.max(-1e5, top - feather), to = math.min(1e5, bottom + feather);
+      final rect = Rect.fromLTRB(-1e5, from, 1e5, to);
+      final h = to - from;
+      canvas.drawRect(
+        rect,
+        Paint()
+          ..blendMode = BlendMode.dstIn
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: const [Color(0x00FFFFFF), Color(0xFFFFFFFF), Color(0xFFFFFFFF), Color(0x00FFFFFF)],
+            stops: [
+              0,
+              band.$1.isFinite ? (2 * feather / h).clamp(0.0, 0.5) : 0,
+              band.$2.isFinite ? (1 - 2 * feather / h).clamp(0.5, 1.0) : 1,
+              1,
+            ],
+          ).createShader(rect),
+      );
+      // (outside the band entirely: nothing)
+      canvas.drawRect(Rect.fromLTRB(-1e5, -1e5, 1e5, from), Paint()..blendMode = BlendMode.clear);
+      canvas.drawRect(Rect.fromLTRB(-1e5, to, 1e5, 1e5), Paint()..blendMode = BlendMode.clear);
+    }
+    canvas.restore();
+  }
+
 
   /// An orb of moving mist in [colours] (deep, lighter, near-white) at [sp].
   void _orbAt(Canvas canvas, Size size, Projected sp, double radius, List<Color> colours, Color flat,

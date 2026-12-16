@@ -7,6 +7,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import 'dart:async';
 import 'dart:typed_data';
 import '../config/flavor.dart';
+import '../widgets/horizon_scene.dart';
 import '../widgets/feelings_mandala.dart';
 import '../widgets/glass_bubble.dart';
 import '../widgets/breath_flow.dart';
@@ -244,10 +245,10 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
                     final scale = p < 0.5 ? 0.6 + p * 1.6 : 1.4 - (p - 0.5) * 1.6;
                     final c = _guideColour;
                     return SizedBox(
-                      width: base * 1.4 * 2.2,
-                      height: base * 1.4 * 2.2,
+                      width: base * 1.4 * 2.6,
+                      height: base * 1.4 * 2.6,
                       child: Center(
-                        child: MistOrb(
+                        child: BreathingSphere(
                           size: base * scale,
                           colorA: c,
                           colorB: Color.lerp(c, const Color(0xFFFFFFFF), 0.35)!,
@@ -654,8 +655,26 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
       : Rect.fromLTRB(kGlassFigureCrop.left, kGlassFigureCrop.top, kGlassFigureCrop.right,
           math.min(1100, kGlassFigureCrop.bottom + 1100 * _look.roomBelow));
 
+  /// The glass body (and the other scenes) keep their state from step to
+  /// step whichever kind of step shows them, so nothing restarts or jumps:
+  /// a GlobalKey carries each across to wherever the next step builds it.
+  final _glassKey = GlobalKey(debugLabel: 'glass figure');
+  final _horizonKey = GlobalKey(debugLabel: 'horizon scene');
+  final _mandalaKey = GlobalKey(debugLabel: 'mandala');
+  final _balloonKey = GlobalKey(debugLabel: 'balloon');
+
   /// Keeps orbiting orbs moving on smoothly from step to step (Moons).
   final Stopwatch _orbitClock = Stopwatch()..start();
+
+  /// The horizon scene's drawings: those made before this step, in order,
+  /// and which (if any) was made on the step just before.
+  (List<ui.Image>, int?) get _sceneDrawings {
+    final m = _meditation;
+    if (m == null) return (const [], null);
+    final made = _drawingImages.keys.where((k) => (_drawingStep[k] ?? 1 << 30) < m.cursorPosition).toList()..sort();
+    final fresh = made.indexWhere((k) => _drawingStep[k] == m.cursorPosition - 1);
+    return ([for (final k in made) _drawingImages[k]!], fresh < 0 ? null : fresh);
+  }
 
   /// Feelings Mandala (Inner Lands): a circle in place of the body, the
   /// feelings placed on it (by the step that placed each).
@@ -667,7 +686,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     final step = m.cursorPosition;
     final placing = _placingFeeling && !_mandalaFeelings.containsKey(step) ? _feelingColour : null;
     return FeelingsMandala(
-      key: const ValueKey('mandala'),
+      key: _mandalaKey,
       feelings: [
         for (final e in _mandalaFeelings.entries)
           if (e.key <= step) e.value,
@@ -845,9 +864,27 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   List<Widget> _figureLayers(Rect viewport, {bool withTrace = true}) {
     // Feelings Mandala: a circle in place of the body
     if (_mandala) return [Positioned.fill(child: _mandalaView())];
+    // Envision: a horizon of light, with the step's lights and paths
+    if (Flavor.isInnerLands && _look.figure == 'horizon') {
+      return [
+        Positioned.fill(
+          child: HorizonScene(
+            key: _horizonKey,
+            lights: _stepLook.lights,
+            paths: _stepLook.paths,
+            elapsed: () => _segmentElapsed,
+            // the drawings made so far, in glass spheres in the foreground
+            drawings: _sceneDrawings.$1,
+            fresh: _sceneDrawings.$2,
+            release: _stepLook.drawings == 'nebula',
+          ),
+        ),
+      ];
+    }
     if (_glassFigureShown) {
       final choosing = _meditation?.currentSegment.segmentType == SegmentType.locating;
-      final region = _glassBodyScan ? (_stepLook.area ?? _glassRegion) : null;
+      // a step's own area (any glass meditation), else Body Scan's
+      final region = _stepLook.area ?? (_glassBodyScan ? _glassRegion : null);
       return [
         Positioned.fill(
           // zoomed in, the figure runs off the figure area: fade its top and
@@ -869,7 +906,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
                   if (mounted && !_glassSettled) setState(() => _glassSettled = true);
                 },
                 child: GlassFigure(
-                key: const ValueKey('glass-figure'),
+                key: _glassKey,
                 folder: 'assets/innerlands/figures/${SettingsService().getGender()}',
                 crop: _glassCrop,
                 // the meditation's mist (vibrant cyan-blue by default: the
@@ -908,7 +945,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
                     ? _routeProgress
                     // a step's mist rising from the feet to the crown
                     : _stepLook.riseSeconds != null
-                        ? () => (_segmentElapsed / _stepLook.riseSeconds!).clamp(0.0, 1.0)
+                        ? () => ((_segmentElapsed - _stepLook.riseDelay) / _stepLook.riseSeconds!).clamp(0.0, 1.0)
                         : null,
                 // roots from the feet, growing over the step (or grown)
                 rootsOf: _stepLook.roots == null
@@ -978,7 +1015,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
             _drawingImages[_balloonDrawing] != null)
           Positioned.fill(
             child: GlassBubble(
-              key: const ValueKey('balloon'),
+              key: _balloonKey,
               image: _drawingImages[_balloonDrawing]!,
               level: _sphereLevel,
               figureAspect: _glassCrop.width / _glassCrop.height,
@@ -2056,6 +2093,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     if (segment.segmentType == SegmentType.reviewing) {
       // Inner Lands' Transformation: the figure with Before and After beside it
       if (_glassChoosing) return _buildPathAnimation();
+      // Envision: the drawings in their spheres (tap one to look closely)
+      if (Flavor.isInnerLands && _look.figure == 'horizon') return _buildPathAnimation();
       return _buildReviewingCarousel();
     }
     
@@ -2291,7 +2330,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
               ),
               // press and hold: the circle grows; release to choose (Inner
               // Lands: the glass figure takes the touches itself)
-              if (_userLocationSrc == null && !_glassFigureShown && !_mandala)
+              if (_userLocationSrc == null && !_glassFigureShown && !_mandala && _look.figure != 'horizon')
                 Positioned.fill(
                   child: Listener(
                     behavior: HitTestBehavior.opaque,
@@ -2718,12 +2757,13 @@ class _BreathingCircleState extends State<_BreathingCircle>
             : 1.4 - ((progress - 0.5) * 1.6);  // 1.4 -> 0.6 (exhale)
         
         if (Flavor.isInnerLands) {
-          // an abstract orb of blue mist breathing in and out (sized, not
-          // scaled: its shader draws in its own pixels)
+          // a glass orb with mist swirling inside, swelling and shrinking
+          // with the breath (sized, not scaled: the mist's shader draws in
+          // its own pixels)
           return SizedBox(
-            width: 100 * 1.4 * 2.2,
-            height: 100 * 1.4 * 2.2,
-            child: Center(child: MistOrb(size: 100 * breathScale)),
+            width: 100 * 1.4 * 2.6,
+            height: 100 * 1.4 * 2.6,
+            child: Center(child: BreathingSphere(size: 100 * breathScale)),
           );
         }
         final c = AppTheme.getPrimaryColor(widget.visualTheme);

@@ -152,14 +152,16 @@ void main() {
     expect(x1 * x1 + y1 * y1, greaterThan(x0 * x0 + y0 * y0), reason: 'it drifts outward');
   });
 
-  test('Envision: five practices, each feeling a hope in the body and finding a way towards it', () {
+  test('Envision: five practices on a horizon of light (no body), each with a way towards it', () {
     final envision = MeditationService().availableMeditations.where((m) => m.title.startsWith('Envision - ')).toList();
     expect(envision.map((m) => m.title.substring('Envision - '.length)),
         ['Wish and the Way', 'Best Possible Self', 'Rehearsal', 'Letter from Further On', 'Intention Seed']);
     for (final info in envision) {
       final m = Meditation.fromJson(jsonDecode(File(info.assetPath).readAsStringSync()) as Map<String, dynamic>);
       final types = m.segments.map((s) => s.segmentType).toList();
-      expect(types, contains(SegmentType.locating), reason: info.title);
+      expect(m.look.figure, 'horizon', reason: info.title);
+      expect(types, isNot(contains(SegmentType.locating)), reason: '${info.title}: no body to locate in');
+      expect(m.segments.any((s) => s.look.lights.isNotEmpty), isTrue, reason: '${info.title}: its scene');
       expect(types, contains(SegmentType.recording), reason: info.title);
       expect(types.last, SegmentType.reviewing, reason: info.title);
       // never promises that thinking makes it happen

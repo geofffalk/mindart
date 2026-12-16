@@ -107,8 +107,10 @@ class OrbLook {
     this.colours = const [Color(0xFF3D7BFF), Color(0xFF38D6F5), Color(0xFFE4F3FF)],
     this.holdCycles = true,
     this.cycleSeconds = 18,
-    this.growSeconds = 2.5,
-    this.size = 0.15,
+    // (user: twice as fast and twice as big as Mind Art's circle, since it's
+    // diffuse; then it cycles through colours if [holdCycles])
+    this.growSeconds = 1.25,
+    this.size = 0.3,
     this.depth = 0.25,
   });
 
@@ -282,12 +284,89 @@ class OrbitLook {
   }
 }
 
+/// A light in the horizon scene (Envision): at [at] (fractions of the area,
+/// x across, y down), moving to [moveTo] and its radius (a fraction of the
+/// width) going from the first of [size] to the second over [seconds];
+/// 'mist' (moving mist), 'moon' (a lit sphere) or 'star' (a bright point).
+class SceneLight {
+  final (double, double) at;
+  final (double, double)? moveTo;
+  final (double, double) size;
+  final double seconds;
+  final List<Color> colours;
+  final List<Color>? toColours;
+  final String style;
+  const SceneLight({
+    required this.at,
+    this.moveTo,
+    required this.size,
+    this.seconds = 4,
+    required this.colours,
+    this.toColours,
+    this.style = 'mist',
+  });
+
+  static SceneLight fromJson(Map v) {
+    final sz = v['size'];
+    return SceneLight(
+      at: _pair(v['at'])!,
+      moveTo: _pair(v['moveTo']),
+      size: sz is num ? (sz.toDouble(), sz.toDouble()) : _pair(sz)!,
+      seconds: _num(v['seconds']) ?? 4,
+      colours: _colours(v['colours']) ?? const OrbLook().colours,
+      toColours: _colours(v['to']),
+      style: v['style'] as String? ?? 'mist',
+    );
+  }
+
+  double _k(double t) => MistLook._smooth(t / (seconds <= 0 ? 1 : seconds));
+  double sizeAt(double t) => size.$1 + (size.$2 - size.$1) * _k(t);
+  (double, double) positionAt(double t) {
+    final m = moveTo;
+    if (m == null) return at;
+    final k = _k(t);
+    return (at.$1 + (m.$1 - at.$1) * k, at.$2 + (m.$2 - at.$2) * k);
+  }
+
+  List<Color> coloursAt(double t) {
+    final to = toColours;
+    if (to == null) return colours;
+    final k = _k(t);
+    return [for (var i = 0; i < colours.length; i++) Color.lerp(colours[i], to[i % to.length], k)!];
+  }
+}
+
+/// A path of light in the horizon scene through [points] (fractions of the
+/// area), drawn along over [growSeconds] (null: already there), [width] a
+/// fraction of the area's width.
+class ScenePath {
+  final List<(double, double)> points;
+  final double? growSeconds;
+  final List<Color> colours;
+  final double width;
+  const ScenePath({required this.points, this.growSeconds, required this.colours, this.width = 0.008});
+
+  static ScenePath fromJson(Map v) => ScenePath(
+        points: [for (final p in v['points'] as List) _pair(p)!],
+        growSeconds: _num(v['growSeconds']),
+        colours: _colours(v['colours']) ?? const [Color(0xFFFFD9A0)],
+        width: _num(v['width']) ?? 0.008,
+      );
+
+  /// How much of it shows [t] seconds into the step (0..1).
+  double shownAt(double t) {
+    final g = growSeconds;
+    return g == null ? 1 : MistLook._smooth(t / g);
+  }
+}
+
 /// A meditation's look (Inner Lands).
 class MeditationLook {
   /// 'route' (mist travelling through the body: Quick Scan), 'regions'
   /// (areas filling with mist: Body Scan), 'choose' (a place chosen inside
-  /// it), 'mandala' (no body: feelings placed on a circle), or null (no
-  /// glass figure).
+  /// it), 'mandala' (no body: feelings placed on a circle), 'horizon' (no
+  /// body: a horizon of light with the steps' lights and paths), or null
+  /// (no glass figure).
   final String? figure;
   /// The body turns slowly, once every [turnSeconds].
   final bool turning;
@@ -332,12 +411,17 @@ class MeditationLook {
     const d = MeditationLook();
     final horizon = v['horizon'];
     final bubble = v['bubble'];
+    final figure = v['figure'] as String?;
     return MeditationLook(
-      figure: v['figure'] as String?,
+      figure: figure,
       turning: v['turning'] as bool? ?? d.turning,
       turnSeconds: _num(v['turnSeconds']) ?? d.turnSeconds,
       mist: _colours(v['mist']) ?? d.mist,
-      horizonAt: horizon is Map ? horizon['at'] as String? : null,
+      // (user: every meditation with the glass body shows the horizon once
+      // the body has arrived, unless its look says when)
+      horizonAt: horizon is Map
+          ? horizon['at'] as String?
+          : (const {'route', 'regions', 'choose'}.contains(figure) ? 'always' : null),
       horizonGlowAway: horizon is Map ? _num(horizon['glowAway']) ?? d.horizonGlowAway : d.horizonGlowAway,
       orb: OrbLook.fromJson(v['orb']),
       guideColour: v['guideColour'] is String ? colourOf(v['guideColour'] as String) : d.guideColour,
@@ -369,7 +453,15 @@ class StepLook {
   /// Mist rising through the body from the feet to the crown over this
   /// many seconds (the travelling mist of Quick Scan), in the mist colours.
   final double? riseSeconds;
+  /// Seconds into the step before it starts rising (the body arriving).
+  final double riseDelay;
   final List<PlacedOrb> orbs;
+  /// The horizon scene's lights and paths (figure 'horizon').
+  final List<SceneLight> lights;
+  final List<ScenePath> paths;
+  /// 'nebula': the drawings in the horizon scene rise into the sky and
+  /// burst into nebulae of their own colours.
+  final String? drawings;
 
   const StepLook({
     this.area,
@@ -381,7 +473,11 @@ class StepLook {
     this.bubble,
     this.roots,
     this.riseSeconds,
+    this.riseDelay = 0,
     this.orbs = const [],
+    this.lights = const [],
+    this.paths = const [],
+    this.drawings,
   });
 
   static const none = StepLook();
@@ -398,7 +494,11 @@ class StepLook {
       bubble: v['bubble'] as String?,
       roots: RootsLook.fromJson(v['roots']),
       riseSeconds: _num((v['rise'] as Map?)?['seconds']),
+      riseDelay: _num((v['rise'] as Map?)?['delay']) ?? 0,
       orbs: [for (final o in (v['orbs'] as List?) ?? const []) PlacedOrb.fromJson(o as Map)],
+      lights: [for (final o in (v['lights'] as List?) ?? const []) SceneLight.fromJson(o as Map)],
+      paths: [for (final o in (v['paths'] as List?) ?? const []) ScenePath.fromJson(o as Map)],
+      drawings: v['drawings'] as String?,
     );
   }
 }

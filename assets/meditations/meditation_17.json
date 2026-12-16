@@ -108,6 +108,10 @@
       "audioLocation": "",
       "duration": 25,
       "look": {
+        "rise": {
+          "seconds": 16,
+          "delay": 6
+        },
         "guide": "corner"
       }
     },
@@ -191,7 +195,7 @@
     },
     {
       "title": "",
-      "description": "Press and hold that place. Keep holding until the colour matches the feeling, then let go.",
+      "description": "Press and hold that place. Let go when the mist is the size of the feeling; slide your finger a little to change its colour.",
       "id": 1,
       "segmentName": "locating",
       "drawingIndex": 0,

@@ -100,7 +100,10 @@
         ]
       },
       "audioLocation": "",
-      "duration": 20
+      "duration": 20,
+      "look": {
+        "area": "core"
+      }
     },
     {
       "title": "",

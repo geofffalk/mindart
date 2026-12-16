@@ -100,7 +100,13 @@
         ]
       },
       "audioLocation": "",
-      "duration": 25
+      "duration": 25,
+      "look": {
+        "rise": {
+          "seconds": 16,
+          "delay": 6
+        }
+      }
     },
     {
       "title": "",

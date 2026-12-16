@@ -38,7 +38,7 @@
     "white"
   ],
   "look": {
-    "figure": "choose"
+    "figure": "horizon"
   },
   "segments": [
     {
@@ -78,29 +78,6 @@
       },
       "audioLocation": "",
       "duration": 15
-    },
-    {
-      "title": "",
-      "description": "Bring your attention to your body, from your feet up to the top of your head.",
-      "id": 1,
-      "segmentName": "appearing",
-      "drawingIndex": 0,
-      "drawingName": "",
-      "graphic": {
-        "startStrokeBitmapIds": [
-          "body_full"
-        ],
-        "startFillBitmapIds": [],
-        "sequenceTiming": 0,
-        "animationSpeed": 50,
-        "animationPathIds": [],
-        "animationStyle": 1,
-        "endStrokeBitmapIds": [
-          "body_full"
-        ]
-      },
-      "audioLocation": "",
-      "duration": 25
     },
     {
       "title": "",
@@ -146,7 +123,37 @@
         ]
       },
       "audioLocation": "",
-      "duration": 25
+      "duration": 25,
+      "look": {
+        "lights": [],
+        "paths": [
+          {
+            "points": [
+              [
+                0.5,
+                0.98
+              ],
+              [
+                0.62,
+                0.8
+              ],
+              [
+                0.42,
+                0.7
+              ],
+              [
+                0.56,
+                0.6
+              ]
+            ],
+            "colours": [
+              "#9DBBEA"
+            ],
+            "width": 0.006,
+            "growSeconds": 10
+          }
+        ]
+      }
     },
     {
       "title": "",
@@ -169,7 +176,50 @@
         ]
       },
       "audioLocation": "",
-      "duration": 30
+      "duration": 30,
+      "look": {
+        "lights": [
+          {
+            "at": [
+              0.5,
+              0.92
+            ],
+            "size": 0.012,
+            "colours": [
+              "#FFFFFF",
+              "#CFE2FF",
+              "#9DBBEA"
+            ],
+            "style": "star"
+          }
+        ],
+        "paths": [
+          {
+            "points": [
+              [
+                0.5,
+                0.98
+              ],
+              [
+                0.62,
+                0.8
+              ],
+              [
+                0.42,
+                0.7
+              ],
+              [
+                0.56,
+                0.6
+              ]
+            ],
+            "colours": [
+              "#9DBBEA"
+            ],
+            "width": 0.006
+          }
+        ]
+      }
     },
     {
       "title": "",
@@ -192,57 +242,59 @@
         ]
       },
       "audioLocation": "",
-      "duration": 35
-    },
-    {
-      "title": "",
-      "description": "Notice where in your body any tension shows up as you do.",
-      "id": 1,
-      "segmentName": "scanning",
-      "drawingIndex": 0,
-      "drawingName": "",
-      "graphic": {
-        "startStrokeBitmapIds": [
-          "body_full"
+      "duration": 35,
+      "look": {
+        "lights": [
+          {
+            "at": [
+              0.5,
+              0.92
+            ],
+            "size": 0.012,
+            "colours": [
+              "#FFFFFF",
+              "#CFE2FF",
+              "#9DBBEA"
+            ],
+            "style": "star",
+            "moveTo": [
+              0.46,
+              0.72
+            ],
+            "seconds": 30
+          }
         ],
-        "startFillBitmapIds": [],
-        "sequenceTiming": 0,
-        "animationSpeed": 100,
-        "animationPathIds": [],
-        "animationStyle": 1,
-        "endStrokeBitmapIds": [
-          "body_full"
+        "paths": [
+          {
+            "points": [
+              [
+                0.5,
+                0.98
+              ],
+              [
+                0.62,
+                0.8
+              ],
+              [
+                0.42,
+                0.7
+              ],
+              [
+                0.56,
+                0.6
+              ]
+            ],
+            "colours": [
+              "#9DBBEA"
+            ],
+            "width": 0.006
+          }
         ]
-      },
-      "audioLocation": "",
-      "duration": 20
+      }
     },
     {
       "title": "",
-      "description": "Press and hold that place. Keep holding until the colour matches the feeling, then let go.",
-      "id": 1,
-      "segmentName": "locating",
-      "drawingIndex": 0,
-      "drawingName": "",
-      "graphic": {
-        "startStrokeBitmapIds": [
-          "body_full"
-        ],
-        "startFillBitmapIds": [],
-        "sequenceTiming": 5,
-        "animationSpeed": 600,
-        "animationPathIds": [],
-        "animationStyle": 2,
-        "endStrokeBitmapIds": [
-          "body_full"
-        ]
-      },
-      "audioLocation": "",
-      "duration": 40
-    },
-    {
-      "title": "",
-      "description": "Breathe into it. As you breathe out, let it soften a little.",
+      "description": "Notice any tension as you do. Breathe into it, and as you breathe out, let it soften a little.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -261,7 +313,50 @@
         ]
       },
       "audioLocation": "",
-      "duration": 30
+      "duration": 30,
+      "look": {
+        "lights": [
+          {
+            "at": [
+              0.46,
+              0.72
+            ],
+            "size": 0.012,
+            "colours": [
+              "#FFFFFF",
+              "#CFE2FF",
+              "#9DBBEA"
+            ],
+            "style": "star"
+          }
+        ],
+        "paths": [
+          {
+            "points": [
+              [
+                0.5,
+                0.98
+              ],
+              [
+                0.62,
+                0.8
+              ],
+              [
+                0.42,
+                0.7
+              ],
+              [
+                0.56,
+                0.6
+              ]
+            ],
+            "colours": [
+              "#9DBBEA"
+            ],
+            "width": 0.006
+          }
+        ]
+      }
     },
     {
       "title": "",
@@ -284,7 +379,67 @@
         ]
       },
       "audioLocation": "",
-      "duration": 35
+      "duration": 35,
+      "look": {
+        "lights": [
+          {
+            "at": [
+              0.46,
+              0.72
+            ],
+            "size": 0.012,
+            "colours": [
+              "#FFFFFF",
+              "#CFE2FF",
+              "#9DBBEA"
+            ],
+            "style": "star"
+          },
+          {
+            "at": [
+              0.6,
+              0.68
+            ],
+            "size": [
+              0,
+              0.03
+            ],
+            "seconds": 6,
+            "colours": [
+              "#A9A2C2",
+              "#5E5873",
+              "#201D2B"
+            ],
+            "style": "moon"
+          }
+        ],
+        "paths": [
+          {
+            "points": [
+              [
+                0.5,
+                0.98
+              ],
+              [
+                0.62,
+                0.8
+              ],
+              [
+                0.42,
+                0.7
+              ],
+              [
+                0.56,
+                0.6
+              ]
+            ],
+            "colours": [
+              "#9DBBEA"
+            ],
+            "width": 0.006
+          }
+        ]
+      }
     },
     {
       "title": "",
@@ -307,7 +462,72 @@
         ]
       },
       "audioLocation": "",
-      "duration": 30
+      "duration": 30,
+      "look": {
+        "lights": [
+          {
+            "at": [
+              0.46,
+              0.72
+            ],
+            "size": 0.012,
+            "colours": [
+              "#FFFFFF",
+              "#CFE2FF",
+              "#9DBBEA"
+            ],
+            "style": "star",
+            "moveTo": [
+              0.56,
+              0.61
+            ],
+            "seconds": 30
+          },
+          {
+            "at": [
+              0.6,
+              0.68
+            ],
+            "size": [
+              0.03,
+              0
+            ],
+            "seconds": 6,
+            "colours": [
+              "#A9A2C2",
+              "#5E5873",
+              "#201D2B"
+            ],
+            "style": "moon"
+          }
+        ],
+        "paths": [
+          {
+            "points": [
+              [
+                0.5,
+                0.98
+              ],
+              [
+                0.62,
+                0.8
+              ],
+              [
+                0.42,
+                0.7
+              ],
+              [
+                0.56,
+                0.6
+              ]
+            ],
+            "colours": [
+              "#9DBBEA"
+            ],
+            "width": 0.006
+          }
+        ]
+      }
     },
     {
       "title": "",
@@ -330,7 +550,50 @@
         ]
       },
       "audioLocation": "",
-      "duration": 15
+      "duration": 15,
+      "look": {
+        "lights": [
+          {
+            "at": [
+              0.56,
+              0.61
+            ],
+            "size": 0.012,
+            "colours": [
+              "#FFFFFF",
+              "#CFE2FF",
+              "#9DBBEA"
+            ],
+            "style": "star"
+          }
+        ],
+        "paths": [
+          {
+            "points": [
+              [
+                0.5,
+                0.98
+              ],
+              [
+                0.62,
+                0.8
+              ],
+              [
+                0.42,
+                0.7
+              ],
+              [
+                0.56,
+                0.6
+              ]
+            ],
+            "colours": [
+              "#9DBBEA"
+            ],
+            "width": 0.006
+          }
+        ]
+      }
     },
     {
       "title": "",
@@ -376,11 +639,54 @@
         ]
       },
       "audioLocation": "",
-      "duration": 30
+      "duration": 30,
+      "look": {
+        "lights": [
+          {
+            "at": [
+              0.56,
+              0.61
+            ],
+            "size": 0.012,
+            "colours": [
+              "#FFFFFF",
+              "#CFE2FF",
+              "#9DBBEA"
+            ],
+            "style": "star"
+          }
+        ],
+        "paths": [
+          {
+            "points": [
+              [
+                0.5,
+                0.98
+              ],
+              [
+                0.62,
+                0.8
+              ],
+              [
+                0.42,
+                0.7
+              ],
+              [
+                0.56,
+                0.6
+              ]
+            ],
+            "colours": [
+              "#9DBBEA"
+            ],
+            "width": 0.006
+          }
+        ]
+      }
     },
     {
       "title": "",
-      "description": "Take a moment with your drawing before you finish.",
+      "description": "Take a moment with your drawing. Tap it to look closely.",
       "id": 17,
       "segmentName": "reviewing",
       "drawingIndex": 0,
@@ -399,7 +705,117 @@
         ]
       },
       "audioLocation": "",
-      "duration": 60
+      "duration": 60,
+      "look": {
+        "lights": [
+          {
+            "at": [
+              0.56,
+              0.61
+            ],
+            "size": 0.012,
+            "colours": [
+              "#FFFFFF",
+              "#CFE2FF",
+              "#9DBBEA"
+            ],
+            "style": "star"
+          }
+        ],
+        "paths": [
+          {
+            "points": [
+              [
+                0.5,
+                0.98
+              ],
+              [
+                0.62,
+                0.8
+              ],
+              [
+                0.42,
+                0.7
+              ],
+              [
+                0.56,
+                0.6
+              ]
+            ],
+            "colours": [
+              "#9DBBEA"
+            ],
+            "width": 0.006
+          }
+        ]
+      }
+    },
+    {
+      "title": "",
+      "description": "Now let your drawings go out among the stars. They are kept safe in your journal.",
+      "id": 17,
+      "segmentName": "reviewing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 30,
+      "look": {
+        "lights": [
+          {
+            "at": [
+              0.56,
+              0.61
+            ],
+            "size": 0.012,
+            "colours": [
+              "#FFFFFF",
+              "#CFE2FF",
+              "#9DBBEA"
+            ],
+            "style": "star"
+          }
+        ],
+        "paths": [
+          {
+            "points": [
+              [
+                0.5,
+                0.98
+              ],
+              [
+                0.62,
+                0.8
+              ],
+              [
+                0.42,
+                0.7
+              ],
+              [
+                0.56,
+                0.6
+              ]
+            ],
+            "colours": [
+              "#9DBBEA"
+            ],
+            "width": 0.006
+          }
+        ],
+        "drawings": "nebula"
+      }
     }
   ]
 }

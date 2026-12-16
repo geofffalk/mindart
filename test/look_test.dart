@@ -14,7 +14,8 @@ void main() {
     expect(m.turning, isTrue);
     expect(m.turnSeconds, 36);
     expect(m.mist, [const Color(0xFF2EE6FF), const Color(0xFF3D7BFF)]);
-    expect(m.orb.size, 0.15);
+    expect(m.orb.size, 0.3);
+    expect(m.orb.growSeconds, 1.25);
     expect(m.orb.holdCycles, isTrue);
     expect(m.breathSeconds, 10);
     expect(StepLook.fromJson(null).breath, isNull);

@@ -1,0 +1,481 @@
+import 'dart:async';
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+
+import '../models/look.dart';
+import 'glass_bubble.dart';
+import 'mist_orb.dart';
+
+/// Envision (Inner Lands): a horizon of light across deep space, with no
+/// body: lights on or above it (a wish, the dawn of a future, a future self
+/// coming nearer, a seed) and paths of light towards them, as the step's
+/// look describes. Positions are fractions of this area (x across, y down);
+/// sizes fractions of its width. Moving and growing over the step.
+class HorizonScene extends StatefulWidget {
+  /// The horizon's height (fraction of the area, from the top).
+  final double horizon;
+  final List<SceneLight> lights;
+  final List<ScenePath> paths;
+  /// Seconds into the step (asked each frame).
+  final double Function() elapsed;
+  /// The drawings made so far, each in a glass sphere floating just in
+  /// front of the horizon; [fresh] (an index) was just made: it arrives
+  /// large in the middle, then drifts to its place. Tap one to bring it
+  /// close; tap again to send it back.
+  final List<ui.Image> drawings;
+  final int? fresh;
+  /// Let the drawings go: each sphere rises into the sky and bursts, its
+  /// colours spreading into a nebula that stays, drifting.
+  final bool release;
+
+  const HorizonScene({
+    super.key,
+    this.horizon = 0.62,
+    required this.lights,
+    required this.paths,
+    required this.elapsed,
+    this.drawings = const [],
+    this.fresh,
+    this.release = false,
+  });
+
+  @override
+  State<HorizonScene> createState() => _HorizonSceneState();
+}
+
+class _HorizonSceneState extends State<HorizonScene> with TickerProviderStateMixin {
+  late final Ticker _ticker;
+  double _time = 0;
+  /// Per drawing: 0 = in its place, 1 = close (large in the middle).
+  final _close = <int, AnimationController>{};
+  int? _closeOne;
+  Timer? _settle;
+
+  AnimationController _ctrl(int i) => _close.putIfAbsent(
+      i, () => AnimationController(vsync: this, duration: const Duration(milliseconds: 900)));
+
+  void _bringClose(int? i) {
+    _closeOne = i;
+    for (var k = 0; k < widget.drawings.length; k++) {
+      k == i
+          ? _ctrl(k).animateTo(1, curve: Curves.easeOutCubic)
+          : _ctrl(k).animateBack(0, curve: Curves.easeInOutCubic);
+    }
+  }
+
+  void _arrive(int? i) {
+    if (i == null) return;
+    _closeOne = i;
+    _ctrl(i).value = 1;
+    _settle?.cancel();
+    _settle = Timer(const Duration(milliseconds: 1600), () {
+      if (mounted && _closeOne == i) _bringClose(null);
+    });
+  }
+
+  // letting go: seconds since it began (null: not yet), and each drawing's
+  // specks of colour (sampled from its pixels)
+  double? _releasedAt;
+  final _specks = <int, List<_Speck>>{};
+
+  void _startRelease() {
+    _releasedAt = _time;
+    _bringClose(null);
+    for (var i = 0; i < widget.drawings.length; i++) {
+      _sample(widget.drawings[i], i).then((sp) {
+        if (mounted) setState(() => _specks[i] = sp);
+      });
+    }
+  }
+
+  /// A few hundred specks of [image]'s own colours, from where they are in
+  /// it (relative to its middle, in its radius), each with a direction and
+  /// speed to burst out with.
+  static Future<List<_Speck>> _sample(ui.Image image, int seed) async {
+    final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+    if (data == null) return const [];
+    final w = image.width, h = image.height;
+    final rnd = math.Random(seed + 3);
+    final out = <_Speck>[];
+    for (var tries = 0; tries < 20000 && out.length < 520; tries++) {
+      final x = rnd.nextInt(w), y = rnd.nextInt(h);
+      final o = (y * w + x) * 4;
+      final a = data.getUint8(o + 3);
+      if (a < 60) continue;
+      final at = Offset((x - w / 2) / (math.max(w, h) / 2), (y - h / 2) / (math.max(w, h) / 2));
+      final angle = math.atan2(at.dy, at.dx) + (rnd.nextDouble() - 0.5) * 1.2;
+      out.add(_Speck(
+        at,
+        Offset(math.cos(angle), math.sin(angle)) * (0.6 + rnd.nextDouble() * 1.8),
+        _glow(Color.fromARGB(255, data.getUint8(o), data.getUint8(o + 1), data.getUint8(o + 2))),
+        rnd.nextDouble(),
+      ));
+    }
+    return out;
+  }
+
+  /// A drawing's colour as nebula light: richer and brighter (pale or grey
+  /// marks still glow, gently tinted).
+  static Color _glow(Color c) {
+    final hsv = HSVColor.fromColor(c);
+    return hsv
+        .withSaturation(math.min(1.0, hsv.saturation * 1.6 + 0.15))
+        .withValue(math.max(0.75, hsv.value))
+        .toColor();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = createTicker((e) => setState(() => _time = e.inMicroseconds / 1e6))..start();
+    _arrive(widget.fresh);
+    if (widget.release) WidgetsBinding.instance.addPostFrameCallback((_) => _startRelease());
+  }
+
+  @override
+  void didUpdateWidget(HorizonScene old) {
+    super.didUpdateWidget(old);
+    if (widget.fresh != old.fresh) _arrive(widget.fresh);
+    if (widget.release && !old.release) _startRelease();
+    if (!widget.release && old.release) {
+      _releasedAt = null; // (going back)
+      _specks.clear();
+    }
+  }
+
+  /// Letting go: how far each sphere has risen (0..1) and how far it has
+  /// burst into a nebula (0..1), [secs] after it began.
+  static const _riseFor = 2.8, _burstFor = 6.0;
+  (double, double) _releasePhase(int i) {
+    final r = _releasedAt;
+    if (r == null) return (0, 0);
+    final t = _time - r - i * 0.9; // one after the other
+    final rise = Curves.easeInOutCubic.transform((t / _riseFor).clamp(0.0, 1.0));
+    final burst = ((t - _riseFor) / _burstFor).clamp(0.0, 1.0);
+    return (rise, burst);
+  }
+
+  /// Where drawing [i] becomes a nebula: up in the sky, spread across.
+  Offset _skyAt(int i, int n, double w, double h) {
+    // off to the sides, clear of what's in the middle of the sky
+    final x = n == 1 ? 0.28 : 0.24 + 0.52 * i / (n - 1);
+    return Offset(x * w, h * (0.3 + 0.06 * (i % 2)));
+  }
+
+  @override
+  void dispose() {
+    _settle?.cancel();
+    _ticker.dispose();
+    for (final c in _close.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  /// Where drawing [i] of [n] floats, and how big: spread across the
+  /// foreground just below the horizon; when close, large in the middle.
+  (Offset, double) _place(int i, int n, double w, double h) {
+    final r = math.min(w * (n > 2 ? 0.12 : 0.15), h * 0.11);
+    final x = n == 1 ? 0.5 : 0.18 + 0.64 * i / (n - 1);
+    final y = widget.horizon + 0.16;
+    final bob = math.sin(_time * 0.8 + i * 2.1) * h * 0.006;
+    var place = (Offset(x * w, y * h + bob), r);
+    final (rise, _) = _releasePhase(i);
+    if (rise > 0) {
+      place = (Offset.lerp(place.$1, _skyAt(i, n, w, h), rise)!, place.$2 * (1 - 0.35 * rise));
+    }
+    final k = _close[i]?.value ?? 0;
+    if (k <= 0) return place;
+    final big = (Offset(w / 2, h * 0.42), math.min(w * 0.4, h * 0.3));
+    return (Offset.lerp(place.$1, big.$1, k)!, place.$2 + (big.$2 - place.$2) * k);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.elapsed();
+    return LayoutBuilder(builder: (context, c) {
+      final w = c.maxWidth, h = c.maxHeight;
+      Offset px((double, double) p) => Offset(p.$1 * w, p.$2 * h);
+      final n = widget.drawings.length;
+      // the one brought close drawn last (on top)
+      final order = [for (var i = 0; i < n; i++) i]
+        ..sort((a, b) => (_close[a]?.value ?? 0).compareTo(_close[b]?.value ?? 0));
+      return Stack(children: [
+        Positioned.fill(
+          child: IgnorePointer(
+            child: CustomPaint(
+              foregroundPainter: _DrawingsPainter([
+                for (final i in order)
+                  if (_releasePhase(i).$2 < 0.08)
+                    (widget.drawings[i], _place(i, n, w, h), 1 - _releasePhase(i).$2 / 0.08, _releasePhase(i).$1),
+              ], widget.horizon * h, [
+                for (final i in order)
+                  if (_releasePhase(i).$2 > 0 && _specks[i] != null)
+                    (_specks[i]!, _place(i, n, w, h), _releasePhase(i).$2),
+              ], _time),
+              painter: _ScenePainter(
+                horizon: widget.horizon,
+                paths: [for (final p in widget.paths) (p, p.shownAt(t))],
+                lights: [
+                  for (final l in widget.lights)
+                    if (l.style != 'mist') (px(l.positionAt(t)), l.sizeAt(t) * w, l.coloursAt(t), l.style),
+                ],
+                time: _time,
+              ),
+            ),
+          ),
+        ),
+        // lights of moving mist (each its own shader)
+        for (final l in widget.lights)
+          if (l.style == 'mist' && l.sizeAt(t) > 0.002)
+            () {
+              final at = px(l.positionAt(t));
+              final r = l.sizeAt(t) * w;
+              final cs = l.coloursAt(t);
+              return Positioned(
+                left: at.dx - r * 1.1,
+                top: at.dy - r * 1.1,
+                width: r * 2.2,
+                height: r * 2.2,
+                child: IgnorePointer(
+                  child: MistOrb(size: r, colorA: cs.first, colorB: cs[1 % cs.length], core: cs.last),
+                ),
+              );
+            }(),
+        // tapping a sphere brings its drawing close (again: back)
+        for (final i in order)
+          if (_releasedAt == null)
+          () {
+            final (c, r) = _place(i, n, w, h);
+            return Positioned.fromRect(
+              rect: Rect.fromCircle(center: c, radius: r),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  _settle?.cancel();
+                  setState(() => _bringClose(_closeOne == i ? null : i));
+                },
+              ),
+            );
+          }(),
+      ]);
+    });
+  }
+}
+
+/// A speck of a drawing's colour: where it was in the drawing (relative to
+/// its middle, in its radius), which way and how fast it bursts out, its
+/// colour, and a random number (for size and twinkle).
+class _Speck {
+  final Offset at, out;
+  final Color colour;
+  final double seed;
+  const _Speck(this.at, this.out, this.colour, this.seed);
+}
+
+/// The drawings in their glass spheres, each with a soft pool of light on
+/// the ground below it (while it's in its place); and, once let go, the
+/// nebulae they burst into: their own colours spreading out, slowing,
+/// swelling into soft cloud with a few bright stars, then drifting.
+class _DrawingsPainter extends CustomPainter {
+  final List<(ui.Image, (Offset, double), double, double)> spheres; // image, place, opacity, risen
+  final double horizonY;
+  final List<(List<_Speck>, (Offset, double), double)> nebulae; // specks, where, how far burst
+  final double time;
+  _DrawingsPainter(this.spheres, this.horizonY, this.nebulae, this.time);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (final (specks, (c, r), burst) in nebulae) {
+      final spread = Curves.easeOutCubic.transform(burst);
+      // a flash as it bursts
+      if (burst < 0.25) {
+        final f = 1 - burst / 0.25;
+        canvas.drawCircle(
+          c,
+          r * (1 + 2 * burst),
+          Paint()
+            ..shader = RadialGradient(colors: [
+              Colors.white.withValues(alpha: 0.7 * f),
+              Colors.white.withValues(alpha: 0),
+            ]).createShader(Rect.fromCircle(center: c, radius: r * (1 + 2 * burst))),
+        );
+      }
+      final drift = Offset(math.sin(time * 0.05) * r * 0.2, math.cos(time * 0.04) * r * 0.12) * spread;
+      // a soft glow of its colours at the heart, swelling
+      if (specks.isNotEmpty) {
+        var rr = 0.0, gg = 0.0, bb = 0.0;
+        for (final s in specks) {
+          rr += s.colour.r;
+          gg += s.colour.g;
+          bb += s.colour.b;
+        }
+        final avg = Color.from(alpha: 1, red: rr / specks.length, green: gg / specks.length, blue: bb / specks.length);
+        final gr = r * (0.8 + 1.8 * spread);
+        canvas.drawCircle(
+          c + drift,
+          gr,
+          Paint()
+            ..blendMode = BlendMode.plus
+            ..shader = RadialGradient(colors: [
+              avg.withValues(alpha: 0.16 * math.min(1.0, burst * 3)),
+              avg.withValues(alpha: 0),
+            ]).createShader(Rect.fromCircle(center: c + drift, radius: gr)),
+        );
+      }
+      // soft cloud: big blurred specks, then fine ones, then a few stars
+      // (thin enough that the drawing's own shapes show through as wisps)
+      for (final (sizeK, blurK, alpha, every) in [(1.0, 0.9, 0.075, 1), (0.35, 0.6, 0.22, 2), (0.06, 0.0, 0.95, 9)]) {
+        final dot = r * (0.1 + 0.32 * spread) * sizeK + 1.2;
+        final byColour = <int, List<Offset>>{};
+        for (var k = 0; k < specks.length; k += every) {
+          final s = specks[k];
+          // a cloud about two and a half times the sphere's size
+          final p = c + drift + (s.at * (1 + 0.6 * spread) + s.out * (1.1 * spread)) * r;
+          // grouped by colour (coarsely), one draw each
+          final key = ((s.colour.r * 7).round() << 6) | ((s.colour.g * 7).round() << 3) | (s.colour.b * 7).round();
+          (byColour[key] ??= []).add(p);
+        }
+        for (final e in byColour.entries) {
+          final colour = Color.fromARGB(255, ((e.key >> 6) & 7) * 255 ~/ 7, ((e.key >> 3) & 7) * 255 ~/ 7, (e.key & 7) * 255 ~/ 7);
+          final star = every > 2;
+          canvas.drawPoints(
+            ui.PointMode.points,
+            e.value,
+            Paint()
+              ..strokeWidth = star ? 2.2 : dot
+              ..strokeCap = StrokeCap.round
+              ..blendMode = BlendMode.plus
+              ..color = (star ? Color.lerp(colour, Colors.white, 0.6)! : colour)
+                  .withValues(alpha: alpha * math.min(1.0, burst * 4) * (star ? 0.6 + 0.4 * math.sin(time * 2 + e.key) : 1))
+              ..maskFilter = blurK > 0 ? MaskFilter.blur(BlurStyle.normal, dot * blurK) : null,
+          );
+        }
+      }
+    }
+    for (final (image, (c, r), opacity, risen) in spheres) {
+      // its light on the ground: a flattened glow under it (fading as it rises)
+      if (risen < 1) {
+        final ground = Rect.fromCenter(center: Offset(c.dx, c.dy + r * 1.15), width: r * 2.4, height: r * 0.45);
+        canvas.drawOval(
+          ground,
+          Paint()
+            ..shader = RadialGradient(colors: [
+              const Color(0xFF9FD8FF).withValues(alpha: 0.22 * (1 - risen)),
+              const Color(0xFF9FD8FF).withValues(alpha: 0),
+            ]).createShader(ground),
+        );
+      }
+      paintGlassBubble(canvas, image, c, r, opacity);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DrawingsPainter old) => true;
+}
+
+class _ScenePainter extends CustomPainter {
+  final double horizon;
+  final List<(ScenePath, double)> paths;
+  final List<(Offset, double, List<Color>, String)> lights;
+  final double time;
+  _ScenePainter({required this.horizon, required this.paths, required this.lights, required this.time});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // the horizon: a line of soft light, brightest in the middle
+    final y = horizon * size.height;
+    final line = Rect.fromLTWH(0, y - 30, size.width, 60);
+    canvas.drawRect(
+      line,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0x003D7BFF), Color(0x333D7BFF), Color(0x003D7BFF)],
+        ).createShader(line),
+    );
+    canvas.drawLine(
+      Offset(0, y),
+      Offset(size.width, y),
+      Paint()
+        ..strokeWidth = 2
+        ..shader = const LinearGradient(colors: [
+          Color(0x005CC8FF),
+          Color(0xCC8FDCFF),
+          Color(0x005CC8FF),
+        ]).createShader(Rect.fromLTWH(0, y - 1, size.width, 2))
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.5),
+    );
+    // paths of light, growing along their points
+    for (final (p, shown) in paths) {
+      if (shown <= 0.001 || p.points.length < 2) continue;
+      final pts = [for (final q in p.points) Offset(q.$1 * size.width, q.$2 * size.height)];
+      final full = Path()..moveTo(pts.first.dx, pts.first.dy);
+      for (var i = 1; i < pts.length - 1; i++) {
+        final mid = Offset.lerp(pts[i], pts[i + 1], 0.5)!;
+        full.quadraticBezierTo(pts[i].dx, pts[i].dy, mid.dx, mid.dy);
+      }
+      full.lineTo(pts.last.dx, pts.last.dy);
+      final metric = full.computeMetrics().first;
+      final part = metric.extractPath(0, metric.length * shown);
+      final c = p.colours.first;
+      final wPx = p.width * size.width;
+      canvas.drawPath(
+        part,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = wPx * 3
+          ..color = c.withValues(alpha: 0.25)
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, wPx * 1.5),
+      );
+      canvas.drawPath(
+        part,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = wPx
+          ..color = Color.lerp(c, Colors.white, 0.3)!.withValues(alpha: 0.8)
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, wPx * 0.4),
+      );
+    }
+    // moons and stars
+    for (final (c, r, colours, style) in lights) {
+      if (r < 0.5) continue;
+      final glowR = r * (style == 'star' ? 5 : 2.2);
+      final glowC = colours[colours.length > 1 ? 1 : 0];
+      canvas.drawCircle(
+        c,
+        glowR,
+        Paint()
+          ..shader = RadialGradient(colors: [
+            glowC.withValues(alpha: style == 'star' ? 0.55 : 0.28),
+            glowC.withValues(alpha: 0),
+          ]).createShader(Rect.fromCircle(center: c, radius: glowR)),
+      );
+      if (style == 'star') {
+        final a = 0.85 + 0.15 * math.sin(time * 3);
+        canvas.drawCircle(c, r, Paint()..color = colours.first.withValues(alpha: a));
+        continue;
+      }
+      canvas.drawCircle(
+        c,
+        r,
+        Paint()
+          ..shader = RadialGradient(
+            center: const Alignment(-0.4, -0.45),
+            radius: 1.1,
+            colors: [colours.first, colours[1 % colours.length], colours.last],
+            stops: const [0, 0.45, 1],
+          ).createShader(Rect.fromCircle(center: c, radius: r)),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ScenePainter old) => true;
+}

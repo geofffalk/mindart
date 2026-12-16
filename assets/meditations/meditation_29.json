@@ -38,7 +38,7 @@
     "white"
   ],
   "look": {
-    "figure": "choose"
+    "figure": "horizon"
   },
   "segments": [
     {
@@ -78,29 +78,6 @@
       },
       "audioLocation": "",
       "duration": 15
-    },
-    {
-      "title": "",
-      "description": "Bring your attention to your body, from your feet up to the top of your head.",
-      "id": 1,
-      "segmentName": "appearing",
-      "drawingIndex": 0,
-      "drawingName": "",
-      "graphic": {
-        "startStrokeBitmapIds": [
-          "body_full"
-        ],
-        "startFillBitmapIds": [],
-        "sequenceTiming": 0,
-        "animationSpeed": 50,
-        "animationPathIds": [],
-        "animationStyle": 1,
-        "endStrokeBitmapIds": [
-          "body_full"
-        ]
-      },
-      "audioLocation": "",
-      "duration": 25
     },
     {
       "title": "",
@@ -146,7 +123,11 @@
         ]
       },
       "audioLocation": "",
-      "duration": 25
+      "duration": 25,
+      "look": {
+        "lights": [],
+        "paths": []
+      }
     },
     {
       "title": "",
@@ -169,7 +150,37 @@
         ]
       },
       "audioLocation": "",
-      "duration": 35
+      "duration": 35,
+      "look": {
+        "lights": [
+          {
+            "at": [
+              0.5,
+              0.66
+            ],
+            "moveTo": [
+              0.5,
+              0.4
+            ],
+            "size": [
+              0.05,
+              0.08
+            ],
+            "seconds": 30,
+            "colours": [
+              "#FF8A4C",
+              "#FFB27A",
+              "#FFE6CC"
+            ],
+            "to": [
+              "#FFC46B",
+              "#FFE1A8",
+              "#FFF8EC"
+            ]
+          }
+        ],
+        "paths": []
+      }
     },
     {
       "title": "",
@@ -192,34 +203,28 @@
         ]
       },
       "audioLocation": "",
-      "duration": 35
-    },
-    {
-      "title": "",
-      "description": "Where in your body do you feel this? Press and hold there until the colour is right, then let go.",
-      "id": 1,
-      "segmentName": "locating",
-      "drawingIndex": 0,
-      "drawingName": "",
-      "graphic": {
-        "startStrokeBitmapIds": [
-          "body_full"
+      "duration": 35,
+      "look": {
+        "lights": [
+          {
+            "at": [
+              0.5,
+              0.4
+            ],
+            "size": 0.08,
+            "colours": [
+              "#FFC46B",
+              "#FFE1A8",
+              "#FFF8EC"
+            ]
+          }
         ],
-        "startFillBitmapIds": [],
-        "sequenceTiming": 5,
-        "animationSpeed": 600,
-        "animationPathIds": [],
-        "animationStyle": 2,
-        "endStrokeBitmapIds": [
-          "body_full"
-        ]
-      },
-      "audioLocation": "",
-      "duration": 40
+        "paths": []
+      }
     },
     {
       "title": "",
-      "description": "Breathe gently into that place, and let the feeling settle there.",
+      "description": "Notice how it feels to be there. Stay with it for a moment.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -238,7 +243,24 @@
         ]
       },
       "audioLocation": "",
-      "duration": 30
+      "duration": 30,
+      "look": {
+        "lights": [
+          {
+            "at": [
+              0.5,
+              0.4
+            ],
+            "size": 0.08,
+            "colours": [
+              "#FFC46B",
+              "#FFE1A8",
+              "#FFF8EC"
+            ]
+          }
+        ],
+        "paths": []
+      }
     },
     {
       "title": "",
@@ -261,7 +283,24 @@
         ]
       },
       "audioLocation": "",
-      "duration": 15
+      "duration": 15,
+      "look": {
+        "lights": [
+          {
+            "at": [
+              0.5,
+              0.4
+            ],
+            "size": 0.08,
+            "colours": [
+              "#FFC46B",
+              "#FFE1A8",
+              "#FFF8EC"
+            ]
+          }
+        ],
+        "paths": []
+      }
     },
     {
       "title": "",
@@ -307,7 +346,24 @@
         ]
       },
       "audioLocation": "",
-      "duration": 30
+      "duration": 30,
+      "look": {
+        "lights": [
+          {
+            "at": [
+              0.5,
+              0.4
+            ],
+            "size": 0.08,
+            "colours": [
+              "#FFC46B",
+              "#FFE1A8",
+              "#FFF8EC"
+            ]
+          }
+        ],
+        "paths": []
+      }
     },
     {
       "title": "",
@@ -330,11 +386,28 @@
         ]
       },
       "audioLocation": "",
-      "duration": 30
+      "duration": 30,
+      "look": {
+        "lights": [
+          {
+            "at": [
+              0.5,
+              0.4
+            ],
+            "size": 0.08,
+            "colours": [
+              "#FFC46B",
+              "#FFE1A8",
+              "#FFF8EC"
+            ]
+          }
+        ],
+        "paths": []
+      }
     },
     {
       "title": "",
-      "description": "Take a moment with your drawing before you finish.",
+      "description": "Take a moment with your drawing. Tap it to look closely.",
       "id": 17,
       "segmentName": "reviewing",
       "drawingIndex": 0,
@@ -353,7 +426,65 @@
         ]
       },
       "audioLocation": "",
-      "duration": 60
+      "duration": 60,
+      "look": {
+        "lights": [
+          {
+            "at": [
+              0.5,
+              0.4
+            ],
+            "size": 0.08,
+            "colours": [
+              "#FFC46B",
+              "#FFE1A8",
+              "#FFF8EC"
+            ]
+          }
+        ],
+        "paths": []
+      }
+    },
+    {
+      "title": "",
+      "description": "Now let your drawings go out among the stars. They are kept safe in your journal.",
+      "id": 17,
+      "segmentName": "reviewing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 30,
+      "look": {
+        "lights": [
+          {
+            "at": [
+              0.5,
+              0.4
+            ],
+            "size": 0.08,
+            "colours": [
+              "#FFC46B",
+              "#FFE1A8",
+              "#FFF8EC"
+            ]
+          }
+        ],
+        "paths": [],
+        "drawings": "nebula"
+      }
     }
   ]
 }

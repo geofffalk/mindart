@@ -38,7 +38,7 @@
     "white"
   ],
   "look": {
-    "figure": "choose"
+    "figure": "horizon"
   },
   "segments": [
     {
@@ -78,29 +78,6 @@
       },
       "audioLocation": "",
       "duration": 15
-    },
-    {
-      "title": "",
-      "description": "Bring your attention to your body, from your feet up to the top of your head.",
-      "id": 1,
-      "segmentName": "appearing",
-      "drawingIndex": 0,
-      "drawingName": "",
-      "graphic": {
-        "startStrokeBitmapIds": [
-          "body_full"
-        ],
-        "startFillBitmapIds": [],
-        "sequenceTiming": 0,
-        "animationSpeed": 50,
-        "animationPathIds": [],
-        "animationStyle": 1,
-        "endStrokeBitmapIds": [
-          "body_full"
-        ]
-      },
-      "audioLocation": "",
-      "duration": 25
     },
     {
       "title": "",
@@ -146,7 +123,28 @@
         ]
       },
       "audioLocation": "",
-      "duration": 30
+      "duration": 30,
+      "look": {
+        "lights": [
+          {
+            "at": [
+              0.62,
+              0.57
+            ],
+            "size": [
+              0,
+              0.035
+            ],
+            "seconds": 6,
+            "colours": [
+              "#FFD27A",
+              "#FFE9B8",
+              "#FFFFFF"
+            ]
+          }
+        ],
+        "paths": []
+      }
     },
     {
       "title": "",
@@ -169,7 +167,25 @@
         ]
       },
       "audioLocation": "",
-      "duration": 15
+      "duration": 15,
+      "look": {
+        "lights": [
+          {
+            "at": [
+              0.62,
+              0.57
+            ],
+            "size": 0.035,
+            "seconds": 6,
+            "colours": [
+              "#FFD27A",
+              "#FFE9B8",
+              "#FFFFFF"
+            ]
+          }
+        ],
+        "paths": []
+      }
     },
     {
       "title": "",
@@ -192,13 +208,34 @@
         ]
       },
       "audioLocation": "",
-      "duration": 30
+      "duration": 30,
+      "look": {
+        "lights": [
+          {
+            "at": [
+              0.62,
+              0.57
+            ],
+            "size": [
+              0.035,
+              0.06
+            ],
+            "seconds": 10,
+            "colours": [
+              "#FFD27A",
+              "#FFE9B8",
+              "#FFFFFF"
+            ]
+          }
+        ],
+        "paths": []
+      }
     },
     {
       "title": "",
-      "description": "Where in your body do you feel that? Press and hold there until the colour is right, then let go.",
-      "id": 1,
-      "segmentName": "locating",
+      "description": "Notice how it feels to imagine it.",
+      "id": 8,
+      "segmentName": "focusing",
       "drawingIndex": 0,
       "drawingName": "",
       "graphic": {
@@ -206,8 +243,8 @@
           "body_full"
         ],
         "startFillBitmapIds": [],
-        "sequenceTiming": 5,
-        "animationSpeed": 600,
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
         "animationPathIds": [],
         "animationStyle": 2,
         "endStrokeBitmapIds": [
@@ -215,7 +252,25 @@
         ]
       },
       "audioLocation": "",
-      "duration": 40
+      "duration": 25,
+      "look": {
+        "lights": [
+          {
+            "at": [
+              0.62,
+              0.57
+            ],
+            "size": 0.06,
+            "seconds": 6,
+            "colours": [
+              "#FFD27A",
+              "#FFE9B8",
+              "#FFFFFF"
+            ]
+          }
+        ],
+        "paths": []
+      }
     },
     {
       "title": "",
@@ -238,7 +293,25 @@
         ]
       },
       "audioLocation": "",
-      "duration": 15
+      "duration": 15,
+      "look": {
+        "lights": [
+          {
+            "at": [
+              0.62,
+              0.57
+            ],
+            "size": 0.06,
+            "seconds": 6,
+            "colours": [
+              "#FFD27A",
+              "#FFE9B8",
+              "#FFFFFF"
+            ]
+          }
+        ],
+        "paths": []
+      }
     },
     {
       "title": "",
@@ -284,7 +357,42 @@
         ]
       },
       "audioLocation": "",
-      "duration": 30
+      "duration": 30,
+      "look": {
+        "lights": [
+          {
+            "at": [
+              0.62,
+              0.57
+            ],
+            "size": 0.06,
+            "seconds": 6,
+            "colours": [
+              "#FFD27A",
+              "#FFE9B8",
+              "#FFFFFF"
+            ]
+          },
+          {
+            "at": [
+              0.42,
+              0.47
+            ],
+            "size": [
+              0,
+              0.05
+            ],
+            "seconds": 6,
+            "colours": [
+              "#A9A2C2",
+              "#5E5873",
+              "#201D2B"
+            ],
+            "style": "moon"
+          }
+        ],
+        "paths": []
+      }
     },
     {
       "title": "",
@@ -307,7 +415,39 @@
         ]
       },
       "audioLocation": "",
-      "duration": 30
+      "duration": 30,
+      "look": {
+        "lights": [
+          {
+            "at": [
+              0.62,
+              0.57
+            ],
+            "size": 0.06,
+            "seconds": 6,
+            "colours": [
+              "#FFD27A",
+              "#FFE9B8",
+              "#FFFFFF"
+            ]
+          },
+          {
+            "at": [
+              0.42,
+              0.47
+            ],
+            "size": 0.05,
+            "seconds": 6,
+            "colours": [
+              "#A9A2C2",
+              "#5E5873",
+              "#201D2B"
+            ],
+            "style": "moon"
+          }
+        ],
+        "paths": []
+      }
     },
     {
       "title": "",
@@ -330,7 +470,64 @@
         ]
       },
       "audioLocation": "",
-      "duration": 30
+      "duration": 30,
+      "look": {
+        "lights": [
+          {
+            "at": [
+              0.62,
+              0.57
+            ],
+            "size": 0.06,
+            "seconds": 6,
+            "colours": [
+              "#FFD27A",
+              "#FFE9B8",
+              "#FFFFFF"
+            ]
+          },
+          {
+            "at": [
+              0.42,
+              0.47
+            ],
+            "size": 0.05,
+            "seconds": 6,
+            "colours": [
+              "#A9A2C2",
+              "#5E5873",
+              "#201D2B"
+            ],
+            "style": "moon"
+          }
+        ],
+        "paths": [
+          {
+            "points": [
+              [
+                0.5,
+                0.98
+              ],
+              [
+                0.26,
+                0.72
+              ],
+              [
+                0.36,
+                0.6
+              ],
+              [
+                0.62,
+                0.57
+              ]
+            ],
+            "colours": [
+              "#FFD9A0"
+            ],
+            "growSeconds": 12
+          }
+        ]
+      }
     },
     {
       "title": "",
@@ -353,7 +550,63 @@
         ]
       },
       "audioLocation": "",
-      "duration": 30
+      "duration": 30,
+      "look": {
+        "lights": [
+          {
+            "at": [
+              0.62,
+              0.57
+            ],
+            "size": 0.06,
+            "seconds": 6,
+            "colours": [
+              "#FFD27A",
+              "#FFE9B8",
+              "#FFFFFF"
+            ]
+          },
+          {
+            "at": [
+              0.42,
+              0.47
+            ],
+            "size": 0.05,
+            "seconds": 6,
+            "colours": [
+              "#A9A2C2",
+              "#5E5873",
+              "#201D2B"
+            ],
+            "style": "moon"
+          }
+        ],
+        "paths": [
+          {
+            "points": [
+              [
+                0.5,
+                0.98
+              ],
+              [
+                0.26,
+                0.72
+              ],
+              [
+                0.36,
+                0.6
+              ],
+              [
+                0.62,
+                0.57
+              ]
+            ],
+            "colours": [
+              "#FFD9A0"
+            ]
+          }
+        ]
+      }
     },
     {
       "title": "",
@@ -376,7 +629,63 @@
         ]
       },
       "audioLocation": "",
-      "duration": 15
+      "duration": 15,
+      "look": {
+        "lights": [
+          {
+            "at": [
+              0.62,
+              0.57
+            ],
+            "size": 0.06,
+            "seconds": 6,
+            "colours": [
+              "#FFD27A",
+              "#FFE9B8",
+              "#FFFFFF"
+            ]
+          },
+          {
+            "at": [
+              0.42,
+              0.47
+            ],
+            "size": 0.05,
+            "seconds": 6,
+            "colours": [
+              "#A9A2C2",
+              "#5E5873",
+              "#201D2B"
+            ],
+            "style": "moon"
+          }
+        ],
+        "paths": [
+          {
+            "points": [
+              [
+                0.5,
+                0.98
+              ],
+              [
+                0.26,
+                0.72
+              ],
+              [
+                0.36,
+                0.6
+              ],
+              [
+                0.62,
+                0.57
+              ]
+            ],
+            "colours": [
+              "#FFD9A0"
+            ]
+          }
+        ]
+      }
     },
     {
       "title": "",
@@ -403,7 +712,7 @@
     },
     {
       "title": "",
-      "description": "Swipe between your drawings: the wish, and the way.",
+      "description": "Tap your drawings to look at them closely: the wish, and the way.",
       "id": 17,
       "segmentName": "reviewing",
       "drawingIndex": 0,
@@ -422,7 +731,143 @@
         ]
       },
       "audioLocation": "",
-      "duration": 120
+      "duration": 90,
+      "look": {
+        "lights": [
+          {
+            "at": [
+              0.62,
+              0.57
+            ],
+            "size": 0.06,
+            "seconds": 6,
+            "colours": [
+              "#FFD27A",
+              "#FFE9B8",
+              "#FFFFFF"
+            ]
+          },
+          {
+            "at": [
+              0.42,
+              0.47
+            ],
+            "size": 0.05,
+            "seconds": 6,
+            "colours": [
+              "#A9A2C2",
+              "#5E5873",
+              "#201D2B"
+            ],
+            "style": "moon"
+          }
+        ],
+        "paths": [
+          {
+            "points": [
+              [
+                0.5,
+                0.98
+              ],
+              [
+                0.26,
+                0.72
+              ],
+              [
+                0.36,
+                0.6
+              ],
+              [
+                0.62,
+                0.57
+              ]
+            ],
+            "colours": [
+              "#FFD9A0"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "title": "",
+      "description": "Now let your drawings go out among the stars. They are kept safe in your journal.",
+      "id": 17,
+      "segmentName": "reviewing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 30,
+      "look": {
+        "lights": [
+          {
+            "at": [
+              0.62,
+              0.57
+            ],
+            "size": 0.06,
+            "seconds": 6,
+            "colours": [
+              "#FFD27A",
+              "#FFE9B8",
+              "#FFFFFF"
+            ]
+          },
+          {
+            "at": [
+              0.42,
+              0.47
+            ],
+            "size": 0.05,
+            "seconds": 6,
+            "colours": [
+              "#A9A2C2",
+              "#5E5873",
+              "#201D2B"
+            ],
+            "style": "moon"
+          }
+        ],
+        "paths": [
+          {
+            "points": [
+              [
+                0.5,
+                0.98
+              ],
+              [
+                0.26,
+                0.72
+              ],
+              [
+                0.36,
+                0.6
+              ],
+              [
+                0.62,
+                0.57
+              ]
+            ],
+            "colours": [
+              "#FFD9A0"
+            ]
+          }
+        ],
+        "drawings": "nebula"
+      }
     }
   ]
 }

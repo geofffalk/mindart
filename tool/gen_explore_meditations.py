@@ -71,22 +71,101 @@ def moons(away=(), going=None, appear=False):
 # Envision's meditations (their own group on the Meditate screen).
 ENVISION_IDS = range(28, 33)
 
-# Letter from Further On: your future self, a warm light up ahead and to one
-# side, staying there as the body turns (not kept to the body's outline).
-FUTURE = ['#FFD9A0', '#FFF0D6', '#FFFFFF']
+# ---- Envision's horizon scene (no body): positions are fractions of the
+# area (x across, y down; the horizon at 0.62, drawings float at 0.78),
+# sizes fractions of its width.
+WISH = ['#FFD27A', '#FFE9B8', '#FFFFFF']
+DIM_MOON = ['#A9A2C2', '#5E5873', '#201D2B']
+PATH = ['#FFD9A0']
+DAWN_FROM = ['#FF8A4C', '#FFB27A', '#FFE6CC']
+DAWN = ['#FFC46B', '#FFE1A8', '#FFF8EC']
+WALKER = ['#FFFFFF', '#CFE2FF', '#9DBBEA']
+SEEDC = ['#9CFFB0', '#D8FFE0', '#FFFFFF']
 
 
-def future(appear=False):
-    return {'at': [0.36, -0.15, 0.8], 'size': [0, 0.09] if appear else 0.09, 'seconds': 5, 'colours': FUTURE,
-            'fixed': True}
+def NEBULA(look):
+    """The last step: the drawings rise into the sky and burst into nebulae of
+    their own colours (they are kept in the Journal)."""
+    look['look']['drawings'] = 'nebula'
+    return ('reviewing', 'Now let your drawings go out among the stars. They are kept safe in your journal.', 30, look)
 
 
-# Intention Seed: a small seed of warm light in the heart.
-SEED = ['#9CFFB0', '#D8FFE0', '#FFFFFF']
+def scene(*lights, paths=()):
+    return {'look': {'lights': list(lights), 'paths': list(paths)}}
 
 
-def seed(appear=False):
-    return {'at': [0, -0.02, 0.73], 'size': [0, 0.03] if appear else 0.03, 'seconds': 6, 'colours': SEED, 'clip': True}
+def wish(appear=False, grow=False, big=False):
+    size = [0, 0.035] if appear else ([0.035, 0.06] if grow else (0.06 if big else 0.035))
+    return {'at': [0.62, 0.57], 'size': size, 'seconds': 10 if grow else 6, 'colours': WISH}
+
+
+def obstacle(appear=False):
+    return {'at': [0.42, 0.47], 'size': [0, 0.05] if appear else 0.05, 'seconds': 6, 'colours': DIM_MOON,
+            'style': 'moon'}
+
+
+def way(grow=None):
+    p = {'points': [[0.5, 0.98], [0.26, 0.72], [0.36, 0.6], [0.62, 0.57]], 'colours': PATH}
+    if grow:
+        p['growSeconds'] = grow
+    return p
+
+
+def dawn(rising=False):
+    if rising:
+        return {'at': [0.5, 0.66], 'moveTo': [0.5, 0.4], 'size': [0.05, 0.08], 'seconds': 30,
+                'colours': DAWN_FROM, 'to': DAWN}
+    return {'at': [0.5, 0.4], 'size': 0.08, 'colours': DAWN}
+
+
+ROAD = [[0.5, 0.98], [0.62, 0.8], [0.42, 0.7], [0.56, 0.6]]
+ROAD_AT = [(0.5, 0.92), (0.46, 0.72), (0.56, 0.61)]  # start, middle, end
+
+
+def road(grow=None):
+    p = {'points': ROAD, 'colours': ['#9DBBEA'], 'width': 0.006}
+    if grow:
+        p['growSeconds'] = grow
+    return p
+
+
+def walker(at, to=None):
+    w = {'at': list(ROAD_AT[at]), 'size': 0.012, 'colours': WALKER, 'style': 'star'}
+    if to is not None:
+        w['moveTo'] = list(ROAD_AT[to])
+        w['seconds'] = 30
+    return w
+
+
+def setback(appear=False, leave=False):
+    size = [0, 0.03] if appear else ([0.03, 0] if leave else 0.03)
+    return {'at': [0.6, 0.68], 'size': size, 'seconds': 6, 'colours': DIM_MOON, 'style': 'moon'}
+
+
+def future_self(coming=False):
+    if coming:
+        return {'at': [0.5, 0.6], 'moveTo': [0.5, 0.42], 'size': [0.015, 0.07], 'seconds': 25, 'colours': WISH}
+    return {'at': [0.5, 0.42], 'size': 0.07, 'colours': WISH}
+
+
+def thanks(appear=False):
+    return {'at': [0.24, 0.3], 'size': [0, 0.014] if appear else 0.014, 'seconds': 5, 'colours': WALKER,
+            'style': 'star'}
+
+
+def seed_light(appear=False):
+    return {'at': [0.5, 0.66], 'size': [0, 0.022] if appear else 0.022, 'seconds': 6, 'colours': SEEDC}
+
+
+def shoot(grow=None):
+    stem = {'points': [[0.5, 0.66], [0.49, 0.56], [0.51, 0.48], [0.5, 0.42]], 'colours': ['#9CFFB0'], 'width': 0.007}
+    leaf_l = {'points': [[0.495, 0.53], [0.45, 0.5], [0.43, 0.47]], 'colours': ['#9CFFB0'], 'width': 0.005}
+    leaf_r = {'points': [[0.505, 0.47], [0.55, 0.44], [0.57, 0.41]], 'colours': ['#9CFFB0'], 'width': 0.005}
+    out = [stem, leaf_l, leaf_r]
+    if grow:
+        for i, p in enumerate(out):
+            p['growSeconds'] = grow if i == 0 else grow * 0.8
+    return out
 
 
 # Roots: tendrils of the horizon's blue light growing in to meet them.
@@ -287,7 +366,7 @@ MEDITATIONS = {
         (*SAFE, {'guide': 'corner'}),
         ('scanning', 'Think of a feeling you would like to ease. Choose something that is not overwhelming.', 25, {'guide': 'corner'}),
         ('scanning', 'Notice where in your body you feel it.', 20, {'guide': 'corner'}),
-        ('locating', 'Press and hold that place. Keep holding until the colour matches the feeling, then let go.', 40, {'guide': 'corner'}),
+        ('locating', 'Press and hold that place. Let go when the mist is the size of the feeling; slide your finger a little to change its colour.', 40, {'guide': 'corner'}),
         ('focusing', 'Notice its colour, its size, and how heavy or light it feels.', 20, {'guide': 'corner'}),
         ('focusing', 'Draw the feeling just as it is.', 15),
         (*BEGIN, 1, 'Before'),
@@ -349,7 +428,7 @@ MEDITATIONS = {
         SAFE,
         ('scanning', 'Bring to mind a worry that has been with you lately. Choose something that is not overwhelming.', 25),
         ('scanning', 'Notice where in your body you carry it.', 20),
-        ('locating', 'Press and hold that place. Keep holding until the colour matches the worry, then let go.', 40),
+        ('locating', 'Press and hold that place. Let go when the mist is the size of the worry; slide your finger a little to change its colour.', 40),
         ('focusing', 'Notice its size, its weight, its colour.', 20),
         ('focusing', 'Now draw the worry: as a picture, a shape, a colour or words.', 15),
         (*BEGIN, 1, 'Worry'),
@@ -371,7 +450,7 @@ MEDITATIONS = {
         ('scanning', 'If how you feel right now were weather, what would it be? Sunshine, mist, a storm, a still grey day...', 30),
         ('scanning', 'Or perhaps a landscape: wide or narrow, wild or frozen, bare or green. Let an image come.', 25),
         ('scanning', 'Where in your body do you feel this weather most?', 20),
-        ('locating', 'Press and hold that place. Keep holding until the colour matches the weather, then let go.', 40),
+        ('locating', 'Press and hold that place. Let go when the mist is the size of the weather; slide your finger a little to change its colour.', 40),
         ('focusing', 'Look around this inner landscape. What is the light like? Is there wind? What is underfoot?', 30),
         ('focusing', 'Draw your inner weather just as it is.', 15),
         (*BEGIN, 1, 'Now'),
@@ -438,7 +517,7 @@ MEDITATIONS = {
         ('scanning', 'Think about where you are in your life right now.', 25),
         ('scanning', 'And where you would like to be: a place, a feeling, a way of living.', 25),
         ('scanning', 'Notice where in your body you feel the distance between the two.', 20),
-        ('locating', 'Press and hold that place. Keep holding until the colour matches the feeling, then let go.', 40),
+        ('locating', 'Press and hold that place. Let go when the mist is the size of the feeling; slide your finger a little to change its colour.', 40),
         ('focusing', 'Imagine a bridge from where you are to where you would like to be. What is it made of? '
                      'Is it long or short, steady or swaying?', 35),
         ('focusing', 'What is underneath it? Where are you on it?', 25),
@@ -519,7 +598,7 @@ MEDITATIONS = {
         ('scanning', 'Think about the face you show the world: how you seem to others.', 25),
         ('scanning', 'And what lies underneath it, that others may not see.', 25),
         ('scanning', 'Notice where in your body you feel the part that stays hidden.', 20),
-        ('locating', 'Press and hold that place. Keep holding until the colour matches the feeling, then let go.', 40),
+        ('locating', 'Press and hold that place. Let go when the mist is the size of the feeling; slide your finger a little to change its colour.', 40),
         ('focusing', 'Draw your mask: the face you show.', 15),
         (*BEGIN, 1, 'Mask'),
         ('focusing', 'Now gently turn towards what is underneath. What does it look like? How does it feel?', 30),
@@ -537,112 +616,113 @@ MEDITATIONS = {
     # values-based intention with gratitude. Words are our own.
     28: ('Wish and the Way', [
         *SETTLE,
-        ('appearing', 'Bring your attention to your body, from your feet up to the top of your head.', 25),
         SAFE,
         ('scanning', 'Think of a wish you have at the moment: something that matters to you, and that is within your '
-                     'influence. Choose one that is challenging but possible.', 30),
-        ('scanning', 'Put it into a few words.', 15),
+                     'influence. Choose one that is challenging but possible.', 30, scene(wish(appear=True))),
+        ('scanning', 'Put it into a few words.', 15, scene(wish())),
         ('focusing', 'Now imagine the best outcome. If your wish came true, what would be the best thing about it? '
-                     'Picture it as clearly as you can.', 30),
-        ('locating', 'Where in your body do you feel that? Press and hold there until the colour is right, then let go.', 40),
-        ('focusing', 'Draw the outcome you imagined.', 15),
+                     'Picture it as clearly as you can.', 30, scene(wish(grow=True))),
+        ('focusing', 'Notice how it feels to imagine it.', 25, scene(wish(big=True))),
+        ('focusing', 'Draw the outcome you imagined.', 15, scene(wish(big=True))),
         (*BEGIN, 1, 'Wish'),
-        ('focusing', 'Now ask: what is it in me that holds me back? A habit, a feeling, a thought. Find the main one.', 30),
-        ('focusing', 'Picture it clearly. When does it show up, and how?', 30),
-        ('focusing', 'What could you do when it shows up? One action, or one thought.', 30),
-        ('focusing', 'Make a plan in your own words: "When this happens, I will do that." Say it to yourself twice.', 30),
-        ('focusing', 'Draw the way: the obstacle, and what you will do.', 15),
+        ('focusing', 'Now ask: what is it in me that holds me back? A habit, a feeling, a thought. Find the main one.', 30,
+         scene(wish(big=True), obstacle(appear=True))),
+        ('focusing', 'Picture it clearly. When does it show up, and how?', 30, scene(wish(big=True), obstacle())),
+        ('focusing', 'What could you do when it shows up? One action, or one thought.', 30,
+         scene(wish(big=True), obstacle(), paths=[way(grow=12)])),
+        ('focusing', 'Make a plan in your own words: "When this happens, I will do that." Say it to yourself twice.', 30,
+         scene(wish(big=True), obstacle(), paths=[way()])),
+        ('focusing', 'Draw the way: the obstacle, and what you will do.', 15,
+         scene(wish(big=True), obstacle(), paths=[way()])),
         (*READY, 2, 'Way'),
-        ('reviewing', 'Swipe between your drawings: the wish, and the way.', 120),
+        ('reviewing', 'Tap your drawings to look at them closely: the wish, and the way.', 90,
+         scene(wish(big=True), obstacle(), paths=[way()])),
+        NEBULA(scene(wish(big=True), obstacle(), paths=[way()])),
     ]),
     29: ('Best Possible Self', [
         *SETTLE,
-        ('appearing', 'Bring your attention to your body, from your feet up to the top of your head.', 25),
         SAFE,
-        ('scanning', 'Choose one part of your life: your relationships, your work, your health, or something else.', 25),
+        ('scanning', 'Choose one part of your life: your relationships, your work, your health, or something else.', 25,
+         scene()),
         ('scanning', 'Imagine yourself a few years from now. Things have gone as well as they could, through your own '
-                     'effort. You have done what you set out to do.', 35),
-        ('scanning', 'Look around this future. Where are you? Who is with you? What are you doing?', 35),
-        ('locating', 'Where in your body do you feel this? Press and hold there until the colour is right, then let go.', 40),
-        ('focusing', 'Breathe gently into that place, and let the feeling settle there.', 30),
-        ('focusing', 'Draw a scene from this future.', 15),
+                     'effort. You have done what you set out to do.', 35, scene(dawn(rising=True))),
+        ('scanning', 'Look around this future. Where are you? Who is with you? What are you doing?', 35, scene(dawn())),
+        ('focusing', 'Notice how it feels to be there. Stay with it for a moment.', 30, scene(dawn())),
+        ('focusing', 'Draw a scene from this future.', 15, scene(dawn())),
         (*BEGIN, 1, 'Future'),
-        ('focusing', 'Look at your drawing. What does it tell you about what you value?', 30),
-        ('focusing', 'Is there one small thing you could do this week that points that way?', 30),
-        ('reviewing', 'Take a moment with your drawing before you finish.', 60),
+        ('focusing', 'Look at your drawing. What does it tell you about what you value?', 30, scene(dawn())),
+        ('focusing', 'Is there one small thing you could do this week that points that way?', 30, scene(dawn())),
+        ('reviewing', 'Take a moment with your drawing. Tap it to look closely.', 60, scene(dawn())),
+        NEBULA(scene(dawn())),
     ]),
     30: ('Rehearsal', [
         *SETTLE,
-        ('appearing', 'Bring your attention to your body, from your feet up to the top of your head.', 25),
         SAFE,
-        ('scanning', 'Think of something coming up that matters to you: a conversation, an interview, a first step.', 25),
-        ('scanning', 'Picture the start of it: where you are, who is there, what you can see and hear.', 30),
-        ('scanning', 'Now walk through it slowly, step by step, as it might really go.', 35),
-        ('scanning', 'Notice where in your body any tension shows up as you do.', 20),
-        ('locating', 'Press and hold that place. Keep holding until the colour matches the feeling, then let go.', 40),
-        ('focusing', 'Breathe into it. As you breathe out, let it soften a little.', 30),
-        ('focusing', 'Now imagine something not going to plan. See yourself pausing, breathing, and responding calmly.', 35),
-        ('focusing', 'Carry on through to the end, at your own steady pace.', 30),
-        ('focusing', 'Draw the way from here to there, with your first step on it.', 15),
+        ('scanning', 'Think of something coming up that matters to you: a conversation, an interview, a first step.', 25,
+         scene(paths=[road(grow=10)])),
+        ('scanning', 'Picture the start of it: where you are, who is there, what you can see and hear.', 30,
+         scene(walker(0), paths=[road()])),
+        ('scanning', 'Now walk through it slowly, step by step, as it might really go.', 35,
+         scene(walker(0, 1), paths=[road()])),
+        ('focusing', 'Notice any tension as you do. Breathe into it, and as you breathe out, let it soften a little.', 30,
+         scene(walker(1), paths=[road()])),
+        ('focusing', 'Now imagine something not going to plan. See yourself pausing, breathing, and responding calmly.', 35,
+         scene(walker(1), setback(appear=True), paths=[road()])),
+        ('focusing', 'Carry on through to the end, at your own steady pace.', 30,
+         scene(walker(1, 2), setback(leave=True), paths=[road()])),
+        ('focusing', 'Draw the way from here to there, with your first step on it.', 15, scene(walker(2), paths=[road()])),
         (*BEGIN, 1, 'Rehearsal'),
-        ('focusing', 'What is the first thing you will do? When will you do it?', 30),
-        ('reviewing', 'Take a moment with your drawing before you finish.', 60),
+        ('focusing', 'What is the first thing you will do? When will you do it?', 30, scene(walker(2), paths=[road()])),
+        ('reviewing', 'Take a moment with your drawing. Tap it to look closely.', 60, scene(walker(2), paths=[road()])),
+        NEBULA(scene(walker(2), paths=[road()])),
     ]),
-    # Meeting your future self: a warm light ahead of you, staying in front
-    # as the body turns.
+    # Meeting your future self: a warm light far off on the horizon that
+    # comes nearer.
     31: ('Letter from Further On', [
         *SETTLE,
-        ('appearing', 'Bring your attention to your body, from your feet up to the top of your head.', 25),
         SAFE,
-        ('scanning', 'Imagine yourself some years from now: kind, steady, a little wiser. Picture them in front of you.', 30,
-         {'look': {'orbs': [future(appear=True)]}}),
-        ('scanning', 'Notice how your body responds to their presence.', 25,
-         {'look': {'orbs': [future()]}}),
-        ('locating', 'Where do you feel it? Press and hold there until the colour is right, then let go.', 40,
-         {'look': {'orbs': [future()]}}),
-        ('focusing', 'Ask them: what do you want me to know? Listen for one sentence.', 35,
-         {'look': {'orbs': [future()]}}),
-        ('focusing', 'Ask them: what would help me now?', 30, {'look': {'orbs': [future()]}}),
-        ('focusing', 'Thank them.', 15, {'look': {'orbs': [future()]}}),
-        ('focusing', 'Draw or write what they told you.', 15, {'look': {'orbs': [future()]}}),
+        ('scanning', 'Imagine yourself some years from now: kind, steady, a little wiser. Picture them coming towards '
+                     'you.', 30, scene(future_self(coming=True))),
+        ('scanning', 'Notice how you feel in their presence.', 25, scene(future_self())),
+        ('focusing', 'Ask them: what do you want me to know? Listen for one sentence.', 35, scene(future_self())),
+        ('focusing', 'Ask them: what would help me now?', 30, scene(future_self())),
+        ('focusing', 'Thank them.', 15, scene(future_self())),
+        ('focusing', 'Draw or write what they told you.', 15, scene(future_self())),
         (*BEGIN, 1, 'Further on'),
         ('focusing', 'What is one small kindness you could do today for the person you are becoming?', 30,
-         {'look': {'orbs': [future()]}}),
-        ('reviewing', 'Take a moment with your drawing before you finish.', 60),
+         scene(future_self())),
+        ('reviewing', 'Take a moment with your drawing. Tap it to look closely.', 60, scene(future_self())),
+        NEBULA(scene(future_self())),
     ]),
-    # Grounding, gratitude, a value planted as a seed, and an intention.
+    # Grounding, gratitude, a value planted as a seed, and an intention that
+    # grows from it.
     32: ('Intention Seed', [
         *SETTLE,
-        ('appearing', 'Bring your attention to your body, from your feet up to the top of your head.', 25),
         SAFE,
-        ('focusing', 'Feel your feet on the ground. Imagine roots spreading from your soles, holding you steady.', 30,
-         {'look': {'roots': {'growSeconds': 25, 'tendrils': TENDRILS}}}),
-        ('scanning', 'Bring to mind something you are grateful for today, however small.', 30,
-         {'look': {'roots': {'tendrils': TENDRILS}}}),
-        ('locating', 'Where in your body do you feel that gratitude? Press and hold there until the colour is right, '
-                     'then let go.', 40, {'look': {'roots': {'tendrils': TENDRILS}}}),
+        ('focusing', 'Feel your feet on the ground, and the ground holding you.', 25, scene()),
+        ('scanning', 'Bring to mind something you are grateful for today, however small.', 30, scene(thanks(appear=True))),
+        ('focusing', 'Let yourself feel it for a moment.', 25, scene(thanks())),
         ('scanning', 'Now choose a value you want to live by today: courage, patience, kindness, honesty, or another.', 30,
-         {'look': {'roots': {'tendrils': TENDRILS}}}),
-        ('focusing', 'Imagine it as a seed, resting in the warmth of your heart.', 30,
-         {'look': {'roots': {'tendrils': TENDRILS}, 'orbs': [seed(appear=True)]}}),
-        ('focusing', 'Set an intention: one way you will act on it today.', 30,
-         {'look': {'roots': {'tendrils': TENDRILS}, 'orbs': [seed()]}}),
-        ('focusing', 'Draw your seed, and what it might grow into.', 15,
-         {'look': {'roots': {'tendrils': TENDRILS}, 'orbs': [seed()]}}),
+         scene(thanks())),
+        ('focusing', 'Imagine it as a seed, planted in good ground.', 30, scene(thanks(), seed_light(appear=True))),
+        ('focusing', 'Set an intention: one way you will act on it today. Watch it begin to grow.', 30,
+         scene(thanks(), seed_light(), paths=shoot(grow=20))),
+        ('focusing', 'Draw your seed, and what it might grow into.', 15, scene(thanks(), seed_light(), paths=shoot())),
         (*BEGIN, 1, 'Seed'),
         ('reviewing', 'Take a moment with your drawing. Come back another day and draw it again, to see how it has grown.',
-         60, {'look': {'roots': {'tendrils': TENDRILS}, 'orbs': [seed()]}}),
+         60, scene(thanks(), seed_light(), paths=shoot())),
+        NEBULA(scene(thanks(), seed_light(), paths=shoot())),
     ]),
 }
 
 # Meditations whose look isn't the usual (see main()).
 LOOKS = {
-    21: {'figure': 'regions', 'horizon': {'at': 'feet'}, 'roomBelow': 0.05},
+    21: {'figure': 'regions', 'roomBelow': 0.05},
     22: {'figure': 'regions'},
-    24: {'figure': 'regions', 'horizon': {'at': 'feet'}, 'mist': ['#7CFFB2', '#2EE6A0'], 'roomBelow': 0.05},
+    24: {'figure': 'regions', 'mist': ['#7CFFB2', '#2EE6A0'], 'roomBelow': 0.05},
     25: {'figure': 'mandala'},
     26: {'figure': 'regions'},
-    32: {'figure': 'choose', 'horizon': {'at': 'always'}, 'roomBelow': 0.05},
+    **{mid: {'figure': 'horizon'} for mid in range(28, 33)},
 }
 
 
@@ -710,6 +790,7 @@ def segment(step):
     if feeling:
         seg['feeling'] = feeling
     look = step_look(opts)
+    look = {**words_look(text, duration), **look}
     if look:
         seg['look'] = look
     if 'paint' in opts:
@@ -721,6 +802,19 @@ def segment(step):
 # Body Scan's soft blue as it's let go, then thinning.
 TIGHT = ['#FF4A3D', '#FF9A3C']
 EASE = ['#2EE6FF', '#3D7BFF']
+
+
+def words_look(text, duration):
+    """What a step's words ask for, shown on the glass body (user): attention
+    moving from the feet up to the head = mist rising through the body (as
+    in Quick Scan), starting once the body has arrived; attention on the
+    chest and belly (the middle of the body) = that area lit."""
+    t = text.lower()
+    if 'from your feet up to the top of your head' in t:
+        return {'rise': {'seconds': max(8, duration - 9), 'delay': 6}}
+    if 'chest and belly' in t or 'chest and your belly' in t or 'middle of your body' in t:
+        return {'area': 'core'}
+    return {}
 
 
 def step_look(opts):
@@ -765,8 +859,9 @@ def main():
             # Inner Lands' look: the glass figure with a place chosen in it,
             # or (with no locating step) its areas filling with mist, the
             # horizon opening at the feet as in Body Scan
+            # (the horizon opens once the body has arrived: the default)
             'look': LOOKS.get(mid) or ({'figure': 'choose'} if any(s[0] in ('locating', 'feel') for s in steps)
-                                       else {'figure': 'regions', 'horizon': {'at': 'feet'}}),
+                                       else {'figure': 'regions'}),
             'segments': [segment(s) for s in steps],
         }
         path = os.path.join(ROOT, 'assets', 'meditations', f'meditation_{mid}.json')

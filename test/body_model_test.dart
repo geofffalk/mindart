@@ -81,4 +81,33 @@ void main() {
       expect(body.project(c, 1.3).back.abs(), lessThan(0.3));
     });
   }
+
+  for (final who in ['woman', 'man']) {
+    test('$who: the body divides into head, torso, arms and legs', () {
+      final body = BodyModel.fromJson(File('assets/innerlands/figures/$who/body.json').readAsStringSync());
+      final t = body.top;
+      final counts = <String, int>{};
+      for (final p in body.vertexParts) {
+        counts[p] = (counts[p] ?? 0) + 1;
+      }
+      expect(counts.keys.toSet(), {'head', 'torso', 'armL', 'armR', 'legL', 'legR'}, reason: '$counts');
+      expect(body.partAt(Vec3(0, 0, 0.6 * t)), 'torso');
+      expect(body.partAt(Vec3(0, 0, 0.72 * t)), 'torso');
+      expect(body.partAt(Vec3(0, 0, 0.95 * t)), 'head');
+      // the hands, hanging at about 0.47 of the height, 0.39 m out
+      expect(body.partAt(Vec3(0.39, -0.03, 0.47 * t)), 'armR');
+      expect(body.partAt(Vec3(-0.39, -0.03, 0.47 * t)), 'armL');
+      // a knee on each side
+      final knee = who == 'man' ? 0.17 : 0.12;
+      expect(body.partAt(Vec3(knee, 0, 0.28 * t)), 'legR');
+      expect(body.partAt(Vec3(-knee, 0, 0.28 * t)), 'legL');
+      // the torso's sides and shoulders stay torso, not arm
+      for (final h in [0.55, 0.65, 0.75]) {
+        expect(body.partAt(Vec3(0.1, 0, h * t)), 'torso', reason: 'side at $h');
+        expect(body.partAt(Vec3(-0.1, 0, h * t)), 'torso', reason: 'side at $h');
+      }
+      // both arms alike
+      expect((counts['armL']! - counts['armR']!).abs(), lessThan(12), reason: '$counts');
+    });
+  }
 }

@@ -82,3 +82,109 @@ class _MistOrbPainter extends CustomPainter {
   @override
   bool shouldRepaint(_MistOrbPainter old) => true;
 }
+
+/// The breathing orb (Inner Lands): a clear glass sphere of [size] radius
+/// with mist swirling inside it, so its swelling and shrinking with the
+/// breath reads clearly: a bright rim, a soft glow round it, highlights.
+class BreathingSphere extends StatelessWidget {
+  final double size;
+  final Color colorA, colorB, core;
+  const BreathingSphere({
+    super.key,
+    required this.size,
+    this.colorA = const Color(0xFF3D7BFF),
+    this.colorB = const Color(0xFF38D6F5),
+    this.core = const Color(0xFFE4F3FF),
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final side = size * 2.6;
+    return SizedBox(
+      width: side,
+      height: side,
+      child: Stack(alignment: Alignment.center, children: [
+        // the glow round it
+        CustomPaint(size: Size(side, side), painter: _GlowPainter(size, colorB)),
+        // the mist, kept inside the glass
+        ClipOval(
+          child: SizedBox(
+            width: size * 2,
+            height: size * 2,
+            child: OverflowBox(
+              maxWidth: size * 2.2,
+              maxHeight: size * 2.2,
+              child: MistOrb(size: size * 0.92, colorA: colorA, colorB: colorB, core: core),
+            ),
+          ),
+        ),
+        // the glass: brighter towards the rim, a highlight up on the left
+        CustomPaint(size: Size(side, side), painter: _GlassPainter(size, colorB)),
+      ]),
+    );
+  }
+}
+
+class _GlowPainter extends CustomPainter {
+  final double r;
+  final Color c;
+  _GlowPainter(this.r, this.c);
+  @override
+  void paint(Canvas canvas, Size size) {
+    final centre = size.center(Offset.zero);
+    canvas.drawCircle(
+      centre,
+      r * 1.3,
+      Paint()
+        ..shader = RadialGradient(colors: [c.withValues(alpha: 0.22), c.withValues(alpha: 0)], stops: const [0.7, 1])
+            .createShader(Rect.fromCircle(center: centre, radius: r * 1.3)),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _GlowPainter o) => o.r != r || o.c != c;
+}
+
+class _GlassPainter extends CustomPainter {
+  final double r;
+  final Color c;
+  _GlassPainter(this.r, this.c);
+  @override
+  void paint(Canvas canvas, Size size) {
+    final centre = size.center(Offset.zero);
+    final circle = Rect.fromCircle(center: centre, radius: r);
+    canvas.drawCircle(
+      centre,
+      r,
+      Paint()
+        ..shader = RadialGradient(colors: [
+          const Color(0x00FFFFFF),
+          const Color(0x00FFFFFF),
+          Color.lerp(c, Colors.white, 0.5)!.withValues(alpha: 0.18),
+          Colors.white.withValues(alpha: 0.5),
+        ], stops: const [0, 0.66, 0.9, 1]).createShader(circle),
+    );
+    canvas.drawCircle(
+      centre,
+      r,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = (r * 0.02).clamp(1.0, 2.5)
+        ..color = Colors.white.withValues(alpha: 0.55),
+    );
+    canvas.save();
+    canvas.translate(centre.dx - r * 0.4, centre.dy - r * 0.48);
+    canvas.rotate(-0.6);
+    final hl = Rect.fromCenter(center: Offset.zero, width: r * 0.62, height: r * 0.28);
+    canvas.drawOval(
+      hl,
+      Paint()
+        ..shader = RadialGradient(colors: [Colors.white.withValues(alpha: 0.6), Colors.white.withValues(alpha: 0)])
+            .createShader(hl),
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _GlassPainter o) => o.r != r || o.c != c;
+}

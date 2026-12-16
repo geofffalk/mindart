@@ -38,11 +38,7 @@
     "white"
   ],
   "look": {
-    "figure": "choose",
-    "horizon": {
-      "at": "always"
-    },
-    "roomBelow": 0.05
+    "figure": "horizon"
   },
   "segments": [
     {
@@ -85,29 +81,6 @@
     },
     {
       "title": "",
-      "description": "Bring your attention to your body, from your feet up to the top of your head.",
-      "id": 1,
-      "segmentName": "appearing",
-      "drawingIndex": 0,
-      "drawingName": "",
-      "graphic": {
-        "startStrokeBitmapIds": [
-          "body_full"
-        ],
-        "startFillBitmapIds": [],
-        "sequenceTiming": 0,
-        "animationSpeed": 50,
-        "animationPathIds": [],
-        "animationStyle": 1,
-        "endStrokeBitmapIds": [
-          "body_full"
-        ]
-      },
-      "audioLocation": "",
-      "duration": 25
-    },
-    {
-      "title": "",
       "description": "If at any point this feels like too much, open your eyes, feel your feet on the ground and look around the room.",
       "id": 8,
       "segmentName": "focusing",
@@ -131,7 +104,7 @@
     },
     {
       "title": "",
-      "description": "Feel your feet on the ground. Imagine roots spreading from your soles, holding you steady.",
+      "description": "Feel your feet on the ground, and the ground holding you.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -150,15 +123,10 @@
         ]
       },
       "audioLocation": "",
-      "duration": 30,
+      "duration": 25,
       "look": {
-        "roots": {
-          "growSeconds": 25,
-          "tendrils": [
-            "#5CC8FF",
-            "#3D7BFF"
-          ]
-        }
+        "lights": [],
+        "paths": []
       }
     },
     {
@@ -184,19 +152,33 @@
       "audioLocation": "",
       "duration": 30,
       "look": {
-        "roots": {
-          "tendrils": [
-            "#5CC8FF",
-            "#3D7BFF"
-          ]
-        }
+        "lights": [
+          {
+            "at": [
+              0.24,
+              0.3
+            ],
+            "size": [
+              0,
+              0.014
+            ],
+            "seconds": 5,
+            "colours": [
+              "#FFFFFF",
+              "#CFE2FF",
+              "#9DBBEA"
+            ],
+            "style": "star"
+          }
+        ],
+        "paths": []
       }
     },
     {
       "title": "",
-      "description": "Where in your body do you feel that gratitude? Press and hold there until the colour is right, then let go.",
-      "id": 1,
-      "segmentName": "locating",
+      "description": "Let yourself feel it for a moment.",
+      "id": 8,
+      "segmentName": "focusing",
       "drawingIndex": 0,
       "drawingName": "",
       "graphic": {
@@ -204,8 +186,8 @@
           "body_full"
         ],
         "startFillBitmapIds": [],
-        "sequenceTiming": 5,
-        "animationSpeed": 600,
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
         "animationPathIds": [],
         "animationStyle": 2,
         "endStrokeBitmapIds": [
@@ -213,14 +195,25 @@
         ]
       },
       "audioLocation": "",
-      "duration": 40,
+      "duration": 25,
       "look": {
-        "roots": {
-          "tendrils": [
-            "#5CC8FF",
-            "#3D7BFF"
-          ]
-        }
+        "lights": [
+          {
+            "at": [
+              0.24,
+              0.3
+            ],
+            "size": 0.014,
+            "seconds": 5,
+            "colours": [
+              "#FFFFFF",
+              "#CFE2FF",
+              "#9DBBEA"
+            ],
+            "style": "star"
+          }
+        ],
+        "paths": []
       }
     },
     {
@@ -246,17 +239,28 @@
       "audioLocation": "",
       "duration": 30,
       "look": {
-        "roots": {
-          "tendrils": [
-            "#5CC8FF",
-            "#3D7BFF"
-          ]
-        }
+        "lights": [
+          {
+            "at": [
+              0.24,
+              0.3
+            ],
+            "size": 0.014,
+            "seconds": 5,
+            "colours": [
+              "#FFFFFF",
+              "#CFE2FF",
+              "#9DBBEA"
+            ],
+            "style": "star"
+          }
+        ],
+        "paths": []
       }
     },
     {
       "title": "",
-      "description": "Imagine it as a seed, resting in the warmth of your heart.",
+      "description": "Imagine it as a seed, planted in good ground.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -277,37 +281,44 @@
       "audioLocation": "",
       "duration": 30,
       "look": {
-        "roots": {
-          "tendrils": [
-            "#5CC8FF",
-            "#3D7BFF"
-          ]
-        },
-        "orbs": [
+        "lights": [
           {
             "at": [
-              0,
-              -0.02,
-              0.73
+              0.24,
+              0.3
+            ],
+            "size": 0.014,
+            "seconds": 5,
+            "colours": [
+              "#FFFFFF",
+              "#CFE2FF",
+              "#9DBBEA"
+            ],
+            "style": "star"
+          },
+          {
+            "at": [
+              0.5,
+              0.66
             ],
             "size": [
               0,
-              0.03
+              0.022
             ],
             "seconds": 6,
             "colours": [
               "#9CFFB0",
               "#D8FFE0",
               "#FFFFFF"
-            ],
-            "clip": true
+            ]
           }
-        ]
+        ],
+        "paths": []
       }
     },
     {
       "title": "",
-      "description": "Set an intention: one way you will act on it today.",
+      "description": "Set an intention: one way you will act on it today. Watch it begin to grow.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -328,27 +339,102 @@
       "audioLocation": "",
       "duration": 30,
       "look": {
-        "roots": {
-          "tendrils": [
-            "#5CC8FF",
-            "#3D7BFF"
-          ]
-        },
-        "orbs": [
+        "lights": [
           {
             "at": [
-              0,
-              -0.02,
-              0.73
+              0.24,
+              0.3
             ],
-            "size": 0.03,
+            "size": 0.014,
+            "seconds": 5,
+            "colours": [
+              "#FFFFFF",
+              "#CFE2FF",
+              "#9DBBEA"
+            ],
+            "style": "star"
+          },
+          {
+            "at": [
+              0.5,
+              0.66
+            ],
+            "size": 0.022,
             "seconds": 6,
             "colours": [
               "#9CFFB0",
               "#D8FFE0",
               "#FFFFFF"
+            ]
+          }
+        ],
+        "paths": [
+          {
+            "points": [
+              [
+                0.5,
+                0.66
+              ],
+              [
+                0.49,
+                0.56
+              ],
+              [
+                0.51,
+                0.48
+              ],
+              [
+                0.5,
+                0.42
+              ]
             ],
-            "clip": true
+            "colours": [
+              "#9CFFB0"
+            ],
+            "width": 0.007,
+            "growSeconds": 20
+          },
+          {
+            "points": [
+              [
+                0.495,
+                0.53
+              ],
+              [
+                0.45,
+                0.5
+              ],
+              [
+                0.43,
+                0.47
+              ]
+            ],
+            "colours": [
+              "#9CFFB0"
+            ],
+            "width": 0.005,
+            "growSeconds": 16.0
+          },
+          {
+            "points": [
+              [
+                0.505,
+                0.47
+              ],
+              [
+                0.55,
+                0.44
+              ],
+              [
+                0.57,
+                0.41
+              ]
+            ],
+            "colours": [
+              "#9CFFB0"
+            ],
+            "width": 0.005,
+            "growSeconds": 16.0
           }
         ]
       }
@@ -376,27 +462,99 @@
       "audioLocation": "",
       "duration": 15,
       "look": {
-        "roots": {
-          "tendrils": [
-            "#5CC8FF",
-            "#3D7BFF"
-          ]
-        },
-        "orbs": [
+        "lights": [
           {
             "at": [
-              0,
-              -0.02,
-              0.73
+              0.24,
+              0.3
             ],
-            "size": 0.03,
+            "size": 0.014,
+            "seconds": 5,
+            "colours": [
+              "#FFFFFF",
+              "#CFE2FF",
+              "#9DBBEA"
+            ],
+            "style": "star"
+          },
+          {
+            "at": [
+              0.5,
+              0.66
+            ],
+            "size": 0.022,
             "seconds": 6,
             "colours": [
               "#9CFFB0",
               "#D8FFE0",
               "#FFFFFF"
+            ]
+          }
+        ],
+        "paths": [
+          {
+            "points": [
+              [
+                0.5,
+                0.66
+              ],
+              [
+                0.49,
+                0.56
+              ],
+              [
+                0.51,
+                0.48
+              ],
+              [
+                0.5,
+                0.42
+              ]
             ],
-            "clip": true
+            "colours": [
+              "#9CFFB0"
+            ],
+            "width": 0.007
+          },
+          {
+            "points": [
+              [
+                0.495,
+                0.53
+              ],
+              [
+                0.45,
+                0.5
+              ],
+              [
+                0.43,
+                0.47
+              ]
+            ],
+            "colours": [
+              "#9CFFB0"
+            ],
+            "width": 0.005
+          },
+          {
+            "points": [
+              [
+                0.505,
+                0.47
+              ],
+              [
+                0.55,
+                0.44
+              ],
+              [
+                0.57,
+                0.41
+              ]
+            ],
+            "colours": [
+              "#9CFFB0"
+            ],
+            "width": 0.005
           }
         ]
       }
@@ -447,29 +605,222 @@
       "audioLocation": "",
       "duration": 60,
       "look": {
-        "roots": {
-          "tendrils": [
-            "#5CC8FF",
-            "#3D7BFF"
-          ]
-        },
-        "orbs": [
+        "lights": [
           {
             "at": [
-              0,
-              -0.02,
-              0.73
+              0.24,
+              0.3
             ],
-            "size": 0.03,
+            "size": 0.014,
+            "seconds": 5,
+            "colours": [
+              "#FFFFFF",
+              "#CFE2FF",
+              "#9DBBEA"
+            ],
+            "style": "star"
+          },
+          {
+            "at": [
+              0.5,
+              0.66
+            ],
+            "size": 0.022,
             "seconds": 6,
             "colours": [
               "#9CFFB0",
               "#D8FFE0",
               "#FFFFFF"
+            ]
+          }
+        ],
+        "paths": [
+          {
+            "points": [
+              [
+                0.5,
+                0.66
+              ],
+              [
+                0.49,
+                0.56
+              ],
+              [
+                0.51,
+                0.48
+              ],
+              [
+                0.5,
+                0.42
+              ]
             ],
-            "clip": true
+            "colours": [
+              "#9CFFB0"
+            ],
+            "width": 0.007
+          },
+          {
+            "points": [
+              [
+                0.495,
+                0.53
+              ],
+              [
+                0.45,
+                0.5
+              ],
+              [
+                0.43,
+                0.47
+              ]
+            ],
+            "colours": [
+              "#9CFFB0"
+            ],
+            "width": 0.005
+          },
+          {
+            "points": [
+              [
+                0.505,
+                0.47
+              ],
+              [
+                0.55,
+                0.44
+              ],
+              [
+                0.57,
+                0.41
+              ]
+            ],
+            "colours": [
+              "#9CFFB0"
+            ],
+            "width": 0.005
           }
         ]
+      }
+    },
+    {
+      "title": "",
+      "description": "Now let your drawings go out among the stars. They are kept safe in your journal.",
+      "id": 17,
+      "segmentName": "reviewing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 30,
+      "look": {
+        "lights": [
+          {
+            "at": [
+              0.24,
+              0.3
+            ],
+            "size": 0.014,
+            "seconds": 5,
+            "colours": [
+              "#FFFFFF",
+              "#CFE2FF",
+              "#9DBBEA"
+            ],
+            "style": "star"
+          },
+          {
+            "at": [
+              0.5,
+              0.66
+            ],
+            "size": 0.022,
+            "seconds": 6,
+            "colours": [
+              "#9CFFB0",
+              "#D8FFE0",
+              "#FFFFFF"
+            ]
+          }
+        ],
+        "paths": [
+          {
+            "points": [
+              [
+                0.5,
+                0.66
+              ],
+              [
+                0.49,
+                0.56
+              ],
+              [
+                0.51,
+                0.48
+              ],
+              [
+                0.5,
+                0.42
+              ]
+            ],
+            "colours": [
+              "#9CFFB0"
+            ],
+            "width": 0.007
+          },
+          {
+            "points": [
+              [
+                0.495,
+                0.53
+              ],
+              [
+                0.45,
+                0.5
+              ],
+              [
+                0.43,
+                0.47
+              ]
+            ],
+            "colours": [
+              "#9CFFB0"
+            ],
+            "width": 0.005
+          },
+          {
+            "points": [
+              [
+                0.505,
+                0.47
+              ],
+              [
+                0.55,
+                0.44
+              ],
+              [
+                0.57,
+                0.41
+              ]
+            ],
+            "colours": [
+              "#9CFFB0"
+            ],
+            "width": 0.005
+          }
+        ],
+        "drawings": "nebula"
       }
     }
   ]

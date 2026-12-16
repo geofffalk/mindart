@@ -100,7 +100,13 @@
         ]
       },
       "audioLocation": "",
-      "duration": 25
+      "duration": 25,
+      "look": {
+        "rise": {
+          "seconds": 16,
+          "delay": 6
+        }
+      }
     },
     {
       "title": "",
@@ -196,7 +202,7 @@
     },
     {
       "title": "",
-      "description": "Press and hold that place. Keep holding until the colour matches the weather, then let go.",
+      "description": "Press and hold that place. Let go when the mist is the size of the weather; slide your finger a little to change its colour.",
       "id": 1,
       "segmentName": "locating",
       "drawingIndex": 0,

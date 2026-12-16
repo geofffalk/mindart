@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import '../widgets/basic_colour_sheet.dart';
@@ -108,7 +109,7 @@ class PaintScreen extends StatefulWidget {
   State<PaintScreen> createState() => _PaintScreenState();
 }
 
-class _PaintScreenState extends State<PaintScreen> {
+class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStateMixin {
   final GlobalKey<PaintCanvasState> _canvasKey = GlobalKey();
   final DatabaseService _databaseService = DatabaseService();
   
@@ -186,7 +187,94 @@ class _PaintScreenState extends State<PaintScreen> {
   @override
   void dispose() {
     if (_fullscreenLandscape == true) _showSystemBars();
+    _menu.dispose();
     super.dispose();
+  }
+
+  // ------------------------------------------------- Advanced: the overflow
+
+  /// Advanced: Select, Layers, Paper and Eyes closed live behind one button
+  /// at the canvas's corner; tapped, they cascade down beneath it.
+  late final AnimationController _menu =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 420));
+  bool get _menuOpen => _menu.status == AnimationStatus.forward || _menu.status == AnimationStatus.completed;
+
+  void _toggleMenu() {
+    _menuOpen ? _menu.reverse() : _menu.forward();
+    setState(() {});
+  }
+
+  void _fromMenu(VoidCallback action) {
+    _menu.reverse();
+    action();
+  }
+
+  Widget _overflowMenu() {
+    final selecting = _brushSettings.style == BrushStyle.select;
+    final items = <(Widget, String, VoidCallback, bool)>[
+      (
+        CustomPaint(size: const Size(20, 20), painter: _LassoGlyph(selecting ? Colors.white : _ink)),
+        'Select',
+        () => _applyTool(selecting ? BrushStyle.pen : BrushStyle.select),
+        selecting,
+      ),
+      (Icon(Icons.layers_outlined, size: 20, color: _ink), 'Layers', _openLayers, false),
+      (_PaperSwatch(ground: _ground, size: 18, sheet: AppTheme.sheet, ink: _ink), 'Paper', _choosePaper, false),
+      (Icon(Icons.visibility_off_outlined, size: 20, color: _ink), 'Eyes closed', _closeEyes, false),
+    ];
+    return AnimatedBuilder(
+      animation: _menu,
+      builder: (context, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        spacing: 8,
+        children: [
+          _cornerButton(
+            icon: Icons.more_horiz,
+            tooltip: 'More',
+            // shows when the lasso is in use, so it's clear what's on
+            selected: selecting && !_menuOpen,
+            glyph: selecting && !_menuOpen
+                ? (c) => CustomPaint(size: const Size(22, 22), painter: _LassoGlyph(c))
+                : (c) => Transform.rotate(
+                      angle: _menu.value * math.pi / 2,
+                      child: Icon(_menu.value > 0.5 ? Icons.close : Icons.more_horiz, size: 22, color: c),
+                    ),
+            onTap: _toggleMenu,
+          ),
+          // each falls into place a moment after the one above
+          for (final (i, (icon, label, action, on)) in items.indexed)
+            if (_menu.value > 0)
+              () {
+                final k = Curves.easeOutBack.transform(
+                    ((_menu.value - i * 0.12) / (1 - 3 * 0.12)).clamp(0.0, 1.0));
+                return Opacity(
+                  opacity: k.clamp(0.0, 1.0),
+                  child: Transform.translate(
+                    offset: Offset(0, -24 * (1 - k)),
+                    child: Material(
+                      color: on ? _selFill : _paper,
+                      shape: StadiumBorder(side: BorderSide(color: _ink.withValues(alpha: on ? 0 : 0.2))),
+                      elevation: 2,
+                      child: InkWell(
+                        customBorder: const StadiumBorder(),
+                        onTap: () => _fromMenu(action),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                          child: Row(mainAxisSize: MainAxisSize.min, spacing: 8, children: [
+                            icon,
+                            Text(label,
+                                style: TextStyle(
+                                    color: on ? Colors.white : _ink, fontSize: 14, fontWeight: FontWeight.w600)),
+                          ]),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }(),
+        ],
+      ),
+    );
   }
 
   
@@ -1231,8 +1319,9 @@ class _PaintScreenState extends State<PaintScreen> {
                             runSpacing: 8,
                             children: [
                               if (_offersEnhance) _enhancePill(),
-                              _eyesClosedButton(),
-                              _paperButton(),
+                              // (Advanced: these two are in the corner menu)
+                              if (!_advanced) _eyesClosedButton(),
+                              if (!_advanced) _paperButton(),
                             ],
                           ),
                         ),
@@ -1245,15 +1334,7 @@ class _PaintScreenState extends State<PaintScreen> {
                             crossAxisAlignment: CrossAxisAlignment.end,
                             spacing: 8,
                             children: [
-                              _cornerButton(
-                                icon: Icons.gesture,
-                                glyph: (c) => CustomPaint(size: const Size(22, 22), painter: _LassoGlyph(c)),
-                                tooltip: 'Select',
-                                selected: _brushSettings.style == BrushStyle.select,
-                                onTap: () => _applyTool(
-                                    _brushSettings.style == BrushStyle.select ? BrushStyle.pen : BrushStyle.select),
-                              ),
-                              _cornerButton(icon: Icons.layers_outlined, tooltip: 'Layers', onTap: _openLayers),
+                              _overflowMenu(),
                               if (_canvasKey.currentState?.maskMode ?? false)
                                 // tap to stop editing the mask
                                 GestureDetector(
