@@ -1,6 +1,7 @@
 import '../config/flavor.dart';
 import 'package:flutter/material.dart';
 import '../config/theme.dart';
+import 'drawing_sheet.dart';
 import '../models/saved_session.dart';
 
 /// Grid view of saved session artwork
@@ -168,10 +169,11 @@ class _GalleryItemState extends State<_GalleryItem>
                         top: Radius.circular(16),
                       ),
                       child: firstDrawing != null
-                          ? Image.memory(
+                          // on the sheet it was made on, if that's not this look's
+                          ? onSheet(sheetBehind(widget.session), Image.memory(
                               firstDrawing,
                               fit: BoxFit.cover,
-                            )
+                            ))
                           : Container(
                               color: Colors.black.withValues(alpha: 0.04),
                               child: const Icon(

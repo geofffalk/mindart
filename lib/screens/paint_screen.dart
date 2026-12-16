@@ -891,6 +891,8 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
         drawing: original ?? imageData,
         voiceNotes: _voiceNotes,
         updateTitle: title != null,
+        // the sheet it's on (Inner Lands: dark in Space, paper in Paper)
+        sheetColour: Flavor.isInnerLands ? AppTheme.sheet.toARGB32() : null,
       );
     }
     if (original != null || enhancedBefore) {
@@ -1208,12 +1210,48 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
   Future<void> _choosePaper() async {
     await PaperGround.ensureTiles();
     if (!mounted) return;
+    Widget paper(BuildContext ctx, PaperGround g, double width, double size) => Semantics(
+          button: true,
+          selected: g == _ground,
+          label: g.displayName,
+          child: GestureDetector(
+            key: ValueKey('paper-${g.name}'),
+            onTap: () => Navigator.pop(ctx, g),
+            child: SizedBox(
+              width: width,
+              child: Column(
+                children: [
+                  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                          color: g == _ground ? AppTheme.primary : AppTheme.divider, width: g == _ground ? 3 : 1),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: _PaperSwatch(ground: g, size: size, sheet: AppTheme.sheet, ink: AppTheme.inkText),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(g.displayName,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.fade,
+                      style: TextStyle(color: AppTheme.inkText, fontSize: 12, fontWeight: FontWeight.w600)),
+                ],
+              ),
+            ),
+          ),
+        );
+
     final chosen = await showModalBottomSheet<PaperGround>(
       context: context,
       backgroundColor: AppTheme.surface,
+      isScrollControlled: true,
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.85),
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (ctx) => SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -1224,46 +1262,19 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
               Wrap(
                 spacing: 12,
                 runSpacing: 12,
-                children: [
-                  for (final g in PaperGround.values)
-                    Semantics(
-                      button: true,
-                      selected: g == _ground,
-                      label: g.displayName,
-                      child: GestureDetector(
-                        onTap: () => Navigator.pop(ctx, g),
-                        child: SizedBox(
-                          width: 84,
-                          child: Column(
-                            children: [
-                              Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                      color: g == _ground ? AppTheme.primary : AppTheme.divider,
-                                      width: g == _ground ? 3 : 1),
-                                ),
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(10),
-                                  child: _PaperSwatch(ground: g, size: 72, sheet: AppTheme.sheet, ink: AppTheme.inkText),
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(g.displayName,
-                                  maxLines: 1,
-                                  softWrap: false,
-                                  overflow: TextOverflow.fade,
-                                  style: TextStyle(color: AppTheme.inkText, fontSize: 12, fontWeight: FontWeight.w600)),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
+                children: [for (final g in PaperGround.kinds) paper(ctx, g, 84, 72)],
+              ),
+              const SizedBox(height: 18),
+              Text('Watercolour paper', style: Theme.of(ctx).textTheme.titleSmall?.copyWith(color: AppTheme.inkText, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [for (final g in PaperGround.watercolours) paper(ctx, g, 64, 52)],
               ),
             ],
           ),
-        ),
+        )),
       ),
     );
     if (chosen != null && mounted) {

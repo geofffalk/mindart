@@ -1,4 +1,5 @@
 import 'flavor.dart';
+import 'paper_stock.dart';
 import '../widgets/space_backdrop.dart';
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
@@ -27,7 +28,7 @@ class AppTheme {
       case AppVisualTheme.sketchbook:
         return const Color(0xFFF7F1E3);
       case AppVisualTheme.pencil:
-        return const Color(0xFFF6F3EC);
+        return Look.paper ? ThemePaper.colour : const Color(0xFFF6F3EC);
       case AppVisualTheme.childlike:
         return Colors.white;
     }
@@ -76,6 +77,17 @@ class AppTheme {
 
   static DecorationImage? paperTextureFor(BuildContext context) {
     if (Look.space) return null;
+    // Inner Lands on Paper: the chosen paper's grain, tiled over its colour
+    if (Look.paper) {
+      return DecorationImage(
+        image: const AssetImage(ThemePaper.grain),
+        repeat: ImageRepeat.repeat,
+        fit: BoxFit.none,
+        alignment: Alignment.topLeft,
+        // one grain pixel to a screen pixel (the paper's real tooth)
+        scale: MediaQuery.devicePixelRatioOf(context),
+      );
+    }
     final wide = MediaQuery.orientationOf(context) == Orientation.landscape;
     final name = backdropName;
     return DecorationImage(
@@ -101,6 +113,15 @@ class AppTheme {
     // Inner Lands in Space: the page shows the drifting space backdrop through
     if (Look.space) {
       return const LinearGradient(colors: [Colors.transparent, Colors.transparent]);
+    }
+    // on Paper: the chosen paper's colour, a touch deeper at the foot
+    if (Look.paper) {
+      const c = ThemePaper.colour;
+      return LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [c, Color.lerp(c, const Color(0xFF6B5A44), 0.05)!],
+      );
     }
     switch (theme) {
       case AppVisualTheme.blueNeon:

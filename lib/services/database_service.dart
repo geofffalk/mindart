@@ -9,7 +9,7 @@ class DatabaseService {
   static const _maxDrawings = 10;
 
   static const String _databaseName = 'mindart_sessions.db';
-  static const int _databaseVersion = 4;
+  static const int _databaseVersion = 5;
   static const String _tableName = 'sessions';
   static const String _notesTable = 'voice_notes';
 
@@ -51,7 +51,8 @@ class DatabaseService {
         ${[for (var i = 1; i <= 10; i++) 'drawing$i BLOB, drawing${i}_label TEXT,'].join('\n        ')}
         ${[for (var i = 1; i <= 10; i++) 'audio$i BLOB,'].join('\n        ')}
         source_session_time INTEGER,
-        source_drawing_index INTEGER
+        source_drawing_index INTEGER,
+        sheet_colour INTEGER
       )
     ''');
     await _createNotes(db);
@@ -83,6 +84,10 @@ class DatabaseService {
       // AI-enhanced images name the drawing they were made from
       await db.execute('ALTER TABLE $_tableName ADD COLUMN source_session_time INTEGER');
       await db.execute('ALTER TABLE $_tableName ADD COLUMN source_drawing_index INTEGER');
+    }
+    if (oldVersion < 5) {
+      // the sheet colour the drawings were made on (Inner Lands' looks)
+      await db.execute('ALTER TABLE $_tableName ADD COLUMN sheet_colour INTEGER');
     }
     if (oldVersion < 4) {
       // several voice notes per drawing: the one note each drawing had is
@@ -180,12 +185,16 @@ class DatabaseService {
     List<Uint8List>? voiceNotes,
     /// Also rename an existing entry (a free drawing given a new title).
     bool updateTitle = false,
+    /// The sheet's colour it was drawn on (ARGB), shown behind it in a look
+    /// whose sheet differs.
+    int? sheetColour,
   }) async {
     final db = await database;
     await db.transaction((txn) async {
       final values = <String, dynamic>{
         'drawing$drawingIndex': drawing,
         'drawing${drawingIndex}_label': drawingName,
+        if (sheetColour != null) 'sheet_colour': sheetColour,
       };
       final existing = await txn.query(_tableName, where: 'session_time = ?', whereArgs: [sessionTime]);
       if (existing.isNotEmpty) {

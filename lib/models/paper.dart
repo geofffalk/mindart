@@ -15,7 +15,29 @@ enum PaperGround {
   canvas,
   cream,
   kraft,
-  black;
+  black,
+  // watercolour paper in colours (the same grain as Watercolour)
+  wcIvory,
+  wcCream,
+  wcSand,
+  wcPeach,
+  wcRose,
+  wcLavender,
+  wcSky,
+  wcBlueGrey,
+  wcSage,
+  wcMint,
+  wcStone,
+  wcSlate;
+
+  /// Watercolour paper in a colour (shown together in the paper picker).
+  bool get isColouredWatercolour => name.startsWith('wc');
+
+  /// The papers apart from the coloured watercolour ones.
+  static List<PaperGround> get kinds => [for (final g in values) if (!g.isColouredWatercolour) g];
+
+  /// The coloured watercolour papers.
+  static List<PaperGround> get watercolours => [for (final g in values) if (g.isColouredWatercolour) g];
 
   String get displayName => switch (this) {
         PaperGround.plain => 'Plain',
@@ -24,6 +46,18 @@ enum PaperGround {
         PaperGround.cream => 'Sketchbook',
         PaperGround.kraft => 'Kraft',
         PaperGround.black => 'Black',
+        PaperGround.wcIvory => 'Ivory',
+        PaperGround.wcCream => 'Cream',
+        PaperGround.wcSand => 'Sand',
+        PaperGround.wcPeach => 'Peach',
+        PaperGround.wcRose => 'Rose',
+        PaperGround.wcLavender => 'Lavender',
+        PaperGround.wcSky => 'Sky',
+        PaperGround.wcBlueGrey => 'Blue-grey',
+        PaperGround.wcSage => 'Sage',
+        PaperGround.wcMint => 'Mint',
+        PaperGround.wcStone => 'Stone',
+        PaperGround.wcSlate => 'Slate',
       };
 
   /// The paper's colour (null: the app's sheet, unchanged).
@@ -34,6 +68,18 @@ enum PaperGround {
         PaperGround.cream => const Color(0xFFF3E9D2),
         PaperGround.kraft => const Color(0xFFB9926A),
         PaperGround.black => const Color(0xFF161616),
+        PaperGround.wcIvory => const Color(0xFFF4EEDD),
+        PaperGround.wcCream => const Color(0xFFF1E4C4),
+        PaperGround.wcSand => const Color(0xFFE6D6B8),
+        PaperGround.wcPeach => const Color(0xFFF3D9C4),
+        PaperGround.wcRose => const Color(0xFFEFD3D2),
+        PaperGround.wcLavender => const Color(0xFFDCD6EA),
+        PaperGround.wcSky => const Color(0xFFD3E3EE),
+        PaperGround.wcBlueGrey => const Color(0xFFCFD8DF),
+        PaperGround.wcSage => const Color(0xFFD8E1CF),
+        PaperGround.wcMint => const Color(0xFFD3EAE0),
+        PaperGround.wcStone => const Color(0xFFD9D4CB),
+        PaperGround.wcSlate => const Color(0xFF8E9AA6),
       };
 
   /// How strongly its grain shows over the paint.
@@ -44,6 +90,7 @@ enum PaperGround {
         PaperGround.cream => 0.3,
         PaperGround.kraft => 0.3,
         PaperGround.black => 0.35,
+        _ => 0.45, // the watercolour colours: as Watercolour
       };
 
   static final Map<PaperGround, ui.Image> _tiles = {};
@@ -102,6 +149,18 @@ enum PaperGround {
         double a; // how dark the grain is here (0..1)
         switch (g) {
           case PaperGround.watercolour:
+          case PaperGround.wcIvory:
+          case PaperGround.wcCream:
+          case PaperGround.wcSand:
+          case PaperGround.wcPeach:
+          case PaperGround.wcRose:
+          case PaperGround.wcLavender:
+          case PaperGround.wcSky:
+          case PaperGround.wcBlueGrey:
+          case PaperGround.wcSage:
+          case PaperGround.wcMint:
+          case PaperGround.wcStone:
+          case PaperGround.wcSlate:
             // cold-press: a fine tooth, a little uneven over larger patches
             a = ((tooth(x, y) * 0.75 + noise(x.toDouble(), y.toDouble(), 32) * 0.25 - 0.47) * 2.4).clamp(0.0, 1.0);
           case PaperGround.canvas:

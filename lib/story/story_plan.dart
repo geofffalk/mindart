@@ -1,7 +1,10 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'dart:ui' show Color;
+
 import '../models/canvas_items.dart';
+import '../widgets/drawing_sheet.dart';
 import '../widgets/paint_canvas.dart' show CanvasSnapshot;
 import '../models/meditation.dart';
 import '../models/saved_session.dart';
@@ -167,6 +170,9 @@ class StoryClip {
   final List<String> suggestions;
   /// A replay's rounds (how the drawing was made, see [Replay]).
   final List<CanvasSnapshot>? rounds;
+  /// The sheet the drawing was made on, shown behind it when it differs
+  /// from the look's (see sheetBehind).
+  final Color? sheet;
 
   String text;
   double seconds;
@@ -183,6 +189,7 @@ class StoryClip {
     required this.name,
     this.suggestions = const [],
     this.rounds,
+    this.sheet,
     this.text = '',
     this.seconds = 4,
     this.transition = ClipTransition.mist,
@@ -343,6 +350,7 @@ class StoryPlan {
           kind: ClipKind.replay,
           picture: png,
           rounds: rounds,
+          sheet: sheetBehind(session),
           name: '${label ?? 'Drawing ${i + 1}'} being made',
           suggestions: suggestions,
           text: suggestions.isEmpty ? '' : suggestions.first,
@@ -355,6 +363,7 @@ class StoryPlan {
       clips.add(StoryClip(
         kind: ClipKind.picture,
         picture: png,
+        sheet: sheetBehind(session),
         name: label ?? 'Drawing ${i + 1}',
         suggestions: suggestions,
         text: suggestions.isEmpty ? '' : suggestions.first,

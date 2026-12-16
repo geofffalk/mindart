@@ -65,7 +65,12 @@ class SavedSession {
     this.locationY,
     this.sourceSessionTime,
     this.sourceDrawingIndex,
+    this.sheetColour,
   });
+
+  /// The colour of the sheet its drawings were made on (ARGB); null for
+  /// entries from before it was kept (Inner Lands: the dark Space sheet).
+  final int? sheetColour;
 
   /// Create from database row
   /// From a database row; voice notes live in their own table.
@@ -90,6 +95,7 @@ class SavedSession {
       locationY: map['location_y'] as int?,
       sourceSessionTime: map['source_session_time'] as int?,
       sourceDrawingIndex: map['source_drawing_index'] as int?,
+      sheetColour: map['sheet_colour'] as int?,
     );
   }
 
@@ -103,6 +109,7 @@ class SavedSession {
       'location_y': locationY,
       'source_session_time': sourceSessionTime,
       'source_drawing_index': sourceDrawingIndex,
+      'sheet_colour': sheetColour,
     };
 
     for (int i = 0; i < drawings.length && i < 10; i++) {

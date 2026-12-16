@@ -14,12 +14,17 @@ import 'services/purchases_service.dart';
 /// The app style; changing it restyles the whole app.
 final ValueNotifier<AppVisualTheme> appStyle = ValueNotifier(AppVisualTheme.pencil);
 
+/// Counts restyles, so one that keeps the style (a different paper, on
+/// Paper) still rebuilds the app.
+final ValueNotifier<int> appRestyle = ValueNotifier(0);
+
 void applyStyle(AppVisualTheme theme) {
   Look.current = SettingsService().getLook();
   AppTheme.current = theme;
   // Solid status bar, matching the bottom navigation bar
   SystemChrome.setSystemUIOverlayStyle(AppTheme.statusBarStyle);
   appStyle.value = theme;
+  appRestyle.value++;
 }
 
 void main() async {
@@ -47,17 +52,20 @@ class MindArtApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<AppVisualTheme>(
-      valueListenable: appStyle,
-      builder: (context, theme, _) => MaterialApp(
-        key: ValueKey(theme), // rebuild everything in the new style
+    return ListenableBuilder(
+      listenable: Listenable.merge([appStyle, appRestyle]),
+      builder: (context, _) {
+        final theme = appStyle.value;
+        return MaterialApp(
+        key: ValueKey((theme, appRestyle.value)), // rebuild everything in the new style
         title: Flavor.appName,
         // no Android stretch/glow overscroll: lists stop firmly at their ends
         scrollBehavior: const _FirmScroll(),
         debugShowCheckedModeBanner: false,
         theme: AppTheme.getThemeData(theme),
         home: HomeScreen(initialTab: theme == AppTheme.current && _styleJustChanged ? 3 : 0),
-      ),
+        );
+      },
     );
   }
 }

@@ -9,6 +9,7 @@ import '../services/replay_store.dart';
 import '../widgets/paint_canvas.dart';
 import '../services/database_service.dart';
 import 'gallery_screen.dart';
+import '../widgets/drawing_sheet.dart';
 import 'paint_screen.dart';
 
 /// The Draw tab: drawing straight away, without a meditation. A drawing is
@@ -369,7 +370,8 @@ class _RecentDrawing extends StatelessWidget {
             width: 64,
             height: 64,
             decoration: BoxDecoration(
-              color: AppTheme.sheet,
+              // the sheet it was made on
+              color: sheetBehind(session) ?? AppTheme.sheet,
               borderRadius: BorderRadius.circular(10),
               border: Border.all(color: AppTheme.inkText.withValues(alpha: 0.12)),
             ),

@@ -165,7 +165,7 @@ void _paintClip(Canvas canvas, Size size, StoryPlan plan, StoryAssets assets, St
   if (clip.kind == ClipKind.replay && replay != null) {
     final filter = _filterOf(clip.filter);
     if (filter != null) canvas.saveLayer(Offset.zero & size, Paint()..colorFilter = filter);
-    replay.paint(canvas, _pictureBox(size, plan, clip), local / clip.seconds);
+    replay.paint(canvas, _pictureBox(size, plan, clip), local / clip.seconds, sheet: clip.sheet);
     if (filter != null) canvas.restore();
   } else if (image != null) {
     _paintPicture(canvas, size, plan, clip, image, local);
@@ -219,6 +219,8 @@ void _paintPicture(Canvas canvas, Size size, StoryPlan plan, StoryClip clip, ui.
   canvas.translate(-dst.center.dx, -dst.center.dy);
   final radius = Radius.circular(size.width * 0.03);
   canvas.clipRRect(RRect.fromRectAndRadius(dst, radius));
+  // on the sheet it was made on
+  if (clip.sheet != null) canvas.drawRect(dst, Paint()..color = clip.sheet!);
   final paint = Paint()
     ..filterQuality = FilterQuality.medium
     ..colorFilter = _filterOf(clip.filter);

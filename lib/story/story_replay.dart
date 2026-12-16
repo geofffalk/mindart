@@ -75,7 +75,7 @@ class Replay {
   }
 
   /// Paints the replay at [progress] (0..1 of its clip) into [box].
-  void paint(Canvas canvas, Rect box, double progress) {
+  void paint(Canvas canvas, Rect box, double progress, {Color? sheet}) {
     if (rounds.isEmpty) return;
     final fit = math.min(box.width / area.width, box.height / area.height);
     final size = Size(area.width * fit, area.height * fit);
@@ -84,6 +84,7 @@ class Replay {
     canvas.translate(at.dx, at.dy);
     canvas.clipRRect(RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(size.shortestSide * 0.03)));
     final offset = -area.topLeft * fit;
+    if (sheet != null) canvas.drawRect(Offset.zero & size, Paint()..color = sheet);
 
     void draw(CanvasSnapshot s, int ops, {DrawnPath? current}) {
       PaintCanvasPainter(

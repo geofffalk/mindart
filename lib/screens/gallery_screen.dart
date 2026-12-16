@@ -17,6 +17,7 @@ import '../widgets/gallery_grid.dart';
 import '../widgets/voice_notes_sheet.dart';
 import 'dart:typed_data';
 import '../services/audio_recording_service.dart';
+import '../widgets/drawing_sheet.dart';
 import '../models/visual_theme.dart';
 
 /// Gallery screen showing saved meditation artwork
@@ -457,6 +458,7 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
                                     borderRadius: BorderRadius.circular(16),
                                     // pinch to zoom, drag to move about, double-tap back
                                     child: _ZoomablePicture(
+                                      sheet: sheetBehind(owner),
                                       key: ValueKey(('zoom', owner.sessionTime, at)),
                                       picture: picture,
                                       onZoomed: (z) {
@@ -873,7 +875,9 @@ class _NotesButtonState extends State<_NotesButton> with SingleTickerProviderSta
 class _ZoomablePicture extends StatefulWidget {
   final Uint8List picture;
   final ValueChanged<bool> onZoomed;
-  const _ZoomablePicture({super.key, required this.picture, required this.onZoomed});
+  const _ZoomablePicture({super.key, required this.picture, required this.onZoomed, this.sheet});
+  /// The sheet it was made on, behind it (see [sheetBehind]).
+  final Color? sheet;
 
   @override
   State<_ZoomablePicture> createState() => _ZoomablePictureState();
@@ -923,7 +927,7 @@ class _ZoomablePictureState extends State<_ZoomablePicture> with SingleTickerPro
         panEnabled: _zoomedIn,
         onInteractionUpdate: (_) => _report(),
         onInteractionEnd: (_) => _report(),
-        child: Image.memory(widget.picture, fit: BoxFit.contain),
+        child: onSheet(widget.sheet, Image.memory(widget.picture, fit: BoxFit.contain)),
       ),
     );
   }
