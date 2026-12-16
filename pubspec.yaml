@@ -49,6 +49,7 @@ flutter:
     - shaders/mist_orb.frag
     - shaders/mist_line.frag
     - shaders/dissolve.frag
+    - shaders/watercolour.frag
   
   assets:
     - assets/audio/
@@ -64,6 +65,9 @@ flutter:
       flavors:
         - innerlands
     - path: assets/innerlands/figures/man/
+      flavors:
+        - innerlands
+    - path: assets/innerlands/paper/
       flavors:
         - innerlands
     - assets/google_fonts/

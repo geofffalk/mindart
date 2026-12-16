@@ -56,6 +56,10 @@ class PathAnimation extends StatelessWidget {
   /// Draw the line as a dotted guide (the template before it is drawn over).
   final bool dotted;
 
+  /// The pencil (Paper) look whatever the app's style (Inner Lands' Paper
+  /// look while the app is otherwise Neon).
+  final bool pencil;
+
   const PathAnimation({
     super.key,
     required this.pathPoints,
@@ -73,6 +77,7 @@ class PathAnimation extends StatelessWidget {
     this.stroke = PencilStroke.region,
     this.viewport,
     this.dotted = false,
+    this.pencil = false,
   });
 
   @override
@@ -90,6 +95,7 @@ class PathAnimation extends StatelessWidget {
           stroke: stroke,
           viewport: viewport ?? kBodyFrameRect,
           dotted: dotted,
+          pencil: pencil,
         ),
       ),
     );
@@ -106,6 +112,7 @@ class _PencilPathPainter extends CustomPainter {
   final PencilStroke stroke;
   final Rect viewport;
   final bool dotted;
+  final bool pencil;
 
   _PencilPathPainter({
     required this.pathPoints,
@@ -117,6 +124,7 @@ class _PencilPathPainter extends CustomPainter {
     required this.stroke,
     required this.viewport,
     this.dotted = false,
+    this.pencil = false,
   });
 
   // Neon Glow: lines carry a gradient and a soft halo.
@@ -126,7 +134,7 @@ class _PencilPathPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (pathPoints.isEmpty) return;
-    _neon = AppTheme.isNeon;
+    _neon = AppTheme.isNeon && !pencil;
     _bounds = Offset.zero & size;
 
     // ---- map to canvas

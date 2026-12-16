@@ -8,6 +8,7 @@ import 'plus_screen.dart';
 import '../services/ai_enhance_service.dart';
 import '../widgets/sign_in_sheet.dart';
 import 'glass_preview_screen.dart';
+import 'paper_preview_screen.dart';
 import '../models/visual_theme.dart';
 import '../main.dart' show applyStyle, markStyleChanged;
 
@@ -435,6 +436,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     label: Text('Glass figure preview', style: TextStyle(color: AppTheme.inkText)),
                     onPressed: () => Navigator.of(context)
                         .push(MaterialPageRoute(builder: (_) => const GlassPreviewScreen())),
+                  ),
+                ),
+                Center(
+                  child: TextButton.icon(
+                    icon: Icon(Icons.water_drop_outlined, color: AppTheme.primary),
+                    label: Text('Paper figure preview', style: TextStyle(color: AppTheme.inkText)),
+                    onPressed: () => Navigator.of(context)
+                        .push(MaterialPageRoute(builder: (_) => const PaperPreviewScreen())),
                   ),
                 ),
               ],
