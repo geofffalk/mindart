@@ -27,7 +27,9 @@ uniform vec2 uBand;      // region: its window on the route (Body Scan); x < 0 =
 uniform float uLive;     // 0 = a settled wash (rim, grain); 1 = wet and always moving (the meditations:
                          //   never a still stain over the place someone is feeling into)
 uniform float uDistScale; // pool: canvas pixels per unit of the distance map's red
+uniform float uArea;      // > 0.5: the soaked region is uAreaMask (a named area), not uBand
 uniform sampler2D uMap;
+uniform sampler2D uAreaMask; // a named area's soft mask on the flat figure
 uniform sampler2D uDist;   // pool: how far each point is from it, through the body
                            //   (GeodesicField: it spreads evenly through the body,
                            //   never across a gap)
@@ -70,6 +72,8 @@ void main() {
     return;
   }
   float inside = texture(uMap, uv).a;
+  // (a named area may reach beyond the body: the crown, above the head)
+  if (uArea > 0.5) inside = max(inside, texture(uAreaMask, uv).r);
   if (inside < 0.01) {
     fragColor = vec4(0.0);
     return;
@@ -89,7 +93,11 @@ void main() {
   // where the wash wants to be (0..1)
   // the whole body soaked, or (with a band) one region of it
   float want = uFill;
-  if (uBand.x >= 0.0) {
+  if (uArea > 0.5) {
+    // a named area (Mind Art's own outline), its edge wandering a little
+    float m = texture(uAreaMask, uv + (warp - 0.5) * 0.04).r;
+    want = uFill * smoothstep(0.15, 0.85, m);
+  } else if (uBand.x >= 0.0) {
     float soft = 0.035;
     want = uFill * smoothstep(uBand.x - soft, uBand.x + soft, route) * (1.0 - smoothstep(uBand.y - soft, uBand.y + soft, route));
   }

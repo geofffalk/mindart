@@ -821,6 +821,28 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     });
   }
 
+  /// Paper, Body Scan: the drawing soaking into its area (from its fading
+  /// step on, at its own pace), where, and since when.
+  int? _soakIndex;
+  ui.Image? get _soakDrawing {
+    final k = _glassDrawing;
+    if (k != null && k != _soakIndex && _drawingImages[k] != null) {
+      _soakIndex = k;
+      _soakArea = _stepLook.area ?? _glassRegion;
+      _soakAt = BodyAreas.of(_soakArea)?.centre;
+      _soakClock
+        ..reset()
+        ..start();
+    }
+    final i = _soakIndex;
+    if (i == null || _soakClock.elapsedMicroseconds / 1e6 > PaperFigure.soakSeconds) return null;
+    return _drawingImages[i];
+  }
+
+  double? _soakAt;
+  String? _soakArea;
+  final Stopwatch _soakClock = Stopwatch();
+
   /// Inner Lands on Paper: the dotted figure with a watercolour wash, driven
   /// by the same step looks as the glass figure (no arrival from a star, no
   /// turning; the horizon a pen line).
@@ -840,6 +862,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
           washB: _look.mist[_look.mist.length > 1 ? 1 : 0],
           orb: _look.orb,
           band: BodyAreas.of(region)?.route,
+          area: region,
           fill: region == null ? 0 : 1,
           fadeIn: region != null &&
               (_meditation?.currentSegment.graphic.animationPathIds.contains(region) ?? false),
@@ -867,6 +890,12 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
           sphereLevel: _sphereLevel,
           // Balloon: the worry's place fades once it's let go
           sphereVisible: _balloonReleased && _balloonDrawing != null ? 0 : 1,
+          // Body Scan: the finished drawing going back into its area, at its
+          // own pace (it may soak on into the next step)
+          drawing: _soakDrawing,
+          drawingAtHeight: _soakAt,
+          drawingArea: _soakArea,
+          drawingSecondsOf: () => _soakClock.elapsedMicroseconds / 1e6,
           // orbs in or round the body (Moons on their orbits)
           orbsOf: _stepLook.orbs.isEmpty
               ? null

@@ -97,6 +97,7 @@ def build(who):
     _, (iy, ix) = ndimage.distance_transform_edt(~assigned, return_indices=True)
     stray = inside & ~assigned
     route[stray] = route[iy[stray], ix[stray]]
+    write_areas(who, inside, arm, neck, armpit, shoulder_y, h, w)
     grey = (np.clip(route, 0, 1) * 255).round().astype(np.uint8)
     # a soft edge (the wash bleeds to the line, not as a hard cut)
     alpha = Image.fromarray((inside * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8))
@@ -104,6 +105,57 @@ def build(who):
     path = os.path.join(ROOT, 'assets', 'innerlands', 'paper', f'route_{who}.png')
     out.save(path, optimize=True)
     print(path, 'armpit', armpit * S, 'neck', neck * S, 'top', top * S, 'bottom', bottom * S)
+
+
+BODY_SCAN = ['feet', 'base', 'sacral', 'solarplexus', 'heart', 'throat', 'head', 'crown']
+
+
+def write_areas(who, inside, arm, neck, armpit, shoulder_y, h, w):
+    """Soft masks of the named areas (assets/meditations/areas.json) on the
+    flat figure: Body Scan's eight from Mind Art's own outlines
+    (assets/body_paths/<who>_<area>.csv, kept to the body except the crown,
+    which reaches above the head); arms, shoulders, trunk and core from the
+    figure. Grey PNGs, half the frame's size."""
+    from scipy import ndimage as nd
+    out_dir = os.path.join(ROOT, 'assets', 'innerlands', 'paper', 'areas')
+    os.makedirs(out_dir, exist_ok=True)
+    yy = np.mgrid[0:h, 0:w][0]
+    masks = {}
+    for name in BODY_SCAN:
+        parts = [[]]
+        for line in open(os.path.join(ROOT, 'assets', 'body_paths', f'{who}_{name}.csv')):
+            line = line.strip()
+            if not line:
+                continue
+            if line.startswith('break'):
+                parts.append([])
+                continue
+            x, y = map(float, line.split(',')[:2])
+            parts[-1].append((x / S, y / S))
+        img = Image.new('L', (w, h), 0)
+        d = ImageDraw.Draw(img)
+        for p in parts:
+            if len(p) > 2:
+                d.polygon(p, fill=255)
+        m = np.array(img) > 127
+        masks[name] = m if name == 'crown' else m & inside
+    torso = inside & ~arm & (yy >= neck)
+    masks['arms'] = arm.copy()
+    masks['shoulders'] = inside & (yy >= neck) & (yy < shoulder_y + (armpit - shoulder_y) * 0.6)
+    masks['trunk'] = torso
+    # the crotch: the top of the gap between the legs
+    crotch = h
+    for y in range(h - 1, neck, -1):
+        _, n = nd.label(torso[y])
+        if n >= 2:
+            crotch = y
+        elif crotch < h:
+            break
+    masks['core'] = torso & (yy >= armpit) & (yy < crotch)
+    for name, m in masks.items():
+        soft = nd.gaussian_filter(m.astype(np.float32), 1.5)
+        Image.fromarray((np.clip(soft, 0, 1) * 255).round().astype(np.uint8)).save(
+            os.path.join(out_dir, f'{who}_{name}.png'), optimize=True)
 
 
 if __name__ == '__main__':

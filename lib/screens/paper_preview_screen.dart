@@ -348,8 +348,10 @@ class _WashPainter extends CustomPainter {
     f(-1);
     f(0); // settled (the look to judge)
     f(GeodesicField.maxDistance * size.width / map.width);
+    f(0); // no named area
     shader.setImageSampler(0, map, filterQuality: FilterQuality.medium);
-    shader.setImageSampler(1, distances ?? map, filterQuality: FilterQuality.medium);
+    shader.setImageSampler(1, map, filterQuality: FilterQuality.medium);
+    shader.setImageSampler(2, distances ?? map, filterQuality: FilterQuality.medium);
     canvas.drawRect(
       Offset.zero & size,
       Paint()

@@ -75,6 +75,9 @@ flutter:
     - path: assets/innerlands/paper/grain/
       flavors:
         - innerlands
+    - path: assets/innerlands/paper/areas/
+      flavors:
+        - innerlands
     - assets/google_fonts/
 
     - assets/stencils/

@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import '../models/body_model.dart' show Projected, Vec3;
 import 'breath_flow.dart';
 import 'geodesic.dart';
+import 'watercolour_release.dart';
 import '../models/look.dart';
 import '../services/meditation_service.dart';
 import 'glass_figure.dart' show GlassMark;
@@ -31,6 +32,9 @@ class PaperFigure extends StatefulWidget {
   final Color washA, washB;
   final double fill;
   final (double, double)? band;
+  /// The named area soaked (areas.json's names): its own soft mask on the
+  /// flat figure (Mind Art's outlines for Body Scan's), in place of [band].
+  final String? area;
   final bool fadeIn;
   final double? Function()? progressOf;
   final (Color, Color, double)? Function()? mistOf;
@@ -66,6 +70,21 @@ class PaperFigure extends StatefulWidget {
   /// Room below the feet (a fraction of the figure's height), for the roots.
   final double roomBelow;
 
+  /// Body Scan: a finished drawing going back into its area: it shrinks
+  /// into the area's middle ([drawingAtHeight], a fraction of the body's
+  /// height) and soaks in there as a watercolour wash of its own colours
+  /// (see WatercolourRelease). [drawingSecondsOf]: seconds since it began
+  /// (its own pace, which may run on past the step).
+  final ui.Image? drawing;
+  final double? drawingAtHeight;
+  /// Its area (named): it goes into the middle of the area's own outline.
+  final String? drawingArea;
+  final double Function()? drawingSecondsOf;
+
+  /// How long the soak takes: shrinking in, then the release.
+  static const soakShrink = 2.5;
+  static double get soakSeconds => soakShrink + WatercolourRelease.seconds;
+
   /// Orbs placed in or round the body (Moons, Tree of Life's fruit...): each
   /// with where it is now (x, y metres, height a fraction of the body's),
   /// its radius (metres) and colours. Moons are round watercolour washes on
@@ -79,6 +98,7 @@ class PaperFigure extends StatefulWidget {
     this.washB = const Color(0xFF2F5DA8),
     this.fill = 0,
     this.band,
+    this.area,
     this.fadeIn = false,
     this.progressOf,
     this.mistOf,
@@ -101,6 +121,10 @@ class PaperFigure extends StatefulWidget {
     this.tendrilColours,
     this.roomBelow = 0,
     this.orbsOf,
+    this.drawing,
+    this.drawingAtHeight,
+    this.drawingArea,
+    this.drawingSecondsOf,
   });
 
   static const frame = Size(580, 756);
@@ -120,6 +144,42 @@ class _PaperFigureState extends State<PaperFigure> with TickerProviderStateMixin
   /// Each pool's distances through the body from where it was put.
   final _fields = <Offset, ui.Image>{};
   final _computing = <Offset>{};
+  /// The named areas' masks and middles (frame), loaded as wanted.
+  final _areas = <String, (ui.Image, Offset)>{};
+  final _loadingAreas = <String>{};
+
+  (ui.Image, Offset)? _area(String? name) {
+    if (name == null) return null;
+    final done = _areas['${widget.who}_$name'];
+    if (done != null) return done;
+    final key = '${widget.who}_$name';
+    if (_loadingAreas.add(key)) {
+      rootBundle.load('assets/innerlands/paper/areas/$key.png').then((d) async {
+        final img = (await (await ui.instantiateImageCodec(d.buffer.asUint8List())).getNextFrame()).image;
+        final px = await img.toByteData(format: ui.ImageByteFormat.rawRgba);
+        // its middle: the centre of its weight
+        var sx = 0.0, sy = 0.0, sw = 0.0;
+        if (px != null) {
+          for (var y = 0; y < img.height; y++) {
+            for (var x = 0; x < img.width; x++) {
+              final v = px.getUint8((y * img.width + x) * 4) / 255;
+              sx += x * v;
+              sy += y * v;
+              sw += v;
+            }
+          }
+        }
+        final mid = sw > 0
+            ? Offset(sx / sw / img.width * PaperFigure.frame.width, sy / sw / img.height * PaperFigure.frame.height)
+            : const Offset(290, 378);
+        if (mounted) setState(() => _areas[key] = (img, mid));
+      }).catchError((Object _) {});
+    }
+    return null;
+  }
+
+  /// The drawing's colours, softened for its wash (made once per drawing).
+  ui.Image? _soft, _softOf;
   ui.FragmentProgram? _program, _bloom;
   late final Ticker _ticker;
   final _time = ValueNotifier<double>(0);
@@ -317,6 +377,15 @@ class _PaperFigureState extends State<PaperFigure> with TickerProviderStateMixin
 
   @override
   Widget build(BuildContext context) {
+    final d = widget.drawing;
+    if (d != null && _softOf != d) {
+      _softOf = d;
+      _soft = null;
+      WatercolourRelease.load();
+      WatercolourRelease.soften(d).then((img) {
+        if (mounted && _softOf == d) setState(() => _soft = img);
+      });
+    }
     final ready = _program != null && _map != null && _field != null;
     // the pools: the place being held (live), the chosen one, the feelings;
     // each spreading through the body from where it was put
@@ -400,7 +469,16 @@ class _PaperFigureState extends State<PaperFigure> with TickerProviderStateMixin
                     pools: pools,
                     flat: FlatBody.of(widget.who, _outline),
                     bloom: _bloom,
+                    areaMask: _area(widget.area)?.$1,
                   ),
+                ),
+              if (widget.drawing != null && _soft != null && (widget.drawingArea != null || widget.drawingAtHeight != null))
+                CustomPaint(
+                  painter: _SoakPainter(widget.drawing!, _soft!, _time, widget.drawingSecondsOf ?? () => 1e9,
+                      // the middle of its area's own outline, else its height
+                      _area(widget.drawingArea)?.$2 ??
+                          Offset(FlatBody.cx, FlatBody.of(widget.who, _outline).yOf(widget.drawingAtHeight ?? 0.5)),
+                      FlatBody.of(widget.who, _outline)),
                 ),
             ],
     );
@@ -542,6 +620,7 @@ class _WashPainter extends CustomPainter {
   final List<(Offset, double, Color, ui.Image)> pools;
   final FlatBody flat;
   final ui.FragmentProgram? bloom;
+  final ui.Image? areaMask;
 
   _WashPainter({
     required this.program,
@@ -552,6 +631,7 @@ class _WashPainter extends CustomPainter {
     required this.pools,
     required this.flat,
     this.bloom,
+    this.areaMask,
   }) : super(repaint: Listenable.merge([time, fill]));
 
   /// A colour as pigment: a touch deeper, so pale and bright colours still
@@ -569,7 +649,8 @@ class _WashPainter extends CustomPainter {
       (double, double)? band,
       Offset? poolAt,
       double poolRadius = 0,
-      ui.Image? distances}) {
+      ui.Image? distances,
+      ui.Image? area}) {
     final shader = program.fragmentShader();
     var i = 0;
     void f(double v) => shader.setFloat(i++, v);
@@ -601,8 +682,10 @@ class _WashPainter extends CustomPainter {
     f(1); // live: wet and always moving
     // the distance map's red to canvas pixels (its grid is the route map's)
     f(GeodesicField.maxDistance * size.width / map.width);
+    f(area != null ? 1 : 0);
     shader.setImageSampler(0, map, filterQuality: FilterQuality.medium);
-    shader.setImageSampler(1, distances ?? map, filterQuality: FilterQuality.medium);
+    shader.setImageSampler(1, area ?? map, filterQuality: FilterQuality.medium);
+    shader.setImageSampler(2, distances ?? map, filterQuality: FilterQuality.medium);
     canvas.drawRect(Offset.zero & size, Paint()
       ..shader = shader
       ..blendMode = BlendMode.multiply);
@@ -621,7 +704,7 @@ class _WashPainter extends CustomPainter {
     final progress = widget.progressOf?.call();
     final f = fill.value * amount;
     if (progress != null || f > 0) {
-      _pass(canvas, size, a: a, b: b, progress: progress ?? -1, fill: f, band: widget.band);
+      _pass(canvas, size, a: a, b: b, progress: progress ?? -1, fill: f, band: widget.band, area: areaMask);
     }
     for (final (at, radius, colour, distances) in pools) {
       _pass(canvas, size, a: colour, b: Color.lerp(colour, Colors.black, 0.25)!, poolAt: at, poolRadius: radius, distances: distances);
@@ -854,4 +937,45 @@ class FlatBody {
   Projected project(Vec3 v) => Projected(Offset(cx + v.x * PaperFigure.unitsPerMetre, yOf(v.z / top)), PaperFigure.unitsPerMetre, -1);
 
   Vec3 toBody(Offset f) => Vec3((f.dx - cx) / PaperFigure.unitsPerMetre, 0, hOf(f.dy) * top);
+}
+
+/// Body Scan on paper: the finished drawing shrinks from large over the
+/// figure into the middle of its area, and soaks in there: its marks run
+/// into a wash of their own colours, kept within the body, that glistens,
+/// dries pale and fades.
+class _SoakPainter extends CustomPainter {
+  final ui.Image drawing, soft;
+  final ValueNotifier<double> time;
+  final double Function() secondsOf;
+  /// The middle of its area (frame).
+  final Offset at;
+  final FlatBody flat;
+  _SoakPainter(this.drawing, this.soft, this.time, this.secondsOf, this.at, this.flat) : super(repaint: time);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final secs = secondsOf();
+    if (secs >= PaperFigure.soakSeconds) return;
+    final k = size.width / PaperFigure.frame.width;
+    // where its area is, and how big it ends up there
+    final area = at * k;
+    final big = Offset(size.width / 2, size.height * 0.42);
+    final shrink = Curves.easeInOutCubic.transform((secs / PaperFigure.soakShrink).clamp(0.0, 1.0));
+    final centre = Offset.lerp(big, area, shrink)!;
+    final w = size.width * (0.62 + (0.26 - 0.62) * shrink);
+    final h = w * drawing.height / drawing.width;
+    final rect = Rect.fromCenter(center: centre, width: w, height: h);
+    // then soaking in (its whole release in the rest of the step)
+    final t = secs < PaperFigure.soakShrink ? -1.0 : secs - PaperFigure.soakShrink;
+    canvas.save();
+    if (t >= 0 && flat.outline.isNotEmpty) {
+      // kept within the body as it spreads
+      canvas.clipPath(Path()..addPolygon([for (final q in flat.outline) q * k], true));
+    }
+    WatercolourRelease.paint(canvas, size, drawing, soft, rect, t, time.value);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_SoakPainter old) => true;
 }
