@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
-import 'dart:ui' show Offset;
+import 'dart:typed_data';
+import 'dart:ui' show Color, Offset, VertexMode, Vertices;
 
 /// Keeping something inside one part of the body on a frame (frame pixels):
 /// cut away [cut]'s triangles, keep to [keep]'s (if given), and to the band
@@ -9,7 +10,12 @@ class PartMask {
   final List<List<Offset>> cut;
   final List<List<Offset>>? keep;
   final (double, double)? band;
-  const PartMask({this.cut = const [], this.keep, this.band});
+  /// Instead of parts: how far the body's surface is reachable, as the
+  /// mesh's triangles on the frame with an opacity at each corner (see
+  /// [BodyModel.reach]). Something kept to it spreads over the body from
+  /// where it is (into an arm, down a leg), never across a gap.
+  final Vertices? reach;
+  const PartMask({this.cut = const [], this.keep, this.band, this.reach});
 }
 
 /// A point in body space: metres, z up from the soles, turning about z.
@@ -179,6 +185,93 @@ class BodyModel {
         return a == b || a == c ? a : (b == c ? b : a);
       }(),
   ];
+
+  late final List<List<int>> _neighbours = () {
+    final nb = List.generate(vertices.length, (_) => <int>{});
+    for (final t in triangles) {
+      for (var i = 0; i < 3; i++) {
+        nb[t[i]]
+          ..add(t[(i + 1) % 3])
+          ..add(t[(i + 2) % 3]);
+      }
+    }
+    return [for (final n in nb) n.toList()];
+  }();
+
+  final _distances = <String, Float64List>{};
+
+  /// How far each vertex is from [p] (inside the body) travelling over the
+  /// body's surface (metres; Dijkstra along the mesh's edges, from the
+  /// nearest vertex). Kept for the last few places.
+  Float64List surfaceDistances(Vec3 p) {
+    final key = '${(p.x * 1000).round()},${(p.y * 1000).round()},${(p.z * 1000).round()}';
+    final cached = _distances[key];
+    if (cached != null) return cached;
+    final n = vertices.length;
+    final dist = Float64List(n)..fillRange(0, n, double.infinity);
+    var start = 0, best = double.infinity;
+    for (var i = 0; i < n; i++) {
+      final v = vertices[i];
+      if (v.x.abs() > 0.8) continue; // (the man's stray vertex)
+      final q = v - p;
+      final d = q.dot(q);
+      if (d < best) {
+        best = d;
+        start = i;
+      }
+    }
+    dist[start] = math.sqrt(best);
+    final done = List.filled(n, false);
+    // a small mesh: a simple scan for the nearest open vertex is fast enough
+    final open = <int>{start};
+    while (open.isNotEmpty) {
+      var i = open.first;
+      for (final j in open) {
+        if (dist[j] < dist[i]) i = j;
+      }
+      open.remove(i);
+      done[i] = true;
+      for (final j in _neighbours[i]) {
+        if (done[j]) continue;
+        final e = vertices[j] - vertices[i];
+        final nd = dist[i] + math.sqrt(e.dot(e));
+        if (nd < dist[j]) {
+          dist[j] = nd;
+          open.add(j);
+        }
+      }
+    }
+    if (_distances.length > 8) _distances.remove(_distances.keys.first);
+    return _distances[key] = dist;
+  }
+
+  /// What a sphere of [radius] at [p] may cover on the frame at [angle]:
+  /// the surface within reach of [p] over the body, softly (fully up to
+  /// [radius], fading out by twice that).
+  PartMask reach(Vec3 p, double radius, double angle) {
+    final dist = surfaceDistances(p);
+    final pos = <Offset>[];
+    final colours = <Color>[];
+    final indices = <int>[];
+    final at = [for (final v in vertices) project(v, angle).at];
+    double alpha(int i) {
+      final d = dist[i];
+      if (!d.isFinite) return 0;
+      final t = ((d - radius) / radius).clamp(0.0, 1.0);
+      return 1 - t * t * (3 - 2 * t);
+    }
+
+    for (final t in triangles) {
+      final a = [alpha(t[0]), alpha(t[1]), alpha(t[2])];
+      if (a[0] + a[1] + a[2] <= 0.001) continue;
+      for (var k = 0; k < 3; k++) {
+        indices.add(pos.length);
+        pos.add(at[t[k]]);
+        colours.add(Color.fromRGBO(255, 255, 255, a[k]));
+      }
+    }
+    return PartMask(reach: Vertices(VertexMode.triangles, pos, colors: colours, indices: indices));
+  }
 
   /// The part of the body [p] (inside it) is in: its nearest vertex's.
   String partAt(Vec3 p) {

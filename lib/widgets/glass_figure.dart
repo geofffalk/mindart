@@ -608,9 +608,10 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
     final sphere = _chosen;
     final body = _body;
     final sp = sphere != null && body != null ? body.project(sphere, body.angleAt(_shown)) : null;
-    // the chosen place stays in its own part of the body (user: an orb in
-    // the middle doesn't spread into an arm, nor one in a leg into the other)
-    PartMask? partOf(Vec3 p) => body?.partMask(body.partAt(p), body.angleAt(_shown));
+    // the chosen place spreads over the body from where it is, evenly (into
+    // an arm from the shoulder, down a leg from the hip), never across a gap
+    // (the arm hanging beside it, the other leg): user
+    PartMask? partOf(Vec3 p, double radius) => body?.reach(p, radius, body.angleAt(_shown));
     final level = widget.sphereLevel;
     if (level != null) {
       final c = widget.crop ?? Offset.zero & widget.frameSize;
@@ -692,7 +693,9 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
               sphereColor: widget.sphereColor,
               breath: breath,
               roots: roots,
-              spherePart: sphere == null ? null : partOf(sphere),
+              spherePart: sphere == null
+                  ? null
+                  : partOf(sphere, widget.sphere != null && !_growing ? (widget.sphereRadius ?? _radius) : _radius),
               moons: moons,
               sphereColours: _growing && widget.cyclesColour && widget.orb.holdCycles
                   ? _heldColours
@@ -704,7 +707,7 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
                 if (body != null)
                   for (final m in widget.marks)
                     (body.project(m.at, body.angleAt(_shown)), m.radius, GlassMark.orbColours(m.colour),
-                        !(m.at.z > body.top * 0.93), partOf(m.at)),
+                        !(m.at.z > body.top * 0.93), partOf(m.at, m.radius)),
               ],
               drawing: dp == null ? null : widget.drawing,
               drawingAt: dp,
@@ -1266,6 +1269,18 @@ class _GlassFigurePainter extends CustomPainter {
     final soft = 6.0 * k;
     canvas.saveLayer(null, Paint());
     draw();
+    final reach = part.reach;
+    if (reach != null) {
+      // kept to the surface within reach over the body, softly
+      canvas.saveLayer(null, Paint()
+        ..blendMode = BlendMode.dstIn
+        ..imageFilter = ui.ImageFilter.blur(sigmaX: soft, sigmaY: soft));
+      canvas.save();
+      canvas.scale(k);
+      canvas.drawVertices(reach, BlendMode.dst, Paint());
+      canvas.restore();
+      canvas.restore();
+    }
     final keep = part.keep;
     if (keep != null) {
       canvas.drawPath(

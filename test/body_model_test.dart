@@ -110,4 +110,32 @@ void main() {
       expect((counts['armL']! - counts['armR']!).abs(), lessThan(12), reason: '$counts');
     });
   }
+
+  test('distances over the body: from a thigh, up into the hip, not across to the other leg', () {
+    for (final who in ['woman', 'man']) {
+      final body = BodyModel.fromJson(File('assets/innerlands/figures/$who/body.json').readAsStringSync());
+      final top = body.top;
+      // the front of the left thigh, a little above the knee
+      final thigh = Vec3(-0.09, -0.04, 0.35 * top);
+      final d = body.surfaceDistances(thigh);
+      double nearest(Vec3 p) {
+        var best = 0, bd = double.infinity;
+        for (var i = 0; i < body.vertices.length; i++) {
+          final q = body.vertices[i] - p;
+          if (q.dot(q) < bd) {
+            bd = q.dot(q);
+            best = i;
+          }
+        }
+        return d[best];
+      }
+
+      // the other thigh, straight across the gap (~0.2 m away), is reached
+      // only by going up and round through the crotch: much further
+      final other = nearest(Vec3(0.09, -0.04, 0.35 * top));
+      expect(other, greaterThan(0.3), reason: who);
+      // the same leg, the same distance down: about as far as it looks
+      expect(nearest(Vec3(-0.09, -0.04, 0.23 * top)), lessThan(0.3), reason: who);
+    }
+  });
 }
