@@ -216,7 +216,8 @@
         ]
       },
       "audioLocation": "",
-      "duration": 40
+      "duration": 40,
+      "paperDescription": "Press and hold that place. Let go when the colour is the size of the worry; move your finger up or down to change its colour, left or right to darken or lighten it."
     },
     {
       "title": "",
@@ -309,6 +310,7 @@
       },
       "audioLocation": "",
       "duration": 25,
+      "paperDescription": "Your worry is held in a bubble, light as air. Look at it for a moment. You don't need to solve it now.",
       "look": {
         "bubble": "hold"
       }
@@ -361,6 +363,7 @@
       },
       "audioLocation": "",
       "duration": 25,
+      "paperDescription": "Watch it rise, higher and smaller, until it is a tiny star.",
       "look": {
         "bubble": "away"
       }

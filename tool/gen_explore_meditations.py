@@ -757,6 +757,25 @@ DESCRIPTIONS = {
 }
 
 
+# Paper look: words that speak of light, mist or glass, said for paper
+PAPER_WORDS = [
+    ('follow the light', 'follow the colour'),
+    ('hold the light', 'hold the bloom'),
+    ('as the light grows', 'as the bloom grows'),
+    ('the mist is the size of', 'the colour is the size of'),
+    ('a glass bubble', 'a bubble'),
+    ('until it is one of the stars', 'until it is a tiny star'),
+    ('go out among the stars', 'go into the sky'),
+]
+
+
+def paper_words(text):
+    out = text
+    for a, b in PAPER_WORDS:
+        out = out.replace(a, b)
+    return out if out != text else None
+
+
 def segment(step):
     opts = {}
     if isinstance(step[-1], dict):
@@ -791,6 +810,8 @@ def segment(step):
     }
     if feeling:
         seg['feeling'] = feeling
+    if paper_words(text):
+        seg['paperDescription'] = paper_words(text)
     look = step_look(opts)
     look = {**words_look(text, duration), **look}
     if look:

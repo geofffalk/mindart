@@ -15,6 +15,7 @@ import '../widgets/space_backdrop.dart';
 import '../widgets/constellation_figure.dart';
 import '../widgets/glass_figure.dart';
 import '../widgets/paper_figure.dart';
+import '../widgets/watercolour_bloom.dart';
 import '../widgets/side_drawings.dart';
 import '../widgets/mist_orb.dart';
 import '../models/look.dart';
@@ -143,7 +144,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   StepLook get _stepLook => _meditation?.currentSegment.look ?? StepLook.none;
   Color get _guideBlue => _look.guideColour;
   bool get _hasBreathGuide =>
-      Look.space && (_meditation?.segments.any((s) => s.look.guide != null) ?? false);
+      Flavor.isInnerLands && (_meditation?.segments.any((s) => s.look.guide != null) ?? false);
 
   /// The guide's colour: its own, cycling while held to choose, then the
   /// colour chosen.
@@ -243,6 +244,18 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
                     final p = _breathCtrl.value;
                     final scale = p < 0.5 ? 0.6 + p * 1.6 : 1.4 - (p - 0.5) * 1.6;
                     final c = _guideColour;
+                    // Paper: a drop of wet colour, blooming with the breath
+                    if (Look.paper) {
+                      return SizedBox(
+                        width: base * 1.4 * 2.2,
+                        height: base * 1.4 * 2.2,
+                        child: WatercolourBloom(
+                          radius: base * scale,
+                          colourA: c,
+                          colourB: Color.lerp(c, const Color(0xFF1A2A4A), 0.3)!,
+                        ),
+                      );
+                    }
                     return SizedBox(
                       width: base * 1.4 * 2.6,
                       height: base * 1.4 * 2.6,
@@ -905,6 +918,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   /// the glass figure instead of an outline being drawn, so its tracing
   /// step says so.
   String _wordsFor(MeditationSegment segment) {
+    if (Look.paper && segment.paperDescription != null) return segment.paperDescription!;
     if (Flavor.isInnerLands && segment.innerLandsDescription != null) return segment.innerLandsDescription!;
     return segment.description;
   }
@@ -2804,6 +2818,20 @@ class _BreathingCircleState extends State<_BreathingCircle>
             width: 100 * 1.4 * 2.6,
             height: 100 * 1.4 * 2.6,
             child: Center(child: BreathingSphere(size: 100 * breathScale)),
+          );
+        }
+        if (Look.paper) {
+          // a watercolour bloom spreading with the in-breath and drawing back
+          // with the out-breath, a faint rim marking how far it reached
+          final out = progress >= 0.5;
+          return SizedBox(
+            width: 100 * 1.4 * 2.2,
+            height: 100 * 1.4 * 2.2,
+            child: WatercolourBloom(
+              radius: 100 * breathScale,
+              mark: out ? 140 : 0,
+              markAlpha: out ? 1 - (progress - 0.5) * 2 : 0,
+            ),
           );
         }
         final c = AppTheme.getPrimaryColor(widget.visualTheme);

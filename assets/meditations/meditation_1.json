@@ -153,7 +153,8 @@
             },
             "audioLocation": "relax3_long",
             "duration": 303,
-            "innerLandsDescription": "Follow the mist as it travels round the body."
+            "innerLandsDescription": "Follow the mist as it travels round the body.",
+            "paperDescription": "Follow the colour as it travels round the body."
         }
     ]
 }

@@ -87,6 +87,9 @@ class MeditationSegment {
   /// Inner Lands' words for this step, where they differ (e.g. the mist
   /// travelling where Mind Art draws an outline).
   final String? innerLandsDescription;
+  /// Inner Lands on Paper: its words where they speak of light, mist or
+  /// glass (e.g. "the colour" for "the light").
+  final String? paperDescription;
 
   const MeditationSegment({
     required this.id,
@@ -102,6 +105,7 @@ class MeditationSegment {
     this.feelingColour,
     this.look = StepLook.none,
     this.innerLandsDescription,
+    this.paperDescription,
     this.paintEyesClosed = false,
     this.paintStartFrom,
   });
@@ -121,6 +125,7 @@ class MeditationSegment {
       feelingColour: _colour((json['feeling'] as Map?)?['colour'] as String?),
       look: StepLook.fromJson(json['look']),
       innerLandsDescription: json['innerLandsDescription'] as String?,
+      paperDescription: json['paperDescription'] as String?,
       paintEyesClosed: (json['paint'] as Map?)?['eyesClosed'] as bool? ?? false,
       paintStartFrom: (json['paint'] as Map?)?['startFrom'] as int?,
     );

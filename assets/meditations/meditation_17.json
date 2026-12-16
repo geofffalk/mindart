@@ -98,6 +98,7 @@
       },
       "audioLocation": "",
       "duration": 25,
+      "paperDescription": "Let your breathing follow the colour: in as it grows, out as it fades.",
       "look": {
         "guide": "centre"
       }
@@ -232,6 +233,7 @@
       },
       "audioLocation": "",
       "duration": 40,
+      "paperDescription": "Press and hold that place. Let go when the colour is the size of the feeling; move your finger up or down to change its colour, left or right to darken or lighten it.",
       "look": {
         "guide": "corner"
       }
@@ -326,6 +328,7 @@
       },
       "audioLocation": "",
       "duration": 40,
+      "paperDescription": "Now imagine a colour that would soothe this feeling. Press and hold the bloom until it turns that colour, then let go.",
       "look": {
         "guide": "centre",
         "choose": "colour"
@@ -353,6 +356,7 @@
       },
       "audioLocation": "",
       "duration": 30,
+      "paperDescription": "Breathe in slowly as the bloom grows. Imagine the soothing colour coming in with your breath, down your throat and filling your lungs.",
       "look": {
         "guide": "corner",
         "breath": {
