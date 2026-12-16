@@ -51,6 +51,10 @@ void main() {
     // where the drawing was, and it isn't something to undo
     expect(st.canUndo, isFalse);
     expect(st.hasBase, isTrue);
+    // the drawing until then is kept as the first round of its replay
+    expect(st.rounds, hasLength(1));
+    expect(st.rounds.first.paths, isNotEmpty);
+    expect(st.rounds.first.base, isNull);
     final c = await tester.runAsync(() => st.debugColourAt(r.center - r.topLeft));
     expect(c, const Color(0xFFFF0000));
 
@@ -76,6 +80,7 @@ void main() {
     st.clear();
     await tester.pump();
     expect(st.hasBase, isFalse);
+    expect(st.rounds, isEmpty, reason: 'started again: so is the replay');
   });
 
   test('an image fits inside the drawing\'s area, keeping its shape', () {

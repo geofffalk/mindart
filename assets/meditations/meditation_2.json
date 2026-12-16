@@ -3,6 +3,50 @@
     "id": 2,
     "description": "This is the long bodyscan meditation",
     "author": "Dekyi Lee Oldershaw",
+    "story": {
+        "intro": [
+            "Bring your attention to your body.",
+            "Gently breathe in and out three times."
+        ],
+        "drawings": {
+            "1": [
+                "Feet",
+                "Check your connection to the ground."
+            ],
+            "2": [
+                "Base of the spine",
+                "Let it show itself as an image, color or shape."
+            ],
+            "3": [
+                "Sacral",
+                "Simply accept whatever you experience."
+            ],
+            "4": [
+                "Solar plexus",
+                "Simply sense the feelings there."
+            ],
+            "5": [
+                "Heart",
+                "Notice the emotions and feelings. Listen for words."
+            ],
+            "6": [
+                "Throat",
+                "Is this area trying to say something, or holding something back?"
+            ],
+            "7": [
+                "Head",
+                "Listen for images, colors, words and feelings."
+            ],
+            "8": [
+                "Crown",
+                "If it had a color or shape, what would that be?"
+            ]
+        },
+        "outro": [
+            "Which area needs your attention right now?",
+            "Bring your mind to a stillness."
+        ]
+    },
     "coordinateBounds": [
         580,
         756

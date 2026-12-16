@@ -40,6 +40,24 @@
   "look": {
     "figure": "choose"
   },
+  "story": {
+    "intro": [
+      "This can be here for now."
+    ],
+    "drawings": {
+      "1": [
+        "You don't need to like it or change it. Just let it stay.",
+        "Breathe gently around it."
+      ],
+      "2": [
+        "What would comfort it most right now?",
+        "Notice how your body feels as it receives this care."
+      ]
+    },
+    "outro": [
+      "What has changed, and what has stayed?"
+    ]
+  },
   "segments": [
     {
       "title": "",

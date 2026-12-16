@@ -45,6 +45,20 @@
     ],
     "roomBelow": 0.05
   },
+  "story": {
+    "intro": [
+      "Imagine your body as a tree."
+    ],
+    "drawings": {
+      "1": [
+        "Roots, trunk, branches, leaves and fruit.",
+        "Where you come from, and where you are reaching."
+      ]
+    },
+    "outro": [
+      "What would you like to grow?"
+    ]
+  },
   "segments": [
     {
       "title": "",

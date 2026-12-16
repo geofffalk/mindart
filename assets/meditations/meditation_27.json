@@ -40,6 +40,24 @@
   "look": {
     "figure": "choose"
   },
+  "story": {
+    "intro": [
+      "The face you show the world."
+    ],
+    "drawings": {
+      "1": [
+        "The face I show.",
+        "How you seem to others."
+      ],
+      "2": [
+        "What lies underneath.",
+        "Just let it be seen, here, by you."
+      ]
+    },
+    "outro": [
+      "What do the two have to say to each other?"
+    ]
+  },
   "segments": [
     {
       "title": "",

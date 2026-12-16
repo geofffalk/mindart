@@ -40,6 +40,24 @@
   "look": {
     "figure": "choose"
   },
+  "story": {
+    "intro": [
+      "Notice how you feel right now, just as you are."
+    ],
+    "drawings": {
+      "1": [
+        "How I feel right now.",
+        "Quickly, without thinking too much."
+      ],
+      "2": [
+        "With each out-breath, let your body soften a little.",
+        "How I feel now."
+      ]
+    },
+    "outro": [
+      "What is different?"
+    ]
+  },
   "segments": [
     {
       "title": "",

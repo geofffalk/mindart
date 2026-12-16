@@ -45,12 +45,49 @@ class SpaceBackdrop extends StatefulWidget {
   static Future<void>? _loading;
 
   static Future<void> _load() => _loading ??= Future.wait([
-        for (final (name, _) in layers)
-          rootBundle.load('assets/images/innerlands/$name.png').then((data) async {
-            final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
-            _images[name] = (await codec.getNextFrame()).image;
-          }),
+        for (final (name, _) in layers) _loadLayer(name),
       ]);
+
+  static Future<void> _loadLayer(String name) async {
+    try {
+      final data = await rootBundle.load('assets/images/innerlands/$name.png');
+      final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+      _images[name] = (await codec.getNextFrame()).image;
+    } catch (_) {
+      // flavour-only assets: missing in Mind Art and in tests
+    }
+  }
+
+  /// Loads the layers (once).
+  static Future<void> load() => _load();
+
+  /// The backdrop at [seconds] on its clock, filling [size]: also drawn
+  /// into shared story videos (with their own clock).
+  static void paintScene(Canvas canvas, Size size, double seconds, {bool landscape = false}) {
+    final rect = Offset.zero & size;
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [top, bottom],
+        ).createShader(rect),
+    );
+    final paint = Paint()..filterQuality = FilterQuality.medium;
+    // square tiles at the screen's height, repeated sideways, drifting left
+    final tile = size.height;
+    for (final (name, period) in layers) {
+      if (!landscape && !_starLayers.contains(name)) continue;
+      final img = _images[name];
+      if (img == null) continue;
+      final src = Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble());
+      final shift = (seconds / period) % 1.0 * tile;
+      for (var x = -shift; x < size.width; x += tile) {
+        canvas.drawImageRect(img, src, Rect.fromLTWH(x, 0, tile, tile), paint);
+      }
+    }
+  }
 
   @override
   State<SpaceBackdrop> createState() => _SpaceBackdropState();
@@ -94,31 +131,7 @@ class _BackdropPainter extends CustomPainter {
   _BackdropPainter(this.time, this.landscape) : super(repaint: time);
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [SpaceBackdrop.top, SpaceBackdrop.bottom],
-        ).createShader(rect),
-    );
-    final paint = Paint()..filterQuality = FilterQuality.medium;
-    // square tiles at the screen's height, repeated sideways, drifting left
-    final tile = size.height;
-    for (final (name, seconds) in SpaceBackdrop.layers) {
-      if (!landscape && !SpaceBackdrop._starLayers.contains(name)) continue;
-      final img = SpaceBackdrop._images[name];
-      if (img == null) continue;
-      final src = Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble());
-      final shift = (time.value / seconds) % 1.0 * tile;
-      for (var x = -shift; x < size.width; x += tile) {
-        canvas.drawImageRect(img, src, Rect.fromLTWH(x, 0, tile, tile), paint);
-      }
-    }
-  }
+  void paint(Canvas canvas, Size size) => SpaceBackdrop.paintScene(canvas, size, time.value, landscape: landscape);
 
   @override
   bool shouldRepaint(_BackdropPainter old) => old.landscape != landscape;

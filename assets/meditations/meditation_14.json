@@ -40,6 +40,20 @@
   "look": {
     "figure": "choose"
   },
+  "story": {
+    "intro": [
+      "A presence that is wise and kind towards you."
+    ],
+    "drawings": {
+      "1": [
+        "Ask, and listen for an answer.",
+        "Warm, steady, light?"
+      ]
+    },
+    "outro": [
+      "You can return to it."
+    ]
+  },
   "segments": [
     {
       "title": "",

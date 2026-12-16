@@ -5,7 +5,11 @@ import 'package:share_plus/share_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'dart:io';
 import 'paint_screen.dart';
+import 'story_editor_screen.dart';
 import '../services/drawing_store.dart';
+import '../services/replay_store.dart';
+import '../services/story_store.dart';
+import 'story_video_screen.dart';
 import '../config/theme.dart';
 import '../models/saved_session.dart';
 import '../services/database_service.dart';
@@ -87,10 +91,19 @@ class _GalleryScreenState extends State<GalleryScreen> {
     }
   }
 
-  void _onSessionTap(SavedSession session) {
+  Future<void> _onSessionTap(SavedSession session) async {
     if (_isEditMode) {
       // In edit mode, tapping deletes
       _deleteSession(session);
+      return;
+    }
+    // a story video: plays (a picture post opens like any picture)
+    final video = session.isStory ? await StoryStore().videoOf(session.sessionTime) : null;
+    if (!mounted) return;
+    if (video != null) {
+      await Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => StoryVideoScreen(session: session, video: video)),
+      );
     } else {
       Navigator.of(context)
           .push<bool>(
@@ -177,6 +190,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
       }
       await _databaseService.deleteSession(session.sessionTime);
       if (session.isFreeDrawing) await DrawingStore().delete(DrawingStore.nameFor(session.sessionTime));
+      await ReplayStore().deleteSession(session.sessionTime);
+      if (session.isStory) await StoryStore().delete(session.sessionTime);
       _loadSessions();
     }
   }
@@ -489,7 +504,62 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
     );
   }
 
-  Future<void> _shareDrawings(BuildContext context) => shareSessionFiles(context, session);
+  /// Inner Lands: a story video, the picture on show for Instagram etc.,
+  /// or the files themselves. Mind Art: the files, as before.
+  Future<void> _shareDrawings(BuildContext context) async {
+    if (!Flavor.isInnerLands) return shareSessionFiles(context, session);
+    final choice = await showModalBottomSheet<String>(
+      context: this.context,
+      backgroundColor: AppTheme.surface,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 8),
+            ListTile(
+              key: const ValueKey('share-story'),
+              leading: Icon(Icons.movie_creation_outlined, color: AppTheme.primary),
+              title: const Text('Story video'),
+              subtitle: const Text('Your drawings and the meditation\'s words, for Instagram, TikTok, Snapchat...'),
+              onTap: () => Navigator.pop(ctx, 'story'),
+            ),
+            ListTile(
+              key: const ValueKey('share-picture'),
+              leading: Icon(Icons.crop_portrait, color: AppTheme.primary),
+              title: const Text('Picture post'),
+              subtitle: const Text('This picture, ready for a story or a post'),
+              onTap: () => Navigator.pop(ctx, 'picture'),
+            ),
+            ListTile(
+              key: const ValueKey('share-files'),
+              leading: Icon(Icons.folder_outlined, color: AppTheme.primary),
+              title: const Text('Drawings as files'),
+              onTap: () => Navigator.pop(ctx, 'files'),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || choice == null) return;
+    if (choice == 'files') {
+      if (context.mounted) return shareSessionFiles(context, session);
+      return;
+    }
+    AudioRecordingService().stopPlayback();
+    final page = _onShow;
+    await Navigator.push(
+      this.context,
+      MaterialPageRoute(
+        builder: (_) => StoryEditorScreen(
+          session: session,
+          versions: _versions,
+          picture: choice == 'picture' ? page?.$2 : null,
+          pictureOwner: choice == 'picture' ? page?.$1 : null,
+        ),
+      ),
+    );
+  }
 
   /// Reopens a free drawing for editing. Saved over it: shows the new
   /// version here. Saved under a new name: back to the Journal, where the

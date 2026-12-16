@@ -40,6 +40,20 @@
   "look": {
     "figure": "horizon"
   },
+  "story": {
+    "intro": [
+      "Something I am grateful for today, however small."
+    ],
+    "drawings": {
+      "1": [
+        "A seed, planted in good ground.",
+        "Watch it begin to grow."
+      ]
+    },
+    "outro": [
+      "Come back another day, to see how it has grown."
+    ]
+  },
   "segments": [
     {
       "title": "",

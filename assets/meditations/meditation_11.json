@@ -40,6 +40,20 @@
   "look": {
     "figure": "choose"
   },
+  "story": {
+    "intro": [
+      "Imagine a place where you feel completely safe and at ease."
+    ],
+    "drawings": {
+      "1": [
+        "This place is yours.",
+        "Is it soft or firm, warm or cool, still or flowing?"
+      ]
+    },
+    "outro": [
+      "You can return to it whenever you need."
+    ]
+  },
   "segments": [
     {
       "title": "",

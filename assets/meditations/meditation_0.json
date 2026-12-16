@@ -3,6 +3,15 @@
     "id": 0,
     "description": "This is a short relaxation meditation",
     "author": "Geoff Falk",
+    "story": {
+        "intro": [
+            "Bring your attention to your body."
+        ],
+        "drawings": {},
+        "outro": [
+            "Notice the sensations as you journey around your body."
+        ]
+    },
     "coordinateBounds": [
         580,
         756

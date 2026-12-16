@@ -40,6 +40,24 @@
   "look": {
     "figure": "choose"
   },
+  "story": {
+    "intro": [
+      "If how you feel were weather, what would it be?"
+    ],
+    "drawings": {
+      "1": [
+        "There is no right or wrong weather.",
+        "What is the light like? Is there wind?"
+      ],
+      "2": [
+        "A gap in the clouds, a softer wind, a little warmth.",
+        "A little kinder."
+      ]
+    },
+    "outro": [
+      "What has changed?"
+    ]
+  },
   "segments": [
     {
       "title": "",

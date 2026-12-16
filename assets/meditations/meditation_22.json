@@ -40,6 +40,24 @@
   "look": {
     "figure": "regions"
   },
+  "story": {
+    "intro": [
+      "What are you carrying at the moment?"
+    ],
+    "drawings": {
+      "1": [
+        "Each one a small moon, circling close around you.",
+        "Notice its pull, and how heavy it feels."
+      ],
+      "2": [
+        "It is still there, just further away.",
+        "Notice the space around you now."
+      ]
+    },
+    "outro": [
+      "What has moved further away?"
+    ]
+  },
   "segments": [
     {
       "title": "",

@@ -2463,6 +2463,8 @@ class PaintCanvasState extends State<PaintCanvas> {
 
   /// Clear the canvas
   void clear() {
+    // started again: the replay starts again too
+    rounds.clear();
     _dotTimes.clear();
     setState(() {
       _paths.clear();
@@ -2486,8 +2488,15 @@ class PaintCanvasState extends State<PaintCanvas> {
   /// Paint over [png] from now on (an AI image made from this drawing): it
   /// takes the place of everything drawn, laid where the drawing was when
   /// it was last exported, and the drawing carries on from there.
+  /// The drawing as it was each time it was painted over an AI image
+  /// (this visit), oldest first: with the final drawing, they replay how
+  /// it was made, the AI images in between (shared story videos).
+  final List<CanvasSnapshot> rounds = [];
+
   Future<void> paintOver(Uint8List png) async {
     finishEditing();
+    final before = snapshot();
+    if (before != null) rounds.add(before);
     final area = _lastExport ?? _contentBounds(withFills: true) ?? (_worldSize == null ? null : Offset.zero & _worldSize!);
     if (area == null) return;
     final decoded = await BaseImage.decode(png, area);

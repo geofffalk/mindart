@@ -40,6 +40,23 @@
   "look": {
     "figure": "regions"
   },
+  "story": {
+    "intro": [
+      "Let the feeling move your hand."
+    ],
+    "drawings": {
+      "1": [
+        "Loops, lines, scribbles."
+      ],
+      "2": [
+        "Let it find you.",
+        "What I found."
+      ]
+    },
+    "outro": [
+      "What did you find?"
+    ]
+  },
   "segments": [
     {
       "title": "",

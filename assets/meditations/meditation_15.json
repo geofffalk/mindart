@@ -40,6 +40,24 @@
   "look": {
     "figure": "choose"
   },
+  "story": {
+    "intro": [
+      "What is here for me right now?"
+    ],
+    "drawings": {
+      "1": [
+        "Keep it company, as you would sit with a friend.",
+        "Let a word, a picture or a phrase come."
+      ],
+      "2": [
+        "What would help you feel a little easier?",
+        "Notice any easing, shifting or release, however slight."
+      ]
+    },
+    "outro": [
+      "Thank this part of you for what it showed you."
+    ]
+  },
   "segments": [
     {
       "title": "",

@@ -40,6 +40,24 @@
   "look": {
     "figure": "horizon"
   },
+  "story": {
+    "intro": [
+      "A wish that matters to me."
+    ],
+    "drawings": {
+      "1": [
+        "If your wish came true, what would be the best thing about it?",
+        "The wish."
+      ],
+      "2": [
+        "When this happens, I will do that.",
+        "The way."
+      ]
+    },
+    "outro": [
+      "The wish, and the way."
+    ]
+  },
   "segments": [
     {
       "title": "",

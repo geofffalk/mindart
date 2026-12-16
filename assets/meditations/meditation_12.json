@@ -40,6 +40,21 @@
   "look": {
     "figure": "choose"
   },
+  "story": {
+    "intro": [
+      "Several feelings may be here at once.",
+      "Bring to mind how you feel today."
+    ],
+    "drawings": {
+      "1": [
+        "The feelings, their colours, and where they live.",
+        "Notice where they are, and where there is space."
+      ]
+    },
+    "outro": [
+      "Is there a place that feels calm?"
+    ]
+  },
   "segments": [
     {
       "title": "",

@@ -26,6 +26,8 @@ class Meditation {
   final bool traceFillsLastStep;
   /// Its last recording already ends with the bell (no bell added).
   final bool audioEndsWithBell;
+  /// Link sentences for shared story videos, from its own words.
+  final StoryLines story;
 
   int _cursorPosition = 0;
 
@@ -45,6 +47,7 @@ class Meditation {
     this.look = const MeditationLook(),
     this.traceFillsLastStep = false,
     this.audioEndsWithBell = false,
+    this.story = const StoryLines(),
   });
 
   factory Meditation.fromJson(Map<String, dynamic> json) {
@@ -69,6 +72,7 @@ class Meditation {
       look: MeditationLook.fromJson(json['look']),
       traceFillsLastStep: json['traceFillsLastStep'] as bool? ?? false,
       audioEndsWithBell: json['audioEndsWithBell'] as bool? ?? false,
+      story: StoryLines.fromJson(json['story']),
     );
   }
 
@@ -116,4 +120,29 @@ class Meditation {
 
   /// Check if at end of meditation
   bool get isComplete => _cursorPosition >= segments.length - 1;
+}
+
+/// A meditation's link sentences for a shared story video (its "story"
+/// block, tool/story_lines.py): lines for the opening card, for each
+/// drawing (by its 1-based drawing number) and for the closing card. The
+/// first of each is the default; the others are offered as alternatives.
+class StoryLines {
+  final List<String> intro;
+  final Map<int, List<String>> drawings;
+  final List<String> outro;
+  const StoryLines({this.intro = const [], this.drawings = const {}, this.outro = const []});
+
+  factory StoryLines.fromJson(Object? json) {
+    if (json is! Map) return const StoryLines();
+    List<String> list(Object? v) => [for (final s in (v as List? ?? const [])) s.toString()];
+    final drawings = <int, List<String>>{};
+    (json['drawings'] as Map? ?? const {}).forEach((k, v) {
+      final n = int.tryParse(k.toString());
+      if (n != null) drawings[n] = list(v);
+    });
+    return StoryLines(intro: list(json['intro']), drawings: drawings, outro: list(json['outro']));
+  }
+
+  /// Lines for drawing [number] (1-based).
+  List<String> forDrawing(int number) => drawings[number] ?? const [];
 }

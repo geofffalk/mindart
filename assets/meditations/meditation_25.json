@@ -40,6 +40,20 @@
   "look": {
     "figure": "mandala"
   },
+  "story": {
+    "intro": [
+      "This circle is you, as you are today."
+    ],
+    "drawings": {
+      "1": [
+        "The feelings, their colours, and how they sit together.",
+        "Which feelings take up the most room?"
+      ]
+    },
+    "outro": [
+      "Where is there space?"
+    ]
+  },
   "segments": [
     {
       "title": "",

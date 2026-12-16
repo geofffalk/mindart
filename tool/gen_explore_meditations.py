@@ -16,6 +16,8 @@ meditations use) and re-run.
 import json
 import os
 
+from story_lines import STORY  # noqa: E402
+
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 
 # the graphic each kind of step uses (as in the Transformation meditations)
@@ -862,6 +864,8 @@ def main():
             # (the horizon opens once the body has arrived: the default)
             'look': LOOKS.get(mid) or ({'figure': 'choose'} if any(s[0] in ('locating', 'feel') for s in steps)
                                        else {'figure': 'regions'}),
+            # link sentences for shared story videos (tool/story_lines.py)
+            'story': STORY[mid],
             'segments': [segment(s) for s in steps],
         }
         path = os.path.join(ROOT, 'assets', 'meditations', f'meditation_{mid}.json')

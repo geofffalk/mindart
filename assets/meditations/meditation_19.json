@@ -40,6 +40,24 @@
   "look": {
     "figure": "choose"
   },
+  "story": {
+    "intro": [
+      "You don't need to solve it now."
+    ],
+    "drawings": {
+      "1": [
+        "Held in a glass bubble, light as air.",
+        "Notice its size, its weight, its colour."
+      ],
+      "2": [
+        "Watch it rise, higher and smaller, until it is one of the stars.",
+        "You can let it go again."
+      ]
+    },
+    "outro": [
+      "Take a moment before you finish."
+    ]
+  },
   "segments": [
     {
       "title": "",

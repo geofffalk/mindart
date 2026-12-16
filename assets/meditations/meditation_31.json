@@ -40,6 +40,20 @@
   "look": {
     "figure": "horizon"
   },
+  "story": {
+    "intro": [
+      "Kind, steady, a little wiser."
+    ],
+    "drawings": {
+      "1": [
+        "What do you want me to know?",
+        "What would help me now?"
+      ]
+    },
+    "outro": [
+      "One small kindness for the person you are becoming."
+    ]
+  },
   "segments": [
     {
       "title": "",

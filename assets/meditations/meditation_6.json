@@ -3,6 +3,30 @@
     "id": 6,
     "description": "This is the transformation meditation",
     "author": "Dekyi Lee Oldershaw",
+    "story": {
+        "intro": [
+            "No need to understand it. Just identify the feeling.",
+            "Scan for where the thoughts and emotions seem to reside in your body."
+        ],
+        "drawings": {
+            "1": [
+                "Ask the sensation to show itself in more detail.",
+                "What is its shape?",
+                "If it had a color, what would that be?",
+                "Do you still need it in its current form?"
+            ],
+            "2": [
+                "Like a door, you only need to be a little open.",
+                "Relax and observe any changes in the image or feeling.",
+                "Ask for help and let it come in any way that seems appropriate.",
+                "...love and compassion..."
+            ]
+        },
+        "outro": [
+            "What differences are there between the two images?",
+            "You only need to be a little willing."
+        ]
+    },
     "touchRegionElement": "body_outer",
     "coordinateBounds": [
         580,

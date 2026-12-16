@@ -40,6 +40,20 @@
   "look": {
     "figure": "horizon"
   },
+  "story": {
+    "intro": [
+      "A few years from now, things have gone as well as they could."
+    ],
+    "drawings": {
+      "1": [
+        "A scene from this future.",
+        "Where are you? Who is with you?"
+      ]
+    },
+    "outro": [
+      "One small thing this week that points that way."
+    ]
+  },
   "segments": [
     {
       "title": "",

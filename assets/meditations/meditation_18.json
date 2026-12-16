@@ -40,6 +40,23 @@
   "look": {
     "figure": "regions"
   },
+  "story": {
+    "intro": [
+      "Gently tightening each part, then letting it go."
+    ],
+    "drawings": {
+      "1": [
+        "Where it is tight, and where it is easy."
+      ],
+      "2": [
+        "Let your shoulders fall, a little lower than before.",
+        "Let your forehead smooth, your jaw loosen."
+      ]
+    },
+    "outro": [
+      "What has changed?"
+    ]
+  },
   "segments": [
     {
       "title": "",

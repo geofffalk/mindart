@@ -11,6 +11,7 @@ import '../config/theme.dart';
 import '../models/saved_session.dart';
 import '../models/brush_settings.dart';
 import '../services/database_service.dart';
+import '../services/replay_store.dart';
 import '../widgets/paint_canvas.dart';
 import '../widgets/tool_options.dart';
 import 'package:image_picker/image_picker.dart';
@@ -910,7 +911,24 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
       _savedAs = sessionTime;
     }
     _changedSinceSave = false;
+    await _saveReplay(sessionTime);
     return (imageData, sessionTime);
+  }
+
+  /// Inner Lands: how the drawing was made (its rounds, each time it was
+  /// enhanced, and the drawing now), for the replay in story videos. Never
+  /// stops the drawing being saved.
+  Future<void> _saveReplay(int sessionTime) async {
+    if (!Flavor.isInnerLands) return;
+    try {
+      final canvas = _canvasKey.currentState;
+      final now = canvas?.snapshot();
+      if (canvas == null || now == null) return;
+      await ReplayStore().save(sessionTime, widget.drawingIndex, [...canvas.rounds, now],
+          carriesOn: widget.initialCanvas?.base != null);
+    } catch (e) {
+      debugPrint('replay not saved: $e');
+    }
   }
 
   /// A save is under way (from the name prompt on): taps on save or AI

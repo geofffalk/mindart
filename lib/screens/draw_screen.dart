@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../config/theme.dart';
 import '../models/saved_session.dart';
 import '../services/drawing_store.dart';
+import '../services/replay_store.dart';
 import '../widgets/paint_canvas.dart';
 import '../services/database_service.dart';
 import 'gallery_screen.dart';
@@ -81,6 +82,7 @@ class _DrawScreenState extends State<DrawScreen> {
     setState(() => _recent = [for (final r in _recent) if (r.sessionTime != s.sessionTime) r]);
     await (widget.deleteSession ?? DatabaseService().deleteSession)(s.sessionTime);
     await _store.delete(DrawingStore.nameFor(s.sessionTime));
+    await ReplayStore().deleteSession(s.sessionTime);
     await _loadRecent(); // the next most recent moves up
   }
 

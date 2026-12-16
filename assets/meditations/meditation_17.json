@@ -40,6 +40,23 @@
   "look": {
     "figure": "choose"
   },
+  "story": {
+    "intro": [
+      "Let your breathing follow the light."
+    ],
+    "drawings": {
+      "1": [
+        "Notice its colour, its size, and how heavy or light it feels."
+      ],
+      "2": [
+        "With each breath, a little more of the soothing colour gathers there.",
+        "Notice the colour there now."
+      ]
+    },
+    "outro": [
+      "What has changed?"
+    ]
+  },
   "segments": [
     {
       "title": "",

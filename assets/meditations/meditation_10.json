@@ -40,6 +40,21 @@
   "look": {
     "figure": "choose"
   },
+  "story": {
+    "intro": [
+      "What is between me and feeling all right?",
+      "Let one concern come."
+    ],
+    "drawings": {
+      "1": [
+        "Apart from all these, can I feel all right?",
+        "Notice where in your body that all-right feeling is."
+      ]
+    },
+    "outro": [
+      "You can come back to this place whenever you need."
+    ]
+  },
   "segments": [
     {
       "title": "",

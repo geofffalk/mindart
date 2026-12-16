@@ -41,6 +41,20 @@
     "figure": "regions",
     "roomBelow": 0.05
   },
+  "story": {
+    "intro": [
+      "Feel the weight of your body, and where it meets the ground."
+    ],
+    "drawings": {
+      "1": [
+        "Spread out wide and deep, holding you steady.",
+        "Let the ground take your weight."
+      ]
+    },
+    "outro": [
+      "Held by the ground."
+    ]
+  },
   "segments": [
     {
       "title": "",

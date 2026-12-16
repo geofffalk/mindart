@@ -16,15 +16,22 @@ class SavedSession {
   static const aiImageId = -2;
   bool get isAiImage => meditationId == aiImageId;
 
-  /// A drawing of the person's own making (free or AI-enhanced), as opposed
-  /// to a meditation session: the Journal's "Drawings".
-  bool get isDrawingEntry => isFreeDrawing || isAiImage;
+  /// The meditation id of a story video (or picture post) saved to the
+  /// Journal from the story maker: an entry of its own, its cover as its
+  /// picture (the video itself in [StoryStore]).
+  static const storyId = -3;
+  bool get isStory => meditationId == storyId;
+
+  /// A drawing of the person's own making (free, AI-enhanced or a story
+  /// made from them), as opposed to a meditation session: the Journal's
+  /// "Drawings".
+  bool get isDrawingEntry => isFreeDrawing || isAiImage || isStory;
 
   /// The name shown to people: the meditation's name in the index (e.g.
   /// "Quick Scan" for "Relaxation - Short"), else its title without the
   /// version; a free drawing's own title.
   String get displayTitle {
-    if (isFreeDrawing || isAiImage) return meditationTitle;
+    if (isFreeDrawing || isAiImage || isStory) return meditationTitle;
     return MeditationService.loaded?.byId(meditationId)?.name ?? meditationTitle.split(' - ').first.trim();
   }
 

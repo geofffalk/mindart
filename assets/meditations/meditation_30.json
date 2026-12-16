@@ -40,6 +40,20 @@
   "look": {
     "figure": "horizon"
   },
+  "story": {
+    "intro": [
+      "Something coming up that matters to me."
+    ],
+    "drawings": {
+      "1": [
+        "The way from here to there.",
+        "At your own steady pace."
+      ]
+    },
+    "outro": [
+      "What is the first thing you will do?"
+    ]
+  },
   "segments": [
     {
       "title": "",

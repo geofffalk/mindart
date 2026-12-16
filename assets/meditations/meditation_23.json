@@ -40,6 +40,24 @@
   "look": {
     "figure": "choose"
   },
+  "story": {
+    "intro": [
+      "Where you are, and where you would like to be."
+    ],
+    "drawings": {
+      "1": [
+        "The bridge from here to there.",
+        "What is it made of?"
+      ],
+      "2": [
+        "The first step.",
+        "Notice how your body feels."
+      ]
+    },
+    "outro": [
+      "One step along the bridge."
+    ]
+  },
   "segments": [
     {
       "title": "",

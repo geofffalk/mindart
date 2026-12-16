@@ -40,6 +40,25 @@
   "look": {
     "figure": "choose"
   },
+  "story": {
+    "intro": [
+      "How am I, right now?",
+      "Let a feeling come, in its own time."
+    ],
+    "drawings": {
+      "1": [
+        "Stay with it in a friendly way, as you would with a shy animal.",
+        "Is there a word or an image that fits it just right?"
+      ],
+      "2": [
+        "What does it need?",
+        "Notice if anything shifts."
+      ]
+    },
+    "outro": [
+      "What has changed?"
+    ]
+  },
   "segments": [
     {
       "title": "",
