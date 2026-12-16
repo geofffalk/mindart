@@ -64,6 +64,12 @@ class PaperFigure extends StatefulWidget {
   /// Room below the feet (a fraction of the figure's height), for the roots.
   final double roomBelow;
 
+  /// Orbs placed in or round the body (Moons, Tree of Life's fruit...): each
+  /// with where it is now (x, y metres, height a fraction of the body's),
+  /// its radius (metres) and colours. Moons are round watercolour washes on
+  /// faint pencil orbits; the rest small wet blooms.
+  final List<(PlacedOrb, (double, double, double), double, List<Color>)> Function()? orbsOf;
+
   const PaperFigure({
     super.key,
     required this.who,
@@ -85,12 +91,13 @@ class PaperFigure extends StatefulWidget {
     this.marks = const [],
     this.sphereLevel,
     this.ground = false,
-    this.groundLevel = 0.965,
+    this.groundLevel = 0.915,
     this.breath,
     this.rootsOf,
     this.rootsColours = const [Color(0xFFFFB45A), Color(0xFFC8783A)],
     this.tendrilColours,
     this.roomBelow = 0,
+    this.orbsOf,
   });
 
   static const frame = Size(580, 756);
@@ -106,7 +113,7 @@ class _PaperFigureState extends State<PaperFigure> with TickerProviderStateMixin
   List<Offset> _outline = const [];
   ui.Image? _map, _partsA, _partsB;
   ByteData? _pxA, _pxB;
-  ui.FragmentProgram? _program;
+  ui.FragmentProgram? _program, _bloom;
   late final Ticker _ticker;
   final _time = ValueNotifier<double>(0);
   late final AnimationController _fill =
@@ -133,6 +140,9 @@ class _PaperFigureState extends State<PaperFigure> with TickerProviderStateMixin
     _ticker = createTicker(_tick)..start();
     ui.FragmentProgram.fromAsset('shaders/watercolour.frag').then((p) {
       if (mounted) setState(() => _program = p);
+    });
+    ui.FragmentProgram.fromAsset('shaders/watercolour_bloom.frag').then((p) {
+      if (mounted) setState(() => _bloom = p);
     });
     _load();
     if (widget.fadeIn && widget.fill > 0) _fill.animateTo(widget.fill, curve: Curves.easeInOut);
@@ -376,6 +386,7 @@ class _PaperFigureState extends State<PaperFigure> with TickerProviderStateMixin
                     widget: widget,
                     pools: pools,
                     flat: FlatBody.of(widget.who, _outline),
+                    bloom: _bloom,
                   ),
                 ),
             ],
@@ -517,6 +528,7 @@ class _WashPainter extends CustomPainter {
   final PaperFigure widget;
   final List<(Offset, double, Color, int)> pools;
   final FlatBody flat;
+  final ui.FragmentProgram? bloom;
 
   _WashPainter({
     required this.program,
@@ -528,6 +540,7 @@ class _WashPainter extends CustomPainter {
     required this.widget,
     required this.pools,
     required this.flat,
+    this.bloom,
   }) : super(repaint: Listenable.merge([time, fill]));
 
   /// A colour as pigment: a touch deeper, so pale and bright colours still
@@ -607,6 +620,75 @@ class _WashPainter extends CustomPainter {
     }
     final flow = widget.breath, place = widget.sphere;
     if (flow != null && place != null) _paintBreath(canvas, size, flow, Offset(place.x, place.y));
+    final orbs = widget.orbsOf?.call();
+    if (orbs != null && orbs.isNotEmpty) _paintOrbs(canvas, size, orbs);
+  }
+
+  /// Orbs on paper. Moons: round washes with a tide-line rim on faint
+  /// pencil orbits (seen a little from above), hidden by the body and paler
+  /// when they pass behind it. Other orbs: small wet blooms where they are.
+  void _paintOrbs(Canvas canvas, Size size, List<(PlacedOrb, (double, double, double), double, List<Color>)> orbs) {
+    final k = size.width / PaperFigure.frame.width;
+    const u = PaperFigure.unitsPerMetre;
+    const tilt = 0.22; // the orbits seen a little from above
+    Offset at((double, double, double) p) =>
+        Offset(FlatBody.cx + p.$1 * u, flat.yOf(p.$3) - p.$2 * u * tilt) * k;
+    // the orbits, faint pencil, drawn once each
+    final drawn = <String>{};
+    for (final (o, pos, _, _) in orbs) {
+      final orbit = o.orbit;
+      if (o.style != 'moon' || orbit == null) continue;
+      final r = math.sqrt(pos.$1 * pos.$1 + pos.$2 * pos.$2);
+      final key = '${(r * 100).round()}:${(pos.$3 * 100).round()}';
+      if (!drawn.add(key)) continue;
+      final c = Offset(FlatBody.cx, flat.yOf(pos.$3)) * k;
+      canvas.drawOval(
+          Rect.fromCenter(center: c, width: 2 * r * u * k, height: 2 * r * u * tilt * k),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.1
+            ..color = const Color(0xFF243B58).withValues(alpha: 0.22));
+    }
+    final body = flat.outline.isEmpty ? null : (Path()..addPolygon([for (final p in flat.outline) p * k], true));
+    for (final (o, pos, radius, colours) in orbs) {
+      final c = at(pos);
+      final r = radius * u * k;
+      if (r < 0.5) continue;
+      final behind = pos.$2 > 0;
+      final moon = o.style == 'moon';
+      canvas.save();
+      if (behind && body != null) {
+        // behind the body: hidden where the body is
+        canvas.clipPath(Path.combine(PathOperation.difference, Path()..addRect(Offset.zero & size), body));
+      }
+      final program = bloom;
+      if (program != null) {
+        final side = r * 2.6;
+        final sh = program.fragmentShader();
+        var i = 0;
+        void f(double v) => sh.setFloat(i++, v);
+        f(side);
+        f(side);
+        f(time.value + c.dx * 0.01);
+        f(r);
+        final a = colours.first, b = colours.length > 1 ? colours[1] : colours.first;
+        for (final col in [_pigment(moon ? b : a), _pigment(moon ? colours.last : b)]) {
+          f(col.r);
+          f(col.g);
+          f(col.b);
+        }
+        // a moon keeps its tide-line rim; a bloom has none
+        f(moon ? r * 1.15 : 0);
+        f(moon ? (behind ? 0.5 : 0.9) : 0);
+        canvas.translate(c.dx - side / 2, c.dy - side / 2);
+        canvas.saveLayer(Offset.zero & Size(side, side), Paint()
+          ..color = Colors.white.withValues(alpha: behind ? 0.55 : 1)
+          ..blendMode = BlendMode.multiply);
+        canvas.drawRect(Offset.zero & Size(side, side), Paint()..shader = sh);
+        canvas.restore();
+      }
+      canvas.restore();
+    }
   }
 
   /// Colour Breathing on paper: the same breath as on the glass figure,

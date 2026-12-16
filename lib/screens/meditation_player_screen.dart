@@ -865,6 +865,18 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
           sphere: _glassSphere,
           sphereRadius: _glassSphereRadius,
           sphereLevel: _sphereLevel,
+          // orbs in or round the body (Moons on their orbits)
+          orbsOf: _stepLook.orbs.isEmpty
+              ? null
+              : () => [
+                    for (final o in _stepLook.orbs)
+                      (
+                        o,
+                        o.positionAt(_segmentElapsed, _orbitClock.elapsedMicroseconds / 1e6),
+                        o.radiusAt(_segmentElapsed),
+                        o.coloursAt(_segmentElapsed),
+                      ),
+                  ],
           // roots from the soles, growing over the step (or grown)
           rootsOf: _stepLook.roots == null
               ? null
