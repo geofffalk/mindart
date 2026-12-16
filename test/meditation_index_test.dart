@@ -35,11 +35,11 @@ void main() {
     expect(options, hasLength(offered.length), reason: 'no option names a missing meditation');
   });
 
-  test('Mind Art offers the four groups; Inner Lands adds Explore', () {
+  test('Mind Art offers the four groups; Inner Lands adds Explore and Envision', () {
     expect([for (final g in index.groups) if (g.shownIn('mindart')) g.title],
         ['Body Scan', 'Transformation', 'Quick Scan', 'Situational Processing']);
     expect([for (final g in index.groups) if (g.shownIn('innerlands')) g.title],
-        ['Body Scan', 'Transformation', 'Quick Scan', 'Situational Processing', 'Explore']);
+        ['Body Scan', 'Transformation', 'Quick Scan', 'Situational Processing', 'Explore', 'Envision']);
   });
 
   test('Quick Scan is flagged in its configs, not recognised by title', () {

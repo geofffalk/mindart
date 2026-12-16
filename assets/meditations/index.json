@@ -144,6 +144,35 @@
           "label": "Mask"
         }
       ]
+    },
+    {
+      "title": "Envision",
+      "icon": "envision",
+      "apps": [
+        "innerlands"
+      ],
+      "options": [
+        {
+          "meditation": 28,
+          "label": "Wish and the Way"
+        },
+        {
+          "meditation": 29,
+          "label": "Best Possible Self"
+        },
+        {
+          "meditation": 30,
+          "label": "Rehearsal"
+        },
+        {
+          "meditation": 31,
+          "label": "Letter from Further On"
+        },
+        {
+          "meditation": 32,
+          "label": "Intention Seed"
+        }
+      ]
     }
   ],
   "meditations": [
@@ -342,6 +371,41 @@
       "name": "Explore",
       "description": "The face you show, and what lies underneath",
       "file": "meditation_27.json"
+    },
+    {
+      "id": 28,
+      "title": "Envision - Wish and the Way",
+      "name": "Envision",
+      "description": "Picture a wish, then the inner obstacle, then a plan for meeting it",
+      "file": "meditation_28.json"
+    },
+    {
+      "id": 29,
+      "title": "Envision - Best Possible Self",
+      "name": "Envision",
+      "description": "Imagining your life going well, felt in the body, and what it says you value",
+      "file": "meditation_29.json"
+    },
+    {
+      "id": 30,
+      "title": "Envision - Rehearsal",
+      "name": "Envision",
+      "description": "Walking through something ahead, step by step, and meeting a setback calmly",
+      "file": "meditation_30.json"
+    },
+    {
+      "id": 31,
+      "title": "Envision - Letter from Further On",
+      "name": "Envision",
+      "description": "Meeting your future self, and hearing what they want you to know",
+      "file": "meditation_31.json"
+    },
+    {
+      "id": 32,
+      "title": "Envision - Intention Seed",
+      "name": "Envision",
+      "description": "Grounding, gratitude, and a value planted as a seed for the day",
+      "file": "meditation_32.json"
     }
   ]
 }

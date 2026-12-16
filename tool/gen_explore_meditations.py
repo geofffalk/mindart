@@ -68,6 +68,27 @@ def moons(away=(), going=None, appear=False):
     return out
 
 
+# Envision's meditations (their own group on the Meditate screen).
+ENVISION_IDS = range(28, 33)
+
+# Letter from Further On: your future self, a warm light up ahead and to one
+# side, staying there as the body turns (not kept to the body's outline).
+FUTURE = ['#FFD9A0', '#FFF0D6', '#FFFFFF']
+
+
+def future(appear=False):
+    return {'at': [0.36, -0.15, 0.8], 'size': [0, 0.09] if appear else 0.09, 'seconds': 5, 'colours': FUTURE,
+            'fixed': True}
+
+
+# Intention Seed: a small seed of warm light in the heart.
+SEED = ['#9CFFB0', '#D8FFE0', '#FFFFFF']
+
+
+def seed(appear=False):
+    return {'at': [0, -0.02, 0.73], 'size': [0, 0.03] if appear else 0.03, 'seconds': 6, 'colours': SEED, 'clip': True}
+
+
 # Roots: tendrils of the horizon's blue light growing in to meet them.
 TENDRILS = ['#5CC8FF', '#3D7BFF']
 
@@ -507,6 +528,111 @@ MEDITATIONS = {
         (*READY, 2, 'Underneath'),
         ('reviewing', 'Swipe between your drawings. What do the two have to say to each other?', 120),
     ]),
+    # ---- Envision (Inner Lands): picturing what you hope for, felt in the
+    # body, always with a way towards it. From the research on goal-setting
+    # and imagery (no claims that thinking makes things happen): mental
+    # contrasting with an if-then plan (Oettingen's WOOP; Gollwitzer's
+    # implementation intentions), the Best Possible Self exercise, mental
+    # rehearsal of the process, connecting with your future self, and
+    # values-based intention with gratitude. Words are our own.
+    28: ('Wish and the Way', [
+        *SETTLE,
+        ('appearing', 'Bring your attention to your body, from your feet up to the top of your head.', 25),
+        SAFE,
+        ('scanning', 'Think of a wish you have at the moment: something that matters to you, and that is within your '
+                     'influence. Choose one that is challenging but possible.', 30),
+        ('scanning', 'Put it into a few words.', 15),
+        ('focusing', 'Now imagine the best outcome. If your wish came true, what would be the best thing about it? '
+                     'Picture it as clearly as you can.', 30),
+        ('locating', 'Where in your body do you feel that? Press and hold there until the colour is right, then let go.', 40),
+        ('focusing', 'Draw the outcome you imagined.', 15),
+        (*BEGIN, 1, 'Wish'),
+        ('focusing', 'Now ask: what is it in me that holds me back? A habit, a feeling, a thought. Find the main one.', 30),
+        ('focusing', 'Picture it clearly. When does it show up, and how?', 30),
+        ('focusing', 'What could you do when it shows up? One action, or one thought.', 30),
+        ('focusing', 'Make a plan in your own words: "When this happens, I will do that." Say it to yourself twice.', 30),
+        ('focusing', 'Draw the way: the obstacle, and what you will do.', 15),
+        (*READY, 2, 'Way'),
+        ('reviewing', 'Swipe between your drawings: the wish, and the way.', 120),
+    ]),
+    29: ('Best Possible Self', [
+        *SETTLE,
+        ('appearing', 'Bring your attention to your body, from your feet up to the top of your head.', 25),
+        SAFE,
+        ('scanning', 'Choose one part of your life: your relationships, your work, your health, or something else.', 25),
+        ('scanning', 'Imagine yourself a few years from now. Things have gone as well as they could, through your own '
+                     'effort. You have done what you set out to do.', 35),
+        ('scanning', 'Look around this future. Where are you? Who is with you? What are you doing?', 35),
+        ('locating', 'Where in your body do you feel this? Press and hold there until the colour is right, then let go.', 40),
+        ('focusing', 'Breathe gently into that place, and let the feeling settle there.', 30),
+        ('focusing', 'Draw a scene from this future.', 15),
+        (*BEGIN, 1, 'Future'),
+        ('focusing', 'Look at your drawing. What does it tell you about what you value?', 30),
+        ('focusing', 'Is there one small thing you could do this week that points that way?', 30),
+        ('reviewing', 'Take a moment with your drawing before you finish.', 60),
+    ]),
+    30: ('Rehearsal', [
+        *SETTLE,
+        ('appearing', 'Bring your attention to your body, from your feet up to the top of your head.', 25),
+        SAFE,
+        ('scanning', 'Think of something coming up that matters to you: a conversation, an interview, a first step.', 25),
+        ('scanning', 'Picture the start of it: where you are, who is there, what you can see and hear.', 30),
+        ('scanning', 'Now walk through it slowly, step by step, as it might really go.', 35),
+        ('scanning', 'Notice where in your body any tension shows up as you do.', 20),
+        ('locating', 'Press and hold that place. Keep holding until the colour matches the feeling, then let go.', 40),
+        ('focusing', 'Breathe into it. As you breathe out, let it soften a little.', 30),
+        ('focusing', 'Now imagine something not going to plan. See yourself pausing, breathing, and responding calmly.', 35),
+        ('focusing', 'Carry on through to the end, at your own steady pace.', 30),
+        ('focusing', 'Draw the way from here to there, with your first step on it.', 15),
+        (*BEGIN, 1, 'Rehearsal'),
+        ('focusing', 'What is the first thing you will do? When will you do it?', 30),
+        ('reviewing', 'Take a moment with your drawing before you finish.', 60),
+    ]),
+    # Meeting your future self: a warm light ahead of you, staying in front
+    # as the body turns.
+    31: ('Letter from Further On', [
+        *SETTLE,
+        ('appearing', 'Bring your attention to your body, from your feet up to the top of your head.', 25),
+        SAFE,
+        ('scanning', 'Imagine yourself some years from now: kind, steady, a little wiser. Picture them in front of you.', 30,
+         {'look': {'orbs': [future(appear=True)]}}),
+        ('scanning', 'Notice how your body responds to their presence.', 25,
+         {'look': {'orbs': [future()]}}),
+        ('locating', 'Where do you feel it? Press and hold there until the colour is right, then let go.', 40,
+         {'look': {'orbs': [future()]}}),
+        ('focusing', 'Ask them: what do you want me to know? Listen for one sentence.', 35,
+         {'look': {'orbs': [future()]}}),
+        ('focusing', 'Ask them: what would help me now?', 30, {'look': {'orbs': [future()]}}),
+        ('focusing', 'Thank them.', 15, {'look': {'orbs': [future()]}}),
+        ('focusing', 'Draw or write what they told you.', 15, {'look': {'orbs': [future()]}}),
+        (*BEGIN, 1, 'Further on'),
+        ('focusing', 'What is one small kindness you could do today for the person you are becoming?', 30,
+         {'look': {'orbs': [future()]}}),
+        ('reviewing', 'Take a moment with your drawing before you finish.', 60),
+    ]),
+    # Grounding, gratitude, a value planted as a seed, and an intention.
+    32: ('Intention Seed', [
+        *SETTLE,
+        ('appearing', 'Bring your attention to your body, from your feet up to the top of your head.', 25),
+        SAFE,
+        ('focusing', 'Feel your feet on the ground. Imagine roots spreading from your soles, holding you steady.', 30,
+         {'look': {'roots': {'growSeconds': 25, 'tendrils': TENDRILS}}}),
+        ('scanning', 'Bring to mind something you are grateful for today, however small.', 30,
+         {'look': {'roots': {'tendrils': TENDRILS}}}),
+        ('locating', 'Where in your body do you feel that gratitude? Press and hold there until the colour is right, '
+                     'then let go.', 40, {'look': {'roots': {'tendrils': TENDRILS}}}),
+        ('scanning', 'Now choose a value you want to live by today: courage, patience, kindness, honesty, or another.', 30,
+         {'look': {'roots': {'tendrils': TENDRILS}}}),
+        ('focusing', 'Imagine it as a seed, resting in the warmth of your heart.', 30,
+         {'look': {'roots': {'tendrils': TENDRILS}, 'orbs': [seed(appear=True)]}}),
+        ('focusing', 'Set an intention: one way you will act on it today.', 30,
+         {'look': {'roots': {'tendrils': TENDRILS}, 'orbs': [seed()]}}),
+        ('focusing', 'Draw your seed, and what it might grow into.', 15,
+         {'look': {'roots': {'tendrils': TENDRILS}, 'orbs': [seed()]}}),
+        (*BEGIN, 1, 'Seed'),
+        ('reviewing', 'Take a moment with your drawing. Come back another day and draw it again, to see how it has grown.',
+         60, {'look': {'roots': {'tendrils': TENDRILS}, 'orbs': [seed()]}}),
+    ]),
 }
 
 # Meditations whose look isn't the usual (see main()).
@@ -516,6 +642,7 @@ LOOKS = {
     24: {'figure': 'regions', 'horizon': {'at': 'feet'}, 'mist': ['#7CFFB2', '#2EE6A0'], 'roomBelow': 0.05},
     25: {'figure': 'mandala'},
     26: {'figure': 'regions'},
+    32: {'figure': 'choose', 'horizon': {'at': 'always'}, 'roomBelow': 0.05},
 }
 
 
@@ -540,6 +667,11 @@ DESCRIPTIONS = {
     25: "Placing today's feelings on a circle, each as large as it is",
     26: "A scribble made with eyes closed, and an image found in it",
     27: "The face you show, and what lies underneath",
+    28: "Picture a wish, then the inner obstacle, then a plan for meeting it",
+    29: "Imagining your life going well, felt in the body, and what it says you value",
+    30: "Walking through something ahead, step by step, and meeting a setback calmly",
+    31: "Meeting your future self, and hearing what they want you to know",
+    32: "Grounding, gratitude, and a value planted as a seed for the day",
 }
 
 
@@ -621,7 +753,7 @@ def main():
         doc = {
             'title': title,
             'id': mid,
-            'description': f'Explore: {title}',
+            'description': f'{group_of(mid)}: {title}',
             'author': 'Mind Art (draft for review)',
             'touchRegionElement': 'body_outer',
             'coordinateBounds': [580, 756],
@@ -645,22 +777,37 @@ def main():
     write_index()
 
 
+def group_of(mid):
+    """The Meditate group a meditation is offered in."""
+    return 'Envision' if mid in ENVISION_IDS else 'Explore'
+
+
+# Each group's icon (home_screen's _icons), for a group not yet in the index.
+GROUP_ICONS = {'Explore': 'explore', 'Envision': 'envision'}
+
+
 def write_index():
-    """These meditations in the index, and the Explore group listing them
-    (the rest of the index is edited by hand)."""
+    """These meditations in the index, and the groups listing them (Explore,
+    Envision: Inner Lands only); the rest of the index is edited by hand."""
     path = os.path.join(ROOT, 'assets', 'meditations', 'index.json')
     with open(path) as f:
         index = json.load(f)
-    ours = [{'id': mid, 'title': f'Explore - {title}', 'name': 'Explore', 'description': DESCRIPTIONS[mid],
-             'file': f'meditation_{mid}.json'} for mid, (title, _) in MEDITATIONS.items()]
+    ours = [{'id': mid, 'title': f'{group_of(mid)} - {title}', 'name': group_of(mid),
+             'description': DESCRIPTIONS[mid], 'file': f'meditation_{mid}.json'}
+            for mid, (title, _) in MEDITATIONS.items()]
     index['meditations'] = [m for m in index['meditations'] if m['id'] not in MEDITATIONS] + ours
     index['meditations'].sort(key=lambda m: m['id'])
-    group = next(g for g in index['groups'] if g['title'] == 'Explore')
-    group['options'] = [{'meditation': mid, 'label': title} for mid, (title, _) in MEDITATIONS.items()]
+    for name in ('Explore', 'Envision'):
+        group = next((g for g in index['groups'] if g['title'] == name), None)
+        if group is None:
+            group = {'title': name, 'icon': GROUP_ICONS[name], 'apps': ['innerlands'], 'options': []}
+            index['groups'].append(group)
+        group['options'] = [{'meditation': mid, 'label': title}
+                            for mid, (title, _) in MEDITATIONS.items() if group_of(mid) == name]
     with open(path, 'w') as f:
         json.dump(index, f, indent=2, ensure_ascii=False)
         f.write('\n')
-    print(f'{path}: {len(ours)} Explore meditations listed')
+    print(f'{path}: {len(ours)} meditations listed')
 
 
 if __name__ == '__main__':

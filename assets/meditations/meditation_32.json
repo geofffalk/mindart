@@ -1,0 +1,476 @@
+{
+  "title": "Intention Seed",
+  "id": 32,
+  "description": "Envision: Intention Seed",
+  "author": "Mind Art (draft for review)",
+  "touchRegionElement": "body_outer",
+  "coordinateBounds": [
+    580,
+    756
+  ],
+  "pathOnlyInventory": [],
+  "fillBitmapInventory": [
+    "body_full",
+    "feet",
+    "base",
+    "sacral",
+    "solarplexus",
+    "heart",
+    "throat",
+    "head",
+    "crown"
+  ],
+  "fillBitmapColors": [
+    "brown",
+    "red",
+    "orange",
+    "yellow",
+    "green",
+    "aqua",
+    "blue",
+    "purple"
+  ],
+  "strokeBitmapInventory": [
+    "body_outer"
+  ],
+  "strokeBitmapColors": [
+    "white",
+    "white"
+  ],
+  "look": {
+    "figure": "choose",
+    "horizon": {
+      "at": "always"
+    },
+    "roomBelow": 0.05
+  },
+  "segments": [
+    {
+      "title": "",
+      "description": "Take a deep breath.",
+      "id": 1,
+      "segmentName": "breathing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 1,
+        "endStrokeBitmapIds": []
+      },
+      "audioLocation": "",
+      "duration": 12
+    },
+    {
+      "title": "",
+      "description": "Let your breath find its own easy rhythm.",
+      "id": 1,
+      "segmentName": "breathing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 1,
+        "endStrokeBitmapIds": []
+      },
+      "audioLocation": "",
+      "duration": 15
+    },
+    {
+      "title": "",
+      "description": "Bring your attention to your body, from your feet up to the top of your head.",
+      "id": 1,
+      "segmentName": "appearing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 50,
+        "animationPathIds": [],
+        "animationStyle": 1,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 25
+    },
+    {
+      "title": "",
+      "description": "If at any point this feels like too much, open your eyes, feel your feet on the ground and look around the room.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 12
+    },
+    {
+      "title": "",
+      "description": "Feel your feet on the ground. Imagine roots spreading from your soles, holding you steady.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 30,
+      "look": {
+        "roots": {
+          "growSeconds": 25,
+          "tendrils": [
+            "#5CC8FF",
+            "#3D7BFF"
+          ]
+        }
+      }
+    },
+    {
+      "title": "",
+      "description": "Bring to mind something you are grateful for today, however small.",
+      "id": 1,
+      "segmentName": "scanning",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 1,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 30,
+      "look": {
+        "roots": {
+          "tendrils": [
+            "#5CC8FF",
+            "#3D7BFF"
+          ]
+        }
+      }
+    },
+    {
+      "title": "",
+      "description": "Where in your body do you feel that gratitude? Press and hold there until the colour is right, then let go.",
+      "id": 1,
+      "segmentName": "locating",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 5,
+        "animationSpeed": 600,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 40,
+      "look": {
+        "roots": {
+          "tendrils": [
+            "#5CC8FF",
+            "#3D7BFF"
+          ]
+        }
+      }
+    },
+    {
+      "title": "",
+      "description": "Now choose a value you want to live by today: courage, patience, kindness, honesty, or another.",
+      "id": 1,
+      "segmentName": "scanning",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 1,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 30,
+      "look": {
+        "roots": {
+          "tendrils": [
+            "#5CC8FF",
+            "#3D7BFF"
+          ]
+        }
+      }
+    },
+    {
+      "title": "",
+      "description": "Imagine it as a seed, resting in the warmth of your heart.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 30,
+      "look": {
+        "roots": {
+          "tendrils": [
+            "#5CC8FF",
+            "#3D7BFF"
+          ]
+        },
+        "orbs": [
+          {
+            "at": [
+              0,
+              -0.02,
+              0.73
+            ],
+            "size": [
+              0,
+              0.03
+            ],
+            "seconds": 6,
+            "colours": [
+              "#9CFFB0",
+              "#D8FFE0",
+              "#FFFFFF"
+            ],
+            "clip": true
+          }
+        ]
+      }
+    },
+    {
+      "title": "",
+      "description": "Set an intention: one way you will act on it today.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 30,
+      "look": {
+        "roots": {
+          "tendrils": [
+            "#5CC8FF",
+            "#3D7BFF"
+          ]
+        },
+        "orbs": [
+          {
+            "at": [
+              0,
+              -0.02,
+              0.73
+            ],
+            "size": 0.03,
+            "seconds": 6,
+            "colours": [
+              "#9CFFB0",
+              "#D8FFE0",
+              "#FFFFFF"
+            ],
+            "clip": true
+          }
+        ]
+      }
+    },
+    {
+      "title": "",
+      "description": "Draw your seed, and what it might grow into.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 15,
+      "look": {
+        "roots": {
+          "tendrils": [
+            "#5CC8FF",
+            "#3D7BFF"
+          ]
+        },
+        "orbs": [
+          {
+            "at": [
+              0,
+              -0.02,
+              0.73
+            ],
+            "size": 0.03,
+            "seconds": 6,
+            "colours": [
+              "#9CFFB0",
+              "#D8FFE0",
+              "#FFFFFF"
+            ],
+            "clip": true
+          }
+        ]
+      }
+    },
+    {
+      "title": "",
+      "description": "Press the paintbrush button to begin.",
+      "id": 8,
+      "segmentName": "recording",
+      "drawingIndex": 1,
+      "drawingName": "Seed",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 120
+    },
+    {
+      "title": "",
+      "description": "Take a moment with your drawing. Come back another day and draw it again, to see how it has grown.",
+      "id": 17,
+      "segmentName": "reviewing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 60,
+      "look": {
+        "roots": {
+          "tendrils": [
+            "#5CC8FF",
+            "#3D7BFF"
+          ]
+        },
+        "orbs": [
+          {
+            "at": [
+              0,
+              -0.02,
+              0.73
+            ],
+            "size": 0.03,
+            "seconds": 6,
+            "colours": [
+              "#9CFFB0",
+              "#D8FFE0",
+              "#FFFFFF"
+            ],
+            "clip": true
+          }
+        ]
+      }
+    }
+  ]
+}

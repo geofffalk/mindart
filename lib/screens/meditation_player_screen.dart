@@ -930,6 +930,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
                               o.coloursAt(_segmentElapsed),
                               o.clip,
                               o.style,
+                              o.fixed,
                             ),
                         ],
                 // the first choice in the choosing step; later long presses

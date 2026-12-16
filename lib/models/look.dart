@@ -199,6 +199,9 @@ class PlacedOrb {
   final bool clip;
   /// Circling the body instead of staying at [at] (Moons).
   final OrbitLook? orbit;
+  /// Stays where it is on the screen as the body turns (the body's front
+  /// as it faces the viewer at the start), instead of turning with it.
+  final bool fixed;
   /// 'mist' (an orb of moving mist) or 'moon' (a softly lit sphere that
   /// glows like a star when small and far).
   final String style;
@@ -211,6 +214,7 @@ class PlacedOrb {
     this.clip = false,
     this.orbit,
     this.style = 'mist',
+    this.fixed = false,
   });
 
   static PlacedOrb fromJson(Map v) {
@@ -225,6 +229,7 @@ class PlacedOrb {
       clip: v['clip'] as bool? ?? false,
       orbit: OrbitLook.fromJson(v['orbit']),
       style: v['style'] as String? ?? 'mist',
+      fixed: v['fixed'] as bool? ?? false,
     );
   }
 

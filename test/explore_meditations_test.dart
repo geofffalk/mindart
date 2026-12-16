@@ -152,6 +152,30 @@ void main() {
     expect(x1 * x1 + y1 * y1, greaterThan(x0 * x0 + y0 * y0), reason: 'it drifts outward');
   });
 
+  test('Envision: five practices, each feeling a hope in the body and finding a way towards it', () {
+    final envision = MeditationService().availableMeditations.where((m) => m.title.startsWith('Envision - ')).toList();
+    expect(envision.map((m) => m.title.substring('Envision - '.length)),
+        ['Wish and the Way', 'Best Possible Self', 'Rehearsal', 'Letter from Further On', 'Intention Seed']);
+    for (final info in envision) {
+      final m = Meditation.fromJson(jsonDecode(File(info.assetPath).readAsStringSync()) as Map<String, dynamic>);
+      final types = m.segments.map((s) => s.segmentType).toList();
+      expect(types, contains(SegmentType.locating), reason: info.title);
+      expect(types, contains(SegmentType.recording), reason: info.title);
+      expect(types.last, SegmentType.reviewing, reason: info.title);
+      // never promises that thinking makes it happen
+      for (final s in m.segments) {
+        expect(s.description.toLowerCase(), isNot(matches(RegExp(r'manifest|attract|universe|abundance'))),
+            reason: s.description);
+      }
+    }
+    // Wish and the Way pairs the wish with its obstacle and an if-then plan
+    final woop = Meditation.fromJson(
+        jsonDecode(File(envision.first.assetPath).readAsStringSync()) as Map<String, dynamic>);
+    final words = woop.segments.map((s) => s.description).join(' ');
+    expect(words, contains('holds me back'));
+    expect(words, contains('When this happens, I will do that.'));
+  });
+
   testWidgets("Inner Lands' Meditate lists every meditation under its group", (tester) async {
     tester.view.physicalSize = const Size(1080, 2220);
     tester.view.devicePixelRatio = 2.75;

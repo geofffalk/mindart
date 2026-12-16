@@ -1,0 +1,514 @@
+{
+  "title": "Letter from Further On",
+  "id": 31,
+  "description": "Envision: Letter from Further On",
+  "author": "Mind Art (draft for review)",
+  "touchRegionElement": "body_outer",
+  "coordinateBounds": [
+    580,
+    756
+  ],
+  "pathOnlyInventory": [],
+  "fillBitmapInventory": [
+    "body_full",
+    "feet",
+    "base",
+    "sacral",
+    "solarplexus",
+    "heart",
+    "throat",
+    "head",
+    "crown"
+  ],
+  "fillBitmapColors": [
+    "brown",
+    "red",
+    "orange",
+    "yellow",
+    "green",
+    "aqua",
+    "blue",
+    "purple"
+  ],
+  "strokeBitmapInventory": [
+    "body_outer"
+  ],
+  "strokeBitmapColors": [
+    "white",
+    "white"
+  ],
+  "look": {
+    "figure": "choose"
+  },
+  "segments": [
+    {
+      "title": "",
+      "description": "Take a deep breath.",
+      "id": 1,
+      "segmentName": "breathing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 1,
+        "endStrokeBitmapIds": []
+      },
+      "audioLocation": "",
+      "duration": 12
+    },
+    {
+      "title": "",
+      "description": "Let your breath find its own easy rhythm.",
+      "id": 1,
+      "segmentName": "breathing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 1,
+        "endStrokeBitmapIds": []
+      },
+      "audioLocation": "",
+      "duration": 15
+    },
+    {
+      "title": "",
+      "description": "Bring your attention to your body, from your feet up to the top of your head.",
+      "id": 1,
+      "segmentName": "appearing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 50,
+        "animationPathIds": [],
+        "animationStyle": 1,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 25
+    },
+    {
+      "title": "",
+      "description": "If at any point this feels like too much, open your eyes, feel your feet on the ground and look around the room.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 12
+    },
+    {
+      "title": "",
+      "description": "Imagine yourself some years from now: kind, steady, a little wiser. Picture them in front of you.",
+      "id": 1,
+      "segmentName": "scanning",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 1,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 30,
+      "look": {
+        "orbs": [
+          {
+            "at": [
+              0.36,
+              -0.15,
+              0.8
+            ],
+            "size": [
+              0,
+              0.09
+            ],
+            "seconds": 5,
+            "colours": [
+              "#FFD9A0",
+              "#FFF0D6",
+              "#FFFFFF"
+            ],
+            "fixed": true
+          }
+        ]
+      }
+    },
+    {
+      "title": "",
+      "description": "Notice how your body responds to their presence.",
+      "id": 1,
+      "segmentName": "scanning",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 1,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 25,
+      "look": {
+        "orbs": [
+          {
+            "at": [
+              0.36,
+              -0.15,
+              0.8
+            ],
+            "size": 0.09,
+            "seconds": 5,
+            "colours": [
+              "#FFD9A0",
+              "#FFF0D6",
+              "#FFFFFF"
+            ],
+            "fixed": true
+          }
+        ]
+      }
+    },
+    {
+      "title": "",
+      "description": "Where do you feel it? Press and hold there until the colour is right, then let go.",
+      "id": 1,
+      "segmentName": "locating",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 5,
+        "animationSpeed": 600,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 40,
+      "look": {
+        "orbs": [
+          {
+            "at": [
+              0.36,
+              -0.15,
+              0.8
+            ],
+            "size": 0.09,
+            "seconds": 5,
+            "colours": [
+              "#FFD9A0",
+              "#FFF0D6",
+              "#FFFFFF"
+            ],
+            "fixed": true
+          }
+        ]
+      }
+    },
+    {
+      "title": "",
+      "description": "Ask them: what do you want me to know? Listen for one sentence.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 35,
+      "look": {
+        "orbs": [
+          {
+            "at": [
+              0.36,
+              -0.15,
+              0.8
+            ],
+            "size": 0.09,
+            "seconds": 5,
+            "colours": [
+              "#FFD9A0",
+              "#FFF0D6",
+              "#FFFFFF"
+            ],
+            "fixed": true
+          }
+        ]
+      }
+    },
+    {
+      "title": "",
+      "description": "Ask them: what would help me now?",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 30,
+      "look": {
+        "orbs": [
+          {
+            "at": [
+              0.36,
+              -0.15,
+              0.8
+            ],
+            "size": 0.09,
+            "seconds": 5,
+            "colours": [
+              "#FFD9A0",
+              "#FFF0D6",
+              "#FFFFFF"
+            ],
+            "fixed": true
+          }
+        ]
+      }
+    },
+    {
+      "title": "",
+      "description": "Thank them.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 15,
+      "look": {
+        "orbs": [
+          {
+            "at": [
+              0.36,
+              -0.15,
+              0.8
+            ],
+            "size": 0.09,
+            "seconds": 5,
+            "colours": [
+              "#FFD9A0",
+              "#FFF0D6",
+              "#FFFFFF"
+            ],
+            "fixed": true
+          }
+        ]
+      }
+    },
+    {
+      "title": "",
+      "description": "Draw or write what they told you.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 15,
+      "look": {
+        "orbs": [
+          {
+            "at": [
+              0.36,
+              -0.15,
+              0.8
+            ],
+            "size": 0.09,
+            "seconds": 5,
+            "colours": [
+              "#FFD9A0",
+              "#FFF0D6",
+              "#FFFFFF"
+            ],
+            "fixed": true
+          }
+        ]
+      }
+    },
+    {
+      "title": "",
+      "description": "Press the paintbrush button to begin.",
+      "id": 8,
+      "segmentName": "recording",
+      "drawingIndex": 1,
+      "drawingName": "Further on",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 120
+    },
+    {
+      "title": "",
+      "description": "What is one small kindness you could do today for the person you are becoming?",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 30,
+      "look": {
+        "orbs": [
+          {
+            "at": [
+              0.36,
+              -0.15,
+              0.8
+            ],
+            "size": 0.09,
+            "seconds": 5,
+            "colours": [
+              "#FFD9A0",
+              "#FFF0D6",
+              "#FFFFFF"
+            ],
+            "fixed": true
+          }
+        ]
+      }
+    },
+    {
+      "title": "",
+      "description": "Take a moment with your drawing before you finish.",
+      "id": 17,
+      "segmentName": "reviewing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "",
+      "duration": 60
+    }
+  ]
+}

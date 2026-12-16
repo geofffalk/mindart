@@ -112,7 +112,7 @@ class GlassFigure extends StatefulWidget {
 
   /// Orbs placed in or around the body (asked each frame: each orb and its
   /// radius now).
-  final List<((double, double, double), double, List<Color>, bool, String)> Function()? orbsOf;
+  final List<((double, double, double), double, List<Color>, bool, String, bool)> Function()? orbsOf;
 
   /// Colour Breathing: the breath flowing in to the chosen [sphere] and
   /// the old colour leaving (see BreathFlow). Null = none.
@@ -574,16 +574,18 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
             .frame(body, body.angleAt(_shown))
         : null;
     final orbs = body == null || widget.orbsOf == null
-        ? const <((double, double, double), double, List<Color>, bool, String)>[]
+        ? const <((double, double, double), double, List<Color>, bool, String, bool)>[]
         : widget.orbsOf!();
-    Projected at3(double x, double y, double h) => body!.project(Vec3(x, y, h * body.top), body.angleAt(_shown));
+    // (fixed: as if the body faced the viewer, whatever its turn)
+    Projected at3((double, double, double) at, bool fixed) =>
+        body!.project(Vec3(at.$1, at.$2, at.$3 * body.top), fixed ? body.angleAt(0) : body.angleAt(_shown));
     final placed = <(Projected, double, List<Color>, bool)>[
-      for (final (at, r, colours, clip, style) in orbs)
-        if (r > 0.001 && style != 'moon') (at3(at.$1, at.$2, at.$3), r, colours, clip),
+      for (final (at, r, colours, clip, style, fixed) in orbs)
+        if (r > 0.001 && style != 'moon') (at3(at, fixed), r, colours, clip),
     ];
     final moons = <(Projected, double, List<Color>)>[
-      for (final (at, r, colours, _, style) in orbs)
-        if (r > 0.001 && style == 'moon') (at3(at.$1, at.$2, at.$3), r, colours),
+      for (final (at, r, colours, _, style, fixed) in orbs)
+        if (r > 0.001 && style == 'moon') (at3(at, fixed), r, colours),
     ];
     final view = widget.crop ?? Offset.zero & widget.frameSize;
     return LayoutBuilder(builder: (context, outer) => AspectRatio(

@@ -561,6 +561,7 @@ class _HomeScreenState extends State<HomeScreen> {
     'quickScan': quickScanIcon,
     'situational': iconOf(Icons.psychology_outlined),
     'explore': iconOf(Icons.spa_outlined),
+    'envision': iconOf(Icons.wb_twilight_outlined),
   };
   static final _fallbackIcon = iconOf(Icons.self_improvement_outlined);
 
