@@ -12,6 +12,8 @@ class WatercolourBloom extends StatefulWidget {
   final double mark;
   final double markAlpha;
   final Color colourA, colourB;
+  /// Sets one bloom's currents apart from another's (several side by side).
+  final double seed;
   const WatercolourBloom({
     super.key,
     required this.radius,
@@ -19,6 +21,7 @@ class WatercolourBloom extends StatefulWidget {
     this.markAlpha = 0,
     this.colourA = const Color(0xFF4F86C6),
     this.colourB = const Color(0xFF2F5DA8),
+    this.seed = 0,
   });
 
   @override
@@ -73,7 +76,7 @@ class _BloomPainter extends CustomPainter {
     void f(double v) => s.setFloat(i++, v);
     f(size.width);
     f(size.height);
-    f(time.value);
+    f(time.value + w.seed * 37);
     f(w.radius);
     for (final c in [w.colourA, w.colourB]) {
       f(c.r);

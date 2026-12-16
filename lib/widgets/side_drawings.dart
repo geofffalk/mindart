@@ -1,8 +1,11 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
+import '../config/flavor.dart';
 
 /// Inner Lands' Transformation (and the other meditations with a chosen
 /// spot): the Before and After drawings beside the turning glass figure, at
@@ -27,12 +30,18 @@ class SideDrawings extends StatefulWidget {
   /// The drawing tool's sheet colour (the cards are half see-through).
   final Color background;
 
+  /// Paper: each drawing's sheet, the paper it was made on, shown as a small
+  /// card of that paper with a torn, deckled edge. Null for a drawing that
+  /// carries its own paper (made on a coloured paper): it fills its card.
+  final List<Color?>? sheets;
+
   const SideDrawings({
     super.key,
     required this.drawings,
     required this.level,
     required this.figureAspect,
     required this.background,
+    this.sheets,
     this.fresh,
   });
 
@@ -118,6 +127,13 @@ class _SideDrawingsState extends State<SideDrawings> with TickerProviderStateMix
     });
   }
 
+  /// The sheet behind drawing [i] (null: it has its own paper).
+  Color? _sheet(int i) {
+    final sheets = widget.sheets;
+    if (sheets == null) return widget.background;
+    return i < sheets.length ? sheets[i] : widget.background;
+  }
+
   Widget _card(int i, double w, double h, double y) {
     final img = widget.drawings[i];
     final aspect = img.width / img.height;
@@ -147,7 +163,18 @@ class _SideDrawingsState extends State<SideDrawings> with TickerProviderStateMix
           _settle?.cancel();
           _setLarge(_large == i ? null : i);
         },
-        child: DecoratedBox(
+        child: Look.paper
+            ? CustomPaint(
+                painter: _DeckleCard(sheet: _sheet(i) ?? widget.background, seed: i),
+                child: ClipPath(
+                  clipper: _DeckleClip(i),
+                  child: Padding(
+                    padding: EdgeInsets.all(_sheet(i) == null ? 0 : 6),
+                    child: RawImage(image: img, fit: BoxFit.contain, filterQuality: FilterQuality.medium),
+                  ),
+                ),
+              )
+            : DecoratedBox(
           // only a light tint behind it (user: the drawing keeps its own
           // colours, just a little see-through)
           decoration: BoxDecoration(
@@ -162,4 +189,73 @@ class _SideDrawingsState extends State<SideDrawings> with TickerProviderStateMix
       ),
     );
   }
+}
+
+/// A small sheet's outline with a deckled edge (handmade watercolour paper):
+/// the edge wavers in and out a little. A fixed number of points along each
+/// side, so it keeps its shape as the card grows and shrinks.
+Path _deckle(Size size, int seed) {
+  final rnd = math.Random(seed * 7919 + 13);
+  const n = 36; // points per side
+  final path = Path();
+  final w = size.width, h = size.height;
+  final corners = [Offset.zero, Offset(w, 0), Offset(w, h), Offset(0, h)];
+  var first = true;
+  for (var side = 0; side < 4; side++) {
+    final a = corners[side], b = corners[(side + 1) % 4];
+    final along = b - a;
+    final inward = Offset(-along.dy, along.dx) / along.distance; // into the card
+    var drift = 0.0;
+    for (var k = 0; k < n; k++) {
+      // a slow wander plus fine fibres, always inside the box
+      drift = (drift * 0.6 + rnd.nextDouble() * 0.4);
+      final fibre = rnd.nextDouble();
+      final inset = 0.6 + drift * 1.8 + fibre * 0.9;
+      final p = a + along * (k / n) + inward * inset;
+      if (first) {
+        path.moveTo(p.dx, p.dy);
+        first = false;
+      } else {
+        path.lineTo(p.dx, p.dy);
+      }
+    }
+  }
+  return path..close();
+}
+
+class _DeckleClip extends CustomClipper<Path> {
+  final int seed;
+  _DeckleClip(this.seed);
+  @override
+  Path getClip(Size size) => _deckle(size, seed);
+  @override
+  bool shouldReclip(_DeckleClip old) => old.seed != seed;
+}
+
+/// The card: a soft shadow on the page, the sheet's colour, and a faint
+/// darker line along the torn edge where the fibres thin.
+class _DeckleCard extends CustomPainter {
+  final Color sheet;
+  final int seed;
+  _DeckleCard({required this.sheet, required this.seed});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final edge = _deckle(size, seed);
+    canvas.drawPath(
+        edge.shift(const Offset(0, 1.5)),
+        Paint()
+          ..color = const Color(0xFF243B58).withValues(alpha: 0.16)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3));
+    canvas.drawPath(edge, Paint()..color = sheet);
+    canvas.drawPath(
+        edge,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.8
+          ..color = Color.lerp(sheet, const Color(0xFF5A4A3A), 0.3)!.withValues(alpha: 0.5));
+  }
+
+  @override
+  bool shouldRepaint(_DeckleCard old) => old.sheet != sheet || old.seed != seed;
 }

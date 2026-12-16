@@ -653,6 +653,9 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
       level: _sphereLevel,
       figureAspect: Look.paper ? PaperFigure.frame.width / PaperFigure.frame.height : _glassCrop.width / _glassCrop.height,
       background: AppTheme.sheet,
+      // Paper: each on the paper it was made on (a coloured paper is in
+      // the drawing itself)
+      sheets: [for (final k in made) if (_drawingCanvas[k]?.ground.colour != null) null else AppTheme.sheet],
     );
   }
 
