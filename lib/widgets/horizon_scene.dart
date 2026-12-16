@@ -9,6 +9,7 @@ import '../models/look.dart';
 import 'glass_bubble.dart';
 import '../config/flavor.dart';
 import 'watercolour_bloom.dart';
+import 'watercolour_release.dart';
 import 'mist_orb.dart';
 
 /// Envision (Inner Lands): a horizon of light across deep space, with no
@@ -83,9 +84,22 @@ class _HorizonSceneState extends State<HorizonScene> with TickerProviderStateMix
   double? _releasedAt;
   final _specks = <int, List<_Speck>>{};
 
+  /// Paper: each drawing's colours, softened, for its wash.
+  final _soft = <int, ui.Image>{};
+
   void _startRelease() {
     _releasedAt = _time;
     _bringClose(null);
+    if (Look.paper) {
+      WatercolourRelease.load().then((_) {
+        if (mounted) setState(() {});
+      });
+      for (var i = 0; i < widget.drawings.length; i++) {
+        WatercolourRelease.soften(widget.drawings[i]).then((img) {
+          if (mounted) setState(() => _soft[i] = img);
+        });
+      }
+    }
     for (var i = 0; i < widget.drawings.length; i++) {
       _sample(widget.drawings[i], i).then((sp) {
         if (mounted) setState(() => _specks[i] = sp);
@@ -123,8 +137,11 @@ class _HorizonSceneState extends State<HorizonScene> with TickerProviderStateMix
   /// marks still glow, gently tinted). On paper: as pigment, a touch deeper.
   static Color _glow(Color c) {
     if (Look.paper) {
+      // greys would only read as dirt: the sky takes them, tinting them blue
       final h = HSVColor.fromColor(c);
-      return h.withSaturation(math.min(1.0, h.saturation * 1.3 + 0.1)).withValue(math.min(0.85, h.value * 0.9)).toColor();
+      final grey = (1 - h.saturation / 0.25).clamp(0.0, 1.0);
+      final tinted = HSVColor.fromColor(Color.lerp(c, const Color(0xFF7FA8D8), 0.7 * grey)!);
+      return tinted.withSaturation(math.min(1.0, tinted.saturation * 1.3 + 0.1)).withValue(math.min(0.9, math.max(0.55, tinted.value))).toColor();
     }
     final hsv = HSVColor.fromColor(c);
     return hsv
@@ -230,13 +247,25 @@ class _HorizonSceneState extends State<HorizonScene> with TickerProviderStateMix
                 for (final i in order)
                   if (_releasePhase(i).$2 > 0 && _specks[i] != null)
                     (_specks[i]!, _place(i, n, w, h), _releasePhase(i).$2, _releaseTimes(i).$3),
-              ], _time),
+              ], _time, releases: [
+                // paper: each drawing, risen into the sky, runs into a wash
+                if (Look.paper && _releasedAt != null)
+                  for (final i in order)
+                    if (_soft[i] != null && _releasePhase(i).$1 >= 1)
+                      () {
+                        final (c, r) = _place(i, n, w, h);
+                        final t = _time - _releasedAt! - i * 0.9 - _riseFor;
+                        return (widget.drawings[i], _soft[i]!, Rect.fromCircle(center: c, radius: r * 0.75), t);
+                      }(),
+              ]),
               painter: _ScenePainter(
                 horizon: widget.horizon,
                 paths: [for (final p in widget.paths) (p, p.shownAt(t))],
                 lights: [
                   for (final l in widget.lights)
-                    if (l.style != 'mist') (px(l.positionAt(t)), l.sizeAt(t) * w, l.coloursAt(t), l.style),
+                    // (on paper only the stars are painted here: moons are blooms)
+                    if (l.style != 'mist' && !(Look.paper && l.style == 'moon'))
+                      (px(l.positionAt(t)), l.sizeAt(t) * w, l.coloursAt(t), l.style),
                 ],
                 time: _time,
               ),
@@ -245,7 +274,7 @@ class _HorizonSceneState extends State<HorizonScene> with TickerProviderStateMix
         ),
         // lights of moving mist (each its own shader)
         for (final l in widget.lights)
-          if (l.style == 'mist' && l.sizeAt(t) > 0.002)
+          if ((l.style == 'mist' || (Look.paper && l.style == 'moon')) && l.sizeAt(t) > 0.002)
             () {
               final at = px(l.positionAt(t));
               final r = l.sizeAt(t) * w;
@@ -303,7 +332,9 @@ class _DrawingsPainter extends CustomPainter {
   final double horizonY;
   final List<(List<_Speck>, (Offset, double), double, double)> nebulae; // specks, where, how far burst, s since
   final double time;
-  _DrawingsPainter(this.spheres, this.horizonY, this.nebulae, this.time);
+  /// Paper: drawings letting go (image, softened, where, seconds since).
+  final List<(ui.Image, ui.Image, Rect, double)> releases;
+  _DrawingsPainter(this.spheres, this.horizonY, this.nebulae, this.time, {this.releases = const []});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -428,68 +459,10 @@ class _DrawingsPainter extends CustomPainter {
   /// let go, its own colours run out into the sky as a wet cloud that
   /// spreads, lingers and fades into the paper.
   void _paintPaper(Canvas canvas, Size size) {
-    for (final (specks, (c, r), burst, after) in nebulae) {
-      final life = 1 - Curves.easeInOut.transform(((after - 6) / 28).clamp(0.0, 1.0));
-      if (life <= 0.001 || specks.isEmpty) continue;
-      final spread = Curves.easeOutCubic.transform(burst) * (1 + 0.25 * (after / 34).clamp(0.0, 1.0));
-      final drift = Offset(math.sin(time * 0.05) * r * 0.2, math.cos(time * 0.04) * r * 0.12) * spread;
-      // the drawing's colours all together, a soft wash round its heart
-      var rr = 0.0, gg = 0.0, bb = 0.0;
-      for (final s in specks) {
-        rr += s.colour.r;
-        gg += s.colour.g;
-        bb += s.colour.b;
-      }
-      final avg = Color.from(alpha: 1, red: rr / specks.length, green: gg / specks.length, blue: bb / specks.length);
-      final gr = r * (0.8 + 2.2 * spread);
-      canvas.drawCircle(
-        c + drift,
-        gr,
-        Paint()
-          ..blendMode = BlendMode.multiply
-          ..shader = RadialGradient(colors: [
-            avg.withValues(alpha: 0.22 * math.min(1.0, burst * 3) * life),
-            avg.withValues(alpha: 0.1 * math.min(1.0, burst * 3) * life),
-            avg.withValues(alpha: 0),
-          ], stops: const [0, 0.6, 1]).createShader(Rect.fromCircle(center: c + drift, radius: gr)),
-      );
-      // and each colour running out from where it was in the drawing
-      final byColour = <int, List<Offset>>{};
-      for (var k = 0; k < specks.length; k += 2) {
-        final s = specks[k];
-        final p = c + drift + (s.at * (1 + 0.6 * spread) + s.out * (1.2 * spread)) * r;
-        final key = ((s.colour.r * 7).round() << 6) | ((s.colour.g * 7).round() << 3) | (s.colour.b * 7).round();
-        (byColour[key] ??= []).add(p);
-      }
-      final dot = r * (0.16 + 0.4 * spread) + 2;
-      for (final e in byColour.entries) {
-        final colour = Color.fromARGB(255, ((e.key >> 6) & 7) * 255 ~/ 7, ((e.key >> 3) & 7) * 255 ~/ 7, (e.key & 7) * 255 ~/ 7);
-        canvas.drawPoints(
-          ui.PointMode.points,
-          e.value,
-          Paint()
-            ..strokeWidth = dot
-            ..strokeCap = StrokeCap.round
-            ..blendMode = BlendMode.multiply
-            ..color = colour.withValues(alpha: 0.13 * math.min(1.0, burst * 4) * life)
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, dot * 0.7),
-        );
-      }
+    for (final (image, soft, rect, t) in releases) {
+      WatercolourRelease.paint(canvas, size, image, soft, rect, t, time);
     }
-    for (final (image, (c, r), opacity, risen) in spheres) {
-      if (risen < 1) {
-        // a faint pencil-grey shadow on the ground under it
-        final ground = Rect.fromCenter(center: Offset(c.dx, c.dy + r * 1.15), width: r * 2.0, height: r * 0.32);
-        canvas.drawOval(
-          ground,
-          Paint()
-            ..blendMode = BlendMode.multiply
-            ..shader = RadialGradient(colors: [
-              const Color(0xFF243B58).withValues(alpha: 0.12 * (1 - risen)),
-              const Color(0xFF243B58).withValues(alpha: 0),
-            ]).createShader(ground),
-        );
-      }
+    for (final (image, (c, r), opacity, _) in spheres) {
       paintPaperBubble(canvas, image, c, r, opacity);
     }
   }
@@ -625,7 +598,7 @@ class _ScenePainter extends CustomPainter {
       line.lineTo(x, y + 0.6 * math.sin(x / 37) + 0.4 * math.sin(x / 11));
     }
     canvas.drawPath(line, pen);
-    // paths: pencil lines drawing themselves
+    // paths: a soft ribbon of warm colour, painted as it grows (the way)
     for (final (p, shown) in paths) {
       if (shown <= 0.001 || p.points.length < 2) continue;
       final pts = [for (final q in p.points) Offset(q.$1 * size.width, q.$2 * size.height)];
@@ -637,13 +610,19 @@ class _ScenePainter extends CustomPainter {
       full.lineTo(pts.last.dx, pts.last.dy);
       final metric = full.computeMetrics().first;
       final part = metric.extractPath(0, metric.length * shown);
-      canvas.drawPath(
-          part,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeCap = StrokeCap.round
-            ..strokeWidth = 1.8
-            ..color = Color.lerp(p.colours.first, const Color(0xFF243B58), 0.6)!.withValues(alpha: 0.8));
+      final c = p.colours.first;
+      final wPx = math.max(6.0, p.width * size.width * 3);
+      for (final (wide, blur, a) in [(2.2, 0.9, 0.22), (1.0, 0.45, 0.3)]) {
+        canvas.drawPath(
+            part,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeCap = StrokeCap.round
+              ..strokeWidth = wPx * wide
+              ..color = c.withValues(alpha: a)
+              ..maskFilter = MaskFilter.blur(BlurStyle.normal, wPx * blur)
+              ..blendMode = BlendMode.multiply);
+      }
     }
     for (final (c, r, colours, style) in lights) {
       if (r < 0.5) continue;

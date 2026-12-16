@@ -230,13 +230,13 @@ void paintPaperBubble(Canvas canvas, ui.Image image, Offset c, double r, [double
         ..color = const Color(0xFFF4EEDD).withValues(alpha: 0.95 * a)
         ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.03));
   canvas.restore();
-  // the pencil line round it, drawn twice, not quite meeting itself
+  // the pencil line round it, all the way round, and a fainter second pass
   final pen = Paint()
     ..style = PaintingStyle.stroke
     ..strokeWidth = 1.2
     ..color = const Color(0xFF243B58).withValues(alpha: 0.6 * a);
-  canvas.drawArc(circle, 0.15, math.pi * 1.95, false, pen);
-  canvas.drawArc(circle.inflate(0.8), 0.9, math.pi * 1.5, false, pen..color = pen.color.withValues(alpha: 0.25 * a));
+  canvas.drawOval(circle, pen);
+  canvas.drawArc(circle.inflate(0.8), 0.9, math.pi * 1.5, false, pen..color = pen.color.withValues(alpha: 0.2 * a));
 }
 
 /// A drawing held in a glass sphere at [c], radius [r]: a soft glow, the
