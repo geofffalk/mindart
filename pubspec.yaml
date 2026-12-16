@@ -50,6 +50,7 @@ flutter:
     - shaders/mist_line.frag
     - shaders/dissolve.frag
     - shaders/watercolour.frag
+    - shaders/watercolour_release.frag
   
   assets:
     - assets/audio/

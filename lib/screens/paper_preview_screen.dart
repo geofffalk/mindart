@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
+import '../services/database_service.dart';
 import '../services/meditation_service.dart';
 import '../services/settings_service.dart';
 import '../widgets/path_animation.dart';
@@ -19,7 +20,7 @@ class PaperPreviewScreen extends StatefulWidget {
   State<PaperPreviewScreen> createState() => _PaperPreviewScreenState();
 }
 
-enum _Wash { travel, fill, pool }
+enum _Wash { travel, fill, pool, release }
 
 class _PaperPreviewScreenState extends State<PaperPreviewScreen> with SingleTickerProviderStateMixin {
   static const _ink = Color(0xFF243B58);
@@ -43,6 +44,69 @@ class _PaperPreviewScreenState extends State<PaperPreviewScreen> with SingleTick
   ui.Image? _partsA, _partsB;
   ByteData? _partsPxA, _partsPxB;
   int _part = -1;
+
+  // "Let go": a drawing (the newest in the Journal, or a sample) and its
+  // colours blurred, for the wash it runs into
+  ui.FragmentProgram? _releaseProgram;
+  ui.Image? _drawing, _soft;
+  double _releaseSince = 0;
+  bool _sample = false;
+
+  Future<void> _loadDrawing() async {
+    ui.Image? drawing;
+    if (!_sample) {
+      try {
+        final sessions = await DatabaseService().getAllSessions();
+        sessions.sort((a, b) => b.sessionTime.compareTo(a.sessionTime));
+        final png = sessions.expand((s) => s.validDrawings).firstOrNull;
+        if (png != null) {
+          drawing = (await (await ui.instantiateImageCodec(png)).getNextFrame()).image;
+        }
+      } catch (_) {}
+    }
+    drawing ??= await _sampleDrawing();
+    final soft = await _blurred(drawing);
+    if (!mounted) return;
+    setState(() {
+      _drawing = drawing;
+      _soft = soft;
+      _releaseSince = _time.value;
+    });
+  }
+
+  /// A few brush marks in three colours.
+  static Future<ui.Image> _sampleDrawing() {
+    final r = ui.PictureRecorder();
+    final c = Canvas(r);
+    Paint pen(Color col, double w) => Paint()
+      ..color = col
+      ..strokeWidth = w
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+    c.drawCircle(const Offset(200, 170), 95, pen(const Color(0xFFD9798B), 26));
+    c.drawPath(
+        Path()
+          ..moveTo(60, 330)
+          ..cubicTo(140, 240, 260, 420, 340, 300),
+        pen(const Color(0xFF2F5DA8), 22));
+    c.drawCircle(const Offset(200, 170), 38, Paint()..color = const Color(0xFFE0A84E));
+    c.drawLine(const Offset(90, 60), const Offset(310, 60), pen(const Color(0xFF3F8C6E), 14));
+    return r.endRecording().toImage(400, 400);
+  }
+
+  /// The drawing's colours, blurred and small: what the wash is made of.
+  static Future<ui.Image> _blurred(ui.Image d) {
+    const w = 160.0;
+    final h = w * d.height / d.width;
+    final r = ui.PictureRecorder();
+    final c = Canvas(r);
+    final dst = Rect.fromLTWH(w * 0.2, h * 0.2, w * 0.6, h * 0.6);
+    c.saveLayer(null, Paint()..imageFilter = ui.ImageFilter.blur(sigmaX: 5, sigmaY: 5));
+    final src = Rect.fromLTWH(0, 0, d.width.toDouble(), d.height.toDouble());
+    c.drawImageRect(d, src, dst, Paint()..filterQuality = FilterQuality.medium);
+    c.restore();
+    return r.endRecording().toImage(w.round(), h.round());
+  }
   ui.FragmentProgram? _program;
   final _time = ValueNotifier<double>(0);
   late final Ticker _ticker = createTicker((d) => _time.value = d.inMicroseconds / 1e6);
@@ -52,6 +116,10 @@ class _PaperPreviewScreenState extends State<PaperPreviewScreen> with SingleTick
   @override
   void initState() {
     super.initState();
+    ui.FragmentProgram.fromAsset('shaders/watercolour_release.frag').then((p) {
+      if (mounted) setState(() => _releaseProgram = p);
+    });
+    _loadDrawing();
     ui.FragmentProgram.fromAsset('shaders/watercolour.frag').then((p) {
       if (mounted) setState(() => _program = p);
     });
@@ -138,7 +206,20 @@ class _PaperPreviewScreenState extends State<PaperPreviewScreen> with SingleTick
                                       image: AssetImage('assets/images/paper_texture.png'), fit: BoxFit.cover),
                                 ),
                               ),
-                              if (_outline.isNotEmpty)
+                              if (_wash == _Wash.release)
+                                if (_releaseProgram != null && _drawing != null)
+                                  CustomPaint(
+                                    painter: _ReleasePainter(
+                                      program: _releaseProgram!,
+                                      drawing: _drawing!,
+                                      soft: _soft!,
+                                      time: _time,
+                                      since: _releaseSince,
+                                    ),
+                                  )
+                                else
+                                  const SizedBox.shrink()
+                              else if (_outline.isNotEmpty)
                                 PathAnimation(
                                   pathPoints: _outline,
                                   progress: 1,
@@ -149,7 +230,7 @@ class _PaperPreviewScreenState extends State<PaperPreviewScreen> with SingleTick
                                   dotted: true,
                                   pencil: true,
                                 ),
-                              if (_program != null && _map != null && _partsA != null)
+                              if (_wash != _Wash.release && _program != null && _map != null && _partsA != null)
                                 CustomPaint(
                                   painter: _WashPainter(
                                     program: _program!,
@@ -222,6 +303,15 @@ class _PaperPreviewScreenState extends State<PaperPreviewScreen> with SingleTick
             _chip('Travel', _wash == _Wash.travel, () => setState(() => _wash = _Wash.travel)),
             _chip('Soak', _wash == _Wash.fill, () => setState(() => _wash = _Wash.fill)),
             _chip('Tap to pool', _wash == _Wash.pool, () => setState(() => _wash = _Wash.pool)),
+            _chip('Let go', _wash == _Wash.release, () => setState(() {
+                  _wash = _Wash.release;
+                  _releaseSince = _time.value; // again from the start
+                })),
+            if (_wash == _Wash.release)
+              _chip(_sample ? 'Sample drawing' : 'Your drawing', true, () {
+                _sample = !_sample;
+                _loadDrawing();
+              }),
             _chip(_who == 'woman' ? 'Woman' : 'Man', true, () {
               setState(() => _who = _who == 'woman' ? 'man' : 'woman');
               _load();
@@ -311,4 +401,80 @@ class _WashPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_WashPainter old) => true;
+}
+
+/// A drawing let go: it runs into a wash of its own colours, which spreads,
+/// glistens while wet, dries pale to a tide line and fades (about 15 s).
+class _ReleasePainter extends CustomPainter {
+  final ui.FragmentProgram program;
+  final ui.Image drawing, soft;
+  final ValueNotifier<double> time;
+  final double since;
+
+  _ReleasePainter({
+    required this.program,
+    required this.drawing,
+    required this.soft,
+    required this.time,
+    required this.since,
+  }) : super(repaint: time);
+
+  static double _ease(double x) => Curves.easeInOut.transform(x.clamp(0.0, 1.0));
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final now = time.value;
+    // a moment to look at it, then let go
+    final t = now - since - 1.5;
+    final w = size.width * 0.62;
+    final h = w * drawing.height / drawing.width;
+    final rect = Rect.fromCenter(center: Offset(size.width / 2, size.height * 0.4), width: w, height: h);
+
+    final run = _ease(t / 2.5); // its marks soften and run
+    // becomes wash, then fades away slowly
+    final wash = _ease((t - 0.3) / 2.2) * (1 - _ease((t - 9.0) / 5.0));
+    final dry = _ease((t - 4.5) / 4.5);
+    final spread = 1 + 0.55 * Curves.easeOutCubic.transform((t / 9).clamp(0.0, 1.0));
+
+    // the drawing itself, blurring as it runs
+    if (run < 1) {
+      final paint = Paint()
+        ..color = Colors.white.withValues(alpha: 1 - run)
+        ..filterQuality = FilterQuality.medium;
+      if (run > 0.02) paint.imageFilter = ui.ImageFilter.blur(sigmaX: 8 * run, sigmaY: 8 * run);
+      canvas.saveLayer(null, paint);
+      canvas.drawImageRect(
+          drawing, Rect.fromLTWH(0, 0, drawing.width.toDouble(), drawing.height.toDouble()), rect, Paint());
+      canvas.restore();
+    }
+    if (wash <= 0) return;
+    // the soft image was drawn at 60% in a margin: it covers 1/0.6 of the drawing
+    final soakRect = Rect.fromCenter(center: rect.center, width: rect.width / 0.6, height: rect.height / 0.6);
+    for (final pass in [0.0, 1.0]) {
+      final shader = program.fragmentShader();
+      var i = 0;
+      void f(double v) => shader.setFloat(i++, v);
+      f(size.width);
+      f(size.height);
+      f(now);
+      f(soakRect.left);
+      f(soakRect.top);
+      f(soakRect.width);
+      f(soakRect.height);
+      f(spread);
+      f(wash);
+      f(dry);
+      f(pass);
+      shader.setImageSampler(0, soft, filterQuality: FilterQuality.medium);
+      canvas.drawRect(
+        Offset.zero & size,
+        Paint()
+          ..shader = shader
+          ..blendMode = pass == 0 ? BlendMode.multiply : BlendMode.screen,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ReleasePainter old) => true;
 }
