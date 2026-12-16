@@ -384,6 +384,8 @@ class _WashPainter extends CustomPainter {
     f(at?.dy ?? 0);
     f(wash == _Wash.pool && at != null ? size.width * (0.05 + 0.2 * grow) : 0);
     f(1); // strength
+    f(-1); // no region band
+    f(-1);
     // which part the pool stays in
     for (var k = 0; k < 6; k++) {
       f(k == part ? 1 : 0);

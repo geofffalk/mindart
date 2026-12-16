@@ -1,0 +1,468 @@
+import 'dart:async';
+import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
+
+import '../models/body_model.dart' show Vec3;
+import '../models/look.dart';
+import '../services/meditation_service.dart';
+import 'glass_figure.dart' show GlassMark;
+import 'path_animation.dart';
+
+/// Inner Lands' Paper look: Mind Art's dotted figure on the paper, with a
+/// watercolour wash where the Space look has the glass figure's mist
+/// (shaders/watercolour.frag). Takes the same inputs as [GlassFigure], so a
+/// meditation's steps drive either: a wash travelling feet to crown, a
+/// region soaked, the chosen place pooled (press and hold: it swells and
+/// shrinks; move the finger for its colour), feelings' marks, the horizon as
+/// a pen line across at the feet.
+///
+/// The figure is flat (front only): no turning. Places are points in the
+/// 580 x 756 body frame, handed over as [Vec3] (x, y, 0) so the player keeps
+/// one record of the chosen place for both looks; radii are in metres, as
+/// the glass figure's are (about 420 frame units a metre).
+class PaperFigure extends StatefulWidget {
+  final String who;
+  final Color washA, washB;
+  final double fill;
+  final (double, double)? band;
+  final bool fadeIn;
+  final double? Function()? progressOf;
+  final (Color, Color, double)? Function()? mistOf;
+
+  final OrbLook orb;
+  final bool placeSphere;
+  final bool cyclesColour;
+  final bool keepsSphere;
+  final List<Color>? sphereColours;
+  final void Function(Vec3 at, double radius, double frame, Color? colour)? onSphere;
+  final Vec3? sphere;
+  final double? sphereRadius;
+  final List<GlassMark> marks;
+  final ValueNotifier<double?>? sphereLevel;
+
+  final bool ground;
+  /// Where the horizon is, as a fraction of the frame's height.
+  final double groundLevel;
+
+  const PaperFigure({
+    super.key,
+    required this.who,
+    this.washA = const Color(0xFF4F86C6),
+    this.washB = const Color(0xFF2F5DA8),
+    this.fill = 0,
+    this.band,
+    this.fadeIn = false,
+    this.progressOf,
+    this.mistOf,
+    this.orb = const OrbLook(),
+    this.placeSphere = false,
+    this.cyclesColour = true,
+    this.keepsSphere = true,
+    this.sphereColours,
+    this.onSphere,
+    this.sphere,
+    this.sphereRadius,
+    this.marks = const [],
+    this.sphereLevel,
+    this.ground = false,
+    this.groundLevel = 0.965,
+  });
+
+  static const frame = Size(580, 756);
+  static const unitsPerMetre = 420.0;
+
+  @override
+  State<PaperFigure> createState() => _PaperFigureState();
+}
+
+class _PaperFigureState extends State<PaperFigure> with TickerProviderStateMixin {
+  static const _ink = Color(0xFF243B58);
+
+  List<Offset> _outline = const [];
+  ui.Image? _map, _partsA, _partsB;
+  ByteData? _pxA, _pxB;
+  ui.FragmentProgram? _program;
+  late final Ticker _ticker;
+  final _time = ValueNotifier<double>(0);
+  late final AnimationController _fill =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 2400), value: widget.fadeIn ? 0 : widget.fill);
+  // the horizon: drawn out from the middle when it first appears
+  late final AnimationController _line =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 1800), value: widget.ground ? 1 : 0);
+
+  // press and hold (as on the glass figure): it swells to its largest and
+  // shrinks back, round and round; moving the finger sets its colour
+  Offset? _downAt; // frame coordinates
+  Timer? _holdTimer;
+  bool _growing = false;
+  double _sizePhase = 0;
+  double _hueShift = 0, _valueShift = 0;
+  double _lastMoved = -1;
+  Offset? _held; // the place being chosen
+  int _heldPart = -1;
+  Duration _lastTick = Duration.zero;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = createTicker(_tick)..start();
+    ui.FragmentProgram.fromAsset('shaders/watercolour.frag').then((p) {
+      if (mounted) setState(() => _program = p);
+    });
+    _load();
+    if (widget.fadeIn && widget.fill > 0) _fill.animateTo(widget.fill, curve: Curves.easeInOut);
+  }
+
+  @override
+  void didUpdateWidget(PaperFigure old) {
+    super.didUpdateWidget(old);
+    if (old.who != widget.who) _load();
+    if (old.fill != widget.fill) {
+      widget.fadeIn ? _fill.animateTo(widget.fill, curve: Curves.easeInOut) : _fill.value = widget.fill;
+    }
+    if (widget.ground && !old.ground) _line.forward(from: 0);
+    if (!widget.ground) _line.value = 0;
+  }
+
+  Future<void> _load() async {
+    Future<ui.Image> image(String name) async {
+      final d = await rootBundle.load('assets/innerlands/paper/$name.png');
+      return (await (await ui.instantiateImageCodec(d.buffer.asUint8List())).getNextFrame()).image;
+    }
+
+    final who = widget.who;
+    final outline = await MeditationService().loadBodyPath('body_outer', who, PaperFigure.frame);
+    final map = await image('route_$who');
+    final a = await image('parts_${who}_a');
+    final b = await image('parts_${who}_b');
+    final pa = await a.toByteData(format: ui.ImageByteFormat.rawRgba);
+    final pb = await b.toByteData(format: ui.ImageByteFormat.rawRgba);
+    if (!mounted) return;
+    setState(() {
+      _outline = outline;
+      _map = map;
+      _partsA = a;
+      _partsB = b;
+      _pxA = pa;
+      _pxB = pb;
+    });
+  }
+
+  @override
+  void dispose() {
+    _holdTimer?.cancel();
+    _ticker.dispose();
+    _time.dispose();
+    _fill.dispose();
+    _line.dispose();
+    super.dispose();
+  }
+
+  void _tick(Duration e) {
+    final dt = (e - _lastTick).inMicroseconds / 1e6;
+    _lastTick = e;
+    final now = e.inMicroseconds / 1e6;
+    if (_growing && (_lastMoved < 0 || now - _lastMoved > 0.35)) _sizePhase += dt / (2 * widget.orb.growSeconds);
+    _time.value = now;
+    _reportLevel();
+  }
+
+  /// The part (0-5: head, trunk, leg on the left, leg on the right, arm on
+  /// the left, arm on the right) at [p] (frame), or -1 off the body.
+  int _partAt(Offset p) {
+    final a = _partsA, pa = _pxA, pb = _pxB;
+    if (a == null || pa == null || pb == null) return -1;
+    final x = (p.dx / PaperFigure.frame.width * a.width).floor();
+    final y = (p.dy / PaperFigure.frame.height * a.height).floor();
+    if (x < 0 || y < 0 || x >= a.width || y >= a.height) return -1;
+    final i = (y * a.width + x) * 4;
+    final v = [pa.getUint8(i), pa.getUint8(i + 1), pa.getUint8(i + 2), pb.getUint8(i), pb.getUint8(i + 1), pb.getUint8(i + 2)];
+    var best = -1, most = 60;
+    for (var k = 0; k < 6; k++) {
+      if (v[k] > most) {
+        most = v[k];
+        best = k;
+      }
+    }
+    return best;
+  }
+
+  double get _radius {
+    final k = 0.5 - 0.5 * math.cos(2 * math.pi * _sizePhase);
+    return 0.02 + (widget.orb.size - 0.02) * k;
+  }
+
+  Color get _heldColour {
+    final base = HSVColor.fromColor((widget.sphereColours ?? widget.orb.colours).first);
+    if (_hueShift == 0 && _valueShift == 0) return base.toColor();
+    final v = (base.value + _valueShift).clamp(0.12, 1.0);
+    final sat = _valueShift > 0 ? base.saturation * (1 - 0.6 * (_valueShift / 0.5).clamp(0.0, 1.0)) : base.saturation;
+    return HSVColor.fromAHSV(1, (base.hue + _hueShift) % 360, sat.clamp(0.0, 1.0), v).toColor();
+  }
+
+  Offset _toFrame(Offset local) {
+    final size = context.size ?? PaperFigure.frame;
+    final k = math.min(size.width / PaperFigure.frame.width, size.height / PaperFigure.frame.height);
+    final dx = (size.width - PaperFigure.frame.width * k) / 2, dy = (size.height - PaperFigure.frame.height * k) / 2;
+    return Offset((local.dx - dx) / k, (local.dy - dy) / k);
+  }
+
+  void _down(PointerDownEvent e) {
+    _downAt = _toFrame(e.localPosition);
+    _holdTimer?.cancel();
+    if (!widget.placeSphere) return;
+    _holdTimer = Timer(const Duration(milliseconds: 180), () {
+      final at = _downAt;
+      if (!mounted || at == null) return;
+      final part = _partAt(at);
+      if (part < 0) return; // off the body
+      setState(() {
+        _held = at;
+        _heldPart = part;
+        _growing = true;
+        _sizePhase = 0;
+        _hueShift = 0;
+        _valueShift = 0;
+        _lastMoved = -1;
+      });
+    });
+  }
+
+  void _move(PointerMoveEvent e) {
+    if (!_growing) {
+      if (_downAt != null && (_toFrame(e.localPosition) - _downAt!).distance > 10) _holdTimer?.cancel();
+      return;
+    }
+    if (widget.cyclesColour && widget.orb.holdCycles && e.delta.distance > 0.3) {
+      _hueShift += e.delta.dy * 0.5;
+      _valueShift = (_valueShift + e.delta.dx / 320).clamp(-0.7, 0.5);
+      _lastMoved = _time.value;
+    }
+  }
+
+  void _up(PointerEvent e) {
+    _holdTimer?.cancel();
+    _downAt = null;
+    final at = _held;
+    if (_growing && at != null) {
+      widget.onSphere?.call(Vec3(at.dx, at.dy, 0), _radius, 0,
+          widget.cyclesColour && widget.orb.holdCycles ? _heldColour : widget.orb.colours.first);
+    }
+    setState(() {
+      _growing = false;
+      if (!widget.keepsSphere) _held = null;
+    });
+  }
+
+  /// The chosen place's height (0 top .. 1 bottom of the frame), for the
+  /// drawings beside the body.
+  void _reportLevel() {
+    final level = widget.sphereLevel;
+    if (level == null) return;
+    final s = _growing ? _held : (widget.sphere == null ? null : Offset(widget.sphere!.x, widget.sphere!.y));
+    final v = s == null ? null : s.dy / PaperFigure.frame.height;
+    if (level.value != v) level.value = v;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ready = _program != null && _map != null && _partsA != null;
+    // the pools: the place being held (live), the chosen one, the feelings
+    final pools = <(Offset, double, Color, int)>[];
+    for (final m in widget.marks) {
+      final p = Offset(m.at.x, m.at.y);
+      pools.add((p, m.radius, m.colour, _partAt(p)));
+    }
+    if (_growing && _held != null) {
+      pools.add((_held!, _radius, _heldColour, _heldPart));
+    } else if (widget.sphere != null) {
+      final p = Offset(widget.sphere!.x, widget.sphere!.y);
+      final c = (widget.sphereColours ?? widget.orb.colours).first;
+      pools.add((p, widget.sphereRadius ?? 0.1, c, _partAt(p)));
+    }
+    return Listener(
+      onPointerDown: _down,
+      onPointerMove: _move,
+      onPointerUp: _up,
+      onPointerCancel: _up,
+      child: Center(
+        child: AspectRatio(
+          aspectRatio: PaperFigure.frame.width / PaperFigure.frame.height,
+          // one layer: the wash multiplies onto the paper under it
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              // the horizon first: the figure's paper-white body covers it
+              // (never across the feet, only between them)
+              AnimatedBuilder(
+                animation: _line,
+                builder: (context, _) => CustomPaint(
+                  painter: _HorizonPainter(_line.value, widget.groundLevel),
+                ),
+              ),
+              if (_outline.isNotEmpty)
+                PathAnimation(
+                  pathPoints: _outline,
+                  progress: 1,
+                  useAbsoluteCoords: true,
+                  stroke: PencilStroke.figure,
+                  strokeColor: _ink,
+                  strokeWidth: 2.6,
+                  dotted: true,
+                  pencil: true,
+                ),
+              if (ready)
+                CustomPaint(
+                  painter: _WashPainter(
+                    program: _program!,
+                    map: _map!,
+                    partsA: _partsA!,
+                    partsB: _partsB!,
+                    time: _time,
+                    fill: _fill,
+                    widget: widget,
+                    pools: pools,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _WashPainter extends CustomPainter {
+  final ui.FragmentProgram program;
+  final ui.Image map, partsA, partsB;
+  final ValueNotifier<double> time;
+  final Animation<double> fill;
+  final PaperFigure widget;
+  final List<(Offset, double, Color, int)> pools;
+
+  _WashPainter({
+    required this.program,
+    required this.map,
+    required this.partsA,
+    required this.partsB,
+    required this.time,
+    required this.fill,
+    required this.widget,
+    required this.pools,
+  }) : super(repaint: Listenable.merge([time, fill]));
+
+  /// A colour as pigment: a touch deeper, so pale and bright colours still
+  /// read on the paper.
+  static Color _pigment(Color c) {
+    final h = HSVColor.fromColor(c);
+    return h.withValue((h.value * 0.85).clamp(0.0, 1.0)).withSaturation((h.saturation * 0.9).clamp(0.0, 1.0)).toColor();
+  }
+
+  void _pass(Canvas canvas, Size size,
+      {required Color a,
+      required Color b,
+      double progress = -1,
+      double fill = 0,
+      (double, double)? band,
+      Offset? poolAt,
+      double poolRadius = 0,
+      int part = -1}) {
+    final shader = program.fragmentShader();
+    var i = 0;
+    void f(double v) => shader.setFloat(i++, v);
+    void colour(Color c) {
+      f(c.r);
+      f(c.g);
+      f(c.b);
+    }
+
+    final k = size.width / PaperFigure.frame.width;
+    f(size.width);
+    f(size.height);
+    f(time.value);
+    colour(_pigment(a));
+    colour(_pigment(b));
+    f(0);
+    f(0);
+    f(size.width);
+    f(size.height);
+    f(progress);
+    f(fill);
+    f((poolAt?.dx ?? 0) * k);
+    f((poolAt?.dy ?? 0) * k);
+    // a pool spreads a little beyond the orb's size (its soft edge)
+    f(poolAt == null ? 0 : poolRadius * PaperFigure.unitsPerMetre * k * 1.4);
+    f(1); // strength
+    f(band?.$1 ?? -1);
+    f(band?.$2 ?? -1);
+    for (var p = 0; p < 6; p++) {
+      f(p == part ? 1 : 0);
+    }
+    shader.setImageSampler(0, map, filterQuality: FilterQuality.medium);
+    shader.setImageSampler(1, partsA, filterQuality: FilterQuality.medium);
+    shader.setImageSampler(2, partsB, filterQuality: FilterQuality.medium);
+    canvas.drawRect(Offset.zero & size, Paint()
+      ..shader = shader
+      ..blendMode = BlendMode.multiply);
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    var a = widget.washA, b = widget.washB;
+    var amount = 1.0;
+    final step = widget.mistOf?.call();
+    if (step != null) {
+      a = step.$1;
+      b = step.$2;
+      amount = step.$3;
+    }
+    final progress = widget.progressOf?.call();
+    final f = fill.value * amount;
+    if (progress != null || f > 0) {
+      _pass(canvas, size, a: a, b: b, progress: progress ?? -1, fill: f, band: widget.band);
+    }
+    for (final (at, radius, colour, part) in pools) {
+      if (part < 0) continue;
+      _pass(canvas, size, a: colour, b: Color.lerp(colour, Colors.black, 0.25)!, poolAt: at, poolRadius: radius, part: part);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_WashPainter old) => true;
+}
+
+/// The horizon on paper: a pen line across the page just above the heels,
+/// drawn out from the middle to both sides (Mind Art's).
+class _HorizonPainter extends CustomPainter {
+  final double t;
+  final double level;
+  _HorizonPainter(this.t, this.level);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (t <= 0) return;
+    final y = size.height * level;
+    final e = Curves.easeOutCubic.transform(t);
+    final half = size.width * 0.5 * e;
+    final c = size.width / 2;
+    final pen = Paint()
+      ..color = const Color(0xFF243B58).withValues(alpha: 0.75)
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+    // a hand-drawn line: the slightest wander
+    final path = Path()..moveTo(c - half, y + 0.6 * math.sin((c - half) / 37));
+    for (var x = c - half; x <= c + half; x += 6) {
+      path.lineTo(x, y + 0.6 * math.sin(x / 37) + 0.4 * math.sin(x / 11));
+    }
+    canvas.drawPath(path, pen);
+  }
+
+  @override
+  bool shouldRepaint(_HorizonPainter old) => old.t != t || old.level != level;
+}

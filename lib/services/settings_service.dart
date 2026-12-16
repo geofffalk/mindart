@@ -16,6 +16,7 @@ class SettingsService {
   
   static const String _keyGender = 'gender_preference';
   static const String _keyTheme = 'visual_theme';
+  static const String _keyLook = 'inner_lands_look';
   static const String _keyDrawingLevel = 'drawing_level';
   static const String _defaultGender = 'woman';
   
@@ -45,10 +46,18 @@ class SettingsService {
     await _prefs?.setString(_keyGender, gender);
   }
 
+  /// Inner Lands' look (Settings): Space unless Paper was chosen.
+  InnerLandsLook getLook() =>
+      InnerLandsLook.values.asNameMap()[_prefs?.getString(_keyLook)] ?? InnerLandsLook.space;
+
+  Future<void> setLook(InnerLandsLook look) async {
+    await _prefs?.setString(_keyLook, look.name);
+  }
+
   /// Get the current visual theme: Paper (pencil) or Neon Glow (blueNeon).
   AppVisualTheme getTheme() {
-    // InnerLands has one look: Neon Glow, in deep space
-    if (Flavor.isInnerLands) return AppVisualTheme.blueNeon;
+    // Inner Lands: Space (Neon Glow, in deep space) or Paper (pencil)
+    if (Flavor.isInnerLands) return getLook() == InnerLandsLook.paper ? AppVisualTheme.pencil : AppVisualTheme.blueNeon;
     // Mind Art: Paper only for now (Neon Glow hidden; its code is kept)
     if (!kNeonGlowOffered) return AppVisualTheme.pencil;
     final name = _prefs?.getString(_keyTheme);

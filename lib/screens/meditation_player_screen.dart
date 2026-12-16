@@ -14,6 +14,7 @@ import '../widgets/breath_flow.dart';
 import '../widgets/space_backdrop.dart';
 import '../widgets/constellation_figure.dart';
 import '../widgets/glass_figure.dart';
+import '../widgets/paper_figure.dart';
 import '../widgets/side_drawings.dart';
 import '../widgets/mist_orb.dart';
 import '../models/look.dart';
@@ -142,7 +143,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   StepLook get _stepLook => _meditation?.currentSegment.look ?? StepLook.none;
   Color get _guideBlue => _look.guideColour;
   bool get _hasBreathGuide =>
-      Flavor.isInnerLands && (_meditation?.segments.any((s) => s.look.guide != null) ?? false);
+      Look.space && (_meditation?.segments.any((s) => s.look.guide != null) ?? false);
 
   /// The guide's colour: its own, cycling while held to choose, then the
   /// colour chosen.
@@ -637,7 +638,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
       drawings: [for (final k in made) _drawingImages[k]!],
       fresh: fresh < 0 ? null : fresh,
       level: _sphereLevel,
-      figureAspect: _glassCrop.width / _glassCrop.height,
+      figureAspect: Look.paper ? PaperFigure.frame.width / PaperFigure.frame.height : _glassCrop.width / _glassCrop.height,
       background: AppTheme.sheet,
     );
   }
@@ -807,6 +808,56 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     });
   }
 
+  /// Inner Lands on Paper: the dotted figure with a watercolour wash, driven
+  /// by the same step looks as the glass figure (no arrival from a star, no
+  /// turning; the horizon a pen line).
+  Widget _paperFigure() {
+    // nothing to arrive: settled from the start
+    _glassSettled = true;
+    _glassArrived = true;
+    final choosing = _meditation?.currentSegment.segmentType == SegmentType.locating;
+    final region = _stepLook.area ?? (_glassBodyScan ? _glassRegion : null);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        PaperFigure(
+          key: _glassKey,
+          who: SettingsService().getGender(),
+          washA: _look.mist.first,
+          washB: _look.mist[_look.mist.length > 1 ? 1 : 0],
+          orb: _look.orb,
+          band: BodyAreas.of(region)?.route,
+          fill: region == null ? 0 : 1,
+          fadeIn: region != null &&
+              (_meditation?.currentSegment.graphic.animationPathIds.contains(region) ?? false),
+          ground: _horizonOpen ||
+              (_horizonOpen = _look.horizonAt == 'always' || (_look.horizonAt != null && region == _look.horizonAt)),
+          progressOf: _glassQuickScan
+              ? _routeProgress
+              : _stepLook.riseSeconds != null
+                  ? () => ((_segmentElapsed - _stepLook.riseDelay) / _stepLook.riseSeconds!).clamp(0.0, 1.0)
+                  : null,
+          mistOf: _stepLook.mist != null ? _stepMist : null,
+          placeSphere: _glassChoosing && (choosing || _glassSphere != null),
+          onSphere: _placingFeeling ? _placedFeeling : _placedSphere,
+          sphereColours: _placingFeeling
+              ? GlassMark.orbColours(_feelingColour)
+              : (_placeColourNow == null ? null : GlassMark.orbColours(_placeColourNow!)),
+          cyclesColour: !_placingFeeling,
+          keepsSphere: !_placingFeeling,
+          marks: [
+            for (final f in _feelings.values)
+              if (f.at != null) GlassMark(f.at!, f.radius!, f.colour),
+          ],
+          sphere: _glassSphere,
+          sphereRadius: _glassSphereRadius,
+          sphereLevel: _sphereLevel,
+        ),
+        if (_sideDrawings() case final side?) side,
+      ],
+    );
+  }
+
   /// The sphere was grown and let go: the figure turns on with the sphere
   /// in place inside it (no zoom), and the step moves on.
   void _placedSphere(Vec3 centre, double radius, double frame, Color? colour) {
@@ -879,6 +930,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
         ),
       ];
     }
+    if (_glassFigureShown && Look.paper) return [Positioned.fill(child: _paperFigure())];
     if (_glassFigureShown) {
       final choosing = _meditation?.currentSegment.segmentType == SegmentType.locating;
       // a step's own area (any glass meditation), else Body Scan's
@@ -1035,7 +1087,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
       final pts = _loadedPaths[id];
       if (pts == null || pts.isEmpty) continue;
       // Inner Lands: the seated figure is a constellation of stars
-      if (Flavor.isInnerLands && _isBrushDrawing(id)) {
+      if (Look.space && _isBrushDrawing(id)) {
         layers.add(Positioned.fill(child: ConstellationFigure(points: pts, viewport: viewport)));
         continue;
       }
@@ -1267,7 +1319,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
       return _pencilLayer(pts, viewport, stroke: PencilStroke.detail, width: 2.0, progress: progress);
     }
     if (_isBrushDrawing(id)) {
-      if (Flavor.isInnerLands) {
+      if (Look.space) {
         // stars drifting in and settling into the seated figure
         return Positioned.fill(child: ConstellationFigure(points: pts, viewport: viewport, progress: progress));
       }
@@ -1815,7 +1867,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   Widget build(BuildContext context) {
     final page = _page(context);
     // Inner Lands: the meditations get the full scene, nebula and horizon
-    return Flavor.isInnerLands ? SpaceBackdrop(landscape: true, child: page) : page;
+    return Look.space ? SpaceBackdrop(landscape: true, child: page) : page;
   }
 
   Widget _page(BuildContext context) {
@@ -2744,7 +2796,7 @@ class _BreathingCircleState extends State<_BreathingCircle>
             ? 0.6 + (progress * 1.6)  // 0.6 -> 1.4 (inhale)
             : 1.4 - ((progress - 0.5) * 1.6);  // 1.4 -> 0.6 (exhale)
         
-        if (Flavor.isInnerLands) {
+        if (Look.space) {
           // a glass orb with mist swirling inside, swelling and shrinking
           // with the breath (sized, not scaled: the mist's shader draws in
           // its own pixels)

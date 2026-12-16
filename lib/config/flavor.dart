@@ -24,3 +24,20 @@ class Flavor {
   /// AI enhance (Firebase + Gemini, credits). InnerLands only.
   static bool get aiEnhance => isInnerLands;
 }
+
+/// Inner Lands' look, chosen in Settings: Space (the glass figure in deep
+/// space, mist, nebulae) or Paper (Mind Art's dotted figure on handmade
+/// paper, watercolour washes). Features stay on [Flavor.isInnerLands]; only
+/// how things look asks here. Mind Art never does.
+enum InnerLandsLook { space, paper }
+
+class Look {
+  /// Set from Settings at start-up and when it's changed (main.dart).
+  static InnerLandsLook current = InnerLandsLook.space;
+
+  /// Inner Lands in deep space (the glass figure, mist, the space backdrop).
+  static bool get space => Flavor.isInnerLands && current == InnerLandsLook.space;
+
+  /// Inner Lands on paper.
+  static bool get paper => Flavor.isInnerLands && current == InnerLandsLook.paper;
+}

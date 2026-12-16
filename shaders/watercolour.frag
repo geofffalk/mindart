@@ -9,7 +9,7 @@
 // Where it is, from the route map (tool/gen_paper_route.py: grey 0 = feet ..
 // 1 = crown, alpha = inside the outline), drawn over [uMapRect]:
 //   travel (uProgress >= 0): a section of wash moving feet -> crown
-//   fill (uFill > 0): the whole body soaked
+//   fill (uFill > 0): the whole body soaked (or, with uBand, one region)
 //   pool (uPool.z > 0): spreading from a point, uPool.z pixels across
 #version 460 core
 #include <flutter/runtime_effect.glsl>
@@ -23,6 +23,7 @@ uniform float uProgress; // travel: how far along (0..1); < 0 = off
 uniform float uFill;     // fill: 0..1
 uniform vec3 uPool;      // pool: centre x, y (px), radius (px); radius <= 0 = off
 uniform float uStrength; // overall depth of colour (0..1)
+uniform vec2 uBand;      // region: its window on the route (Body Scan); x < 0 = off
 uniform vec3 uPartA;     // pool: which part it stays in (one-hot over the
 uniform vec3 uPartB;     //   part maps' channels; all 0 = anywhere)
 uniform sampler2D uMap;
@@ -84,7 +85,12 @@ void main() {
   float route = mix(texture(uMap, uv).r, off.r, smoothstep(0.5, 0.9, off.a));
 
   // where the wash wants to be (0..1)
+  // the whole body soaked, or (with a band) one region of it
   float want = uFill;
+  if (uBand.x >= 0.0) {
+    float soft = 0.035;
+    want = uFill * smoothstep(uBand.x - soft, uBand.x + soft, route) * (1.0 - smoothstep(uBand.y - soft, uBand.y + soft, route));
+  }
   if (uProgress >= 0.0) {
     // a section moving up the route: soft at both ends, wettest at its lead
     float behind = uProgress - route;

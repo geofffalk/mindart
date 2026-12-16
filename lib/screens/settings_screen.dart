@@ -171,6 +171,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
     applyStyle(value); // restyles the whole app
   }
 
+  /// Inner Lands: Space or Paper; restyles the whole app.
+  void _onLookChanged(InnerLandsLook? value) {
+    if (value == null || value == _settingsService.getLook()) return;
+    _settingsService.setLook(value).then((_) {
+      markStyleChanged();
+      applyStyle(_settingsService.getTheme());
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -309,6 +318,50 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
 
+              ],
+              // Inner Lands' look: Space or Paper
+              if (Flavor.isInnerLands) ...[
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  child: Text(
+                    'Look',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: AppTheme.getPrimaryColor(_selectedTheme),
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 24),
+                  decoration: BoxDecoration(
+                    color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white.withValues(alpha: 0.05) : AppTheme.surface,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white12 : Colors.black12),
+                  ),
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: Column(
+                      children: [
+                        for (final (look, name, blurb) in const [
+                          (InnerLandsLook.space, 'Space', 'A glass figure in deep space, with drifting mist'),
+                          (InnerLandsLook.paper, 'Paper', 'A dotted figure on handmade paper, with watercolour'),
+                        ]) ...[
+                          RadioListTile<InnerLandsLook>(
+                            key: ValueKey('look-${look.name}'),
+                            title: Text(name, style: TextStyle(color: AppTheme.inkText)),
+                            subtitle: Text(blurb, style: TextStyle(color: AppTheme.inkTextSoft, fontSize: 12)),
+                            value: look,
+                            groupValue: _settingsService.getLook(),
+                            onChanged: _onLookChanged,
+                            activeColor: AppTheme.getPrimaryColor(_selectedTheme),
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                          ),
+                          if (look == InnerLandsLook.space) Divider(height: 1, color: AppTheme.divider),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
               ],
               const SizedBox(height: 20),
 

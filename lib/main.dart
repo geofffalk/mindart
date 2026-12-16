@@ -15,6 +15,7 @@ import 'services/purchases_service.dart';
 final ValueNotifier<AppVisualTheme> appStyle = ValueNotifier(AppVisualTheme.pencil);
 
 void applyStyle(AppVisualTheme theme) {
+  Look.current = SettingsService().getLook();
   AppTheme.current = theme;
   // Solid status bar, matching the bottom navigation bar
   SystemChrome.setSystemUIOverlayStyle(AppTheme.statusBarStyle);
