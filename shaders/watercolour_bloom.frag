@@ -45,8 +45,9 @@ float fbm(vec2 p) {
 void main() {
   vec2 frag = FlutterFragCoord().xy;
   vec2 c = uSize * 0.5;
-  float scale = max(uMark, uRadius) * 2.0;
-  vec2 p = (frag - c) / max(scale, 1.0) * 3.5;
+  // the paint's texture fixed on the paper (not scaled with the bloom,
+  // which would make it slide and jump as it breathes)
+  vec2 p = (frag - c) / max(uSize.x, 1.0) * 5.0;
   float t = uTime * 0.2;
   vec2 warp = vec2(fbm(p + vec2(t, -t * 0.7)), fbm(p + vec2(5.2 - t * 0.6, 1.3 + t)));
 

@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
+import '../config/flavor.dart';
 import 'package:flutter/scheduler.dart';
 
 /// Balloon (Inner Lands): the worry's drawing held in a glass bubble. It
@@ -141,6 +143,12 @@ class _BubblePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (fade <= 0) return;
     final glass = (1 - starness) * fade;
+    if (Look.paper) {
+      // on paper: a painted bubble, becoming a tiny pencil star
+      if (glass > 0.01 && r > 1) paintPaperBubble(canvas, image, c, r, glass);
+      if (starness > 0) _pencilStar(canvas, c, starness);
+      return;
+    }
     if (glass > 0.01 && r > 1) paintGlassBubble(canvas, image, c, r, glass);
     // becoming a star
     if (starness > 0) {
@@ -164,8 +172,71 @@ class _BubblePainter extends CustomPainter {
     }
   }
 
+  /// A tiny star drawn in pencil: four strokes crossing, fading in.
+  void _pencilStar(Canvas canvas, Offset c, double a) {
+    final pen = Paint()
+      ..color = const Color(0xFF243B58).withValues(alpha: 0.75 * a)
+      ..strokeWidth = 1.3
+      ..strokeCap = StrokeCap.round;
+    const r = 7.0;
+    for (var i = 0; i < 4; i++) {
+      final ang = i * math.pi / 4 + 0.1;
+      final d = Offset(math.cos(ang), math.sin(ang)) * (i.isEven ? r : r * 0.6);
+      canvas.drawLine(c - d, c + d, pen);
+    }
+  }
+
   @override
   bool shouldRepaint(covariant _BubblePainter o) => true;
+}
+
+/// A drawing held in a painted bubble on paper (Inner Lands' Paper look):
+/// the drawing, a pale violet-blue wash round its rim, a thin pencil circle,
+/// and a highlight left unpainted at the top left.
+void paintPaperBubble(Canvas canvas, ui.Image image, Offset c, double r, [double a = 1]) {
+  final circle = Rect.fromCircle(center: c, radius: r);
+  // the drawing inside
+  canvas.save();
+  canvas.clipPath(Path()..addOval(circle));
+  final iw = image.width.toDouble(), ih = image.height.toDouble();
+  final fit = math.min(r * 1.5 / iw, r * 1.5 / ih);
+  canvas.drawImageRect(image, Rect.fromLTWH(0, 0, iw, ih), Rect.fromCenter(center: c, width: iw * fit, height: ih * fit),
+      Paint()
+        ..filterQuality = FilterQuality.medium
+        ..color = Color.fromRGBO(255, 255, 255, a));
+  canvas.restore();
+  // the rim wash, soft inside the edge
+  canvas.save();
+  canvas.clipPath(Path()..addOval(circle));
+  canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = r * 0.28
+        ..color = const Color(0xFF8F94D6).withValues(alpha: 0.32 * a)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.1)
+        ..blendMode = BlendMode.multiply);
+  // the highlight, left unpainted: the paper showing through
+  canvas.drawArc(
+      circle.deflate(r * 0.12),
+      math.pi * 1.08,
+      math.pi * 0.42,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = r * 0.12
+        ..color = const Color(0xFFF4EEDD).withValues(alpha: 0.95 * a)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.03));
+  canvas.restore();
+  // the pencil line round it, drawn twice, not quite meeting itself
+  final pen = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 1.2
+    ..color = const Color(0xFF243B58).withValues(alpha: 0.6 * a);
+  canvas.drawArc(circle, 0.15, math.pi * 1.95, false, pen);
+  canvas.drawArc(circle.inflate(0.8), 0.9, math.pi * 1.5, false, pen..color = pen.color.withValues(alpha: 0.25 * a));
 }
 
 /// A drawing held in a glass sphere at [c], radius [r]: a soft glow, the

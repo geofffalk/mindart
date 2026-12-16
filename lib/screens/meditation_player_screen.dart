@@ -865,6 +865,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
           sphere: _glassSphere,
           sphereRadius: _glassSphereRadius,
           sphereLevel: _sphereLevel,
+          // Balloon: the worry's place fades once it's let go
+          sphereVisible: _balloonReleased && _balloonDrawing != null ? 0 : 1,
           // orbs in or round the body (Moons on their orbits)
           orbsOf: _stepLook.orbs.isEmpty
               ? null
@@ -901,6 +903,18 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
               : null,
         ),
         if (_sideDrawings() case final side?) side,
+        // Balloon: the worry in a painted bubble
+        if (_stepLook.bubble != null && _balloonDrawing != null && _drawingImages[_balloonDrawing] != null)
+          GlassBubble(
+            key: _balloonKey,
+            image: _drawingImages[_balloonDrawing]!,
+            level: _sphereLevel,
+            figureAspect: PaperFigure.frame.width / PaperFigure.frame.height,
+            released: _balloonReleased,
+            size: _look.bubbleSize,
+            riseSeconds: _look.bubbleRiseSeconds,
+            onRelease: _releaseBalloon,
+          ),
       ],
     );
   }
@@ -1116,7 +1130,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
               key: _balloonKey,
               image: _drawingImages[_balloonDrawing]!,
               level: _sphereLevel,
-              figureAspect: _glassCrop.width / _glassCrop.height,
+              figureAspect: Look.paper ? PaperFigure.frame.width / PaperFigure.frame.height : _glassCrop.width / _glassCrop.height,
               released: _balloonReleased,
               size: _look.bubbleSize,
               riseSeconds: _look.bubbleRiseSeconds,
@@ -2865,8 +2879,10 @@ class _BreathingCircleState extends State<_BreathingCircle>
             height: 100 * 1.4 * 2.2,
             child: WatercolourBloom(
               radius: 100 * breathScale,
-              mark: out ? 140 : 0,
-              markAlpha: out ? 1 - (progress - 0.5) * 2 : 0,
+              // the rim where it reached: fading in at the top of the
+              // breath, then away as it draws back
+              mark: 140,
+              markAlpha: out ? math.min((progress - 0.5) / 0.08, 1.0) * (1 - (progress - 0.5) * 2) : 0,
             ),
           );
         }

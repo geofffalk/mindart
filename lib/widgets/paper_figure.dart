@@ -45,6 +45,8 @@ class PaperFigure extends StatefulWidget {
   final double? sphereRadius;
   final List<GlassMark> marks;
   final ValueNotifier<double?>? sphereLevel;
+  /// The chosen place's wash (0 = gone: Balloon's worry, once let go, fades).
+  final double sphereVisible;
 
   final bool ground;
   /// Where the horizon is, as a fraction of the frame's height.
@@ -90,6 +92,7 @@ class PaperFigure extends StatefulWidget {
     this.sphereRadius,
     this.marks = const [],
     this.sphereLevel,
+    this.sphereVisible = 1,
     this.ground = false,
     this.groundLevel = 0.915,
     this.breath,
@@ -315,7 +318,7 @@ class _PaperFigureState extends State<PaperFigure> with TickerProviderStateMixin
     }
     if (_growing && _held != null) {
       pools.add((_held!, _radius, _heldColour, _heldPart));
-    } else if (widget.sphere != null) {
+    } else if (widget.sphere != null && widget.sphereVisible > 0) {
       final p = Offset(widget.sphere!.x, widget.sphere!.y);
       final c = (widget.sphereColours ?? widget.orb.colours).first;
       pools.add((p, widget.sphereRadius ?? 0.1, c, _partAt(p)));
