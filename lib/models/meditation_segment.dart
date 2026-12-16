@@ -90,6 +90,13 @@ class MeditationSegment {
   /// Inner Lands on Paper: its words where they speak of light, mist or
   /// glass (e.g. "the colour" for "the light").
   final String? paperDescription;
+  /// Inner Lands on Paper: its own recording (e.g. the Paper words read),
+  /// if it has one; otherwise [audioLocation] plays.
+  final String? paperAudioLocation;
+
+  /// The recording to play in the look in use.
+  String audioFor({required bool paper}) =>
+      paper && (paperAudioLocation?.isNotEmpty ?? false) ? paperAudioLocation! : audioLocation;
 
   const MeditationSegment({
     required this.id,
@@ -106,6 +113,7 @@ class MeditationSegment {
     this.look = StepLook.none,
     this.innerLandsDescription,
     this.paperDescription,
+    this.paperAudioLocation,
     this.paintEyesClosed = false,
     this.paintStartFrom,
   });
@@ -126,6 +134,7 @@ class MeditationSegment {
       look: StepLook.fromJson(json['look']),
       innerLandsDescription: json['innerLandsDescription'] as String?,
       paperDescription: json['paperDescription'] as String?,
+      paperAudioLocation: json['paperAudioLocation'] as String?,
       paintEyesClosed: (json['paint'] as Map?)?['eyesClosed'] as bool? ?? false,
       paintStartFrom: (json['paint'] as Map?)?['startFrom'] as int?,
     );

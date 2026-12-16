@@ -55,10 +55,15 @@ class BreathFlow {
 
   /// The breath's shapes on the frame at [angle], with the chosen place at
   /// [place] (body space).
-  BreathFrame frame(BodyModel body, double angle, Vec3 place) {
-    final top = body.top;
+  BreathFrame frame(BodyModel body, double angle, Vec3 place) =>
+      frameOn(top: body.top, project: (v) => body.project(v, angle), place: place);
+
+  /// The breath's shapes laid out for a body [top] metres tall, placed on
+  /// the picture by [project] (the glass figure's camera, or the Paper
+  /// look's flat figure seen from the front).
+  BreathFrame frameOn({required double top, required Projected Function(Vec3) project, required Vec3 place}) {
     Vec3 at(double x, double y, double h) => Vec3(x, y, h * top);
-    Projected p(Vec3 v) => body.project(v, angle);
+    Projected p(Vec3 v) => project(v);
     List<Projected> line(List<Vec3> pts) => [for (final v in _sample(pts, 0.01)) p(v)];
 
     // the airway: each nostril (or the mouth), back through the nose, down

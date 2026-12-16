@@ -7,7 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
-import '../models/body_model.dart' show Vec3;
+import '../models/body_model.dart' show Projected, Vec3;
+import 'breath_flow.dart';
 import '../models/look.dart';
 import '../services/meditation_service.dart';
 import 'glass_figure.dart' show GlassMark;
@@ -49,6 +50,10 @@ class PaperFigure extends StatefulWidget {
   /// Where the horizon is, as a fraction of the frame's height.
   final double groundLevel;
 
+  /// Colour Breathing: the breath flowing in to the chosen [sphere] (laid
+  /// out as on the glass figure, seen from the front), painted wet.
+  final BreathFlow? breath;
+
   const PaperFigure({
     super.key,
     required this.who,
@@ -71,6 +76,7 @@ class PaperFigure extends StatefulWidget {
     this.sphereLevel,
     this.ground = false,
     this.groundLevel = 0.965,
+    this.breath,
   });
 
   static const frame = Size(580, 756);
@@ -330,6 +336,7 @@ class _PaperFigureState extends State<PaperFigure> with TickerProviderStateMixin
                     fill: _fill,
                     widget: widget,
                     pools: pools,
+                    flat: FlatBody.of(widget.who, _outline),
                   ),
                 ),
             ],
@@ -347,6 +354,7 @@ class _WashPainter extends CustomPainter {
   final Animation<double> fill;
   final PaperFigure widget;
   final List<(Offset, double, Color, int)> pools;
+  final FlatBody flat;
 
   _WashPainter({
     required this.program,
@@ -357,6 +365,7 @@ class _WashPainter extends CustomPainter {
     required this.fill,
     required this.widget,
     required this.pools,
+    required this.flat,
   }) : super(repaint: Listenable.merge([time, fill]));
 
   /// A colour as pigment: a touch deeper, so pale and bright colours still
@@ -434,6 +443,81 @@ class _WashPainter extends CustomPainter {
       if (part < 0) continue;
       _pass(canvas, size, a: colour, b: Color.lerp(colour, Colors.black, 0.25)!, poolAt: at, poolRadius: radius, part: part);
     }
+    final flow = widget.breath, place = widget.sphere;
+    if (flow != null && place != null) _paintBreath(canvas, size, flow, Offset(place.x, place.y));
+  }
+
+  /// Colour Breathing on paper: the same breath as on the glass figure,
+  /// painted wet: what stays in the body and this breath spreading through
+  /// it as the living wash; the airways as wet strokes, the lungs and drops
+  /// as blooms; what leaves the nose drifting off the page.
+  void _paintBreath(Canvas canvas, Size size, BreathFlow flow, Offset place) {
+    final f = flow.frameOn(top: FlatBody.top, project: flat.project, place: flat.toBody(place));
+    final light = Color.lerp(f.colour, Colors.white, 0.3)!;
+    if (f.residual > 0.01) _pass(canvas, size, a: f.colour, b: light, fill: f.residual * 2.2);
+    final d = f.diffuse;
+    if (d != null && d.$3 > 0.01) _pass(canvas, size, a: f.colour, b: light, fill: d.$3 * 2, band: (d.$1, d.$2));
+    final k = size.width / PaperFigure.frame.width;
+    void stroke(Path path, double width, Color c, double alpha) {
+      for (final (wide, blur, a) in [(2.4, 0.9, 0.45), (0.9, 0.35, 0.4)]) {
+        canvas.drawPath(
+            path,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeCap = StrokeCap.round
+              ..strokeJoin = StrokeJoin.round
+              ..strokeWidth = width * wide
+              ..color = _pigment(c).withValues(alpha: a * alpha)
+              ..maskFilter = MaskFilter.blur(BlurStyle.normal, math.max(0.5, width * blur))
+              ..blendMode = BlendMode.multiply);
+      }
+    }
+
+    Path line(List<Projected> pts) {
+      final path = Path()..moveTo(pts.first.at.dx * k, pts.first.at.dy * k);
+      for (final q in pts.skip(1)) {
+        path.lineTo(q.at.dx * k, q.at.dy * k);
+      }
+      return path;
+    }
+
+    void shapes(List<BreathShape> list) {
+      for (final s in list) {
+        switch (s) {
+          case BreathTree(:final lines, :final width, :final colour, :final alpha):
+            if (alpha <= 0.01) continue;
+            final path = Path();
+            for (final l in lines) {
+              if (l.length >= 2) path.addPath(line(l), Offset.zero);
+            }
+            stroke(path, width * PaperFigure.unitsPerMetre * k, colour, alpha);
+          case BreathThread(:final points, :final width, :final colour, :final alpha):
+            if (points.length < 2 || alpha <= 0.01) continue;
+            stroke(line(points), width * PaperFigure.unitsPerMetre * k, colour, alpha);
+          case BreathOrb(:final at, :final radius, :final colour, :final alpha):
+            if (alpha <= 0.01) continue;
+            final c = at.at * k;
+            final r = radius * PaperFigure.unitsPerMetre * k * 1.3;
+            canvas.drawCircle(
+                c,
+                r,
+                Paint()
+                  ..shader = RadialGradient(colors: [
+                    _pigment(colour).withValues(alpha: 0.55 * alpha),
+                    _pigment(colour).withValues(alpha: 0.3 * alpha),
+                    _pigment(colour).withValues(alpha: 0),
+                  ], stops: const [0, 0.6, 1]).createShader(Rect.fromCircle(center: c, radius: r))
+                  ..blendMode = BlendMode.multiply);
+        }
+      }
+    }
+
+    // inside the body, kept within its outline
+    canvas.save();
+    if (flat.outline.isNotEmpty) canvas.clipPath(Path()..addPolygon([for (final p in flat.outline) p * k], true));
+    shapes(f.inside);
+    canvas.restore();
+    shapes(f.outside);
   }
 
   @override
@@ -479,4 +563,43 @@ class _HorizonPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_HorizonPainter old) => old.t != t || old.level != level || old.outline != outline;
+}
+
+/// The flat figure seen as a body: the glass body's space (metres, z up)
+/// laid onto the 580 x 756 frame from the front, its heights matched at the
+/// crown, the neck, the crotch and the soles (the outline's proportions
+/// differ a little from the 3D figure's).
+class FlatBody {
+  final double neckY, crotchY;
+  final List<Offset> outline;
+  FlatBody(this.neckY, this.crotchY, [this.outline = const []]);
+
+  /// Landmarks on the outline (tool/gen_paper_route.py prints them).
+  static final _cache = <String, FlatBody>{};
+  static FlatBody of(String who, [List<Offset> outline = const []]) {
+    final b = _cache[who];
+    if (b != null && (outline.isEmpty || b.outline.isNotEmpty)) return b;
+    return _cache[who] = who == 'man' ? FlatBody(124, 420, outline) : FlatBody(120, 396, outline);
+  }
+
+  static const crownY = 34.0, solesY = 750.0, cx = 290.0;
+  static const top = (solesY - crownY) / PaperFigure.unitsPerMetre;
+  // the same landmarks on the glass body (fractions of its height)
+  static const neckH = 0.835, crotchH = 0.47;
+
+  double yOf(double h) {
+    if (h >= neckH) return neckY + (crownY - neckY) * (h - neckH) / (1 - neckH);
+    if (h >= crotchH) return crotchY + (neckY - crotchY) * (h - crotchH) / (neckH - crotchH);
+    return solesY + (crotchY - solesY) * h / crotchH;
+  }
+
+  double hOf(double y) {
+    if (y <= neckY) return neckH + (1 - neckH) * (neckY - y) / (neckY - crownY);
+    if (y <= crotchY) return crotchH + (neckH - crotchH) * (crotchY - y) / (crotchY - neckY);
+    return crotchH * (solesY - y) / (solesY - crotchY);
+  }
+
+  Projected project(Vec3 v) => Projected(Offset(cx + v.x * PaperFigure.unitsPerMetre, yOf(v.z / top)), PaperFigure.unitsPerMetre, -1);
+
+  Vec3 toBody(Offset f) => Vec3((f.dx - cx) / PaperFigure.unitsPerMetre, 0, hOf(f.dy) * top);
 }

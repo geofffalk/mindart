@@ -865,6 +865,17 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
           sphere: _glassSphere,
           sphereRadius: _glassSphereRadius,
           sphereLevel: _sphereLevel,
+          // Colour Breathing: the breath carries the soothing colour in
+          breath: _stepLook.breath != null && _glassSphere != null
+              ? BreathFlow(
+                  phaseOf: () => _breathCtrl.value,
+                  soothe: _breathIn(_stepLook.breath!),
+                  old: _placeOld,
+                  outColour: _breathOut(_stepLook.breath!),
+                  changeOf: _placeChange,
+                  look: _stepLook.breath!,
+                )
+              : null,
         ),
         if (_sideDrawings() case final side?) side,
       ],
@@ -1598,11 +1609,13 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     _startProgressTimer();
 
     // Play audio for current segment
-  if (segment.audioLocation.isNotEmpty) {
+  // (Paper: its own recording, where it has one)
+  final audio = segment.audioFor(paper: Look.paper);
+  if (audio.isNotEmpty) {
     // Transaction ID already incremented at start of _play()
     
-    debugPrint('🎵 MeditationPlayerScreen: Starting playAsset for ${segment.audioLocation} (ID: $currentId)');
-    _audioService.playAsset(segment.audioLocation).then((success) {
+    debugPrint('🎵 MeditationPlayerScreen: Starting playAsset for $audio (ID: $currentId)');
+    _audioService.playAsset(audio).then((success) {
       if (!mounted || currentId != _playTransactionId) return;
       
       if (!success) {
