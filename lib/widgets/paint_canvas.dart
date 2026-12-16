@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 import 'dart:collection';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
-import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/gestures.dart' show DragStartBehavior, PointerDeviceKind;
 import 'package:flutter/rendering.dart';
 import 'dart:typed_data';
 import 'package:perfect_freehand/perfect_freehand.dart';
@@ -231,7 +231,11 @@ class PaintCanvasPainter extends CustomPainter {
     this.maskOnly,
     this.base,
     this.ground = PaperGround.plain,
+    this.crop,
   });
+
+  /// The drawing cropped to this (drawing coordinates); null: all of it.
+  final Rect? crop;
 
   /// Painted over this (under every layer; the eraser never reaches it).
   final BaseImage? base;
@@ -257,6 +261,7 @@ class PaintCanvasPainter extends CustomPainter {
     canvas.translate(offset.dx, offset.dy);
     if (rotation != 0) canvas.rotate(rotation);
     canvas.scale(scale);
+    if (crop != null) canvas.clipRect(crop!);
     if (maskOnly != null) {
       // a mask's picture: white shows, black hides
       canvas.drawPaint(Paint()..color = const Color(0xFFFFFFFF));
@@ -667,7 +672,11 @@ class CanvasSnapshot {
     this.base,
     this.enhanceOf,
     this.ground = PaperGround.plain,
+    this.crop,
   });
+
+  /// Cropped to this (drawing coordinates); null: not cropped.
+  final Rect? crop;
 
   CanvasSnapshot withEnhanceOf((int, int)? link) => CanvasSnapshot(
         paths: paths,
@@ -681,6 +690,7 @@ class CanvasSnapshot {
         base: base,
         enhanceOf: link,
         ground: ground,
+        crop: crop,
       );
 }
 
@@ -843,6 +853,7 @@ class PaintCanvasState extends State<PaintCanvas> {
         : CanvasSnapshot(
             base: _base,
             ground: _ground,
+            crop: _crop,
             paths: List.of(_paths),
             fills: List.of(_fills),
             history: List.of(_operationHistory),
@@ -1610,6 +1621,110 @@ class PaintCanvasState extends State<PaintCanvas> {
   }
   @visibleForTesting
   List<String> get debugHistory => List.unmodifiable(_operationHistory);
+  // ---------------------------------------------------------- crop
+
+  /// Advanced: the drawing cropped to this (drawing coordinates). Shown and
+  /// saved cropped; choosing it again shows the whole drawing.
+  Rect? _crop;
+  Rect? get crop => _crop;
+  bool _cropping = false;
+  bool get cropping => _cropping;
+  Rect? _cropDraft;
+  @visibleForTesting
+  Rect? get debugCropDraft => _cropDraft;
+  int _cropHandle = -1; // what's being dragged: 0-3 corners, 4-7 edges, 8 the frame
+
+  /// Starts choosing the crop: the frame where it was, or round the marks.
+  void startCrop() {
+    finishEditing();
+    deselect();
+    final world = _worldSize == null ? null : Offset.zero & _worldSize!;
+    setState(() {
+      _cropping = true;
+      final draft = _crop ?? _contentBounds(withFills: true)?.inflate(12) ?? world;
+      // (kept within the sheet, so every edge can be reached)
+      _cropDraft = draft != null && world != null && draft.overlaps(world) ? draft.intersect(world) : draft;
+    });
+  }
+
+  /// Ends choosing: keep the frame ([apply]), or leave things as they were.
+  void finishCrop({required bool apply}) {
+    setState(() {
+      if (apply && _cropDraft != null) _crop = _cropDraft;
+      _cropping = false;
+      _cropDraft = null;
+    });
+  }
+
+  /// No crop: the whole drawing again.
+  void removeCrop() {
+    setState(() {
+      _crop = null;
+      _cropping = false;
+      _cropDraft = null;
+    });
+  }
+
+  Widget _cropEditor() {
+    final r = _cropDraft!;
+    final screen = Rect.fromPoints(_toScreen(r.topLeft), _toScreen(r.bottomRight));
+    final colour = Theme.of(context).colorScheme.primary;
+    int handleAt(Offset p) {
+      final corners = [screen.topLeft, screen.topRight, screen.bottomRight, screen.bottomLeft];
+      for (var i = 0; i < 4; i++) {
+        if ((p - corners[i]).distance < 36) return i;
+      }
+      if ((p.dy - screen.top).abs() < 24 && p.dx > screen.left && p.dx < screen.right) return 4;
+      if ((p.dx - screen.right).abs() < 24 && p.dy > screen.top && p.dy < screen.bottom) return 5;
+      if ((p.dy - screen.bottom).abs() < 24 && p.dx > screen.left && p.dx < screen.right) return 6;
+      if ((p.dx - screen.left).abs() < 24 && p.dy > screen.top && p.dy < screen.bottom) return 7;
+      return screen.contains(p) ? 8 : -1;
+    }
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      // (where the finger went down picks the handle, not where the drag
+      // was recognised a little way on)
+      dragStartBehavior: DragStartBehavior.down,
+      onPanStart: (d) => _cropHandle = handleAt(d.localPosition),
+      onPanEnd: (_) => _cropHandle = -1,
+      onPanUpdate: (d) {
+        if (_cropHandle < 0) return;
+        final w = _turn(d.delta, -_rotation) / _scale; // in drawing units
+        final c = _cropDraft!;
+        var l = c.left, t = c.top, rr = c.right, bb = c.bottom;
+        final h = _cropHandle;
+        if (h == 8) {
+          l += w.dx;
+          rr += w.dx;
+          t += w.dy;
+          bb += w.dy;
+        } else {
+          if (h == 0 || h == 3 || h == 7) l += w.dx;
+          if (h == 1 || h == 2 || h == 5) rr += w.dx;
+          if (h == 0 || h == 1 || h == 4) t += w.dy;
+          if (h == 2 || h == 3 || h == 6) bb += w.dy;
+        }
+        const least = 40.0;
+        if (rr - l < least || bb - t < least) return;
+        setState(() => _cropDraft = Rect.fromLTRB(l, t, rr, bb));
+      },
+      child: CustomPaint(size: Size.infinite, painter: _CropPainter(screen, colour)),
+    );
+  }
+
+  /// While text is being typed: its box on screen (global; the lines so far,
+  /// and a line to come), so the page can lift the sheet clear of the
+  /// keyboard. Null when not typing.
+  Rect? get typingRect {
+    final item = selectedItem;
+    if (!_editing || item is! TextItem) return null;
+    final o = _globalOf(_toScreen(item.origin));
+    final lines = '\n'.allMatches(_textCtl.text).length + 2;
+    final h = item.fontSize * _scale * 1.35 * lines;
+    return Rect.fromLTWH(o.dx, o.dy, 1, h);
+  }
+
   Offset _globalOf(Offset local) {
     final box = context.findRenderObject() as RenderBox?;
     return box == null ? local : box.localToGlobal(local);
@@ -2294,6 +2409,7 @@ class PaintCanvasState extends State<PaintCanvas> {
       _worldSize = initial.worldSize;
       _base = initial.base;
       _ground = initial.ground;
+      _crop = initial.crop;
       _items = List.of(initial.items);
       _itemChanges.addAll(initial.itemChanges);
       if (initial.layers != null && initial.layers!.isNotEmpty) {
@@ -2458,9 +2574,8 @@ class PaintCanvasState extends State<PaintCanvas> {
     // The whole drawing, not just what's on screen (parts may be zoomed or
     // panned out of view). Cropped to the marks afterwards.
     try {
-      final bounds = (_contentBounds(withFills: true) ??
-              (_worldSize == null ? null : Offset.zero & _worldSize!))
-          ?.inflate(4);
+      final bounds = _crop ??
+          (_contentBounds(withFills: true) ?? (_worldSize == null ? null : Offset.zero & _worldSize!))?.inflate(4);
       if (bounds == null || bounds.isEmpty) return null;
       _lastExport = bounds;
       // about twice the on-screen resolution, capped for very large drawings
@@ -2477,6 +2592,7 @@ class PaintCanvasState extends State<PaintCanvas> {
         layers: _layers,
         base: _base,
         ground: _ground,
+        crop: _crop,
         scale: ratio,
         offset: -bounds.topLeft * ratio,
       ).paint(Canvas(recorder), size);
@@ -3180,6 +3296,7 @@ class PaintCanvasState extends State<PaintCanvas> {
                           maskLayer: _maskMode ? _activeLayer : null,
                           base: _base,
                           ground: _ground,
+                          crop: _cropping ? null : _crop,
                         ),
                         size: Size.infinite,
                       ),
@@ -3189,6 +3306,8 @@ class PaintCanvasState extends State<PaintCanvas> {
               ),
             ),
           ),
+          // choosing the crop: the frame and its handles, over everything
+          if (_cropping && _cropDraft != null) Positioned.fill(child: _cropEditor()),
           // symmetry: its axes, faintly (never saved)
           if (symmetry != SymmetryMode.off && _brushSettings.style == BrushStyle.pen && _worldSize != null)
             Positioned.fill(
@@ -3403,4 +3522,49 @@ const double kMaxDrawingScale = 5.0;
       .clamp(kMinDrawingScale, 1.0);
   final offset = Offset(view.width / 2, view.height / 2) - bounds.center * s;
   return (s, offset);
+}
+
+/// The crop being chosen: the rest dimmed, the frame, thirds, corner marks.
+class _CropPainter extends CustomPainter {
+  final Rect r;
+  final Color colour;
+  _CropPainter(this.r, this.colour);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final outside = Path()
+      ..fillType = PathFillType.evenOdd
+      ..addRect(Offset.zero & size)
+      ..addRect(r);
+    canvas.drawPath(outside, Paint()..color = const Color(0x99000000));
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..color = Colors.white.withValues(alpha: 0.9);
+    canvas.drawRect(r, line);
+    final third = Paint()
+      ..strokeWidth = 1
+      ..color = Colors.white.withValues(alpha: 0.35);
+    for (var i = 1; i < 3; i++) {
+      canvas.drawLine(Offset(r.left + r.width * i / 3, r.top), Offset(r.left + r.width * i / 3, r.bottom), third);
+      canvas.drawLine(Offset(r.left, r.top + r.height * i / 3), Offset(r.right, r.top + r.height * i / 3), third);
+    }
+    final mark = Paint()
+      ..strokeWidth = 4
+      ..strokeCap = StrokeCap.round
+      ..color = colour;
+    const k = 22.0;
+    for (final (c, dx, dy) in [
+      (r.topLeft, 1.0, 1.0),
+      (r.topRight, -1.0, 1.0),
+      (r.bottomRight, -1.0, -1.0),
+      (r.bottomLeft, 1.0, -1.0),
+    ]) {
+      canvas.drawLine(c, c + Offset(k * dx, 0), mark);
+      canvas.drawLine(c, c + Offset(0, k * dy), mark);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _CropPainter o) => o.r != r || o.colour != colour;
 }

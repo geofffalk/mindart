@@ -38,9 +38,31 @@ class _GalleryScreenState extends State<GalleryScreen> {
   /// Which entries show: null = all, false = meditations, true = drawings.
   bool? _drawingsOnly;
 
+  /// AI images shown inside the entry they were made from (user: one
+  /// swipeable entry), not as entries of their own.
+  Map<int, List<SavedSession>> get _versionsOf {
+    final here = {for (final s in _sessions) s.sessionTime};
+    final out = <int, List<SavedSession>>{};
+    for (final s in _sessions) {
+      final from = s.sourceSessionTime;
+      if (s.isAiImage && from != null && here.contains(from) && from != s.sessionTime) {
+        (out[from] ??= []).add(s);
+      }
+    }
+    for (final v in out.values) {
+      v.sort((a, b) => a.sessionTime.compareTo(b.sessionTime));
+    }
+    return out;
+  }
+
+  List<SavedSession> get _entries {
+    final inside = {for (final v in _versionsOf.values) for (final s in v) s.sessionTime};
+    return [for (final s in _sessions) if (!inside.contains(s.sessionTime)) s];
+  }
+
   List<SavedSession> get _shown => _drawingsOnly == null
-      ? _sessions
-      : _sessions.where((s) => s.isDrawingEntry == _drawingsOnly).toList();
+      ? _entries
+      : _entries.where((s) => s.isDrawingEntry == _drawingsOnly).toList();
 
   @override
   void initState() {
@@ -78,6 +100,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
               builder: (context) => SessionDetailScreen(
                 session: session,
                 visualTheme: widget.visualTheme,
+                versions: _versionsOf[session.sessionTime] ?? const [],
               ),
             ),
           )
@@ -150,6 +173,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
     );
 
     if (confirm == true) {
+      // with the AI images made from it (they're part of the entry)
+      for (final v in _versionsOf[session.sessionTime] ?? const <SavedSession>[]) {
+        await _databaseService.deleteSession(v.sessionTime);
+      }
       await _databaseService.deleteSession(session.sessionTime);
       if (session.isFreeDrawing) await DrawingStore().delete(DrawingStore.nameFor(session.sessionTime));
       _loadSessions();
@@ -179,7 +206,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${_sessions.length} ${_sessions.length == 1 ? 'entry' : 'entries'}',
+                    '${_entries.length} ${_entries.length == 1 ? 'entry' : 'entries'}',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: isDark ? Colors.white60 : AppTheme.inkTextSoft,
                     ),
@@ -252,11 +279,15 @@ class _GalleryScreenState extends State<GalleryScreen> {
 class SessionDetailScreen extends StatefulWidget {
   final SavedSession session;
   final AppVisualTheme visualTheme;
+  /// The AI images made from it (user: one entry, swiped through: the
+  /// drawings first, then its versions).
+  final List<SavedSession> versions;
 
   const SessionDetailScreen({
     super.key,
     required this.session,
     this.visualTheme = AppVisualTheme.blueNeon,
+    this.versions = const [],
   });
 
   @override
@@ -266,25 +297,54 @@ class SessionDetailScreen extends StatefulWidget {
 class _SessionDetailScreenState extends State<SessionDetailScreen> {
   /// As shown: replaced with the saved version after an edit.
   late SavedSession session = widget.session;
+
+  @override
+  void dispose() {
+    // back to the Journal: no voice note left playing (user)
+    AudioRecordingService().stopPlayback();
+    _pageCtrl.dispose();
+    super.dispose();
+  }
   AppVisualTheme get visualTheme => widget.visualTheme;
   /// The drawing being looked at (index into `drawings`, not validDrawings).
   int _page = 0;
 
-  /// Indexes in `drawings` of the drawings shown, in order.
-  List<int> get _drawingIndexes => [
-        for (var i = 0; i < session.drawings.length; i++)
-          if (session.drawings[i] != null) i,
+  late List<SavedSession> _versions = List.of(widget.versions);
+  final _pageCtrl = PageController();
+
+  static List<int> _indexesOf(SavedSession s) => [
+        for (var i = 0; i < s.drawings.length; i++)
+          if (s.drawings[i] != null) i,
       ];
 
-  /// AI enhance for the drawing on show: the result is a new entry.
+  /// Every page: (whose picture, which of its drawings): its own drawings,
+  /// then the AI images made from it.
+  List<(SavedSession, int)> get _pages => [
+        for (final i in _indexesOf(session)) (session, i),
+        for (final v in _versions)
+          for (final i in _indexesOf(v)) (v, i),
+      ];
+
+  (SavedSession, int)? get _onShow {
+    final pages = _pages;
+    return pages.isEmpty ? null : pages[_page.clamp(0, pages.length - 1)];
+  }
+
+  /// AI enhance for the picture on show: the image kept joins this entry
+  /// (shown as its last page).
   Future<void> _enhance(BuildContext context) async {
-    final indexes = _drawingIndexes;
-    if (indexes.isEmpty) return;
-    final saved = await openEnhance(context, session, indexes[_page.clamp(0, indexes.length - 1)]);
+    final page = _onShow;
+    if (page == null) return;
+    final saved = await openEnhance(context, page.$1, page.$2);
     if (saved == null || !context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Added to your Journal')),
-    );
+    final made = await DatabaseService().getSession(saved);
+    if (made == null || !mounted) return;
+    setState(() => _versions.add(made));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_pageCtrl.hasClients) {
+        _pageCtrl.animateToPage(_pages.length - 1, duration: const Duration(milliseconds: 400), curve: Curves.easeOut);
+      }
+    });
   }
 
   /// 13/12/2026, as the Journal shows dates.
@@ -310,7 +370,7 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final drawings = session.validDrawings;
+    final pages = _pages;
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -322,17 +382,11 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
         actions: [
           // a free drawing (from the Draw tab) can be edited again;
           // meditation drawings never can, once their meditation is over
-          if (AiEnhanceService.instance != null && session.validDrawings.isNotEmpty)
+          if (AiEnhanceService.instance != null && pages.isNotEmpty)
             IconButton(
               tooltip: 'Enhance with AI',
               icon: const Icon(Icons.auto_awesome_outlined),
               onPressed: () => _enhance(context),
-            ),
-          if (session.isFreeDrawing && Flavor.isInnerLands)
-            IconButton(
-              tooltip: 'Edit',
-              icon: const Icon(Icons.edit_outlined),
-              onPressed: () => _edit(context),
             ),
           // Builder: the share sheet is anchored to this button (iOS needs it)
           Builder(
@@ -341,6 +395,23 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
               onPressed: () => _shareDrawings(buttonContext),
             ),
           ),
+          // Inner Lands: any drawing can be opened in the drawing screen; at
+          // the top right, round, where Save is on the drawing screen (user)
+          if (Flavor.isInnerLands && pages.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(left: 2, right: 10),
+              child: Material(
+                color: AppTheme.isNeon ? AppTheme.primary.withValues(alpha: 0.16) : AppTheme.primary,
+                shape: AppTheme.isNeon
+                    ? CircleBorder(side: BorderSide(color: AppTheme.primary.withValues(alpha: 0.55)))
+                    : const CircleBorder(),
+                child: IconButton(
+                  tooltip: 'Edit',
+                  icon: const Icon(Icons.edit_outlined, color: Colors.white),
+                  onPressed: () => _edit(context),
+                ),
+              ),
+            ),
         ],
       ),
       body: Container(
@@ -349,17 +420,20 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
           image: AppTheme.paperTextureFor(context),
         ),
         child: SafeArea(
-          child: drawings.isEmpty
+          child: pages.isEmpty
               ? const Center(
                   child: Text('No artwork in this session'),
                 )
               : PageView.builder(
-                  itemCount: drawings.length,
+                  controller: _pageCtrl,
+                  itemCount: pages.length,
                   onPageChanged: (i) => _page = i,
                   itemBuilder: (context, index) {
-                    final label = index < session.drawingLabels.length
-                        ? session.drawingLabels[index]
-                        : null;
+                    final (owner, at) = pages[index];
+                    final picture = owner.drawings[at]!;
+                    final label = owner.isAiImage && owner != session
+                        ? 'AI image'
+                        : (at < owner.drawingLabels.length ? owner.drawingLabels[at] : null);
 
                     return Padding(
                       padding: const EdgeInsets.all(24),
@@ -386,17 +460,17 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
                                   child: ClipRRect(
                                     borderRadius: BorderRadius.circular(16),
                                     child: Image.memory(
-                                      drawings[index],
+                                      picture,
                                       fit: BoxFit.contain,
                                     ),
                                   ),
                                 ),
                                 // voice notes: play one, or list several
-                                if (session.notesFor(_drawingIndexes[index]).isNotEmpty)
+                                if (owner.notesFor(at).isNotEmpty)
                                   Positioned(
                                     bottom: 16,
                                     right: 16,
-                                    child: _NotesButton(notes: session.notesFor(_drawingIndexes[index])),
+                                    child: _NotesButton(key: ValueKey((owner.sessionTime, at)), notes: owner.notesFor(at)),
                                   ),
                               ],
                             ),
@@ -413,10 +487,10 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
                             ),
                           ],
                           // "2 of 3" only when there's more than one to swipe through
-                          if (drawings.length > 1) ...[
+                          if (pages.length > 1) ...[
                             const SizedBox(height: 16),
                             Text(
-                              '${index + 1} of ${drawings.length}',
+                              '${index + 1} of ${pages.length}',
                               style: Theme.of(context).textTheme.bodyMedium,
                             ),
                           ],
@@ -436,6 +510,32 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
   /// version here. Saved under a new name: back to the Journal, where the
   /// new drawing is.
   Future<void> _edit(BuildContext context) async {
+    final page = _onShow;
+    if (page == null) return;
+    final (owner, index) = page;
+    // a free drawing with its editable copy: its strokes, layers, text...;
+    // anything else (an AI version, a meditation's drawing): its picture,
+    // to paint over, saved back in its place
+    final editable = owner == session &&
+        session.isFreeDrawing &&
+        await DrawingStore().exists(DrawingStore.nameFor(session.sessionTime));
+    if (!context.mounted) return;
+    if (!editable) {
+      if (await editAsPicture(context, owner, index) && context.mounted) {
+        final fresh = await DatabaseService().getSession(owner.sessionTime);
+        if (fresh != null && mounted) {
+          setState(() {
+            if (owner == session) {
+              session = fresh;
+            } else {
+              final k = _versions.indexOf(owner);
+              if (k >= 0) _versions[k] = fresh;
+            }
+          });
+        }
+      }
+      return;
+    }
     final savedAs = await editFreeDrawing(context, session);
     if (savedAs == null || !context.mounted) return;
     if (savedAs != session.sessionTime) {
@@ -447,6 +547,30 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
   }
 }
 
+
+/// Opens drawing [index] (0-based) of [session] in the drawing screen as a
+/// picture to paint over (a meditation's drawing, an AI image, a drawing
+/// with no editable copy); saving puts the new picture back in its place.
+/// True if it was saved.
+Future<bool> editAsPicture(BuildContext context, SavedSession session, int index) async {
+  final picture = index < session.drawings.length ? session.drawings[index] : null;
+  if (picture == null) return false;
+  final label = index < session.drawingLabels.length ? session.drawingLabels[index] : null;
+  final result = await Navigator.of(context).push<PaintResult>(MaterialPageRoute(
+    builder: (_) => PaintScreen(
+      meditationId: session.meditationId,
+      meditationTitle: session.meditationTitle,
+      sessionTime: session.sessionTime,
+      drawingIndex: index + 1,
+      drawingName: label ?? session.displayTitle,
+      initialVoiceNotes: session.notesFor(index),
+      startFromImage: picture,
+      // (saved back in its place, under its name: not asked)
+    ),
+  ));
+  // (the drawing screen saved it in place: same entry, same drawing)
+  return result != null && result.saved;
+}
 
 /// Opens a free drawing (Draw tab) to carry on editing it; saving (which
 /// asks for its title) replaces it, or adds it as a new drawing under a
@@ -490,14 +614,7 @@ Future<int?> editFreeDrawing(BuildContext context, SavedSession session, {Drawin
       debugPrint('Could not keep the drawing editable: $e');
     }
   }
-  // AI enhance switched on: offered now (with Skip)
-  if (context.mounted) {
-    final saved = await DatabaseService().getSession(savedAs);
-    if (saved != null && context.mounted) {
-      // AI enhance used while drawing: not offered again
-      if (!result.enhanced) await offerEnhance(Navigator.of(context), [(saved, 0)]);
-    }
-  }
+  // (user: AI enhance only when its button is chosen, never offered by itself)
   return savedAs;
 }
 
@@ -613,21 +730,78 @@ Rect shareOrigin(BuildContext context) {
   return Rect.fromCenter(center: size.center(Offset.zero), width: 1, height: 1);
 }
 
-/// A drawing's voice notes in the Journal: one plays at once; several open
-/// a list to choose from.
-class _NotesButton extends StatelessWidget {
+/// A drawing's voice notes in the Journal: one plays at once (the button
+/// turns to stop, with a soft pulse while it plays; tap to stop); several
+/// open a list to choose from.
+class _NotesButton extends StatefulWidget {
   final List<Uint8List> notes;
-  const _NotesButton({required this.notes});
+  const _NotesButton({super.key, required this.notes});
+
+  @override
+  State<_NotesButton> createState() => _NotesButtonState();
+}
+
+class _NotesButtonState extends State<_NotesButton> with SingleTickerProviderStateMixin {
+  bool _playing = false;
+  late final AnimationController _pulse =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 1100));
+
+  Future<void> _toggle() async {
+    final audio = AudioRecordingService();
+    if (_playing) {
+      await audio.stopPlayback();
+      _stopped();
+      return;
+    }
+    setState(() => _playing = true);
+    _pulse.repeat(reverse: true);
+    await audio.playAudio(widget.notes.first, whenFinished: _stopped);
+  }
+
+  void _stopped() {
+    if (!mounted) return;
+    _pulse.stop();
+    _pulse.value = 0;
+    setState(() => _playing = false);
+  }
+
+  @override
+  void dispose() {
+    if (_playing) AudioRecordingService().stopPlayback();
+    _pulse.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final button = FloatingActionButton.small(
-      heroTag: null,
-      backgroundColor: AppTheme.calmBlue.withValues(alpha: 0.8),
-      onPressed: () => notes.length == 1
-          ? AudioRecordingService().playAudio(notes.first)
-          : showVoiceNotesSheet(context, notes, editable: false),
-      child: Icon(notes.length == 1 ? Icons.play_arrow : Icons.queue_music, color: Colors.white),
+    final notes = widget.notes;
+    final button = AnimatedBuilder(
+      animation: _pulse,
+      builder: (context, child) => DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          boxShadow: _playing
+              ? [
+                  BoxShadow(
+                    color: AppTheme.accent.withValues(alpha: 0.25 + 0.35 * _pulse.value),
+                    blurRadius: 6 + 12 * _pulse.value,
+                    spreadRadius: 1 + 5 * _pulse.value,
+                  ),
+                ]
+              : const [],
+        ),
+        child: child,
+      ),
+      child: FloatingActionButton.small(
+        heroTag: null,
+        tooltip: _playing ? 'Stop' : 'Play',
+        backgroundColor: (_playing ? AppTheme.accent : AppTheme.calmBlue).withValues(alpha: 0.85),
+        onPressed: () => notes.length == 1 ? _toggle() : showVoiceNotesSheet(context, notes, editable: false),
+        child: Icon(
+          notes.length == 1 ? (_playing ? Icons.stop_rounded : Icons.play_arrow) : Icons.queue_music,
+          color: Colors.white,
+        ),
+      ),
     );
     if (notes.length == 1) return button;
     return Badge(

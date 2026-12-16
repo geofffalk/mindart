@@ -8,7 +8,6 @@ import 'package:flutter/services.dart';
 
 import 'breath_flow.dart';
 import '../models/look.dart';
-import '../models/hold_colour.dart';
 import '../models/body_model.dart';
 
 /// The part of the 600 x 1100 frames the body ever occupies (both figures,
@@ -277,15 +276,18 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
 
   /// Mind Art's press-and-hold growth (16 -> 120 px on a ~1.7 m figure
   /// about 1400 px tall, eased) in body terms.
-  // Pressing and holding (user): held still, the mist swells out to its
-  // largest and shrinks back to its smallest, round and round; slid away
-  // from where it was pressed (any way), the size holds and the colour moves
-  // through the spectrum, faster the further the finger is; back on the
-  // spot, the swelling and shrinking carries on. Let go: that size and colour.
+  // Pressing and holding (user): with the finger still, the mist swells out
+  // to its largest and shrinks back to its smallest, round and round. Moving
+  // the finger sets the colour, as far as it moves, so it can be nudged back
+  // and forth: up and down along the spectrum, left and right darker and
+  // lighter; the size holds while it moves, and the swelling carries on
+  // once the finger rests (anywhere: going back to the spot would undo the
+  // colour). Let go: that size and colour.
   double _sizePhase = 0; // 0 smallest, 0.5 largest, 1 smallest again...
-  double _colourSecs = 0; // time spent moving through the colours
-  double _slide = 0; // how far the finger is from where it pressed (px)
-  static const _slideFrom = 24.0;
+  double _hueShift = 0; // degrees round the colour wheel
+  double _valueShift = 0; // darker (-) or lighter (+)
+  double _lastMoved = -1; // when the finger last moved (s), < 0 never
+  static const _restFor = 0.35;
 
   double get _radius {
     final o = widget.orb;
@@ -293,18 +295,23 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
     return 0.02 + (o.size - 0.02) * k;
   }
 
-  /// The held orb's colour: its own, until the finger slides.
-  Color get _heldColour => HoldColour.at(widget.orb.colours.first, widget.orb.growSeconds + _colourSecs,
-      growSeconds: widget.orb.growSeconds, cycle: widget.orb.cycleSeconds);
+  bool get _colourMoved => _hueShift != 0 || _valueShift != 0;
+
+  /// The held orb's colour: its own, moved by the finger.
+  Color get _heldColour {
+    final base = HSVColor.fromColor(widget.orb.colours.first);
+    if (!_colourMoved) return base.toColor();
+    final v = (base.value + _valueShift).clamp(0.12, 1.0);
+    // lighter: towards white as well as brighter
+    final sat = _valueShift > 0 ? base.saturation * (1 - 0.6 * (_valueShift / 0.5).clamp(0.0, 1.0)) : base.saturation;
+    return HSVColor.fromAHSV(1, (base.hue + _hueShift) % 360, sat.clamp(0.0, 1.0), v).toColor();
+  }
 
   /// The held orb's three colours: its own until it starts changing.
   List<Color> get _heldColours {
     final base = widget.orb.colours;
-    final t = _colourSecs;
-    if (t <= 0) return base;
-    final k = (t / 1.0).clamp(0.0, 1.0); // eased into its own colours
-    final own = GlassMark.orbColours(_heldColour);
-    return [for (var i = 0; i < 3; i++) Color.lerp(base[i % base.length], own[i], k)!];
+    if (!_colourMoved) return base;
+    return GlassMark.orbColours(_heldColour);
   }
 
   @override
@@ -335,13 +342,9 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
     _speed += (target - _speed) * (1 - math.exp(-dt * (_pressing ? 12 : 1.5)));
     _spin += dt * _speed * widget.frames / (widget.turn.inMicroseconds / 1e6);
     if (_growing) {
-      if (_slide > _slideFrom && widget.cyclesColour && widget.orb.holdCycles) {
-        // further from the spot: through the colours faster (up to 3x)
-        _colourSecs += dt * (0.6 + 2.4 * ((_slide - _slideFrom) / 160).clamp(0.0, 1.0));
-      } else {
-        // largest after growSeconds, smallest again after twice that
-        _sizePhase += dt / (2 * widget.orb.growSeconds);
-      }
+      final now = e.inMicroseconds / 1e6;
+      // resting: largest after growSeconds, smallest again after twice that
+      if (_lastMoved < 0 || now - _lastMoved > _restFor) _sizePhase += dt / (2 * widget.orb.growSeconds);
     }
     setState(() => _elapsed = e);
   }
@@ -535,8 +538,9 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
       if (p == null) return; // off the body
       _chosenFrame = _shown;
       _sizePhase = 0;
-      _colourSecs = 0;
-      _slide = 0;
+      _hueShift = 0;
+      _valueShift = 0;
+      _lastMoved = -1;
       setState(() {
         _sphere = p;
         _growing = true;
@@ -547,9 +551,15 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
 
   void _move(PointerMoveEvent e) {
     if (_downAt == null) return;
-    // holding the orb: sliding changes its colour (not the turn)
+    // holding the orb: moving the finger sets its colour (not the turn)
     if (_growing) {
-      _slide = (e.localPosition - _downAt!).distance;
+      if (widget.cyclesColour && widget.orb.holdCycles && e.delta.distance > 0.3) {
+        // down: on round the wheel (pink to red...), up: back; right lighter,
+        // left darker; about a third of the wheel across a hand's height
+        _hueShift += e.delta.dy * 0.5;
+        _valueShift = (_valueShift + e.delta.dx / 320).clamp(-0.7, 0.5);
+        _lastMoved = _elapsed.inMicroseconds / 1e6;
+      }
       return;
     }
     if (!_dragging && !_grow.isAnimating && (e.localPosition - _downAt!).distance > 10) {

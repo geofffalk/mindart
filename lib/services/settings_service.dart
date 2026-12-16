@@ -20,6 +20,14 @@ class SettingsService {
   static const String _defaultGender = 'woman';
   
   /// Initialize the settings service - must be called before use
+  /// How long AI images have been taking (seconds; a running average), for
+  /// the progress shown while one is made.
+  double getAiSeconds() => _prefs?.getDouble('ai_seconds') ?? 25;
+  Future<void> noteAiSeconds(double s) async {
+    final avg = getAiSeconds() * 0.6 + s.clamp(3, 180) * 0.4;
+    await _prefs?.setDouble('ai_seconds', avg);
+  }
+
   Future<void> init() async {
     _prefs = await SharedPreferences.getInstance();
   }

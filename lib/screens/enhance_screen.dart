@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
 import '../config/flavor.dart';
 
@@ -68,10 +70,11 @@ Future<bool> _askConsent(BuildContext context) async {
 /// whose AI entry the kept image joins as a version, and [lastRound] that
 /// earlier image, sent along so the new one builds on it.
 Future<EnhanceOutcome?> openEnhanceFor(BuildContext context, SavedSession source, int index,
-    {(int, int)? linkTo, Uint8List? lastRound}) async {
+    {(int, int)? linkTo, Uint8List? lastRound, bool keepsToJournal = true}) async {
   if (!await _askConsent(context) || !context.mounted) return null;
   return Navigator.of(context).push<EnhanceOutcome>(MaterialPageRoute(
-    builder: (_) => EnhanceScreen(source: source, index: index, linkTo: linkTo, lastRound: lastRound),
+    builder: (_) => EnhanceScreen(
+        source: source, index: index, linkTo: linkTo, lastRound: lastRound, keepsToJournal: keepsToJournal),
   ));
 }
 
@@ -82,7 +85,9 @@ class EnhanceOutcome {
   final bool skipAll;
   /// The image kept, if one was.
   final Uint8List? image;
-  const EnhanceOutcome({this.savedAs, this.skipAll = false, this.image});
+  /// Voice notes recorded on the Enhance screen.
+  final List<Uint8List> notes;
+  const EnhanceOutcome({this.savedAs, this.skipAll = false, this.image, this.notes = const []});
 }
 
 /// After drawings are saved, with AI enhance switched on: offers each in
@@ -134,11 +139,17 @@ class EnhanceScreen extends StatefulWidget {
     this.moreToCome = false,
     this.linkTo,
     this.lastRound,
+    this.keepsToJournal = true,
   });
 
   /// Kept images join this drawing's AI entry (entry, 1-based drawing)
   /// instead of [source]'s: the original, when [source] is it painted over.
   final (int, int)? linkTo;
+
+  /// Keep saves the image as a Journal entry of its own; false (from the
+  /// drawing sheet): it only goes back, to be painted over and saved with
+  /// the drawing.
+  final bool keepsToJournal;
 
   /// The image kept last round, which [source] is painted over.
   final Uint8List? lastRound;
@@ -164,9 +175,15 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
 
   /// Notes recorded here: also kept with the AI image.
   final _recordedHere = <Uint8List>[];
+  DateTime _startedAt = DateTime.now();
+
+  /// The newest image and what was shown before it (it fades in from that).
+  (String, Uint8List)? _arrivedFrom;
   int? _playingNote;
   final _text = TextEditingController();
-  FollowDrawing _follow = FollowDrawing.closely;
+  /// Always closely (user: no choice to follow it loosely).
+  static const _follow = FollowDrawing.closely;
+  RenderStyle _style = RenderStyle.handDrawn;
 
   _Stage _stage = _Stage.compose;
   int? _credits;
@@ -254,9 +271,14 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
       _error = null;
     });
     try {
+      final from = _versions.isEmpty ? _drawing : _versions[_selected].image;
+      _startedAt = DateTime.now();
       final image = await work();
+      // (learning how long images take, for the estimate)
+      unawaited(SettingsService().noteAiSeconds(DateTime.now().difference(_startedAt).inMilliseconds / 1000));
       if (!mounted) return;
       setState(() {
+        _arrivedFrom = (image.jobId, from);
         _versions.add(image);
         _selected = _versions.length - 1;
         _credits = image.credits ?? _credits;
@@ -298,25 +320,36 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
       voiceNotes: [for (var i = 0; i < _notes.length; i++) if (_sendNotes.contains(i)) _notes[i]],
       text: _text.text,
       follow: _follow,
+      style: _style,
       meditationId: widget.source.meditationId,
       label: _label,
       previousDrawing: _previousDrawing,
       previousAiImage: _previousAiImage,
       lastRound: widget.lastRound,
+      // the drawing on its own sheet (not white): its background is kept
+      background: AppTheme.sheet.toARGB32(),
     );
     _run(() => _ai.create(request), 'Creating your image');
   }
 
   Future<void> _tweak() async {
     if (!await _ready()) return;
-    final instruction = await _askTweak();
-    if (instruction == null || instruction.isEmpty) return;
+    final change = await _askTweak();
+    if (change == null) return;
+    final (instruction, audio) = change;
+    if (instruction.isEmpty && audio == null) return;
     final from = _versions[_selected];
-    _run(() => _ai.tweak(from.jobId, instruction), 'Changing your image');
+    _run(() => _ai.tweak(from.jobId, instruction, audio: audio), 'Changing your image');
   }
 
   Future<void> _keep() async {
     final chosen = _versions[_selected];
+    // from the drawing sheet: the image goes back onto it, to paint over;
+    // it's saved with the drawing (no entry of its own)
+    if (!widget.keepsToJournal) {
+      Navigator.of(context).pop(EnhanceOutcome(image: chosen.image, notes: _recordedHere));
+      return;
+    }
     final saved = await _db.saveAiImage(
       title: _title,
       image: chosen.image,
@@ -324,7 +357,7 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
       sourceDrawingIndex: widget.linkTo?.$2 ?? widget.index + 1,
       voiceNotes: _recordedHere,
     );
-    if (mounted) Navigator.of(context).pop(EnhanceOutcome(savedAs: saved, image: chosen.image));
+    if (mounted) Navigator.of(context).pop(EnhanceOutcome(savedAs: saved, image: chosen.image, notes: _recordedHere));
   }
 
   /// Leaving with images not kept, or while one is being made, asks first.
@@ -360,45 +393,86 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
     if (await _confirmLeave() && mounted) Navigator.of(context).pop();
   }
 
-  Future<String?> _askTweak() {
+  /// What should change: typed, spoken (a voice note), or both.
+  Future<(String, Uint8List?)?> _askTweak() {
     final controller = TextEditingController();
-    return showModalBottomSheet<String>(
+    Uint8List? spoken;
+    return showModalBottomSheet<(String, Uint8List?)>(
       context: context,
       isScrollControlled: true,
       backgroundColor: AppTheme.surface,
       constraints: const BoxConstraints(maxWidth: 560),
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (ctx) => Padding(
-        padding: EdgeInsets.fromLTRB(24, 20, 24, 16 + MediaQuery.viewInsetsOf(ctx).bottom),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('What should change?', style: Theme.of(ctx).textTheme.titleMedium?.copyWith(color: AppTheme.inkText)),
-            const SizedBox(height: 12),
-            TextField(
-              controller: controller,
-              autofocus: true,
-              minLines: 2,
-              maxLines: 4,
-              maxLength: 500,
-              textCapitalization: TextCapitalization.sentences,
-              style: TextStyle(color: AppTheme.inkText),
-              decoration: _fieldDecoration('e.g. softer colours, add a sunrise'),
-              onSubmitted: (v) => Navigator.pop(ctx, v.trim()),
-            ),
-            const SizedBox(height: 8),
-            FilledButton.icon(
-              style: _primaryButton(),
-              icon: const Icon(Icons.auto_awesome),
-              label: Text(_unlimited ? 'Change it' : 'Change it · 1 credit'),
-              onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-            ),
-          ],
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) => Padding(
+          padding: EdgeInsets.fromLTRB(24, 20, 24, 16 + MediaQuery.viewInsetsOf(ctx).bottom),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('What should change?',
+                  style: Theme.of(ctx).textTheme.titleMedium?.copyWith(color: AppTheme.inkText)),
+              const SizedBox(height: 4),
+              Text('Type it, say it, or both.', style: TextStyle(color: AppTheme.inkTextSoft, fontSize: 13)),
+              const SizedBox(height: 12),
+              TextField(
+                controller: controller,
+                minLines: 2,
+                maxLines: 4,
+                maxLength: 500,
+                textCapitalization: TextCapitalization.sentences,
+                style: TextStyle(color: AppTheme.inkText),
+                decoration: _fieldDecoration('e.g. softer light, add a sunrise'),
+                onChanged: (_) => setSheet(() {}),
+              ),
+              const SizedBox(height: 8),
+              // the change, spoken
+              if (spoken == null)
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppTheme.inkText,
+                    side: BorderSide(color: AppTheme.divider),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                  icon: Icon(Icons.mic_none, color: AppTheme.accent),
+                  label: const Text('Say it'),
+                  onPressed: () async {
+                    final note = await showVoiceNoteSheet(ctx);
+                    if (note != null && note.isNotEmpty) setSheet(() => spoken = note);
+                  },
+                )
+              else
+                Row(children: [
+                  Icon(Icons.graphic_eq, color: AppTheme.accent),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text('Your voice note · ${_clock(AudioRecordingService.aacDuration(spoken!))}',
+                        style: TextStyle(color: AppTheme.inkText)),
+                  ),
+                  IconButton(
+                    tooltip: 'Remove the voice note',
+                    icon: Icon(Icons.close, color: AppTheme.inkTextSoft),
+                    onPressed: () => setSheet(() => spoken = null),
+                  ),
+                ]),
+              const SizedBox(height: 8),
+              FilledButton.icon(
+                style: _primaryButton(),
+                icon: const Icon(Icons.auto_awesome),
+                label: Text(_unlimited ? 'Change it' : 'Change it · 1 credit'),
+                onPressed: controller.text.trim().isEmpty && spoken == null
+                    ? null
+                    : () => Navigator.pop(ctx, (controller.text.trim(), spoken)),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
+
+  static String _clock(Duration d) => '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
 
   InputDecoration _fieldDecoration(String hint) => InputDecoration(
         hintText: hint,
@@ -476,30 +550,32 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
     final options = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _sectionLabel('Follow my drawing'),
-        SegmentedButton<FollowDrawing>(
-          segments: const [
-            ButtonSegment(value: FollowDrawing.closely, label: Text('Closely')),
-            ButtonSegment(value: FollowDrawing.loosely, label: Text('Loosely')),
+        // (user: always closely, no choice of that; a choice of how it's
+        // rendered instead)
+        _sectionLabel('Make it'),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final style in RenderStyle.values)
+              ChoiceChip(
+                label: Text(style.label),
+                selected: _style == style,
+                showCheckmark: false,
+                onSelected: (_) => setState(() => _style = style),
+                labelStyle: TextStyle(
+                  color: _style == style ? (AppTheme.isNeon ? Colors.black : Colors.white) : AppTheme.inkText,
+                  fontWeight: FontWeight.w600,
+                ),
+                selectedColor: AppTheme.primary,
+                backgroundColor: Colors.transparent,
+                side: BorderSide(color: _style == style ? Colors.transparent : AppTheme.divider),
+              ),
           ],
-          selected: {_follow},
-          showSelectedIcon: false,
-          onSelectionChanged: (s) => setState(() => _follow = s.first),
-          style: SegmentedButton.styleFrom(
-            foregroundColor: AppTheme.inkText,
-            selectedForegroundColor: AppTheme.isNeon ? Colors.black : Colors.white,
-            selectedBackgroundColor: AppTheme.primary,
-            side: BorderSide(color: AppTheme.divider),
-          ),
         ),
         const SizedBox(height: 6),
-        Text(
-          _follow == FollowDrawing.closely
-              ? 'Keeps your shapes, layout and colours'
-              : 'Takes your drawing as a starting idea',
-          key: ValueKey(_follow),
-          style: TextStyle(color: AppTheme.inkTextSoft, fontSize: 13),
-        ),
+        Text('Your shapes, layout, colours and background are kept.',
+            style: TextStyle(color: AppTheme.inkTextSoft, fontSize: 13)),
         if (_previousDrawing != null || _previousAiImage != null) ...[
           const SizedBox(height: 20),
           _sectionLabel('Also sent, for continuity'),
@@ -704,7 +780,8 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
     final note = await showVoiceNoteSheet(context);
     if (note == null || !mounted) return;
     try {
-      await _db.addVoiceNote(widget.source.sessionTime, widget.index + 1, note);
+      // (from the drawing sheet: kept with the drawing when it's saved)
+      if (widget.keepsToJournal) await _db.addVoiceNote(widget.source.sessionTime, widget.index + 1, note);
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Couldn\'t save the voice note: $e')));
@@ -731,8 +808,13 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
           Expanded(child: _Picture(image: showing, shimmer: true)),
           const SizedBox(height: 24),
           Text(_workingLabel, style: Theme.of(context).textTheme.titleMedium?.copyWith(color: AppTheme.inkText)),
+          const SizedBox(height: 12),
+          // an estimate (the AI doesn't report its progress): it fills over
+          // the time images have been taking, slowing as it nears the end
+          _EstimatedProgress(started: _startedAt, expected: SettingsService().getAiSeconds()),
           const SizedBox(height: 6),
-          Text('This can take up to a minute', style: TextStyle(color: AppTheme.inkTextSoft)),
+          Text('About ${SettingsService().getAiSeconds().round()} seconds',
+              style: TextStyle(color: AppTheme.inkTextSoft, fontSize: 13)),
           const SizedBox(height: 16),
         ],
       ),
@@ -752,7 +834,16 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
       onLongPressEnd: (_) => setState(() => _comparing = false),
       child: Stack(
         children: [
-          Positioned.fill(child: _Picture(image: _comparing ? _drawing : current.image)),
+          Positioned.fill(
+            child: _comparing
+                ? _Picture(image: _drawing)
+                : _Picture(
+                    key: ValueKey(current.jobId),
+                    image: current.image,
+                    // just made: the drawing (or the image it changed) fades into it
+                    fadeFrom: _arrivedFrom?.$1 == current.jobId ? _arrivedFrom?.$2 : null,
+                  ),
+          ),
           Positioned(
             left: 0,
             right: 0,
@@ -913,14 +1004,19 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
 class _Picture extends StatefulWidget {
   final Uint8List image;
   final bool shimmer;
-  const _Picture({required this.image, this.shimmer = false});
+  /// Shown first, fading into [image] (a new image arriving: from the
+  /// drawing, or the image it changed).
+  final Uint8List? fadeFrom;
+  const _Picture({super.key, required this.image, this.shimmer = false, this.fadeFrom});
 
   @override
   State<_Picture> createState() => _PictureState();
 }
 
-class _PictureState extends State<_Picture> with SingleTickerProviderStateMixin {
+class _PictureState extends State<_Picture> with TickerProviderStateMixin {
   AnimationController? _pulse;
+  late final AnimationController _arrive =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 1600), value: widget.fadeFrom == null ? 1 : 0);
 
   @override
   void initState() {
@@ -928,11 +1024,13 @@ class _PictureState extends State<_Picture> with SingleTickerProviderStateMixin 
     if (widget.shimmer) {
       _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1600))..repeat(reverse: true);
     }
+    if (widget.fadeFrom != null) _arrive.animateTo(1, curve: Curves.easeInOut);
   }
 
   @override
   void dispose() {
     _pulse?.dispose();
+    _arrive.dispose();
     super.dispose();
   }
 
@@ -949,7 +1047,17 @@ class _PictureState extends State<_Picture> with SingleTickerProviderStateMixin 
           borderRadius: BorderRadius.circular(16),
           child: Stack(
             children: [
-              Image.memory(widget.image, fit: BoxFit.contain, gaplessPlayback: true),
+              if (widget.fadeFrom != null)
+                AnimatedBuilder(
+                  animation: _arrive,
+                  builder: (_, child) =>
+                      _arrive.value >= 1 ? const SizedBox.shrink() : Opacity(opacity: 1 - _arrive.value, child: child),
+                  child: Image.memory(widget.fadeFrom!, fit: BoxFit.contain, gaplessPlayback: true),
+                ),
+              FadeTransition(
+                opacity: _arrive,
+                child: Image.memory(widget.image, fit: BoxFit.contain, gaplessPlayback: true),
+              ),
               if (_pulse != null)
                 Positioned.fill(
                   child: AnimatedBuilder(
@@ -1009,4 +1117,45 @@ class _CreditsChip extends StatelessWidget {
               key: const Key('credits'), style: TextStyle(color: AppTheme.inkText, fontWeight: FontWeight.bold)),
         ]),
       );
+}
+
+/// A progress bar for something that reports none: it fills over about
+/// [expected] seconds since [started], ever more slowly (never quite full),
+/// so it doesn't claim to be done before it is.
+class _EstimatedProgress extends StatefulWidget {
+  final DateTime started;
+  final double expected;
+  const _EstimatedProgress({required this.started, required this.expected});
+
+  @override
+  State<_EstimatedProgress> createState() => _EstimatedProgressState();
+}
+
+class _EstimatedProgressState extends State<_EstimatedProgress> with SingleTickerProviderStateMixin {
+  late final Ticker _ticker = createTicker((_) => setState(() {}))..start();
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = DateTime.now().difference(widget.started).inMilliseconds / 1000;
+    // ~80% at the expected time, then creeping on towards (not reaching) 97%
+    final p = 0.97 * (1 - math.exp(-1.7 * t / widget.expected));
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 320),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(4),
+        child: LinearProgressIndicator(
+          value: p,
+          minHeight: 6,
+          backgroundColor: AppTheme.divider,
+          valueColor: AlwaysStoppedAnimation(AppTheme.primary),
+        ),
+      ),
+    );
+  }
 }

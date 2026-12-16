@@ -52,10 +52,13 @@ class _Ai extends FakeAiEnhanceService {
     return super.create(request);
   }
 
+  final spokenTweaks = <Uint8List>[];
+
   @override
-  Future<AiImage> tweak(String jobId, String instruction) {
+  Future<AiImage> tweak(String jobId, String instruction, {Uint8List? audio}) {
     tweaks.add((jobId, instruction));
-    return super.tweak(jobId, instruction);
+    if (audio != null) spokenTweaks.add(audio);
+    return super.tweak(jobId, instruction, audio: audio);
   }
 }
 
@@ -106,10 +109,13 @@ void main() {
     await tester.pump();
     expect(find.text('5'), findsOneWidget); // credits
 
-    // loosely, with words; the drawing's voice note is included by default
-    await tester.tap(find.text('Loosely'));
+    // no "loosely" any more: a rendering style instead (hand-drawn first)
+    expect(find.text('Loosely'), findsNothing);
+    for (final s in ['Hand-drawn', 'Painting', 'Photographic', 'Cartoon']) {
+      expect(find.text(s), findsOneWidget, reason: s);
+    }
+    await tester.tap(find.text('Cartoon'));
     await tester.pump();
-    expect(find.text('Takes your drawing as a starting idea'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'a heron at dawn');
     await tester.ensureVisible(find.text('Create · 1 credit'));
     await tester.pump();
@@ -118,7 +124,9 @@ void main() {
     expect(find.text('Creating your image'), findsOneWidget);
     await _settle(tester);
 
-    expect(ai.requests.single.follow, FollowDrawing.loosely);
+    expect(ai.requests.single.follow, FollowDrawing.closely);
+    expect(ai.requests.single.style, RenderStyle.cartoon);
+    expect(ai.requests.single.background, isNot(0xFFFFFFFF), reason: 'on its own sheet, not white');
     expect(ai.requests.single.text, 'a heron at dawn');
     expect(ai.requests.single.voiceNotes, [voice, voice2]); // all notes, by default
     expect(find.text('Keep'), findsOneWidget);
@@ -128,7 +136,10 @@ void main() {
     // change it
     await tester.tap(find.text('Change'));
     await tester.pumpAndSettle();
+    // it can be said as well as typed
+    expect(find.text('Say it'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'softer colours');
+    await tester.pump();
     await tester.tap(find.text('Change it · 1 credit'));
     await tester.pump();
     await _settle(tester);
@@ -185,6 +196,7 @@ void main() {
     await _settle(tester);
     expect(ai.requests.single.voiceNotes, [b]);
     expect(ai.requests.single.follow, FollowDrawing.closely);
+    expect(ai.requests.single.style, RenderStyle.handDrawn);
 
     // out of credits: no more changes
     final change = tester.widget<OutlinedButton>(find.ancestor(of: find.text('Change'), matching: find.byType(OutlinedButton)));
@@ -237,10 +249,14 @@ void main() {
     await tester.tap(find.text('go'));
     await tester.pumpAndSettle();
     expect(find.text('Skip all'), findsOneWidget);
+    await tester.ensureVisible(find.text('Skip all'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Skip all'));
     await tester.pumpAndSettle();
     expect(find.text('Skip'), findsOneWidget);
     expect(find.text('Skip all'), findsNothing); // the last one
+    await tester.ensureVisible(find.text('Skip'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Skip'));
     await tester.pumpAndSettle();
     expect(outcomes.map((o) => (o?.savedAs, o?.skipAll)), [(null, true), (null, false)]);

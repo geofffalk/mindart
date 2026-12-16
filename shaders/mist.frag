@@ -80,32 +80,38 @@ float maskAt(vec2 uv) {
   return mix(a, b, uMix) / 9.0;
 }
 
+// The route value at uv (both maps blended; < 0 off the body), with the
+// neck and up shifted on past the fingertips.
+float routeAt(vec2 uv) {
+  vec4 a = texture(uMaskA, uv);
+  vec4 b = texture(uMaskB, uv);
+  float va = a.a > 0.01 ? a.r / a.a : -1.0;
+  float vb = b.a > 0.01 ? b.r / b.a : -1.0;
+  float r = va < 0.0 ? vb : (vb < 0.0 ? va : mix(va, vb, uMix));
+  return r >= 0.0 ? onRoute(r) : -1.0;
+}
+
+// How much uv is in the area (band mode) or the travelling section (route
+// mode): 0..1, a little soft in route terms.
+float memberAt(vec2 uv, bool band) {
+  float r = routeAt(uv);
+  if (r < 0.0) return 0.0;
+  if (band) {
+    float m = 1.0;
+    if (uBand.x > 0.001) m *= smoothstep(uBand.x - 0.03, uBand.x + 0.03, r);
+    if (uBand.y < 1.15) m *= 1.0 - smoothstep(uBand.y - 0.03, uBand.y + 0.03, r);
+    return m;
+  }
+  float head = uProgress * (1.0 + 2.0 * kBand);
+  return smoothstep(-0.01, 0.03, head - r) * smoothstep(-0.01, 0.07, r - (head - kBand));
+}
+
 void main() {
   vec2 frag = FlutterFragCoord().xy;
   vec2 uv = frag / uSize;
   float m = maskAt(uv);
-  // route mode: nothing beyond the leading edge (cheap test first)
-  float route = 0.0;
   bool band = uBand.x >= 0.0;
-  if ((uProgress >= 0.0 || band) && m > 0.001) {
-    vec4 a = texture(uMaskA, uv);
-    vec4 b = texture(uMaskB, uv);
-    float va = a.a > 0.01 ? a.r / a.a : -1.0;
-    float vb = b.a > 0.01 ? b.r / b.a : -1.0;
-    route = va < 0.0 ? vb : (vb < 0.0 ? va : mix(va, vb, uMix));
-    if (band) {
-      // a Body Scan region: the body where the route lies in the window
-      // (neck and up shifted on past the fingertips, as in route mode, so
-      // the arms' and the neck's areas never run into each other)
-      if (route >= 0.0) route = onRoute(route);
-      // (the soft edges come later, broken up by the mist itself)
-      if (route < 0.0 || route < uBand.x - 0.09 || route > uBand.y + 0.09) m = 0.0;
-    } else {
-      if (route >= 0.0) route = onRoute(route);
-      float head = uProgress * (1.0 + 2.0 * kBand);
-      if (route < 0.0 || route > head + 0.03 || route < head - kBand - 0.06) m = 0.0;
-    }
-  }
+  bool windowed = uProgress >= 0.0 || band;
   if (m <= 0.001 || uFill <= 0.001) {
     fragColor = vec4(0.0);
     return;
@@ -126,26 +132,33 @@ void main() {
 
   // filling: the mist thickens in, the densest wisps first
   float fill = smoothstep(1.0 - uFill * 1.25, 1.0 - uFill * 1.25 + 0.35, f + 0.25);
-  vec3 ca = uColorA;
-  vec3 cb = uColorB;
-  if (uProgress >= 0.0 && !band) {
-    // a travelling section: wisps run a little ahead, and trail off behind
-    float head = uProgress * (1.0 + 2.0 * kBand);
-    float wisp = (f - 0.5) * 0.06;
-    fill *= smoothstep(-0.005, 0.025, head - route + wisp);
-    fill *= smoothstep(-0.01, 0.07, route - (head - kBand) + wisp);
-  }
-  if (band) {
-    // a Body Scan region's edges: wide, soft and wispy (the mist's own
-    // swirl moves them), each fade centred where the region begins/ends;
-    // none at the soles or the top of the head
-    float w = route + (f - 0.5) * 0.07;
-    if (uBand.x > 0.001) fill *= smoothstep(uBand.x - 0.05, uBand.x + 0.04, w);
-    if (uBand.y < 1.15) fill *= 1.0 - smoothstep(uBand.y - 0.04, uBand.y + 0.05, w);
+
+  if (windowed) {
+    // the area's (or travelling section's) edge, soft in space, not only in
+    // route terms: the route maps jump where the torso meets the arms and
+    // the neck, which made a hard straight cut. Averaged over a disc about
+    // 25 px across, nudged by the mist's own swirl, so the edge wavers with
+    // the mist and the densest wisps drift a little past it.
+    float rad = 0.032 * uSize.x;
+    vec2 swirl = (q - 0.5) * rad * 1.4 / uSize;
+    vec2 c = uv + swirl;
+    float sum = memberAt(c, band) * 2.0;
+    for (int i = 0; i < 6; i++) {
+      float ang = float(i) * 1.0472 + f * 2.0;
+      vec2 d = vec2(cos(ang), sin(ang));
+      sum += memberAt(c + d * rad * 0.5 / uSize, band);
+      sum += memberAt(c + d * rad / uSize, band);
+    }
+    float member = sum / 14.0;
+    if (member <= 0.001 && f < 0.6) {
+      fragColor = vec4(0.0);
+      return;
+    }
+    fill *= smoothstep(0.05, 0.8, member + (f - 0.5) * 0.35);
   }
   float alpha = clamp(m * (0.25 + density * 1.1) * fill, 0.0, 1.0);
 
-  vec3 col = mix(ca, cb, smoothstep(0.2, 0.9, r.x));
+  vec3 col = mix(uColorA, uColorB, smoothstep(0.2, 0.9, r.x));
   col = mix(col, vec3(1.0, 0.92, 0.97), 0.45 * smoothstep(0.62, 0.95, f));  // glowing cores
   fragColor = vec4(col * alpha, alpha);
 }

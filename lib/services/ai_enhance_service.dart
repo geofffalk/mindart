@@ -13,6 +13,18 @@ import '../config/flavor.dart';
 import '../firebase_options.dart';
 
 /// How closely the image keeps to the drawing.
+/// How the image is rendered (user: a choice of style; it always follows
+/// the drawing closely, its colours and background kept).
+enum RenderStyle {
+  handDrawn('Hand-drawn'),
+  painting('Painting'),
+  photographic('Photographic'),
+  cartoon('Cartoon');
+
+  final String label;
+  const RenderStyle(this.label);
+}
+
 enum FollowDrawing {
   /// Keeps its composition, shapes and colours; refines and renders it.
   closely,
@@ -42,7 +54,16 @@ class AiRequest {
   /// since painted over (the drawing is that image with their new marks).
   final Uint8List? lastRound;
 
+  /// What shows behind the drawing where nothing is drawn (ARGB): its
+  /// sheet's colour. The AI keeps it as the background.
+  final int background;
+
+  /// How it's rendered.
+  final RenderStyle style;
+
   const AiRequest({
+    this.style = RenderStyle.handDrawn,
+    this.background = 0xFFFFFFFF,
     required this.drawing,
     this.voiceNotes = const [],
     this.text,
@@ -204,7 +225,9 @@ abstract class AiEnhanceService {
   Future<void> deleteAccount();
 
   Future<AiImage> create(AiRequest request);
-  Future<AiImage> tweak(String jobId, String instruction);
+  /// Changes an image: as typed ([instruction]), spoken ([audio], AAC), or
+  /// both; the AI writes a spoken change down as its instruction.
+  Future<AiImage> tweak(String jobId, String instruction, {Uint8List? audio});
 }
 
 /// Width and height from a PNG's header (0 x 0 if it isn't one).
@@ -214,12 +237,14 @@ abstract class AiEnhanceService {
   return (b.getUint32(16), b.getUint32(20));
 }
 
-/// The drawing as sent: on white (transparent areas would otherwise read as
-/// black), at most [maxSide] px on its longer side.
-Uint8List flattenForAi(Uint8List png, {int maxSide = 1536}) {
+/// The drawing as sent: on its sheet's colour [background] (ARGB; user: the
+/// AI keeps the background, it isn't put on white), at most [maxSide] px on
+/// its longer side.
+Uint8List flattenForAi(Uint8List png, {int maxSide = 1536, int background = 0xFFFFFFFF}) {
   final src = img.decodeImage(png);
   if (src == null) return png;
-  var im = img.Image(width: src.width, height: src.height, numChannels: 3)..clear(img.ColorRgb8(255, 255, 255));
+  var im = img.Image(width: src.width, height: src.height, numChannels: 3)
+    ..clear(img.ColorRgb8((background >> 16) & 0xFF, (background >> 8) & 0xFF, background & 0xFF));
   im = img.compositeImage(im, src);
   final longest = im.width > im.height ? im.width : im.height;
   if (longest > maxSide) {
@@ -414,11 +439,13 @@ class FirebaseAiEnhanceService implements AiEnhanceService {
 
   @override
   Future<AiImage> create(AiRequest r) async {
-    final drawing = await compute(flattenForAi, r.drawing);
+    final bg = r.background;
+    final drawing = await compute((Uint8List p) => flattenForAi(p, background: bg), r.drawing);
     final (w, h) = pngSize(drawing);
     // earlier images go smaller: they're for continuity, not detail
-    Future<String?> small(Uint8List? png) async =>
-        png == null ? null : base64Encode(await compute((Uint8List p) => flattenForAi(p, maxSide: 1024), png));
+    Future<String?> small(Uint8List? png) async => png == null
+        ? null
+        : base64Encode(await compute((Uint8List p) => flattenForAi(p, maxSide: 1024, background: bg), png));
     final previousDrawing = await small(r.previousDrawing);
     final previousAiImage = await small(r.previousAiImage);
     final lastRound = await small(r.lastRound);
@@ -430,6 +457,7 @@ class FirebaseAiEnhanceService implements AiEnhanceService {
       if (r.voiceNotes.isNotEmpty) 'audioMimeType': 'audio/aac',
       if (r.text != null && r.text!.trim().isNotEmpty) 'text': r.text!.trim(),
       'follow': r.follow.name,
+      'style': r.style.name,
       if (r.meditationId != null) 'meditationId': r.meditationId,
       if (r.label != null) 'label': r.label,
       if (previousDrawing != null) 'previousDrawing': previousDrawing,
@@ -439,8 +467,16 @@ class FirebaseAiEnhanceService implements AiEnhanceService {
   }
 
   @override
-  Future<AiImage> tweak(String jobId, String instruction) async =>
-      _image(await _call('aiTweak', {'jobId': jobId, 'instruction': instruction}), instruction: instruction);
+  Future<AiImage> tweak(String jobId, String instruction, {Uint8List? audio}) async {
+    final m = await _call('aiTweak', {
+      'jobId': jobId,
+      if (instruction.isNotEmpty) 'instruction': instruction,
+      if (audio != null) 'audio': base64Encode(audio),
+      if (audio != null) 'audioMimeType': 'audio/aac',
+    });
+    // a spoken change: shown as the AI wrote it down
+    return _image(m, instruction: (m['instruction'] as String?) ?? instruction);
+  }
 }
 
 /// Debug stand-in (no Firebase yet): "enhances" by filtering the drawing
@@ -529,7 +565,7 @@ class FakeAiEnhanceService implements AiEnhanceService {
   Future<AiImage> create(AiRequest r) async {
     await Future<void>.delayed(delay);
     _spend();
-    final out = _filter(r.drawing, r.follow == FollowDrawing.closely ? 0 : 1);
+    final out = _filter(r.drawing, r.follow == FollowDrawing.closely ? 0 : 1, background: r.background);
     final id = 'fake-${_next++}';
     _jobs[id] = out;
     return AiImage(
@@ -541,8 +577,9 @@ class FakeAiEnhanceService implements AiEnhanceService {
   }
 
   @override
-  Future<AiImage> tweak(String jobId, String instruction) async {
+  Future<AiImage> tweak(String jobId, String instruction, {Uint8List? audio}) async {
     await Future<void>.delayed(delay);
+    if (audio != null) instruction = instruction.isEmpty ? 'What the voice note asked for (stand-in)' : instruction;
     final last = _jobs[jobId];
     if (last == null) throw const AiException(AiProblem.rejected, 'Unknown image');
     _spend();
@@ -553,12 +590,15 @@ class FakeAiEnhanceService implements AiEnhanceService {
 
   /// Visibly different, so the flow can be tried: warm on paper (0),
   /// painterly blur (1), shifted hue (2).
-  static Uint8List _filter(Uint8List png, int kind) {
+  static Uint8List _filter(Uint8List png, int kind, {int background = 0xFFFAF6EC}) {
     final src = img.decodeImage(png);
     if (src == null) return png;
     var out = img.Image.from(src);
-    // a white background, like a finished picture
-    out = img.compositeImage(img.Image(width: out.width, height: out.height, numChannels: 4)..clear(img.ColorRgba8(250, 246, 236, 255)), out);
+    // on its own background, as the real AI is asked to keep it
+    out = img.compositeImage(
+        img.Image(width: out.width, height: out.height, numChannels: 4)
+          ..clear(img.ColorRgba8((background >> 16) & 0xFF, (background >> 8) & 0xFF, background & 0xFF, 255)),
+        out);
     switch (kind) {
       case 0:
         out = img.sepia(out, amount: 0.5);

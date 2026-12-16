@@ -7,7 +7,6 @@ import '../models/saved_session.dart';
 import '../services/drawing_store.dart';
 import '../widgets/paint_canvas.dart';
 import '../services/database_service.dart';
-import 'enhance_screen.dart';
 import 'gallery_screen.dart';
 import 'paint_screen.dart';
 
@@ -86,12 +85,23 @@ class _DrawScreenState extends State<DrawScreen> {
   }
 
   Future<void> _openRecent(SavedSession s) async {
-    if (await editFreeDrawing(context, s, store: _store) != null) {
-      if (mounted) {
+    // with its editable copy: strokes, layers, text...; without one (an
+    // older drawing): its picture, to paint over, saved back in its place
+    if (!await _store.exists(DrawingStore.nameFor(s.sessionTime))) {
+      if (!mounted) return;
+      if (await editAsPicture(context, s, 0) && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Saved to your Journal')));
       }
       await _loadRecent();
+      return;
     }
+    if (!mounted) return;
+    final saved = await editFreeDrawing(context, s, store: _store);
+    if (saved != null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Saved to your Journal')));
+    }
+    // always: it may have been saved along the way (its newest picture shows)
+    await _loadRecent();
   }
 
   Future<void> _loadDraft() async {
@@ -133,19 +143,16 @@ class _DrawScreenState extends State<DrawScreen> {
     } else {
       // saved to the Journal: keep it editable there; the draft is done
       if (result.canvas != null) {
-        await _store.save(DrawingStore.nameFor(id), result.canvas!, voiceNotes: result.voiceNotes, preview: result.display);
+        // (under the entry it was saved as, so it can be opened again from it)
+        await _store.save(DrawingStore.nameFor(result.savedAs ?? id), result.canvas!,
+            voiceNotes: result.voiceNotes, preview: result.display);
       }
       await _store.delete(DrawingStore.draft);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Saved to your Journal')),
         );
-        // AI enhance switched on: offered now (with Skip)
-        final saved = await DatabaseService().getSession(result.savedAs ?? id);
-        if (saved != null && mounted) {
-          // AI enhance used while drawing: not offered again
-          if (!result.enhanced) await offerEnhance(Navigator.of(context), [(saved, 0)]);
-        }
+        // (user: AI enhance only when its button is chosen, never offered by itself)
       }
     }
     await _loadDraft();

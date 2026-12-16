@@ -19,7 +19,7 @@ import { HttpsError, onCall, onRequest, CallableRequest } from "firebase-functio
 import { defineBoolean, defineInt, defineSecret, defineString } from "firebase-functions/params";
 import { logger } from "firebase-functions";
 import { Block, closestAspectRatio, GeminiError, interact, InteractionResult } from "./gemini";
-import { briefPrompt, Follow, imagePrompt, tweakPrompt } from "./prompts";
+import { briefPrompt, Follow, imagePrompt, styleOf, tweakBriefPrompt, tweakPrompt } from "./prompts";
 import { AiConfig, bundledConfig, contextText, imageInput, previousRule, previousRulesForApp } from "./context";
 import { applyGrant, Balances, balancesOf, Bucket, GrantKind, isFreeAccount, refundOne, spendOne, total } from "./ledger";
 import { actionFor, MONTHLY_ALLOWANCE, monthlyRefillDue, RcEvent } from "./revenuecat";
@@ -314,6 +314,7 @@ interface CreateData {
   audioMimeType?: string;
   text?: string;
   follow: Follow;
+  style?: string; // how it's rendered: handDrawn, painting, photographic, cartoon
   meditationId?: number; // -1 free drawing, -2 an AI image
   label?: string; // the drawing's name in its meditation, e.g. Feet, Before, After
   previousDrawing?: string; // base64 PNG: an earlier drawing it may follow on from
@@ -365,7 +366,7 @@ export const aiCreate = onCall(options, async (req: CallableRequest<CreateData>)
       input: imageInput({
         context,
         drawing,
-        prompt: imagePrompt(follow, brief),
+        prompt: imagePrompt(follow, brief, styleOf(d.style)),
         rule,
         previousDrawing: png(d.previousDrawing),
         previousAiImage: png(d.previousAiImage),
@@ -391,15 +392,19 @@ export const aiCreate = onCall(options, async (req: CallableRequest<CreateData>)
 
 interface TweakData {
   jobId: string;
-  instruction: string;
+  instruction?: string;
+  audio?: string; // base64 AAC: the change, spoken
+  audioMimeType?: string;
 }
 
 /** Changes one of the images made, keeping its context (1 credit). */
 export const aiTweak = onCall(options, async (req: CallableRequest<TweakData>) => {
   const user = userOf(req);
   const uid = user.uid;
-  const instruction = typeof req.data?.instruction === "string" ? req.data.instruction.trim().slice(0, MAX_TEXT) : "";
-  if (!instruction) throw new HttpsError("invalid-argument", "Say what should change");
+  const typed = typeof req.data?.instruction === "string" ? req.data.instruction.trim().slice(0, MAX_TEXT) : "";
+  const audio = typeof req.data?.audio === "string" && req.data.audio.length > 0 ? req.data.audio : undefined;
+  if (audio && audio.length > MAX_AUDIO_B64) throw new HttpsError("invalid-argument", "Voice note too long");
+  if (!typed && !audio) throw new HttpsError("invalid-argument", "Say what should change");
   const ref = db.collection("jobs").doc(String(req.data?.jobId ?? ""));
   const job = await ref.get();
   if (!job.exists || job.get("uid") !== uid) throw new HttpsError("not-found", "Unknown image");
@@ -409,6 +414,18 @@ export const aiTweak = onCall(options, async (req: CallableRequest<TweakData>) =
   if (!previous) throw new HttpsError("failed-precondition", "This image can't be changed further");
 
   return withCredit(user, "tweak", async () => {
+    // a spoken change: a text model listens and writes the instruction
+    let instruction = typed;
+    if (audio) {
+      const input: Block[] = [
+        { type: "text", text: tweakBriefPrompt(!!typed) },
+        { type: "audio", mime_type: req.data?.audioMimeType || "audio/aac", data: audio },
+        ...(typed ? [{ type: "text" as const, text: `Their written note: ${typed}` }] : []),
+      ];
+      instruction = (await interact(GEMINI_API_KEY.value(), { model: BRIEF_MODEL.value(), input }, fetcher)).text?.trim() ||
+        typed;
+      if (!instruction) throw new HttpsError("invalid-argument", "The voice note couldn't be understood");
+    }
     const result = await interact(GEMINI_API_KEY.value(), {
       model: IMAGE_MODEL.value(),
       previous_interaction_id: previous,
@@ -426,7 +443,7 @@ export const aiTweak = onCall(options, async (req: CallableRequest<TweakData>) =
       turns: ((job.get("turns") as number) ?? 1) + 1,
       createdAt: FieldValue.serverTimestamp(),
     });
-    return { jobId: next.id, ...out };
+    return { jobId: next.id, instruction: audio ? instruction : undefined, ...out };
   });
 });
 

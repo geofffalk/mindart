@@ -150,6 +150,7 @@ class DrawingStore {
       if (snap.base != null) 'base': {'file': 'base.png', 'rect': _rect(snap.base!.rect)},
       if (snap.enhanceOf != null) 'enhanceOf': [snap.enhanceOf!.$1, snap.enhanceOf!.$2],
       if (snap.ground != PaperGround.plain) 'ground': snap.ground.name,
+      if (snap.crop case final c?) 'crop': [c.left, c.top, c.right, c.bottom],
     };
     if (snap.base != null) await File('${tmp.path}/base.png').writeAsBytes(snap.base!.png);
     await File('${tmp.path}/doc.json').writeAsString(jsonEncode(doc));
@@ -260,6 +261,11 @@ class DrawingStore {
         base: base,
         enhanceOf: link == null ? null : (link[0] as int, link[1] as int),
         ground: PaperGround.values.asNameMap()[doc['ground']] ?? PaperGround.plain,
+        crop: switch (doc['crop']) {
+          [final num l, final num t, final num r, final num b] =>
+            Rect.fromLTRB(l.toDouble(), t.toDouble(), r.toDouble(), b.toDouble()),
+          _ => null,
+        },
         paths: paths,
         fills: fills,
         history: (doc['history'] as List).cast<String>(),

@@ -6,7 +6,9 @@ import '../services/settings_service.dart';
 import '../models/drawing_level.dart';
 import '../utils/drawing_image.dart';
 import 'package:flutter/material.dart';
+import '../config/flavor.dart';
 import '../config/theme.dart';
+import '../models/saved_session.dart';
 import '../models/brush_settings.dart';
 import '../services/database_service.dart';
 import '../widgets/paint_canvas.dart';
@@ -19,7 +21,6 @@ import '../widgets/voice_notes_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:typed_data';
 import '../services/ai_enhance_service.dart';
-import '../services/drawing_store.dart';
 import 'enhance_screen.dart';
 
 /// Paint screen for drawing during meditation
@@ -88,6 +89,10 @@ class PaintScreen extends StatefulWidget {
   /// Opens with eyes closed (the sheet dark, the finger felt).
   final bool startEyesClosed;
 
+  /// A picture to paint over (a Journal drawing with no editable copy:
+  /// a meditation's drawing, an AI image): it's the sheet's base.
+  final Uint8List? startFromImage;
+
   const PaintScreen({
     super.key,
     required this.meditationId,
@@ -103,6 +108,7 @@ class PaintScreen extends StatefulWidget {
     this.asksTitle = false,
     this.savedBefore = false,
     this.startEyesClosed = false,
+    this.startFromImage,
   });
 
   @override
@@ -155,6 +161,15 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
     }
     // Load each tool's saved settings
     _loadToolSettings();
+    final picture = widget.startFromImage;
+    if (picture != null && widget.initialCanvas == null) {
+      // once the sheet has its size
+      Future<void>.delayed(const Duration(milliseconds: 60), () async {
+        await _canvasKey.currentState?.paintOver(picture);
+        _changedSinceSave = false;
+        if (mounted) setState(() {});
+      });
+    }
     if (widget.startEyesClosed) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _closeEyes();
@@ -204,6 +219,67 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
     setState(() {});
   }
 
+  final _menuKey = GlobalKey();
+
+  // crop (Advanced): choose a frame on the sheet; Done keeps it
+  void _startCrop() {
+    _canvasKey.currentState?.startCrop();
+    setState(() {});
+  }
+
+  void _endCrop(void Function(PaintCanvasState c) how) {
+    final c = _canvasKey.currentState;
+    if (c == null) return;
+    how(c);
+    _changedSinceSave = true;
+    setState(() {});
+  }
+
+  /// While choosing the crop: Remove crop (if there is one), Cancel, Done.
+  Widget _cropBar() {
+    final c = _canvasKey.currentState!;
+    Widget pill(String label, VoidCallback onTap, {bool main = false}) => Material(
+          color: main ? AppTheme.accent : _paper.withValues(alpha: 0.95),
+          shape: StadiumBorder(side: BorderSide(color: _ink.withValues(alpha: main ? 0 : 0.25))),
+          child: InkWell(
+            customBorder: const StadiumBorder(),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+              child: Text(label,
+                  style: TextStyle(
+                      color: main ? Colors.white : _ink, fontSize: 14, fontWeight: FontWeight.w600)),
+            ),
+          ),
+        );
+    return Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
+      if (c.crop != null) pill('Remove crop', () => _endCrop((c) => c.removeCrop())),
+      pill('Cancel', () => _endCrop((c) => c.finishCrop(apply: false))),
+      pill('Done', () => _endCrop((c) => c.finishCrop(apply: true)), main: true),
+    ]);
+  }
+
+  /// How far the sheet is lifted now (it slides up while text is typed
+  /// behind the keyboard).
+  double _lifted = 0;
+
+  /// How far to lift the sheet: enough that the text being typed sits clear
+  /// above the keyboard (none when not typing).
+  double _sheetLift(BuildContext context) {
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final typing = _canvasKey.currentState?.typingRect;
+    if (keyboard <= 0 || typing == null) return 0;
+    final clearOf = MediaQuery.sizeOf(context).height - keyboard - 24;
+    // (its place before the lift: the rect is measured where it is now)
+    return math.max(0.0, typing.bottom + _lifted - clearOf);
+  }
+
+  void _closeMenu() {
+    if (!_menuOpen) return;
+    _menu.reverse();
+    setState(() {});
+  }
+
   void _fromMenu(VoidCallback action) {
     _menu.reverse();
     action();
@@ -219,12 +295,14 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
         selecting,
       ),
       (Icon(Icons.layers_outlined, size: 20, color: _ink), 'Layers', _openLayers, false),
+      (Icon(Icons.crop, size: 20, color: _ink), 'Crop', _startCrop, false),
       (_PaperSwatch(ground: _ground, size: 18, sheet: AppTheme.sheet, ink: _ink), 'Paper', _choosePaper, false),
       (Icon(Icons.visibility_off_outlined, size: 20, color: _ink), 'Eyes closed', _closeEyes, false),
     ];
     return AnimatedBuilder(
       animation: _menu,
       builder: (context, _) => Column(
+        key: _menuKey,
         crossAxisAlignment: CrossAxisAlignment.end,
         spacing: 8,
         children: [
@@ -722,7 +800,13 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
 
   /// Free drawings (named as they're saved), with AI enhance available:
   /// the AI enhance pill on the sheet.
-  bool get _offersEnhance => widget.asksTitle && AiEnhanceService.instance != null;
+  bool get _toolHasSheetButtons =>
+      const {BrushStyle.select, BrushStyle.text, BrushStyle.shape}.contains(_brushSettings.style);
+
+  /// AI enhance on the sheet: free drawings, and (Inner Lands, always) the
+  /// drawings made in a meditation, where the kept image becomes that step's
+  /// drawing, painted over from there.
+  bool get _offersEnhance => AiEnhanceService.instance != null && (widget.asksTitle || Flavor.isInnerLands);
 
   // Saved on this screen already (AI enhance saves without leaving):
   // the entry it went to and its name; later saves go there silently.
@@ -734,22 +818,15 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
   /// The first saved drawing (entry, 1-based index): every image kept here
   /// joins its AI entry as a version.
   (int, int)? _original;
-  /// The image kept last round, now painted over: the picture is a new
-  /// drawing ("... (continued)"), saved apart from the original, and the
-  /// image goes with it to the AI so the next one builds on it.
+  /// The image kept last round, now painted over: it's part of this
+  /// drawing (saved with it, under its own name: user, no "(continued)"
+  /// copies), and goes with it to the AI so the next one builds on it.
   Uint8List? _lastRound;
-  /// The "(continued)" entry, once saved: each round's picture replaces it.
-  int? _continuedAs;
 
   /// Where the next save goes: (title, sessionTime, new name?), or null if
   /// the person cancelled. Asks for the name only the first time.
   Future<(String?, int)?> _saveTarget() async {
     if (_savedAs != null) return (_savedTitle, _savedAs!);
-    if (_lastRound != null && _savedTitle != null) {
-      // painted over an AI image: a new entry beside the original
-      final name = _baseTitle!.endsWith(' (continued)') ? _baseTitle! : '$_baseTitle (continued)';
-      return (name, DateTime.now().millisecondsSinceEpoch);
-    }
     if (!widget.asksTitle) return (null, widget.sessionTime);
     // a free drawing is named as it's saved
     _canvasKey.currentState?.finishEditing();
@@ -771,8 +848,6 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
   /// The name shown at the top: the one it was saved under here, once named.
   String? get _shownName => _savedTitle ?? widget.drawingName;
 
-  /// The name chosen first (before any "(continued)").
-  String? _baseTitle;
 
   /// The drawing as it stands, with its link to the original drawing when
   /// it's painted over an AI image (so a later visit carries on the rounds).
@@ -804,10 +879,8 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
       updateTitle: title != null,
     );
     if (title != null) {
-      _baseTitle ??= title;
       _savedTitle = title;
       _savedAs = sessionTime;
-      if (_lastRound != null) _continuedAs = sessionTime;
     }
     _changedSinceSave = false;
     return (imageData, sessionTime);
@@ -856,39 +929,46 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Draw something first')));
       return;
     }
+    // (user: no saving or naming first; the image kept comes back onto the
+    // sheet, and is saved with the drawing, under its name, when it's saved)
+    return _enhanceHere();
+  }
+
+  /// AI enhance from the sheet: the drawing as it is now (nothing saved:
+  /// in a meditation, the meditation saves it when it ends; a free drawing,
+  /// when it's saved), enhanced; the image kept is painted over from here,
+  /// and is saved as (part of) this drawing, under its own name (in a
+  /// meditation: this step's drawing, so it's in the review too).
+  Future<void> _enhanceHere() async {
     _busy = true;
-    (Uint8List, int)? saved;
+    Uint8List? png;
     try {
-      saved = await _saveDrawing();
-      if (saved != null) {
-        // its editable copy too, so it can be reopened from the Journal
-        final snap = _snap();
-        if (snap != null) {
-          await DrawingStore().save(DrawingStore.nameFor(saved.$2), snap,
-              voiceNotes: _voiceNotes, preview: await extractDrawing(saved.$1));
-        }
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error saving: $e')));
-      }
-      saved = null;
+      png = await _canvasKey.currentState?.export();
     } finally {
       _busy = false;
-      if (mounted) setState(() => _isSaving = false);
     }
-    if (saved == null || !mounted) return;
-    final session = await _databaseService.getSession(saved.$2);
-    if (session == null || !mounted) return;
-    _original ??= (saved.$2, 1);
-    final outcome = await openEnhanceFor(context, session, 0, linkTo: _original, lastRound: _lastRound);
+    if (png == null || !mounted) return;
+    final i = math.max(0, widget.drawingIndex - 1);
+    final drawings = List<Uint8List?>.filled(i + 1, null)..[i] = png;
+    final labels = List<String?>.filled(i + 1, null)..[i] = widget.drawingName;
+    final notes = List<List<Uint8List>>.generate(i + 1, (k) => k == i ? List.of(_voiceNotes) : const []);
+    final session = SavedSession(
+      meditationId: widget.meditationId,
+      meditationTitle: widget.meditationTitle,
+      sessionTime: widget.sessionTime,
+      drawings: drawings,
+      drawingLabels: labels,
+      voiceNotes: notes,
+    );
+    final outcome = await openEnhanceFor(context, session, i, lastRound: _lastRound, keepsToJournal: false);
     if (!mounted || outcome == null) return;
     _enhanced = true;
+    // voice notes recorded there belong to this drawing
+    if (outcome.notes.isNotEmpty) setState(() => _voiceNotes.addAll(outcome.notes));
     final image = outcome.image;
     if (image == null) return;
-    // paint over the kept image from here: a new drawing beside the original
     _lastRound = image;
-    _savedAs = _continuedAs; // null the first time: a new entry, named "... (continued)"
+    _changedSinceSave = true;
     await _canvasKey.currentState?.paintOver(image);
     if (mounted) setState(() {});
   }
@@ -1179,7 +1259,12 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             child: _isSaving
                 ? const SizedBox(width: 72, height: 18, child: Center(child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))))
-                : const Text('AI enhance', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700, letterSpacing: 0.2)),
+                // (user: the sparkle, to the left of the words)
+                : const Row(mainAxisSize: MainAxisSize.min, spacing: 6, children: [
+                    Icon(Icons.auto_awesome, size: 16, color: Colors.white),
+                    Text('AI enhance',
+                        style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700, letterSpacing: 0.2)),
+                  ]),
           ),
         ),
       );
@@ -1194,6 +1279,14 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
       canPop: !widget.keepsDraft,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _close();
+      },
+      // the overflow open: a tap elsewhere (toolbar, top bar) also closes it
+      child: Listener(
+      onPointerDown: (e) {
+        if (!_menuOpen) return;
+        final box = _menuKey.currentContext?.findRenderObject() as RenderBox?;
+        final hit = box != null && (box.localToGlobal(Offset.zero) & box.size).contains(e.position);
+        if (!hit) _closeMenu();
       },
       child: DecoratedBox(
       decoration: BoxDecoration(color: _chrome),
@@ -1250,8 +1343,18 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
       ),
       body: Stack(
         children: [
-          // the drawing sheet, lying on the textured paper
+          // the drawing sheet, lying on the textured paper; while text is
+          // typed behind the keyboard, it slides up until the text is clear
+          // of it, and back down after
           Positioned.fill(
+            child: TweenAnimationBuilder<double>(
+            tween: Tween(end: _sheetLift(context)),
+            duration: const Duration(milliseconds: 280),
+            curve: Curves.easeOutCubic,
+            builder: (context, lift, child) {
+              _lifted = lift;
+              return Transform.translate(offset: Offset(0, -lift), child: child);
+            },
             child: Padding(
               // landscape: tools down the right-hand side, so the sheet
               // keeps the full height
@@ -1303,12 +1406,14 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
                       ),
                       // eyes closed: the marks are made, unseen
                       if (_eyesClosed) Positioned.fill(child: _eyesClosedCover()),
-                      // AI enhance (free drawings) and Eyes closed, in a row at
-                      // the top left of the sheet; in landscape below the name
-                      // (not with Select, Text or Shape: their own buttons
-                      // appear on the sheet, and must not be hidden behind these)
-                      if (!_eyesClosed &&
-                          !const {BrushStyle.select, BrushStyle.text, BrushStyle.shape}.contains(_brushSettings.style))
+                      // AI enhance, Eyes closed and Paper, in a row at the top
+                      // left of the sheet; in landscape below the name. AI
+                      // enhance is always there (user); the other two not with
+                      // Select, Text or Shape (their own buttons appear on the
+                      // sheet, and mustn't be hidden behind these)
+                      if (_canvasKey.currentState?.cropping ?? false)
+                        Positioned(top: 8, left: 8, right: 8, child: _cropBar()),
+                      if (!_eyesClosed && !(_canvasKey.currentState?.cropping ?? false))
                         Positioned(
                           top: landscape && _shownName != null ? 34 : 8,
                           left: 8,
@@ -1320,13 +1425,23 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
                             children: [
                               if (_offersEnhance) _enhancePill(),
                               // (Advanced: these two are in the corner menu)
-                              if (!_advanced) _eyesClosedButton(),
-                              if (!_advanced) _paperButton(),
+                              if (!_advanced && !_toolHasSheetButtons) _eyesClosedButton(),
+                              if (!_advanced && !_toolHasSheetButtons) _paperButton(),
                             ],
                           ),
                         ),
+                      // the overflow open: a tap anywhere else on the sheet just
+                      // closes it (no stray mark)
+                      if (_menuOpen)
+                        Positioned.fill(
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: _closeMenu,
+                            onPanStart: (_) => _closeMenu(),
+                          ),
+                        ),
                       // Advanced: the lasso and the layers, at the canvas's corner
-                      if (_advanced && !_eyesClosed)
+                      if (_advanced && !_eyesClosed && !(_canvasKey.currentState?.cropping ?? false))
                         Positioned(
                           top: 8,
                           right: 8,
@@ -1363,6 +1478,7 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
                   ),
                 ),
               ),
+            ),
             ),
           ),
           // landscape: close / undo / clear / save down the right side, and the
@@ -1411,6 +1527,7 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
         ],
       ),
       ),
+    ),
     ),
     );
   }

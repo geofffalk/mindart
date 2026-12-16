@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 // Advanced: layers (visibility, opacity, separate erasing, masks) and the
 // lasso (select, move, scale, recolour, delete, undo), saved and reopened.
 import 'dart:io';
@@ -168,6 +170,13 @@ void main() {
     for (final item in ['Select', 'Layers', 'Paper', 'Eyes closed']) {
       expect(find.text(item), findsOneWidget, reason: item);
     }
+    // a tap anywhere else closes it again
+    final sheet = tester.getRect(find.byType(PaintCanvas));
+    await tester.tapAt(sheet.bottomLeft + const Offset(40, -40));
+    await tester.pumpAndSettle();
+    expect(find.text('Layers'), findsNothing, reason: 'closed by a tap elsewhere');
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Layers'));
     await tester.pumpAndSettle();
     expect(find.text('New layer'), findsOneWidget);
@@ -287,5 +296,45 @@ void main() {
     final c = (await at(tester, st, Offset(r.width / 2, r.height / 2)))!;
     expect(c.r, greaterThan(0.7));
     expect(c.b, lessThan(0.4));
+  });
+
+  testWidgets('Crop: chosen from More, kept, saved cropped, and removable', (tester) async {
+    final (st, r) = await open(tester);
+    await stroke(tester, r.center - const Offset(150, 100), const Offset(300, 200), size: 20);
+    final before = await tester.runAsync(() => st.export());
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Crop'));
+    await tester.pumpAndSettle();
+    expect(st.cropping, isTrue);
+    expect(find.text('Done'), findsOneWidget);
+    // drag the frame's right edge well in
+    final frameWidth = st.debugCropDraft!.width;
+    final frame = Rect.fromPoints(st.debugToScreen(st.debugCropDraft!.topLeft), st.debugToScreen(st.debugCropDraft!.bottomRight));
+    await tester.dragFrom(Offset(frame.right - 4, frame.center.dy), const Offset(-150, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(st.cropping, isFalse);
+    expect(st.crop, isNotNull);
+    expect(st.snapshot()!.crop, st.crop, reason: 'kept with the drawing');
+    expect(st.crop!.width, lessThan(frameWidth - 40), reason: 'the edge dragged in');
+    final after = await tester.runAsync(() => st.export());
+    Future<Size> sizeOf(Uint8List png) async {
+      final codec = await ui.instantiateImageCodec(png);
+      final f = await codec.getNextFrame();
+      return Size(f.image.width.toDouble(), f.image.height.toDouble());
+    }
+    final a = await tester.runAsync(() => sizeOf(after!));
+    expect(a!.width / a.height, closeTo(st.crop!.width / st.crop!.height, 0.02), reason: 'saved as the crop');
+    expect(before, isNotNull);
+    // and removed again
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Crop'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove crop'));
+    await tester.pumpAndSettle();
+    expect(st.crop, isNull);
   });
 }

@@ -77,7 +77,7 @@ void main() {
   for (final (free, innerLands) in [(true, true), (false, true), (true, false)]) {
     testWidgets(
         '${innerLands ? 'Inner Lands' : 'Mind Art'}: a ${free ? 'free drawing' : 'meditation'} entry '
-        '${free && innerLands ? 'can' : 'cannot'} be edited', (tester) async {
+        '${innerLands ? 'can' : 'cannot'} be edited', (tester) async {
       Flavor.debugOverride = innerLands ? AppFlavor.innerlands : AppFlavor.mindart;
       addTearDown(() => Flavor.debugOverride = null);
       final png = Uint8List.fromList(const [
@@ -97,7 +97,8 @@ void main() {
         home: SessionDetailScreen(session: session, visualTheme: AppVisualTheme.pencil),
       ));
       await tester.pump();
-      expect(find.byTooltip('Edit'), free && innerLands ? findsOneWidget : findsNothing);
+      // (user: in Inner Lands any drawing can be opened in the drawing screen)
+      expect(find.byTooltip('Edit'), innerLands ? findsOneWidget : findsNothing);
     });
   }
 
@@ -262,5 +263,35 @@ void main() {
     await tester.pump();
     expect(find.text('Morning calm'), findsOneWidget);
     expect(find.text('1 of 1'), findsNothing);
+  });
+
+  testWidgets('a drawing and the AI image made from it are one entry, swiped through', (tester) async {
+    Flavor.debugOverride = AppFlavor.innerlands;
+    addTearDown(() => Flavor.debugOverride = null);
+    final png = Uint8List.fromList(const [
+      0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52,
+      0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4,
+      0x89, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9C, 0x63, 0x60, 0x00, 0x02, 0x00,
+      0x00, 0x05, 0x00, 0x01, 0xE9, 0xFA, 0xDC, 0xD8, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44,
+      0xAE, 0x42, 0x60, 0x82,
+    ]);
+    final drawing = SavedSession(
+        meditationId: SavedSession.freeDrawingId, meditationTitle: 'Snails', sessionTime: 1, drawings: [png]);
+    final ai = SavedSession(
+        meditationId: SavedSession.aiImageId,
+        meditationTitle: 'Snails',
+        sessionTime: 2,
+        drawings: [png],
+        sourceSessionTime: 1,
+        sourceDrawingIndex: 1);
+    await tester.pumpWidget(MaterialApp(
+      home: SessionDetailScreen(session: drawing, versions: [ai], visualTheme: AppVisualTheme.blueNeon),
+    ));
+    await tester.pump();
+    expect(find.text('1 of 2'), findsOneWidget);
+    await tester.drag(find.byType(PageView), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('2 of 2'), findsOneWidget);
+    expect(find.text('AI image'), findsOneWidget);
   });
 }
