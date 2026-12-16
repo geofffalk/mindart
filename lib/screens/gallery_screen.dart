@@ -5,8 +5,6 @@ import 'package:share_plus/share_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'dart:io';
 import 'paint_screen.dart';
-import 'enhance_screen.dart';
-import '../services/ai_enhance_service.dart';
 import '../services/drawing_store.dart';
 import '../config/theme.dart';
 import '../models/saved_session.dart';
@@ -331,23 +329,6 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
     return pages.isEmpty ? null : pages[_page.clamp(0, pages.length - 1)];
   }
 
-  /// AI enhance for the picture on show: the image kept joins this entry
-  /// (shown as its last page).
-  Future<void> _enhance(BuildContext context) async {
-    final page = _onShow;
-    if (page == null) return;
-    final saved = await openEnhance(context, page.$1, page.$2);
-    if (saved == null || !context.mounted) return;
-    final made = await DatabaseService().getSession(saved);
-    if (made == null || !mounted) return;
-    setState(() => _versions.add(made));
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_pageCtrl.hasClients) {
-        _pageCtrl.animateToPage(_pages.length - 1, duration: const Duration(milliseconds: 400), curve: Curves.easeOut);
-      }
-    });
-  }
-
   /// 13/12/2026, as the Journal shows dates.
   static String _dmy(DateTime d) =>
       '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
@@ -383,12 +364,7 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
         actions: [
           // a free drawing (from the Draw tab) can be edited again;
           // meditation drawings never can, once their meditation is over
-          if (AiEnhanceService.instance != null && pages.isNotEmpty)
-            IconButton(
-              tooltip: 'Enhance with AI',
-              icon: const Icon(Icons.auto_awesome_outlined),
-              onPressed: () => _enhance(context),
-            ),
+          // (no AI enhance button here: it's on the drawing screen, after Edit)
           // Builder: the share sheet is anchored to this button (iOS needs it)
           Builder(
             builder: (buttonContext) => IconButton(

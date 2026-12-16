@@ -19,7 +19,7 @@ import { HttpsError, onCall, onRequest, CallableRequest } from "firebase-functio
 import { defineBoolean, defineInt, defineSecret, defineString } from "firebase-functions/params";
 import { logger } from "firebase-functions";
 import { Block, closestAspectRatio, GeminiError, interact, InteractionResult } from "./gemini";
-import { briefPrompt, Follow, imagePrompt, styleOf, tweakBriefPrompt, tweakPrompt } from "./prompts";
+import { briefPrompt, figureOf, Follow, imagePrompt, styleOf, tweakBriefPrompt, tweakPrompt } from "./prompts";
 import { AiConfig, bundledConfig, contextText, imageInput, previousRule, previousRulesForApp } from "./context";
 import { applyGrant, Balances, balancesOf, Bucket, GrantKind, isFreeAccount, refundOne, spendOne, total } from "./ledger";
 import { actionFor, MONTHLY_ALLOWANCE, monthlyRefillDue, RcEvent } from "./revenuecat";
@@ -315,6 +315,7 @@ interface CreateData {
   text?: string;
   follow: Follow;
   style?: string; // how it's rendered: handDrawn, painting, photographic, cartoon
+  figure?: string; // the body figure they use in the app: woman or man
   meditationId?: number; // -1 free drawing, -2 an AI image
   label?: string; // the drawing's name in its meditation, e.g. Feet, Before, After
   previousDrawing?: string; // base64 PNG: an earlier drawing it may follow on from
@@ -366,7 +367,7 @@ export const aiCreate = onCall(options, async (req: CallableRequest<CreateData>)
       input: imageInput({
         context,
         drawing,
-        prompt: imagePrompt(follow, brief, styleOf(d.style)),
+        prompt: imagePrompt(follow, brief, styleOf(d.style), figureOf(d.figure)),
         rule,
         previousDrawing: png(d.previousDrawing),
         previousAiImage: png(d.previousAiImage),

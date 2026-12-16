@@ -61,7 +61,13 @@ class AiRequest {
   /// How it's rendered.
   final RenderStyle style;
 
+  /// The body figure the person uses in the app ('woman' or 'man'): if the
+  /// picture shows one central person, it's probably them, so the AI shows
+  /// them so (user: it was getting their gender wrong). Null: not said.
+  final String? figure;
+
   const AiRequest({
+    this.figure,
     this.style = RenderStyle.handDrawn,
     this.background = 0xFFFFFFFF,
     required this.drawing,
@@ -458,6 +464,7 @@ class FirebaseAiEnhanceService implements AiEnhanceService {
       if (r.text != null && r.text!.trim().isNotEmpty) 'text': r.text!.trim(),
       'follow': r.follow.name,
       'style': r.style.name,
+      if (r.figure != null) 'figure': r.figure,
       if (r.meditationId != null) 'meditationId': r.meditationId,
       if (r.label != null) 'label': r.label,
       if (previousDrawing != null) 'previousDrawing': previousDrawing,

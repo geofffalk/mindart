@@ -35,7 +35,14 @@ export function briefPrompt(voiceNotes: number, hasText: boolean): string {
 }
 
 /** The image request, for the drawing with an optional brief. */
-export function imagePrompt(follow: Follow, brief?: string, style: Style = "handDrawn"): string {
+/** The body figure the person uses in the app, if known. */
+export type Figure = "woman" | "man";
+
+export function figureOf(v: unknown): Figure | undefined {
+  return v === "woman" || v === "man" ? v : undefined;
+}
+
+export function imagePrompt(follow: Follow, brief?: string, style: Style = "handDrawn", figure?: Figure): string {
   const how = follow === "closely"
     ? "Follow the drawing closely: keep its composition, every shape and line where it is, its proportions and " +
       "the colours chosen. Refine and render it as a finished artwork without adding, removing or moving elements " +
@@ -59,6 +66,12 @@ export function imagePrompt(follow: Follow, brief?: string, style: Style = "hand
       "cheerful or darker in mood than they made it, and don't add symbols or elements they didn't draw " +
       "unless they ask.",
     brief ? `What they want: ${brief}` : "",
+    // (user: the AI was getting their gender wrong)
+    figure
+      ? `The person who made it uses a ${figure === "woman" ? "female" : "male"} figure for themselves in the ` +
+        "app. If the picture shows one central person, it is probably them: show that person as a " +
+        `${figure} unless the drawing or what they say clearly shows otherwise.`
+      : "",
     "No words or lettering in the image unless asked for.",
   ].filter(Boolean).join("\n\n");
 }

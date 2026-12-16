@@ -328,6 +328,8 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
       lastRound: widget.lastRound,
       // the drawing on its own sheet (not white): its background is kept
       background: AppTheme.sheet.toARGB32(),
+      // the figure they use: a central person is probably them
+      figure: SettingsService().getGender(),
     );
     _run(() => _ai.create(request), 'Creating your image');
   }

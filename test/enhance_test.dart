@@ -135,6 +135,7 @@ void main() {
     expect(ai.requests.single.follow, FollowDrawing.closely);
     expect(ai.requests.single.style, RenderStyle.cartoon);
     expect(ai.requests.single.background, isNot(0xFFFFFFFF), reason: 'on its own sheet, not white');
+    expect(['woman', 'man'], contains(ai.requests.single.figure), reason: 'the figure they use goes with it');
     expect(ai.requests.single.text, 'a heron at dawn');
     expect(ai.requests.single.voiceNotes, [voice, voice2]); // all notes, by default
     expect(find.text('Keep'), findsOneWidget);

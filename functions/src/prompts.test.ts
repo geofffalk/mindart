@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { briefPrompt, imagePrompt, styleOf, tweakBriefPrompt, tweakPrompt } from "./prompts";
+import { briefPrompt, figureOf, imagePrompt, styleOf, tweakBriefPrompt, tweakPrompt } from "./prompts";
 
 test("the image keeps the colours they chose, followed closely or loosely", () => {
   for (const follow of ["closely", "loosely"] as const) {
@@ -26,4 +26,12 @@ test("the chosen rendering style, hand-drawn by default", () => {
   assert.match(imagePrompt("closely"), /hand-drawn artwork/);
   assert.equal(styleOf("painting"), "painting");
   assert.equal(styleOf("nonsense"), "handDrawn");
+});
+
+test("a central person is shown as the gender of the figure they use", () => {
+  assert.match(imagePrompt("closely", undefined, "painting", "woman"), /show that person as a woman/);
+  assert.match(imagePrompt("closely", undefined, "painting", "man"), /uses a male figure/);
+  assert.doesNotMatch(imagePrompt("closely"), /figure for themselves/);
+  assert.equal(figureOf("man"), "man");
+  assert.equal(figureOf("other"), undefined);
 });
