@@ -865,6 +865,17 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
           sphere: _glassSphere,
           sphereRadius: _glassSphereRadius,
           sphereLevel: _sphereLevel,
+          // roots from the soles, growing over the step (or grown)
+          rootsOf: _stepLook.roots == null
+              ? null
+              : () {
+                  final grow = _stepLook.roots?.growSeconds;
+                  return grow == null ? 1.0 : (_segmentElapsed / grow).clamp(0.0, 1.0);
+                },
+          rootsColours: _stepLook.roots?.colours ?? const RootsLook().colours,
+          tendrilColours: _stepLook.roots?.tendrils,
+          // (paper roots go down into the ground: more room than the glass figure's)
+          roomBelow: _look.roomBelow > 0 ? 0.32 : 0,
           // Colour Breathing: the breath carries the soothing colour in
           breath: _stepLook.breath != null && _glassSphere != null
               ? BreathFlow(

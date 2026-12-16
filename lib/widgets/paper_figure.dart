@@ -54,6 +54,16 @@ class PaperFigure extends StatefulWidget {
   /// out as on the glass figure, seen from the front), painted wet.
   final BreathFlow? breath;
 
+  /// Roots: grown so far (0..1), from the soles down into the ground; null =
+  /// none. Drawn as brush-and-ink roots below the horizon.
+  final double? Function()? rootsOf;
+  final List<Color> rootsColours;
+  /// Pale watercolour seeping in from the far ends of the ground line to the
+  /// roots' tips (null: none).
+  final List<Color>? tendrilColours;
+  /// Room below the feet (a fraction of the figure's height), for the roots.
+  final double roomBelow;
+
   const PaperFigure({
     super.key,
     required this.who,
@@ -77,6 +87,10 @@ class PaperFigure extends StatefulWidget {
     this.ground = false,
     this.groundLevel = 0.965,
     this.breath,
+    this.rootsOf,
+    this.rootsColours = const [Color(0xFFFFB45A), Color(0xFFC8783A)],
+    this.tendrilColours,
+    this.roomBelow = 0,
   });
 
   static const frame = Size(580, 756);
@@ -216,8 +230,10 @@ class _PaperFigureState extends State<PaperFigure> with TickerProviderStateMixin
 
   Offset _toFrame(Offset local) {
     final size = context.size ?? PaperFigure.frame;
-    final k = math.min(size.width / PaperFigure.frame.width, size.height / PaperFigure.frame.height);
-    final dx = (size.width - PaperFigure.frame.width * k) / 2, dy = (size.height - PaperFigure.frame.height * k) / 2;
+    // the figure at the top of its box (with any room below it for roots)
+    final fullH = PaperFigure.frame.height * (1 + widget.roomBelow);
+    final k = math.min(size.width / PaperFigure.frame.width, size.height / fullH);
+    final dx = (size.width - PaperFigure.frame.width * k) / 2, dy = (size.height - fullH * k) / 2;
     return Offset((local.dx - dx) / k, (local.dy - dy) / k);
   }
 
@@ -301,9 +317,32 @@ class _PaperFigureState extends State<PaperFigure> with TickerProviderStateMixin
       onPointerCancel: _up,
       child: Center(
         child: AspectRatio(
-          aspectRatio: PaperFigure.frame.width / PaperFigure.frame.height,
-          // one layer: the wash multiplies onto the paper under it
-          child: Stack(
+          aspectRatio: PaperFigure.frame.width / (PaperFigure.frame.height * (1 + widget.roomBelow)),
+          child: LayoutBuilder(builder: (context, box) => Stack(children: [
+            // the roots, under the ground (behind the horizon line)
+            if (widget.rootsOf != null)
+              Positioned.fill(
+                child: CustomPaint(
+                  painter: _RootsPainter(_time, widget.rootsOf!, widget.rootsColours, widget.tendrilColours,
+                      widget.groundLevel, widget.who),
+                ),
+              ),
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              height: box.maxWidth * PaperFigure.frame.height / PaperFigure.frame.width,
+              child: _figure(ready, pools),
+            ),
+          ])),
+        ),
+      ),
+    );
+  }
+
+  /// The figure, its wash and the horizon, in the 580 x 756 frame.
+  Widget _figure(bool ready, List<(Offset, double, Color, int)> pools) {
+    return Stack(
             fit: StackFit.expand,
             children: [
               // the horizon first: the figure's paper-white body covers it
@@ -340,11 +379,134 @@ class _PaperFigureState extends State<PaperFigure> with TickerProviderStateMixin
                   ),
                 ),
             ],
-          ),
-        ),
-      ),
     );
   }
+}
+
+/// Roots on paper: brush-and-ink roots branching down and out from each
+/// sole into the ground, generation by generation as they grow, tapering,
+/// the ink bleeding softly into the paper; pale watercolour seeping in from
+/// the far ends of the ground line to meet the outermost tips.
+class _RootsPainter extends CustomPainter {
+  final ValueNotifier<double> time;
+  final double? Function() progressOf;
+  final List<Color> colours;
+  final List<Color>? tendrils;
+  final double groundLevel;
+  final String who;
+  _RootsPainter(this.time, this.progressOf, this.colours, this.tendrils, this.groundLevel, this.who) : super(repaint: time);
+
+  static const _generations = 4;
+  static final _trees = <String, List<List<(Offset, Offset, int)>>>{};
+
+  /// (from, to, side) per generation, in the frame (fixed: every time alike).
+  static List<List<(Offset, Offset, int)>> _tree(String who) => _trees.putIfAbsent(who, () {
+        final rnd = math.Random(5);
+        final gens = <List<(Offset, Offset, int)>>[for (var i = 0; i < _generations; i++) []];
+        void grow(Offset from, double angle, double length, int g, int side) {
+          final to = from + Offset(math.cos(angle), math.sin(angle)) * length;
+          gens[g].add((from, to, side));
+          if (g == _generations - 1) return;
+          for (var i = 0; i < 2; i++) {
+            final turn = (i == 0 ? -1 : 1) * (0.25 + 0.35 * rnd.nextDouble());
+            // keep growing down and outwards, never back up
+            final a = (angle + turn).clamp(0.12, math.pi - 0.12);
+            grow(to, a, length * (0.62 + 0.14 * rnd.nextDouble()), g + 1, side);
+          }
+        }
+
+        final soles = who == 'man' ? [(242.0, -1), (338.0, 1)] : [(250.0, -1), (330.0, 1)];
+        for (final (x, side) in soles) {
+          final from = Offset(x, 744);
+          // spread wide, favouring the outer side; one going straight down
+          for (final deg in [100.0, 122.0, 146.0, 168.0]) {
+            final d = side < 0 ? deg : 180 - deg;
+            grow(from, d * math.pi / 180, 70 + 22 * rnd.nextDouble(), 0, side);
+          }
+        }
+        return gens;
+      });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final progress = (progressOf() ?? 0).clamp(0.0, 1.0);
+    if (progress <= 0) return;
+    final k = size.width / PaperFigure.frame.width;
+    final tree = _tree(who);
+    final ink = Color.lerp(colours.last, const Color(0xFF3A2A1E), 0.6)!;
+    final reach = progress * _generations;
+    // the outermost tips (for the tendrils to meet)
+    final tips = <int, Offset>{};
+    for (var g = 0; g < tree.length; g++) {
+      final t = (reach - g).clamp(0.0, 1.0);
+      if (t <= 0) break;
+      final w = 6.5 * math.pow(0.6, g) * k;
+      final bleed = Path(), core = Path();
+      for (final (from, to, side) in tree[g]) {
+        final end = Offset.lerp(from, to, t)!;
+        // a little wander, like a brush
+        final mid = Offset.lerp(from, end, 0.5)! + Offset(math.sin(from.dx * 0.07) * 3, math.cos(from.dy * 0.05) * 2);
+        for (final p in [bleed, core]) {
+          p.moveTo(from.dx * k, from.dy * k);
+          p.quadraticBezierTo(mid.dx * k, mid.dy * k, end.dx * k, end.dy * k);
+        }
+        if (g == tree.length - 1 || t < 1) {
+          final best = tips[side];
+          if (best == null || (end.dx - 290).abs() > (best.dx - 290).abs()) tips[side] = end;
+        }
+      }
+      // the ink bleeding into the paper, then the stroke itself
+      canvas.drawPath(bleed, Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = w * 2.6
+        ..color = ink.withValues(alpha: 0.18)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, w * 1.2)
+        ..blendMode = BlendMode.multiply);
+      canvas.drawPath(core, Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = w
+        ..color = ink.withValues(alpha: 0.85)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, math.max(0.4, w * 0.15))
+        ..blendMode = BlendMode.multiply);
+    }
+    // pale watercolour seeping in from the far ends of the ground to the tips
+    final tc = tendrils;
+    if (tc != null) {
+      final ground = groundLevel * PaperFigure.frame.height;
+      final c = tc.first;
+      for (final side in [-1, 1]) {
+        final tip = tips[side];
+        if (tip == null) continue;
+        final start = Offset(side < 0 ? 0 : PaperFigure.frame.width, ground + 6);
+        final end = Offset.lerp(start, tip, _ease(progress))!;
+        final ctrl = Offset((start.dx + end.dx) / 2, math.max(start.dy, end.dy) + 18);
+        final path = Path()
+          ..moveTo(start.dx * k, start.dy * k)
+          ..quadraticBezierTo(ctrl.dx * k, ctrl.dy * k, end.dx * k, end.dy * k);
+        canvas.drawPath(path, Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = 22 * k
+          ..color = c.withValues(alpha: 0.28)
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, 9 * k)
+          ..blendMode = BlendMode.multiply);
+        // where they meet, the tip takes the colour
+        if (progress > 0.85) {
+          canvas.drawCircle(end * k, 9 * k, Paint()
+            ..color = c.withValues(alpha: 0.4 * ((progress - 0.85) / 0.15))
+            ..maskFilter = MaskFilter.blur(BlurStyle.normal, 6 * k)
+            ..blendMode = BlendMode.multiply);
+        }
+      }
+    }
+  }
+
+  static double _ease(double t) => 1 - math.pow(1 - t, 2).toDouble();
+
+  @override
+  bool shouldRepaint(_RootsPainter old) => true;
 }
 
 class _WashPainter extends CustomPainter {
