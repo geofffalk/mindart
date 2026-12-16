@@ -150,12 +150,20 @@ class _HorizonSceneState extends State<HorizonScene> with TickerProviderStateMix
   /// burst into a nebula (0..1), [secs] after it began.
   static const _riseFor = 2.8, _burstFor = 6.0;
   (double, double) _releasePhase(int i) {
+    final (rise, burst, _) = _releaseTimes(i);
+    return (rise, burst);
+  }
+
+  /// As [_releasePhase], with the seconds since its nebula finished
+  /// bursting (it lives on: sparkling, glowing, then fading away).
+  (double, double, double) _releaseTimes(int i) {
     final r = _releasedAt;
-    if (r == null) return (0, 0);
+    if (r == null) return (0, 0, 0);
     final t = _time - r - i * 0.9; // one after the other
     final rise = Curves.easeInOutCubic.transform((t / _riseFor).clamp(0.0, 1.0));
     final burst = ((t - _riseFor) / _burstFor).clamp(0.0, 1.0);
-    return (rise, burst);
+    final after = math.max(0.0, t - _riseFor - _burstFor);
+    return (rise, burst, after);
   }
 
   /// Where drawing [i] becomes a nebula: up in the sky, spread across.
@@ -214,7 +222,7 @@ class _HorizonSceneState extends State<HorizonScene> with TickerProviderStateMix
               ], widget.horizon * h, [
                 for (final i in order)
                   if (_releasePhase(i).$2 > 0 && _specks[i] != null)
-                    (_specks[i]!, _place(i, n, w, h), _releasePhase(i).$2),
+                    (_specks[i]!, _place(i, n, w, h), _releasePhase(i).$2, _releaseTimes(i).$3),
               ], _time),
               painter: _ScenePainter(
                 horizon: widget.horizon,
@@ -283,14 +291,19 @@ class _Speck {
 class _DrawingsPainter extends CustomPainter {
   final List<(ui.Image, (Offset, double), double, double)> spheres; // image, place, opacity, risen
   final double horizonY;
-  final List<(List<_Speck>, (Offset, double), double)> nebulae; // specks, where, how far burst
+  final List<(List<_Speck>, (Offset, double), double, double)> nebulae; // specks, where, how far burst, s since
   final double time;
   _DrawingsPainter(this.spheres, this.horizonY, this.nebulae, this.time);
 
   @override
   void paint(Canvas canvas, Size size) {
-    for (final (specks, (c, r), burst) in nebulae) {
-      final spread = Curves.easeOutCubic.transform(burst);
+    for (final (specks, (c, r), burst, after) in nebulae) {
+      // after bursting it lives on for a while: still swelling a little,
+      // glowing and sparkling, then thinning and fading away (gone by ~35 s)
+      final life = 1 - Curves.easeInOut.transform(((after - 6) / 28).clamp(0.0, 1.0));
+      if (life <= 0.001) continue;
+      final spread = Curves.easeOutCubic.transform(burst) * (1 + 0.25 * (after / 34).clamp(0.0, 1.0));
+      final breathe = 0.85 + 0.15 * math.sin(time * 0.8 + c.dx * 0.01);
       // a flash as it bursts
       if (burst < 0.25) {
         final f = 1 - burst / 0.25;
@@ -321,14 +334,15 @@ class _DrawingsPainter extends CustomPainter {
           Paint()
             ..blendMode = BlendMode.plus
             ..shader = RadialGradient(colors: [
-              avg.withValues(alpha: 0.16 * math.min(1.0, burst * 3)),
+              avg.withValues(alpha: 0.16 * math.min(1.0, burst * 3) * life * breathe),
               avg.withValues(alpha: 0),
             ]).createShader(Rect.fromCircle(center: c + drift, radius: gr)),
         );
       }
       // soft cloud: big blurred specks, then fine ones, then a few stars
       // (thin enough that the drawing's own shapes show through as wisps)
-      for (final (sizeK, blurK, alpha, every) in [(1.0, 0.9, 0.075, 1), (0.35, 0.6, 0.22, 2), (0.06, 0.0, 0.95, 9)]) {
+      // the cloud (two layers of haze); the stars are drawn one by one below
+      for (final (sizeK, blurK, alpha, every) in [(1.0, 0.9, 0.075, 1), (0.35, 0.6, 0.22, 2)]) {
         final dot = r * (0.1 + 0.32 * spread) * sizeK + 1.2;
         final byColour = <int, List<Offset>>{};
         for (var k = 0; k < specks.length; k += every) {
@@ -341,18 +355,44 @@ class _DrawingsPainter extends CustomPainter {
         }
         for (final e in byColour.entries) {
           final colour = Color.fromARGB(255, ((e.key >> 6) & 7) * 255 ~/ 7, ((e.key >> 3) & 7) * 255 ~/ 7, (e.key & 7) * 255 ~/ 7);
-          final star = every > 2;
           canvas.drawPoints(
             ui.PointMode.points,
             e.value,
             Paint()
-              ..strokeWidth = star ? 2.2 : dot
+              ..strokeWidth = dot
               ..strokeCap = StrokeCap.round
               ..blendMode = BlendMode.plus
-              ..color = (star ? Color.lerp(colour, Colors.white, 0.6)! : colour)
-                  .withValues(alpha: alpha * math.min(1.0, burst * 4) * (star ? 0.6 + 0.4 * math.sin(time * 2 + e.key) : 1))
-              ..maskFilter = blurK > 0 ? MaskFilter.blur(BlurStyle.normal, dot * blurK) : null,
+              ..color = colour.withValues(alpha: alpha * math.min(1.0, burst * 4) * life * breathe)
+              ..maskFilter = MaskFilter.blur(BlurStyle.normal, dot * blurK),
           );
+        }
+      }
+      // the stars in it: each twinkling on its own rhythm, the brightest
+      // now and then glinting (a soft four-point sparkle), fading with it
+      for (var k = 0; k < specks.length; k += 7) {
+        final sp = specks[k];
+        final p = c + drift + (sp.at * (1 + 0.6 * spread) + sp.out * (1.1 * spread)) * r;
+        final tw = 0.5 + 0.5 * math.sin(time * (1.5 + 2.5 * sp.seed) + sp.seed * 40);
+        final a = math.min(1.0, burst * 4) * life * (0.35 + 0.65 * tw);
+        if (a <= 0.02) continue;
+        final light = Color.lerp(sp.colour, Colors.white, 0.65)!;
+        canvas.drawCircle(p, 1.2 + 1.3 * tw, Paint()..color = light.withValues(alpha: a));
+        canvas.drawCircle(
+            p,
+            4 + 3 * tw,
+            Paint()
+              ..color = light.withValues(alpha: 0.25 * a)
+              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3));
+        // a glint: a few stars, at the top of their twinkle
+        if (sp.seed > 0.78 && tw > 0.85) {
+          final g = (tw - 0.85) / 0.15 * a;
+          final len = 7 + 9 * g;
+          final glint = Paint()
+            ..color = Colors.white.withValues(alpha: 0.7 * g)
+            ..strokeWidth = 1
+            ..strokeCap = StrokeCap.round;
+          canvas.drawLine(p - Offset(len, 0), p + Offset(len, 0), glint);
+          canvas.drawLine(p - Offset(0, len), p + Offset(0, len), glint);
         }
       }
     }

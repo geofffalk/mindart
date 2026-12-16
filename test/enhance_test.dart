@@ -27,8 +27,16 @@ class _Db extends DatabaseService {
     String? label,
     int? sessionTime,
     List<Uint8List> voiceNotes = const [],
+    bool replaceLast = false,
   }) async {
-    saved.add({'title': title, 'image': image, 'from': sourceSessionTime, 'index': sourceDrawingIndex, 'notes': voiceNotes});
+    saved.add({
+      'title': title,
+      'image': image,
+      'from': sourceSessionTime,
+      'index': sourceDrawingIndex,
+      'notes': voiceNotes,
+      'label': label,
+    });
     return 99;
   }
 
@@ -363,5 +371,22 @@ void main() {
     expect(s.displayTitle, 'Feet');
     final back = SavedSession.fromMap({...s.toMap(), 'id': 1});
     expect(back.sourceSessionTime, 5);
+  });
+
+  testWidgets('while an image is made, the progress bar fills by itself', (tester) async {
+    final ai = FakeAiEnhanceService(delay: const Duration(seconds: 30));
+    await _open(tester, EnhanceScreen(source: _session(), index: 1, service: ai, database: _Db()));
+    await tester.pump();
+    await tester.ensureVisible(find.text('Create · 1 credit'));
+    await tester.pump();
+    await tester.tap(find.text('Create · 1 credit'));
+    await tester.pump();
+    double value() => tester.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator)).value!;
+    final first = value();
+    // no rebuild from outside: just frames going by
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump(const Duration(seconds: 3));
+    expect(value(), greaterThan(first + 0.05));
+    await tester.pump(const Duration(seconds: 30));
   });
 }

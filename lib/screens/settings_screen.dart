@@ -408,7 +408,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         _accountRows(),
                         Divider(height: 1, color: AppTheme.divider),
                         SwitchListTile(
-                          title: Text('Offer after each drawing', style: TextStyle(color: AppTheme.inkText)),
+                          // (AI enhance is never offered by itself now: this is the
+                          // agreement to use it, asked the first time otherwise)
+                          title: Text('Allow AI enhance', style: TextStyle(color: AppTheme.inkText)),
                           subtitle: Text('You can always skip. Only what you choose is sent to the AI, when you tap Create',
                               style: TextStyle(color: AppTheme.inkTextSoft, fontSize: 12)),
                           value: _aiConsent,

@@ -87,7 +87,7 @@ def NEBULA(look):
     """The last step: the drawings rise into the sky and burst into nebulae of
     their own colours (they are kept in the Journal)."""
     look['look']['drawings'] = 'nebula'
-    return ('reviewing', 'Now let your drawings go out among the stars. They are kept safe in your journal.', 30, look)
+    return ('reviewing', 'Now let your drawings go out among the stars. They are kept safe in your journal.', 48, look)
 
 
 def scene(*lights, paths=()):

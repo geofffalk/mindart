@@ -310,6 +310,7 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
   int _page = 0;
 
   late List<SavedSession> _versions = List.of(widget.versions);
+  bool _zoomed = false;
   final _pageCtrl = PageController();
 
   static List<int> _indexesOf(SavedSession s) => [
@@ -426,14 +427,18 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
                 )
               : PageView.builder(
                   controller: _pageCtrl,
+                  // zoomed in: dragging moves the picture, not the page
+                  physics: _zoomed ? const NeverScrollableScrollPhysics() : null,
                   itemCount: pages.length,
                   onPageChanged: (i) => _page = i,
                   itemBuilder: (context, index) {
                     final (owner, at) = pages[index];
                     final picture = owner.drawings[at]!;
-                    final label = owner.isAiImage && owner != session
-                        ? 'AI image'
-                        : (at < owner.drawingLabels.length ? owner.drawingLabels[at] : null);
+                    // (an AI version is labelled "... (Enhanced)" as it's saved)
+                    final stored = at < owner.drawingLabels.length ? owner.drawingLabels[at] : null;
+                    final label = owner.isAiImage && owner != session && (stored == null || stored.isEmpty)
+                        ? '${session.displayTitle} (Enhanced)'
+                        : stored;
 
                     return Padding(
                       padding: const EdgeInsets.all(24),
@@ -459,9 +464,13 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
                                   ),
                                   child: ClipRRect(
                                     borderRadius: BorderRadius.circular(16),
-                                    child: Image.memory(
-                                      picture,
-                                      fit: BoxFit.contain,
+                                    // pinch to zoom, drag to move about, double-tap back
+                                    child: _ZoomablePicture(
+                                      key: ValueKey(('zoom', owner.sessionTime, at)),
+                                      picture: picture,
+                                      onZoomed: (z) {
+                                        if (z != _zoomed) setState(() => _zoomed = z);
+                                      },
                                     ),
                                   ),
                                 ),
@@ -808,6 +817,68 @@ class _NotesButtonState extends State<_NotesButton> with SingleTickerProviderSta
       label: Text('${notes.length}'),
       backgroundColor: AppTheme.accent,
       child: button,
+    );
+  }
+}
+
+/// A picture in the Journal: pinch to zoom (up to 5x) and drag to look
+/// around; double-tap to go back to the whole picture. Tells [onZoomed]
+/// whether it's zoomed in (so the pages don't turn under the finger).
+class _ZoomablePicture extends StatefulWidget {
+  final Uint8List picture;
+  final ValueChanged<bool> onZoomed;
+  const _ZoomablePicture({super.key, required this.picture, required this.onZoomed});
+
+  @override
+  State<_ZoomablePicture> createState() => _ZoomablePictureState();
+}
+
+class _ZoomablePictureState extends State<_ZoomablePicture> with SingleTickerProviderStateMixin {
+  final _ctrl = TransformationController();
+  late final AnimationController _back = AnimationController(vsync: this, duration: const Duration(milliseconds: 260))
+    ..addListener(() {
+      final a = _from;
+      if (a != null) _ctrl.value = Matrix4Tween(begin: a, end: Matrix4.identity()).transform(_back.value);
+    });
+  Matrix4? _from;
+
+  double get _scale => _ctrl.value.getMaxScaleOnAxis();
+
+  bool _zoomedIn = false;
+
+  void _report() {
+    final z = _scale > 1.01;
+    if (z != _zoomedIn) setState(() => _zoomedIn = z);
+    widget.onZoomed(z);
+  }
+
+  void _reset() {
+    _from = _ctrl.value.clone();
+    _back.forward(from: 0).whenComplete(_report);
+  }
+
+  @override
+  void dispose() {
+    _back.dispose();
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onDoubleTap: _scale > 1.01 ? _reset : null,
+      child: InteractiveViewer(
+        transformationController: _ctrl,
+        minScale: 1,
+        maxScale: 5,
+        // whole picture: one-finger drags turn the page; zoomed: they move
+        // the picture
+        panEnabled: _zoomedIn,
+        onInteractionUpdate: (_) => _report(),
+        onInteractionEnd: (_) => _report(),
+        child: Image.memory(widget.picture, fit: BoxFit.contain),
+      ),
     );
   }
 }

@@ -213,6 +213,9 @@ class DatabaseService {
     String? label,
     int? sessionTime,
     List<Uint8List> voiceNotes = const [],
+    /// Update the newest version instead of adding one (the same enhanced
+    /// drawing saved again).
+    bool replaceLast = false,
   }) async {
     final db = await database;
     var time = sessionTime ?? DateTime.now().millisecondsSinceEpoch;
@@ -226,7 +229,7 @@ class DatabaseService {
       if (rows.isNotEmpty) {
         final row = rows.first;
         final used = [for (var i = 1; i <= _maxDrawings; i++) if (row['drawing$i'] != null) i];
-        final next = (used.isEmpty ? 0 : used.last) + 1;
+        final next = replaceLast && used.isNotEmpty ? used.last : (used.isEmpty ? 0 : used.last) + 1;
         if (next <= _maxDrawings) {
           final at = row['session_time'] as int;
           await txn.update(_tableName, {'drawing$next': image, 'drawing${next}_label': label ?? title},

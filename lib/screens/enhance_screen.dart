@@ -353,6 +353,8 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
     final saved = await _db.saveAiImage(
       title: _title,
       image: chosen.image,
+      // its drawing's own label, marked as the enhanced version
+      label: '${_label ?? widget.source.displayTitle} (Enhanced)',
       sourceSessionTime: widget.linkTo?.$1 ?? widget.source.sessionTime,
       sourceDrawingIndex: widget.linkTo?.$2 ?? widget.index + 1,
       voiceNotes: _recordedHere,
@@ -1132,7 +1134,19 @@ class _EstimatedProgress extends StatefulWidget {
 }
 
 class _EstimatedProgressState extends State<_EstimatedProgress> with SingleTickerProviderStateMixin {
-  late final Ticker _ticker = createTicker((_) => setState(() {}))..start();
+  // (started here: a lazy `late final ... ..start()` only ran when first
+  // touched, in dispose, so the bar never moved until something rebuilt it)
+  late final Ticker _ticker;
+  // time since it started: what had passed when the bar appeared, then the
+  // ticker's own clock (frames), so it moves however it's rebuilt
+  late final double _before = DateTime.now().difference(widget.started).inMilliseconds / 1000;
+  double _since = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = createTicker((e) => setState(() => _since = e.inMicroseconds / 1e6))..start();
+  }
 
   @override
   void dispose() {
@@ -1142,7 +1156,7 @@ class _EstimatedProgressState extends State<_EstimatedProgress> with SingleTicke
 
   @override
   Widget build(BuildContext context) {
-    final t = DateTime.now().difference(widget.started).inMilliseconds / 1000;
+    final t = _before + _since;
     // ~80% at the expected time, then creeping on towards (not reaching) 97%
     final p = 0.97 * (1 - math.exp(-1.7 * t / widget.expected));
     return ConstrainedBox(

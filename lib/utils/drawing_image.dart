@@ -26,12 +26,16 @@ Future<Uint8List> extractDrawing(Uint8List png, {int padding = 6}) async {
     final src = data.buffer.asUint8List();
     final out = Uint8List(src.length);
 
-    // A transparent canvas (current): keep pixels exactly as drawn and just
-    // crop. An opaque sheet (older drawings): remove the sheet colour.
-    final transparentCanvas = src[3] == 0 || src[src.length - 1] == 0;
     final br = (kSheetColor.r * 255).round();
     final bgc = (kSheetColor.g * 255).round();
     final bb = (kSheetColor.b * 255).round();
+    // A transparent canvas (current), or one on a chosen paper (opaque, but
+    // not the old cream sheet): keep pixels exactly as drawn and just crop.
+    // Only the old opaque cream sheet has its colour removed (un-blending
+    // a coloured paper against cream distorted every colour).
+    bool cream(int i) =>
+        src[i + 3] == 255 && (src[i] - br).abs() < 6 && (src[i + 1] - bgc).abs() < 6 && (src[i + 2] - bb).abs() < 6;
+    final transparentCanvas = !(cream(0) && cream(src.length - 4));
 
     var minX = w, minY = h, maxX = -1, maxY = -1;
     for (var y = 0; y < h; y++) {
@@ -84,6 +88,16 @@ Future<Uint8List> extractDrawing(Uint8List png, {int padding = 6}) async {
       crop.setRange(y * cw * 4, (y + 1) * cw * 4, out, from);
     }
 
+    // decodeImageFromPixels takes PREMULTIPLIED pixels, and these are
+    // straight: premultiply, or soft and see-through marks come out too
+    // bright and over-coloured
+    for (var i = 0; i < crop.length; i += 4) {
+      final a = crop[i + 3];
+      if (a == 255) continue;
+      crop[i] = (crop[i] * a / 255).round();
+      crop[i + 1] = (crop[i + 1] * a / 255).round();
+      crop[i + 2] = (crop[i + 2] * a / 255).round();
+    }
     final completer = Completer<ui.Image>();
     ui.decodeImageFromPixels(crop, cw, ch, ui.PixelFormat.rgba8888, completer.complete);
     final cropped = await completer.future;

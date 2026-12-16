@@ -148,13 +148,15 @@ class _SideDrawingsState extends State<SideDrawings> with TickerProviderStateMix
           _setLarge(_large == i ? null : i);
         },
         child: DecoratedBox(
+          // only a light tint behind it (user: the drawing keeps its own
+          // colours, just a little see-through)
           decoration: BoxDecoration(
-            color: widget.background.withValues(alpha: 0.5),
+            color: widget.background.withValues(alpha: 0.2),
             borderRadius: BorderRadius.circular(10),
           ),
           child: Padding(
             padding: const EdgeInsets.all(5),
-            child: RawImage(image: img, fit: BoxFit.contain, filterQuality: FilterQuality.medium),
+            child: RawImage(image: img, fit: BoxFit.contain, filterQuality: FilterQuality.medium, opacity: const AlwaysStoppedAnimation(0.88)),
           ),
         ),
       ),

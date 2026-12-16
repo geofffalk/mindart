@@ -823,6 +823,12 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
   /// copies), and goes with it to the AI so the next one builds on it.
   Uint8List? _lastRound;
 
+  /// The drawing as it was before it was first enhanced in this visit
+  /// (kept as the original), and whether its enhanced version has been
+  /// saved yet (later saves update it).
+  Uint8List? _preEnhance;
+  bool _versionSaved = false;
+
   /// Where the next save goes: (title, sessionTime, new name?), or null if
   /// the person cancelled. Asks for the name only the first time.
   Future<(String?, int)?> _saveTarget() async {
@@ -868,16 +874,37 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
       }
       return null;
     }
-    await _databaseService.saveDrawing(
-      meditationId: widget.meditationId,
-      meditationTitle: title ?? widget.meditationTitle,
-      sessionTime: sessionTime,
-      drawingIndex: widget.drawingIndex,
-      drawingName: title ?? widget.drawingName,
-      drawing: imageData,
-      voiceNotes: _voiceNotes,
-      updateTitle: title != null,
-    );
+    // Enhanced (here, or before and reopened): the original drawing keeps
+    // its place (user: the pre-enhanced drawing is preserved), and the
+    // picture as it is now goes in as its enhanced version, labelled
+    // "... (Enhanced)", the last page of the entry.
+    final enhancedBefore = widget.initialCanvas?.base != null;
+    final original = _preEnhance;
+    if (original != null || !enhancedBefore) {
+      await _databaseService.saveDrawing(
+        meditationId: widget.meditationId,
+        meditationTitle: title ?? widget.meditationTitle,
+        sessionTime: sessionTime,
+        drawingIndex: widget.drawingIndex,
+        drawingName: title ?? widget.drawingName,
+        drawing: original ?? imageData,
+        voiceNotes: _voiceNotes,
+        updateTitle: title != null,
+      );
+    }
+    if (original != null || enhancedBefore) {
+      final label = title ?? _savedTitle ?? widget.drawingName ?? widget.meditationTitle;
+      await _databaseService.saveAiImage(
+        title: title ?? _savedTitle ?? widget.meditationTitle,
+        image: imageData,
+        sourceSessionTime: sessionTime,
+        sourceDrawingIndex: widget.drawingIndex,
+        label: '$label (Enhanced)',
+        // saved again: the same version, updated
+        replaceLast: _versionSaved || enhancedBefore,
+      );
+      _versionSaved = true;
+    }
     if (title != null) {
       _savedTitle = title;
       _savedAs = sessionTime;
@@ -961,6 +988,8 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
       voiceNotes: notes,
     );
     final outcome = await openEnhanceFor(context, session, i, lastRound: _lastRound, keepsToJournal: false);
+    // the first image kept: the drawing until now is the original
+    if (outcome?.image != null && _lastRound == null && widget.initialCanvas?.base == null) _preEnhance ??= png;
     if (!mounted || outcome == null) return;
     _enhanced = true;
     // voice notes recorded there belong to this drawing

@@ -292,6 +292,6 @@ void main() {
     await tester.drag(find.byType(PageView), const Offset(-500, 0));
     await tester.pumpAndSettle();
     expect(find.text('2 of 2'), findsOneWidget);
-    expect(find.text('AI image'), findsOneWidget);
+    expect(find.text('Snails (Enhanced)'), findsOneWidget);
   });
 }

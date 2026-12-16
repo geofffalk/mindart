@@ -106,6 +106,23 @@ void main() {
       expect(await db.latestAiImageFor(10, 1), b(2));
     });
 
+    test('the same enhanced drawing saved again updates its version, labelled (Enhanced)', () async {
+      final a = await db.saveAiImage(
+          title: 'Sky', image: b(1), sourceSessionTime: 10, sourceDrawingIndex: 1, label: 'Sky (Enhanced)');
+      // painted over and saved again: the same version, not a new one
+      final again = await db.saveAiImage(
+          title: 'Sky',
+          image: b(2),
+          sourceSessionTime: 10,
+          sourceDrawingIndex: 1,
+          label: 'Sky (Enhanced)',
+          replaceLast: true);
+      expect(again, a);
+      final entry = (await db.getSession(a))!;
+      expect(entry.validDrawings, [b(2)]);
+      expect(entry.drawingLabels.first, 'Sky (Enhanced)');
+    });
+
     test('after ten versions a new entry starts', () async {
       final first = await db.saveAiImage(title: 'Sky', image: b(1), sourceSessionTime: 10, sourceDrawingIndex: 1);
       for (var i = 2; i <= 10; i++) {

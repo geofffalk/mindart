@@ -945,15 +945,17 @@ class _GlassFigurePainter extends CustomPainter {
     canvas.saveLayer(null, Paint()..color = Color.fromRGBO(255, 255, 255, opacity));
     canvas.drawRRect(
       RRect.fromRectAndRadius(rect, Radius.circular(h * 0.06 + 2)),
-      // see-through: the body shows behind it, and the drawing still reads
-      // when the card turns away
-      Paint()..color = drawingBackground.withValues(alpha: 0.5),
+      // only a light tint behind it (user: the drawing keeps its own
+      // colours, just a little see-through)
+      Paint()..color = drawingBackground.withValues(alpha: 0.2),
     );
     canvas.drawImageRect(
       img,
       Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()),
       Rect.fromCenter(center: centre, width: w, height: h),
-      Paint()..filterQuality = FilterQuality.medium,
+      Paint()
+        ..filterQuality = FilterQuality.medium
+        ..color = const Color.fromRGBO(255, 255, 255, 0.88),
     );
     canvas.restore();
     canvas.restore();

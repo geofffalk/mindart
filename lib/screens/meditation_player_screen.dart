@@ -19,8 +19,6 @@ import '../widgets/mist_orb.dart';
 import '../models/look.dart';
 import '../models/hold_colour.dart';
 import '../models/body_model.dart' show Vec3;
-import '../services/database_service.dart';
-import 'enhance_screen.dart';
 import '../config/theme.dart';
 import '../models/meditation.dart';
 import '../models/meditation_segment.dart';
@@ -1802,19 +1800,9 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
             onPressed: () async {
               final navigator = Navigator.of(context);
               navigator.pop();
-              // leave the meditation: straight back to the main menu
+              // leave the meditation: straight back to the main menu (user: AI
+              // enhance only when its button is chosen, never offered here)
               navigator.popUntil((route) => route.isFirst);
-              // then, with AI enhance switched on, each drawing is offered
-              // (with Skip / Skip all); never during the meditation
-              if (hasDrawing) {
-                final session = await DatabaseService().getSession(_sessionTime);
-                if (session != null) {
-                  await offerEnhance(navigator, [
-                    for (var i = 0; i < session.drawings.length; i++)
-                      if (session.drawings[i] != null) (session, i),
-                  ]);
-                }
-              }
             },
             child: const Text('Finish'),
           ),
