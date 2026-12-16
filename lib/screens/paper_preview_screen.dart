@@ -386,6 +386,7 @@ class _WashPainter extends CustomPainter {
     f(1); // strength
     f(-1); // no region band
     f(-1);
+    f(0); // settled (the look to judge)
     // which part the pool stays in
     for (var k = 0; k < 6; k++) {
       f(k == part ? 1 : 0);

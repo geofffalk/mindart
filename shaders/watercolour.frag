@@ -24,6 +24,8 @@ uniform float uFill;     // fill: 0..1
 uniform vec3 uPool;      // pool: centre x, y (px), radius (px); radius <= 0 = off
 uniform float uStrength; // overall depth of colour (0..1)
 uniform vec2 uBand;      // region: its window on the route (Body Scan); x < 0 = off
+uniform float uLive;     // 0 = a settled wash (rim, grain); 1 = wet and always moving (the meditations:
+                         //   never a still stain over the place someone is feeling into)
 uniform vec3 uPartA;     // pool: which part it stays in (one-hot over the
 uniform vec3 uPartB;     //   part maps' channels; all 0 = anywhere)
 uniform sampler2D uMap;
@@ -76,7 +78,7 @@ void main() {
   // the wash's own shapes: blooms that creep very slowly
   float scale = 3.2 / uMapRect.z;  // a few blooms across the figure's width
   vec2 p = frag * scale * 6.0;
-  float t = uTime * 0.045;
+  float t = uTime * mix(0.045, 0.2, uLive);
   vec2 warp = vec2(fbm(p + vec2(t, -t * 0.7)), fbm(p + vec2(5.2 - t * 0.6, 1.3 + t)));
   // where it is along the route, read a little off true, so the wash's
   // edges wander like wet paint instead of following the map's lines
@@ -99,14 +101,19 @@ void main() {
     want = max(want, lead * tail);
   }
   if (uPool.z > 0.0) {
-    float d = distance(frag, uPool.xy) / uPool.z;
+    // in a leg or an arm the wash runs along the limb, as paint would
+    float limb = uPartA.z + uPartB.x + uPartB.y + uPartB.z;
+    vec2 off = frag - uPool.xy;
+    off.y *= limb > 0.5 ? 0.7 : 1.0;
+    // and its edge wanders, never a clean circle
+    float d = length(off) / uPool.z + (warp.x - 0.5) * 0.5 + (warp.y - 0.5) * 0.3;
     float pool = 1.0 - smoothstep(0.55, 1.0, d);
     // only in the part it was put in (a leg, never the other leg or the
     // hand beside it), a little bleed where that part joins the body
     if (dot(uPartA, uPartA) + dot(uPartB, uPartB) > 0.0) {
       float part = dot(texture(uPartsA, uv).rgb, uPartA) + dot(texture(uPartsB, uv).rgb, uPartB);
       // the edge wanders with the paint instead of following the map
-      pool *= smoothstep(0.35, 0.75, part + (warp.x - 0.5) * 0.9 + (warp.y - 0.5) * 0.5);
+      pool *= smoothstep(0.35 - 0.2 * uLive, 0.75 + 0.15 * uLive, part + (warp.x - 0.5) * 0.9 + (warp.y - 0.5) * 0.5);
     }
     want = max(want, pool);
   }
@@ -115,16 +122,20 @@ void main() {
   float density = want * 0.95 + (n - 0.5) * 0.75;
 
   // coverage with an irregular edge, and a darker rim where it dries
-  float cover = smoothstep(0.36, 0.46, density);
+  // wet: soft, moving edges; settled: a crisper edge
+  float cover = smoothstep(0.36 - 0.12 * uLive, 0.46 + 0.14 * uLive, density);
   float rim = smoothstep(0.36, 0.41, density) * (1.0 - smoothstep(0.42, 0.56, density));
   // inside the wash the pigment is uneven: pale blooms ("cauliflowers")
   // with darker pools between them
   float bloom = fbm(p * 1.6 + warp * 2.5 - vec2(t * 0.3));
   float body = 0.22 + 0.55 * smoothstep(0.25, 0.75, bloom);
-  float pigment = cover * body + rim * 0.55;
+  // wet: lighter and clearer, the colour flowing through it in currents
+  float current = fbm(p * 0.9 + vec2(-t * 1.3, t * 0.9) + warp * 1.8);
+  float wetBody = 0.2 + 0.32 * smoothstep(0.3, 0.8, current);
+  float pigment = cover * mix(body, wetBody, uLive) + rim * 0.55 * (1.0 - uLive);
   // granulation: pigment settling in the paper's tooth
   float grain = noise(frag / 1.7) * 0.6 + noise(frag / 4.3) * 0.4;
-  pigment *= 0.78 + 0.44 * grain;
+  pigment *= mix(0.78 + 0.44 * grain, 0.92 + 0.16 * grain, uLive);
   // stays within the line (a slight bleed at the soft edge of the map)
   pigment *= smoothstep(0.0, 0.6, inside) * uStrength;
   pigment = clamp(pigment, 0.0, 0.85);

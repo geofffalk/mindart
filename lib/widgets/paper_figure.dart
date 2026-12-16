@@ -167,7 +167,10 @@ class _PaperFigureState extends State<PaperFigure> with TickerProviderStateMixin
     final dt = (e - _lastTick).inMicroseconds / 1e6;
     _lastTick = e;
     final now = e.inMicroseconds / 1e6;
-    if (_growing && (_lastMoved < 0 || now - _lastMoved > 0.35)) _sizePhase += dt / (2 * widget.orb.growSeconds);
+    if (_growing) {
+      if (_lastMoved < 0 || now - _lastMoved > 0.35) _sizePhase += dt / (2 * widget.orb.growSeconds);
+      setState(() {}); // the pool swells (and changes colour) as it's held
+    }
     _time.value = now;
     _reportLevel();
   }
@@ -302,7 +305,7 @@ class _PaperFigureState extends State<PaperFigure> with TickerProviderStateMixin
               AnimatedBuilder(
                 animation: _line,
                 builder: (context, _) => CustomPaint(
-                  painter: _HorizonPainter(_line.value, widget.groundLevel),
+                  painter: _HorizonPainter(_line.value, widget.groundLevel, _outline),
                 ),
               ),
               if (_outline.isNotEmpty)
@@ -395,11 +398,12 @@ class _WashPainter extends CustomPainter {
     f(fill);
     f((poolAt?.dx ?? 0) * k);
     f((poolAt?.dy ?? 0) * k);
-    // a pool spreads a little beyond the orb's size (its soft edge)
-    f(poolAt == null ? 0 : poolRadius * PaperFigure.unitsPerMetre * k * 1.4);
+    // the pool at the orb's size
+    f(poolAt == null ? 0 : poolRadius * PaperFigure.unitsPerMetre * k);
     f(1); // strength
     f(band?.$1 ?? -1);
     f(band?.$2 ?? -1);
+    f(1); // live: wet and always moving
     for (var p = 0; p < 6; p++) {
       f(p == part ? 1 : 0);
     }
@@ -441,11 +445,20 @@ class _WashPainter extends CustomPainter {
 class _HorizonPainter extends CustomPainter {
   final double t;
   final double level;
-  _HorizonPainter(this.t, this.level);
+  /// The body's outline (frame coordinates): the line never crosses it.
+  final List<Offset> outline;
+  _HorizonPainter(this.t, this.level, this.outline);
 
   @override
   void paint(Canvas canvas, Size size) {
     if (t <= 0) return;
+    // behind the body: shown between the feet, not across them
+    if (outline.length > 2) {
+      final k = size.width / PaperFigure.frame.width;
+      final body = Path()..addPolygon([for (final p in outline) p * k], true);
+      canvas.save();
+      canvas.clipPath(Path.combine(PathOperation.difference, Path()..addRect(Offset.zero & size), body));
+    }
     final y = size.height * level;
     final e = Curves.easeOutCubic.transform(t);
     final half = size.width * 0.5 * e;
@@ -461,8 +474,9 @@ class _HorizonPainter extends CustomPainter {
       path.lineTo(x, y + 0.6 * math.sin(x / 37) + 0.4 * math.sin(x / 11));
     }
     canvas.drawPath(path, pen);
+    if (outline.length > 2) canvas.restore();
   }
 
   @override
-  bool shouldRepaint(_HorizonPainter old) => old.t != t || old.level != level;
+  bool shouldRepaint(_HorizonPainter old) => old.t != t || old.level != level || old.outline != outline;
 }
