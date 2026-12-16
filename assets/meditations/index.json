@@ -114,6 +114,34 @@
         {
           "meditation": 20,
           "label": "Inner Weather"
+        },
+        {
+          "meditation": 21,
+          "label": "Roots"
+        },
+        {
+          "meditation": 22,
+          "label": "Moons"
+        },
+        {
+          "meditation": 23,
+          "label": "The Bridge"
+        },
+        {
+          "meditation": 24,
+          "label": "Tree of Life"
+        },
+        {
+          "meditation": 25,
+          "label": "Feelings Mandala"
+        },
+        {
+          "meditation": 26,
+          "label": "Scribble"
+        },
+        {
+          "meditation": 27,
+          "label": "Mask"
         }
       ]
     }
@@ -265,6 +293,55 @@
       "name": "Explore",
       "description": "Your feelings as weather, drawn as they are, then a little kinder",
       "file": "meditation_20.json"
+    },
+    {
+      "id": 21,
+      "title": "Explore - Roots",
+      "name": "Explore",
+      "description": "Roots from your feet into the ground, and strength drawn up through them",
+      "file": "meditation_21.json"
+    },
+    {
+      "id": 22,
+      "title": "Explore - Moons",
+      "name": "Explore",
+      "description": "What you carry as moons, let drift out to a wider orbit",
+      "file": "meditation_22.json"
+    },
+    {
+      "id": 23,
+      "title": "Explore - The Bridge",
+      "name": "Explore",
+      "description": "Where you are, where you want to be, and the bridge between",
+      "file": "meditation_23.json"
+    },
+    {
+      "id": 24,
+      "title": "Explore - Tree of Life",
+      "name": "Explore",
+      "description": "Your body as a tree: roots, trunk, branches, leaves and fruit",
+      "file": "meditation_24.json"
+    },
+    {
+      "id": 25,
+      "title": "Explore - Feelings Mandala",
+      "name": "Explore",
+      "description": "Placing today's feelings on a circle, each as large as it is",
+      "file": "meditation_25.json"
+    },
+    {
+      "id": 26,
+      "title": "Explore - Scribble",
+      "name": "Explore",
+      "description": "A scribble made with eyes closed, and an image found in it",
+      "file": "meditation_26.json"
+    },
+    {
+      "id": 27,
+      "title": "Explore - Mask",
+      "name": "Explore",
+      "description": "The face you show, and what lies underneath",
+      "file": "meditation_27.json"
     }
   ]
 }

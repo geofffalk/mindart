@@ -79,6 +79,11 @@ class MeditationSegment {
   /// How this step looks in Inner Lands (area, mist, guide, breath,
   /// bubble...), only where it differs from the meditation's look.
   final StepLook look;
+  /// A drawing step's options: start with eyes closed; start from an
+  /// earlier drawing of this session (its number) to carry it on.
+  final bool paintEyesClosed;
+  final int? paintStartFrom;
+
   /// Inner Lands' words for this step, where they differ (e.g. the mist
   /// travelling where Mind Art draws an outline).
   final String? innerLandsDescription;
@@ -97,6 +102,8 @@ class MeditationSegment {
     this.feelingColour,
     this.look = StepLook.none,
     this.innerLandsDescription,
+    this.paintEyesClosed = false,
+    this.paintStartFrom,
   });
 
   factory MeditationSegment.fromJson(Map<String, dynamic> json) {
@@ -114,6 +121,8 @@ class MeditationSegment {
       feelingColour: _colour((json['feeling'] as Map?)?['colour'] as String?),
       look: StepLook.fromJson(json['look']),
       innerLandsDescription: json['innerLandsDescription'] as String?,
+      paintEyesClosed: (json['paint'] as Map?)?['eyesClosed'] as bool? ?? false,
+      paintStartFrom: (json['paint'] as Map?)?['startFrom'] as int?,
     );
   }
 

@@ -14,12 +14,13 @@ import 'package:mindart_flutter/services/meditation_service.dart';
 void main() {
   final explore = MeditationService().availableMeditations.where((m) => m.title.startsWith('Explore - ')).toList();
 
-  test('twelve Explore meditations, each with its own config', () {
+  test('nineteen Explore meditations, each with its own config', () {
     expect(explore.map((m) => m.title.substring(10)), [
       'Felt Sense', 'Clearing a Space', 'Safe Place', 'Body Map', 'Breath', 'Inner Helper',
       'Inner Listening', 'Turning Toward', 'Colour Breathing', 'Tension and Release', 'Balloon', 'Inner Weather',
+      'Roots', 'Moons', 'The Bridge', 'Tree of Life', 'Feelings Mandala', 'Scribble', 'Mask',
     ]);
-    expect(explore.map((m) => m.id).toSet(), hasLength(12));
+    expect(explore.map((m) => m.id).toSet(), hasLength(19));
   });
 
   test('Tension and Release: each area tensed (tight red), then released (melting to blue)', () {
@@ -81,8 +82,9 @@ void main() {
       final types = m.segments.map((s) => s.segmentType).toList();
       expect(types, isNot(contains(SegmentType.reading)), reason: "every step name is one the player knows");
       expect(types.first, SegmentType.breathing);
-      // (Tension and Release moves through the body's areas instead)
-      final areas = info.title == 'Explore - Tension and Release';
+      // (those whose body isn't for choosing a place in have no locating
+      // step: Tension and Release, Roots, Backpack, Tree of Life, Scribble)
+      final areas = m.look.figure == 'regions';
       if (!areas) expect(types, contains(SegmentType.locating));
       expect(types.last, SegmentType.reviewing);
       final drawings = m.segments.where((s) => s.segmentType == SegmentType.recording).toList();
@@ -103,11 +105,51 @@ void main() {
     expect(feelings.map((s) => s.feelingName), ['Calm', 'Discomfort', 'Excitement', 'Sadness', 'Tension']);
     expect(feelings.map((s) => s.feelingColour).toSet(), hasLength(5));
     expect(feelings.first.feelingColour, 0xFF6FB7FF);
-    // the other Explore meditations keep one ordinary locating step
-    for (final other in explore.where((i) => i != info)) {
+    // the others (but the Feelings Mandala) keep one ordinary locating step
+    for (final other in explore.where((i) => i != info && i.title != 'Explore - Feelings Mandala')) {
       final o = Meditation.fromJson(jsonDecode(File(other.assetPath).readAsStringSync()) as Map<String, dynamic>);
       expect(o.segments.where((s) => s.placesFeeling), isEmpty);
     }
+  });
+
+  test('Feelings Mandala places six feelings on a circle (no body)', () {
+    final info = explore.firstWhere((m) => m.title == 'Explore - Feelings Mandala');
+    final m = Meditation.fromJson(jsonDecode(File(info.assetPath).readAsStringSync()) as Map<String, dynamic>);
+    expect(m.look.figure, 'mandala');
+    expect(m.segments.where((s) => s.placesFeeling).map((s) => s.feelingName),
+        ['Calm', 'Joy', 'Worry', 'Sadness', 'Anger', 'Tiredness']);
+  });
+
+  test('Scribble: drawn with eyes closed, then carried on', () {
+    final info = explore.firstWhere((m) => m.title == 'Explore - Scribble');
+    final m = Meditation.fromJson(jsonDecode(File(info.assetPath).readAsStringSync()) as Map<String, dynamic>);
+    final drawings = m.segments.where((s) => s.segmentType == SegmentType.recording).toList();
+    expect(drawings.first.paintEyesClosed, isTrue);
+    expect(drawings.last.paintStartFrom, 1);
+  });
+
+  test('Roots and Tree of Life grow roots; Moons drift out to a wider orbit', () {
+    Meditation load(String t) => Meditation.fromJson(
+        jsonDecode(File(explore.firstWhere((m) => m.title == 'Explore - $t').assetPath).readAsStringSync())
+            as Map<String, dynamic>);
+    for (final t in ['Roots', 'Tree of Life']) {
+      final steps = load(t).segments.where((s) => s.look.roots != null).toList();
+      expect(steps.first.look.roots!.growSeconds, isNotNull, reason: '$t: they grow first');
+      expect(steps.skip(1).every((s) => s.look.roots!.growSeconds == null), isTrue, reason: '$t: then stay');
+    }
+    // Moons: three circle close round the body, then each drifts out to a
+    // wider, higher orbit, smaller and starlike
+    final steps = [for (final s in load('Moons').segments) if (s.look.orbs.isNotEmpty) s.look.orbs];
+    expect(steps.first, hasLength(3));
+    expect(steps.first.every((o) => o.orbit != null), isTrue);
+    final close = steps.first.first, far = steps.last.first;
+    expect(far.orbit!.radius.$1, greaterThan(close.orbit!.radius.$1));
+    expect(far.orbit!.height.$1, greaterThan(close.orbit!.height.$1));
+    expect(far.size.$1, lessThan(close.size.$2));
+    final drifting = steps.firstWhere((s) => s.any((o) => o.toColours != null)).firstWhere((o) => o.toColours != null);
+    final (x0, y0, _) = drifting.positionAt(0, 0);
+    final (x1, y1, _) = drifting.positionAt(30, 0);
+    expect(x1 * x1 + y1 * y1, greaterThan(x0 * x0 + y0 * y0), reason: 'it drifts outward');
   });
 
   testWidgets("Inner Lands' Meditate lists every meditation under its group", (tester) async {

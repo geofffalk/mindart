@@ -43,6 +43,43 @@ SAFE = ('focusing', 'If at any point this feels like too much, open your eyes, f
 BEGIN = ('recording', 'Press the paintbrush button to begin.', 120)
 READY = ('recording', "Press the paintbrush button when you're ready.", 120)
 
+# Moons: dim, heavy moons circling close round the body (each at its own
+# height, spaced round), drifting out to a wide, high orbit where each is a
+# faint star. Not kept to the body's outline.
+MOON = ['#B4ADCC', '#6E6789', '#24212F']  # light, mid, dark
+STAR = ['#FFFFFF', '#CFE2FF', '#9DBBEA']
+MOON_AT = [(0.55, 0.0), (0.7, 0.33), (0.85, 0.66)]  # height, phase
+
+
+def moons(away=(), going=None, appear=False):
+    out = []
+    for i, (h, phase) in enumerate(MOON_AT):
+        far = i in away
+        moving = i == going
+        orbit = {'radius': [0.3, 0.72] if moving else (0.72 if far else 0.3),
+                 'height': [h, h + 0.22] if moving else (h + 0.22 if far else h),
+                 'periodSeconds': 24, 'phase': phase}
+        o = {'at': [0, 0, h], 'orbit': orbit, 'style': 'moon', 'seconds': 12 if moving else 4,
+             'size': [0.065, 0.012] if moving else (0.012 if far else ([0, 0.065] if appear else 0.065)),
+             'colours': STAR if far and not moving else MOON}
+        if moving:
+            o['to'] = STAR
+        out.append(o)
+    return out
+
+
+# Roots: tendrils of the horizon's blue light growing in to meet them.
+TENDRILS = ['#5CC8FF', '#3D7BFF']
+
+# Tree of Life's fruit, in the hands.
+FRUIT = ['#FF8A5B', '#FFC38A', '#FFF0E0']
+
+
+def fruit(size, to=None, seconds=3):
+    return [{'at': [x, -0.03, 0.47], 'size': [size, size if to is None else to], 'seconds': seconds,
+             'colours': FRUIT} for x in (0.39, -0.39)]
+
+
 MEDITATIONS = {
     9: ('Felt Sense', [
         *SETTLE,
@@ -324,6 +361,161 @@ MEDITATIONS = {
         (*READY, 2, 'Kinder'),
         ('reviewing', 'Swipe between your drawings. What has changed?', 120),
     ]),
+
+    # Grounding: roots grow from the soles into the ground; strength is
+    # drawn up through them (mist rising from the feet to the crown).
+    21: ('Roots', [
+        *SETTLE,
+        ('appearing', 'Bring your attention to your body, from your feet up to the top of your head.', 25),
+        SAFE,
+        ('scanning', 'Feel the weight of your body, and where it meets the ground beneath you.', 25, {'look': {'area': 'feet'}}),
+        ('focusing', 'Bring your attention to the soles of your feet.', 20, {'look': {'area': 'feet'}}),
+        ('focusing', 'Imagine roots growing from the soles of your feet, down into the ground.', 30,
+         {'look': {'area': 'feet', 'roots': {'growSeconds': 25, 'tendrils': TENDRILS}}}),
+        ('focusing', 'Let them spread out wide and deep, holding you steady.', 30, {'look': {'roots': {'tendrils': TENDRILS}}}),
+        ('focusing', 'Feel how firmly you are held. Let the ground take your weight.', 25, {'look': {'roots': {'tendrils': TENDRILS}}}),
+        ('focusing', 'As you breathe in, imagine drawing strength up through your roots, into your feet and legs, '
+                     'and all the way up your body.', 30, {'look': {'roots': {'tendrils': TENDRILS}, 'rise': {'seconds': 25}}}),
+        ('focusing', 'And again: up from the earth, through your whole body.', 30,
+         {'look': {'roots': {'tendrils': TENDRILS}, 'rise': {'seconds': 25}}}),
+        ('focusing', 'Draw your roots, and what they reach into.', 15, {'look': {'roots': {'tendrils': TENDRILS}}}),
+        (*BEGIN, 1, 'Roots'),
+        ('focusing', 'Look at your drawing. Notice how it feels to be held by the ground.', 25, {'look': {'roots': {'tendrils': TENDRILS}}}),
+        ('reviewing', 'Take a moment with your drawing before you finish.', 60, {'look': {'roots': {'tendrils': TENDRILS}}}),
+    ]),
+    # What you carry, as small heavy moons circling close round the body;
+    # one by one each drifts out to a wider, higher orbit and becomes a faint
+    # star: still there, just further off.
+    22: ('Moons', [
+        *SETTLE,
+        ('appearing', 'Bring your attention to your body, from your feet up to the top of your head.', 25),
+        SAFE,
+        ('scanning', "Think of what you are carrying at the moment: worries, tasks, old feelings, other people's "
+                     "expectations.", 30, {'look': {'orbs': moons(appear=True)}}),
+        ('scanning', 'Imagine each one as a small moon, circling close around you. Notice its pull, and how heavy '
+                     'it feels.', 30, {'look': {'orbs': moons()}}),
+        ('focusing', 'Draw what you are carrying, and how it pulls on you.', 15, {'look': {'orbs': moons()}}),
+        (*BEGIN, 1, 'Carrying'),
+        ('focusing', "Choose one you don't need to hold so close right now.", 20, {'look': {'orbs': moons()}}),
+        ('focusing', 'Let it drift out, slowly, into a wider orbit. It is still there, just further away.', 25,
+         {'look': {'orbs': moons(away=[0], going=0)}}),
+        ('focusing', 'Choose another, and let it drift out too.', 25, {'look': {'orbs': moons(away=[0, 1], going=1)}}),
+        ('focusing', 'And one more, if there is one.', 25, {'look': {'orbs': moons(away=[0, 1, 2], going=2)}}),
+        ('focusing', 'Notice the space around you now, and how much lighter you feel.', 25,
+         {'look': {'orbs': moons(away=[0, 1, 2])}}),
+        ('focusing', 'Draw how you feel now, with more space around you.', 15),
+        (*READY, 2, 'Space'),
+        ('reviewing', 'Swipe between your drawings. What has moved further away?', 120,
+         {'look': {'orbs': moons(away=[0, 1, 2])}}),
+    ]),
+    # The bridge drawing (an art therapy exercise): where you are, where you
+    # want to be, the way across; then the first step.
+    23: ('The Bridge', [
+        *SETTLE,
+        ('appearing', 'Bring your attention to your body, from your feet up to the top of your head.', 25),
+        SAFE,
+        ('scanning', 'Think about where you are in your life right now.', 25),
+        ('scanning', 'And where you would like to be: a place, a feeling, a way of living.', 25),
+        ('scanning', 'Notice where in your body you feel the distance between the two.', 20),
+        ('locating', 'Press and hold that place. Keep holding until the colour matches the feeling, then let go.', 40),
+        ('focusing', 'Imagine a bridge from where you are to where you would like to be. What is it made of? '
+                     'Is it long or short, steady or swaying?', 35),
+        ('focusing', 'What is underneath it? Where are you on it?', 25),
+        ('focusing', 'Draw your bridge: where you are, where you want to be, and the way across.', 15),
+        (*BEGIN, 1, 'Bridge'),
+        ('focusing', 'Look at your drawing. What would help you take one step along the bridge?', 30),
+        ('opening', 'Imagine taking that step. Notice how your body feels.', 30),
+        ('focusing', 'Draw that first step.', 15),
+        (*READY, 2, 'First step'),
+        ('reviewing', 'Swipe between your drawings.', 120),
+    ]),
+    # Tree of Life (from narrative practice; our own words), felt in the
+    # body: roots from the feet, the trunk, the branching arms, the leaves
+    # of the head, fruit in the hands.
+    24: ('Tree of Life', [
+        *SETTLE,
+        ('appearing', 'Bring your attention to your body, from your feet up to the top of your head.', 25),
+        SAFE,
+        ('scanning', 'Imagine your body as a tree.', 20, {'look': {'area': 'feet'}}),
+        ('focusing', 'Your roots: where you come from. The people, places and things that have shaped you.', 35,
+         {'look': {'area': 'feet', 'roots': {'growSeconds': 25, 'tendrils': TENDRILS}}}),
+        ('focusing', 'Your trunk: what holds you up. Your strengths, your values, what you are good at.', 35,
+         {'look': {'area': 'trunk', 'roots': {'tendrils': TENDRILS}}}),
+        ('focusing', 'Your branches: where you are reaching. Your hopes and dreams.', 35,
+         {'look': {'area': 'arms', 'roots': {'tendrils': TENDRILS}}}),
+        ('focusing', 'Your leaves: the people who matter to you, and those you matter to.', 35,
+         {'look': {'area': 'head', 'roots': {'tendrils': TENDRILS}}}),
+        ('focusing', 'Your fruit: the gifts you give to others, and what you have made.', 35,
+         {'look': {'roots': {'tendrils': TENDRILS}, 'orbs': fruit(0, 0.05, 6)}}),
+        ('focusing', 'Now draw your tree of life: roots, trunk, branches, leaves and fruit.', 15,
+         {'look': {'roots': {'tendrils': TENDRILS}, 'orbs': fruit(0.05)}}),
+        (*BEGIN, 1, 'Tree'),
+        ('focusing', 'Look at your tree. What do you notice? What would you like to grow?', 30,
+         {'look': {'roots': {'tendrils': TENDRILS}, 'orbs': fruit(0.05)}}),
+        ('reviewing', 'Take a moment with your tree before you finish.', 60, {'look': {'roots': {'tendrils': TENDRILS}, 'orbs': fruit(0.05)}}),
+    ]),
+    # Body Map's feelings placed on a circle instead of the body: the longer
+    # the hold, the more of you each takes up.
+    25: ('Feelings Mandala', [
+        *SETTLE,
+        ('appearing', 'Bring your attention to how you feel, right now.', 20),
+        SAFE,
+        ('scanning', 'This circle is you, as you are today. Several feelings may be here at once.', 25),
+        ('scanning', "We'll place a few of them in turn. Hold your finger where each belongs in the circle: the longer "
+                     "you hold, the more of you it takes up. If one isn't here today, skip ahead.", 25),
+        ('feel', 'Calm', '#6FB7FF', 'Calm. Where does calm belong in your circle, and how much of you does it fill?', 30),
+        ('feel', 'Joy', '#FFD23F', 'Joy. Is there joy today? Place it, as large as it is.', 30),
+        ('feel', 'Worry', '#B07CFF', 'Worry. Where does worry sit, and how much room does it take?', 30),
+        ('feel', 'Sadness', '#4F7BFF', 'Sadness. Is there sadness? Place it, as large as it is.', 30),
+        ('feel', 'Anger', '#FF4A3D', 'Anger or frustration. Where does it sit, and how big is it?', 30),
+        ('feel', 'Tiredness', '#9AA6BC', 'Tiredness. How much of you is tired today?', 30),
+        ('focusing', 'Look at your mandala. Which feelings take up the most room? Where is there space?', 30),
+        ('focusing', 'Draw your mandala: the feelings, their colours, and how they sit together.', 15),
+        (*BEGIN, 1, 'Mandala'),
+        ('reviewing', 'Take a moment with your mandala before you finish.', 60),
+    ]),
+    # A scribble made with eyes closed, then an image found in it and drawn
+    # out of it (over the scribble itself).
+    26: ('Scribble', [
+        *SETTLE,
+        ('appearing', 'Bring your attention to your body, from your feet up to the top of your head.', 25),
+        SAFE,
+        ('scanning', 'Notice how you feel right now, without needing to name it.', 25),
+        ('focusing', 'In a moment the page will go dark. Let your hand move freely: loops, lines, scribbles. '
+                     'Let the feeling move your hand.', 25),
+        (*BEGIN, 1, 'Scribble', {'paint': {'eyesClosed': True}}),
+        ('focusing', 'Now look at your scribble. Turn it in your mind, and look at it from different sides.', 25),
+        ('focusing', 'Can you find a shape in it: a creature, a face, a place? Let it find you.', 30),
+        ('focusing', 'Draw over your scribble to bring out what you found.', 15),
+        (*READY, 2, 'Found', {'paint': {'startFrom': 1}}),
+        ('reviewing', 'Swipe between your drawings. What did you find?', 120),
+    ]),
+    # The mask: the face shown to the world, and what lies underneath.
+    27: ('Mask', [
+        *SETTLE,
+        ('appearing', 'Bring your attention to your body, from your feet up to the top of your head.', 25),
+        SAFE,
+        ('scanning', 'Think about the face you show the world: how you seem to others.', 25),
+        ('scanning', 'And what lies underneath it, that others may not see.', 25),
+        ('scanning', 'Notice where in your body you feel the part that stays hidden.', 20),
+        ('locating', 'Press and hold that place. Keep holding until the colour matches the feeling, then let go.', 40),
+        ('focusing', 'Draw your mask: the face you show.', 15),
+        (*BEGIN, 1, 'Mask'),
+        ('focusing', 'Now gently turn towards what is underneath. What does it look like? How does it feel?', 30),
+        ('focusing', 'There is no need to share it with anyone. Just let it be seen, here, by you.', 25),
+        ('focusing', 'Draw what is underneath.', 15),
+        (*READY, 2, 'Underneath'),
+        ('reviewing', 'Swipe between your drawings. What do the two have to say to each other?', 120),
+    ]),
+}
+
+# Meditations whose look isn't the usual (see main()).
+LOOKS = {
+    21: {'figure': 'regions', 'horizon': {'at': 'feet'}, 'roomBelow': 0.05},
+    22: {'figure': 'regions'},
+    24: {'figure': 'regions', 'horizon': {'at': 'feet'}, 'mist': ['#7CFFB2', '#2EE6A0'], 'roomBelow': 0.05},
+    25: {'figure': 'mandala'},
+    26: {'figure': 'regions'},
 }
 
 
@@ -340,7 +532,14 @@ DESCRIPTIONS = {
     17: "Breathing a soothing colour in to where a feeling sits",
     18: "Gently tightening and letting go, part by part",
     19: "Letting a worry float away",
-    20: "Your feelings as weather, drawn as they are, then a little kinder"
+    20: "Your feelings as weather, drawn as they are, then a little kinder",
+    21: "Roots from your feet into the ground, and strength drawn up through them",
+    22: "What you carry as moons, let drift out to a wider orbit",
+    23: "Where you are, where you want to be, and the bridge between",
+    24: "Your body as a tree: roots, trunk, branches, leaves and fruit",
+    25: "Placing today's feelings on a circle, each as large as it is",
+    26: "A scribble made with eyes closed, and an image found in it",
+    27: "The face you show, and what lies underneath",
 }
 
 
@@ -381,6 +580,8 @@ def segment(step):
     look = step_look(opts)
     if look:
         seg['look'] = look
+    if 'paint' in opts:
+        seg['paint'] = opts['paint']
     return seg
 
 
@@ -411,6 +612,7 @@ def step_look(opts):
                         'strength': [1, 0.55], 'strengthSeconds': [3, 10]}
     if 'balloon' in opts:
         look['bubble'] = opts['balloon']
+    look.update(opts.get('look', {}))  # written out in full
     return look
 
 
@@ -431,8 +633,8 @@ def main():
             # Inner Lands' look: the glass figure with a place chosen in it,
             # or (with no locating step) its areas filling with mist, the
             # horizon opening at the feet as in Body Scan
-            'look': ({'figure': 'choose'} if any(s[0] in ('locating', 'feel') for s in steps)
-                     else {'figure': 'regions', 'horizon': {'at': 'feet'}}),
+            'look': LOOKS.get(mid) or ({'figure': 'choose'} if any(s[0] in ('locating', 'feel') for s in steps)
+                                       else {'figure': 'regions', 'horizon': {'at': 'feet'}}),
             'segments': [segment(s) for s in steps],
         }
         path = os.path.join(ROOT, 'assets', 'meditations', f'meditation_{mid}.json')

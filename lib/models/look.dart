@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 import 'dart:ui';
 
 /// How Inner Lands' glass figure looks and moves, from the meditation
@@ -162,11 +163,126 @@ class BreathLook {
   }
 }
 
+/// Roots growing from the soles of the feet, spreading through the ground
+/// (Roots, Tree of Life): over [growSeconds] from the step's start, or
+/// already grown (null).
+class RootsLook {
+  final double? growSeconds;
+  final List<Color> colours;
+  /// Tendrils of light growing in from the horizon to meet the roots (their
+  /// colours; null = none).
+  final List<Color>? tendrils;
+  const RootsLook({this.growSeconds, this.colours = const [Color(0xFFFFB45A), Color(0xFFC8783A)], this.tendrils});
+
+  static RootsLook? fromJson(Object? v) {
+    if (v is! Map) return null;
+    return RootsLook(
+      growSeconds: _num(v['growSeconds']),
+      colours: _colours(v['colours']) ?? const RootsLook().colours,
+      tendrils: _colours(v['tendrils']),
+    );
+  }
+}
+
+/// An orb of mist placed in or around the body (Backpack's pack on the
+/// back, the stones set down, Tree of Life's fruit): at [at] (x, y in
+/// metres, height as a fraction of the body's; the face is towards -y),
+/// its radius going from the first of [size] to the second over
+/// [seconds]; kept to the body's silhouette with [clip].
+class PlacedOrb {
+  final (double, double, double) at;
+  final (double, double) size;
+  final double seconds;
+  final List<Color> colours;
+  /// The colours it changes to over [seconds] (null: it keeps its own).
+  final List<Color>? toColours;
+  final bool clip;
+  /// Circling the body instead of staying at [at] (Moons).
+  final OrbitLook? orbit;
+  /// 'mist' (an orb of moving mist) or 'moon' (a softly lit sphere that
+  /// glows like a star when small and far).
+  final String style;
+  const PlacedOrb({
+    required this.at,
+    required this.size,
+    this.seconds = 3,
+    required this.colours,
+    this.toColours,
+    this.clip = false,
+    this.orbit,
+    this.style = 'mist',
+  });
+
+  static PlacedOrb fromJson(Map v) {
+    final a = v['at'] as List;
+    final sz = v['size'];
+    return PlacedOrb(
+      at: ((a[0] as num).toDouble(), (a[1] as num).toDouble(), (a[2] as num).toDouble()),
+      size: sz is num ? (sz.toDouble(), sz.toDouble()) : _pair(sz)!,
+      seconds: _num(v['seconds']) ?? 3,
+      colours: _colours(v['colours']) ?? const OrbLook().colours,
+      toColours: _colours(v['to']),
+      clip: v['clip'] as bool? ?? false,
+      orbit: OrbitLook.fromJson(v['orbit']),
+      style: v['style'] as String? ?? 'mist',
+    );
+  }
+
+  double _k(double t) => MistLook._smooth(t / (seconds <= 0 ? 1 : seconds));
+
+  /// Its radius [t] seconds into the step.
+  double radiusAt(double t) => size.$1 + (size.$2 - size.$1) * _k(t);
+
+  /// Its colours [t] seconds into the step.
+  List<Color> coloursAt(double t) {
+    final to = toColours;
+    if (to == null) return colours;
+    final k = _k(t);
+    return [for (var i = 0; i < colours.length; i++) Color.lerp(colours[i], to[i % to.length], k)!];
+  }
+
+  /// Where it is [t] seconds into the step, [clock] seconds into the
+  /// meditation (x, y in metres, height as a fraction of the body's).
+  (double, double, double) positionAt(double t, double clock) {
+    final o = orbit;
+    if (o == null) return at;
+    final k = _k(t);
+    final r = o.radius.$1 + (o.radius.$2 - o.radius.$1) * k;
+    final h = o.height.$1 + (o.height.$2 - o.height.$1) * k;
+    final a = 2 * math.pi * (o.phase + clock / o.periodSeconds);
+    return (r * math.cos(a), r * math.sin(a), h);
+  }
+}
+
+/// A circle round the body (about its upright middle): its radius and
+/// height (a fraction of the body's) going from the first to the second of
+/// each over the orb's [PlacedOrb.seconds], once round every
+/// [periodSeconds], starting [phase] of the way round.
+class OrbitLook {
+  final (double, double) radius;
+  final (double, double) height;
+  final double periodSeconds;
+  final double phase;
+  const OrbitLook({required this.radius, required this.height, this.periodSeconds = 24, this.phase = 0});
+
+  static OrbitLook? fromJson(Object? v) {
+    if (v is! Map) return null;
+    (double, double) pairOrOne(Object? x) => x is num ? (x.toDouble(), x.toDouble()) : _pair(x)!;
+    return OrbitLook(
+      radius: pairOrOne(v['radius']),
+      height: pairOrOne(v['height']),
+      periodSeconds: _num(v['periodSeconds']) ?? 24,
+      phase: _num(v['phase']) ?? 0,
+    );
+  }
+}
+
 /// A meditation's look (Inner Lands).
 class MeditationLook {
   /// 'route' (mist travelling through the body: Quick Scan), 'regions'
   /// (areas filling with mist: Body Scan), 'choose' (a place chosen inside
-  /// it), or null (no glass figure).
+  /// it), 'mandala' (no body: feelings placed on a circle), or null (no
+  /// glass figure).
   final String? figure;
   /// The body turns slowly, once every [turnSeconds].
   final bool turning;
@@ -174,7 +290,7 @@ class MeditationLook {
   /// The mist's two colours (areas and the travelling mist).
   final List<Color> mist;
   /// The horizon of light behind the feet opens when this area's step
-  /// begins (null: never), glowing [horizonGlowAway] as bright once the
+  /// begins ('always': as soon as the body has arrived; null: never), glowing [horizonGlowAway] as bright once the
   /// steps have moved on from it.
   final String? horizonAt;
   final double horizonGlowAway;
@@ -182,6 +298,10 @@ class MeditationLook {
   /// The breathing guide: its colour, and the length of one breath.
   final Color guideColour;
   final double breathSeconds;
+  /// Extra room shown below the feet (a fraction of the frame's height), for
+  /// what grows into the ground (Roots).
+  final double roomBelow;
+
   /// The bubble (Balloon): its size (fraction of the width) and how long
   /// it takes to rise away.
   final double bubbleSize;
@@ -199,6 +319,7 @@ class MeditationLook {
     this.breathSeconds = 10,
     this.bubbleSize = 0.15,
     this.bubbleRiseSeconds = 9,
+    this.roomBelow = 0,
   });
 
   static MeditationLook fromJson(Object? v) {
@@ -218,6 +339,7 @@ class MeditationLook {
       breathSeconds: _num(v['breathSeconds']) ?? d.breathSeconds,
       bubbleSize: bubble is Map ? _num(bubble['size']) ?? d.bubbleSize : d.bubbleSize,
       bubbleRiseSeconds: bubble is Map ? _num(bubble['riseSeconds']) ?? d.bubbleRiseSeconds : d.bubbleRiseSeconds,
+      roomBelow: _num(v['roomBelow']) ?? 0,
     );
   }
 }
@@ -238,8 +360,24 @@ class StepLook {
   /// 'hold': the latest drawing in a glass bubble, swiped up to let go;
   /// 'away': it rises into the stars (let go now if it wasn't).
   final String? bubble;
+  final RootsLook? roots;
+  /// Mist rising through the body from the feet to the crown over this
+  /// many seconds (the travelling mist of Quick Scan), in the mist colours.
+  final double? riseSeconds;
+  final List<PlacedOrb> orbs;
 
-  const StepLook({this.area, this.mist, this.turning, this.guide, this.choose, this.breath, this.bubble});
+  const StepLook({
+    this.area,
+    this.mist,
+    this.turning,
+    this.guide,
+    this.choose,
+    this.breath,
+    this.bubble,
+    this.roots,
+    this.riseSeconds,
+    this.orbs = const [],
+  });
 
   static const none = StepLook();
 
@@ -253,6 +391,9 @@ class StepLook {
       choose: v['choose'] as String?,
       breath: BreathLook.fromJson(v['breath']),
       bubble: v['bubble'] as String?,
+      roots: RootsLook.fromJson(v['roots']),
+      riseSeconds: _num((v['rise'] as Map?)?['seconds']),
+      orbs: [for (final o in (v['orbs'] as List?) ?? const []) PlacedOrb.fromJson(o as Map)],
     );
   }
 }

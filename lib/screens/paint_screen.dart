@@ -84,6 +84,8 @@ class PaintScreen extends StatefulWidget {
   /// the same name replaces it (after asking); under a new name it becomes a
   /// new drawing, leaving the first as it was.
   final bool savedBefore;
+  /// Opens with eyes closed (the sheet dark, the finger felt).
+  final bool startEyesClosed;
 
   const PaintScreen({
     super.key,
@@ -99,6 +101,7 @@ class PaintScreen extends StatefulWidget {
     this.level,
     this.asksTitle = false,
     this.savedBefore = false,
+    this.startEyesClosed = false,
   });
 
   @override
@@ -151,6 +154,11 @@ class _PaintScreenState extends State<PaintScreen> {
     }
     // Load each tool's saved settings
     _loadToolSettings();
+    if (widget.startEyesClosed) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _closeEyes();
+      });
+    }
   }
 
   bool? _fullscreenLandscape;

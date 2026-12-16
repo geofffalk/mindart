@@ -330,3 +330,125 @@ class BreathOrb extends BreathShape {
   final double alpha;
   const BreathOrb(this.at, this.radius, this.colour, this.alpha);
 }
+
+/// Roots (Inner Lands' Roots and Tree of Life): from the sole of each foot,
+/// roots spread out through the ground all round, mostly sideways and only
+/// a little down, branching generation by generation over [progress]
+/// (0..1). With [tendrilColours], tendrils of light grow in from the
+/// horizon at the same time and meet the roots' tips, shading into them
+/// where they fuse. Laid out in body space like the breath, so they turn
+/// with the body; drawn behind it.
+class RootsFlow {
+  final double progress;
+  final List<Color> colours;
+  final List<Color>? tendrilColours;
+  const RootsFlow({required this.progress, required this.colours, this.tendrilColours});
+
+  static const _generations = 4;
+  static final _trees = <double, (List<List<_Branch>>, List<List<Vec3>>)>{};
+
+  BreathFrame frame(BodyModel body, double angle) {
+    final f = BreathFrame(colours.first, 0);
+    if (progress <= 0) return f;
+    final (tree, tendrils) = _tree(body);
+    Projected p(Vec3 v) => body.project(v, angle);
+    final reach = progress * _generations;
+    for (var g = 0; g < tree.length; g++) {
+      final t = (reach - g).clamp(0.0, 1.0);
+      if (t <= 0) break;
+      final lines = <List<Projected>>[];
+      for (final b in tree[g]) {
+        final pts = BreathFlow._sample([b.from, b.to], 0.01);
+        final n = math.max(1, (t * (pts.length - 1)).round());
+        lines.add([for (final v in pts.take(n + 1)) p(v)]);
+      }
+      final c = Color.lerp(colours.first, colours.length > 1 ? colours[1] : colours.first, g / (_generations - 1))!;
+      f.outside.add(BreathTree(lines, 0.016 * math.pow(0.72, g), c, 0.95 - 0.12 * g));
+    }
+    final tc = tendrilColours;
+    if (tc != null) {
+      // from the horizon inwards, arriving as the roots finish growing; the
+      // last stretch shades from the horizon's blue into the roots' colour
+      final t = ((progress - 0.15) / 0.85).clamp(0.0, 1.0);
+      if (t > 0) {
+        final outer = <List<Projected>>[], inner = <List<Projected>>[];
+        for (final path in tendrils) {
+          final pts = BreathFlow._sample(path, 0.012);
+          final n = (t * (pts.length - 1)).round();
+          if (n < 1) continue;
+          final shown = pts.take(n + 1).toList();
+          final cut = (pts.length * 0.8).round();
+          outer.add([for (final v in shown.take(math.min(cut, shown.length))) p(v)]);
+          if (shown.length > cut) inner.add([for (final v in shown.skip(cut - 1)) p(v)]);
+        }
+        final blue = tc.first;
+        f.outside.add(BreathTree(outer, 0.009, blue, 0.85));
+        if (inner.isNotEmpty) {
+          f.outside.add(BreathTree(inner, 0.009, Color.lerp(blue, colours.last, 0.6)!, 0.9));
+        }
+      }
+    }
+    return f;
+  }
+
+  /// Fixed (seeded) roots for this body: a few from each sole, nearly level
+  /// (the ground is seen almost edge on), each dividing as it goes; and a
+  /// tendril for every fourth root tip, from far out on the ground (where it
+  /// meets the horizon) winding in to that tip.
+  static (List<List<_Branch>>, List<List<Vec3>>) _tree(BodyModel body) => _trees.putIfAbsent(body.top, () {
+        final top = body.top;
+        final rnd = math.Random(5);
+        // each sole: the middle of the body's lowest points on that side (the
+        // figures stand differently: the man's feet are wider apart)
+        Vec3 sole(double side) {
+          final low = [
+            for (final v in body.vertices)
+              if (v.z < 0.02 * top && v.x * side > 0 && v.x.abs() < 0.8) v,
+          ];
+          if (low.isEmpty) return Vec3(0.15 * side, 0, 0.005 * top);
+          final sum = low.fold(const Vec3(0, 0, 0), (a, v) => a + v);
+          return sum * (1 / low.length);
+        }
+
+        final gens = <List<_Branch>>[for (var i = 0; i < _generations; i++) []];
+        Vec3 norm(Vec3 v) => v * (1 / math.sqrt(v.dot(v)));
+        void grow(Vec3 from, Vec3 dir, double length, int g) {
+          final to = from + dir * length;
+          gens[g].add(_Branch(from, to));
+          if (g == _generations - 1) return;
+          for (var i = 0; i < 2; i++) {
+            final turn = (rnd.nextDouble() - 0.5) * 1.3;
+            final c = math.cos(turn), s = math.sin(turn);
+            // turning about the vertical, dipping only a little
+            final d = Vec3(dir.x * c - dir.y * s, dir.x * s + dir.y * c, dir.z - 0.06 * rnd.nextDouble());
+            grow(to, norm(d), length * (0.68 + 0.15 * rnd.nextDouble()), g + 1);
+          }
+        }
+
+        final centre = <double, Vec3>{};
+        for (final side in [-1.0, 1.0]) {
+          final from = sole(side);
+          centre[side] = from;
+          for (var k = 0; k < 4; k++) {
+            // spread round, favouring the outer side of each foot
+            final a = (side > 0 ? 0.0 : math.pi) + (k - 1.5) * 0.85 + (rnd.nextDouble() - 0.5) * 0.4;
+            grow(from, norm(Vec3(math.cos(a), math.sin(a), -0.12)), 0.2 + 0.06 * rnd.nextDouble(), 0);
+          }
+        }
+        // tendrils: from about a metre out, on the ground, winding in
+        final tendrils = <List<Vec3>>[];
+        final tips = gens.last;
+        for (var i = 0; i < tips.length; i += 4) {
+          final tip = tips[i].to;
+          final c = centre[tip.x >= 0 ? 1.0 : -1.0]!;
+          var out = Vec3(tip.x - c.x, tip.y - c.y, 0);
+          final len = math.sqrt(out.dot(out));
+          out = len < 1e-6 ? const Vec3(1, 0, 0) : out * (1 / len);
+          final far = Vec3(c.x + out.x * 1.1, c.y + out.y * 1.1, 0.0);
+          final side = Vec3(-out.y, out.x, 0) * ((rnd.nextDouble() - 0.5) * 0.25);
+          final mid = (far + tip) * 0.5 + side;
+          tendrils.add([far, mid, tip]);
+        }
+        return (gens, tendrils);
+      });
+}

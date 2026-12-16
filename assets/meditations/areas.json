@@ -1,5 +1,5 @@
 {
-  "about": "Named areas of Inner Lands' glass body, for steps' looks ('area'). route: a window on the figure's route maps (legs and torso 0..0.55 by height up to the neck, arms 0.55 at the shoulder joint to 0.8 at the fingertips, neck to crown 0.96..1.16; the mist's soft edges reach ~0.03 past each end; fingertips and the base of the neck share 0.8). centre: the middle of the area as a fraction of the body's height (where a finished Body Scan drawing goes into it). heart takes in the arms; arms and shoulders are the narrower parts for Tension and Release.",
+  "about": "Named areas of Inner Lands' glass body, for steps' looks ('area'). route: a window on the figure's route maps (legs and torso 0..0.55 by height up to the neck, arms 0.55 at the shoulder joint to 0.8 at the fingertips, neck to crown 0.96..1.16; the mist's soft edges reach ~0.03 past each end; fingertips and the base of the neck share 0.8). centre: the middle of the area as a fraction of the body's height (where a finished Body Scan drawing goes into it). heart takes in the arms; arms and shoulders are the narrower parts for Tension and Release. trunk: the legs and torso (Tree of Life).",
   "areas": {
     "feet": {
       "route": [
@@ -67,6 +67,12 @@
       "route": [
         0.53,
         0.6
+      ]
+    },
+    "trunk": {
+      "route": [
+        0.0,
+        0.55
       ]
     }
   }

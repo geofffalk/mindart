@@ -7,6 +7,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import 'dart:async';
 import 'dart:typed_data';
 import '../config/flavor.dart';
+import '../widgets/feelings_mandala.dart';
 import '../widgets/glass_bubble.dart';
 import '../widgets/breath_flow.dart';
 import '../widgets/space_backdrop.dart';
@@ -637,7 +638,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
       drawings: [for (final k in made) _drawingImages[k]!],
       fresh: fresh < 0 ? null : fresh,
       level: _sphereLevel,
-      figureAspect: kGlassFigureCrop.width / kGlassFigureCrop.height,
+      figureAspect: _glassCrop.width / _glassCrop.height,
       background: AppTheme.sheet,
     );
   }
@@ -645,6 +646,45 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   /// This step's mist colours and strength now (its look's `mist`: e.g.
   /// Tension and Release's tight red melting to blue), or null.
   (Color, Color, double)? _stepMist() => _stepLook.mist?.at(_segmentElapsed);
+
+  /// The part of the glass figure's frames shown: the usual crop, with room
+  /// below the feet when the look asks for it (Roots).
+  Rect get _glassCrop => _look.roomBelow <= 0
+      ? kGlassFigureCrop
+      : Rect.fromLTRB(kGlassFigureCrop.left, kGlassFigureCrop.top, kGlassFigureCrop.right,
+          math.min(1100, kGlassFigureCrop.bottom + 1100 * _look.roomBelow));
+
+  /// Keeps orbiting orbs moving on smoothly from step to step (Moons).
+  final Stopwatch _orbitClock = Stopwatch()..start();
+
+  /// Feelings Mandala (Inner Lands): a circle in place of the body, the
+  /// feelings placed on it (by the step that placed each).
+  bool get _mandala => Flavor.isInnerLands && _look.figure == 'mandala';
+  final Map<int, MandalaFeeling> _mandalaFeelings = {};
+
+  Widget _mandalaView() {
+    final m = _meditation!;
+    final step = m.cursorPosition;
+    final placing = _placingFeeling && !_mandalaFeelings.containsKey(step) ? _feelingColour : null;
+    return FeelingsMandala(
+      key: const ValueKey('mandala'),
+      feelings: [
+        for (final e in _mandalaFeelings.entries)
+          if (e.key <= step) e.value,
+      ],
+      placing: placing,
+      onPlaced: (at, size) {
+        HapticFeedback.lightImpact();
+        setState(() {
+          _mandalaFeelings[step] = (at, size, _feelingColour);
+          _userLocation = Offset.zero; // marks the step as done
+        });
+        Future.delayed(const Duration(milliseconds: 1800), () {
+          if (mounted && _meditation?.cursorPosition == step) _skipNext();
+        });
+      },
+    );
+  }
 
   /// Balloon: the worry's drawing has been let go (it rises away and the
   /// place in the body fades).
@@ -803,6 +843,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
 
   /// The figure, region washes and outlines, and (optionally) the trace.
   List<Widget> _figureLayers(Rect viewport, {bool withTrace = true}) {
+    // Feelings Mandala: a circle in place of the body
+    if (_mandala) return [Positioned.fill(child: _mandalaView())];
     if (_glassFigureShown) {
       final choosing = _meditation?.currentSegment.segmentType == SegmentType.locating;
       final region = _glassBodyScan ? (_stepLook.area ?? _glassRegion) : null;
@@ -812,11 +854,12 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
           // bottom edges into the stars rather than cutting them off
           child: ShaderMask(
             blendMode: BlendMode.dstIn,
-            shaderCallback: (r) => const LinearGradient(
+            shaderCallback: (r) => LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Colors.transparent, Colors.white, Colors.white, Colors.transparent],
-              stops: [0, 0.06, 0.9, 1],
+              colors: const [Colors.transparent, Colors.white, Colors.white, Colors.transparent],
+              // (with room below the feet, only the very bottom fades)
+              stops: [0, 0.06, _look.roomBelow > 0 ? 0.97 : 0.9, 1],
             ).createShader(r),
             child: Center(
               child: _GlassArrival(
@@ -828,7 +871,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
                 child: GlassFigure(
                 key: const ValueKey('glass-figure'),
                 folder: 'assets/innerlands/figures/${SettingsService().getGender()}',
-                crop: kGlassFigureCrop,
+                crop: _glassCrop,
                 // the meditation's mist (vibrant cyan-blue by default: the
                 // regions' own chakra colours didn't work on the glass)
                 mistA: _look.mist.first,
@@ -853,11 +896,42 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
                 // awareness to move down to both your feet"), once the body has
                 // settled from its arrival
                 ground: _horizonOpen ||
-                    (_horizonOpen = _look.horizonAt != null && region == _look.horizonAt && _glassSettled),
-                groundLevel: 0.915,
+                    (_horizonOpen = _glassSettled &&
+                        (_look.horizonAt == 'always' || (_look.horizonAt != null && region == _look.horizonAt))),
+                // just above the heels: 0.915 of the usual crop, kept there on
+                // the body when there's room below the feet
+                groundLevel: (kGlassFigureCrop.top + 0.915 * kGlassFigureCrop.height - _glassCrop.top) / _glassCrop.height,
                 // softer once attention has moved on from the feet
                 groundGlow: region == _look.horizonAt ? 1.0 : _look.horizonGlowAway,
-                progressOf: _glassQuickScan ? _routeProgress : null,
+                // ('always': open from the start, at the dimmer glow)
+                progressOf: _glassQuickScan
+                    ? _routeProgress
+                    // a step's mist rising from the feet to the crown
+                    : _stepLook.riseSeconds != null
+                        ? () => (_segmentElapsed / _stepLook.riseSeconds!).clamp(0.0, 1.0)
+                        : null,
+                // roots from the feet, growing over the step (or grown)
+                rootsOf: _stepLook.roots == null
+                    ? null
+                    : () {
+                        final grow = _stepLook.roots?.growSeconds;
+                        return grow == null ? 1.0 : (_segmentElapsed / grow).clamp(0.0, 1.0);
+                      },
+                rootsColours: _stepLook.roots?.colours ?? const RootsLook().colours,
+                tendrilColours: _stepLook.roots?.tendrils,
+                // orbs placed in or around the body, growing or shrinking
+                orbsOf: _stepLook.orbs.isEmpty
+                    ? null
+                    : () => [
+                          for (final o in _stepLook.orbs)
+                            (
+                              o.positionAt(_segmentElapsed, _orbitClock.elapsedMicroseconds / 1e6),
+                              o.radiusAt(_segmentElapsed),
+                              o.coloursAt(_segmentElapsed),
+                              o.clip,
+                              o.style,
+                            ),
+                        ],
                 // the first choice in the choosing step; later long presses
                 // on the body redo it
                 placeSphere: _glassChoosing && (choosing || _glassSphere != null),
@@ -906,7 +980,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
               key: const ValueKey('balloon'),
               image: _drawingImages[_balloonDrawing]!,
               level: _sphereLevel,
-              figureAspect: kGlassFigureCrop.width / kGlassFigureCrop.height,
+              figureAspect: _glassCrop.width / _glassCrop.height,
               released: _balloonReleased,
               size: _look.bubbleSize,
               riseSeconds: _look.bubbleRiseSeconds,
@@ -1317,6 +1391,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     // (Re)entering the choosing step: start the choice afresh
     if (segment.segmentType == SegmentType.locating) {
       _feelings.remove(_meditation!.cursorPosition); // placed afresh
+      _mandalaFeelings.remove(_meditation!.cursorPosition);
       _holdCtrl.stop();
       _holdSrc = null;
       _userLocationSrc = null;
@@ -1616,7 +1691,10 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
           sessionTime: _sessionTime,
           drawingIndex: _currentDrawingIndex,
           drawingName: segment.drawingName,
-          initialCanvas: _drawingCanvas[_currentDrawingIndex],
+          // (a step may carry on from an earlier drawing: Scribble)
+          initialCanvas: _drawingCanvas[_currentDrawingIndex] ??
+              (segment.paintStartFrom == null ? null : _drawingCanvas[segment.paintStartFrom]),
+          startEyesClosed: segment.paintEyesClosed && _drawingCanvas[_currentDrawingIndex] == null,
           initialVoiceNotes: _drawingNotes[_currentDrawingIndex] ?? const [],
         ),
       ),
@@ -2212,7 +2290,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
               ),
               // press and hold: the circle grows; release to choose (Inner
               // Lands: the glass figure takes the touches itself)
-              if (_userLocationSrc == null && !_glassFigureShown)
+              if (_userLocationSrc == null && !_glassFigureShown && !_mandala)
                 Positioned.fill(
                   child: Listener(
                     behavior: HitTestBehavior.opaque,

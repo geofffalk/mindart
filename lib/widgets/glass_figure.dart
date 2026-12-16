@@ -105,6 +105,15 @@ class GlassFigure extends StatefulWidget {
   /// worry's place fading once it's let go).
   final double sphereVisible;
 
+  /// Roots from the feet (asked each frame: how far grown, 0..1; null = none).
+  final double? Function()? rootsOf;
+  final List<Color> rootsColours;
+  final List<Color>? tendrilColours;
+
+  /// Orbs placed in or around the body (asked each frame: each orb and its
+  /// radius now).
+  final List<((double, double, double), double, List<Color>, bool, String)> Function()? orbsOf;
+
   /// Colour Breathing: the breath flowing in to the chosen [sphere] and
   /// the old colour leaving (see BreathFlow). Null = none.
   final BreathFlow? breath;
@@ -175,6 +184,10 @@ class GlassFigure extends StatefulWidget {
     this.cyclesColour = false,
     this.orb = const OrbLook(),
     this.turning = true,
+    this.rootsOf,
+    this.rootsColours = const [Color(0xFFFFB45A), Color(0xFFC8783A)],
+    this.orbsOf,
+    this.tendrilColours,
     this.breath,
     this.mistOf,
     this.sphereVisible = 1,
@@ -290,7 +303,7 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
     ui.FragmentProgram.fromAsset('shaders/dissolve.frag').then((p) {
       if (mounted) setState(() => _dissolve = p.fragmentShader());
     });
-    if (widget.placeSphere || widget.sphere != null || widget.drawing != null || widget.marks.isNotEmpty) _loadBody();
+    if (_needsBody) _loadBody();
     if (widget.fadeIn && widget.fill > 0) _fill.animateTo(widget.fill, curve: Curves.easeInOut);
   }
 
@@ -322,8 +335,7 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
     if (old.fill != widget.fill) {
       _fill.animateTo(widget.fill, curve: Curves.easeInOut);
     }
-    if ((widget.placeSphere || widget.sphere != null || widget.drawing != null || widget.marks.isNotEmpty) &&
-        _body == null) {
+    if (_needsBody && _body == null) {
       _loadBody();
     }
     if (old.sphereVisible != widget.sphereVisible) {
@@ -371,7 +383,18 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
   /// Sphere mode: the route maps' alpha (the body's silhouette, per frame)
   /// keeps the orb inside the body.
   // (the silhouette maps keep orbs inside the body)
-  bool get _sphereMode => widget.placeSphere || widget.sphere != null || widget.marks.isNotEmpty;
+  bool get _sphereMode =>
+      widget.placeSphere || widget.sphere != null || widget.marks.isNotEmpty || widget.orbsOf != null;
+
+  /// Needs the body model (to place things in 3D).
+  bool get _needsBody =>
+      widget.placeSphere ||
+      widget.sphere != null ||
+      widget.drawing != null ||
+      widget.marks.isNotEmpty ||
+      widget.orbsOf != null ||
+      widget.rootsOf != null ||
+      widget.breath != null;
   String get _mapName => _route || _sphereMode || _band != null ? 'path' : (widget.region ?? '');
   bool get _hasMaps => _route || _sphereMode || _band != null || widget.region != null;
 
@@ -545,6 +568,23 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
         ? flow.frame(body, body.angleAt(_shown), sphere)
         : null;
     final mist = widget.mistOf?.call();
+    final grown = widget.rootsOf?.call();
+    final roots = grown != null && body != null
+        ? RootsFlow(progress: grown, colours: widget.rootsColours, tendrilColours: widget.tendrilColours)
+            .frame(body, body.angleAt(_shown))
+        : null;
+    final orbs = body == null || widget.orbsOf == null
+        ? const <((double, double, double), double, List<Color>, bool, String)>[]
+        : widget.orbsOf!();
+    Projected at3(double x, double y, double h) => body!.project(Vec3(x, y, h * body.top), body.angleAt(_shown));
+    final placed = <(Projected, double, List<Color>, bool)>[
+      for (final (at, r, colours, clip, style) in orbs)
+        if (r > 0.001 && style != 'moon') (at3(at.$1, at.$2, at.$3), r, colours, clip),
+    ];
+    final moons = <(Projected, double, List<Color>)>[
+      for (final (at, r, colours, _, style) in orbs)
+        if (r > 0.001 && style == 'moon') (at3(at.$1, at.$2, at.$3), r, colours),
+    ];
     final view = widget.crop ?? Offset.zero & widget.frameSize;
     return LayoutBuilder(builder: (context, outer) => AspectRatio(
       aspectRatio: view.width / view.height,
@@ -568,7 +608,8 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
               time: _elapsed.inMicroseconds / 1e6,
               fill: _route ? (_progress == null ? 0 : 1) : _fill.value * (mist?.$3 ?? 1),
               progress: _route ? (_progress ?? 0) : null,
-              band: _band,
+              // (travelling mist: no area window)
+              band: _route ? null : _band,
               mistA: mist?.$1 ?? widget.mistA,
               mistB: mist?.$2 ?? widget.mistB,
               frameWidth: widget.frameSize.width,
@@ -578,12 +619,15 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
               sphereRadius: widget.sphere != null && !_growing ? (widget.sphereRadius ?? _radius) : _radius,
               sphereColor: widget.sphereColor,
               breath: breath,
+              roots: roots,
+              moons: moons,
               sphereColours: _growing && widget.cyclesColour && widget.orb.holdCycles
                   ? _heldColours
                   : flow != null && !_growing
                       ? GlassMark.orbColours(flow.placeColour)
                       : widget.sphereColours ?? widget.orb.colours,
               marks: [
+                ...placed,
                 if (body != null)
                   for (final m in widget.marks)
                     (body.project(m.at, body.angleAt(_shown)), m.radius, GlassMark.orbColours(m.colour),
@@ -637,6 +681,9 @@ class _GlassFigurePainter extends CustomPainter {
   /// Feelings' orbs: where, how big, their colours, kept inside the body.
   final List<(Projected, double, List<Color>, bool)> marks;
   final BreathFrame? breath;
+  final BreathFrame? roots;
+  /// Moons: where, how big (metres), their colours (light, mid, dark).
+  final List<(Projected, double, List<Color>)> moons;
   final double sphereOpacity;
   final bool sphereClipped;
   final ui.Image? drawing;
@@ -679,6 +726,8 @@ class _GlassFigurePainter extends CustomPainter {
     required this.sphereColours,
     required this.marks,
     this.breath,
+    this.roots,
+    this.moons = const [],
     required this.sphereOpacity,
     required this.sphereClipped,
     required this.drawing,
@@ -880,14 +929,56 @@ class _GlassFigurePainter extends CustomPainter {
       canvas.scale(z);
       canvas.translate(-c.dx, -c.dy);
     }
+    // roots behind the body, in the ground
+    final rt = roots;
+    if (rt != null) _paintBreath(canvas, size, rt);
     _paintFigure(canvas, size);
     for (final (at, radius, colours, clipped) in marks) {
       _orbAt(canvas, size, at, radius, colours, colours.first, 1, clipped);
     }
     if (sp != null && sphereOpacity > 0.001) _sphere(canvas, size, sp);
+    for (final (at, radius, colours) in moons) {
+      _moon(canvas, size, at, radius, colours);
+    }
     final br = breath;
     if (br != null) _paintBreath(canvas, size, br);
     if (zoomed) canvas.restore();
+  }
+
+  /// A moon: a softly lit sphere (light from the upper left) with a faint
+  /// glow; as it gets small and far it is mostly glow, like a star. Dimmer
+  /// on the far side of the body.
+  void _moon(Canvas canvas, Size size, Projected at, double radius, List<Color> colours) {
+    final k = size.width / frameWidth;
+    final c = at.at * k;
+    final r = radius * at.scale * k;
+    if (r < 0.3) return;
+    final light = 1 - 0.4 * ((at.back + 0.2) / 0.8).clamp(0.0, 1.0);
+    final bright = colours.first, mid = colours.length > 1 ? colours[1] : bright, dark = colours.last;
+    // starlike when small: a glow several times its size
+    final star = (1 - (r - 4) / 10).clamp(0.0, 1.0);
+    final glowR = r * (2.2 + 3 * star);
+    canvas.drawCircle(
+      c,
+      glowR,
+      Paint()
+        ..shader = RadialGradient(colors: [
+          mid.withValues(alpha: (0.25 + 0.35 * star) * light),
+          mid.withValues(alpha: 0),
+        ]).createShader(Rect.fromCircle(center: c, radius: glowR)),
+    );
+    canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..shader = RadialGradient(
+          center: const Alignment(-0.4, -0.45),
+          radius: 1.1,
+          colors: [bright, mid, dark],
+          stops: const [0, 0.45, 1],
+        ).createShader(Rect.fromCircle(center: c, radius: r))
+        ..color = Color.fromRGBO(255, 255, 255, light),
+    );
   }
 
   /// Colour Breathing's mist: threads and orbs inside the body (in one
