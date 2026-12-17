@@ -99,6 +99,9 @@ class PaintScreen extends StatefulWidget {
   /// Display only: not part of the drawing, and taps pass through it.
   final Widget? corner;
 
+  /// Basic: a Shapes tool as well (Inner Beasties).
+  final bool basicShapes;
+
   const PaintScreen({
     super.key,
     required this.meditationId,
@@ -116,6 +119,7 @@ class PaintScreen extends StatefulWidget {
     this.startEyesClosed = false,
     this.startFromImage,
     this.corner,
+    this.basicShapes = false,
   });
 
   @override
@@ -145,6 +149,11 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
   SymmetryMode _symmetry = SymmetryMode.off;
   Color _basicColor = _defaultInk;
   double _basicSize = kBasicSizes[1].$1;
+  // Basic's Shapes tool: which shape, outlined or filled (in the colour)
+  ShapeKind _basicShape = ShapeKind.circle;
+  bool _basicShapeFilled = false;
+  ShapeToolSettings get _basicShapeSettings =>
+      ShapeToolSettings(kind: _basicShape, color: _basicColor, filled: _basicShapeFilled, strokeWidth: _basicSize);
   // the fill tool can fill with a photo from the phone instead of its colour
   bool _fillUsesPhoto = false;
   Uint8List? _fillPhotoBytes;
@@ -494,7 +503,7 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
     final canvas = _canvasKey.currentState;
     canvas?.brushSettings = settings;
     canvas?.textSettings = _textSettings;
-    canvas?.shapeSettings = _shapeSettings;
+    canvas?.shapeSettings = _basic ? _basicShapeSettings : _shapeSettings;
     canvas?.fillPhoto = _fillUsesPhoto && !_basic ? _fillPhotoImage : null;
     canvas?.smoothing = _advanced ? _penSmoothing : 0;
     canvas?.lassoColour = _penColor; // the lasso's Recolour
@@ -504,7 +513,13 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
   /// Tap a tool to choose it; tap the chosen tool again for its settings.
   void _onToolTap(BrushStyle style) {
     if (_basic) {
-      _applyTool(style); // Basic tools have no panels of their own
+      // Basic tools have no panels of their own, but Shapes: tapped again,
+      // the shapes to choose from
+      if (style == BrushStyle.shape && _brushSettings.style == style) {
+        _openBasicShapes();
+      } else {
+        _applyTool(style);
+      }
       return;
     }
     if (_brushSettings.style == style) {
@@ -1507,15 +1522,7 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
                           },
                         ),
                       ),
-                      if (widget.corner != null)
-                        Positioned.fill(
-                          child: IgnorePointer(
-                            child: Align(
-                              alignment: Alignment.topRight,
-                              child: FractionallySizedBox(widthFactor: 0.3, heightFactor: 0.3, child: widget.corner),
-                            ),
-                          ),
-                        ),
+                      if (widget.corner != null) Positioned.fill(child: _SwipeAwayCorner(child: widget.corner!)),
                       // eyes closed: the marks are made, unseen
                       if (_eyesClosed) Positioned.fill(child: _eyesClosedCover()),
                       // AI enhance, Eyes closed and Paper, in a row at the top
@@ -2114,7 +2121,90 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
     _basicColor = result.$1;
     _basicSize = result.$2;
     _applyTool(_brushSettings.style == BrushStyle.eraser ? BrushStyle.pen : _brushSettings.style);
+    _recolourBasicShape();
     _saveToolSettings();
+  }
+
+  /// Basic: the selected shape takes the colour, size and fill now chosen.
+  void _recolourBasicShape() {
+    final canvas = _canvasKey.currentState;
+    if (canvas?.selectedItem is! ShapeItem) return;
+    final sh = _basicShapeSettings;
+    canvas!.updateSelected((i) => (i as ShapeItem).copyWith(color: sh.color, opacity: 1, filled: sh.filled, strokeWidth: sh.strokeWidth));
+  }
+
+  /// Basic: the shapes, big, and outline or filled.
+  Future<void> _openBasicShapes() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppTheme.surface,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => StatefulBuilder(builder: (ctx, redraw) {
+        Widget choice(String label, Key key, bool selected, Widget art, VoidCallback onTap) => Semantics(
+              button: true,
+              selected: selected,
+              label: label,
+              excludeSemantics: true,
+              child: GestureDetector(
+                key: key,
+                onTap: () {
+                  onTap();
+                  redraw(() {});
+                },
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 150),
+                  width: 64,
+                  height: 64,
+                  decoration: BoxDecoration(
+                    color: selected ? _selFill : _paper,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: _ink.withValues(alpha: selected ? 0 : 0.15)),
+                  ),
+                  padding: const EdgeInsets.all(14),
+                  child: art,
+                ),
+              ),
+            );
+        Widget shapeArt(ShapeKind k, bool filled, Color c) =>
+            CustomPaint(painter: ShapePreviewPainter(k, c, filled: filled), size: const Size.square(36));
+        final heading = Theme.of(ctx).textTheme.titleMedium?.copyWith(color: AppTheme.inkText, fontWeight: FontWeight.w600);
+        return SafeArea(
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Shapes', style: heading),
+                  const SizedBox(height: 14),
+                  Wrap(spacing: 12, runSpacing: 12, children: [
+                    for (final k in ShapeKind.values)
+                      choice(k.displayName, ValueKey('basic-shape-${k.name}'), k == _basicShape,
+                          shapeArt(k, _basicShapeFilled && k != ShapeKind.line && k != ShapeKind.arrow,
+                              k == _basicShape ? Colors.white : _ink), () {
+                        _basicShape = k;
+                        _applyTool(BrushStyle.shape);
+                      }),
+                  ]),
+                  const SizedBox(height: 18),
+                  Wrap(spacing: 12, runSpacing: 12, children: [
+                    for (final filled in [false, true])
+                      choice(filled ? 'Filled' : 'Outline', ValueKey('basic-shape-${filled ? 'filled' : 'outline'}'),
+                          filled == _basicShapeFilled, shapeArt(ShapeKind.circle, filled, filled == _basicShapeFilled ? Colors.white : _ink), () {
+                        _basicShapeFilled = filled;
+                        _applyTool(BrushStyle.shape);
+                        _recolourBasicShape();
+                      }),
+                  ]),
+                ],
+              ),
+            ),
+          ),
+        );
+      }),
+    );
   }
 
   /// Basic: Draw, Fill and Eraser, and the colour, each labelled.
@@ -2164,6 +2254,7 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
     final style = _brushSettings.style;
     Color on(bool sel) => sel ? Colors.white : _ink;
     final draw = style == BrushStyle.pen, fill = style == BrushStyle.fill, erase = style == BrushStyle.eraser;
+    final shapes = style == BrushStyle.shape;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       child: Flex(
@@ -2174,6 +2265,19 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
         children: [
           tool('Draw', Icon(Icons.draw, color: on(draw)), draw, () => _onToolTap(BrushStyle.pen)),
           tool('Fill', Icon(Icons.format_color_fill, color: on(fill)), fill, () => _onToolTap(BrushStyle.fill)),
+          if (widget.basicShapes)
+            tool(
+              'Shapes',
+              KeyedSubtree(
+                key: const ValueKey('basic-shapes'),
+                child: CustomPaint(
+                  painter: ShapePreviewPainter(_basicShape, on(shapes), filled: _basicShapeFilled),
+                  size: const Size.square(24),
+                ),
+              ),
+              shapes,
+              () => _onToolTap(BrushStyle.shape),
+            ),
           tool('Eraser', _EraserGlyph(color: on(erase)), erase, () => _onToolTap(BrushStyle.eraser)),
           // the colour (and size), shown as a dot of that size and colour
           tool(
@@ -2639,4 +2743,93 @@ class _PaperSwatchPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _PaperSwatchPainter old) =>
       old.ground != ground || old.sheet != sheet || old.ink != ink || old.ground.tile == null;
+}
+
+/// What's shown in the sheet's top-right corner (Inner Beasties' beastie):
+/// swiped off to the side for more room, leaving a small tab at the edge;
+/// the tab (tapped, or swiped back) brings it back.
+class _SwipeAwayCorner extends StatefulWidget {
+  final Widget child;
+  const _SwipeAwayCorner({required this.child});
+
+  @override
+  State<_SwipeAwayCorner> createState() => _SwipeAwayCornerState();
+}
+
+class _SwipeAwayCornerState extends State<_SwipeAwayCorner> with SingleTickerProviderStateMixin {
+  late final AnimationController _away = AnimationController(vsync: this, duration: const Duration(milliseconds: 260));
+  double _travel = 1;
+
+  @override
+  void dispose() {
+    _away.dispose();
+    super.dispose();
+  }
+
+  void _drag(DragUpdateDetails d) => _away.value += d.delta.dx / _travel;
+
+  void _let(DragEndDetails d) {
+    final v = d.primaryVelocity ?? 0;
+    final go = v > 300 || (v > -300 && _away.value > 0.35);
+    go ? _away.forward() : _away.reverse();
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        final w = box.maxWidth * 0.3, h = box.maxHeight * 0.3;
+        _travel = w + 8;
+        return AnimatedBuilder(
+          animation: _away,
+          builder: (context, _) {
+            final t = Curves.easeOut.transform(_away.value.clamp(0.0, 1.0));
+            return Stack(children: [
+              Positioned(
+                top: 0,
+                right: -t * _travel,
+                width: w,
+                height: h,
+                child: IgnorePointer(
+                  ignoring: _away.value > 0.98,
+                  child: GestureDetector(
+                    key: const ValueKey('corner-figure'),
+                    behavior: HitTestBehavior.opaque,
+                    onHorizontalDragUpdate: _drag,
+                    onHorizontalDragEnd: _let,
+                    child: widget.child,
+                  ),
+                ),
+              ),
+              // the tab to bring it back
+              Positioned(
+                top: h / 2 - 28,
+                right: 0,
+                child: IgnorePointer(
+                  ignoring: _away.value < 0.5,
+                  child: Opacity(
+                    opacity: t,
+                    child: GestureDetector(
+                      key: const ValueKey('corner-tab'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: _away.reverse,
+                      onHorizontalDragUpdate: (d) {
+                        if (d.delta.dx < -2) _away.reverse();
+                      },
+                      child: Container(
+                        width: 30,
+                        height: 56,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.9),
+                          borderRadius: const BorderRadius.horizontal(left: Radius.circular(14)),
+                          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.12), blurRadius: 6)],
+                        ),
+                        child: Icon(Icons.chevron_left, color: AppTheme.inkText),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ]);
+          },
+        );
+      });
 }

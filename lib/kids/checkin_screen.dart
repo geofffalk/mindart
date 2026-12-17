@@ -42,6 +42,9 @@ class _CheckInScreenState extends State<CheckInScreen> with SingleTickerProvider
   final _scribbles = <Scribble>[];
   final int _session = DateTime.now().millisecondsSinceEpoch;
   late final String _heroTag = 'beastie-$_session';
+  // the beastie flies into the drawing's corner, but not back (user): once
+  // the drawing screen is up, this side's hero is switched off
+  bool _flyBack = true;
   /// The payoff: the drawing, appearing large then zooming into the place
   /// the child scribbled.
   ui.Image? _drawing;
@@ -69,7 +72,7 @@ class _CheckInScreenState extends State<CheckInScreen> with SingleTickerProvider
   void _placed() => setState(() => _step = _Step.draw);
 
   Future<void> _draw() async {
-    final result = await Navigator.of(context).push<PaintResult>(MaterialPageRoute(
+    final route = MaterialPageRoute<PaintResult>(
       builder: (_) => PaintScreen(
         meditationId: CheckInScreen.meditationId,
         meditationTitle: 'Beastie check-in',
@@ -77,6 +80,7 @@ class _CheckInScreenState extends State<CheckInScreen> with SingleTickerProvider
         drawingIndex: 1,
         drawingName: 'My beastie today',
         level: DrawingLevel.basic,
+        basicShapes: true,
         // the beastie zooms into the corner of the paper: still in view,
         // with its face and scribbles, while the child draws
         corner: Hero(
@@ -84,7 +88,15 @@ class _CheckInScreenState extends State<CheckInScreen> with SingleTickerProvider
           child: BeastieFigure(beastie: widget.beastie, feeling: _feeling, scribbles: _scribbles),
         ),
       ),
-    ));
+    );
+    final pushed = Navigator.of(context).push(route);
+    void arrived(AnimationStatus s) {
+      if (s != AnimationStatus.completed) return;
+      route.animation?.removeStatusListener(arrived);
+      if (mounted) setState(() => _flyBack = false);
+    }
+    route.animation?.addStatusListener(arrived);
+    final result = await pushed;
     final png = result != null && result.saved ? result.display : null;
     ui.Image? img;
     if (png != null) {
@@ -132,7 +144,9 @@ class _CheckInScreenState extends State<CheckInScreen> with SingleTickerProvider
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: AnimatedBuilder(
                 animation: _payoff,
-                builder: (context, _) => Hero(
+                builder: (context, _) => HeroMode(
+                enabled: _flyBack,
+                child: Hero(
                 tag: _heroTag,
                 child: BeastieFigure(
                 beastie: widget.beastie,
@@ -142,6 +156,7 @@ class _CheckInScreenState extends State<CheckInScreen> with SingleTickerProvider
                 onScribble: () => setState(() {}),
                 drawing: _drawing,
                 drawingT: _payoff.value,
+                ),
                 ),
                 ),
               ),
