@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
+import '../config/paper_stock.dart';
 import '../models/body_model.dart' show Projected, Vec3;
 import 'breath_flow.dart';
 import 'geodesic.dart';
@@ -64,8 +65,8 @@ class PaperFigure extends StatefulWidget {
   /// none. Drawn as brush-and-ink roots below the horizon.
   final double? Function()? rootsOf;
   final List<Color> rootsColours;
-  /// Pale watercolour seeping in from the far ends of the ground line to the
-  /// roots' tips (null: none).
+  /// The water drawn up through the roots from their tips once grown
+  /// (null: none).
   final List<Color>? tendrilColours;
   /// Room below the feet (a fraction of the figure's height), for the roots.
   final double roomBelow;
@@ -485,10 +486,21 @@ class _PaperFigureState extends State<PaperFigure> with TickerProviderStateMixin
   }
 }
 
-/// Roots on paper: brush-and-ink roots branching down and out from each
-/// sole into the ground, generation by generation as they grow, tapering,
-/// the ink bleeding softly into the paper; pale watercolour seeping in from
-/// the far ends of the ground line to meet the outermost tips.
+/// One root: its centre line (frame units), its width at each point, and
+/// each point's distance from the sole along the roots (for growing, and
+/// for the water drawn up from the tips).
+class _Root {
+  final List<Offset> points;
+  final List<double> widths;
+  final List<double> reach;
+  _Root(this.points, this.widths, this.reach);
+}
+
+/// Roots on paper (Roots): winding, tapering roots in brown ink growing
+/// from the soles, with side roots along them and fine hairs at the ends,
+/// over a faint wash of earth below the ground line. Once grown, water
+/// ([tendrils]' colour) is drawn up through them from the tips, in slow
+/// pulses rising toward the feet.
 class _RootsPainter extends CustomPainter {
   final ValueNotifier<double> time;
   final double? Function() progressOf;
@@ -498,109 +510,172 @@ class _RootsPainter extends CustomPainter {
   final String who;
   _RootsPainter(this.time, this.progressOf, this.colours, this.tendrils, this.groundLevel, this.who) : super(repaint: time);
 
-  static const _generations = 4;
-  static final _trees = <String, List<List<(Offset, Offset, int)>>>{};
+  static final _trees = <String, (List<_Root>, double)>{};
 
-  /// (from, to, side) per generation, in the frame (fixed: every time alike).
-  static List<List<(Offset, Offset, int)>> _tree(String who) => _trees.putIfAbsent(who, () {
-        final rnd = math.Random(5);
-        final gens = <List<(Offset, Offset, int)>>[for (var i = 0; i < _generations; i++) []];
-        void grow(Offset from, double angle, double length, int g, int side) {
-          final to = from + Offset(math.cos(angle), math.sin(angle)) * length;
-          gens[g].add((from, to, side));
-          if (g == _generations - 1) return;
-          for (var i = 0; i < 2; i++) {
-            final turn = (i == 0 ? -1 : 1) * (0.25 + 0.35 * rnd.nextDouble());
-            // keep growing down and outwards, never back up
-            final a = (angle + turn).clamp(0.12, math.pi - 0.12);
-            grow(to, a, length * (0.62 + 0.14 * rnd.nextDouble()), g + 1, side);
+  /// The roots and the furthest any point is from a sole (fixed: every time
+  /// alike). Like the Space roots: they spread out through the ground all
+  /// round, mostly sideways and only a little down, the ground seen a little
+  /// from above (going away from you they rise toward the horizon, coming
+  /// toward you they fall).
+  static (List<_Root>, double) _tree(String who, double groundY) => _trees.putIfAbsent('$who:$groundY', () {
+        final rnd = math.Random(11);
+        final roots = <_Root>[];
+        const tilt = 0.55; // the ground seen a little from above
+        var furthest = 1.0;
+                void grow(double soleY, Offset from, double angle, double length, double width, double startReach, int level) {
+          const step = 4.0;
+          // from: (x, depth): depth > 0 toward you
+          var x = from.dx, z = from.dy, a = angle, bend = 0.0, dip = 0.0;
+          Offset screen() => Offset(x, soleY + z * tilt + dip);
+          final pts = [screen()], ws = [width], rs = [startReach];
+          final n = math.max(2, (length / step).round());
+          final sprouts = <int>[];
+          final planar = <Offset>[from];
+          final angles = <double>[a];
+          for (var i = 1; i <= n; i++) {
+            bend = bend * 0.85 + (rnd.nextDouble() - 0.5) * 0.14;
+            a += bend;
+            // staying out of the distance (they'd run up into the horizon)
+            if (z < -25) a += (math.sin(a) < 0 ? 0.08 : 0) * (math.cos(a) >= 0 ? 1 : -1);
+            x += math.cos(a) * step;
+            z += math.sin(a) * step;
+            dip += step * 0.13 * (0.5 + rnd.nextDouble());
+            var p = screen();
+            // never above the ground line
+            if (p.dy < groundY + 3) p = Offset(p.dx, groundY + 3);
+            pts.add(p);
+            planar.add(Offset(x, z));
+            angles.add(a);
+            ws.add(width * (1 - (i / n) * 0.85));
+            rs.add(startReach + i * step);
+            if (level < 2 && i > 3 && i < n - 2 && rnd.nextDouble() < (level == 0 ? 0.13 : 0.09)) sprouts.add(i);
+          }
+          furthest = math.max(furthest, rs.last);
+          roots.add(_Root(pts, ws, rs));
+          for (final i in sprouts) {
+            final side = rnd.nextBool() ? 1 : -1;
+            final left = length * (1 - i / n);
+            grow(soleY + dip * i / n, planar[i], angles[i] + side * (0.5 + rnd.nextDouble() * 0.6),
+                math.max(12, left * (0.5 + rnd.nextDouble() * 0.35)), ws[i] * 0.6, rs[i], level + 1);
+          }
+          // fine hairs where it ends
+          for (var h = 0; h < 2; h++) {
+            final ha = (rnd.nextDouble() - 0.5) * 2 * math.pi;
+            final end = pts.last + Offset(math.cos(ha) * (6 + rnd.nextDouble() * 8), (math.sin(ha) * 0.4 + 0.3) * 6);
+            roots.add(_Root([pts.last, end], [ws.last * 0.6, 0.15], [rs.last, rs.last + 8]));
           }
         }
 
-        final soles = who == 'man' ? [(242.0, -1), (338.0, 1)] : [(250.0, -1), (330.0, 1)];
+        final soles = who == 'man' ? [(242.0, -1.0), (338.0, 1.0)] : [(250.0, -1.0), (330.0, 1.0)];
         for (final (x, side) in soles) {
-          final from = Offset(x, 744);
-          // spread wide, favouring the outer side; one going straight down
-          for (final deg in [100.0, 122.0, 146.0, 168.0]) {
-            final d = side < 0 ? deg : 180 - deg;
-            grow(from, d * math.pi / 180, 70 + 22 * rnd.nextDouble(), 0, side);
+          // mostly out sideways, a little toward and away from you, one in
+          // under the body and one coming toward you
+          for (final (turn, len) in [(-0.35, 210.0), (0.0, 240.0), (0.4, 190.0), (1.1, 110.0), (2.4, 90.0)]) {
+            final a = (side > 0 ? 0.0 : math.pi) + side * turn + (rnd.nextDouble() - 0.5) * 0.25;
+            grow(742, Offset(x, 0), a, len * (0.85 + 0.3 * rnd.nextDouble()), 5, 0, 0);
           }
         }
-        return gens;
+        return (roots, furthest);
       });
+
+  /// A tapered root as one outline, up to [upTo] along the roots.
+  static Path? _outline(_Root r, double upTo, double k) {
+    final left = <Offset>[], right = <Offset>[];
+    for (var i = 0; i < r.points.length; i++) {
+      var p = r.points[i];
+      var w = r.widths[i];
+      if (r.reach[i] > upTo) {
+        if (i == 0) return null;
+        // the growing tip, part way along this piece
+        final t = ((upTo - r.reach[i - 1]) / (r.reach[i] - r.reach[i - 1])).clamp(0.0, 1.0);
+        p = Offset.lerp(r.points[i - 1], p, t)!;
+        w = 0.2;
+      }
+      final prev = r.points[math.max(0, i - 1)], next = r.points[math.min(r.points.length - 1, i + 1)];
+      final d = next - prev;
+      final len = d.distance;
+      final nrm = len == 0 ? Offset.zero : Offset(-d.dy, d.dx) / len;
+      left.add((p + nrm * w / 2) * k);
+      right.add((p - nrm * w / 2) * k);
+      if (r.reach[i] > upTo) break;
+    }
+    if (left.length < 2) return null;
+    return Path()..addPolygon([...left, ...right.reversed], true);
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
     final progress = (progressOf() ?? 0).clamp(0.0, 1.0);
     if (progress <= 0) return;
     final k = size.width / PaperFigure.frame.width;
-    final tree = _tree(who);
+    final (roots, furthest) = _tree(who, groundLevel * PaperFigure.frame.height);
     final ink = Color.lerp(colours.last, const Color(0xFF3A2A1E), 0.6)!;
-    final reach = progress * _generations;
-    // the outermost tips (for the tendrils to meet)
-    final tips = <int, Offset>{};
-    for (var g = 0; g < tree.length; g++) {
-      final t = (reach - g).clamp(0.0, 1.0);
-      if (t <= 0) break;
-      final w = 6.5 * math.pow(0.6, g) * k;
-      final bleed = Path(), core = Path();
-      for (final (from, to, side) in tree[g]) {
-        final end = Offset.lerp(from, to, t)!;
-        // a little wander, like a brush
-        final mid = Offset.lerp(from, end, 0.5)! + Offset(math.sin(from.dx * 0.07) * 3, math.cos(from.dy * 0.05) * 2);
-        for (final p in [bleed, core]) {
-          p.moveTo(from.dx * k, from.dy * k);
-          p.quadraticBezierTo(mid.dx * k, mid.dy * k, end.dx * k, end.dy * k);
-        }
-        if (g == tree.length - 1 || t < 1) {
-          final best = tips[side];
-          if (best == null || (end.dx - 290).abs() > (best.dx - 290).abs()) tips[side] = end;
+    final grown = _ease(progress);
+    final upTo = grown * (furthest + 2);
+    final ground = groundLevel * PaperFigure.frame.height * k;
+    // the earth: a faint warm wash below the ground line, fading down
+    canvas.save();
+    canvas.clipRect(Rect.fromLTRB(-size.width, ground, size.width * 2, size.height * 3));
+    final earth = Rect.fromLTRB(size.width * 0.02, ground - 40 * k, size.width * 0.98, ground + 130 * k);
+    canvas.drawOval(
+        earth,
+        Paint()
+          ..blendMode = BlendMode.multiply
+          ..color = const Color(0xFFB08A5A).withValues(alpha: 0.3 * grown)
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, 36 * k));
+    canvas.restore();
+    final shape = Path();
+    for (final r in roots) {
+      final o = _outline(r, upTo, k);
+      if (o != null) shape.addPath(o, Offset.zero);
+    }
+    // the ink bleeding into the paper, then the roots themselves
+    canvas.drawPath(shape, Paint()
+      ..color = ink.withValues(alpha: 0.22)
+      ..maskFilter = MaskFilter.blur(BlurStyle.normal, 3 * k)
+      ..blendMode = BlendMode.multiply);
+    canvas.drawPath(shape, Paint()
+      ..color = ink.withValues(alpha: 0.85)
+      ..maskFilter = MaskFilter.blur(BlurStyle.normal, 0.35 * k)
+      ..blendMode = BlendMode.multiply);
+    final tc = tendrils;
+    // water drawn up through them once they have grown: soaking in from
+    // the tips, then slow pulses rising toward the feet
+    if (tc != null && progress > 0.8) {
+      final soak = ((progress - 0.8) / 0.2).clamp(0.0, 1.0);
+      final t = time.value;
+      const levels = 5;
+      final paths = [for (var i = 0; i < levels; i++) Path()];
+      for (final r in roots) {
+        for (var i = 1; i < r.points.length; i++) {
+          final d = r.reach[i];
+          if (d > upTo) break;
+          final fromTip = 1 - d / furthest; // 0 at the furthest tips
+          final wet = (soak * 1.3 - fromTip).clamp(0.0, 1.0);
+          final pulse = 0.55 + 0.45 * math.sin(d / 18 + t * 1.6);
+          final a = wet * pulse;
+          if (a < 0.08) continue;
+          final lvl = math.min(levels - 1, (a * levels).floor());
+          paths[lvl]
+            ..moveTo(r.points[i - 1].dx * k, r.points[i - 1].dy * k)
+            ..lineTo(r.points[i].dx * k, r.points[i].dy * k);
         }
       }
-      // the ink bleeding into the paper, then the stroke itself
-      canvas.drawPath(bleed, Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round
-        ..strokeWidth = w * 2.6
-        ..color = ink.withValues(alpha: 0.18)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, w * 1.2)
-        ..blendMode = BlendMode.multiply);
-      canvas.drawPath(core, Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round
-        ..strokeWidth = w
-        ..color = ink.withValues(alpha: 0.85)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, math.max(0.4, w * 0.15))
-        ..blendMode = BlendMode.multiply);
-    }
-    // pale watercolour seeping in from the far ends of the ground to the tips
-    final tc = tendrils;
-    if (tc != null) {
-      final ground = groundLevel * PaperFigure.frame.height;
-      final c = tc.first;
-      for (final side in [-1, 1]) {
-        final tip = tips[side];
-        if (tip == null) continue;
-        final start = Offset(side < 0 ? 0 : PaperFigure.frame.width, ground + 6);
-        final end = Offset.lerp(start, tip, _ease(progress))!;
-        final ctrl = Offset((start.dx + end.dx) / 2, math.max(start.dy, end.dy) + 18);
-        final path = Path()
-          ..moveTo(start.dx * k, start.dy * k)
-          ..quadraticBezierTo(ctrl.dx * k, ctrl.dy * k, end.dx * k, end.dy * k);
-        canvas.drawPath(path, Paint()
+      for (var i = 0; i < levels; i++) {
+        final a = (i + 0.5) / levels;
+        canvas.drawPath(paths[i], Paint()
           ..style = PaintingStyle.stroke
           ..strokeCap = StrokeCap.round
-          ..strokeWidth = 22 * k
-          ..color = c.withValues(alpha: 0.28)
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, 9 * k)
+          ..strokeWidth = 5 * k
+          ..color = tc.first.withValues(alpha: 0.32 * a)
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, 3 * k)
           ..blendMode = BlendMode.multiply);
-        // where they meet, the tip takes the colour
-        if (progress > 0.85) {
-          canvas.drawCircle(end * k, 9 * k, Paint()
-            ..color = c.withValues(alpha: 0.4 * ((progress - 0.85) / 0.15))
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, 6 * k)
-            ..blendMode = BlendMode.multiply);
-        }
+        canvas.drawPath(paths[i], Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = 1.4 * k
+          ..color = tc.last.withValues(alpha: 0.45 * a)
+          ..blendMode = BlendMode.multiply);
       }
     }
   }
@@ -724,6 +799,7 @@ class _WashPainter extends CustomPainter {
     const tilt = 0.22; // the orbits seen a little from above
     Offset at((double, double, double) p) =>
         Offset(FlatBody.cx + p.$1 * u, flat.yOf(p.$3) - p.$2 * u * tilt) * k;
+    final body = flat.outline.isEmpty ? null : (Path()..addPolygon([for (final p in flat.outline) p * k], true));
     // the orbits, faint pencil, drawn once each
     final drawn = <String>{};
     for (final (o, pos, _, _) in orbs) {
@@ -733,14 +809,18 @@ class _WashPainter extends CustomPainter {
       final key = '${(r * 100).round()}:${(pos.$3 * 100).round()}';
       if (!drawn.add(key)) continue;
       final c = Offset(FlatBody.cx, flat.yOf(pos.$3)) * k;
-      canvas.drawOval(
-          Rect.fromCenter(center: c, width: 2 * r * u * k, height: 2 * r * u * tilt * k),
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.1
-            ..color = const Color(0xFF243B58).withValues(alpha: 0.22));
+      final oval = Rect.fromCenter(center: c, width: 2 * r * u * k, height: 2 * r * u * tilt * k);
+      final pencil = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.1
+        ..color = const Color(0xFF243B58).withValues(alpha: 0.22);
+      // the far half passes behind the body; the near half in front
+      canvas.save();
+      if (body != null) canvas.clipPath(Path.combine(PathOperation.difference, Path()..addRect(Offset.zero & size), body));
+      canvas.drawArc(oval, math.pi, math.pi, false, pencil);
+      canvas.restore();
+      canvas.drawArc(oval, 0, math.pi, false, pencil);
     }
-    final body = flat.outline.isEmpty ? null : (Path()..addPolygon([for (final p in flat.outline) p * k], true));
     for (final (o, pos, radius, colours) in orbs) {
       final c = at(pos);
       final r = radius * u * k;
@@ -753,7 +833,9 @@ class _WashPainter extends CustomPainter {
         canvas.clipPath(Path.combine(PathOperation.difference, Path()..addRect(Offset.zero & size), body));
       }
       final program = bloom;
-      if (program != null) {
+      if (moon) {
+        _paintMoon(canvas, c, r, colours, behind: behind, seed: o.orbit?.phase ?? 0);
+      } else if (program != null) {
         final side = r * 2.6;
         final sh = program.fragmentShader();
         var i = 0;
@@ -780,6 +862,84 @@ class _WashPainter extends CustomPainter {
       }
       canvas.restore();
     }
+  }
+
+  /// A moon on paper: a disc of pale wash inside a pencil line, with
+  /// darker seas, a few small craters and its shadowed side away from the
+  /// light (upper left). Behind the body: fainter.
+  void _paintMoon(Canvas canvas, Offset c, double r, List<Color> colours, {required bool behind, required double seed}) {
+    const ink = Color(0xFF243B58);
+    final disc = Rect.fromCircle(center: c, radius: r);
+    final round = Path()..addOval(disc);
+    // its colours, toward a moon's warm grey
+    const grey = Color(0xFFBDB6A6);
+    final lit = Color.lerp(colours.first, grey, 0.45)!;
+    final sea = Color.lerp(colours[1 % colours.length], grey, 0.3)!;
+    final shade = Color.lerp(colours.last, ink, 0.3)!;
+    canvas.saveLayer(disc.inflate(4), Paint()..color = Colors.white.withValues(alpha: behind ? 0.5 : 1));
+    // solid: the paper itself (lines behind it don't show through)
+    canvas.drawCircle(c, r, Paint()..color = ThemePaper.colour);
+    // the wash, a touch lighter toward the light
+    canvas.drawCircle(
+        c,
+        r,
+        Paint()
+          ..blendMode = BlendMode.multiply
+          ..shader = RadialGradient(
+            center: const Alignment(-0.35, -0.4),
+            radius: 1.2,
+            colors: [lit.withValues(alpha: 0.45), lit.withValues(alpha: 0.75)],
+          ).createShader(disc));
+    canvas.save();
+    canvas.clipPath(round);
+    if (r > 5) {
+      // seas: soft darker patches, the same on each pass (its own pattern)
+      final rnd = math.Random((seed * 1000).round() + 7);
+      for (var i = 0; i < 5; i++) {
+        final a = rnd.nextDouble() * 2 * math.pi;
+        final d = rnd.nextDouble() * 0.6 * r;
+        final at = c + Offset(math.cos(a), math.sin(a)) * d;
+        final w = r * (0.18 + rnd.nextDouble() * 0.25);
+        canvas.drawOval(
+            Rect.fromCenter(center: at, width: w * 2, height: w * (1.2 + rnd.nextDouble() * 0.5)),
+            Paint()
+              ..color = sea.withValues(alpha: 0.3)
+              ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.07));
+      }
+    }
+    // the shadowed side: the disc less a circle shifted toward the light
+    final lightSide = Path()..addOval(disc.shift(Offset(-r * 0.4, -r * 0.3)).inflate(r * 0.1));
+    canvas.drawPath(
+        Path.combine(PathOperation.difference, round, lightSide),
+        Paint()
+          ..color = shade.withValues(alpha: 0.32)
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.16));
+    if (r > 8) {
+      // a few small craters: soft dots with a pale rim toward the light
+      final rnd = math.Random((seed * 1000).round() + 91);
+      for (var i = 0; i < 4; i++) {
+        final a = rnd.nextDouble() * 2 * math.pi;
+        final d = (0.15 + rnd.nextDouble() * 0.6) * r;
+        final at = c + Offset(math.cos(a), math.sin(a)) * d;
+        final cr = r * (0.05 + rnd.nextDouble() * 0.06);
+        canvas.drawCircle(at, cr, Paint()
+          ..color = shade.withValues(alpha: 0.22)
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, cr * 0.4));
+        canvas.drawCircle(at + Offset(cr * 0.35, cr * 0.35), cr * 0.8, Paint()
+          ..color = Colors.white.withValues(alpha: 0.25)
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, cr * 0.3));
+      }
+    }
+    canvas.restore();
+    // its edge: a pencil line
+    canvas.drawCircle(
+        c,
+        r,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = r > 6 ? 0.9 : 0.7
+          ..color = ink.withValues(alpha: 0.4));
+    canvas.restore();
   }
 
   /// Colour Breathing on paper: the same breath as on the glass figure,
