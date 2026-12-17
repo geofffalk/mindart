@@ -196,6 +196,8 @@ class _PaperFigureState extends State<PaperFigure> with TickerProviderStateMixin
   Timer? _holdTimer;
   bool _growing = false;
   double _sizePhase = 0;
+  /// Where the finger went down and is now (logical pixels, this widget).
+  Offset? _downLocal, _fingerAt;
   double _hueShift = 0, _valueShift = 0;
   double _lastMoved = -1;
   Offset? _held; // the place being chosen
@@ -260,7 +262,10 @@ class _PaperFigureState extends State<PaperFigure> with TickerProviderStateMixin
     _lastTick = e;
     final now = e.inMicroseconds / 1e6;
     if (_growing) {
-      if (_lastMoved < 0 || now - _lastMoved > 0.35) _sizePhase += dt / (2 * widget.orb.growSeconds);
+      // swelling and shrinking only while the finger rests on the place
+      // (dragged away to change the colour, it keeps its size)
+      final onPlace = _fingerAt == null || _downLocal == null || (_fingerAt! - _downLocal!).distance <= 28;
+      if (onPlace && (_lastMoved < 0 || now - _lastMoved > 0.35)) _sizePhase += dt / (2 * widget.orb.growSeconds);
       setState(() {}); // the pool swells (and changes colour) as it's held
     }
     _time.value = now;
@@ -322,6 +327,8 @@ class _PaperFigureState extends State<PaperFigure> with TickerProviderStateMixin
   }
 
   void _down(PointerDownEvent e) {
+    _downLocal = e.localPosition;
+    _fingerAt = e.localPosition;
     _downAt = _toFrame(e.localPosition);
     _holdTimer?.cancel();
     if (!widget.placeSphere) return;
@@ -341,6 +348,7 @@ class _PaperFigureState extends State<PaperFigure> with TickerProviderStateMixin
   }
 
   void _move(PointerMoveEvent e) {
+    _fingerAt = e.localPosition;
     if (!_growing) {
       if (_downAt != null && (_toFrame(e.localPosition) - _downAt!).distance > 10) _holdTimer?.cancel();
       return;

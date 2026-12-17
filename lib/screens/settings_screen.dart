@@ -345,6 +345,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         for (final (look, name, blurb) in const [
                           (InnerLandsLook.space, 'Space', 'A glass figure in deep space, with drifting mist'),
                           (InnerLandsLook.paper, 'Paper', 'A dotted figure on handmade paper, with watercolour'),
+                          (InnerLandsLook.water, 'Deep Blue', 'The glass figure in deep, clear blue water'),
                         ]) ...[
                           RadioListTile<InnerLandsLook>(
                             key: ValueKey('look-${look.name}'),
@@ -356,7 +357,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             activeColor: AppTheme.getPrimaryColor(_selectedTheme),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 8),
                           ),
-                          if (look == InnerLandsLook.space) Divider(height: 1, color: AppTheme.divider),
+                          if (look != InnerLandsLook.water) Divider(height: 1, color: AppTheme.divider),
                         ],
                       ],
                     ),

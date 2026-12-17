@@ -769,6 +769,20 @@ PAPER_WORDS = [
 ]
 
 
+# Deep Blue look: words that speak of stars and sky, said for deep water
+WATER_WORDS = [
+    ('until it is one of the stars', 'until it reaches the surface, far above'),
+    ('go out among the stars', 'drift away into the deep blue'),
+]
+
+
+def water_words(text):
+    out = text
+    for a, b in WATER_WORDS:
+        out = out.replace(a, b)
+    return out if out != text else None
+
+
 def paper_words(text):
     out = text
     for a, b in PAPER_WORDS:
@@ -812,6 +826,8 @@ def segment(step):
         seg['feeling'] = feeling
     if paper_words(text):
         seg['paperDescription'] = paper_words(text)
+    if water_words(text):
+        seg['waterDescription'] = water_words(text)
     look = step_look(opts)
     look = {**words_look(text, duration), **look}
     if look:

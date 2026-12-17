@@ -5,10 +5,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
-/// Inner Lands' living backdrop: a starfield everywhere; in the meditations
+import '../config/flavor.dart';
+
+/// Inner Lands' living backdrop. In Space: a starfield everywhere; in the meditations
 /// also the nebula sky above a horizon of misty ridges
 /// (tool/gen_space_backdrop.py). Each layer drifts very slowly left at its
-/// own speed (nearer = faster) for depth, repeating seamlessly.
+/// own speed (nearer = faster) for depth, repeating seamlessly. In Deep Blue:
+/// deep, clear blue water (shaders/deep_water.frag): shafts of light from
+/// the surface, specks drifting, and in the meditations the seabed's dunes
+/// far below.
 ///
 /// Every page has its own copy (see [SpaceBackdropTransitionsBuilder]), all
 /// driven by one shared clock, so moving between pages never jumps.
@@ -46,7 +51,15 @@ class SpaceBackdrop extends StatefulWidget {
 
   static Future<void> _load() => _loading ??= Future.wait([
         for (final (name, _) in layers) _loadLayer(name),
+        _loadWater(),
       ]);
+
+  static ui.FragmentProgram? _water;
+  static Future<void> _loadWater() async {
+    try {
+      _water = await ui.FragmentProgram.fromAsset('shaders/deep_water.frag');
+    } catch (_) {}
+  }
 
   static Future<void> _loadLayer(String name) async {
     try {
@@ -65,6 +78,16 @@ class SpaceBackdrop extends StatefulWidget {
   /// into shared story videos (with their own clock).
   static void paintScene(Canvas canvas, Size size, double seconds, {bool landscape = false}) {
     final rect = Offset.zero & size;
+    final water = _water;
+    if (Look.water && water != null) {
+      final s = water.fragmentShader()
+        ..setFloat(0, size.width)
+        ..setFloat(1, size.height)
+        ..setFloat(2, seconds)
+        ..setFloat(3, landscape ? 1 : 0);
+      canvas.drawRect(rect, Paint()..shader = s);
+      return;
+    }
     canvas.drawRect(
       rect,
       Paint()

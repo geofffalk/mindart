@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
+import '../config/flavor.dart';
 import '../utils/body_path_geometry.dart';
 
 /// Inner Lands: the seated figure as a constellation. Stars spaced along the
@@ -152,21 +153,34 @@ class _ConstellationPainter extends CustomPainter {
     final spike = Paint()
       ..strokeCap = StrokeCap.round
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2);
+    // Deep Blue: points of living light in the water (like plankton): a
+    // sea-green glow, slowly pulsing, each drifting a little about its
+    // place; no spikes
+    final water = Look.water;
+    final starColour = water ? const Color(0xFFE6FFF9) : this.starColour;
+    final lineColour = water ? const Color(0xFF4FE8D0) : this.lineColour;
     for (var i = 0; i < stars.length; i++) {
       final s = stars[i];
       final t = arrived[i];
       if (t <= 0) continue;
-      final twinkle = t >= 1 ? 0.8 + 0.2 * math.sin(time * (0.8 + s.depth) + s.phase) : 1.0;
+      final twinkle = t >= 1
+          ? (water
+              ? 0.7 + 0.3 * math.sin(time * (0.35 + 0.3 * s.depth) + s.phase)
+              : 0.8 + 0.2 * math.sin(time * (0.8 + s.depth) + s.phase))
+          : 1.0;
       final o = (t * s.brightness * twinkle).clamp(0.0, 1.0);
       final r = s.size * (0.85 + 0.15 * t);
-      final p = positions[i];
+      var p = positions[i];
+      if (water) {
+        p += Offset(math.sin(time * 0.4 + s.phase * 3), math.cos(time * 0.33 + s.phase * 5)) * (1.5 + 1.5 * s.depth);
+      }
       wide.color = lineColour.withValues(alpha: 0.28 * o);
       canvas.drawCircle(p, r * 6, wide);
       halo.color = lineColour.withValues(alpha: 0.55 * o);
       canvas.drawCircle(p, r * 2.4, halo);
       core.color = starColour.withValues(alpha: o);
       canvas.drawCircle(p, r * 0.8, core);
-      if (s.size > 1.5) {
+      if (s.size > 1.5 && !water) {
         final len = r * 7;
         spike
           ..color = starColour.withValues(alpha: 0.45 * o)

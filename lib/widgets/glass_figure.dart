@@ -288,6 +288,12 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
   double _valueShift = 0; // darker (-) or lighter (+)
   double _lastMoved = -1; // when the finger last moved (s), < 0 never
   static const _restFor = 0.35;
+  /// The orb only swells and shrinks while the finger rests on the place it
+  /// was put (within this many logical pixels); dragged away to change its
+  /// colour, it keeps its size (user).
+  static const _restRadius = 28.0;
+  Offset? _fingerAt;
+  bool get _onPlace => _fingerAt == null || _downAt == null || (_fingerAt! - _downAt!).distance <= _restRadius;
 
   double get _radius {
     final o = widget.orb;
@@ -344,7 +350,7 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
     if (_growing) {
       final now = e.inMicroseconds / 1e6;
       // resting: largest after growSeconds, smallest again after twice that
-      if (_lastMoved < 0 || now - _lastMoved > _restFor) _sizePhase += dt / (2 * widget.orb.growSeconds);
+      if (_onPlace && (_lastMoved < 0 || now - _lastMoved > _restFor)) _sizePhase += dt / (2 * widget.orb.growSeconds);
     }
     setState(() => _elapsed = e);
   }
@@ -426,11 +432,17 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
   /// keeps the orb inside the body.
   // (the silhouette maps keep orbs inside the body)
   bool get _sphereMode =>
-      widget.placeSphere || widget.sphere != null || widget.marks.isNotEmpty || widget.orbsOf != null;
+      widget.placeSphere ||
+      // a hold under way carries on through a change of step, until let go
+      _growing ||
+      widget.sphere != null ||
+      widget.marks.isNotEmpty ||
+      widget.orbsOf != null;
 
   /// Needs the body model (to place things in 3D).
   bool get _needsBody =>
       widget.placeSphere ||
+      _growing ||
       widget.sphere != null ||
       widget.drawing != null ||
       widget.marks.isNotEmpty ||
@@ -522,6 +534,7 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
   // sphere (with placeSphere) where the finger is
   void _down(PointerDownEvent e) {
     _downAt = e.localPosition;
+    _fingerAt = e.localPosition;
     _pressing = true;
     _dragging = false;
     _holdTimer?.cancel();
@@ -551,6 +564,7 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
 
   void _move(PointerMoveEvent e) {
     if (_downAt == null) return;
+    _fingerAt = e.localPosition;
     // holding the orb: moving the finger sets its colour (not the turn)
     if (_growing) {
       if (widget.cyclesColour && widget.orb.holdCycles && e.delta.distance > 0.3) {

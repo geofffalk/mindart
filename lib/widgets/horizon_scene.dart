@@ -339,7 +339,12 @@ class _DrawingsPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (Look.paper) return _paintPaper(canvas, size);
-    for (final (specks, (c, r), burst, after) in nebulae) {
+    if (Look.water) {
+      for (final (specks, (c, r), burst, after) in nebulae) {
+        _paintBubbles(canvas, size, specks, c, r, burst, after);
+      }
+    }
+    for (final (specks, (c, r), burst, after) in Look.water ? const <(List<_Speck>, (Offset, double), double, double)>[] : nebulae) {
       // after bursting it lives on for a while: still swelling a little,
       // glowing and sparkling, then thinning and fading away (gone by ~35 s)
       final life = 1 - Curves.easeInOut.transform(((after - 6) / 28).clamp(0.0, 1.0));
@@ -452,6 +457,59 @@ class _DrawingsPainter extends CustomPainter {
         );
       }
       paintGlassBubble(canvas, image, c, r, opacity);
+    }
+  }
+
+  /// In Deep Blue, a drawing let go rises as bubbles: its colours in a
+  /// stream of small bubbles, each tinted with its speck's colour, wobbling
+  /// up and growing a little as they climb, faster as they go, out of
+  /// sight; a soft cloud of its colours lingering where it was, drifting
+  /// and thinning like dye.
+  void _paintBubbles(Canvas canvas, Size size, List<_Speck> specks, Offset c, double r, double burst, double after) {
+    if (specks.isEmpty) return;
+    // the dye cloud
+    var rr = 0.0, gg = 0.0, bb = 0.0;
+    for (final s in specks) {
+      rr += s.colour.r;
+      gg += s.colour.g;
+      bb += s.colour.b;
+    }
+    final avg = Color.from(alpha: 1, red: rr / specks.length, green: gg / specks.length, blue: bb / specks.length);
+    final cloud = (math.min(1.0, burst * 3) * (1 - ((after - 3) / 12).clamp(0.0, 1.0)));
+    if (cloud > 0.01) {
+      final at = c + Offset(after * 4, -after * 2);
+      final cr = r * (1 + 0.15 * after);
+      canvas.drawCircle(
+          at,
+          cr,
+          Paint()
+            ..blendMode = BlendMode.plus
+            ..shader = RadialGradient(colors: [
+              avg.withValues(alpha: 0.2 * cloud),
+              avg.withValues(alpha: 0),
+            ]).createShader(Rect.fromCircle(center: at, radius: cr)));
+    }
+    // the bubbles
+    final ring = Paint()..style = PaintingStyle.stroke;
+    final fill = Paint();
+    for (var k = 0; k < specks.length; k += 3) {
+      final sp = specks[k];
+      // each sets off a moment apart, from where its colour was
+      final t = after - sp.seed * 1.5;
+      if (t <= 0) continue;
+      final rise = 18 * t + 7 * t * t * (0.6 + 0.8 * sp.seed);
+      final wobble = math.sin(time * (2 + 2 * sp.seed) + sp.seed * 40) * (2 + 3 * sp.seed);
+      final p = c + sp.at * r + sp.out * r * 0.35 * Curves.easeOut.transform(t.clamp(0.0, 1.0)) + Offset(wobble, -rise);
+      if (p.dy < -20) continue;
+      final br = 1.6 + 3.2 * sp.seed + 0.15 * math.min(t, 8.0);
+      final a = math.min(1.0, t * 2) * (p.dy < 40 ? (p.dy + 20) / 60 : 1).clamp(0.0, 1.0);
+      final tint = Color.lerp(sp.colour, Colors.white, 0.45)!;
+      canvas.drawCircle(p, br, fill..color = tint.withValues(alpha: 0.12 * a));
+      canvas.drawCircle(p, br, ring
+        ..strokeWidth = math.max(0.8, br * 0.22)
+        ..color = tint.withValues(alpha: 0.75 * a));
+      // the glint
+      canvas.drawCircle(p + Offset(-br * 0.35, -br * 0.35), br * 0.28, fill..color = Colors.white.withValues(alpha: 0.8 * a));
     }
   }
 

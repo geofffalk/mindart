@@ -42,7 +42,7 @@ class _HomeScreenState extends State<HomeScreen> {
     super.didChangeDependencies();
     // load the backgrounds for both orientations now, so turning the phone
     // shows the new one straight away
-    for (final name in Look.space ? const <String>[] : ['paper_texture', 'neon_backdrop']) {
+    for (final name in Look.glass ? const <String>[] : ['paper_texture', 'neon_backdrop']) {
       for (final suffix in ['', '_landscape']) {
         precacheImage(AssetImage('assets/images/$name$suffix.png'), context);
       }

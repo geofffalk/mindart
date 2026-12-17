@@ -29,7 +29,7 @@ class Flavor {
 /// space, mist, nebulae) or Paper (Mind Art's dotted figure on handmade
 /// paper, watercolour washes). Features stay on [Flavor.isInnerLands]; only
 /// how things look asks here. Mind Art never does.
-enum InnerLandsLook { space, paper }
+enum InnerLandsLook { space, paper, water }
 
 class Look {
   /// Set from Settings at start-up and when it's changed (main.dart).
@@ -40,4 +40,13 @@ class Look {
 
   /// Inner Lands on paper.
   static bool get paper => Flavor.isInnerLands && current == InnerLandsLook.paper;
+
+  /// Inner Lands' Deep Blue look (stored as 'water'): the glass figure as in
+  /// Space, in deep, clear blue water (shaders/deep_water.frag) in place of
+  /// space.
+  static bool get water => Flavor.isInnerLands && current == InnerLandsLook.water;
+
+  /// The glass figure's looks (Space and Water): the glass body, its mist,
+  /// the dark theme and a living backdrop behind every page.
+  static bool get glass => space || water;
 }

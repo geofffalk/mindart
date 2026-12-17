@@ -364,6 +364,7 @@
       "audioLocation": "",
       "duration": 25,
       "paperDescription": "Watch it rise, higher and smaller, until it is a tiny star.",
+      "waterDescription": "Watch it rise, higher and smaller, until it reaches the surface, far above.",
       "look": {
         "bubble": "away"
       }

@@ -90,6 +90,9 @@ class MeditationSegment {
   /// Inner Lands on Paper: its words where they speak of light, mist or
   /// glass (e.g. "the colour" for "the light").
   final String? paperDescription;
+  /// Inner Lands in Deep Blue: its words where they speak of stars or sky
+  /// (e.g. rising "until it reaches the surface").
+  final String? waterDescription;
   /// Inner Lands on Paper: its own recording (e.g. the Paper words read),
   /// if it has one; otherwise [audioLocation] plays.
   final String? paperAudioLocation;
@@ -114,6 +117,7 @@ class MeditationSegment {
     this.innerLandsDescription,
     this.paperDescription,
     this.paperAudioLocation,
+    this.waterDescription,
     this.paintEyesClosed = false,
     this.paintStartFrom,
   });
@@ -135,6 +139,7 @@ class MeditationSegment {
       innerLandsDescription: json['innerLandsDescription'] as String?,
       paperDescription: json['paperDescription'] as String?,
       paperAudioLocation: json['paperAudioLocation'] as String?,
+      waterDescription: json['waterDescription'] as String?,
       paintEyesClosed: (json['paint'] as Map?)?['eyesClosed'] as bool? ?? false,
       paintStartFrom: (json['paint'] as Map?)?['startFrom'] as int?,
     );

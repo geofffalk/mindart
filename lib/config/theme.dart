@@ -76,7 +76,7 @@ class AppTheme {
   static String get backdropName => isNeon ? 'neon_backdrop' : 'paper_texture';
 
   static DecorationImage? paperTextureFor(BuildContext context) {
-    if (Look.space) return null;
+    if (Look.glass) return null;
     // Inner Lands on Paper: the chosen paper's grain, tiled over its colour
     if (Look.paper) {
       return DecorationImage(
@@ -111,7 +111,7 @@ class AppTheme {
     /// Returns the background gradient for a specific theme
   static LinearGradient getBackgroundGradient(AppVisualTheme theme) {
     // Inner Lands in Space: the page shows the drifting space backdrop through
-    if (Look.space) {
+    if (Look.glass) {
       return const LinearGradient(colors: [Colors.transparent, Colors.transparent]);
     }
     // on Paper: the chosen paper's colour, a touch deeper at the foot
@@ -226,8 +226,8 @@ class AppTheme {
       primaryColor: primaryColor,
       // Inner Lands: pages are see-through over the drifting space backdrop,
       // which each page carries in its transition (SpaceBackdrop)
-      scaffoldBackgroundColor: Look.space ? Colors.transparent : bgColor,
-      pageTransitionsTheme: Look.space
+      scaffoldBackgroundColor: Look.glass ? Colors.transparent : bgColor,
+      pageTransitionsTheme: Look.glass
           ? const PageTransitionsTheme(builders: {
               TargetPlatform.android: SpaceBackdropTransitionsBuilder(ZoomPageTransitionsBuilder()),
               TargetPlatform.iOS: SpaceBackdropTransitionsBuilder(CupertinoPageTransitionsBuilder()),

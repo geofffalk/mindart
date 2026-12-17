@@ -999,6 +999,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   /// step says so.
   String _wordsFor(MeditationSegment segment) {
     if (Look.paper && segment.paperDescription != null) return segment.paperDescription!;
+    if (Look.water && segment.waterDescription != null) return segment.waterDescription!;
     if (Flavor.isInnerLands && segment.innerLandsDescription != null) return segment.innerLandsDescription!;
     return segment.description;
   }
@@ -1181,7 +1182,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
       final pts = _loadedPaths[id];
       if (pts == null || pts.isEmpty) continue;
       // Inner Lands: the seated figure is a constellation of stars
-      if (Look.space && _isBrushDrawing(id)) {
+      if (Look.glass && _isBrushDrawing(id)) {
         layers.add(Positioned.fill(child: ConstellationFigure(points: pts, viewport: viewport)));
         continue;
       }
@@ -1413,7 +1414,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
       return _pencilLayer(pts, viewport, stroke: PencilStroke.detail, width: 2.0, progress: progress);
     }
     if (_isBrushDrawing(id)) {
-      if (Look.space) {
+      if (Look.glass) {
         // stars drifting in and settling into the seated figure
         return Positioned.fill(child: ConstellationFigure(points: pts, viewport: viewport, progress: progress));
       }
@@ -1963,7 +1964,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   Widget build(BuildContext context) {
     final page = _page(context);
     // Inner Lands: the meditations get the full scene, nebula and horizon
-    return Look.space ? SpaceBackdrop(landscape: true, child: page) : page;
+    return Look.glass ? SpaceBackdrop(landscape: true, child: page) : page;
   }
 
   Widget _page(BuildContext context) {
@@ -2892,7 +2893,7 @@ class _BreathingCircleState extends State<_BreathingCircle>
             ? 0.6 + (progress * 1.6)  // 0.6 -> 1.4 (inhale)
             : 1.4 - ((progress - 0.5) * 1.6);  // 1.4 -> 0.6 (exhale)
         
-        if (Look.space) {
+        if (Look.glass) {
           // a glass orb with mist swirling inside, swelling and shrinking
           // with the breath (sized, not scaled: the mist's shader draws in
           // its own pixels)
