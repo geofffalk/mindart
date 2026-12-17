@@ -1,0 +1,315 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+
+import 'beastie.dart';
+
+/// A felt-tip scribble on the beastie: its colour and points (in the
+/// beastie's own image coordinates).
+class Scribble {
+  final Color colour;
+  final List<Offset> points;
+  Scribble(this.colour) : points = [];
+}
+
+/// A beastie: its body in its colour, its face for [feeling] (cross-fading
+/// when it changes), the face's opacity [face] (0 = an empty silhouette),
+/// and the child's felt-tip [scribbles], kept inside the outline and gently
+/// "boiling" (re-jittered a few times a second, like a cartoon line), so
+/// nothing ever sits still as a stain. With [pen] set, dragging scribbles.
+class BeastieFigure extends StatefulWidget {
+  final Beastie beastie;
+  final Feeling? feeling;
+  final double face;
+  final List<Scribble> scribbles;
+  final Color? pen;
+  final VoidCallback? onScribble;
+  /// How much the body swells (1 = as drawn): the breath.
+  final double swell;
+  /// The payoff: the child's drawing, appearing large then flying into the
+  /// place they scribbled (or the middle of the body) and settling there on
+  /// its own paper, as [drawingT] goes 0 to 1.
+  final ui.Image? drawing;
+  final double drawingT;
+
+  const BeastieFigure({
+    super.key,
+    required this.beastie,
+    this.feeling,
+    this.face = 1,
+    this.scribbles = const [],
+    this.pen,
+    this.onScribble,
+    this.swell = 1,
+    this.drawing,
+    this.drawingT = 0,
+  });
+
+  @override
+  State<BeastieFigure> createState() => _BeastieFigureState();
+}
+
+class _BeastieFigureState extends State<BeastieFigure> with TickerProviderStateMixin {
+  ui.Image? _body;
+  final _faces = <Feeling, ui.Image>{};
+  ui.Image? _neutral;
+  late final AnimationController _faceSwap = AnimationController(vsync: this, duration: const Duration(milliseconds: 450))
+    ..value = 1;
+  Feeling? _from, _to;
+  int _boil = 0;
+  late final Ticker _ticker;
+  Duration _last = Duration.zero;
+
+  @override
+  void initState() {
+    super.initState();
+    _to = widget.feeling;
+    _load();
+    // the boil: a new wobble about 8 times a second
+    _ticker = createTicker((t) {
+      if (t - _last >= const Duration(milliseconds: 125)) {
+        _last = t;
+        setState(() => _boil++);
+      }
+    })..start();
+  }
+
+  Future<void> _load() async {
+    final b = widget.beastie;
+    final body = await BeastieImages.load(b.bodyAsset);
+    for (final f in Feeling.values) {
+      final img = await BeastieImages.load(b.faceAsset(f));
+      if (img != null) _faces[f] = img;
+    }
+    _neutral = await BeastieImages.load(b.neutralAsset);
+    if (mounted) setState(() => _body = body);
+  }
+
+  @override
+  void didUpdateWidget(BeastieFigure old) {
+    super.didUpdateWidget(old);
+    if (old.beastie.id != widget.beastie.id) {
+      _faces.clear();
+      _body = null;
+      _load();
+    }
+    if (old.feeling != widget.feeling) {
+      _from = old.feeling;
+      _to = widget.feeling;
+      _faceSwap.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    _faceSwap.dispose();
+    super.dispose();
+  }
+
+  Rect _fit(Size box) {
+    final s = widget.beastie.size;
+    final k = math.min(box.width / s.width, box.height / s.height);
+    return Rect.fromCenter(center: box.center(Offset.zero), width: s.width * k, height: s.height * k);
+  }
+
+  Offset _toImage(Offset local, Size box) {
+    final r = _fit(box);
+    return Offset((local.dx - r.left) / r.width * widget.beastie.size.width, (local.dy - r.top) / r.height * widget.beastie.size.height);
+  }
+
+  Scribble? _current;
+  void _start(Offset local, Size box) {
+    final pen = widget.pen;
+    if (pen == null) return;
+    _current = Scribble(pen)..points.add(_toImage(local, box));
+    widget.scribbles.add(_current!);
+    widget.onScribble?.call();
+    setState(() {});
+  }
+
+  void _move(Offset local, Size box) {
+    final c = _current;
+    if (c == null) return;
+    final p = _toImage(local, box);
+    if ((p - c.points.last).distance > 3) setState(() => c.points.add(p));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, box) {
+      final size = box.biggest;
+      return Listener(
+        behavior: HitTestBehavior.opaque,
+        onPointerDown: (e) => _start(e.localPosition, size),
+        onPointerMove: (e) => _move(e.localPosition, size),
+        onPointerUp: (_) => _current = null,
+        onPointerCancel: (_) => _current = null,
+        child: AnimatedBuilder(
+          animation: _faceSwap,
+          builder: (context, _) => CustomPaint(
+            size: size,
+            painter: _BeastiePainter(
+              body: _body,
+              colour: widget.beastie.colour,
+              imageSize: widget.beastie.size,
+              faceFrom: _from == null ? _neutral : _faces[_from],
+              faceTo: _to == null ? _neutral : _faces[_to],
+              swap: _faceSwap.value,
+              face: widget.face,
+              scribbles: widget.scribbles,
+              boil: _boil,
+              swell: widget.swell,
+              fit: _fit(size),
+              drawing: widget.drawing,
+              drawingT: widget.drawingT,
+            ),
+          ),
+        ),
+      );
+    });
+  }
+}
+
+class _BeastiePainter extends CustomPainter {
+  final ui.Image? body, faceFrom, faceTo;
+  final Color colour;
+  final Size imageSize;
+  final double swap, face, swell;
+  final List<Scribble> scribbles;
+  final int boil;
+  final Rect fit;
+  final ui.Image? drawing;
+  final double drawingT;
+
+  _BeastiePainter({
+    required this.body,
+    required this.colour,
+    required this.imageSize,
+    required this.faceFrom,
+    required this.faceTo,
+    required this.swap,
+    required this.face,
+    required this.scribbles,
+    required this.boil,
+    required this.swell,
+    required this.fit,
+    this.drawing,
+    this.drawingT = 0,
+  });
+
+  /// A small, repeatable wobble for point i at this boil step.
+  static Offset _jitter(int i, int step, double amount) {
+    final a = math.sin(i * 12.9898 + step * 78.233) * 43758.5453;
+    final b = math.sin(i * 39.3468 + step * 11.135) * 24634.6345;
+    return Offset((a - a.floorToDouble()) - 0.5, (b - b.floorToDouble()) - 0.5) * amount;
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final b = body;
+    if (b == null) return;
+    canvas.save();
+    // the breath: swelling from the feet up
+    if (swell != 1) {
+      final base = Offset(fit.center.dx, fit.bottom - fit.height * 0.08);
+      canvas.translate(base.dx, base.dy);
+      canvas.scale(swell, swell);
+      canvas.translate(-base.dx, -base.dy);
+    }
+    final src = Offset.zero & Size(b.width.toDouble(), b.height.toDouble());
+    // the body, in its colour
+    canvas.drawImageRect(b, src, fit, Paint()
+      ..colorFilter = ColorFilter.mode(colour, BlendMode.srcIn)
+      ..filterQuality = FilterQuality.medium);
+    // the felt-tip, kept inside the outline
+    if (scribbles.isNotEmpty) {
+      canvas.saveLayer(fit.inflate(4), Paint());
+      final k = fit.width / imageSize.width;
+      for (final s in scribbles) {
+        if (s.points.isEmpty) continue;
+        final path = Path();
+        for (var i = 0; i < s.points.length; i++) {
+          final p = fit.topLeft + s.points[i] * k + _jitter(i, boil, 2.2 * k * 3);
+          i == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
+        }
+        final pen = Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 16 * k * 2
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round
+          ..color = s.colour.withValues(alpha: 0.9);
+        if (s.points.length == 1) {
+          canvas.drawCircle(path.getBounds().center, pen.strokeWidth / 2, Paint()..color = pen.color);
+        } else {
+          canvas.drawPath(path, pen);
+        }
+      }
+      canvas.drawImageRect(b, src, fit, Paint()..blendMode = BlendMode.dstIn);
+      canvas.restore();
+    }
+    // the face: cross-fading from the last feeling to this one
+    final faceAlpha = face.clamp(0.0, 1.0);
+    if (faceAlpha > 0) {
+      final from = faceFrom, to = faceTo;
+      if (from != null && swap < 1) {
+        canvas.drawImageRect(from, src, fit, Paint()
+          ..color = Colors.white.withValues(alpha: faceAlpha * (1 - swap))
+          ..filterQuality = FilterQuality.medium);
+      }
+      if (to != null) {
+        canvas.drawImageRect(to, src, fit, Paint()
+          ..color = Colors.white.withValues(alpha: faceAlpha * (from == null ? 1 : swap))
+          ..filterQuality = FilterQuality.medium);
+      }
+    }
+    _paintDrawing(canvas);
+    canvas.restore();
+  }
+
+  /// Where the drawing lands: around everything scribbled, else the middle
+  /// of the body (in the screen's coordinates).
+  Rect _target() {
+    final k = fit.width / imageSize.width;
+    final pts = [for (final s in scribbles) ...s.points];
+    if (pts.isEmpty) return Rect.fromCenter(center: fit.center, width: fit.width * 0.34, height: fit.width * 0.34);
+    var r = Rect.fromPoints(pts.first, pts.first);
+    for (final p in pts) {
+      r = r.expandToInclude(Rect.fromCenter(center: p, width: 1, height: 1));
+    }
+    r = Rect.fromLTRB(fit.left + r.left * k, fit.top + r.top * k, fit.left + r.right * k, fit.top + r.bottom * k).inflate(14 * k);
+    // never tiny
+    final side = math.max(r.longestSide, fit.width * 0.22);
+    return Rect.fromCenter(center: r.center, width: math.max(r.width, side * 0.8), height: math.max(r.height, side * 0.8));
+  }
+
+  void _paintDrawing(Canvas canvas) {
+    final d = drawing;
+    if (d == null) return;
+    final t = drawingT.clamp(0.0, 1.0);
+    // appears large (0 to 0.25), holds a moment, then flies in (0.4 to 0.85)
+    final appear = Curves.easeOut.transform((t / 0.25).clamp(0.0, 1.0));
+    final fly = Curves.easeInOutCubic.transform(((t - 0.4) / 0.45).clamp(0.0, 1.0));
+    final settle = ((t - 0.85) / 0.15).clamp(0.0, 1.0);
+    final big = Rect.fromCenter(center: fit.center, width: fit.width * 0.9, height: fit.height * 0.7);
+    final box = Rect.lerp(big, _target(), fly)!;
+    // the drawing fitted inside the box
+    final aspect = d.width / d.height;
+    final w = math.min(box.width, box.height * aspect), h = w / aspect;
+    final pop = 1 + 0.08 * math.sin(math.pi * settle);   // a little bounce on landing
+    final dst = Rect.fromCenter(center: box.center, width: w * pop * (0.6 + 0.4 * appear), height: h * pop * (0.6 + 0.4 * appear));
+    final src = Offset.zero & Size(d.width.toDouble(), d.height.toDouble());
+    // it stays on its white paper the whole way (user): landed, the paper
+    // just turns a little see-through over the feeling's place
+    final paperAlpha = appear * (1 - 0.18 * settle);
+    canvas.saveLayer(dst.inflate(12), Paint()..color = Colors.white.withValues(alpha: paperAlpha));
+    canvas.drawRRect(RRect.fromRectAndRadius(dst.inflate(10), const Radius.circular(16)), Paint()..color = Colors.white);
+    canvas.drawImageRect(d, src, dst, Paint()..filterQuality = FilterQuality.medium);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_BeastiePainter old) => true;
+}

@@ -1498,7 +1498,8 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
                               if (_offersEnhance) _enhancePill(),
                               // (Advanced: these two are in the corner menu)
                               // (Standard: no Eyes closed, the paper in the top bar)
-                              if (!_advanced && !_standard && !_toolHasSheetButtons) _eyesClosedButton(),
+                              // (Inner Beasties: no Eyes closed, user)
+                              if (!_advanced && !_standard && !_toolHasSheetButtons && !Flavor.isKids) _eyesClosedButton(),
                               if (!_advanced && !_standard && !_toolHasSheetButtons) _paperButton(),
                             ],
                           ),

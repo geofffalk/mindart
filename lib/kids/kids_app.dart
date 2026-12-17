@@ -1,0 +1,195 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'beastie.dart';
+import 'beastie_figure.dart';
+import 'checkin_screen.dart';
+
+/// Inner Beasties' colours: a warm page, near-black ink, bright accents.
+class KidsColours {
+  static const page = Color(0xFFFFF1DC);
+  static const card = Color(0xFFFFFFFF);
+  static const ink = Color(0xFF1C1B22);
+  static const soft = Color(0xFF55536A);
+  static const go = Color(0xFFFF6B4A);
+}
+
+TextStyle kidsHeading(double size) =>
+    GoogleFonts.outfit(fontSize: size, fontWeight: FontWeight.w700, color: KidsColours.ink, height: 1.1);
+TextStyle kidsBody(double size, {Color colour = KidsColours.ink, FontWeight weight = FontWeight.w600}) =>
+    GoogleFonts.outfit(fontSize: size, fontWeight: weight, color: colour, height: 1.3);
+
+/// Inner Beasties, the children's app: its own home and exercises on the
+/// shared engine (drawing tools, journal). Offline, no accounts, no AI.
+class KidsApp extends StatelessWidget {
+  const KidsApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Inner Beasties',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        scaffoldBackgroundColor: KidsColours.page,
+        colorScheme: ColorScheme.fromSeed(seedColor: KidsColours.go, surface: KidsColours.page),
+        useMaterial3: true,
+      ),
+      home: const KidsHome(),
+    );
+  }
+}
+
+class KidsHome extends StatefulWidget {
+  const KidsHome({super.key});
+
+  @override
+  State<KidsHome> createState() => _KidsHomeState();
+}
+
+class _KidsHomeState extends State<KidsHome> {
+  List<Beastie> _cast = const [];
+  String? _buddy;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final cast = await Beastie.load();
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      _cast = cast;
+      _buddy = prefs.getString('kids_buddy') ?? (cast.isEmpty ? null : cast.first.id);
+    });
+  }
+
+  Future<void> _pick(String id) async {
+    setState(() => _buddy = id);
+    (await SharedPreferences.getInstance()).setString('kids_buddy', id);
+  }
+
+  Beastie? get _chosen => _cast.where((b) => b.id == _buddy).firstOrNull;
+
+  @override
+  Widget build(BuildContext context) {
+    final chosen = _chosen;
+    return Scaffold(
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(22, 24, 22, 32),
+          children: [
+            Text('Inner Beasties', style: kidsHeading(36)),
+            const SizedBox(height: 4),
+            Text('Pick your beastie for today.', style: kidsBody(18, colour: KidsColours.soft)),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                for (final (i, b) in _cast.indexed)
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 5),
+                      child: _BuddyCard(beastie: b, label: 'Beastie ${i + 1}', chosen: b.id == _buddy, onTap: () => _pick(b.id)),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 28),
+            Text('What shall we do?', style: kidsHeading(26)),
+            const SizedBox(height: 12),
+            _Exercise(
+              title: 'Beastie check-in',
+              blurb: 'How is your beastie feeling? Show where it is.',
+              minutes: 2,
+              onTap: chosen == null
+                  ? null
+                  : () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CheckInScreen(beastie: chosen))),
+            ),
+            const _Exercise(title: 'Where does it live?', blurb: 'Lots of feelings, lots of pens.', minutes: 5),
+            const _Exercise(title: 'My worry monster', blurb: 'Draw the worry, shrink it, let it go.', minutes: 7),
+            const _Exercise(title: 'Balloon belly', blurb: 'Breathe with your beastie.', minutes: 3),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BuddyCard extends StatelessWidget {
+  final Beastie beastie;
+  /// For screen readers only: the beasties have no names (a name says who
+  /// they are, which is the child's to decide).
+  final String label;
+  final bool chosen;
+  final VoidCallback onTap;
+  const _BuddyCard({required this.beastie, required this.label, required this.chosen, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: chosen,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.fromLTRB(6, 10, 6, 10),
+          decoration: BoxDecoration(
+            color: KidsColours.card,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: chosen ? KidsColours.go : const Color(0xFFF0DEC2), width: chosen ? 4 : 2),
+          ),
+          child: Column(children: [
+            SizedBox(
+              height: 150,
+              child: IgnorePointer(child: BeastieFigure(beastie: beastie)),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+class _Exercise extends StatelessWidget {
+  final String title, blurb;
+  final int minutes;
+  final VoidCallback? onTap;
+  const _Exercise({required this.title, required this.blurb, required this.minutes, this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final ready = onTap != null;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Opacity(
+        opacity: ready ? 1 : 0.45,
+        child: Material(
+          color: KidsColours.card,
+          borderRadius: BorderRadius.circular(22),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(22),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+              child: Row(children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(title, style: kidsHeading(22)),
+                    const SizedBox(height: 2),
+                    Text(ready ? blurb : '$blurb  (coming soon)', style: kidsBody(15, colour: KidsColours.soft)),
+                  ]),
+                ),
+                Text('$minutes min', style: kidsBody(15, colour: KidsColours.soft)),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

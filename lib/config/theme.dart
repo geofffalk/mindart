@@ -77,6 +77,17 @@ class AppTheme {
 
   static DecorationImage? paperTextureFor(BuildContext context) {
     if (Look.glass) return null;
+    // Inner Beasties: smooth paper with a fine, faint tooth (user: subtler
+    // and finer than Mind Art's), one grain pixel to a screen pixel
+    if (Flavor.isKids) {
+      return DecorationImage(
+        image: const AssetImage('assets/kids/paper/fine.png'),
+        repeat: ImageRepeat.repeat,
+        fit: BoxFit.none,
+        alignment: Alignment.topLeft,
+        scale: MediaQuery.devicePixelRatioOf(context),
+      );
+    }
     // Inner Lands on Paper: the chosen paper's grain, tiled over its colour
     if (Look.paper) {
       return DecorationImage(

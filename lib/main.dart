@@ -8,6 +8,7 @@ import 'screens/home_screen.dart';
 import 'services/meditation_service.dart';
 import 'services/audio_recording_service.dart';
 import 'services/settings_service.dart';
+import 'kids/kids_app.dart';
 import 'services/ai_enhance_service.dart';
 import 'services/purchases_service.dart';
 
@@ -36,6 +37,12 @@ void main() async {
       .timeout(const Duration(seconds: 2), onTimeout: () {});
 
   // the meditations and how the Meditate screen groups them
+  // Inner Beasties is an app of its own: its own home, nothing else starts
+  if (Flavor.isKids) {
+    await SettingsService().init();
+    runApp(const KidsApp());
+    return;
+  }
   await MeditationService.loadIndex();
   // Initialize settings service for user preferences
   await SettingsService().init();

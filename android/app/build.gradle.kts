@@ -63,6 +63,12 @@ android {
             applicationId = "uk.co.visualate.innerlands"
             resValue("string", "app_name", "Inner Lands")
         }
+        // Inner Beasties: for children, offline, no accounts, no Firebase
+        create("kids") {
+            dimension = "app"
+            applicationId = "uk.co.visualate.innerbeasties"
+            resValue("string", "app_name", "Inner Beasties")
+        }
     }
 
     signingConfigs {
@@ -87,4 +93,10 @@ android {
 
 flutter {
     source = "../.."
+}
+
+// Inner Beasties has no Firebase app (and never starts Firebase): skip the
+// google-services step for its variants, which would want a config file.
+tasks.matching { it.name.contains("GoogleServices") && it.name.contains("Kids") }.configureEach {
+    enabled = false
 }

@@ -5,21 +5,33 @@ import 'package:flutter/services.dart' show appFlavor;
 /// Mind Art, free, exactly as it always was; and InnerLands, which adds AI
 /// enhance, accounts and payments (and later a community showcase and
 /// extra content). Every InnerLands-only feature asks here.
-enum AppFlavor { mindart, innerlands }
+enum AppFlavor { mindart, innerlands, kids }
 
 class Flavor {
   static AppFlavor? _override;
 
   /// From `--flavor`; Mind Art when none is given (e.g. `flutter test`).
   static AppFlavor get current =>
-      _override ?? (appFlavor == 'innerlands' ? AppFlavor.innerlands : AppFlavor.mindart);
+      _override ??
+      switch (appFlavor) {
+        'innerlands' => AppFlavor.innerlands,
+        'kids' => AppFlavor.kids,
+        _ => AppFlavor.mindart,
+      };
 
   @visibleForTesting
   static set debugOverride(AppFlavor? flavor) => _override = flavor;
 
   static bool get isInnerLands => current == AppFlavor.innerlands;
 
-  static String get appName => isInnerLands ? 'Inner Lands' : 'Mind Art';
+  /// Inner Beasties: the children's app (offline, no accounts, no AI).
+  static bool get isKids => current == AppFlavor.kids;
+
+  static String get appName => switch (current) {
+        AppFlavor.innerlands => 'Inner Lands',
+        AppFlavor.kids => 'Inner Beasties',
+        AppFlavor.mindart => 'Mind Art',
+      };
 
   /// AI enhance (Firebase + Gemini, credits). InnerLands only.
   static bool get aiEnhance => isInnerLands;

@@ -79,6 +79,12 @@ flutter:
     - path: assets/innerlands/paper/areas/
       flavors:
         - innerlands
+    - path: assets/kids/beasties/
+      flavors:
+        - kids
+    - path: assets/kids/paper/
+      flavors:
+        - kids
     - assets/google_fonts/
 
     - assets/stencils/

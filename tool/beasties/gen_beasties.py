@@ -1,0 +1,114 @@
+"""Inner Beasties: the beasties' art for the app.
+
+Each beastie is one seamless silhouette (soft parts melted together, see
+sil.py) plus a face layer per expression (eyes, lids and mouth cut out of
+the body, drawn on transparent). The app draws the body in its own colour,
+lays the face over it, and fades the face out to leave an empty canvas.
+
+    python3 tool/beasties/gen_beasties.py      # writes assets/kids/beasties/
+
+Writes, for each beastie, <id>_body.png (white silhouette on transparent),
+<id>_<expression>.png and <id>_neutral.png (no feeling yet) (the face: white eyes and mouth, dark pupils, lids and
+teeth drawn in 'ink' black), and beasties.json (names, sizes, anchors).
+"""
+import json, math, os, sys
+sys.path.insert(0, os.path.dirname(__file__))
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+import sil
+
+S, W, H = sil.S, sil.W, sil.H
+OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'assets', 'kids', 'beasties')
+EXPRESSIONS = ['happy', 'calm', 'sad', 'worried', 'cross', 'scared']
+INK = (0, 0, 0, 0)          # lids, pupils, teeth: holes the body shows through
+WHITE = (255, 255, 255, 255)
+
+def arc(cx, cy, rx, ry, a0, a1, n=24):
+    return [(cx + rx*math.cos(a0 + (a1-a0)*i/n), cy + ry*math.sin(a0 + (a1-a0)*i/n)) for i in range(n+1)]
+
+def face(expr, L, R, m, k=1.0, er=13):
+    """The face for expr: eyes at L and R, mouth centred at m, scaled k."""
+    out = []   # (kind, args)
+    def eye(c, rx, ry, look=(0, 0), pupil=0.42, lid=None, tilt=0):
+        out.append(('eye', (c[0], c[1], rx*k, ry*k, look, pupil, lid, tilt*k)))
+    def mouth(pts, teeth=()):
+        out.append(('mouth', ([(m[0] + x*k, m[1] + y*k) for x, y in pts], [[(m[0] + x*k, m[1] + y*k) for x, y in t] for t in teeth])))
+    fang = lambda x, y, up=True: [(x-5, y), (x, y + (-12 if up else 12)), (x+5, y)]
+    if expr == 'neutral':   # before any feeling is chosen: open eyes, no mouth
+        eye(L, er, er*0.95, (0, 0.1)); eye(R, er, er*0.95, (0, 0.1))
+    elif expr == 'happy':
+        eye(L, er, er*0.92, (0.3, -0.3), lid=0.2, tilt=1); eye(R, er, er*0.92, (0.3, -0.3), lid=0.2, tilt=-1)
+        mouth([(-34, -8), (34, -8)] + list(reversed(arc(0, -8, 34, 24, 0.0, math.pi)))[1:-1], teeth=[fang(-18, 4), fang(18, 4)])
+    elif expr == 'calm':
+        eye(L, er, er*0.85, (0, 0.6), lid=0.86); eye(R, er, er*0.85, (0, 0.6), lid=0.86)
+        mouth([(-20, -2), (20, -4), (20, 1), (-20, 3)])
+    elif expr == 'sad':
+        eye(L, er, er*0.85, (0, 0.7), lid=0.5, tilt=4); eye(R, er, er*0.85, (0, 0.7), lid=0.5, tilt=-4)
+        mouth(arc(0, 14, 26, 16, math.pi + 0.3, 2*math.pi - 0.3) + list(reversed(arc(0, 18, 22, 10, math.pi + 0.35, 2*math.pi - 0.35))))
+        out.append(('tear', (R[0] + er*0.9*k, R[1] + er*1.2*k)))
+    elif expr == 'worried':
+        eye(L, er, er*0.92, (-0.7, 0.1), pupil=0.3, lid=0.3, tilt=5); eye(R, er, er*0.92, (-0.7, 0.1), pupil=0.3, lid=0.3, tilt=-5)
+        pts = [(-28 + 7*i, (4 if i % 2 else -2)) for i in range(9)]
+        mouth(pts + [(x, y + 5) for x, y in reversed(pts)])
+    elif expr == 'cross':
+        eye(L, er, er*0.85, (0.2, 0.3), lid=0.5, tilt=-6); eye(R, er, er*0.85, (0.2, 0.3), lid=0.5, tilt=6)
+        mouth([(-30, -9), (30, -12), (30, 9), (-30, 12)],
+              teeth=[[(-30 + 10*i, 2), (-28 + 10*i, 2), (-28 + 10*i, -10), (-30 + 10*i, -10)] for i in range(1, 6)] + [[(-30, 1), (30, -2), (30, 0), (-30, 3)]])
+    elif expr == 'scared':
+        eye(L, er*1.08, er*1.15, pupil=0.22); eye(R, er*1.08, er*1.15, pupil=0.22)
+        mouth(arc(0, 4, 13, 16, 0, 2*math.pi), teeth=[fang(-6, -10, False), fang(6, -11, False)])
+    return out
+
+def draw_face(feat):
+    img = Image.new('RGBA', (W*S, H*S), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+    for kind, args in feat:
+        if kind == 'eye':
+            cx, cy, rx, ry, look, pupil, lid, tilt = args
+            d.ellipse([(cx-rx)*S, (cy-ry)*S, (cx+rx)*S, (cy+ry)*S], fill=WHITE)
+            pr = min(rx, ry) * pupil; px, py = cx + look[0]*rx*0.55, cy + look[1]*ry*0.55
+            d.ellipse([(px-pr)*S, (py-pr)*S, (px+pr)*S, (py+pr)*S], fill=INK)
+            if lid is not None:
+                y0 = cy - ry - 2; yl = cy - ry + 2*ry*lid
+                d.polygon([((cx-rx-2)*S, y0*S), ((cx+rx+2)*S, y0*S), ((cx+rx+2)*S, (yl - tilt)*S), ((cx-rx-2)*S, (yl + tilt)*S)], fill=INK)
+        elif kind == 'mouth':
+            pts, teeth = args
+            d.polygon([(x*S, y*S) for x, y in pts], fill=WHITE)
+            for t in teeth: d.polygon([(x*S, y*S) for x, y in t], fill=INK)
+        elif kind == 'tear':
+            x, y = args
+            d.polygon([(x*S, (y-6)*S), ((x+5)*S, (y+4)*S), ((x-5)*S, (y+4)*S)], fill=(150, 215, 255, 255))
+            d.ellipse([(x-5)*S, y*S, (x+5)*S, (y+9)*S], fill=(150, 215, 255, 255))
+    return img.resize((W*2, H*2), Image.LANCZOS)
+
+def body_mask(b):
+    m = b.mask.filter(ImageFilter.GaussianBlur(3*S))
+    a = np.clip((np.array(m).astype(np.float32) - 100) * 24, 0, 255).astype(np.uint8)
+    img = Image.new('RGBA', (W*S, H*S), (255, 255, 255, 0))
+    img.putalpha(Image.fromarray(a))
+    return img.resize((W*2, H*2), Image.LANCZOS)
+
+def bodies():
+    """(id, name, beast, eyes L, R, mouth centre, scale, colour)."""
+    g = sil.grit(); g.feat = []
+    b = sil.bolt(); b.feat = []
+    s = sil.sly(); s.feat = []
+    return [
+        ('grit', 'Grit', g, (215, 140), (250, 136), (236, 180), 1.0, '#2E2B3A'),
+        ('bolt', 'Bolt', b, (184, 140), (228, 140), (206, 186), 0.95, '#3A2E4F'),
+        ('sly', 'Sly', s, (180, 240), (225, 240), (208, 284), 0.9, '#22333A'),
+    ]
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    meta = []
+    for bid, name, beast, L, R, m, k, colour in bodies():
+        body_mask(beast).save(os.path.join(OUT, f'{bid}_body.png'))
+        for e in EXPRESSIONS + ['neutral']:
+            draw_face(face(e, L, R, m, k)).save(os.path.join(OUT, f'{bid}_{e}.png'))
+        meta.append({'id': bid, 'name': name, 'colour': colour, 'width': W*2, 'height': H*2})
+    with open(os.path.join(OUT, 'beasties.json'), 'w') as f:
+        json.dump({'expressions': EXPRESSIONS, 'beasties': meta}, f, indent=1)
+    print('wrote', len(meta), 'beasties to', os.path.normpath(OUT))
+
+if __name__ == '__main__':
+    main()
