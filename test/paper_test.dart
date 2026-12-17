@@ -44,13 +44,25 @@ void main() {
 
     await tester.tap(find.byTooltip('Paper'));
     await tester.pumpAndSettle();
-    for (final g in PaperGround.values) {
-      expect(find.text(g.displayName), findsOneWidget);
+    for (final t in PaperTexture.values) {
+      expect(find.text(t.displayName), findsOneWidget);
+    }
+    for (final c in PaperTone.values) {
+      expect(find.text(c.displayName), findsOneWidget);
     }
     await tester.tap(find.text('Kraft'));
     await tester.pumpAndSettle();
     expect(st.ground, PaperGround.kraft);
     expect(st.snapshot()!.ground, PaperGround.kraft);
+    // any colour goes with any texture; the sheet stays open to choose both
+    await tester.tap(find.byKey(const ValueKey('paper-tone-sky')));
+    await tester.pumpAndSettle();
+    expect(st.ground, const PaperGround(PaperTexture.kraft, PaperTone.sky));
+    await tester.tap(find.byKey(const ValueKey('paper-tone-natural')));
+    await tester.pumpAndSettle();
+    expect(st.ground, PaperGround.kraft);
+    await tester.tapAt(const Offset(20, 20)); // close the sheet
+    await tester.pumpAndSettle();
 
     // the saved picture has the paper under it (a corner, away from the line)
     final (w, _, px) = await _exported(tester, st);
@@ -101,6 +113,18 @@ void main() {
     expect(find.text('Eyes closed'), findsNothing);
     await tester.tap(find.byKey(const ValueKey('paper-top')));
     await tester.pumpAndSettle();
-    expect(find.text('Watercolour paper'), findsOneWidget);
+    expect(find.text('Texture'), findsOneWidget);
+    expect(find.text('Colour'), findsWidgets);
+  });
+
+  test('papers saved before colours were separate still open', () {
+    expect(PaperGround.fromName('wcRose'), const PaperGround(PaperTexture.watercolour, PaperTone.rose));
+    expect(PaperGround.fromName('wcBlueGrey'), const PaperGround(PaperTexture.watercolour, PaperTone.blueGrey));
+    expect(PaperGround.fromName('cream'), const PaperGround(PaperTexture.sketchbook));
+    expect(PaperGround.fromName('black'), const PaperGround(PaperTexture.plain, PaperTone.black));
+    expect(PaperGround.fromName('kraft'), PaperGround.kraft);
+    expect(PaperGround.fromName(null), PaperGround.plain);
+    const g = PaperGround(PaperTexture.canvas, PaperTone.mint);
+    expect(PaperGround.fromName(g.name), g);
   });
 }

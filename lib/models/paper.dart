@@ -5,95 +5,120 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
-/// The paper a drawing is made on: its colour and its texture, whose grain
-/// also shows through the paint (so watercolour and charcoal look different
-/// on each). Plain is the app's own sheet, as before (nothing drawn, nothing
-/// saved). Chosen per drawing.
-enum PaperGround {
+/// A paper's surface: its grain, which also shows through the paint (so
+/// watercolour and charcoal look different on each).
+enum PaperTexture {
   plain,
   watercolour,
   canvas,
-  cream,
-  kraft,
-  black,
-  // watercolour paper in colours (the same grain as Watercolour)
-  wcIvory,
-  wcCream,
-  wcSand,
-  wcPeach,
-  wcRose,
-  wcLavender,
-  wcSky,
-  wcBlueGrey,
-  wcSage,
-  wcMint,
-  wcStone,
-  wcSlate;
-
-  /// Watercolour paper in a colour (shown together in the paper picker).
-  bool get isColouredWatercolour => name.startsWith('wc');
-
-  /// The papers apart from the coloured watercolour ones.
-  static List<PaperGround> get kinds => [for (final g in values) if (!g.isColouredWatercolour) g];
-
-  /// The coloured watercolour papers.
-  static List<PaperGround> get watercolours => [for (final g in values) if (g.isColouredWatercolour) g];
+  sketchbook,
+  kraft;
 
   String get displayName => switch (this) {
-        PaperGround.plain => 'Plain',
-        PaperGround.watercolour => 'Watercolour',
-        PaperGround.canvas => 'Canvas',
-        PaperGround.cream => 'Sketchbook',
-        PaperGround.kraft => 'Kraft',
-        PaperGround.black => 'Black',
-        PaperGround.wcIvory => 'Ivory',
-        PaperGround.wcCream => 'Cream',
-        PaperGround.wcSand => 'Sand',
-        PaperGround.wcPeach => 'Peach',
-        PaperGround.wcRose => 'Rose',
-        PaperGround.wcLavender => 'Lavender',
-        PaperGround.wcSky => 'Sky',
-        PaperGround.wcBlueGrey => 'Blue-grey',
-        PaperGround.wcSage => 'Sage',
-        PaperGround.wcMint => 'Mint',
-        PaperGround.wcStone => 'Stone',
-        PaperGround.wcSlate => 'Slate',
+        PaperTexture.plain => 'Smooth',
+        PaperTexture.watercolour => 'Watercolour',
+        PaperTexture.canvas => 'Canvas',
+        PaperTexture.sketchbook => 'Sketchbook',
+        PaperTexture.kraft => 'Kraft',
       };
+
+  /// The colour it comes in when no other is chosen (null: the app's sheet).
+  Color? get natural => switch (this) {
+        PaperTexture.plain => null,
+        PaperTexture.watercolour => const Color(0xFFF7F4EC),
+        PaperTexture.canvas => const Color(0xFFEDE6D6),
+        PaperTexture.sketchbook => const Color(0xFFF3E9D2),
+        PaperTexture.kraft => const Color(0xFFB9926A),
+      };
+
+  /// How strongly its grain shows.
+  double get strength => switch (this) {
+        PaperTexture.plain => 0,
+        PaperTexture.watercolour => 0.08,
+        PaperTexture.canvas => 0.5,
+        PaperTexture.sketchbook => 0.3,
+        PaperTexture.kraft => 0.3,
+      };
+}
+
+/// A paper colour, for any texture.
+enum PaperTone {
+  white(0xFFF8F6F1, 'White'),
+  ivory(0xFFF4EEDD, 'Ivory'),
+  cream(0xFFF1E4C4, 'Cream'),
+  sand(0xFFE6D6B8, 'Sand'),
+  peach(0xFFF3D9C4, 'Peach'),
+  rose(0xFFEFD3D2, 'Rose'),
+  lavender(0xFFDCD6EA, 'Lavender'),
+  sky(0xFFD3E3EE, 'Sky'),
+  blueGrey(0xFFCFD8DF, 'Blue-grey'),
+  sage(0xFFD8E1CF, 'Sage'),
+  mint(0xFFD3EAE0, 'Mint'),
+  stone(0xFFD9D4CB, 'Stone'),
+  kraft(0xFFB9926A, 'Brown'),
+  slate(0xFF8E9AA6, 'Slate'),
+  black(0xFF161616, 'Black');
+
+  const PaperTone(this.argb, this.displayName);
+  final int argb;
+  final String displayName;
+  Color get colour => Color(argb);
+}
+
+/// The paper a drawing is made on: a texture in a colour. Smooth with no
+/// colour is the app's own sheet, as before (nothing drawn, nothing saved).
+/// Chosen per drawing.
+@immutable
+class PaperGround {
+  final PaperTexture texture;
+
+  /// Its colour (null: the texture's natural one).
+  final PaperTone? tone;
+
+  const PaperGround(this.texture, [this.tone]);
+
+  static const plain = PaperGround(PaperTexture.plain);
+  static const watercolour = PaperGround(PaperTexture.watercolour);
+  static const kraft = PaperGround(PaperTexture.kraft);
+
+  PaperGround withTexture(PaperTexture t) => PaperGround(t, tone);
+  PaperGround withTone(PaperTone? t) => PaperGround(texture, t);
+
+  /// As saved with a drawing: `texture` or `texture:tone`.
+  String get name => tone == null ? texture.name : '${texture.name}:${tone!.name}';
+
+  /// From [name]; also reads the papers saved before colours were separate
+  /// (`cream`, `black`, `wcRose`...).
+  static PaperGround fromName(Object? s) {
+    if (s is! String) return plain;
+    final parts = s.split(':');
+    final t = PaperTexture.values.asNameMap()[parts[0]];
+    if (t != null) return PaperGround(t, parts.length > 1 ? PaperTone.values.asNameMap()[parts[1]] : null);
+    if (s == 'cream') return const PaperGround(PaperTexture.sketchbook);
+    if (s == 'black') return const PaperGround(PaperTexture.plain, PaperTone.black);
+    if (s.startsWith('wc') && s.length > 2) {
+      final tone = PaperTone.values.asNameMap()[s[2].toLowerCase() + s.substring(3)];
+      if (tone != null) return PaperGround(PaperTexture.watercolour, tone);
+    }
+    return plain;
+  }
+
+  String get displayName => tone == null ? texture.displayName : '${texture.displayName}, ${tone!.displayName}';
 
   /// The paper's colour (null: the app's sheet, unchanged).
-  Color? get colour => switch (this) {
-        PaperGround.plain => null,
-        PaperGround.watercolour => const Color(0xFFF7F4EC),
-        PaperGround.canvas => const Color(0xFFEDE6D6),
-        PaperGround.cream => const Color(0xFFF3E9D2),
-        PaperGround.kraft => const Color(0xFFB9926A),
-        PaperGround.black => const Color(0xFF161616),
-        PaperGround.wcIvory => const Color(0xFFF4EEDD),
-        PaperGround.wcCream => const Color(0xFFF1E4C4),
-        PaperGround.wcSand => const Color(0xFFE6D6B8),
-        PaperGround.wcPeach => const Color(0xFFF3D9C4),
-        PaperGround.wcRose => const Color(0xFFEFD3D2),
-        PaperGround.wcLavender => const Color(0xFFDCD6EA),
-        PaperGround.wcSky => const Color(0xFFD3E3EE),
-        PaperGround.wcBlueGrey => const Color(0xFFCFD8DF),
-        PaperGround.wcSage => const Color(0xFFD8E1CF),
-        PaperGround.wcMint => const Color(0xFFD3EAE0),
-        PaperGround.wcStone => const Color(0xFFD9D4CB),
-        PaperGround.wcSlate => const Color(0xFF8E9AA6),
-      };
+  Color? get colour => tone?.colour ?? texture.natural;
 
   /// How strongly its grain shows over the paint.
-  double get grainStrength => switch (this) {
-        PaperGround.plain => 0,
-        PaperGround.watercolour => 0.45,
-        PaperGround.canvas => 0.5,
-        PaperGround.cream => 0.3,
-        PaperGround.kraft => 0.3,
-        PaperGround.black => 0.35,
-        _ => 0.45, // the watercolour colours: as Watercolour
-      };
+  double get grainStrength => texture.strength;
 
-  static final Map<PaperGround, ui.Image> _tiles = {};
+  @override
+  bool operator ==(Object other) => other is PaperGround && other.texture == texture && other.tone == tone;
+  @override
+  int get hashCode => Object.hash(texture, tone);
+  @override
+  String toString() => 'PaperGround($name)';
+
+  static final Map<PaperTexture, ui.Image> _tiles = {};
 
   /// The grain as a paint shader: half a drawing unit per texture pixel
   /// (finer than the screen's pixels), smoothed.
@@ -104,18 +129,18 @@ enum PaperGround {
         filterQuality: FilterQuality.medium);
   }
 
-  /// The paper's texture tile (dark grain on transparent), once made.
-  ui.Image? get tile => _tiles[this];
+  /// The texture's tile (grain on transparent), once made.
+  ui.Image? get tile => _tiles[texture];
 
-  /// Makes every paper's texture tile (once).
+  /// Makes every texture's tile (once).
   static Future<void> ensureTiles() async {
-    for (final g in values) {
-      if (g == plain || _tiles.containsKey(g)) continue;
-      _tiles[g] = await _makeTile(g);
+    for (final t in PaperTexture.values) {
+      if (t == PaperTexture.plain || _tiles.containsKey(t)) continue;
+      _tiles[t] = await _makeTile(t);
     }
   }
 
-  static Future<ui.Image> _makeTile(PaperGround g) {
+  static Future<ui.Image> _makeTile(PaperTexture g) {
     const n = 192;
     final rnd = math.Random(g.index * 101 + 7);
     final lattice = List.generate(33 * 33, (_) => rnd.nextDouble());
@@ -144,47 +169,87 @@ enum PaperGround {
     }
 
     final px = Uint8List(n * n * 4);
-    for (var y = 0; y < n; y++) {
-      for (var x = 0; x < n; x++) {
-        double a; // how dark the grain is here (0..1)
-        switch (g) {
-          case PaperGround.watercolour:
-          case PaperGround.wcIvory:
-          case PaperGround.wcCream:
-          case PaperGround.wcSand:
-          case PaperGround.wcPeach:
-          case PaperGround.wcRose:
-          case PaperGround.wcLavender:
-          case PaperGround.wcSky:
-          case PaperGround.wcBlueGrey:
-          case PaperGround.wcSage:
-          case PaperGround.wcMint:
-          case PaperGround.wcStone:
-          case PaperGround.wcSlate:
-            // cold-press: a fine tooth, a little uneven over larger patches
-            a = ((tooth(x, y) * 0.75 + noise(x.toDouble(), y.toDouble(), 32) * 0.25 - 0.47) * 2.4).clamp(0.0, 1.0);
-          case PaperGround.canvas:
-            // the weave: threads over and under, with a little unevenness
-            final wx = (math.sin(x * math.pi / 3) * 0.5 + 0.5), wy = (math.sin(y * math.pi / 3) * 0.5 + 0.5);
-            final over = ((x ~/ 3 + y ~/ 3) % 2 == 0) ? wx : wy;
-            a = 0.15 + 0.55 * (1 - over) + (noise(x.toDouble(), y.toDouble(), 16) - 0.5) * 0.3;
-          case PaperGround.kraft:
-            // fibres: streaky noise stretched along the paper
-            final fibre = noise(x * 0.25, y * 3.0, 16) * 0.6 + tooth(x, y) * 0.4;
-            a = ((fibre - 0.42) * 1.8).clamp(0.0, 1.0);
-          case PaperGround.cream:
-          case PaperGround.black:
-          case PaperGround.plain:
-            // a fine tooth
-            a = ((tooth(x, y) - 0.48) * 2.2).clamp(0.0, 1.0);
+    if (g == PaperTexture.watercolour) {
+      _coldPress(px, n, rnd);
+    } else {
+      for (var y = 0; y < n; y++) {
+        for (var x = 0; x < n; x++) {
+          double a; // how dark the grain is here (0..1)
+          switch (g) {
+            case PaperTexture.canvas:
+              // the weave: threads over and under, with a little unevenness
+              final wx = (math.sin(x * math.pi / 3) * 0.5 + 0.5), wy = (math.sin(y * math.pi / 3) * 0.5 + 0.5);
+              final over = ((x ~/ 3 + y ~/ 3) % 2 == 0) ? wx : wy;
+              a = 0.15 + 0.55 * (1 - over) + (noise(x.toDouble(), y.toDouble(), 16) - 0.5) * 0.3;
+            case PaperTexture.kraft:
+              // fibres: streaky noise stretched along the paper
+              final fibre = noise(x * 0.25, y * 3.0, 16) * 0.6 + tooth(x, y) * 0.4;
+              a = ((fibre - 0.42) * 1.8).clamp(0.0, 1.0);
+            case PaperTexture.sketchbook:
+            case PaperTexture.plain:
+            case PaperTexture.watercolour:
+              // a fine tooth
+              a = ((tooth(x, y) - 0.48) * 2.2).clamp(0.0, 1.0);
+          }
+          // premultiplied black at this strength
+          px[(y * n + x) * 4 + 3] = (a.clamp(0.0, 1.0) * 120).round();
         }
-        final o = (y * n + x) * 4;
-        // premultiplied black at this strength
-        px[o + 3] = (a.clamp(0.0, 1.0) * 120).round();
       }
     }
     final done = Completer<ui.Image>();
     ui.decodeImageFromPixels(px, n, n, ui.PixelFormat.rgba8888, done.complete);
     return done.future;
+  }
+
+  /// Cold-pressed watercolour paper: soft rounded bumps of a few sizes, lit
+  /// from the top left: light on the sides facing it (white), shade on the
+  /// others (black); premultiplied.
+  static void _coldPress(Uint8List px, int n, math.Random rnd) {
+    List<double> blurred(double sigma) {
+      var a = List.generate(n * n, (_) => rnd.nextDouble());
+      // three box blurs ≈ a gaussian; wrapping, so the tile repeats
+      final r = math.max(1, ((math.sqrt(4 * sigma * sigma + 1) - 1) / 2).round());
+      for (var pass = 0; pass < 3; pass++) {
+        for (final horizontal in [true, false]) {
+          final b = List<double>.filled(n * n, 0);
+          for (var y = 0; y < n; y++) {
+            for (var x = 0; x < n; x++) {
+              var s = 0.0;
+              for (var k = -r; k <= r; k++) {
+                s += horizontal ? a[y * n + (x + k) % n] : a[((y + k) % n) * n + x];
+              }
+              b[y * n + x] = s / (2 * r + 1);
+            }
+          }
+          a = b;
+        }
+      }
+      return a;
+    }
+
+    final fine = blurred(1.2), mid = blurred(2.2), broad = blurred(6);
+    final h = List.generate(n * n, (i) => mid[i] + fine[i] * 0.5 + broad[i] * 0.8);
+    final shade = List<double>.filled(n * n, 0);
+    var sq = 0.0;
+    for (var y = 0; y < n; y++) {
+      for (var x = 0; x < n; x++) {
+        final gx = h[y * n + (x + 1) % n] - h[y * n + (x - 1) % n];
+        final gy = h[((y + 1) % n) * n + x] - h[((y - 1) % n) * n + x];
+        final s = -(gx + gy);
+        shade[y * n + x] = s;
+        sq += s * s;
+      }
+    }
+    final sd = math.sqrt(sq / (n * n));
+    for (var i = 0; i < n * n; i++) {
+      final s = (shade[i] / (sd * 2.5)).clamp(-1.0, 1.0);
+      final a = (s.abs() * 255).round();
+      final o = i * 4;
+      final c = s > 0 ? a : 0; // premultiplied white, or black
+      px[o] = c;
+      px[o + 1] = c;
+      px[o + 2] = c;
+      px[o + 3] = a;
+    }
   }
 }

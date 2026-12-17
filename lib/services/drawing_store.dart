@@ -260,7 +260,7 @@ class DrawingStore {
       return CanvasSnapshot(
         base: base,
         enhanceOf: link == null ? null : (link[0] as int, link[1] as int),
-        ground: PaperGround.values.asNameMap()[doc['ground']] ?? PaperGround.plain,
+        ground: PaperGround.fromName(doc['ground']),
         crop: switch (doc['crop']) {
           [final num l, final num t, final num r, final num b] =>
             Rect.fromLTRB(l.toDouble(), t.toDouble(), r.toDouble(), b.toDouble()),

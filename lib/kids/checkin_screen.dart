@@ -41,6 +41,7 @@ class _CheckInScreenState extends State<CheckInScreen> with SingleTickerProvider
   Color? _pen;
   final _scribbles = <Scribble>[];
   final int _session = DateTime.now().millisecondsSinceEpoch;
+  late final String _heroTag = 'beastie-$_session';
   /// The payoff: the drawing, appearing large then zooming into the place
   /// the child scribbled.
   ui.Image? _drawing;
@@ -76,6 +77,12 @@ class _CheckInScreenState extends State<CheckInScreen> with SingleTickerProvider
         drawingIndex: 1,
         drawingName: 'My beastie today',
         level: DrawingLevel.basic,
+        // the beastie zooms into the corner of the paper: still in view,
+        // with its face and scribbles, while the child draws
+        corner: Hero(
+          tag: _heroTag,
+          child: BeastieFigure(beastie: widget.beastie, feeling: _feeling, scribbles: _scribbles),
+        ),
       ),
     ));
     final png = result != null && result.saved ? result.display : null;
@@ -125,7 +132,9 @@ class _CheckInScreenState extends State<CheckInScreen> with SingleTickerProvider
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: AnimatedBuilder(
                 animation: _payoff,
-                builder: (context, _) => BeastieFigure(
+                builder: (context, _) => Hero(
+                tag: _heroTag,
+                child: BeastieFigure(
                 beastie: widget.beastie,
                 feeling: _feeling,
                 scribbles: _scribbles,
@@ -133,6 +142,7 @@ class _CheckInScreenState extends State<CheckInScreen> with SingleTickerProvider
                 onScribble: () => setState(() {}),
                 drawing: _drawing,
                 drawingT: _payoff.value,
+                ),
                 ),
               ),
             ),

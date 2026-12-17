@@ -94,6 +94,11 @@ class PaintScreen extends StatefulWidget {
   /// a meditation's drawing, an AI image): it's the sheet's base.
   final Uint8List? startFromImage;
 
+  /// Shown small in the sheet's top-right corner while drawing (Inner
+  /// Beasties: the beastie with its face and scribbles, for continuity).
+  /// Display only: not part of the drawing, and taps pass through it.
+  final Widget? corner;
+
   const PaintScreen({
     super.key,
     required this.meditationId,
@@ -110,6 +115,7 @@ class PaintScreen extends StatefulWidget {
     this.savedBefore = false,
     this.startEyesClosed = false,
     this.startFromImage,
+    this.corner,
   });
 
   @override
@@ -1222,13 +1228,24 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
   Future<void> _choosePaper() async {
     await PaperGround.ensureTiles();
     if (!mounted) return;
-    Widget paper(BuildContext ctx, PaperGround g, double width, double size) => Semantics(
+    // chosen as you tap (texture and colour separately); the sheet follows
+    void apply(PaperGround g) {
+      _canvasKey.currentState?.ground = g;
+      setState(() {});
+    }
+
+    Widget option(BuildContext ctx, StateSetter redraw, PaperGround look, bool selected, String label, Key key,
+            PaperGround Function() choose, double width, double size) =>
+        Semantics(
           button: true,
-          selected: g == _ground,
-          label: g.displayName,
+          selected: selected,
+          label: label,
           child: GestureDetector(
-            key: ValueKey('paper-${g.name}'),
-            onTap: () => Navigator.pop(ctx, g),
+            key: key,
+            onTap: () {
+              apply(choose());
+              redraw(() {});
+            },
             child: SizedBox(
               width: width,
               child: Column(
@@ -1236,16 +1253,15 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
                   Container(
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                          color: g == _ground ? AppTheme.primary : AppTheme.divider, width: g == _ground ? 3 : 1),
+                      border: Border.all(color: selected ? AppTheme.primary : AppTheme.divider, width: selected ? 3 : 1),
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(10),
-                      child: _PaperSwatch(ground: g, size: size, sheet: AppTheme.sheet, ink: AppTheme.inkText),
+                      child: _PaperSwatch(ground: look, size: size, sheet: AppTheme.sheet, ink: AppTheme.inkText),
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Text(g.displayName,
+                  Text(label,
                       maxLines: 1,
                       softWrap: false,
                       overflow: TextOverflow.fade,
@@ -1256,43 +1272,58 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
           ),
         );
 
-    final chosen = await showModalBottomSheet<PaperGround>(
+    await showModalBottomSheet<void>(
       context: context,
       backgroundColor: AppTheme.surface,
       isScrollControlled: true,
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.85),
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (ctx) => SafeArea(
-        child: SingleChildScrollView(child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Paper', style: Theme.of(ctx).textTheme.titleMedium?.copyWith(color: AppTheme.inkText, fontWeight: FontWeight.w600)),
-              const SizedBox(height: 14),
-              Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                children: [for (final g in PaperGround.kinds) paper(ctx, g, 84, 72)],
+      builder: (ctx) => StatefulBuilder(builder: (ctx, redraw) {
+        final g = _ground;
+        final heading = Theme.of(ctx).textTheme.titleSmall?.copyWith(color: AppTheme.inkText, fontWeight: FontWeight.w600);
+        return SafeArea(
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Paper',
+                      style: Theme.of(ctx).textTheme.titleMedium?.copyWith(color: AppTheme.inkText, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 14),
+                  Text('Texture', style: heading),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 12,
+                    children: [
+                      for (final t in PaperTexture.values)
+                        option(ctx, redraw, g.withTexture(t), t == g.texture, t.displayName, ValueKey('paper-${t.name}'),
+                            () => _ground.withTexture(t), 76, 64),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  Text('Colour', style: heading),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: [
+                      option(ctx, redraw, g.withTone(null), g.tone == null, 'Natural', const ValueKey('paper-tone-natural'),
+                          () => _ground.withTone(null), 64, 52),
+                      for (final c in PaperTone.values)
+                        option(ctx, redraw, g.withTone(c), c == g.tone, c.displayName, ValueKey('paper-tone-${c.name}'),
+                            () => _ground.withTone(c), 64, 52),
+                    ],
+                  ),
+                ],
               ),
-              const SizedBox(height: 18),
-              Text('Watercolour paper', style: Theme.of(ctx).textTheme.titleSmall?.copyWith(color: AppTheme.inkText, fontWeight: FontWeight.w600)),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                children: [for (final g in PaperGround.watercolours) paper(ctx, g, 64, 52)],
-              ),
-            ],
+            ),
           ),
-        )),
-      ),
+        );
+      }),
     );
-    if (chosen != null && mounted) {
-      _canvasKey.currentState?.ground = chosen;
-      setState(() {});
-    }
   }
 
   /// The small "Eyes closed" button on the sheet, beside AI enhance.
@@ -1476,6 +1507,15 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
                           },
                         ),
                       ),
+                      if (widget.corner != null)
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            child: Align(
+                              alignment: Alignment.topRight,
+                              child: FractionallySizedBox(widthFactor: 0.3, heightFactor: 0.3, child: widget.corner),
+                            ),
+                          ),
+                        ),
                       // eyes closed: the marks are made, unseen
                       if (_eyesClosed) Positioned.fill(child: _eyesClosedCover()),
                       // AI enhance, Eyes closed and Paper, in a row at the top
