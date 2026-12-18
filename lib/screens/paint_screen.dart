@@ -99,9 +99,6 @@ class PaintScreen extends StatefulWidget {
   /// Display only: not part of the drawing, and taps pass through it.
   final Widget? corner;
 
-  /// Basic: a Shapes tool as well (Inner Beasties).
-  final bool basicShapes;
-
   const PaintScreen({
     super.key,
     required this.meditationId,
@@ -119,7 +116,6 @@ class PaintScreen extends StatefulWidget {
     this.startEyesClosed = false,
     this.startFromImage,
     this.corner,
-    this.basicShapes = false,
   });
 
   @override
@@ -2209,7 +2205,13 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
 
   /// Basic: Draw, Fill and Eraser, and the colour, each labelled.
   Widget _buildBasicToolbarRow({required bool vertical}) {
-    Widget tool(String label, Widget icon, bool selected, VoidCallback onTap) => Semantics(
+    // in a row, each narrows a little if the five don't fit (small phones)
+    Widget tool(String label, Widget icon, bool selected, VoidCallback onTap) =>
+        vertical ? _basicTool(label, icon, selected, onTap) : Flexible(child: _basicTool(label, icon, selected, onTap));
+    return _basicToolbar(vertical, tool);
+  }
+
+  Widget _basicTool(String label, Widget icon, bool selected, VoidCallback onTap) => Semantics(
           button: true,
           selected: selected,
           label: label,
@@ -2251,6 +2253,7 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
             ),
           ),
         );
+  Widget _basicToolbar(bool vertical, Widget Function(String, Widget, bool, VoidCallback) tool) {
     final style = _brushSettings.style;
     Color on(bool sel) => sel ? Colors.white : _ink;
     final draw = style == BrushStyle.pen, fill = style == BrushStyle.fill, erase = style == BrushStyle.eraser;
@@ -2265,8 +2268,7 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
         children: [
           tool('Draw', Icon(Icons.draw, color: on(draw)), draw, () => _onToolTap(BrushStyle.pen)),
           tool('Fill', Icon(Icons.format_color_fill, color: on(fill)), fill, () => _onToolTap(BrushStyle.fill)),
-          if (widget.basicShapes)
-            tool(
+          tool(
               'Shapes',
               KeyedSubtree(
                 key: const ValueKey('basic-shapes'),

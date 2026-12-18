@@ -1,4 +1,4 @@
-// Inner Beasties' drawing screen: Basic plus a Shapes tool; the beastie in
+// The Basic drawing screen's Shapes tool (both apps); Inner Beasties: the beastie in
 // the corner can be swiped off to the side and brought back.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,7 +9,7 @@ import 'package:mindart_flutter/models/drawing_level.dart';
 import 'package:mindart_flutter/screens/paint_screen.dart';
 import 'package:mindart_flutter/widgets/paint_canvas.dart';
 
-Future<void> _open(WidgetTester tester, {bool shapes = true, Widget? corner}) async {
+Future<void> _open(WidgetTester tester, {Widget? corner}) async {
   SharedPreferences.setMockInitialValues({});
   tester.view.physicalSize = const Size(1080, 2220);
   tester.view.devicePixelRatio = 2.75;
@@ -21,18 +21,12 @@ Future<void> _open(WidgetTester tester, {bool shapes = true, Widget? corner}) as
         sessionTime: 1,
         drawingIndex: 1,
         level: DrawingLevel.basic,
-        basicShapes: shapes,
         corner: corner),
   ));
   await tester.pumpAndSettle();
 }
 
 void main() {
-  testWidgets('Basic is unchanged without Shapes', (tester) async {
-    await _open(tester, shapes: false);
-    expect(find.byKey(const ValueKey('basic-shapes')), findsNothing);
-  });
-
   testWidgets('Shapes: draws a shape; tapped again, choose the shape and fill', (tester) async {
     await _open(tester);
     final st = tester.state<PaintCanvasState>(find.byType(PaintCanvas));

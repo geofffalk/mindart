@@ -80,7 +80,6 @@ class _CheckInScreenState extends State<CheckInScreen> with SingleTickerProvider
         drawingIndex: 1,
         drawingName: 'My beastie today',
         level: DrawingLevel.basic,
-        basicShapes: true,
         // the beastie zooms into the corner of the paper: still in view,
         // with its face and scribbles, while the child draws
         corner: Hero(
