@@ -118,6 +118,40 @@ enum Feeling { happy, calm, sad, worried, cross, scared }
 class BeastieImages {
   static final _cache = <String, ui.Image>{};
   static ui.Image? get(String asset) => _cache[asset];
+
+  static final _feet = <String, (double, double, double)>{};
+
+  /// Where the body stands (from its silhouette, once): the height of its
+  /// lowest point and the left and right of what is near the ground, as
+  /// shares of the image; for the shadow under its feet.
+  static Future<(double, double, double)?> feet(String bodyAsset) async {
+    final done = _feet[bodyAsset];
+    if (done != null) return done;
+    final body = await load(bodyAsset);
+    if (body == null) return null;
+    final data = await body.toByteData(format: ui.ImageByteFormat.rawRgba);
+    if (data == null) return null;
+    final px = data.buffer.asUint8List();
+    final w = body.width, h = body.height;
+    bool solid(int x, int y) => px[(y * w + x) * 4 + 3] > 128;
+    for (var y = h - 1; y > 0; y--) {
+      if (!List.generate(w, (x) => solid(x, y)).any((v) => v)) continue;
+      // the band just above the lowest point
+      var left = w, right = -1;
+      for (var yy = y; yy > y - h ~/ 30 && yy > 0; yy--) {
+        for (var x = 0; x < w; x++) {
+          if (solid(x, yy)) {
+            if (x < left) left = x;
+            if (x > right) right = x;
+          }
+        }
+      }
+      return _feet[bodyAsset] = (y / h, left / w, right / w);
+    }
+    return null;
+  }
+
+  static (double, double, double)? feetNow(String bodyAsset) => _feet[bodyAsset];
   static void put(String key, ui.Image image) => _cache[key] = image;
   static Future<ui.Image?> load(String asset) async {
     final done = _cache[asset];

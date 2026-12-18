@@ -147,10 +147,10 @@ class FeelingChips extends StatelessWidget {
                     height: 54,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: selected == f ? KidsColours.ink : KidsColours.card,
+                      color: selected == f ? KidsColours.ink : KidsColours.glass,
                       borderRadius: BorderRadius.circular(20),
                       boxShadow: [
-                        BoxShadow(color: KidsColours.ink.withValues(alpha: selected == f ? 0 : 0.16), offset: const Offset(0, 4)),
+                        BoxShadow(color: selected == f ? Colors.transparent : KidsColours.edge, offset: const Offset(0, 4)),
                       ],
                     ),
                     child: Text(f.name,
@@ -245,8 +245,8 @@ class PenButton extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(9),
-                      border: Border.all(color: KidsColours.ink.withValues(alpha: 0.85), width: 2),
-                      boxShadow: [BoxShadow(color: KidsColours.ink.withValues(alpha: 0.14), offset: const Offset(0, 3))],
+                      border: Border.all(color: KidsColours.paperInk.withValues(alpha: 0.85), width: 2),
+                      boxShadow: const [BoxShadow(color: KidsColours.edge, offset: Offset(0, 3))],
                     ),
                     alignment: Alignment.bottomCenter,
                     padding: const EdgeInsets.only(bottom: 6),
@@ -269,7 +269,7 @@ class PenButton extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: colour,
                         borderRadius: const BorderRadius.vertical(top: Radius.circular(11), bottom: Radius.circular(4)),
-                        border: Border.all(color: KidsColours.ink.withValues(alpha: 0.85), width: 2),
+                        border: Border.all(color: KidsColours.paperInk.withValues(alpha: 0.85), width: 2),
                       ),
                     ),
                   ),
@@ -291,8 +291,8 @@ class KidsButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final face = quiet ? KidsColours.card : KidsColours.go;
-    final base = quiet ? const Color(0xFFE2D1B8) : const Color(0xFFD24F33);
+    final face = quiet ? KidsColours.glass : KidsColours.go;
+    final base = quiet ? KidsColours.edge : const Color(0xFFD24F33);
     return Semantics(
       button: true,
       enabled: onTap != null,

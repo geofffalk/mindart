@@ -174,7 +174,7 @@ class _MakerScreenState extends State<MakerScreen> {
                     selected: p == _part,
                     showCheckmark: false,
                     selectedColor: KidsColours.ink,
-                    backgroundColor: KidsColours.card,
+                    backgroundColor: KidsColours.glass,
                     side: const BorderSide(color: KidsColours.ink, width: 2),
                     shape: const StadiumBorder(),
                     onSelected: (_) => setState(() => _part = p),

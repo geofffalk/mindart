@@ -54,14 +54,15 @@ const List<(Color, String)> kBasicColours = [
 const List<(double, String)> kBasicSizes = [(3, 'Thin'), (8, 'Medium'), (18, 'Thick')];
 
 /// The Basic drawing panel: a grid of colours and three sizes. Returns the
-/// chosen colour and size (or null if closed without a change).
+/// chosen colour and size, also when it's closed without Done (swiped away
+/// or tapped outside: user).
 Future<(Color, double)?> showBasicColourSheet(
   BuildContext context, {
   required Color colour,
   required double size,
-}) {
+}) async {
   var c = colour, s = size;
-  return showModalBottomSheet<(Color, double)>(
+  final done = await showModalBottomSheet<(Color, double)>(
     context: context,
     backgroundColor: Colors.transparent,
     isScrollControlled: true,
@@ -172,4 +173,5 @@ Future<(Color, double)?> showBasicColourSheet(
       ),
     ),
   );
+  return done ?? (c, s);
 }

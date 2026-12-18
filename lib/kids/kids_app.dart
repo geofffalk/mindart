@@ -1,30 +1,58 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'beastie.dart';
-import 'beastie_figure.dart';
+import 'beastie_carousel.dart';
 import 'balloon_screen.dart';
 import 'beastie_parts.dart';
 import 'checkin_screen.dart';
+import 'kids_widgets.dart';
+import 'kids_paper.dart';
 import 'maker_screen.dart';
 import 'my_book_screen.dart';
 import 'where_screen.dart';
 import 'worry_screen.dart';
 
 /// Inner Beasties' colours: a warm page, near-black ink, bright accents.
+/// On warm paper (kids_paper.dart): soft ink words, white cards and chips
+/// that stand a little off the page, and a coral for going on.
 class KidsColours {
-  static const page = Color(0xFFFFF1DC);
+  /// Behind dialogs and sheets.
+  static const page = Color(0xFFFFF6E8);
+
+  /// Cards, chips and quiet buttons: white, standing off the paper.
   static const card = Color(0xFFFFFFFF);
-  static const ink = Color(0xFF1C1B22);
-  static const soft = Color(0xFF55536A);
+
+  /// Words and lines.
+  static const ink = Color(0xFF2A2433);
+  static const soft = Color(0xFF6B6580);
   static const go = Color(0xFFFF6B4A);
+
+  /// Paper (drawings sit on it) and the ink on paper.
+  static const paper = Color(0xFFFFFFFF);
+  static const paperInk = Color(0xFF2A2433);
+
+  /// The faces of chips and quiet buttons (over a base).
+  static const glass = Color(0xFFFFFFFF);
+
+  /// The solid "sticker" edge under cards, chips and quiet buttons.
+  static const edge = Color(0xFFE8D6BC);
 }
 
-TextStyle kidsHeading(double size) =>
-    GoogleFonts.outfit(fontSize: size, fontWeight: FontWeight.w700, color: KidsColours.ink, height: 1.1);
-TextStyle kidsBody(double size, {Color colour = KidsColours.ink, FontWeight weight = FontWeight.w600}) =>
-    GoogleFonts.outfit(fontSize: size, fontWeight: weight, color: colour, height: 1.3);
+TextStyle kidsHeading(double size) => GoogleFonts.outfit(
+    fontSize: size,
+    fontWeight: FontWeight.w700,
+    color: KidsColours.ink,
+    height: 1.1);
+TextStyle kidsBody(double size,
+        {Color colour = KidsColours.ink,
+        FontWeight weight = FontWeight.w600}) =>
+    GoogleFonts.outfit(
+        fontSize: size, fontWeight: weight, color: colour, height: 1.3);
 
 /// Inner Beasties, the children's app: its own home and exercises on the
 /// shared engine (drawing tools, journal). Offline, no accounts, no AI.
@@ -37,8 +65,15 @@ class KidsApp extends StatelessWidget {
       title: 'Inner Beasties',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        scaffoldBackgroundColor: KidsColours.page,
-        colorScheme: ColorScheme.fromSeed(seedColor: KidsColours.go, surface: KidsColours.page),
+        // every page is see-through onto its own copy of the warm paper
+        // (the same everywhere, so changing page never jumps)
+        scaffoldBackgroundColor: Colors.transparent,
+        colorScheme: ColorScheme.fromSeed(
+            seedColor: KidsColours.go, surface: KidsColours.page),
+        pageTransitionsTheme: const PageTransitionsTheme(builders: {
+          TargetPlatform.android: KidsPaperTransitionsBuilder(),
+          TargetPlatform.iOS: KidsPaperTransitionsBuilder(),
+        }),
         useMaterial3: true,
       ),
       home: const KidsHome(),
@@ -71,7 +106,9 @@ class _KidsHomeState extends State<KidsHome> {
       _cast = cast;
       final saved = prefs.getString('kids_buddy');
       // (one that's no longer here, e.g. from the old cast: the first)
-      _buddy = cast.any((b) => b.id == saved) ? saved : (cast.isEmpty ? null : cast.first.id);
+      _buddy = cast.any((b) => b.id == saved)
+          ? saved
+          : (cast.isEmpty ? null : cast.first.id);
     });
   }
 
@@ -81,10 +118,12 @@ class _KidsHomeState extends State<KidsHome> {
   }
 
   Future<void> _make(BeastieRecipe? editing) async {
-    final made = await Navigator.of(context).push<Beastie>(MaterialPageRoute(builder: (_) => MakerScreen(editing: editing)));
+    final made = await Navigator.of(context).push<Beastie>(
+        MaterialPageRoute(builder: (_) => MakerScreen(editing: editing)));
     await _load();
     if (made != null) await _pick(made.id);
-    if (mounted && _chosen == null && _cast.isNotEmpty) await _pick(_cast.first.id);
+    if (mounted && _chosen == null && _cast.isNotEmpty)
+      await _pick(_cast.first.id);
   }
 
   Beastie? get _chosen => _cast.where((b) => b.id == _buddy).firstOrNull;
@@ -94,194 +133,145 @@ class _KidsHomeState extends State<KidsHome> {
     final chosen = _chosen;
     VoidCallback? open(Widget Function(Beastie) screen) => chosen == null
         ? null
-        : () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen(chosen)));
+        : () => Navigator.of(context)
+            .push(MaterialPageRoute(builder: (_) => screen(chosen)));
+    final selected = math.max(0, _cast.indexWhere((b) => b.id == _buddy));
     return Scaffold(
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(22, 24, 22, 32),
-          children: [
-            Text('Inner Beasties', style: kidsHeading(36)),
-            const SizedBox(height: 4),
-            Text('Pick your beastie for today.', style: kidsBody(18, colour: KidsColours.soft)),
-            const SizedBox(height: 16),
-            // the cast, the child's own, and Make one; scrolls sideways
-            SizedBox(
-              height: 178,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                clipBehavior: Clip.none,
-                children: [
-                  for (final (i, b) in _cast.indexed)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 10),
-                      child: SizedBox(
-                        width: 112,
-                        child: _BuddyCard(
-                          beastie: b,
-                          label: 'Beastie ${i + 1}',
-                          chosen: b.id == _buddy,
-                          onTap: () => _pick(b.id),
-                          // their own: held, it opens to change
-                          onLongPress: b.recipe == null ? null : () => _make(b.recipe),
-                        ),
+        child: LayoutBuilder(
+          builder: (context, box) => ListView(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
+            children: [
+              Text('Inner Beasties',
+                  textAlign: TextAlign.center, style: kidsHeading(34)),
+              const SizedBox(height: 2),
+              Text('Swipe to pick your beastie for today.',
+                  textAlign: TextAlign.center,
+                  style: kidsBody(16, colour: KidsColours.soft)),
+              SizedBox(
+                height: math.max(260.0, box.maxHeight * 0.42),
+                child: _cast.isEmpty
+                    ? const SizedBox()
+                    : BeastieCarousel(
+                        beasties: _cast,
+                        selected: selected,
+                        onSelect: (i) => _pick(_cast[i].id),
+                        onMake: () => _make(null),
+                        onHold: (b) => _make(b.recipe),
                       ),
-                    ),
-                  SizedBox(width: 112, child: _MakeCard(onTap: () => _make(null))),
+              ),
+              const SizedBox(height: 8),
+              // the exercises, two by two
+              GridView.count(
+                crossAxisCount: 2,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: 1.1,
+                children: [
+                  _Exercise(
+                    title: 'Beastie check-in',
+                    icon: Icons.waving_hand_rounded,
+                    minutes: 2,
+                    onTap: open((b) => CheckInScreen(beastie: b)),
+                  ),
+                  _Exercise(
+                    title: WhereScreen.title,
+                    icon: Icons.map_rounded,
+                    minutes: 5,
+                    onTap: open((b) => WhereScreen(beastie: b)),
+                  ),
+                  _Exercise(
+                    title: WorryScreen.title,
+                    icon: Icons.cloud_rounded,
+                    minutes: 7,
+                    onTap: open((b) => WorryScreen(beastie: b)),
+                  ),
+                  _Exercise(
+                    title: BalloonScreen.title,
+                    icon: Icons.air_rounded,
+                    minutes: 1,
+                    onTap: open((b) => BalloonScreen(beastie: b)),
+                  ),
                 ],
               ),
-            ),
-            const SizedBox(height: 28),
-            Text('What shall we do?', style: kidsHeading(26)),
-            const SizedBox(height: 12),
-            _Exercise(
-              title: 'Beastie check-in',
-              blurb: 'How is your beastie feeling? Show where it is.',
-              minutes: 2,
-              onTap: open((b) => CheckInScreen(beastie: b)),
-            ),
-            _Exercise(
-              title: WhereScreen.title,
-              blurb: 'Lots of feelings, lots of pens.',
-              minutes: 5,
-              onTap: open((b) => WhereScreen(beastie: b)),
-            ),
-            _Exercise(
-              title: WorryScreen.title,
-              blurb: 'Draw the worry, shrink it, let it go.',
-              minutes: 7,
-              onTap: open((b) => WorryScreen(beastie: b)),
-            ),
-            _Exercise(
-              title: BalloonScreen.title,
-              blurb: 'Breathe with your beastie.',
-              minutes: 1,
-              onTap: open((b) => BalloonScreen(beastie: b)),
-            ),
-            const SizedBox(height: 8),
-            SizedBox(
-              height: 58,
-              child: OutlinedButton.icon(
+              const SizedBox(height: 14),
+              KidsButton(
                 key: const ValueKey('my-book'),
-                onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MyBookScreen())),
-                icon: const Icon(Icons.menu_book_rounded, color: KidsColours.ink, size: 28),
-                label: Text('My book', style: kidsBody(20, weight: FontWeight.w700)),
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: KidsColours.card,
-                  side: const BorderSide(color: KidsColours.ink, width: 2),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(29)),
-                ),
+                label: 'My book',
+                quiet: true,
+                onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const MyBookScreen())),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _BuddyCard extends StatelessWidget {
-  final Beastie beastie;
-  /// For screen readers only: the beasties have no names (a name says who
-  /// they are, which is the child's to decide).
-  final String label;
-  final bool chosen;
-  final VoidCallback onTap;
-  final VoidCallback? onLongPress;
-  const _BuddyCard({required this.beastie, required this.label, required this.chosen, required this.onTap, this.onLongPress});
+/// An exercise: a white tile standing off the paper, with its picture and
+/// name; it dips
+/// when pressed.
+class _Exercise extends StatefulWidget {
+  final String title;
+  final IconData icon;
+  final int minutes;
+  final VoidCallback? onTap;
+  const _Exercise(
+      {required this.title,
+      required this.icon,
+      required this.minutes,
+      this.onTap});
 
   @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: chosen,
-      label: label,
-      child: GestureDetector(
-        onTap: onTap,
-        onLongPress: onLongPress,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.fromLTRB(6, 10, 6, 10),
-          decoration: BoxDecoration(
-            color: KidsColours.card,
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: chosen ? KidsColours.go : const Color(0xFFF0DEC2), width: chosen ? 4 : 2),
-          ),
-          child: Column(children: [
-            SizedBox(
-              height: 150,
-              child: IgnorePointer(child: BeastieFigure(beastie: beastie)),
-            ),
-          ]),
-        ),
-      ),
-    );
-  }
+  State<_Exercise> createState() => _ExerciseState();
 }
 
-/// Make your own beastie.
-class _MakeCard extends StatelessWidget {
-  final VoidCallback onTap;
-  const _MakeCard({required this.onTap});
+class _ExerciseState extends State<_Exercise> {
+  bool _down = false;
 
   @override
   Widget build(BuildContext context) => Semantics(
         button: true,
-        label: 'Make a beastie',
+        label: widget.title,
         excludeSemantics: true,
         child: GestureDetector(
-          key: const ValueKey('make-beastie'),
-          onTap: onTap,
-          child: Container(
-            decoration: BoxDecoration(
-              color: KidsColours.card,
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: KidsColours.ink, width: 2),
-            ),
-            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              const Icon(Icons.add_rounded, size: 48, color: KidsColours.ink),
-              const SizedBox(height: 4),
-              Text('Make one', style: kidsBody(17, weight: FontWeight.w700)),
-            ]),
-          ),
-        ),
-      );
-}
-
-class _Exercise extends StatelessWidget {
-  final String title, blurb;
-  final int minutes;
-  final VoidCallback? onTap;
-  const _Exercise({required this.title, required this.blurb, required this.minutes, this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final ready = onTap != null;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Opacity(
-        opacity: ready ? 1 : 0.45,
-        child: Material(
-          color: KidsColours.card,
-          borderRadius: BorderRadius.circular(22),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(22),
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-              child: Row(children: [
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(title, style: kidsHeading(22)),
-                    const SizedBox(height: 2),
-                    Text(ready ? blurb : '$blurb  (coming soon)', style: kidsBody(15, colour: KidsColours.soft)),
-                  ]),
+          onTapDown: (_) => setState(() => _down = true),
+          onTapCancel: () => setState(() => _down = false),
+          onTapUp: (_) => setState(() => _down = false),
+          onTap: widget.onTap == null
+              ? null
+              : () {
+                  HapticFeedback.lightImpact();
+                  widget.onTap!();
+                },
+          child: AnimatedScale(
+            scale: _down ? 0.95 : 1,
+            duration: Duration(milliseconds: _down ? 90 : 220),
+            curve: _down ? Curves.easeOut : Curves.easeOutBack,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+              decoration: BoxDecoration(
+                color: KidsColours.card,
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: const [BoxShadow(color: KidsColours.edge, offset: Offset(0, 5))],
+              ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: const BoxDecoration(color: KidsColours.go, shape: BoxShape.circle),
+                  child: Icon(widget.icon, color: Colors.white, size: 24),
                 ),
-                Text('$minutes min', style: kidsBody(15, colour: KidsColours.soft)),
+                const Spacer(),
+                Text(widget.title, maxLines: 2, style: kidsBody(17, weight: FontWeight.w700)),
+                Text('${widget.minutes} min', style: kidsBody(13, colour: KidsColours.soft)),
               ]),
             ),
           ),
         ),
-      ),
-    );
-  }
+      );
 }

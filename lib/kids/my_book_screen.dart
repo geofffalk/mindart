@@ -173,7 +173,7 @@ class _PageCard extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: KidsColours.card,
+              color: KidsColours.paper,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: const Color(0xFFF0DEC2), width: 2),
             ),
@@ -182,11 +182,11 @@ class _PageCard extends StatelessWidget {
                 Expanded(child: Center(child: Image.memory(page.image, fit: BoxFit.contain, gaplessPlayback: true))),
                 const SizedBox(height: 6),
                 Row(children: [
-                  Expanded(child: Text(page.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: kidsBody(15))),
+                  Expanded(child: Text(page.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: kidsBody(15, colour: KidsColours.paperInk))),
                   // editing: a pencil says the name can be changed
-                  if (editing) const Icon(Icons.edit_rounded, size: 18, color: KidsColours.soft),
+                  if (editing) const Icon(Icons.edit_rounded, size: 18, color: Color(0xFF55536A)),
                 ]),
-                Text(_MyBookScreenState.date(page.when), style: kidsBody(13, colour: KidsColours.soft)),
+                Text(_MyBookScreenState.date(page.when), style: kidsBody(13, colour: const Color(0xFF55536A))),
               ]),
               Positioned(
                 top: -18,
@@ -235,7 +235,7 @@ class _PageView extends StatelessWidget {
                 padding: const EdgeInsets.all(16),
                 child: Container(
                   padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(color: KidsColours.card, borderRadius: BorderRadius.circular(24)),
+                  decoration: BoxDecoration(color: KidsColours.paper, borderRadius: BorderRadius.circular(24)),
                   child: Center(child: Image.memory(page.image, fit: BoxFit.contain)),
                 ),
               ),

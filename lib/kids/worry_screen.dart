@@ -278,7 +278,7 @@ class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin
             decoration: InputDecoration(
               counterText: '',
               filled: true,
-              fillColor: KidsColours.card,
+              fillColor: KidsColours.glass,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: const BorderSide(color: KidsColours.ink, width: 2)),
             ),
             onChanged: (_) => setState(() {}),

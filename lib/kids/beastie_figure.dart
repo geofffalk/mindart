@@ -119,8 +119,11 @@ class _BeastieFigureState extends State<BeastieFigure> with TickerProviderStateM
     ];
   }
 
+  (double, double, double)? _feet;
+
   void _fromCache() {
     _body = BeastieImages.get(widget.beastie.bodyAsset);
+    _feet = BeastieImages.feetNow(widget.beastie.bodyAsset);
     for (final (name, asset) in _faceAssets) {
       final img = BeastieImages.get(asset);
       if (img != null) _faces[name] = img;
@@ -129,6 +132,7 @@ class _BeastieFigureState extends State<BeastieFigure> with TickerProviderStateM
 
   Future<void> _load() async {
     final body = await BeastieImages.load(widget.beastie.bodyAsset);
+    _feet = await BeastieImages.feet(widget.beastie.bodyAsset);
     for (final (name, asset) in _faceAssets) {
       final img = await BeastieImages.load(asset);
       if (img != null) _faces[name] = img;
@@ -208,6 +212,7 @@ class _BeastieFigureState extends State<BeastieFigure> with TickerProviderStateM
               faceTo: _faces[_to],
               eyesTo: _faces['${_to}_eyes'],
               mouthOpen: widget.mouthOpen,
+              feet: _feet,
               mouthSize: widget.beastie.mouthSize,
               // breathing: a slow, slight rise and fall (and a little hop as
               // the face changes)
@@ -250,6 +255,7 @@ class _BeastiePainter extends CustomPainter {
   final Color? glowColour;
   final double glowT;
   final ui.Image? eyesTo;
+  final (double, double, double)? feet;
   final double mouthOpen, breath, hop;
   final Size mouthSize;
 
@@ -273,6 +279,7 @@ class _BeastiePainter extends CustomPainter {
     this.glowColour,
     this.glowT = 0,
     this.eyesTo,
+    this.feet,
     this.mouthOpen = 0,
     this.mouthSize = Size.zero,
     this.breath = 1,
@@ -290,6 +297,19 @@ class _BeastiePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final b = body;
     if (b == null) return;
+    // a soft shadow on the paper under its feet (it stays on the ground
+    // when it hops)
+    final f = feet;
+    if (f != null) {
+      final (y, l, r) = f;
+      final c = Offset(fit.left + fit.width * (l + r) / 2, fit.top + fit.height * y);
+      final w = fit.width * (r - l) * 1.25 * swell;
+      final sh = Rect.fromCenter(center: c, width: w, height: w * 0.16);
+      canvas.drawOval(
+          sh,
+          Paint()
+            ..shader = const RadialGradient(colors: [Color(0x33473A2E), Color(0x00473A2E)]).createShader(sh));
+    }
     canvas.save();
     // the breath: swelling from the feet up (and the idle breathing, and a
     // little hop when the face changes)
