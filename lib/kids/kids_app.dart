@@ -69,7 +69,9 @@ class _KidsHomeState extends State<KidsHome> {
     if (!mounted) return;
     setState(() {
       _cast = cast;
-      _buddy = prefs.getString('kids_buddy') ?? (cast.isEmpty ? null : cast.first.id);
+      final saved = prefs.getString('kids_buddy');
+      // (one that's no longer here, e.g. from the old cast: the first)
+      _buddy = cast.any((b) => b.id == saved) ? saved : (cast.isEmpty ? null : cast.first.id);
     });
   }
 

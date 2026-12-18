@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 import sil
+import cast
 
 S, W, H = sil.S, sil.W, sil.H
 OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'assets', 'kids', 'beasties')
@@ -30,6 +31,7 @@ def face(expr, L, R, m, k=1.0, er=13):
     """The face for expr: eyes at L and R, mouth centred at m, scaled k."""
     out = []   # (kind, args)
     def eye(c, rx, ry, look=(0, 0), pupil=0.42, lid=None, tilt=0):
+        if c is None: return          # a one-eyed beastie
         out.append(('eye', (c[0], c[1], rx*k, ry*k, look, pupil, lid, tilt*k)))
     def mouth(pts, teeth=()):
         out.append(('mouth', ([(m[0] + x*k, m[1] + y*k) for x, y in pts], [[(m[0] + x*k, m[1] + y*k) for x, y in t] for t in teeth])))
@@ -45,7 +47,8 @@ def face(expr, L, R, m, k=1.0, er=13):
     elif expr == 'sad':
         eye(L, er, er*0.85, (0, 0.7), lid=0.5, tilt=4); eye(R, er, er*0.85, (0, 0.7), lid=0.5, tilt=-4)
         mouth(arc(0, 14, 26, 16, math.pi + 0.3, 2*math.pi - 0.3) + list(reversed(arc(0, 18, 22, 10, math.pi + 0.35, 2*math.pi - 0.35))))
-        out.append(('tear', (R[0] + er*0.9*k, R[1] + er*1.2*k)))
+        T = R or L
+        out.append(('tear', (T[0] + er*0.9*k, T[1] + er*1.2*k)))
     elif expr == 'worried':
         eye(L, er, er*0.92, (-0.7, 0.1), pupil=0.3, lid=0.3, tilt=5); eye(R, er, er*0.92, (-0.7, 0.1), pupil=0.3, lid=0.3, tilt=-5)
         pts = [(-28 + 7*i, (4 if i % 2 else -2)) for i in range(9)]
@@ -101,15 +104,23 @@ def body_mask(b):
     return img.resize((W*2, H*2), Image.LANCZOS)
 
 def bodies():
-    """(id, name, beast, eyes L, R, mouth centre, scale, colour)."""
-    g = sil.grit(); g.feat = []
-    b = sil.bolt(); b.feat = []
-    s = sil.sly(); s.feat = []
-    return [
-        ('grit', 'Grit', g, (215, 140), (250, 136), (236, 180), 1.0, '#2E2B3A'),
-        ('bolt', 'Bolt', b, (184, 140), (228, 140), (206, 186), 0.95, '#3A2E4F'),
-        ('sly', 'Sly', s, (180, 240), (225, 240), (208, 284), 0.9, '#22333A'),
-    ]
+    """(id, name, mask, eyes L, R (None: one eye), mouth centre, scale, eye radius, colour).
+    The cast from cast.py (Dec 2026 redesign); the eyes it marks place the faces."""
+    out = []
+    for bid, design, colour in cast.CAST:
+        b = design()
+        eyes = b.eyes
+        L = eyes[0][:2]; R = eyes[1][:2] if len(eyes) > 1 else None
+        er = eyes[0][2]
+        k = max(0.9, min(1.5, er / 15))
+        m = (sum(e[0] for e in eyes) / len(eyes), eyes[0][1] + er*(1.55 if R is None else 2.15))
+        out.append((bid, bid.capitalize(), b.mask(), L, R, m, k, er, colour))
+    return out
+
+def mask_image(m):
+    img = Image.new('RGBA', (W*S, H*S), (255, 255, 255, 0))
+    img.putalpha(m)
+    return img.resize((W*2, H*2), Image.LANCZOS)
 
 # ---------------------------------------------------------------- the maker
 # Body shapes children build their own beastie on. The app draws the body
@@ -148,10 +159,12 @@ def maker():
 def main():
     os.makedirs(OUT, exist_ok=True)
     meta = []
-    for bid, name, beast, L, R, m, k, colour in bodies():
-        body_mask(beast).save(os.path.join(OUT, f'{bid}_body.png'))
+    for f in os.listdir(OUT):
+        if f.endswith('.png'): os.remove(os.path.join(OUT, f))   # the old cast goes
+    for bid, name, mask, L, R, m, k, er, colour in bodies():
+        mask_image(mask).save(os.path.join(OUT, f'{bid}_body.png'))
         for e in EXPRESSIONS + ['neutral', 'open']:
-            draw_face(face(e, L, R, m, k)).save(os.path.join(OUT, f'{bid}_{e}.png'))
+            draw_face(face(e, L, R, m, k, er=er / k)).save(os.path.join(OUT, f'{bid}_{e}.png'))
         meta.append({'id': bid, 'name': name, 'colour': colour, 'width': W*2, 'height': H*2,
                      # where its mouth opens (image pixels): drawings are posted in here
                      'mouth': [m[0]*2, (m[1] + 10*k)*2]})
