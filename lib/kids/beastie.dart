@@ -2,6 +2,9 @@ import 'dart:convert';
 import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'beastie_parts.dart';
 
 /// Inner Beasties: one beastie's art (tool/beasties/gen_beasties.py): a
 /// seamless silhouette and a face layer per expression. The body is drawn in
@@ -11,12 +14,65 @@ class Beastie {
   final String id, name;
   final Color colour;
   final Size size;
-  const Beastie(this.id, this.name, this.colour, this.size);
+  /// Where its mouth opens (image pixels): drawings are fed in here.
+  final Offset mouth;
+  /// A beastie the child built (null: one of the cast).
+  final BeastieRecipe? recipe;
 
-  String get bodyAsset => 'assets/kids/beasties/${id}_body.png';
-  String faceAsset(Feeling f) => 'assets/kids/beasties/${id}_${f.name}.png';
+  const Beastie(this.id, this.name, this.colour, this.size, {this.mouth = Offset.zero, this.recipe});
+
+  /// One the child made: its body is drawn by the app (BeastieParts) and
+  /// kept in [BeastieImages] under [bodyAsset]; its faces are its shape's.
+  Beastie.made(BeastieRecipe r, BodyShape shape)
+      : this(r.id, '', Color(r.colour), Size(BodyShape.frame.width * 2, BodyShape.frame.height * 2),
+            mouth: shape.mouth, recipe: r);
+
+  String get _faces => recipe == null ? 'assets/kids/beasties/$id' : 'assets/kids/maker/${recipe!.shape}';
+  String get bodyAsset => recipe == null ? 'assets/kids/beasties/${id}_body.png' : 'made:${recipe!.shape}/${recipe!.top}/${recipe!.arms}/${recipe!.legs}/${recipe!.tail}';
+  String faceAsset(Feeling f) => '${_faces}_${f.name}.png';
   /// Before any feeling is chosen: open eyes, no mouth (says nothing).
-  String get neutralAsset => 'assets/kids/beasties/${id}_neutral.png';
+  String get neutralAsset => '${_faces}_neutral.png';
+  /// Mouth wide open, eyes up: being fed a drawing to keep safe.
+  String get openAsset => '${_faces}_open.png';
+
+  /// Makes a built beastie ready to show (draws its body, once).
+  static Future<Beastie?> prepare(BeastieRecipe r) async {
+    final shape = (await BodyShape.load())[r.shape];
+    if (shape == null) return null;
+    final b = Beastie.made(r, shape);
+    if (BeastieImages.get(b.bodyAsset) == null) BeastieImages.put(b.bodyAsset, await BeastieParts.render(r, shape));
+    return b;
+  }
+
+  static const _madeKey = 'kids_made';
+
+  /// The beasties the child built, oldest first.
+  static Future<List<BeastieRecipe>> madeRecipes() async {
+    final raw = (await SharedPreferences.getInstance()).getString(_madeKey);
+    if (raw == null) return [];
+    try {
+      return [for (final j in jsonDecode(raw) as List) BeastieRecipe.fromJson(j as Map<String, dynamic>)];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  /// Keeps [r] (replacing one with its id), or with [remove], forgets it.
+  static Future<void> keepMade(BeastieRecipe r, {bool remove = false}) async {
+    final list = [for (final m in await madeRecipes()) if (m.id != r.id) m];
+    if (!remove) list.add(r);
+    await (await SharedPreferences.getInstance()).setString(_madeKey, jsonEncode([for (final m in list) m.toJson()]));
+  }
+
+  /// The beasties the child built, ready to show.
+  static Future<List<Beastie>> loadMade() async {
+    final out = <Beastie>[];
+    for (final r in await madeRecipes()) {
+      final b = await prepare(r);
+      if (b != null) out.add(b);
+    }
+    return out;
+  }
 
   static List<Beastie> all = const [];
 
@@ -32,6 +88,10 @@ class Beastie {
             b['name'] as String,
             Color(int.parse((b['colour'] as String).substring(1), radix: 16) | 0xFF000000),
             Size((b['width'] as num).toDouble(), (b['height'] as num).toDouble()),
+            mouth: switch (b['mouth']) {
+              [final num x, final num y] => Offset(x.toDouble(), y.toDouble()),
+              _ => Offset((b['width'] as num) / 2, (b['height'] as num) * 0.25),
+            },
           ),
       ];
     } catch (_) {
@@ -49,6 +109,7 @@ enum Feeling { happy, calm, sad, worried, cross, scared }
 class BeastieImages {
   static final _cache = <String, ui.Image>{};
   static ui.Image? get(String asset) => _cache[asset];
+  static void put(String key, ui.Image image) => _cache[key] = image;
   static Future<ui.Image?> load(String asset) async {
     final done = _cache[asset];
     if (done != null) return done;

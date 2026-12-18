@@ -54,6 +54,9 @@ def face(expr, L, R, m, k=1.0, er=13):
         eye(L, er, er*0.85, (0.2, 0.3), lid=0.5, tilt=-6); eye(R, er, er*0.85, (0.2, 0.3), lid=0.5, tilt=6)
         mouth([(-30, -9), (30, -12), (30, 9), (-30, 12)],
               teeth=[[(-30 + 10*i, 2), (-28 + 10*i, 2), (-28 + 10*i, -10), (-30 + 10*i, -10)] for i in range(1, 6)] + [[(-30, 1), (30, -2), (30, 0), (-30, 3)]])
+    elif expr == 'open':    # being fed (keeping a drawing safe): eyes up at it, mouth wide
+        eye(L, er, er*1.05, (0, -0.6)); eye(R, er, er*1.05, (0, -0.6))
+        out.append(('gape', (m[0], m[1] + 10*k, 30*k, 30*k)))
     elif expr == 'scared':
         eye(L, er*1.08, er*1.15, pupil=0.22); eye(R, er*1.08, er*1.15, pupil=0.22)
         mouth(arc(0, 4, 13, 16, 0, 2*math.pi), teeth=[fang(-6, -10, False), fang(6, -11, False)])
@@ -74,6 +77,16 @@ def draw_face(feat):
             pts, teeth = args
             d.polygon([(x*S, y*S) for x, y in pts], fill=WHITE)
             for t in teeth: d.polygon([(x*S, y*S) for x, y in t], fill=INK)
+        elif kind == 'gape':
+            # a wide-open mouth: dark inside, white fangs at the top and bottom
+            cx, cy, rx, ry = args
+            d.ellipse([(cx-rx)*S, (cy-ry)*S, (cx+rx)*S, (cy+ry)*S], fill=(255, 255, 255, 255))
+            d.ellipse([(cx-rx+3)*S, (cy-ry+3)*S, (cx+rx-3)*S, (cy+ry-3)*S], fill=(110, 26, 40, 255))
+            d.ellipse([(cx-rx*0.5)*S, (cy+ry*0.25)*S, (cx+rx*0.5)*S, (cy+ry-4)*S], fill=(200, 70, 90, 255))   # tongue
+            for fx in (-0.45, 0.45):
+                x = cx + fx*rx
+                d.polygon([((x-6)*S, (cy-ry+5)*S), ((x+6)*S, (cy-ry+5)*S), (x*S, (cy-ry+18)*S)], fill=(255, 255, 255, 255))
+                d.polygon([((x-5)*S, (cy+ry-5)*S), ((x+5)*S, (cy+ry-5)*S), (x*S, (cy+ry-15)*S)], fill=(255, 255, 255, 255))
         elif kind == 'tear':
             x, y = args
             d.polygon([(x*S, (y-6)*S), ((x+5)*S, (y+4)*S), ((x-5)*S, (y+4)*S)], fill=(150, 215, 255, 255))
@@ -98,17 +111,54 @@ def bodies():
         ('sly', 'Sly', s, (180, 240), (225, 240), (208, 284), 0.9, '#22333A'),
     ]
 
+# ---------------------------------------------------------------- the maker
+# Body shapes children build their own beastie on. The app draws the body
+# and its parts (top, arms, legs, tail) from these anchors and melts them
+# together; the faces for each shape come from here.
+MAKER = OUT.replace('beasties', 'maker')
+SHAPES = {
+    # blob (outline points), head ellipse or None, anchors (frame 400 x 520)
+    'bean': dict(blob=[(150, 170), (205, 120), (265, 140), (290, 220), (285, 330), (240, 380), (170, 385), (125, 340), (118, 250)],
+                 head=(230, 150, 50, 42, -0.3), top=(228, 112, 46), shoulders=[(138, 220), (282, 225)],
+                 hips=[(178, 372), (236, 372)], tail=(272, 350), eyes=[(212, 142), (248, 138)], mouth=(232, 182), k=1.0),
+    'pear': dict(blob=[(175, 150), (232, 150), (262, 230), (295, 340), (270, 400), (135, 400), (110, 340), (144, 230)],
+                 head=None, top=(203, 152, 40), shoulders=[(146, 250), (262, 250)],
+                 hips=[(172, 395), (234, 395)], tail=(282, 372), eyes=[(184, 200), (224, 200)], mouth=(204, 240), k=0.9),
+    'ball': dict(blob=[(160, 190), (250, 190), (280, 270), (270, 350), (205, 375), (140, 350), (130, 270)],
+                 head=(205, 150, 62, 50, 0), top=(205, 104, 56), shoulders=[(150, 225), (262, 225)],
+                 hips=[(170, 352), (240, 352)], tail=(268, 330), eyes=[(184, 140), (228, 140)], mouth=(206, 186), k=0.95),
+    'tall': dict(blob=[(200, 112), (252, 130), (274, 220), (277, 320), (256, 392), (205, 408), (154, 392), (133, 320), (136, 220), (150, 130)],
+                 head=None, top=(201, 116, 46), shoulders=[(142, 240), (266, 240)],
+                 hips=[(178, 398), (232, 398)], tail=(268, 372), eyes=[(182, 176), (222, 176)], mouth=(202, 222), k=0.95),
+}
+
+def maker():
+    os.makedirs(MAKER, exist_ok=True)
+    meta = {}
+    for name, sh in SHAPES.items():
+        L, R = sh['eyes']; m = sh['mouth']; k = sh['k']
+        for e in EXPRESSIONS + ['neutral', 'open']:
+            draw_face(face(e, L, R, m, k)).save(os.path.join(MAKER, f'{name}_{e}.png'))
+        meta[name] = {key: sh[key] for key in ('blob', 'head', 'top', 'shoulders', 'hips', 'tail')}
+        meta[name]['mouth'] = [m[0]*2, (m[1] + 10*k)*2]
+    with open(os.path.join(MAKER, 'maker.json'), 'w') as f:
+        json.dump({'frame': [W, H], 'scale': 2, 'shapes': meta}, f, indent=1)
+    print('wrote', len(meta), 'maker shapes to', os.path.normpath(MAKER))
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     meta = []
     for bid, name, beast, L, R, m, k, colour in bodies():
         body_mask(beast).save(os.path.join(OUT, f'{bid}_body.png'))
-        for e in EXPRESSIONS + ['neutral']:
+        for e in EXPRESSIONS + ['neutral', 'open']:
             draw_face(face(e, L, R, m, k)).save(os.path.join(OUT, f'{bid}_{e}.png'))
-        meta.append({'id': bid, 'name': name, 'colour': colour, 'width': W*2, 'height': H*2})
+        meta.append({'id': bid, 'name': name, 'colour': colour, 'width': W*2, 'height': H*2,
+                     # where its mouth opens (image pixels): drawings are posted in here
+                     'mouth': [m[0]*2, (m[1] + 10*k)*2]})
     with open(os.path.join(OUT, 'beasties.json'), 'w') as f:
         json.dump({'expressions': EXPRESSIONS, 'beasties': meta}, f, indent=1)
     print('wrote', len(meta), 'beasties to', os.path.normpath(OUT))
+    maker()
 
 if __name__ == '__main__':
     main()

@@ -85,6 +85,9 @@ flutter:
     - path: assets/kids/paper/
       flavors:
         - kids
+    - path: assets/kids/maker/
+      flavors:
+        - kids
     - assets/google_fonts/
 
     - assets/stencils/

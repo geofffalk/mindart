@@ -5,7 +5,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'beastie.dart';
 import 'beastie_figure.dart';
 import 'balloon_screen.dart';
+import 'beastie_parts.dart';
 import 'checkin_screen.dart';
+import 'maker_screen.dart';
 import 'my_book_screen.dart';
 import 'where_screen.dart';
 import 'worry_screen.dart';
@@ -62,7 +64,7 @@ class _KidsHomeState extends State<KidsHome> {
   }
 
   Future<void> _load() async {
-    final cast = await Beastie.load();
+    final cast = [...await Beastie.load(), ...await Beastie.loadMade()];
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
     setState(() {
@@ -74,6 +76,13 @@ class _KidsHomeState extends State<KidsHome> {
   Future<void> _pick(String id) async {
     setState(() => _buddy = id);
     (await SharedPreferences.getInstance()).setString('kids_buddy', id);
+  }
+
+  Future<void> _make(BeastieRecipe? editing) async {
+    final made = await Navigator.of(context).push<Beastie>(MaterialPageRoute(builder: (_) => MakerScreen(editing: editing)));
+    await _load();
+    if (made != null) await _pick(made.id);
+    if (mounted && _chosen == null && _cast.isNotEmpty) await _pick(_cast.first.id);
   }
 
   Beastie? get _chosen => _cast.where((b) => b.id == _buddy).firstOrNull;
@@ -93,16 +102,31 @@ class _KidsHomeState extends State<KidsHome> {
             const SizedBox(height: 4),
             Text('Pick your beastie for today.', style: kidsBody(18, colour: KidsColours.soft)),
             const SizedBox(height: 16),
-            Row(
-              children: [
-                for (final (i, b) in _cast.indexed)
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 5),
-                      child: _BuddyCard(beastie: b, label: 'Beastie ${i + 1}', chosen: b.id == _buddy, onTap: () => _pick(b.id)),
+            // the cast, the child's own, and Make one; scrolls sideways
+            SizedBox(
+              height: 178,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                clipBehavior: Clip.none,
+                children: [
+                  for (final (i, b) in _cast.indexed)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 10),
+                      child: SizedBox(
+                        width: 112,
+                        child: _BuddyCard(
+                          beastie: b,
+                          label: 'Beastie ${i + 1}',
+                          chosen: b.id == _buddy,
+                          onTap: () => _pick(b.id),
+                          // their own: held, it opens to change
+                          onLongPress: b.recipe == null ? null : () => _make(b.recipe),
+                        ),
+                      ),
                     ),
-                  ),
-              ],
+                  SizedBox(width: 112, child: _MakeCard(onTap: () => _make(null))),
+                ],
+              ),
             ),
             const SizedBox(height: 28),
             Text('What shall we do?', style: kidsHeading(26)),
@@ -160,7 +184,8 @@ class _BuddyCard extends StatelessWidget {
   final String label;
   final bool chosen;
   final VoidCallback onTap;
-  const _BuddyCard({required this.beastie, required this.label, required this.chosen, required this.onTap});
+  final VoidCallback? onLongPress;
+  const _BuddyCard({required this.beastie, required this.label, required this.chosen, required this.onTap, this.onLongPress});
 
   @override
   Widget build(BuildContext context) {
@@ -170,6 +195,7 @@ class _BuddyCard extends StatelessWidget {
       label: label,
       child: GestureDetector(
         onTap: onTap,
+        onLongPress: onLongPress,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.fromLTRB(6, 10, 6, 10),
@@ -188,6 +214,35 @@ class _BuddyCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Make your own beastie.
+class _MakeCard extends StatelessWidget {
+  final VoidCallback onTap;
+  const _MakeCard({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: 'Make a beastie',
+        excludeSemantics: true,
+        child: GestureDetector(
+          key: const ValueKey('make-beastie'),
+          onTap: onTap,
+          child: Container(
+            decoration: BoxDecoration(
+              color: KidsColours.card,
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: KidsColours.ink, width: 2),
+            ),
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              const Icon(Icons.add_rounded, size: 48, color: KidsColours.ink),
+              const SizedBox(height: 4),
+              Text('Make one', style: kidsBody(17, weight: FontWeight.w700)),
+            ]),
+          ),
+        ),
+      );
 }
 
 class _Exercise extends StatelessWidget {

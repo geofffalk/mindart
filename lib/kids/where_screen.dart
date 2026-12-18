@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'beastie.dart';
 import 'beastie_figure.dart';
 import 'kids_app.dart';
+import 'feed_beastie.dart';
 import 'kids_draw.dart';
 import 'kids_widgets.dart';
 
@@ -27,10 +28,9 @@ class WhereScreen extends StatefulWidget {
   State<WhereScreen> createState() => _WhereScreenState();
 }
 
-enum _Step { pick, shows, place, more, draw, done }
+enum _Step { pick, shows, place, more, draw, feed, done }
 
-class _WhereScreenState extends State<WhereScreen>
-    with SingleTickerProviderStateMixin {
+class _WhereScreenState extends State<WhereScreen> {
   _Step _step = _Step.pick;
 
   /// The feelings in the order placed; the last is the one being placed.
@@ -47,14 +47,8 @@ class _WhereScreenState extends State<WhereScreen>
   late final String _heroTag = 'where-$_session';
   bool _flyBack = true;
   ui.Image? _drawing;
-  late final AnimationController _payoff = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 2600));
-
-  @override
-  void dispose() {
-    _payoff.dispose();
-    super.dispose();
-  }
+  final _feedKey = GlobalKey<FeedBeastieState>();
+  bool _feeding = false;
 
   Feeling? get _now => _feelings.isEmpty ? null : _feelings.last;
 
@@ -112,9 +106,9 @@ class _WhereScreenState extends State<WhereScreen>
     if (!mounted) return;
     setState(() {
       _drawing = img;
-      _step = _Step.done;
+      // kept: the child feeds it to their beastie to keep it safe
+      _step = img == null ? _Step.done : _Step.feed;
     });
-    if (img != null) _payoff.forward(from: 0);
   }
 
   // The words, all in one place (to be voiced).
@@ -127,9 +121,10 @@ class _WhereScreenState extends State<WhereScreen>
           'Where does the ${_now!.name} feeling live? Pick a pen and scribble there. Anywhere, or nowhere.',
         _Step.more => 'Does your beastie have another feeling too?',
         _Step.draw => 'Want to draw your feelings map?',
+        _Step.feed => 'Feed it to your beastie to keep it safe.',
         _Step.done => _drawing == null
             ? 'All done. Nice work.'
-            : 'Kept in My book. Nice work.',
+            : 'Yum! Kept safe in My book.',
       };
 
   @override
@@ -143,24 +138,30 @@ class _WhereScreenState extends State<WhereScreen>
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: AnimatedBuilder(
-                animation: _payoff,
-                builder: (context, _) => BeastieHero(
-                  tag: _heroTag,
-                  active: _step == _Step.draw,
-                  flyBack: _flyBack,
-                  child: BeastieFigure(
-                    beastie: widget.beastie,
-                    feeling: _face,
-                    scribbles: _scribbles,
-                    pen: _step == _Step.place ? _pen : null,
-                    onScribble: () => setState(() {}),
-                    mix: true,
-                    drawing: _drawing,
-                    drawingT: _payoff.value,
-                  ),
-                ),
-              ),
+              child: _step == _Step.feed
+                  ? FeedBeastie(
+                      key: _feedKey,
+                      beastie: widget.beastie,
+                      feeling: null,
+                      scribbles: _scribbles,
+                      mix: true,
+                      drawing: _drawing!,
+                      onFed: () => setState(() => _step = _Step.done),
+                      onFeeding: () => setState(() => _feeding = true),
+                    )
+                  : BeastieHero(
+                      tag: _heroTag,
+                      active: _step == _Step.draw,
+                      flyBack: _flyBack,
+                      child: BeastieFigure(
+                        beastie: widget.beastie,
+                        feeling: _face,
+                        scribbles: _scribbles,
+                        pen: _step == _Step.place ? _pen : null,
+                        onScribble: () => setState(() {}),
+                        mix: true,
+                      ),
+                    ),
             ),
           ),
           if (showKey)
@@ -256,6 +257,11 @@ class _WhereScreenState extends State<WhereScreen>
           const SizedBox(width: 12),
           Expanded(child: KidsButton(label: 'Draw it', onTap: _draw)),
         ]);
+      case _Step.feed:
+        return _feeding
+            ? const SizedBox(height: 58)
+            : KidsButton(
+                label: 'Feed it', onTap: () => _feedKey.currentState?.feed());
       case _Step.done:
         return KidsButton(
             label: 'Back home', onTap: () => Navigator.of(context).pop());

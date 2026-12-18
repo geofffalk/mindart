@@ -35,6 +35,13 @@ class BeastieFigure extends StatefulWidget {
   final double drawingT;
   /// Felt-tips mix where they overlap (multiplied, like real ink).
   final bool mix;
+  /// Mouth wide open (being fed a drawing), over whatever feeling it has.
+  final bool gape;
+  /// After a drawing is fed in: a glow of [glowColour] travelling from the
+  /// mouth to where the child scribbled (else filling the body), pulsing
+  /// and fading as [glowT] goes 0 to 1.
+  final Color? glowColour;
+  final double glowT;
   /// How full the tummy is (0 = as drawn, 1 = a full balloon): only the
   /// tummy bulges, the rest stays put.
   final double belly;
@@ -52,6 +59,9 @@ class BeastieFigure extends StatefulWidget {
     this.drawingT = 0,
     this.mix = false,
     this.belly = 0,
+    this.gape = false,
+    this.glowColour,
+    this.glowT = 0,
   });
 
   @override
@@ -60,11 +70,12 @@ class BeastieFigure extends StatefulWidget {
 
 class _BeastieFigureState extends State<BeastieFigure> with TickerProviderStateMixin {
   ui.Image? _body;
-  final _faces = <Feeling, ui.Image>{};
-  ui.Image? _neutral;
+  /// The face images by name: each feeling's, 'neutral' and 'open'.
+  final _faces = <String, ui.Image>{};
   late final AnimationController _faceSwap = AnimationController(vsync: this, duration: const Duration(milliseconds: 450))
     ..value = 1;
-  Feeling? _from, _to;
+  String? _from, _to;
+  static String _faceOf(BeastieFigure w) => w.gape ? 'open' : (w.feeling?.name ?? 'neutral');
   int _boil = 0;
   late final Ticker _ticker;
   Duration _last = Duration.zero;
@@ -72,7 +83,7 @@ class _BeastieFigureState extends State<BeastieFigure> with TickerProviderStateM
   @override
   void initState() {
     super.initState();
-    _to = widget.feeling;
+    _to = _faceOf(widget);
     _load();
     // the boil: a new wobble about 8 times a second
     _ticker = createTicker((t) {
@@ -88,23 +99,26 @@ class _BeastieFigureState extends State<BeastieFigure> with TickerProviderStateM
     final body = await BeastieImages.load(b.bodyAsset);
     for (final f in Feeling.values) {
       final img = await BeastieImages.load(b.faceAsset(f));
-      if (img != null) _faces[f] = img;
+      if (img != null) _faces[f.name] = img;
     }
-    _neutral = await BeastieImages.load(b.neutralAsset);
+    for (final (name, asset) in [('neutral', b.neutralAsset), ('open', b.openAsset)]) {
+      final img = await BeastieImages.load(asset);
+      if (img != null) _faces[name] = img;
+    }
     if (mounted) setState(() => _body = body);
   }
 
   @override
   void didUpdateWidget(BeastieFigure old) {
     super.didUpdateWidget(old);
-    if (old.beastie.id != widget.beastie.id) {
+    if (old.beastie.bodyAsset != widget.beastie.bodyAsset) {
       _faces.clear();
       _body = null;
       _load();
     }
-    if (old.feeling != widget.feeling) {
-      _from = old.feeling;
-      _to = widget.feeling;
+    if (_faceOf(old) != _faceOf(widget)) {
+      _from = _faceOf(old);
+      _to = _faceOf(widget);
       _faceSwap.forward(from: 0);
     }
   }
@@ -162,8 +176,8 @@ class _BeastieFigureState extends State<BeastieFigure> with TickerProviderStateM
               body: _body,
               colour: widget.beastie.colour,
               imageSize: widget.beastie.size,
-              faceFrom: _from == null ? _neutral : _faces[_from],
-              faceTo: _to == null ? _neutral : _faces[_to],
+              faceFrom: _from == null ? null : _faces[_from],
+              faceTo: _faces[_to],
               swap: _faceSwap.value,
               face: widget.face,
               scribbles: widget.scribbles,
@@ -174,6 +188,9 @@ class _BeastieFigureState extends State<BeastieFigure> with TickerProviderStateM
               drawingT: widget.drawingT,
               mix: widget.mix,
               belly: widget.belly,
+              mouth: widget.beastie.mouth,
+              glowColour: widget.glowColour,
+              glowT: widget.glowT,
             ),
           ),
         ),
@@ -194,6 +211,9 @@ class _BeastiePainter extends CustomPainter {
   final double drawingT;
   final bool mix;
   final double belly;
+  final Offset mouth;
+  final Color? glowColour;
+  final double glowT;
 
   _BeastiePainter({
     required this.body,
@@ -211,6 +231,9 @@ class _BeastiePainter extends CustomPainter {
     this.drawingT = 0,
     this.mix = false,
     this.belly = 0,
+    this.mouth = Offset.zero,
+    this.glowColour,
+    this.glowT = 0,
   });
 
   /// A small, repeatable wobble for point i at this boil step.
@@ -272,6 +295,7 @@ class _BeastiePainter extends CustomPainter {
       canvas.drawImageRect(b, src, fit, Paint()..blendMode = BlendMode.dstIn);
       canvas.restore();
     }
+    _paintGlow(canvas, b, src);
     // the face: cross-fading from the last feeling to this one
     final faceAlpha = face.clamp(0.0, 1.0);
     if (faceAlpha > 0) {
@@ -323,6 +347,35 @@ class _BeastiePainter extends CustomPainter {
     canvas.drawVertices(ui.Vertices(VertexMode.triangles, pos, textureCoordinates: tex, indices: idx), BlendMode.modulate,
         Paint()
           ..shader = ImageShader(b, TileMode.decal, TileMode.decal, Matrix4.identity().storage, filterQuality: FilterQuality.medium));
+    canvas.restore();
+  }
+
+  /// A drawing fed in: its colour glows from the mouth down inside the body
+  /// to the place the child scribbled (or spreads through the whole body
+  /// when there's none), pulses there, and fades.
+  void _paintGlow(Canvas canvas, ui.Image b, Rect src) {
+    final c = glowColour;
+    final t = glowT.clamp(0.0, 1.0);
+    if (c == null || t <= 0 || t >= 1) return;
+    final k = fit.width / imageSize.width;
+    final from = fit.topLeft + mouth * k;
+    final hasPlace = scribbles.any((s) => s.points.isNotEmpty);
+    final place = hasPlace ? _target() : fit;
+    final travel = Curves.easeInOut.transform((t / 0.45).clamp(0.0, 1.0));
+    final centre = Offset.lerp(from, place.center, travel)!;
+    final endR = hasPlace ? place.longestSide * 0.75 : fit.height * 0.6;
+    final pulse = math.sin(math.pi * ((t - 0.45) / 0.3).clamp(0.0, 1.0));
+    final r = ui.lerpDouble(fit.width * 0.08, endR, travel)! * (1 + 0.15 * pulse);
+    final alpha = (t < 0.75 ? 1.0 : 1 - (t - 0.75) / 0.25) * 0.85;
+    canvas.saveLayer(fit.inflate(fit.width * 0.2), Paint());
+    canvas.drawCircle(centre, r, Paint()
+      ..shader = RadialGradient(colors: [
+        c.withValues(alpha: alpha),
+        c.withValues(alpha: alpha * 0.5),
+        c.withValues(alpha: 0),
+      ], stops: const [0, 0.5, 1]).createShader(Rect.fromCircle(center: centre, radius: r)));
+    // only inside the body
+    canvas.drawImageRect(b, src, fit, Paint()..blendMode = BlendMode.dstIn);
     canvas.restore();
   }
 

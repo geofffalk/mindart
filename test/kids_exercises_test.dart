@@ -9,7 +9,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mindart_flutter/config/flavor.dart';
 import 'package:mindart_flutter/kids/balloon_screen.dart';
 import 'package:mindart_flutter/kids/checkin_screen.dart';
+import 'package:mindart_flutter/kids/feed_beastie.dart';
 import 'package:mindart_flutter/kids/kids_app.dart';
+import 'package:mindart_flutter/kids/maker_screen.dart';
 import 'package:mindart_flutter/kids/beastie.dart';
 import 'package:mindart_flutter/kids/my_book_screen.dart';
 import 'package:mindart_flutter/kids/where_screen.dart';
@@ -184,6 +186,7 @@ void main() {
       const WhereScreen(beastie: _grit),
       const WorryScreen(beastie: _grit),
       const BalloonScreen(beastie: _grit),
+      const MakerScreen(),
     ]) {
       await tester.pumpWidget(MaterialApp(home: screen));
       await tester.pump(const Duration(milliseconds: 100));
@@ -196,6 +199,42 @@ void main() {
     await tester.tap(find.text('Next'));
     await tester.pump();
     expect(tester.takeException(), isNull);
+    await _done(tester);
+  });
+
+  testWidgets('feeding the beastie: dropped short it slides back; in the mouth it is kept', (tester) async {
+    final img = (await tester.runAsync(() async {
+      final rec = ui.PictureRecorder();
+      Canvas(rec).drawRect(const Rect.fromLTWH(0, 0, 40, 30), Paint()..color = const Color(0xFF3060E0));
+      return rec.endRecording().toImage(40, 30);
+    }))!;
+    var fed = false;
+    const fedBeastie = Beastie('grit', 'Grit', Color(0xFF2E2B3A), Size(800, 1040), mouth: Offset(400, 300));
+    await _pumpScreen(
+        tester,
+        Scaffold(
+            body: SizedBox(
+                width: 400,
+                height: 600,
+                child: FeedBeastie(beastie: fedBeastie, drawing: img, onFed: () => fed = true))));
+    final card = find.byKey(const ValueKey('feed-card'));
+    final start = tester.getCenter(card);
+    // dropped away from the mouth: back to its place
+    await tester.drag(card, const Offset(-60, 0));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(tester.getCenter(card), offsetMoreOrLessEquals(start, epsilon: 1));
+    // into the mouth (400,300 of 800x1040, fitted into 400x600)
+    final box = tester.getRect(find.byType(FeedBeastie));
+    final k = 600 / 1040;
+    final mouth = box.center + Offset((400 - 400) * k, (300 - 520) * k);
+    await tester.drag(card, mouth - start);
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(card, findsNothing, reason: 'gulped');
+    expect(fed, isTrue);
     await _done(tester);
   });
 }

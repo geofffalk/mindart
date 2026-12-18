@@ -13,21 +13,33 @@
    "name": "Grit",
    "colour": "#2E2B3A",
    "width": 800,
-   "height": 1040
+   "height": 1040,
+   "mouth": [
+    472,
+    380.0
+   ]
   },
   {
    "id": "bolt",
    "name": "Bolt",
    "colour": "#3A2E4F",
    "width": 800,
-   "height": 1040
+   "height": 1040,
+   "mouth": [
+    412,
+    391.0
+   ]
   },
   {
    "id": "sly",
    "name": "Sly",
    "colour": "#22333A",
    "width": 800,
-   "height": 1040
+   "height": 1040,
+   "mouth": [
+    416,
+    586.0
+   ]
   }
  ]
 }

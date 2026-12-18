@@ -1,0 +1,104 @@
+// Inner Beasties: making your own beastie from parts. Kept on the device,
+// shown with the cast, changeable, and never named.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mindart_flutter/config/flavor.dart';
+import 'package:mindart_flutter/kids/beastie.dart';
+import 'package:mindart_flutter/kids/beastie_parts.dart';
+import 'package:mindart_flutter/kids/beastie_figure.dart';
+import 'package:mindart_flutter/kids/maker_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'support/fonts.dart';
+
+void main() {
+  setUp(() {
+    BodyShape.all = BodyShape.parse(jsonDecode(File('assets/kids/maker/maker.json').readAsStringSync()));
+    SharedPreferences.setMockInitialValues({});
+    Flavor.debugOverride = AppFlavor.kids;
+  });
+  tearDown(() => Flavor.debugOverride = null);
+
+  test('a recipe survives being kept, and changes replace it', () async {
+    const r = BeastieRecipe(id: 'm1', shape: 'pear', top: 'cat', arms: 'wave', legs: 'wide', tail: 'curly');
+    expect(BeastieRecipe.fromJson(r.toJson()), r);
+    await Beastie.keepMade(r);
+    await Beastie.keepMade(r.copyWith(top: 'horns'));
+    final kept = await Beastie.madeRecipes();
+    expect(kept, [r.copyWith(top: 'horns')]);
+    await Beastie.keepMade(kept.single, remove: true);
+    expect(await Beastie.madeRecipes(), isEmpty);
+  });
+
+  test('every shape has its mouth and joins; random ones are always valid', () {
+    for (final name in BeastieRecipe.shapes) {
+      final s = BodyShape.all[name]!;
+      expect(s.shoulders, hasLength(2));
+      expect(s.hips, hasLength(2));
+      expect(s.mouth.dy, greaterThan(0));
+    }
+    for (var i = 0; i < 50; i++) {
+      final r = BeastieRecipe.random('x');
+      expect(BeastieRecipe.shapes, contains(r.shape));
+      expect(BeastieRecipe.colours, contains(r.colour));
+    }
+  });
+
+  testWidgets('make one: choose parts, Done keeps it', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2220);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    Beastie? made;
+    await tester.pumpWidget(MaterialApp(
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () async =>
+                made = await Navigator.of(context).push<Beastie>(MaterialPageRoute(builder: (_) => const MakerScreen())),
+            child: const Text('go'),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('go'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    await _settle(tester);
+    expect(find.text('Make a beastie'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing, reason: 'no name is asked for');
+
+    await tester.tap(find.byKey(const ValueKey('part-arms')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('choice-arms-1')));
+    await _settle(tester);
+    await tester.tap(find.byKey(const ValueKey('part-colour')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('choice-colour-3')));
+    await _settle(tester);
+    expect(find.byType(BeastieFigure), findsOneWidget);
+    await tester.tap(find.text('Done'));
+    await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 300)));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(made, isNotNull);
+    expect(made!.recipe!.arms, BeastieRecipe.armsOptions[1]);
+    expect(made!.recipe!.colour, BeastieRecipe.colours[3]);
+    expect(made!.name, isEmpty);
+    final kept = await tester.runAsync(Beastie.madeRecipes);
+    expect(kept, [made!.recipe]);
+    await tester.pumpWidget(const SizedBox());
+    await settleFonts(tester);
+  });
+}
+
+/// Lets real image work (drawing, reading pixels, decoding) run, step by step.
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 8; i++) {
+    await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 60)));
+    await tester.pump();
+  }
+}
