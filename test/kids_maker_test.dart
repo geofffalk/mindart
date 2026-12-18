@@ -23,7 +23,7 @@ void main() {
   tearDown(() => Flavor.debugOverride = null);
 
   test('a recipe survives being kept, and changes replace it', () async {
-    const r = BeastieRecipe(id: 'm1', shape: 'pear', top: 'cat', arms: 'wave', legs: 'wide', tail: 'curly');
+    const r = BeastieRecipe(id: 'm1', body: 'pear', edge: 'sides', top: 'ears', eyes: 1, arms: 'up', legs: 'tentacles', tail: 'curly');
     expect(BeastieRecipe.fromJson(r.toJson()), r);
     await Beastie.keepMade(r);
     await Beastie.keepMade(r.copyWith(top: 'horns'));
@@ -33,18 +33,22 @@ void main() {
     expect(await Beastie.madeRecipes(), isEmpty);
   });
 
-  test('every shape has its mouth and joins; random ones are always valid', () {
-    for (final name in BeastieRecipe.shapes) {
+  test('every body has a mouth for one eye and two; random ones are always valid', () {
+    for (final name in BeastieRecipe.bodies) {
       final s = BodyShape.all[name]!;
-      expect(s.shoulders, hasLength(2));
-      expect(s.hips, hasLength(2));
-      expect(s.mouth.dy, greaterThan(0));
+      expect(s.mouth[1]!.dy, greaterThan(0));
+      expect(s.mouth[2]!.dy, greaterThan(0));
     }
     for (var i = 0; i < 50; i++) {
       final r = BeastieRecipe.random('x');
-      expect(BeastieRecipe.shapes, contains(r.shape));
+      expect(BeastieRecipe.bodies, contains(r.body));
       expect(BeastieRecipe.colours, contains(r.colour));
     }
+  });
+
+  test('a beastie made before the new style still opens', () {
+    final old = BeastieRecipe.fromJson({'id': 'm0', 'shape': 'pear', 'top': 'cat', 'arms': 'dangle', 'legs': 'wide', 'tail': 'curly', 'colour': 1});
+    expect((old.body, old.top, old.arms, old.legs, old.tail), ('round', 'curly', 'wave', 'stubby', 'curly'));
   });
 
   testWidgets('make one: choose parts, Done keeps it', (tester) async {

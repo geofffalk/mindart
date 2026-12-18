@@ -123,38 +123,47 @@ def mask_image(m):
     return img.resize((W*2, H*2), Image.LANCZOS)
 
 # ---------------------------------------------------------------- the maker
-# Body shapes children build their own beastie on. The app draws the body
-# and its parts (top, arms, legs, tail) from these anchors and melts them
-# together; the faces for each shape come from here.
+# Body shapes children build their own beastie on, in the cast's style
+# (cast.py): the app draws the body and its parts from these numbers (frame
+# 400 x 520) and melts them; the faces for each shape, with one or two eyes,
+# come from here.
 MAKER = OUT.replace('beasties', 'maker')
-SHAPES = {
-    # blob (outline points), head ellipse or None, anchors (frame 400 x 520)
-    'bean': dict(blob=[(150, 170), (205, 120), (265, 140), (290, 220), (285, 330), (240, 380), (170, 385), (125, 340), (118, 250)],
-                 head=(230, 150, 50, 42, -0.3), top=(228, 112, 46), shoulders=[(138, 220), (282, 225)],
-                 hips=[(178, 372), (236, 372)], tail=(272, 350), eyes=[(212, 142), (248, 138)], mouth=(232, 182), k=1.0),
-    'pear': dict(blob=[(175, 150), (232, 150), (262, 230), (295, 340), (270, 400), (135, 400), (110, 340), (144, 230)],
-                 head=None, top=(203, 152, 40), shoulders=[(146, 250), (262, 250)],
-                 hips=[(172, 395), (234, 395)], tail=(282, 372), eyes=[(184, 200), (224, 200)], mouth=(204, 240), k=0.9),
-    'ball': dict(blob=[(160, 190), (250, 190), (280, 270), (270, 350), (205, 375), (140, 350), (130, 270)],
-                 head=(205, 150, 62, 50, 0), top=(205, 104, 56), shoulders=[(150, 225), (262, 225)],
-                 hips=[(170, 352), (240, 352)], tail=(268, 330), eyes=[(184, 140), (228, 140)], mouth=(206, 186), k=0.95),
-    'tall': dict(blob=[(200, 112), (252, 130), (274, 220), (277, 320), (256, 392), (205, 408), (154, 392), (133, 320), (136, 220), (150, 130)],
-                 head=None, top=(201, 116, 46), shoulders=[(142, 240), (266, 240)],
-                 hips=[(178, 398), (232, 398)], tail=(268, 372), eyes=[(182, 176), (222, 176)], mouth=(202, 222), k=0.95),
+BODIES = {
+    # centre, radii, bell (wider below), top (narrower above), lump and its phases
+    'round': dict(c=(200, 285), r=(108, 108), bell=0.0, top=0.0, lump=0.04),
+    'egg':   dict(c=(200, 265), r=(92, 130), bell=0.05, top=0.12, lump=0.04),
+    'pear':  dict(c=(200, 292), r=(100, 104), bell=0.25, top=0.2, lump=0.04),
+    'wide':  dict(c=(200, 312), r=(124, 84), bell=0.05, top=0.0, lump=0.05),
+    'lumpy': dict(c=(200, 282), r=(100, 114), bell=0.1, top=0.05, lump=0.09),
 }
+PHASES = (1.3, 4.1, 2.2)
+
+def body_eyes(sh, n):
+    (cx, cy), (rx, ry) = sh['c'], sh['r']
+    if n == 1:
+        return [(cx, cy - ry*0.22, rx*0.3)]
+    er = rx*0.18
+    return [(cx - rx*0.26, cy - ry*0.22, er), (cx + rx*0.26, cy - ry*0.22, er)]
 
 def maker():
     os.makedirs(MAKER, exist_ok=True)
+    for f in os.listdir(MAKER):
+        if f.endswith('.png'): os.remove(os.path.join(MAKER, f))
     meta = {}
-    for name, sh in SHAPES.items():
-        L, R = sh['eyes']; m = sh['mouth']; k = sh['k']
-        for e in EXPRESSIONS + ['neutral', 'open']:
-            draw_face(face(e, L, R, m, k)).save(os.path.join(MAKER, f'{name}_{e}.png'))
-        meta[name] = {key: sh[key] for key in ('blob', 'head', 'top', 'shoulders', 'hips', 'tail')}
-        meta[name]['mouth'] = [m[0]*2, (m[1] + 10*k)*2]
+    for name, sh in BODIES.items():
+        entry = dict(sh)
+        for n in (1, 2):
+            eyes = body_eyes(sh, n)
+            L = eyes[0][:2]; R = eyes[1][:2] if n == 2 else None
+            er = eyes[0][2]; k = max(0.9, min(1.5, er / 15))
+            m = (sum(e[0] for e in eyes) / n, eyes[0][1] + er*(1.55 if n == 1 else 2.15))
+            for e in EXPRESSIONS + ['neutral', 'open']:
+                draw_face(face(e, L, R, m, k, er=er / k)).save(os.path.join(MAKER, f'{name}_{n}_{e}.png'))
+            entry[f'mouth{n}'] = [m[0]*2, (m[1] + 10*k)*2]
+        meta[name] = entry
     with open(os.path.join(MAKER, 'maker.json'), 'w') as f:
-        json.dump({'frame': [W, H], 'scale': 2, 'shapes': meta}, f, indent=1)
-    print('wrote', len(meta), 'maker shapes to', os.path.normpath(MAKER))
+        json.dump({'frame': [W, H], 'scale': 2, 'phases': PHASES, 'bodies': meta}, f, indent=1)
+    print('wrote', len(meta), 'maker bodies to', os.path.normpath(MAKER))
 
 def main():
     os.makedirs(OUT, exist_ok=True)

@@ -24,13 +24,13 @@ class MakerScreen extends StatefulWidget {
   State<MakerScreen> createState() => _MakerScreenState();
 }
 
-enum _Part { shape, top, arms, legs, tail, colour }
+enum _Part { body, edge, top, eyes, arms, legs, tail, colour }
 
 class _MakerScreenState extends State<MakerScreen> {
   late BeastieRecipe _r = widget.editing ??
       BeastieRecipe(id: 'm${DateTime.now().millisecondsSinceEpoch}');
   Beastie? _shown;
-  _Part _part = _Part.shape;
+  _Part _part = _Part.body;
   Map<String, BodyShape> _shapes = const {};
 
   @override
@@ -81,8 +81,10 @@ class _MakerScreenState extends State<MakerScreen> {
   }
 
   static String _label(_Part p) => switch (p) {
-        _Part.shape => 'Body',
+        _Part.body => 'Body',
+        _Part.edge => 'Fur',
         _Part.top => 'Head',
+        _Part.eyes => 'Eyes',
         _Part.arms => 'Arms',
         _Part.legs => 'Legs',
         _Part.tail => 'Tail',
@@ -91,10 +93,16 @@ class _MakerScreenState extends State<MakerScreen> {
 
   /// The choices for [p], each as the recipe it would make.
   List<BeastieRecipe> _choices(_Part p) => switch (p) {
-        _Part.shape => [
-            for (final v in BeastieRecipe.shapes) _r.copyWith(shape: v)
+        _Part.body => [
+            for (final v in BeastieRecipe.bodies) _r.copyWith(body: v)
+          ],
+        _Part.edge => [
+            for (final v in BeastieRecipe.edges) _r.copyWith(edge: v)
           ],
         _Part.top => [for (final v in BeastieRecipe.tops) _r.copyWith(top: v)],
+        _Part.eyes => [
+            for (final v in BeastieRecipe.eyeCounts) _r.copyWith(eyes: v)
+          ],
         _Part.arms => [
             for (final v in BeastieRecipe.armsOptions) _r.copyWith(arms: v)
           ],
@@ -188,7 +196,7 @@ class _MakerScreenState extends State<MakerScreen> {
                     child: _ChoiceButton(
                       key: ValueKey('choice-${_part.name}-$i'),
                       recipe: choice,
-                      shape: _shapes[choice.shape],
+                      shape: _shapes[choice.body],
                       chosen: choice == _r,
                       colourOnly: _part == _Part.colour,
                       onTap: () => _set(choice),
@@ -292,11 +300,19 @@ class _ChoiceButtonState extends State<_ChoiceButton> {
                 )
               : _img == null
                   ? const SizedBox()
-                  : RawImage(
-                      image: _img,
-                      color: colour,
-                      colorBlendMode: BlendMode.srcIn,
-                      fit: BoxFit.contain),
+                  : Stack(fit: StackFit.expand, children: [
+                      RawImage(
+                          image: _img,
+                          color: colour,
+                          colorBlendMode: BlendMode.srcIn,
+                          fit: BoxFit.contain),
+                      // its face, so one eye or two shows
+                      Image.asset(
+                          'assets/kids/maker/${widget.recipe.body}_${widget.recipe.eyes}_neutral.png',
+                          fit: BoxFit.contain,
+                          errorBuilder: (context, error, stack) =>
+                              const SizedBox()),
+                    ]),
         ),
       ),
     );

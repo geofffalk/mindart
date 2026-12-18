@@ -25,10 +25,10 @@ class Beastie {
   /// kept in [BeastieImages] under [bodyAsset]; its faces are its shape's.
   Beastie.made(BeastieRecipe r, BodyShape shape)
       : this(r.id, '', Color(r.colour), Size(BodyShape.frame.width * 2, BodyShape.frame.height * 2),
-            mouth: shape.mouth, recipe: r);
+            mouth: shape.mouth[r.eyes] ?? shape.mouth[2]!, recipe: r);
 
-  String get _faces => recipe == null ? 'assets/kids/beasties/$id' : 'assets/kids/maker/${recipe!.shape}';
-  String get bodyAsset => recipe == null ? 'assets/kids/beasties/${id}_body.png' : 'made:${recipe!.shape}/${recipe!.top}/${recipe!.arms}/${recipe!.legs}/${recipe!.tail}';
+  String get _faces => recipe == null ? 'assets/kids/beasties/$id' : 'assets/kids/maker/${recipe!.body}_${recipe!.eyes}';
+  String get bodyAsset => recipe == null ? 'assets/kids/beasties/${id}_body.png' : 'made:${recipe!.shapeKey}';
   String faceAsset(Feeling f) => '${_faces}_${f.name}.png';
   /// Before any feeling is chosen: open eyes, no mouth (says nothing).
   String get neutralAsset => '${_faces}_neutral.png';
@@ -37,7 +37,7 @@ class Beastie {
 
   /// Makes a built beastie ready to show (draws its body, once).
   static Future<Beastie?> prepare(BeastieRecipe r) async {
-    final shape = (await BodyShape.load())[r.shape];
+    final shape = (await BodyShape.load())[r.body];
     if (shape == null) return null;
     final b = Beastie.made(r, shape);
     if (BeastieImages.get(b.bodyAsset) == null) BeastieImages.put(b.bodyAsset, await BeastieParts.render(r, shape));
