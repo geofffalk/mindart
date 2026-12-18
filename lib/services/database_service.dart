@@ -173,6 +173,13 @@ class DatabaseService {
     return db.insert(_tableName, values);
   }
 
+  /// Renames one drawing of a session (Inner Beasties: a worry monster
+  /// given its name after it was drawn).
+  Future<void> setDrawingLabel(int sessionTime, int drawingIndex, String label) async {
+    final db = await database;
+    await db.update(_tableName, {'drawing${drawingIndex}_label': label}, where: 'session_time = ?', whereArgs: [sessionTime]);
+  }
+
   /// Save a drawing to an existing session. [voiceNotes], when given,
   /// replace the drawing's notes (an empty list removes them).
   Future<void> saveDrawing({

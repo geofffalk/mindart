@@ -33,6 +33,11 @@ class BeastieFigure extends StatefulWidget {
   /// its own paper, as [drawingT] goes 0 to 1.
   final ui.Image? drawing;
   final double drawingT;
+  /// Felt-tips mix where they overlap (multiplied, like real ink).
+  final bool mix;
+  /// How full the tummy is (0 = as drawn, 1 = a full balloon): only the
+  /// tummy bulges, the rest stays put.
+  final double belly;
 
   const BeastieFigure({
     super.key,
@@ -45,6 +50,8 @@ class BeastieFigure extends StatefulWidget {
     this.swell = 1,
     this.drawing,
     this.drawingT = 0,
+    this.mix = false,
+    this.belly = 0,
   });
 
   @override
@@ -165,6 +172,8 @@ class _BeastieFigureState extends State<BeastieFigure> with TickerProviderStateM
               fit: _fit(size),
               drawing: widget.drawing,
               drawingT: widget.drawingT,
+              mix: widget.mix,
+              belly: widget.belly,
             ),
           ),
         ),
@@ -183,6 +192,8 @@ class _BeastiePainter extends CustomPainter {
   final Rect fit;
   final ui.Image? drawing;
   final double drawingT;
+  final bool mix;
+  final double belly;
 
   _BeastiePainter({
     required this.body,
@@ -198,6 +209,8 @@ class _BeastiePainter extends CustomPainter {
     required this.fit,
     this.drawing,
     this.drawingT = 0,
+    this.mix = false,
+    this.belly = 0,
   });
 
   /// A small, repeatable wobble for point i at this boil step.
@@ -220,10 +233,15 @@ class _BeastiePainter extends CustomPainter {
       canvas.translate(-base.dx, -base.dy);
     }
     final src = Offset.zero & Size(b.width.toDouble(), b.height.toDouble());
-    // the body, in its colour
-    canvas.drawImageRect(b, src, fit, Paint()
+    // the body, in its colour (the tummy bulging when breathing in)
+    final bodyPaint = Paint()
       ..colorFilter = ColorFilter.mode(colour, BlendMode.srcIn)
-      ..filterQuality = FilterQuality.medium);
+      ..filterQuality = FilterQuality.medium;
+    if (belly > 0) {
+      _paintBelly(canvas, b, bodyPaint);
+    } else {
+      canvas.drawImageRect(b, src, fit, bodyPaint);
+    }
     // the felt-tip, kept inside the outline
     if (scribbles.isNotEmpty) {
       canvas.saveLayer(fit.inflate(4), Paint());
@@ -240,9 +258,13 @@ class _BeastiePainter extends CustomPainter {
           ..strokeWidth = 16 * k * 2
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round
-          ..color = s.colour.withValues(alpha: 0.9);
+          ..color = s.colour.withValues(alpha: 0.9)
+          // (in the scribbles' own layer: only scribbles mix, not the body)
+          ..blendMode = mix ? BlendMode.multiply : BlendMode.srcOver;
         if (s.points.length == 1) {
-          canvas.drawCircle(path.getBounds().center, pen.strokeWidth / 2, Paint()..color = pen.color);
+          canvas.drawCircle(path.getBounds().center, pen.strokeWidth / 2, Paint()
+            ..color = pen.color
+            ..blendMode = pen.blendMode);
         } else {
           canvas.drawPath(path, pen);
         }
@@ -266,6 +288,41 @@ class _BeastiePainter extends CustomPainter {
       }
     }
     _paintDrawing(canvas);
+    canvas.restore();
+  }
+
+  /// The body on a mesh pushed outwards round the tummy (a little below the
+  /// middle), fading to nothing by the head and feet.
+  void _paintBelly(Canvas canvas, ui.Image b, Paint paint) {
+    const nx = 28, ny = 36;
+    final c = Offset(fit.center.dx, fit.top + fit.height * 0.6);
+    final rx = fit.width * 0.3, ry = fit.height * 0.2;
+    final kx = b.width / fit.width, ky = b.height / fit.height;
+    final pos = <Offset>[], tex = <Offset>[];
+    for (var j = 0; j <= ny; j++) {
+      for (var i = 0; i <= nx; i++) {
+        final p = Offset(fit.left + fit.width * i / nx, fit.top + fit.height * j / ny);
+        final d = p - c;
+        final e = (d.dx / rx) * (d.dx / rx) + (d.dy / ry) * (d.dy / ry);
+        // pushed out most near the tummy, mostly sideways (a balloon)
+        final push = belly * 0.32 * math.exp(-e);
+        pos.add(c + Offset(d.dx * (1 + push), d.dy * (1 + push * 0.45)));
+        tex.add(Offset((p.dx - fit.left) * kx, (p.dy - fit.top) * ky));
+      }
+    }
+    final idx = <int>[];
+    for (var j = 0; j < ny; j++) {
+      for (var i = 0; i < nx; i++) {
+        final a = j * (nx + 1) + i;
+        idx.addAll([a, a + 1, a + nx + 1, a + 1, a + nx + 2, a + nx + 1]);
+      }
+    }
+    // the colour on a layer round it (Impeller ignores a colour filter on
+    // vertices)
+    canvas.saveLayer(fit.inflate(fit.width * 0.2), Paint()..colorFilter = paint.colorFilter);
+    canvas.drawVertices(ui.Vertices(VertexMode.triangles, pos, textureCoordinates: tex, indices: idx), BlendMode.modulate,
+        Paint()
+          ..shader = ImageShader(b, TileMode.decal, TileMode.decal, Matrix4.identity().storage, filterQuality: FilterQuality.medium));
     canvas.restore();
   }
 

@@ -4,7 +4,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'beastie.dart';
 import 'beastie_figure.dart';
+import 'balloon_screen.dart';
 import 'checkin_screen.dart';
+import 'my_book_screen.dart';
+import 'where_screen.dart';
+import 'worry_screen.dart';
 
 /// Inner Beasties' colours: a warm page, near-black ink, bright accents.
 class KidsColours {
@@ -77,6 +81,9 @@ class _KidsHomeState extends State<KidsHome> {
   @override
   Widget build(BuildContext context) {
     final chosen = _chosen;
+    VoidCallback? open(Widget Function(Beastie) screen) => chosen == null
+        ? null
+        : () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen(chosen)));
     return Scaffold(
       body: SafeArea(
         child: ListView(
@@ -104,13 +111,41 @@ class _KidsHomeState extends State<KidsHome> {
               title: 'Beastie check-in',
               blurb: 'How is your beastie feeling? Show where it is.',
               minutes: 2,
-              onTap: chosen == null
-                  ? null
-                  : () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CheckInScreen(beastie: chosen))),
+              onTap: open((b) => CheckInScreen(beastie: b)),
             ),
-            const _Exercise(title: 'Where does it live?', blurb: 'Lots of feelings, lots of pens.', minutes: 5),
-            const _Exercise(title: 'My worry monster', blurb: 'Draw the worry, shrink it, let it go.', minutes: 7),
-            const _Exercise(title: 'Balloon belly', blurb: 'Breathe with your beastie.', minutes: 3),
+            _Exercise(
+              title: WhereScreen.title,
+              blurb: 'Lots of feelings, lots of pens.',
+              minutes: 5,
+              onTap: open((b) => WhereScreen(beastie: b)),
+            ),
+            _Exercise(
+              title: WorryScreen.title,
+              blurb: 'Draw the worry, shrink it, let it go.',
+              minutes: 7,
+              onTap: open((b) => WorryScreen(beastie: b)),
+            ),
+            _Exercise(
+              title: BalloonScreen.title,
+              blurb: 'Breathe with your beastie.',
+              minutes: 1,
+              onTap: open((b) => BalloonScreen(beastie: b)),
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 58,
+              child: OutlinedButton.icon(
+                key: const ValueKey('my-book'),
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MyBookScreen())),
+                icon: const Icon(Icons.menu_book_rounded, color: KidsColours.ink, size: 28),
+                label: Text('My book', style: kidsBody(20, weight: FontWeight.w700)),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: KidsColours.card,
+                  side: const BorderSide(color: KidsColours.ink, width: 2),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(29)),
+                ),
+              ),
+            ),
           ],
         ),
       ),

@@ -2,11 +2,11 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
-import '../models/drawing_level.dart';
-import '../screens/paint_screen.dart';
 import 'beastie.dart';
 import 'beastie_figure.dart';
 import 'kids_app.dart';
+import 'kids_draw.dart';
+import 'kids_widgets.dart';
 
 /// Exercise 1, Beastie check-in. The child gives their beastie the feeling
 /// they have now (its face shows it, and keeps showing it), then scribbles
@@ -29,13 +29,8 @@ enum _Step { feeling, shows, canvas, draw, done }
 
 const _who = 'your beastie';
 
-/// Felt-tip pens: bright, easy to tell apart, none tied to a feeling.
-const _pens = [
-  Color(0xFFFF4D4D), Color(0xFFFF9F1C), Color(0xFFFFD23F), Color(0xFF3DDC84),
-  Color(0xFF2EC4F1), Color(0xFF4D6BFF), Color(0xFFB45CFF), Color(0xFFFF6EC7),
-];
-
-class _CheckInScreenState extends State<CheckInScreen> with SingleTickerProviderStateMixin {
+class _CheckInScreenState extends State<CheckInScreen>
+    with SingleTickerProviderStateMixin {
   _Step _step = _Step.feeling;
   Feeling? _feeling;
   Color? _pen;
@@ -45,10 +40,12 @@ class _CheckInScreenState extends State<CheckInScreen> with SingleTickerProvider
   // the beastie flies into the drawing's corner, but not back (user): once
   // the drawing screen is up, this side's hero is switched off
   bool _flyBack = true;
+
   /// The payoff: the drawing, appearing large then zooming into the place
   /// the child scribbled.
   ui.Image? _drawing;
-  late final AnimationController _payoff = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600));
+  late final AnimationController _payoff = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 2600));
 
   @override
   void dispose() {
@@ -72,36 +69,23 @@ class _CheckInScreenState extends State<CheckInScreen> with SingleTickerProvider
   void _placed() => setState(() => _step = _Step.draw);
 
   Future<void> _draw() async {
-    final route = MaterialPageRoute<PaintResult>(
-      builder: (_) => PaintScreen(
-        meditationId: CheckInScreen.meditationId,
-        meditationTitle: 'Beastie check-in',
-        sessionTime: _session,
-        drawingIndex: 1,
-        drawingName: 'My beastie today',
-        level: DrawingLevel.basic,
-        // the beastie zooms into the corner of the paper: still in view,
-        // with its face and scribbles, while the child draws
-        corner: Hero(
-          tag: _heroTag,
-          child: BeastieFigure(beastie: widget.beastie, feeling: _feeling, scribbles: _scribbles),
-        ),
+    final img = await drawForExercise(
+      context,
+      exerciseId: CheckInScreen.meditationId,
+      exerciseTitle: 'Beastie check-in',
+      session: _session,
+      drawingName: 'My beastie today',
+      // the beastie zooms into the corner of the paper: still in view,
+      // with its face and scribbles, while the child draws
+      corner: Hero(
+        tag: _heroTag,
+        child: BeastieFigure(
+            beastie: widget.beastie, feeling: _feeling, scribbles: _scribbles),
       ),
+      onArrived: () {
+        if (mounted) setState(() => _flyBack = false);
+      },
     );
-    final pushed = Navigator.of(context).push(route);
-    void arrived(AnimationStatus s) {
-      if (s != AnimationStatus.completed) return;
-      route.animation?.removeStatusListener(arrived);
-      if (mounted) setState(() => _flyBack = false);
-    }
-    route.animation?.addStatusListener(arrived);
-    final result = await pushed;
-    final png = result != null && result.saved ? result.display : null;
-    ui.Image? img;
-    if (png != null) {
-      final codec = await ui.instantiateImageCodec(png);
-      img = (await codec.getNextFrame()).image;
-    }
     if (!mounted) return;
     setState(() {
       _drawing = img;
@@ -113,9 +97,12 @@ class _CheckInScreenState extends State<CheckInScreen> with SingleTickerProvider
   String get _words => switch (_step) {
         _Step.feeling => 'How is $_who feeling right now?',
         _Step.shows => 'Your beastie feels ${_feeling!.name}.',
-        _Step.canvas => 'Where does $_who feel it? Pick a pen and scribble there. Anywhere, or nowhere.',
+        _Step.canvas =>
+          'Where does $_who feel it? Pick a pen and scribble there. Anywhere, or nowhere.',
         _Step.draw => 'Want to draw it?',
-        _Step.done => _drawing == null ? 'All done. Nice work.' : 'Kept in My book. Nice work.',
+        _Step.done => _drawing == null
+            ? 'All done. Nice work.'
+            : 'Kept in My book. Nice work.',
       };
 
   @override
@@ -133,7 +120,8 @@ class _CheckInScreenState extends State<CheckInScreen> with SingleTickerProvider
                 onPressed: () => Navigator.of(context).pop(),
               ),
               const Spacer(),
-              Text('Beastie check-in', style: kidsBody(17, colour: KidsColours.soft)),
+              Text('Beastie check-in',
+                  style: kidsBody(17, colour: KidsColours.soft)),
               const Spacer(),
               const SizedBox(width: 48),
             ]),
@@ -143,27 +131,27 @@ class _CheckInScreenState extends State<CheckInScreen> with SingleTickerProvider
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: AnimatedBuilder(
                 animation: _payoff,
-                builder: (context, _) => HeroMode(
-                enabled: _flyBack,
-                child: Hero(
-                tag: _heroTag,
-                child: BeastieFigure(
-                beastie: widget.beastie,
-                feeling: _feeling,
-                scribbles: _scribbles,
-                pen: _step == _Step.canvas ? _pen : null,
-                onScribble: () => setState(() {}),
-                drawing: _drawing,
-                drawingT: _payoff.value,
-                ),
-                ),
+                builder: (context, _) => BeastieHero(
+                  tag: _heroTag,
+                  active: _step == _Step.draw,
+                  flyBack: _flyBack,
+                  child: BeastieFigure(
+                    beastie: widget.beastie,
+                    feeling: _feeling,
+                    scribbles: _scribbles,
+                    pen: _step == _Step.canvas ? _pen : null,
+                    onScribble: () => setState(() {}),
+                    drawing: _drawing,
+                    drawingT: _payoff.value,
+                  ),
                 ),
               ),
             ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(22, 8, 22, 8),
-            child: Text(_words, textAlign: TextAlign.center, style: kidsHeading(24)),
+            child: Text(_words,
+                textAlign: TextAlign.center, style: kidsHeading(24)),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
@@ -177,146 +165,46 @@ class _CheckInScreenState extends State<CheckInScreen> with SingleTickerProvider
   Widget _controls() {
     switch (_step) {
       case _Step.feeling:
-        return _FeelingChips(selected: _feeling, onPick: _pickFeeling);
+        return FeelingChips(selected: _feeling, onPick: _pickFeeling);
       case _Step.shows:
-        return _Go(label: 'Next', onTap: _toCanvas);
+        return KidsButton(label: 'Next', onTap: _toCanvas);
       case _Step.canvas:
         return Column(mainAxisSize: MainAxisSize.min, children: [
           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            for (final c in _pens)
-              _PenButton(colour: c, chosen: _pen == c, onTap: () => setState(() => _pen = c)),
+            for (final c in kidsPens)
+              PenButton(
+                  colour: c,
+                  chosen: _pen == c,
+                  onTap: () => setState(() => _pen = c)),
           ]),
           const SizedBox(height: 14),
           Row(children: [
             Expanded(
-              child: _Go(
+              child: KidsButton(
                 label: 'Rub out',
                 quiet: true,
-                onTap: _scribbles.isEmpty ? null : () => setState(() => _scribbles.removeLast()),
+                onTap: _scribbles.isEmpty
+                    ? null
+                    : () => setState(() => _scribbles.removeLast()),
               ),
             ),
             const SizedBox(width: 12),
-            Expanded(child: _Go(label: 'Done', onTap: _placed)),
+            Expanded(child: KidsButton(label: 'Done', onTap: _placed)),
           ]),
         ]);
       case _Step.draw:
         return Row(children: [
-          Expanded(child: _Go(label: 'Not now', quiet: true, onTap: () => setState(() => _step = _Step.done))),
+          Expanded(
+              child: KidsButton(
+                  label: 'Not now',
+                  quiet: true,
+                  onTap: () => setState(() => _step = _Step.done))),
           const SizedBox(width: 12),
-          Expanded(child: _Go(label: 'Draw it', onTap: _draw)),
+          Expanded(child: KidsButton(label: 'Draw it', onTap: _draw)),
         ]);
       case _Step.done:
-        return _Go(label: 'Back home', onTap: () => Navigator.of(context).pop());
+        return KidsButton(
+            label: 'Back home', onTap: () => Navigator.of(context).pop());
     }
-  }
-}
-
-/// The feelings as words, all alike: no colours that would suggest one.
-class _FeelingChips extends StatelessWidget {
-  final Feeling? selected;
-  final ValueChanged<Feeling> onPick;
-  const _FeelingChips({required this.selected, required this.onPick});
-
-  @override
-  Widget build(BuildContext context) {
-    return Wrap(
-      alignment: WrapAlignment.center,
-      spacing: 10,
-      runSpacing: 10,
-      children: [
-        for (final f in Feeling.values)
-          Semantics(
-            button: true,
-            selected: selected == f,
-            child: GestureDetector(
-              onTap: () => onPick(f),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                constraints: const BoxConstraints(minHeight: 52, minWidth: 96),
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-                decoration: BoxDecoration(
-                  color: selected == f ? KidsColours.ink : KidsColours.card,
-                  borderRadius: BorderRadius.circular(26),
-                  border: Border.all(color: KidsColours.ink, width: 2.5),
-                ),
-                child: Text(f.name, textAlign: TextAlign.center,
-                    style: kidsBody(19, colour: selected == f ? Colors.white : KidsColours.ink, weight: FontWeight.w700)),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-/// A felt-tip pen: its coloured cap and a white barrel; lifted when chosen.
-class _PenButton extends StatelessWidget {
-  final Color colour;
-  final bool chosen;
-  final VoidCallback onTap;
-  const _PenButton({required this.colour, required this.chosen, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: chosen,
-      label: 'Pen',
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          transform: Matrix4.translationValues(0, chosen ? -10 : 0, 0),
-          width: 36,
-          height: 72,
-          child: Column(children: [
-            Container(
-              width: 22,
-              height: 12,
-              decoration: BoxDecoration(
-                color: colour,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(11)),
-                border: Border.all(color: KidsColours.ink, width: 2),
-              ),
-            ),
-            Container(
-              width: 34,
-              height: 56,
-              decoration: BoxDecoration(
-                color: colour,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: KidsColours.ink, width: chosen ? 3.5 : 2),
-              ),
-            ),
-          ]),
-        ),
-      ),
-    );
-  }
-}
-
-class _Go extends StatelessWidget {
-  final String label;
-  final VoidCallback? onTap;
-  final bool quiet;
-  const _Go({required this.label, required this.onTap, this.quiet = false});
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: 58,
-      child: FilledButton(
-        onPressed: onTap,
-        style: FilledButton.styleFrom(
-          backgroundColor: quiet ? KidsColours.card : KidsColours.go,
-          foregroundColor: quiet ? KidsColours.ink : Colors.white,
-          disabledBackgroundColor: const Color(0xFFEDE3D3),
-          side: quiet ? const BorderSide(color: KidsColours.ink, width: 2) : null,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(29)),
-        ),
-        child: Text(label, style: kidsBody(20, colour: quiet ? KidsColours.ink : Colors.white, weight: FontWeight.w700)),
-      ),
-    );
   }
 }
