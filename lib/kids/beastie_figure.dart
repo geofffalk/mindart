@@ -62,7 +62,15 @@ class BeastieFigure extends StatefulWidget {
     this.gape = false,
     this.glowColour,
     this.glowT = 0,
+    this.mouthOpen = 0,
+    this.idle = true,
   });
+
+  /// How far its mouth is open (0..1), drawn by the app over the feeling's
+  /// eyes (feeding): the eyes keep the child's feeling.
+  final double mouthOpen;
+  /// A gentle breathing while nothing else moves it.
+  final bool idle;
 
   @override
   State<BeastieFigure> createState() => _BeastieFigureState();
@@ -70,10 +78,12 @@ class BeastieFigure extends StatefulWidget {
 
 class _BeastieFigureState extends State<BeastieFigure> with TickerProviderStateMixin {
   ui.Image? _body;
-  /// The face images by name: each feeling's, 'neutral' and 'open'.
+  /// The face images by name: each feeling's, 'neutral' and 'open'; and
+  /// the same with eyes only (`<name>_eyes`).
   final _faces = <String, ui.Image>{};
-  late final AnimationController _faceSwap = AnimationController(vsync: this, duration: const Duration(milliseconds: 450))
+  late final AnimationController _faceSwap = AnimationController(vsync: this, duration: const Duration(milliseconds: 220))
     ..value = 1;
+  Duration _now = Duration.zero;
   String? _from, _to;
   static String _faceOf(BeastieFigure w) => w.gape ? 'open' : (w.feeling?.name ?? 'neutral');
   int _boil = 0;
@@ -84,24 +94,42 @@ class _BeastieFigureState extends State<BeastieFigure> with TickerProviderStateM
   void initState() {
     super.initState();
     _to = _faceOf(widget);
-    _load();
-    // the boil: a new wobble about 8 times a second
+    // already loaded (most times): shown from the first frame, no blank flash
+    _fromCache();
+    if (_body == null || _faces.length < _faceAssets.length) _load();
+    // the boil: a new wobble about 8 times a second; the breathing between
     _ticker = createTicker((t) {
+      _now = t;
       if (t - _last >= const Duration(milliseconds: 125)) {
         _last = t;
         setState(() => _boil++);
+      } else if (widget.idle) {
+        setState(() {});
       }
     })..start();
   }
 
-  Future<void> _load() async {
+  List<(String, String)> get _faceAssets {
     final b = widget.beastie;
-    final body = await BeastieImages.load(b.bodyAsset);
-    for (final f in Feeling.values) {
-      final img = await BeastieImages.load(b.faceAsset(f));
-      if (img != null) _faces[f.name] = img;
+    return [
+      for (final f in Feeling.values) ...[(f.name, b.faceAsset(f)), ('${f.name}_eyes', b.eyesAsset(f.name))],
+      ('neutral', b.neutralAsset),
+      ('neutral_eyes', b.eyesAsset('neutral')),
+      ('open', b.openAsset),
+    ];
+  }
+
+  void _fromCache() {
+    _body = BeastieImages.get(widget.beastie.bodyAsset);
+    for (final (name, asset) in _faceAssets) {
+      final img = BeastieImages.get(asset);
+      if (img != null) _faces[name] = img;
     }
-    for (final (name, asset) in [('neutral', b.neutralAsset), ('open', b.openAsset)]) {
+  }
+
+  Future<void> _load() async {
+    final body = await BeastieImages.load(widget.beastie.bodyAsset);
+    for (final (name, asset) in _faceAssets) {
       final img = await BeastieImages.load(asset);
       if (img != null) _faces[name] = img;
     }
@@ -113,7 +141,7 @@ class _BeastieFigureState extends State<BeastieFigure> with TickerProviderStateM
     super.didUpdateWidget(old);
     if (old.beastie.bodyAsset != widget.beastie.bodyAsset) {
       _faces.clear();
-      _body = null;
+      _fromCache();
       _load();
     }
     if (_faceOf(old) != _faceOf(widget)) {
@@ -178,6 +206,13 @@ class _BeastieFigureState extends State<BeastieFigure> with TickerProviderStateM
               imageSize: widget.beastie.size,
               faceFrom: _from == null ? null : _faces[_from],
               faceTo: _faces[_to],
+              eyesTo: _faces['${_to}_eyes'],
+              mouthOpen: widget.mouthOpen,
+              mouthSize: widget.beastie.mouthSize,
+              // breathing: a slow, slight rise and fall (and a little hop as
+              // the face changes)
+              breath: widget.idle ? 1 + 0.012 * math.sin(_now.inMilliseconds / 3200 * 2 * math.pi) : 1,
+              hop: _faceSwap.isAnimating ? math.sin(math.pi * _faceSwap.value) : 0,
               swap: _faceSwap.value,
               face: widget.face,
               scribbles: widget.scribbles,
@@ -214,6 +249,9 @@ class _BeastiePainter extends CustomPainter {
   final Offset mouth;
   final Color? glowColour;
   final double glowT;
+  final ui.Image? eyesTo;
+  final double mouthOpen, breath, hop;
+  final Size mouthSize;
 
   _BeastiePainter({
     required this.body,
@@ -234,6 +272,11 @@ class _BeastiePainter extends CustomPainter {
     this.mouth = Offset.zero,
     this.glowColour,
     this.glowT = 0,
+    this.eyesTo,
+    this.mouthOpen = 0,
+    this.mouthSize = Size.zero,
+    this.breath = 1,
+    this.hop = 0,
   });
 
   /// A small, repeatable wobble for point i at this boil step.
@@ -248,11 +291,14 @@ class _BeastiePainter extends CustomPainter {
     final b = body;
     if (b == null) return;
     canvas.save();
-    // the breath: swelling from the feet up
-    if (swell != 1) {
+    // the breath: swelling from the feet up (and the idle breathing, and a
+    // little hop when the face changes)
+    if (hop > 0) canvas.translate(0, -fit.height * 0.02 * hop);
+    final grow = swell * breath;
+    if (grow != 1) {
       final base = Offset(fit.center.dx, fit.bottom - fit.height * 0.08);
       canvas.translate(base.dx, base.dy);
-      canvas.scale(swell, swell);
+      canvas.scale(grow * (1 + 0.004 * (breath - 1) / 0.012), grow);
       canvas.translate(-base.dx, -base.dy);
     }
     final src = Offset.zero & Size(b.width.toDouble(), b.height.toDouble());
@@ -305,13 +351,70 @@ class _BeastiePainter extends CustomPainter {
           ..color = Colors.white.withValues(alpha: faceAlpha * (1 - swap))
           ..filterQuality = FilterQuality.medium);
       }
+      final open = mouthOpen.clamp(0.0, 1.0);
+      final eyes = eyesTo;
       if (to != null) {
-        canvas.drawImageRect(to, src, fit, Paint()
-          ..color = Colors.white.withValues(alpha: faceAlpha * (from == null ? 1 : swap))
-          ..filterQuality = FilterQuality.medium);
+        // opening: the feeling's own mouth gives way to the open one (the
+        // eyes stay the same)
+        final own = eyes == null ? 1.0 : 1 - (open * 5).clamp(0.0, 1.0);
+        if (eyes != null && own < 1) {
+          canvas.drawImageRect(eyes, src, fit, Paint()
+            ..color = Colors.white.withValues(alpha: faceAlpha * (from == null ? 1 : swap))
+            ..filterQuality = FilterQuality.medium);
+        }
+        if (own > 0) {
+          canvas.drawImageRect(to, src, fit, Paint()
+            ..color = Colors.white.withValues(alpha: faceAlpha * own * (from == null ? 1 : swap))
+            ..filterQuality = FilterQuality.medium);
+        }
       }
+      if (open > 0.02) _paintMouth(canvas, b, src, open);
     }
     _paintDrawing(canvas);
+    canvas.restore();
+  }
+
+  /// The open mouth, drawn rather than swapped in, so it can open, chomp and
+  /// close: a dark oval at the mouth, white fangs top and bottom and a
+  /// tongue, kept inside the body.
+  void _paintMouth(Canvas canvas, ui.Image b, Rect src, double open) {
+    final k = fit.width / imageSize.width;
+    final w = mouthSize.width * k * (0.7 + 0.3 * open);
+    final h = math.max(3.0, mouthSize.height * k * open);
+    // it opens downwards from where the mouth is
+    final c = fit.topLeft + mouth * k + Offset(0, -mouthSize.height * k * 0.2 + h * 0.3);
+    final r = Rect.fromCenter(center: c, width: w, height: h);
+    canvas.saveLayer(fit.inflate(4), Paint());
+    canvas.drawOval(r.inflate(3 * k * 2), Paint()..color = Colors.white);
+    canvas.drawOval(r, Paint()..color = const Color(0xFF5E1525));
+    canvas.save();
+    canvas.clipPath(Path()..addOval(r));
+    // the tongue
+    canvas.drawOval(
+        Rect.fromCenter(center: Offset(c.dx, r.bottom - h * 0.12), width: w * 0.55, height: h * 0.5),
+        Paint()..color = const Color(0xFFD9566E));
+    // fangs
+    final fang = Paint()..color = Colors.white;
+    for (final x in [-0.3, 0.3]) {
+      final fx = c.dx + x * w;
+      final fw = w * 0.11, fh = math.min(h * 0.38, w * 0.2);
+      canvas.drawPath(
+          Path()
+            ..moveTo(fx - fw, r.top - 2)
+            ..lineTo(fx + fw, r.top - 2)
+            ..lineTo(fx, r.top + fh)
+            ..close(),
+          fang);
+      canvas.drawPath(
+          Path()
+            ..moveTo(fx - fw * 0.8, r.bottom + 2)
+            ..lineTo(fx + fw * 0.8, r.bottom + 2)
+            ..lineTo(fx, r.bottom - fh * 0.8)
+            ..close(),
+          fang);
+    }
+    canvas.restore();
+    canvas.drawImageRect(b, src, fit, Paint()..blendMode = BlendMode.dstIn);
     canvas.restore();
   }
 

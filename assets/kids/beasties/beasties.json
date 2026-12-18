@@ -11,78 +11,106 @@
   {
    "id": "fuzz",
    "name": "Fuzz",
-   "colour": "#2E2B3A",
+   "colour": "#5B4B8A",
    "width": 800,
    "height": 1040,
    "mouth": [
     400.0,
     623.9333333333334
+   ],
+   "mouthSize": [
+    188,
+    153
    ]
   },
   {
    "id": "bat",
    "name": "Bat",
-   "colour": "#3A2E4F",
+   "colour": "#7A4E9E",
    "width": 800,
    "height": 1040,
    "mouth": [
     400.0,
     661.4
+   ],
+   "mouthSize": [
+    154,
+    125
    ]
   },
   {
    "id": "drip",
    "name": "Drip",
-   "colour": "#22333A",
+   "colour": "#3E7F86",
    "width": 800,
    "height": 1040,
    "mouth": [
     400.0,
     595.4
+   ],
+   "mouthSize": [
+    192,
+    156
    ]
   },
   {
    "id": "bunny",
    "name": "Bunny",
-   "colour": "#2B3F5C",
+   "colour": "#4F6FA8",
    "width": 800,
    "height": 1040,
    "mouth": [
     400.0,
     585.7666666666667
+   ],
+   "mouthSize": [
+    145,
+    118
    ]
   },
   {
    "id": "dragon",
    "name": "Dragon",
-   "colour": "#5A2B2B",
+   "colour": "#A0525E",
    "width": 800,
    "height": 1040,
    "mouth": [
     396.0,
     591.4
+   ],
+   "mouthSize": [
+    154,
+    125
    ]
   },
   {
    "id": "squid",
    "name": "Squid",
-   "colour": "#23404A",
+   "colour": "#3F8C7A",
    "width": 800,
    "height": 1040,
    "mouth": [
     400.0,
     572.6666666666666
+   ],
+   "mouthSize": [
+    171,
+    139
    ]
   },
   {
    "id": "yeti",
    "name": "Yeti",
-   "colour": "#3C3226",
+   "colour": "#8A6A45",
    "width": 800,
    "height": 1040,
    "mouth": [
     400.0,
     458.8666666666667
+   ],
+   "mouthSize": [
+    119,
+    97
    ]
   }
  ]

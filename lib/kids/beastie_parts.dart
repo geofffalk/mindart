@@ -25,7 +25,7 @@ class BeastieRecipe {
     this.arms = 'wave',
     this.legs = 'stubby',
     this.tail = 'none',
-    this.colour = 0xFF2B3F5C,
+    this.colour = 0xFF5B4B8A,
   });
 
   static const bodies = ['round', 'egg', 'pear', 'wide', 'lumpy'];
@@ -45,15 +45,11 @@ class BeastieRecipe {
   static const tails = ['none', 'dragon', 'curly'];
 
   /// Body colours: deep enough for the white eyes and the felt-tips to show.
+  /// Mid-tones (user): they read against the dark sky, with white eyes and
+  /// the felt-tips still showing.
   static const colours = [
-    0xFF2E2B3A,
-    0xFF3A2E4F,
-    0xFF22333A,
-    0xFF2F4A3A,
-    0xFF4A2E3A,
-    0xFF5A2B2B,
-    0xFF2B3F5C,
-    0xFF3C3226,
+    0xFF5B4B8A, 0xFF7A4E9E, 0xFF3E7F86, 0xFF4F6FA8,
+    0xFFA0525E, 0xFF3F8C7A, 0xFF8A6A45, 0xFF6A5A9E,
   ];
 
   BeastieRecipe copyWith({
@@ -128,7 +124,7 @@ class BeastieRecipe {
       arms: pick('arms', armsOptions, 'wave'),
       legs: pick('legs', legsOptions, 'stubby'),
       tail: pick('tail', tails, 'none'),
-      colour: j['colour'] as int? ?? 0xFF2B3F5C,
+      colour: j['colour'] as int? ?? 0xFF5B4B8A,
     );
   }
 
@@ -151,6 +147,8 @@ class BodyShape {
 
   /// Where the mouth opens (app image pixels, twice the frame), by eyes.
   final Map<int, Offset> mouth;
+  /// How wide and tall it opens, by eyes.
+  final Map<int, Size> mouthSize;
 
   const BodyShape({
     required this.centre,
@@ -161,6 +159,7 @@ class BodyShape {
     required this.lump,
     required this.phases,
     required this.mouth,
+    this.mouthSize = const {},
   });
 
   static Map<String, BodyShape> all = const {};
@@ -195,6 +194,10 @@ class BodyShape {
           lump: (value['lump'] as num).toDouble(),
           phases: phases,
           mouth: {1: pt(value['mouth1']), 2: pt(value['mouth2'])},
+          mouthSize: {
+            for (final n in [1, 2])
+              if (value['mouthSize$n'] case [final num w, final num h]) n: Size(w.toDouble(), h.toDouble()),
+          },
         ),
     };
   }

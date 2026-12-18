@@ -96,6 +96,15 @@ def draw_face(feat):
             d.ellipse([(x-5)*S, y*S, (x+5)*S, (y+9)*S], fill=(150, 215, 255, 255))
     return img.resize((W*2, H*2), Image.LANCZOS)
 
+def eyes_only(feat):
+    """The face without its mouth: the eyes keep the feeling while the app
+    animates the mouth open (feeding)."""
+    return draw_face([f for f in feat if f[0] in ('eye', 'tear')])
+
+def mouth_size(k):
+    """How wide and how tall the mouth opens (app image pixels)."""
+    return [round(64*k*2), round(52*k*2)]
+
 def body_mask(b):
     m = b.mask.filter(ImageFilter.GaussianBlur(3*S))
     a = np.clip((np.array(m).astype(np.float32) - 100) * 24, 0, 255).astype(np.uint8)
@@ -158,8 +167,11 @@ def maker():
             er = eyes[0][2]; k = max(0.9, min(1.5, er / 15))
             m = (sum(e[0] for e in eyes) / n, eyes[0][1] + er*(1.55 if n == 1 else 2.15))
             for e in EXPRESSIONS + ['neutral', 'open']:
-                draw_face(face(e, L, R, m, k, er=er / k)).save(os.path.join(MAKER, f'{name}_{n}_{e}.png'))
+                feat = face(e, L, R, m, k, er=er / k)
+                draw_face(feat).save(os.path.join(MAKER, f'{name}_{n}_{e}.png'))
+                eyes_only(feat).save(os.path.join(MAKER, f'{name}_{n}_{e}_eyes.png'))
             entry[f'mouth{n}'] = [m[0]*2, (m[1] + 10*k)*2]
+            entry[f'mouthSize{n}'] = mouth_size(k)
         meta[name] = entry
     with open(os.path.join(MAKER, 'maker.json'), 'w') as f:
         json.dump({'frame': [W, H], 'scale': 2, 'phases': PHASES, 'bodies': meta}, f, indent=1)
@@ -173,10 +185,13 @@ def main():
     for bid, name, mask, L, R, m, k, er, colour in bodies():
         mask_image(mask).save(os.path.join(OUT, f'{bid}_body.png'))
         for e in EXPRESSIONS + ['neutral', 'open']:
-            draw_face(face(e, L, R, m, k, er=er / k)).save(os.path.join(OUT, f'{bid}_{e}.png'))
+            feat = face(e, L, R, m, k, er=er / k)
+            draw_face(feat).save(os.path.join(OUT, f'{bid}_{e}.png'))
+            eyes_only(feat).save(os.path.join(OUT, f'{bid}_{e}_eyes.png'))
         meta.append({'id': bid, 'name': name, 'colour': colour, 'width': W*2, 'height': H*2,
-                     # where its mouth opens (image pixels): drawings are posted in here
-                     'mouth': [m[0]*2, (m[1] + 10*k)*2]})
+                     # where its mouth opens (image pixels): drawings are posted in here,
+                     # and how big it opens (the app draws the open mouth itself)
+                     'mouth': [m[0]*2, (m[1] + 10*k)*2], 'mouthSize': mouth_size(k)})
     with open(os.path.join(OUT, 'beasties.json'), 'w') as f:
         json.dump({'expressions': EXPRESSIONS, 'beasties': meta}, f, indent=1)
     print('wrote', len(meta), 'beasties to', os.path.normpath(OUT))

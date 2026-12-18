@@ -11,12 +11,14 @@ class BookPage {
   final Uint8List image;
   final String label;
   final DateTime when;
-  const BookPage(this.image, this.label, this.when);
+  /// Where it's kept: its session and drawing number (1-based).
+  final int sessionTime, drawingIndex;
+  const BookPage(this.image, this.label, this.when, {this.sessionTime = 0, this.drawingIndex = 1});
 }
 
 /// My book: the child's drawings from the exercises, newest first, as big
-/// pages; tap one to see it large. Only on this device (no grown-up view:
-/// user).
+/// pages; tap one to see it large. Edit (user): rename a page, or take it
+/// out (asked first). Only on this device (no grown-up view: user).
 class MyBookScreen extends StatefulWidget {
   final DatabaseService? database;
   const MyBookScreen({super.key, this.database});
@@ -27,6 +29,8 @@ class MyBookScreen extends StatefulWidget {
 
 class _MyBookScreenState extends State<MyBookScreen> {
   List<BookPage>? _pages;
+  bool _editing = false;
+  DatabaseService get _db => widget.database ?? DatabaseService();
 
   @override
   void initState() {
@@ -35,7 +39,7 @@ class _MyBookScreenState extends State<MyBookScreen> {
   }
 
   Future<void> _load() async {
-    final sessions = await (widget.database ?? DatabaseService()).getAllSessions();
+    final sessions = await _db.getAllSessions();
     final pages = <BookPage>[
       for (final s in sessions)
         for (final (i, d) in s.drawings.indexed)
@@ -44,9 +48,58 @@ class _MyBookScreenState extends State<MyBookScreen> {
               d,
               (i < s.drawingLabels.length ? s.drawingLabels[i] : null) ?? s.meditationTitle,
               DateTime.fromMillisecondsSinceEpoch(s.sessionTime),
+              sessionTime: s.sessionTime,
+              drawingIndex: i + 1,
             ),
     ];
     if (mounted) setState(() => _pages = pages);
+  }
+
+  Future<void> _rename(BookPage page) async {
+    final text = TextEditingController(text: page.label);
+    final name = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: KidsColours.page,
+        title: Text('What is this page called?', style: kidsHeading(22)),
+        content: TextField(
+          key: const ValueKey('page-name'),
+          controller: text,
+          autofocus: true,
+          maxLength: 30,
+          textCapitalization: TextCapitalization.sentences,
+          style: kidsBody(20),
+          decoration: const InputDecoration(counterText: ''),
+          onSubmitted: (v) => Navigator.pop(ctx, v),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Cancel', style: kidsBody(18))),
+          TextButton(onPressed: () => Navigator.pop(ctx, text.text), child: Text('Save', style: kidsBody(18))),
+        ],
+      ),
+    );
+    final v = name?.trim();
+    if (v == null || v.isEmpty || v == page.label) return;
+    await _db.setDrawingLabel(page.sessionTime, page.drawingIndex, v);
+    await _load();
+  }
+
+  Future<void> _remove(BookPage page) async {
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: KidsColours.page,
+        title: Text('Take this page out of your book?', style: kidsHeading(22)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('Keep it', style: kidsBody(18))),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text('Take it out', style: kidsBody(18))),
+        ],
+      ),
+    );
+    if (sure != true) return;
+    await _db.deleteDrawing(page.sessionTime, page.drawingIndex);
+    await _load();
+    if (mounted && (_pages?.isEmpty ?? true)) setState(() => _editing = false);
   }
 
   static const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -58,7 +111,16 @@ class _MyBookScreenState extends State<MyBookScreen> {
     return Scaffold(
       body: SafeArea(
         child: Column(children: [
-          const KidsTopBar('My book'),
+          KidsTopBar(
+            'My book',
+            trailing: (pages?.isEmpty ?? true)
+                ? null
+                : TextButton(
+                    key: const ValueKey('book-edit'),
+                    onPressed: () => setState(() => _editing = !_editing),
+                    child: Text(_editing ? 'Done' : 'Edit', style: kidsBody(18, weight: FontWeight.w700)),
+                  ),
+          ),
           Expanded(
             child: pages == null
                 ? const SizedBox()
@@ -81,7 +143,12 @@ class _MyBookScreenState extends State<MyBookScreen> {
                         itemCount: pages.length,
                         itemBuilder: (context, i) => _PageCard(
                           page: pages[i],
-                          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => _PageView(page: pages[i]))),
+                          editing: _editing,
+                          // editing: a tap renames it
+                          onTap: _editing
+                              ? () => _rename(pages[i])
+                              : () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => _PageView(page: pages[i]))),
+                          onRemove: () => _remove(pages[i]),
                         ),
                       ),
           ),
@@ -93,8 +160,9 @@ class _MyBookScreenState extends State<MyBookScreen> {
 
 class _PageCard extends StatelessWidget {
   final BookPage page;
-  final VoidCallback onTap;
-  const _PageCard({required this.page, required this.onTap});
+  final VoidCallback onTap, onRemove;
+  final bool editing;
+  const _PageCard({required this.page, required this.onTap, required this.onRemove, this.editing = false});
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -109,11 +177,44 @@ class _PageCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: const Color(0xFFF0DEC2), width: 2),
             ),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(child: Center(child: Image.memory(page.image, fit: BoxFit.contain, gaplessPlayback: true))),
-              const SizedBox(height: 6),
-              Text(page.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: kidsBody(15)),
-              Text(_MyBookScreenState.date(page.when), style: kidsBody(13, colour: KidsColours.soft)),
+            child: Stack(clipBehavior: Clip.none, children: [
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(child: Center(child: Image.memory(page.image, fit: BoxFit.contain, gaplessPlayback: true))),
+                const SizedBox(height: 6),
+                Row(children: [
+                  Expanded(child: Text(page.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: kidsBody(15))),
+                  // editing: a pencil says the name can be changed
+                  if (editing) const Icon(Icons.edit_rounded, size: 18, color: KidsColours.soft),
+                ]),
+                Text(_MyBookScreenState.date(page.when), style: kidsBody(13, colour: KidsColours.soft)),
+              ]),
+              Positioned(
+                top: -18,
+                right: -18,
+                child: AnimatedScale(
+                  scale: editing ? 1 : 0,
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutBack,
+                  child: Semantics(
+                    button: true,
+                    label: 'Take out',
+                    child: GestureDetector(
+                      key: ValueKey('remove-${page.sessionTime}-${page.drawingIndex}'),
+                      onTap: editing ? onRemove : null,
+                      child: Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: KidsColours.go,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 3),
+                        ),
+                        child: const Icon(Icons.delete_outline_rounded, color: Colors.white, size: 22),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ]),
           ),
         ),

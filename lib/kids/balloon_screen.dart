@@ -68,71 +68,62 @@ class _BalloonScreenState extends State<BalloonScreen> with SingleTickerProvider
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: AnimatedBuilder(
-          animation: _clock,
-          builder: (context, _) {
-            final now = _now;
-            final breathing = _step == _Step.breathing;
-            return Column(children: [
-              const KidsTopBar(BalloonScreen.title),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  // room above it to grow into
-                  child: FractionallySizedBox(
-                    heightFactor: 0.88,
-                    alignment: Alignment.bottomCenter,
-                    child: BeastieFigure(
-                      beastie: widget.beastie,
-                      belly: breathing ? now.full : 0,
-                    ),
-                  ),
+    return AnimatedBuilder(
+      animation: _clock,
+      builder: (context, _) {
+        final now = _now;
+        final breathing = _step == _Step.breathing;
+        return KidsStage(
+          title: BalloonScreen.title,
+          words: _words(now.inward),
+          controlsKey: _step,
+          stage: FractionallySizedBox(
+            // room above it to grow into
+            heightFactor: 0.88,
+            alignment: Alignment.bottomCenter,
+            child: BeastieFigure(beastie: widget.beastie, belly: breathing ? now.full : 0, idle: !breathing),
+          ),
+          controls: switch (_step) {
+            _Step.start => Align(alignment: Alignment.bottomCenter, child: KidsButton(label: 'Start', onTap: _start)),
+            // the count, big, and the breaths done
+            _Step.breathing => Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 200),
+                  transitionBuilder: (child, a) =>
+                      ScaleTransition(scale: Tween(begin: 1.25, end: 1.0).animate(a), child: FadeTransition(opacity: a, child: child)),
+                  child: Text('${now.count}', key: ValueKey('${now.breath}${now.inward}${now.count}'), style: kidsHeading(56)),
                 ),
-              ),
-              // the breaths done, and the count, big
-              SizedBox(
-                height: 64,
-                child: breathing
-                    ? Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        Text('${now.count}', key: const ValueKey('balloon-count'), style: kidsHeading(52)),
-                      ])
-                    : null,
-              ),
-              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                for (var i = 0; i < BalloonScreen.breaths; i++)
-                  Container(
-                    width: 18,
-                    height: 18,
-                    margin: const EdgeInsets.symmetric(horizontal: 5),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: KidsColours.ink, width: 2),
-                      color: _step == _Step.done || (breathing && i < now.breath) ? KidsColours.go : KidsColours.card,
-                    ),
-                  ),
+                const SizedBox(height: 10),
+                _dots(now.breath),
               ]),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(22, 12, 22, 8),
-                child: Text(_words(now.inward), textAlign: TextAlign.center, style: kidsHeading(24)),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-                child: switch (_step) {
-                  _Step.start => KidsButton(label: 'Start', onTap: _start),
-                  _Step.breathing => const SizedBox(height: 58),
-                  _Step.done => Row(children: [
-                      Expanded(child: KidsButton(label: 'Again', quiet: true, onTap: _start)),
-                      const SizedBox(width: 12),
-                      Expanded(child: KidsButton(label: 'Back home', onTap: () => Navigator.of(context).pop())),
-                    ]),
-                },
-              ),
-            ]);
+            _Step.done => Column(mainAxisAlignment: MainAxisAlignment.end, children: [
+                _dots(BalloonScreen.breaths),
+                const SizedBox(height: 18),
+                Row(children: [
+                  Expanded(child: KidsButton(label: 'Again', quiet: true, onTap: _start)),
+                  const SizedBox(width: 12),
+                  Expanded(child: KidsButton(label: 'Back home', onTap: () => Navigator.of(context).pop())),
+                ]),
+              ]),
           },
-        ),
-      ),
+        );
+      },
     );
   }
+
+  Widget _dots(int done) => Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+        for (var i = 0; i < BalloonScreen.breaths; i++)
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeOutBack,
+            width: i < done ? 22 : 18,
+            height: i < done ? 22 : 18,
+            margin: const EdgeInsets.symmetric(horizontal: 5),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: KidsColours.ink, width: 2),
+              color: i < done ? KidsColours.go : KidsColours.card,
+            ),
+          ),
+      ]);
 }

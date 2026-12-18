@@ -134,34 +134,27 @@ class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin
 
   // The words, all in one place (to be voiced).
   String get _words => switch (_step) {
-        _Step.start => 'Is something worrying you? Draw the worry as its own monster. A new one, all yours.',
+        _Step.start => 'Is something worrying you? Draw it as its own monster.',
         _Step.name => 'Want to give it a name? You can skip this.',
-        _Step.size => 'How big is $_it? Drag up or down to make it the right size.',
+        _Step.size => 'How big is $_it? Drag up or down.',
         _Step.breathe => _breathingIn ? 'Breathe in…' : 'And blow it smaller…',
         _Step.more => 'Smaller still?',
-        _Step.letGo => 'Ready to let $_it go? How shall it go?',
+        _Step.letGo => 'Ready to let $_it go?',
         _Step.going => _way == _Way.gobble ? 'Gobble gobble…' : 'Off it floats…',
-        _Step.done =>
-          'Gone. If a worry keeps coming back, telling a grown-up you trust can really help.',
+        _Step.done => 'Gone. Telling a grown-up you trust can really help.',
       };
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      resizeToAvoidBottomInset: true,
-      body: SafeArea(
-        child: Column(children: [
-          const KidsTopBar(WorryScreen.title),
-          Expanded(child: _stage()),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(22, 8, 22, 8),
-            child: AnimatedBuilder(
-              animation: _breath,
-              builder: (context, _) => Text(_words, textAlign: TextAlign.center, style: kidsHeading(24)),
-            ),
-          ),
-          Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 20), child: _controls()),
-        ]),
+    return AnimatedBuilder(
+      animation: _breath,
+      builder: (context, _) => KidsStage(
+        title: WorryScreen.title,
+        words: _words,
+        controlsKey: _step,
+        resizeForKeyboard: _step == _Step.name,
+        stage: _stage(),
+        controls: _controls(),
       ),
     );
   }
@@ -190,12 +183,20 @@ class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin
             var centre = letting ? Offset(area.width / 2, area.height * 0.22) : area.center(Offset.zero);
             var side = math.min(area.width, area.height) * (letting ? math.min(_size, 0.45) : _size);
             var opacity = 1.0, turn = 0.0, bubble = 0.0;
-            var swell = 1.0;
+            var swell = 1.0, open = 0.0;
             if (_step == _Step.going || _step == _Step.done) {
               if (_way == _Way.gobble) {
                 // flies into the beastie's mouth, spinning smaller; a happy wobble
                 final fly = Curves.easeInCubic.transform((t / 0.55).clamp(0.0, 1.0));
-                final mouth = Offset(beastieBox.center.dx, beastieBox.top + beastieBox.height * 0.3);
+                // its real mouth, as BeastieFigure fits the beastie in its box
+                final bs = widget.beastie.size;
+                final k = math.min(beastieBox.width / bs.width, beastieBox.height / bs.height);
+                final fit = Rect.fromCenter(center: beastieBox.center, width: bs.width * k, height: bs.height * k);
+                final mouth = fit.topLeft + widget.beastie.mouth * k;
+                // the mouth opens as it comes, then chomps and closes
+                open = t < 0.5
+                    ? Curves.easeOut.transform((t / 0.3).clamp(0.0, 1.0))
+                    : (0.5 + 0.5 * math.cos((t - 0.5) / 0.3 * math.pi * 3)) * (1 - ((t - 0.5) / 0.3).clamp(0.0, 1.0));
                 centre = Offset.lerp(centre, mouth, fly)!;
                 side *= 1 - fly;
                 turn = fly * math.pi * 1.5;
@@ -221,7 +222,7 @@ class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin
                     duration: const Duration(milliseconds: 600),
                     curve: Curves.easeOutBack,
                     builder: (context, v, child) => Transform.translate(offset: Offset(0, v * area.height * 0.5), child: child),
-                    child: BeastieFigure(beastie: widget.beastie, swell: swell),
+                    child: BeastieFigure(beastie: widget.beastie, swell: swell, mouthOpen: open),
                   ),
                 ),
               if (opacity > 0 && side > 1)
@@ -264,7 +265,7 @@ class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin
   Widget _controls() {
     switch (_step) {
       case _Step.start:
-        return KidsButton(label: 'Draw it', onTap: _draw);
+        return Align(alignment: Alignment.bottomCenter, child: KidsButton(label: 'Draw it', onTap: _draw));
       case _Step.name:
         return Column(mainAxisSize: MainAxisSize.min, children: [
           TextField(
@@ -312,10 +313,12 @@ class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin
           ]),
         ]);
       case _Step.size:
-        return KidsButton(label: "That's how big", onTap: () => _breathe(WorryScreen.breaths));
+        return Align(
+            alignment: Alignment.bottomCenter,
+            child: KidsButton(label: "That's how big", onTap: () => _breathe(WorryScreen.breaths)));
       case _Step.breathe:
       case _Step.going:
-        return const SizedBox(height: 58);
+        return const SizedBox.shrink();
       case _Step.more:
         return Row(children: [
           Expanded(child: KidsButton(label: 'One more', quiet: true, onTap: _size > 0.16 ? () => _breathe(1) : null)),
@@ -329,7 +332,9 @@ class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin
           Expanded(child: KidsButton(label: 'Float it away', onTap: () => _letGo(_Way.float))),
         ]);
       case _Step.done:
-        return KidsButton(label: 'Back home', onTap: () => Navigator.of(context).pop());
+        return Align(
+            alignment: Alignment.bottomCenter,
+            child: KidsButton(label: 'Back home', onTap: () => Navigator.of(context).pop()));
     }
   }
 }

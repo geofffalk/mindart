@@ -159,7 +159,9 @@ def yeti():       # tall, long furry arms hanging, short legs, curly horns
 
 # id, design, colour (deep, so white eyes and felt-tips show)
 CAST = [
-    ('fuzz', fuzzhorn, '#2E2B3A'), ('bat', batling, '#3A2E4F'), ('drip', drippy, '#22333A'),
-    ('bunny', bunny, '#2B3F5C'), ('dragon', dragon, '#5A2B2B'), ('squid', squid, '#23404A'),
-    ('yeti', yeti, '#3C3226'),
+    # mid-tones (user): they read against the dark space sky with a rim glow,
+    # and the white eyes and felt-tips still show
+    ('fuzz', fuzzhorn, '#5B4B8A'), ('bat', batling, '#7A4E9E'), ('drip', drippy, '#3E7F86'),
+    ('bunny', bunny, '#4F6FA8'), ('dragon', dragon, '#A0525E'), ('squid', squid, '#3F8C7A'),
+    ('yeti', yeti, '#8A6A45'),
 ]

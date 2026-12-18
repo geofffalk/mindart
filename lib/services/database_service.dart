@@ -323,6 +323,16 @@ class DatabaseService {
     return _withNotes(results, await _notes(db, sessionTime)).first;
   }
 
+  /// Takes one drawing out of a session (Inner Beasties' My book); with
+  /// none left, the session goes.
+  Future<void> deleteDrawing(int sessionTime, int drawingIndex) async {
+    final db = await database;
+    await db.update(_tableName, {'drawing$drawingIndex': null, 'drawing${drawingIndex}_label': null},
+        where: 'session_time = ?', whereArgs: [sessionTime]);
+    final left = await getSession(sessionTime);
+    if (left == null || left.drawings.every((d) => d == null)) await deleteSession(sessionTime);
+  }
+
   /// Delete a session, with its voice notes
   Future<bool> deleteSession(int sessionTime) async {
     final db = await database;

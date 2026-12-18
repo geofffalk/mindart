@@ -11,6 +11,7 @@ import 'package:mindart_flutter/kids/balloon_screen.dart';
 import 'package:mindart_flutter/kids/checkin_screen.dart';
 import 'package:mindart_flutter/kids/feed_beastie.dart';
 import 'package:mindart_flutter/kids/kids_app.dart';
+import 'package:mindart_flutter/kids/kids_widgets.dart';
 import 'package:mindart_flutter/kids/maker_screen.dart';
 import 'package:mindart_flutter/kids/beastie.dart';
 import 'package:mindart_flutter/kids/my_book_screen.dart';
@@ -28,6 +29,7 @@ final _png = base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQ
 
 Future<void> _pumpScreen(WidgetTester tester, Widget screen) async {
   Flavor.debugOverride = AppFlavor.kids;
+  SharedPreferences.setMockInitialValues({});
   addTearDown(() => Flavor.debugOverride = null);
   tester.view.physicalSize = const Size(1080, 2220);
   tester.view.devicePixelRatio = 2.75;
@@ -52,31 +54,33 @@ void main() {
       await tester.pump(const Duration(milliseconds: 800));
       expect(find.text('Your beastie feels $feeling.'), findsOneWidget);
       await tester.tap(find.text('Next'));
-      await tester.pump();
-      expect(find.textContaining('Where does the $feeling feeling live?'), findsOneWidget);
-      final rubOut = find.widgetWithText(FilledButton, 'Rub out');
-      expect(tester.widget<FilledButton>(rubOut).onPressed, isNull, reason: 'nothing of this feeling yet');
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.textContaining('Where does $feeling live?'), findsOneWidget);
+      KidsButton rubOut() => tester.widget<KidsButton>(find.widgetWithText(KidsButton, 'Rub out'));
+      expect(rubOut().onTap, isNull, reason: 'nothing of this feeling yet');
       if (scribble) {
         await tester.tap(find.bySemanticsLabel('Pen').at(2));
         await tester.pump();
         await tester.dragFrom(tester.getCenter(find.byType(CustomPaint).first), const Offset(30, 30));
         await tester.pump();
-        expect(tester.widget<FilledButton>(rubOut).onPressed, isNotNull);
+        expect(rubOut().onTap, isNotNull);
       }
       await tester.tap(find.text('Done'));
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
     }
 
     await place('worried');
     expect(find.text('Does your beastie have another feeling too?'), findsOneWidget);
     await tester.tap(find.text('Add one'));
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Pick another feeling.'), findsOneWidget);
-    expect(find.text('worried'), findsNothing, reason: 'each feeling once');
+    expect(find.text('worried').hitTestable(), findsNothing, reason: 'each feeling once');
     // the next feeling starts with no pen chosen: nothing is scribbled for it
     await place('sad', scribble: false);
     await tester.tap(find.text('Add one'));
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     await place('happy');
     // three is the most: straight on to drawing, with the child's own key
     expect(find.text('Want to draw your feelings map?'), findsOneWidget);
@@ -84,7 +88,7 @@ void main() {
       expect(find.text(f), findsOneWidget);
     }
     await tester.tap(find.text('Not now'));
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('All done. Nice work.'), findsOneWidget);
     await _done(tester);
   });
@@ -94,10 +98,11 @@ void main() {
     await tester.tap(find.text('Start'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Breathe in…'), findsOneWidget);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('1'), findsWidgets);
     await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('And out…'), findsOneWidget);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('1'), findsWidgets);
     for (var i = 0; i < 42; i++) {
       await tester.pump(const Duration(seconds: 1));
     }
@@ -114,11 +119,11 @@ void main() {
     await _pumpScreen(tester, WorryScreen(beastie: _grit, debugWorry: img));
     expect(find.text('Want to give it a name? You can skip this.'), findsOneWidget);
     // no name is suggested: Next waits for the child's own
-    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Next')).onPressed, isNull);
+    expect(tester.widget<KidsButton>(find.widgetWithText(KidsButton, 'Next')).onTap, isNull);
     await tester.enterText(find.byKey(const ValueKey('worry-name')), 'Grumble');
     await tester.pump();
     await tester.tap(find.text('Next'));
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.textContaining('How big is Grumble?'), findsOneWidget);
 
     final before = tester.getSize(find.byKey(const ValueKey('worry'))).width;
@@ -137,7 +142,7 @@ void main() {
     expect(tester.getSize(find.byKey(const ValueKey('worry'))).width, lessThan((sized - 20) * 0.5 + 20));
 
     await tester.tap(find.text('Small enough'));
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Gobble it up'), findsOneWidget);
     await tester.tap(find.text('Float it away'));
     for (var i = 0; i < 5; i++) {
@@ -224,17 +229,64 @@ void main() {
     for (var i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(tester.getCenter(card), offsetMoreOrLessEquals(start, epsilon: 1));
+    expect(tester.getCenter(card), offsetMoreOrLessEquals(start, epsilon: 6)); // (it bobs gently)
     // into the mouth (400,300 of 800x1040, fitted into 400x600)
     final box = tester.getRect(find.byType(FeedBeastie));
     final k = 600 / 1040;
     final mouth = box.center + Offset((400 - 400) * k, (300 - 520) * k);
     await tester.drag(card, mouth - start);
-    for (var i = 0; i < 40; i++) {
+    for (var i = 0; i < 60; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(card, findsNothing, reason: 'gulped');
     expect(fed, isTrue);
+    await _done(tester);
+  });
+
+  testWidgets('My book: Edit renames a page or takes it out (asked first)', (tester) async {
+    sqfliteFfiInit();
+    final dir = Directory.systemTemp.createTempSync('book2');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final db = DatabaseService(factory: databaseFactoryFfi, path: '${dir.path}/b.db');
+    await tester.runAsync(() async {
+      await db.saveDrawing(meditationId: 1001, meditationTitle: 'Beastie check-in', sessionTime: 1000,
+          drawingIndex: 1, drawingName: 'My beastie today', drawing: _png);
+      await db.saveDrawing(meditationId: 1002, meditationTitle: 'Where does it live?', sessionTime: 2000,
+          drawingIndex: 1, drawingName: 'My feelings map', drawing: _png);
+    });
+    Future<void> settle() async {
+      for (var i = 0; i < 4; i++) {
+        await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 100)));
+        await tester.pump(const Duration(milliseconds: 150));
+      }
+    }
+
+    await _pumpScreen(tester, MyBookScreen(database: db));
+    await settle();
+    await tester.tap(find.byKey(const ValueKey('book-edit')));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Done'), findsOneWidget);
+
+    // a tap renames
+    await tester.tap(find.text('My feelings map'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.enterText(find.byKey(const ValueKey('page-name')), 'Stormy day');
+    await tester.tap(find.text('Save'));
+    await settle();
+    expect(find.text('Stormy day'), findsOneWidget);
+
+    // the bin asks first; Keep it keeps it
+    await tester.tap(find.byKey(const ValueKey('remove-1000-1')));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Keep it'));
+    await settle();
+    expect(find.text('My beastie today'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('remove-1000-1')));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Take it out'));
+    await settle();
+    expect(find.text('My beastie today'), findsNothing);
+    expect(await tester.runAsync(() => db.getSession(1000)), isNull);
     await _done(tester);
   });
 }

@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 
 import 'beastie.dart';
 import 'beastie_figure.dart';
-import 'kids_app.dart';
 import 'feed_beastie.dart';
 import 'kids_draw.dart';
 import 'kids_widgets.dart';
@@ -46,6 +45,20 @@ class _CheckInScreenState extends State<CheckInScreen> {
   ui.Image? _drawing;
   final _feedKey = GlobalKey<FeedBeastieState>();
   bool _feeding = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // a pen is in their hand from the start: the one they chose last time
+    KidsPenMemory.load().then((c) {
+      if (mounted) setState(() => _pen ??= c);
+    });
+  }
+
+  void _choosePen(Color c) {
+    setState(() => _pen = c);
+    KidsPenMemory.save(c);
+  }
 
   void _pickFeeling(Feeling f) {
     setState(() => _feeling = f);
@@ -91,8 +104,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
   String get _words => switch (_step) {
         _Step.feeling => 'How is $_who feeling right now?',
         _Step.shows => 'Your beastie feels ${_feeling!.name}.',
-        _Step.canvas =>
-          'Where does $_who feel it? Pick a pen and scribble there. Anywhere, or nowhere.',
+        _Step.canvas => 'Where does $_who feel it? Scribble there, or anywhere.',
         _Step.draw => 'Want to draw it?',
         _Step.feed => 'Feed it to your beastie to keep it safe.',
         _Step.done => _drawing == null
@@ -102,63 +114,33 @@ class _CheckInScreenState extends State<CheckInScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Column(children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
-            child: Row(children: [
-              IconButton(
-                tooltip: 'Close',
-                iconSize: 30,
-                icon: const Icon(Icons.close_rounded, color: KidsColours.ink),
-                onPressed: () => Navigator.of(context).pop(),
+    return KidsStage(
+      title: 'Beastie check-in',
+      words: _words,
+      controlsKey: _feeding ? 'feeding' : _step,
+      controls: _controls(),
+      stage: _step == _Step.feed || (_step == _Step.done && _drawing != null)
+          ? FeedBeastie(
+              key: _feedKey,
+              beastie: widget.beastie,
+              feeling: _feeling,
+              scribbles: _scribbles,
+              drawing: _drawing!,
+              onFed: () => setState(() => _step = _Step.done),
+              onFeeding: () => setState(() => _feeding = true),
+            )
+          : BeastieHero(
+              tag: _heroTag,
+              active: _step == _Step.draw,
+              flyBack: _flyBack,
+              child: BeastieFigure(
+                beastie: widget.beastie,
+                feeling: _feeling,
+                scribbles: _scribbles,
+                pen: _step == _Step.canvas ? _pen : null,
+                onScribble: () => setState(() {}),
               ),
-              const Spacer(),
-              Text('Beastie check-in',
-                  style: kidsBody(17, colour: KidsColours.soft)),
-              const Spacer(),
-              const SizedBox(width: 48),
-            ]),
-          ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: _step == _Step.feed
-                  ? FeedBeastie(
-                      key: _feedKey,
-                      beastie: widget.beastie,
-                      feeling: _feeling,
-                      scribbles: _scribbles,
-                      drawing: _drawing!,
-                      onFed: () => setState(() => _step = _Step.done),
-                      onFeeding: () => setState(() => _feeding = true),
-                    )
-                  : BeastieHero(
-                      tag: _heroTag,
-                      active: _step == _Step.draw,
-                      flyBack: _flyBack,
-                      child: BeastieFigure(
-                        beastie: widget.beastie,
-                        feeling: _feeling,
-                        scribbles: _scribbles,
-                        pen: _step == _Step.canvas ? _pen : null,
-                        onScribble: () => setState(() {}),
-                      ),
-                    ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(22, 8, 22, 8),
-            child: Text(_words,
-                textAlign: TextAlign.center, style: kidsHeading(24)),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-            child: _controls(),
-          ),
-        ]),
-      ),
     );
   }
 
@@ -170,14 +152,8 @@ class _CheckInScreenState extends State<CheckInScreen> {
         return KidsButton(label: 'Next', onTap: _toCanvas);
       case _Step.canvas:
         return Column(mainAxisSize: MainAxisSize.min, children: [
-          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            for (final c in kidsPens)
-              PenButton(
-                  colour: c,
-                  chosen: _pen == c,
-                  onTap: () => setState(() => _pen = c)),
-          ]),
-          const SizedBox(height: 14),
+          PenRow(chosen: _pen, onPick: _choosePen),
+          const SizedBox(height: 6),
           Row(children: [
             Expanded(
               child: KidsButton(
@@ -204,7 +180,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
         ]);
       case _Step.feed:
         return _feeding
-            ? const SizedBox(height: 58)
+            ? const SizedBox.shrink()
             : KidsButton(
                 label: 'Feed it', onTap: () => _feedKey.currentState?.feed());
       case _Step.done:

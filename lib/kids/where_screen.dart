@@ -60,13 +60,26 @@ class _WhereScreenState extends State<WhereScreen> {
         _ => null,
       };
 
+  @override
+  void initState() {
+    super.initState();
+    // a pen is in their hand from the start: the one they chose last time
+    KidsPenMemory.load().then((c) {
+      if (mounted) setState(() => _pen ??= c);
+    });
+  }
+
+  void _choosePen(Color c) {
+    setState(() => _pen = c);
+    KidsPenMemory.save(c);
+  }
+
   void _pick(Feeling f) {
     if (_justPicked) return;
     setState(() {
       _justPicked = true;
       _feelings.add(f);
       _from[f] = _scribbles.length;
-      _pen = null; // no pen chosen for them
     });
     Future.delayed(const Duration(milliseconds: 700), () {
       if (mounted && _step == _Step.pick) setState(() => _step = _Step.shows);
@@ -117,8 +130,7 @@ class _WhereScreenState extends State<WhereScreen> {
             ? 'Pick a feeling your beastie has today.'
             : 'Pick another feeling.',
         _Step.shows => 'Your beastie feels ${_now!.name}.',
-        _Step.place =>
-          'Where does the ${_now!.name} feeling live? Pick a pen and scribble there. Anywhere, or nowhere.',
+        _Step.place => 'Where does ${_now!.name} live? Scribble there, or anywhere.',
         _Step.more => 'Does your beastie have another feeling too?',
         _Step.draw => 'Want to draw your feelings map?',
         _Step.feed => 'Feed it to your beastie to keep it safe.',
@@ -131,62 +143,55 @@ class _WhereScreenState extends State<WhereScreen> {
   Widget build(BuildContext context) {
     final showKey = _feelings.isNotEmpty &&
         (_step == _Step.more || _step == _Step.draw || _step == _Step.done);
-    return Scaffold(
-      body: SafeArea(
-        child: Column(children: [
-          const KidsTopBar(WhereScreen.title),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: _step == _Step.feed
-                  ? FeedBeastie(
-                      key: _feedKey,
-                      beastie: widget.beastie,
-                      feeling: null,
-                      scribbles: _scribbles,
-                      mix: true,
-                      drawing: _drawing!,
-                      onFed: () => setState(() => _step = _Step.done),
-                      onFeeding: () => setState(() => _feeding = true),
-                    )
-                  : BeastieHero(
-                      tag: _heroTag,
-                      active: _step == _Step.draw,
-                      flyBack: _flyBack,
-                      child: BeastieFigure(
-                        beastie: widget.beastie,
-                        feeling: _face,
-                        scribbles: _scribbles,
-                        pen: _step == _Step.place ? _pen : null,
-                        onScribble: () => setState(() {}),
-                        mix: true,
-                      ),
-                    ),
+    final fed = _step == _Step.feed || (_step == _Step.done && _drawing != null);
+    return KidsStage(
+      title: WhereScreen.title,
+      words: _words,
+      controlsKey: _feeding ? 'feeding' : _step,
+      controls: _controls(),
+      stage: Stack(children: [
+        Positioned.fill(
+          child: fed
+              ? FeedBeastie(
+                  key: _feedKey,
+                  beastie: widget.beastie,
+                  feeling: null,
+                  scribbles: _scribbles,
+                  mix: true,
+                  drawing: _drawing!,
+                  onFed: () => setState(() => _step = _Step.done),
+                  onFeeding: () => setState(() => _feeding = true),
+                )
+              : BeastieHero(
+                  tag: _heroTag,
+                  active: _step == _Step.draw,
+                  flyBack: _flyBack,
+                  child: BeastieFigure(
+                    beastie: widget.beastie,
+                    feeling: _face,
+                    scribbles: _scribbles,
+                    pen: _step == _Step.place ? _pen : null,
+                    onScribble: () => setState(() {}),
+                    mix: true,
+                  ),
+                ),
+        ),
+        // the child's own key, over the stage's foot (nothing moves for it)
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: IgnorePointer(
+            child: AnimatedOpacity(
+              opacity: showKey ? 1 : 0,
+              duration: const Duration(milliseconds: 220),
+              child: Wrap(alignment: WrapAlignment.center, spacing: 14, runSpacing: 6, children: [
+                for (final f in _feelings) _KeyChip(feeling: f, pens: _pensOf(f)),
+              ]),
             ),
           ),
-          if (showKey)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 14,
-                  runSpacing: 6,
-                  children: [
-                    for (final f in _feelings)
-                      _KeyChip(feeling: f, pens: _pensOf(f)),
-                  ]),
-            ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(22, 8, 22, 8),
-            child: Text(_words,
-                textAlign: TextAlign.center, style: kidsHeading(24)),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-            child: _controls(),
-          ),
-        ]),
-      ),
+        ),
+      ]),
     );
   }
 
@@ -205,8 +210,8 @@ class _WhereScreenState extends State<WhereScreen> {
             label: 'Next', onTap: () => setState(() => _step = _Step.place));
       case _Step.place:
         return Column(mainAxisSize: MainAxisSize.min, children: [
-          PenRow(chosen: _pen, onPick: (c) => setState(() => _pen = c)),
-          const SizedBox(height: 14),
+          PenRow(chosen: _pen, onPick: _choosePen),
+          const SizedBox(height: 6),
           Row(children: [
             Expanded(
               child: KidsButton(
@@ -259,7 +264,7 @@ class _WhereScreenState extends State<WhereScreen> {
         ]);
       case _Step.feed:
         return _feeding
-            ? const SizedBox(height: 58)
+            ? const SizedBox.shrink()
             : KidsButton(
                 label: 'Feed it', onTap: () => _feedKey.currentState?.feed());
       case _Step.done:

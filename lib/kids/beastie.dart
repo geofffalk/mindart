@@ -16,16 +16,19 @@ class Beastie {
   final Size size;
   /// Where its mouth opens (image pixels): drawings are fed in here.
   final Offset mouth;
+  /// How wide and tall its mouth opens (image pixels).
+  final Size mouthSize;
   /// A beastie the child built (null: one of the cast).
   final BeastieRecipe? recipe;
 
-  const Beastie(this.id, this.name, this.colour, this.size, {this.mouth = Offset.zero, this.recipe});
+  const Beastie(this.id, this.name, this.colour, this.size,
+      {this.mouth = Offset.zero, this.mouthSize = const Size(128, 104), this.recipe});
 
   /// One the child made: its body is drawn by the app (BeastieParts) and
   /// kept in [BeastieImages] under [bodyAsset]; its faces are its shape's.
   Beastie.made(BeastieRecipe r, BodyShape shape)
       : this(r.id, '', Color(r.colour), Size(BodyShape.frame.width * 2, BodyShape.frame.height * 2),
-            mouth: shape.mouth[r.eyes] ?? shape.mouth[2]!, recipe: r);
+            mouth: shape.mouth[r.eyes] ?? shape.mouth[2]!, mouthSize: shape.mouthSize[r.eyes] ?? const Size(128, 104), recipe: r);
 
   String get _faces => recipe == null ? 'assets/kids/beasties/$id' : 'assets/kids/maker/${recipe!.body}_${recipe!.eyes}';
   String get bodyAsset => recipe == null ? 'assets/kids/beasties/${id}_body.png' : 'made:${recipe!.shapeKey}';
@@ -34,6 +37,8 @@ class Beastie {
   String get neutralAsset => '${_faces}_neutral.png';
   /// Mouth wide open, eyes up: being fed a drawing to keep safe.
   String get openAsset => '${_faces}_open.png';
+  /// A face without its mouth (the app draws the mouth opening).
+  String eyesAsset(String face) => '${_faces}_${face}_eyes.png';
 
   /// Makes a built beastie ready to show (draws its body, once).
   static Future<Beastie?> prepare(BeastieRecipe r) async {
@@ -91,6 +96,10 @@ class Beastie {
             mouth: switch (b['mouth']) {
               [final num x, final num y] => Offset(x.toDouble(), y.toDouble()),
               _ => Offset((b['width'] as num) / 2, (b['height'] as num) * 0.25),
+            },
+            mouthSize: switch (b['mouthSize']) {
+              [final num w, final num h] => Size(w.toDouble(), h.toDouble()),
+              _ => const Size(128, 104),
             },
           ),
       ];
