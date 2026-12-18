@@ -48,6 +48,9 @@ void main() {
     final shapes = st.debugItems.whereType<ShapeItem>().toList();
     expect(shapes, hasLength(1));
     expect((shapes.single.kind, shapes.single.filled), (ShapeKind.star, true));
+    // Basic: no menu above the shape (forward, back, duplicate, delete)
+    expect(find.bySemanticsLabel('Bring forward'), findsNothing);
+    expect(find.bySemanticsLabel('Duplicate'), findsNothing);
   });
 
   testWidgets('the corner swipes away to a tab, and comes back', (tester) async {

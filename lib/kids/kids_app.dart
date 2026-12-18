@@ -160,7 +160,7 @@ class _KidsHomeState extends State<KidsHome> {
                         onHold: (b) => _make(b.recipe),
                       ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 30),
               // the exercises, two by two
               GridView.count(
                 crossAxisCount: 2,

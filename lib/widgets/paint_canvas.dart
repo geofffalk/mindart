@@ -767,6 +767,9 @@ class PaintCanvas extends StatefulWidget {
   /// Advanced: a selected shape can be slanted by handles midway along its
   /// edges.
   final bool allowSkew;
+  /// The buttons above a selected text or shape (forward, back, duplicate,
+  /// delete); Basic has none (user).
+  final bool itemActions;
 
   const PaintCanvas({
     super.key,
@@ -778,6 +781,7 @@ class PaintCanvas extends StatefulWidget {
     this.onHistoryChanged,
     this.allowRotation = false,
     this.allowSkew = false,
+    this.itemActions = true,
   });
 
   @override
@@ -1905,7 +1909,7 @@ class PaintCanvasState extends State<PaintCanvas> {
   /// (none while a text is being typed: its "Aa" button sits there).
   List<(Offset, ItemAction)> _actionButtons() {
     final row = _deleteButtonAt();
-    if (row == null || _editing) return const [];
+    if (row == null || _editing || !widget.itemActions) return const [];
     const gap = 40.0;
     final w = _canvasSize?.width ?? double.infinity;
     final n = ItemAction.values.length;

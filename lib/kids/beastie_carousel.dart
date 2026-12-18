@@ -47,6 +47,21 @@ class _BeastieCarouselState extends State<BeastieCarousel> with TickerProviderSt
   int get _n => widget.beasties.length + 1;
 
   @override
+  void initState() {
+    super.initState();
+    // a little nudge to one side and back, showing it can be swiped
+    Future.delayed(const Duration(milliseconds: 700), () {
+      if (!mounted || _turn.isAnimating) return;
+      final from = _turn.value;
+      _turn
+          .animateTo(from + 0.22, duration: const Duration(milliseconds: 360), curve: Curves.easeOut)
+          .then((_) {
+        if (mounted) _spinTo(from);
+      });
+    });
+  }
+
+  @override
   void didUpdateWidget(BeastieCarousel old) {
     super.didUpdateWidget(old);
     if (old.selected != widget.selected && !_turn.isAnimating && _place(_turn.value) != widget.selected) {
@@ -80,7 +95,7 @@ class _BeastieCarouselState extends State<BeastieCarousel> with TickerProviderSt
 
   void _settled() {
     if (!mounted) return;
-    _hop.forward(from: 0);
+    if ((_turn.value - _turn.value.roundToDouble()).abs() < 0.01 && _place(_turn.value) == _front) _hop.forward(from: 0);
     final i = _place(_turn.value);
     if (i < widget.beasties.length && i != widget.selected) widget.onSelect(i);
   }
@@ -115,13 +130,15 @@ class _BeastieCarouselState extends State<BeastieCarousel> with TickerProviderSt
               var o = (i - _turn.value) % _n;
               if (o > _n / 2) o -= _n;
               final ao = o.abs();
-              if (ao > 1.7) continue; // round the back: out of sight
+              if (ao > 2.6) continue; // round the back: out of sight
               final near = ao.clamp(0.0, 1.0);
               // cover-flow: the front one big in the middle, a neighbour
-              // each side smaller, turned a little away, fading past them
-              final x = o.sign * (w * 0.36 * near + w * 0.1 * (ao - near));
-              final s = 1 - 0.42 * near - 0.15 * (ao - near);
-              final fade = ao <= 1 ? 1 - 0.25 * near : (0.75 * (1.7 - ao) / 0.7).clamp(0.0, 1.0);
+              // each side smaller and turned a little away, and the next
+              // ones peeking in at the edges of the screen (so it's clear
+              // there's more to swipe to: user)
+              final x = o.sign * (w * 0.33 * near + w * 0.19 * (ao - near));
+              final s = 1 - 0.4 * near - 0.12 * (ao - near);
+              final fade = ao <= 1 ? 1 - 0.2 * near : (0.8 * (2.6 - ao) / 1.6).clamp(0.0, 1.0);
               final made = i < widget.beasties.length ? widget.beasties[i] : null;
               final front = ao < 0.05;
               // a little hop as one arrives at the front
@@ -158,7 +175,29 @@ class _BeastieCarouselState extends State<BeastieCarousel> with TickerProviderSt
               ));
             }
             items.sort((p, q) => p.$1.compareTo(q.$1));
-            return Stack(clipBehavior: Clip.none, children: [for (final (_, item) in items) item]);
+            final at = _place(_turn.value);
+            return Stack(clipBehavior: Clip.none, children: [
+              for (final (_, item) in items) item,
+              // where it is in the row: a dot for each
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: -14,
+                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  for (var i = 0; i < _n; i++)
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      margin: const EdgeInsets.symmetric(horizontal: 3),
+                      width: i == at ? 18 : 7,
+                      height: 7,
+                      decoration: BoxDecoration(
+                        color: i == at ? KidsColours.go : KidsColours.edge,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                ]),
+              ),
+            ]);
           },
         ),
       );

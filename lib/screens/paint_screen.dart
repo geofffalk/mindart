@@ -1511,6 +1511,7 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
                           onPickRecolour: _pickRecolour, // the lasso's Recolour
                           allowRotation: _advanced, // two fingers also turn the paper
                           allowSkew: _advanced, // slant handles on shapes
+                          itemActions: !_basic, // Basic: no menu above a shape (user)
                           // undo / redo buttons follow what can be undone
                           onHistoryChanged: () {
                             _changedSinceSave = true;
