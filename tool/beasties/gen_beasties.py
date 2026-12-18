@@ -36,8 +36,9 @@ def face(expr, L, R, m, k=1.0, er=13):
     def mouth(pts, teeth=()):
         out.append(('mouth', ([(m[0] + x*k, m[1] + y*k) for x, y in pts], [[(m[0] + x*k, m[1] + y*k) for x, y in t] for t in teeth])))
     fang = lambda x, y, up=True: [(x-5, y), (x, y + (-12 if up else 12)), (x+5, y)]
-    if expr == 'neutral':   # before any feeling is chosen: open eyes, no mouth
+    if expr == 'neutral':   # no feeling chosen (yet): open eyes, a short flat line of a mouth
         eye(L, er, er*0.95, (0, 0.1)); eye(R, er, er*0.95, (0, 0.1))
+        mouth([(-15, -2), (15, -2), (15, 2), (-15, 2)])
     elif expr == 'happy':
         eye(L, er, er*0.92, (0.3, -0.3), lid=0.2, tilt=1); eye(R, er, er*0.92, (0.3, -0.3), lid=0.2, tilt=-1)
         mouth([(-34, -8), (34, -8)] + list(reversed(arc(0, -8, 34, 24, 0.0, math.pi)))[1:-1], teeth=[fang(-18, 4), fang(18, 4)])

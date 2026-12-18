@@ -12,8 +12,8 @@ import 'kids_widgets.dart';
 /// Exercise 2, Where does it live? A body map of up to three feelings. For
 /// each in turn the child picks a feeling (each asked once; one already
 /// placed isn't offered again), the beastie's face shows it, and they
-/// scribble where it lives with any pen they choose, if anywhere. Felt-tips
-/// mix where they overlap. Then they can draw their map. Nothing is placed,
+/// scribble where it lives with any pen they choose, if anywhere. A new
+/// scribble covers what it goes over (user). Then they can draw their map. Nothing is placed,
 /// coloured or named for them.
 class WhereScreen extends StatefulWidget {
   final Beastie beastie;
@@ -111,7 +111,7 @@ class _WhereScreenState extends State<WhereScreen> {
       corner: Hero(
           tag: _heroTag,
           child: BeastieFigure(
-              beastie: widget.beastie, scribbles: _scribbles, mix: true)),
+              beastie: widget.beastie, scribbles: _scribbles)),
       onArrived: () {
         if (mounted) setState(() => _flyBack = false);
       },
@@ -157,7 +157,6 @@ class _WhereScreenState extends State<WhereScreen> {
                   beastie: widget.beastie,
                   feeling: null,
                   scribbles: _scribbles,
-                  mix: true,
                   drawing: _drawing!,
                   onFed: () => setState(() => _step = _Step.done),
                   onFeeding: () => setState(() => _feeding = true),
@@ -172,7 +171,6 @@ class _WhereScreenState extends State<WhereScreen> {
                     scribbles: _scribbles,
                     pen: _step == _Step.place ? _pen : null,
                     onScribble: () => setState(() {}),
-                    mix: true,
                   ),
                 ),
         ),

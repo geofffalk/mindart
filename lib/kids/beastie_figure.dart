@@ -347,7 +347,8 @@ class _BeastiePainter extends CustomPainter {
           ..strokeWidth = 16 * k * 2
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round
-          ..color = s.colour.withValues(alpha: 0.9)
+          // solid: a new scribble covers what it goes over (user)
+          ..color = s.colour
           // (in the scribbles' own layer: only scribbles mix, not the body)
           ..blendMode = mix ? BlendMode.multiply : BlendMode.srcOver;
         if (s.points.length == 1) {
@@ -362,15 +363,11 @@ class _BeastiePainter extends CustomPainter {
       canvas.restore();
     }
     _paintGlow(canvas, b, src);
-    // the face: cross-fading from the last feeling to this one
+    // the face. Changing feeling: the new face is drawn whole and the old
+    // one fades away over it, so the mouth never vanishes part way (user)
     final faceAlpha = face.clamp(0.0, 1.0);
     if (faceAlpha > 0) {
       final from = faceFrom, to = faceTo;
-      if (from != null && swap < 1) {
-        canvas.drawImageRect(from, src, fit, Paint()
-          ..color = Colors.white.withValues(alpha: faceAlpha * (1 - swap))
-          ..filterQuality = FilterQuality.medium);
-      }
       final open = mouthOpen.clamp(0.0, 1.0);
       final eyes = eyesTo;
       if (to != null) {
@@ -379,14 +376,19 @@ class _BeastiePainter extends CustomPainter {
         final own = eyes == null ? 1.0 : 1 - (open * 5).clamp(0.0, 1.0);
         if (eyes != null && own < 1) {
           canvas.drawImageRect(eyes, src, fit, Paint()
-            ..color = Colors.white.withValues(alpha: faceAlpha * (from == null ? 1 : swap))
+            ..color = Colors.white.withValues(alpha: faceAlpha)
             ..filterQuality = FilterQuality.medium);
         }
         if (own > 0) {
           canvas.drawImageRect(to, src, fit, Paint()
-            ..color = Colors.white.withValues(alpha: faceAlpha * own * (from == null ? 1 : swap))
+            ..color = Colors.white.withValues(alpha: faceAlpha * own)
             ..filterQuality = FilterQuality.medium);
         }
+      }
+      if (from != null && swap < 1) {
+        canvas.drawImageRect(from, src, fit, Paint()
+          ..color = Colors.white.withValues(alpha: faceAlpha * (1 - swap))
+          ..filterQuality = FilterQuality.medium);
       }
       if (open > 0.02) _paintMouth(canvas, b, src, open);
     }
