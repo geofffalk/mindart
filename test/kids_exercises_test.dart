@@ -211,11 +211,12 @@ void main() {
     await _done(tester);
   });
 
-  testWidgets('every kids screen fits a small phone (360 x 640)', (tester) async {
+  for (final (name, size) in const [('a small phone', Size(360, 640)), ('a tablet', Size(820, 1180)), ('a tablet on its side', Size(1180, 820)), ('a small tablet on its side', Size(1024, 700))]) {
+  testWidgets('every kids screen fits $name', (tester) async {
     SharedPreferences.setMockInitialValues({});
     Flavor.debugOverride = AppFlavor.kids;
     addTearDown(() => Flavor.debugOverride = null);
-    tester.view.physicalSize = const Size(360, 640);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     for (final screen in <Widget>[
@@ -243,6 +244,7 @@ void main() {
     expect(tester.takeException(), isNull);
     await _done(tester);
   });
+  }
 
   testWidgets('feeding the beastie: dropped short it slides back; in the mouth it is kept', (tester) async {
     final img = (await tester.runAsync(() async {

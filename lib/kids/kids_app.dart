@@ -133,6 +133,15 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
     if (mounted) setState(() => _made = made);
   }
 
+  // phones stay upright (on its side there's hardly any room for a beastie);
+  // tablets turn as they like
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final small = MediaQuery.sizeOf(context).shortestSide < 600;
+    SystemChrome.setPreferredOrientations(small ? const [DeviceOrientation.portraitUp] : DeviceOrientation.values);
+  }
+
   @override
   void dispose() {
     _idle.dispose();

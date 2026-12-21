@@ -3,12 +3,13 @@ taken by surprise, drawn for the icon: a crown of tall hair spikes, big eyes
 set high, raised eyebrows, a gasping mouth with fangs and a tongue, on a
 sunny ground.
 
-Writes android/app/src/kids/res/mipmap-*/ (legacy, adaptive background =
+Writes ios/Runner/Assets.xcassets/AppIcon-InnerBeasties.appiconset and
+android/app/src/kids/res/mipmap-*/ (legacy, adaptive background =
 the whole picture, monochrome = the face) and store/kids/icon-*.png.
 
 Run:  python3 tool/beasties/gen_kids_icon.py
 """
-import math, os, random
+import json, math, os, random
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -130,7 +131,18 @@ def main():
     os.makedirs(store, exist_ok=True)
     full.convert('RGB').save(os.path.join(store, 'icon-1024.png'))
     full.convert('RGB').resize((512, 512), Image.LANCZOS).save(os.path.join(store, 'icon-512.png'))
-    print('wrote the Inner Beasties icon (Android) and store/kids icons')
+    # iOS: every size, opaque (the system rounds the corners)
+    base = os.path.join(ROOT, 'ios/Runner/Assets.xcassets')
+    with open(os.path.join(base, 'AppIcon-InnerLands.appiconset/Contents.json')) as fh:
+        sizes = json.load(fh)
+    ios = os.path.join(base, 'AppIcon-InnerBeasties.appiconset')
+    os.makedirs(ios, exist_ok=True)
+    for i in sizes['images']:
+        px = round(float(i['size'].split('x')[0]) * int(i['scale'][0]))
+        full.convert('RGB').resize((px, px), Image.LANCZOS).save(os.path.join(ios, i['filename']))
+    with open(os.path.join(ios, 'Contents.json'), 'w') as fh:
+        json.dump(sizes, fh, indent=2)
+    print('wrote the Inner Beasties icon (Android, iOS) and store/kids icons')
 
 if __name__ == '__main__':
     main()

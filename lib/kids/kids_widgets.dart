@@ -104,8 +104,10 @@ class KidsStage extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-            child: SizedBox(
+            // (a tablet: no wider than a hand can take in)
+            child: Center(heightFactor: 1, child: SizedBox(
               height: controlsHeight,
+              width: 560,
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 260),
                 switchInCurve: Curves.easeOutCubic,
@@ -117,7 +119,7 @@ class KidsStage extends StatelessWidget {
                 ),
                 child: KeyedSubtree(key: ValueKey(controlsKey), child: controls),
               ),
-            ),
+            )),
           ),
         ]),
       ),
