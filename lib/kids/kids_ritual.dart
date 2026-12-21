@@ -322,6 +322,7 @@ Offset printUnder(Beastie b, Feeling feeling, double radius) {
   final eye = b.mouthSize.height / 2; // (the face is measured in these)
   final open = switch (feeling) {
     Feeling.happy => 1.08,
+    Feeling.excited => 1.4,
     Feeling.scared => 0.8,
     Feeling.cross || Feeling.sad => 0.56,
     _ => 0.34,

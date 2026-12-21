@@ -53,6 +53,9 @@ class _Part {
   final Beastie beastie;
   Offset at, speed = Offset.zero;
   double size = 0.2, shown = 0.02;
+  /// How stretched it is by moving: following its speed slowly, or it
+  /// flickered between round and stretched (user).
+  double stretch = 0;
   /// Taken out again: shrinking away.
   bool leaving = false;
   _Part(this.feeling, this.beastie, this.at);
@@ -144,6 +147,8 @@ class _HeadScreenState extends State<HeadScreen> with TickerProviderStateMixin {
     }
     for (final p in _parts) {
       p.shown += (p.size - p.shown) * math.min(1, dt * 9);
+      final to = p == _held ? 0.0 : (p.speed.distance * 0.22).clamp(0.0, 0.08);
+      p.stretch += (to - p.stretch) * math.min(1, dt * 5);
       if (p == _held && _step == _Step.charge) continue;
       if (_step != _Step.charge) p.speed -= p.at * 1.6 * dt;
       p.speed *= math.pow(0.12, dt).toDouble();
@@ -162,8 +167,9 @@ class _HeadScreenState extends State<HeadScreen> with TickerProviderStateMixin {
           final share = b.shown / (a.shown + b.shown);
           if (a != _held) a.at -= push * 2 * share * 0.5;
           if (b != _held) b.at += push * 2 * (1 - share) * 0.5;
-          a.speed -= push * 1.5;
-          b.speed += push * 1.5;
+          // (the finger alone moves the one it holds)
+          if (a != _held) a.speed -= push * 1.5;
+          if (b != _held) b.speed += push * 1.5;
         }
       }
       for (final p in _parts) {
@@ -482,8 +488,7 @@ class _HeadScreenState extends State<HeadScreen> with TickerProviderStateMixin {
   Widget _place(_Part p, Offset at, double r) {
     final near = _come.value;
     final it = p == _near;
-    // squashed by its own speed
-    final v = near > 0 ? 0.0 : (p.speed.distance * 0.35).clamp(0.0, 0.16);
+    final v = p.stretch * (1 - near);
     // the others step back and fade; the one listened to trembles at first,
     // stiller and stiller as it's heard, then just breathes
     final back = it ? 1.0 : 1 - 0.18 * near;
@@ -505,6 +510,7 @@ class _HeadScreenState extends State<HeadScreen> with TickerProviderStateMixin {
             angle: tremble.toDouble(),
             alignment: const Alignment(0, 0.8),
             child: Transform.scale(
+              key: ValueKey('stretch-${p.feeling.name}'),
               scaleX: back * breath * (1 - v),
               scaleY: back * breath * (1 + v),
               child: Stack(clipBehavior: Clip.none, children: [

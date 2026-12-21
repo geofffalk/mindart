@@ -1,8 +1,10 @@
 {
  "expressions": [
   "happy",
+  "excited",
   "calm",
   "sad",
+  "lonely",
   "worried",
   "cross",
   "scared"

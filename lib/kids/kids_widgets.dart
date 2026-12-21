@@ -131,15 +131,17 @@ class KidsStage extends StatelessWidget {
 /// it. (No colour is tied to any feeling.)
 const feelingEmoji = {
   Feeling.happy: '😀',
+  Feeling.excited: '🤩',
   Feeling.calm: '😌',
   Feeling.sad: '😢',
+  Feeling.lonely: '😔',
   Feeling.worried: '😟',
   Feeling.cross: '😠',
   Feeling.scared: '😨',
 };
 
 /// The feelings, each an emoji with its word under it, all alike, in an
-/// even grid of three by two that never reflows: one already placed leaves
+/// even grid of four by two that never reflows: one already placed leaves
 /// its place empty.
 class FeelingChips extends StatelessWidget {
   final Feeling? selected;
@@ -181,8 +183,16 @@ class FeelingChips extends StatelessWidget {
                     press: selected == f ? 0.8 : 0,
                     child: SizedBox(height: 64, width: double.infinity, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                       Text(feelingEmoji[f]!, style: const TextStyle(fontSize: 28, height: 1.1)),
-                      Text(f.name,
-                          style: kidsBody(14, colour: selected == f ? Colors.white : KidsColours.ink, weight: FontWeight.w700)),
+                      // (one line, a little smaller where it must be)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(f.name,
+                              maxLines: 1,
+                              style: kidsBody(14, colour: selected == f ? Colors.white : KidsColours.ink, weight: FontWeight.w700)),
+                        ),
+                      ),
                     ])),
                   ),
                   ),
@@ -193,8 +203,8 @@ class FeelingChips extends StatelessWidget {
         );
     final all = Feeling.values;
     return Column(mainAxisSize: MainAxisSize.min, children: [
-      Row(children: [for (final f in all.take(3)) chip(f)]),
-      Row(children: [for (final f in all.skip(3)) chip(f)]),
+      Row(children: [for (final f in all.take(4)) chip(f)]),
+      Row(children: [for (final f in all.skip(4)) chip(f)]),
     ]);
   }
 }

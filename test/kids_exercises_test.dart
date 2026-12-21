@@ -536,6 +536,25 @@ void main() {
     expect(
         find.descendant(of: find.byKey(const ValueKey('part-worried')), matching: find.byKey(const ValueKey('holding'))), findsOneWidget,
         reason: 'held up by the one it is from');
+    // dragged about, right into the other: neither flickers in shape
+    double shape(String f) {
+      final m = tester.widget<Transform>(find.byKey(ValueKey('stretch-$f'))).transform.storage;
+      return m[5] / m[0];
+    }
+
+    final move = await tester.startGesture(tester.getCenter(find.byKey(const ValueKey('part-worried'))));
+    var was = {for (final f in ['worried', 'cross']) f: shape(f)};
+    for (var i = 0; i < 90; i++) {
+      // (towards the other and back; a finger doesn't move every frame)
+      if (i % 3 != 2) await move.moveBy(Offset(0, i % 30 < 15 ? 5 : -5));
+      await tester.pump(const Duration(milliseconds: 16));
+      for (final f in ['worried', 'cross']) {
+        expect((shape(f) - was[f]!).abs(), lessThan(0.02), reason: '$f at frame $i');
+        was[f] = shape(f);
+      }
+    }
+    expect(shape('worried'), closeTo(1, 0.02), reason: 'the one held stays as it is');
+    await move.up();
     await tester.tap(find.text('Keep it in My book'));
     await pump(5);
     expect(find.text('All of them belong. Kept in My book.'), findsOneWidget);

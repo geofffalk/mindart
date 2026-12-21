@@ -134,7 +134,8 @@ class Beastie {
 
 /// The feelings a beastie can show. Words only: no colour is tied to a
 /// feeling (the child chooses any colours themselves).
-enum Feeling { happy, calm, sad, worried, cross, scared }
+/// In the order they're offered: two rows of four.
+enum Feeling { happy, excited, calm, sad, lonely, worried, cross, scared }
 
 /// Decoded images, kept for the session.
 class BeastieImages {

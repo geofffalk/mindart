@@ -13,6 +13,7 @@ Writes, for each beastie, <id>_body.png (white silhouette on transparent),
 teeth drawn in 'ink' black), and beasties.json (names, sizes, anchors).
 """
 import json, math, os, sys
+from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0, os.path.dirname(__file__))
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -21,7 +22,7 @@ import cast
 
 S, W, H = sil.S, sil.W, sil.H
 OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'assets', 'kids', 'beasties')
-EXPRESSIONS = ['happy', 'calm', 'sad', 'worried', 'cross', 'scared']
+EXPRESSIONS = ['happy', 'excited', 'calm', 'sad', 'lonely', 'worried', 'cross', 'scared']
 INK = (0, 0, 0, 0)          # lids, pupils, teeth: holes the body shows through
 WHITE = (255, 255, 255, 255)
 
@@ -66,6 +67,12 @@ def face(expr, L, R, m, k=1.0, er=13):
         eye(look=(0, 0.16), pupil=0.36, lid=0.3, tilt=0.3); brow(-0.32, 0.42, 0.04, 0.19); M('grit')
     elif expr == 'open':    # being fed (keeping a drawing safe): eyes up at it, mouth wide
         eye(look=(0, -0.5)); brow(0.2, 0, 0.45); M('gasp', 1.1)
+    elif expr == 'excited':  # eyes alight, the widest open smile
+        eye(1.04, 1.12, look=(0, -0.1), pupil=0.56); brow(0.36, 0, 0.5); M('yay')
+        for (x, y), side in eyes: out.append(('spark', (x, y, e)))
+    elif expr == 'lonely':   # looking off to one side for someone; a small closed mouth, no tear
+        eye(look=(0.95, -0.12), pupil=0.4, lid=0.16, tilt=-0.12); brow(-0.02, -0.3, 0.08, 0.12)
+        M('line', [(-0.3, 0.1), (0.02, -0.04), (0.36, 0.12)])
     elif expr == 'scared':
         # fear, not surprise (round brows and a dropped jaw are surprise): brows
         # up AND pinched together, the mouth stretched wide and down
@@ -84,6 +91,7 @@ def smooth(pts, n=16, closed=False):
 
 GASP = [(0, -0.98), (0.58, -0.9), (0.92, -0.42), (1.02, 0.24), (0.72, 0.8), (0, 0.98), (-0.72, 0.8), (-1.02, 0.24), (-0.92, -0.42), (-0.58, -0.9)]
 FRIGHT = [(0, -0.5), (0.55, -0.42), (1.02, -0.06), (1.26, 0.42), (1.06, 0.62), (0.52, 0.5), (0, 0.46), (-0.52, 0.5), (-1.06, 0.62), (-1.26, 0.42), (-1.02, -0.06), (-0.55, -0.42)]
+YAY = [(-1.2, -0.62), (-0.6, -0.5), (0, -0.46), (0.6, -0.5), (1.2, -0.62), (1.12, 0.2), (0.7, 0.86), (0, 1.08), (-0.7, 0.86), (-1.12, 0.2)]
 GRIN = [(-1.16, -0.5), (-0.6, -0.36), (0, -0.31), (0.6, -0.36), (1.16, -0.5), (1.02, 0.12), (0.6, 0.62), (0, 0.8), (-0.6, 0.62), (-1.02, 0.12)]
 
 def draw_face(feat, full=False):
@@ -148,6 +156,23 @@ def draw_face(feat, full=False):
                     fx = x + sx*u
                     q.polygon([((fx - u*0.2)*S, (y - u*0.6)*S), ((fx + u*0.2)*S, (y - u*0.6)*S), ((fx + u*0.03)*S, (y + u*0.1)*S), ((fx - u*0.03)*S, (y + u*0.1)*S)], fill=WHITE)
             cave(x, y + e*0.12, e, FRIGHT, 1.0, inside)
+        elif kind == 'spark':
+            x, y, e = args
+            for sx, sy, r in ((-0.2, -0.32, 0.26), (0.2, 0.14, 0.14)):
+                cx, cy = x + sx*e, y + sy*e
+                pts = []
+                for i in range(8):
+                    a = math.pi/4*i; q = r*e*(1 if i % 2 == 0 else 0.34)
+                    pts.append(((cx + q*math.sin(a))*S, (cy - q*math.cos(a))*S))
+                d.polygon(pts, fill=WHITE)
+        elif kind == 'yay':
+            x, y, e = args
+            def inside(q, u, y=y + e*0.1):
+                ell(q, x, y + u*1.0, u*0.72, u*0.6, TONGUE)
+                for sx in (-0.56, 0.56):
+                    fx = x + sx*u
+                    q.polygon([((fx - u*0.23)*S, (y - u*0.75)*S), ((fx + u*0.23)*S, (y - u*0.75)*S), ((fx + u*0.03)*S, (y + u*0.1)*S), ((fx - u*0.03)*S, (y + u*0.1)*S)], fill=WHITE)
+            cave(x, y + e*0.1, e, YAY, 1.12, inside)
         elif kind == 'grin':
             x, y, e = args
             def inside(q, u, y=y + e*0.08):
@@ -249,7 +274,20 @@ def body_eyes(sh, n):
     er = rx*0.28
     return [(cx - er*1.02, cy - ry*0.3, er), (cx + er*1.02, cy - ry*0.3, er)]
 
+def save_face(job):
+    """One face, and it without its mouth."""
+    path, e, L, R, m, k, er = job
+    feat = face(e, L, R, m, k, er=er / k)
+    draw_face(feat).save(f'{path}_{e}.png')
+    eyes_only(feat).save(f'{path}_{e}_eyes.png')
+
+def save_faces(jobs):
+    # (several at a time: there are a few hundred)
+    with ProcessPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) // 2)) as pool:
+        list(pool.map(save_face, jobs, chunksize=4))
+
 def maker():
+    jobs = []
     os.makedirs(MAKER, exist_ok=True)
     for f in os.listdir(MAKER):
         if f.endswith('.png'): os.remove(os.path.join(MAKER, f))
@@ -261,34 +299,30 @@ def maker():
             L = eyes[0][:2]; R = eyes[1][:2] if n == 2 else None
             er = eyes[0][2]; k = 1.0
             m = (sum(e[0] for e in eyes) / n, eyes[0][1] + er*(2.25 if n == 1 else 2.0))
-            for e in EXPRESSIONS + ['neutral', 'open']:
-                feat = face(e, L, R, m, k, er=er / k)
-                draw_face(feat).save(os.path.join(MAKER, f'{name}_{n}_{e}.png'))
-                eyes_only(feat).save(os.path.join(MAKER, f'{name}_{n}_{e}_eyes.png'))
+            jobs += [(os.path.join(MAKER, f'{name}_{n}'), e, L, R, m, k, er) for e in EXPRESSIONS + ['neutral', 'open']]
             entry[f'mouth{n}'] = [m[0]*2, (m[1] + 0.12*er)*2]
             entry[f'mouthSize{n}'] = mouth_size(er)
         meta[name] = entry
+    save_faces(jobs)
     with open(os.path.join(MAKER, 'maker.json'), 'w') as f:
         json.dump({'frame': [W, H], 'scale': 2, 'phases': PHASES, 'bodies': meta}, f, indent=1)
     print('wrote', len(meta), 'maker bodies to', os.path.normpath(MAKER))
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    meta = []
+    meta, jobs = [], []
     for f in os.listdir(OUT):
         if f.endswith('.png'): os.remove(os.path.join(OUT, f))   # the old cast goes
     for bid, name, mask, L, R, m, k, er, colour, arms, bobbles in bodies():
         mask_image(mask).save(os.path.join(OUT, f'{bid}_body.png'))
-        for e in EXPRESSIONS + ['neutral', 'open']:
-            feat = face(e, L, R, m, k, er=er / k)
-            draw_face(feat).save(os.path.join(OUT, f'{bid}_{e}.png'))
-            eyes_only(feat).save(os.path.join(OUT, f'{bid}_{e}_eyes.png'))
+        jobs += [(os.path.join(OUT, bid), e, L, R, m, k, er) for e in EXPRESSIONS + ['neutral', 'open']]
         meta.append({'id': bid, 'name': name, 'colour': colour, 'width': W*2, 'height': H*2,
                      # where its mouth opens (image pixels): drawings are posted in here,
                      # and how big it opens (the app draws the open mouth itself)
                      'mouth': [m[0]*2, (m[1] + 0.12*er)*2], 'mouthSize': mouth_size(er),
                      # its arms, in the frame: the app draws them
                      'arms': arms, **({'bobbles': bobbles} if bobbles else {})})
+    save_faces(jobs)
     with open(os.path.join(OUT, 'beasties.json'), 'w') as f:
         json.dump({'expressions': EXPRESSIONS, 'beasties': meta}, f, indent=1)
     print('wrote', len(meta), 'beasties to', os.path.normpath(OUT))

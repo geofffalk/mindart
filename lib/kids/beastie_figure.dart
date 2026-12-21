@@ -302,7 +302,12 @@ class _BeastieFigureState extends State<BeastieFigure> with TickerProviderStateM
               // breathing: a slow, slight rise and fall (and a little hop as
               // the face changes)
               breath: widget.idle ? 1 + 0.012 * math.sin(_now.inMilliseconds / 3200 * 2 * math.pi) : 1,
-              hop: _faceSwap.isAnimating ? math.sin(math.pi * _faceSwap.value) : 0,
+              // (excited, it can't keep still; it does for a pen)
+              hop: _faceSwap.isAnimating
+                  ? math.sin(math.pi * _faceSwap.value)
+                  : widget.feeling == Feeling.excited && widget.idle && !widget.still && widget.pen == null
+                      ? 0.8 * math.sin(_now.inMilliseconds / 640 * 2 * math.pi).abs()
+                      : 0,
               swap: _faceSwap.value,
               face: widget.face,
               scribbles: widget.scribbles,
@@ -523,8 +528,8 @@ class _BeastiePainter extends CustomPainter {
     } else {
       canvas.drawImageRect(b, src, fit, paint);
     }
-    // its hands on its head
-    if (pose.front) _drawArms(canvas, c, mask, from: 0.55);
+    // its hands on its head, or its arms round itself
+    if (pose.front case final from?) _drawArms(canvas, c, mask, from: from);
   }
 
   void _drawArms(Canvas canvas, Color c, bool mask, {double from = 0}) {

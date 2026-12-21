@@ -34,9 +34,10 @@ class ArmPose {
 /// Both arms, held: left then right.
 class ArmsPose {
   final ArmPose left, right;
-  /// The hands come in front of the body (else the arms are all behind it).
-  final bool front;
-  const ArmsPose(this.left, this.right, {this.front = false});
+  /// How far along the arms come round in front of the body (0..1; null:
+  /// they're all behind it).
+  final double? front;
+  const ArmsPose(this.left, this.right, {this.front});
   const ArmsPose.both(ArmPose p) : this(p, p);
 
   static ArmsPose lerp(ArmsPose a, ArmsPose b, double t) =>
@@ -44,7 +45,26 @@ class ArmsPose {
 
   /// How [b] holds its arms for [f].
   static ArmsPose held(Beastie b, Feeling? f) =>
-      f == Feeling.scared && b.arms.length > 1 ? ArmsPose._clutching(b) : of(f, rest: b.rest);
+      b.arms.length < 2
+          ? of(f, rest: b.rest)
+          : switch (f) {
+              Feeling.scared => ArmsPose._clutching(b),
+              Feeling.lonely => ArmsPose._hugging(b),
+              _ => of(f, rest: b.rest),
+            };
+
+  /// Wrapped round itself, under the mouth, one arm a little below the other
+  /// (user: what tells lonely from sad, more than the face).
+  factory ArmsPose._hugging(Beastie b) {
+    final eye = b.mouthSize.height / 4, mid = b.mouth.dx / 2;
+    ArmPose to(BeastieArm a, double drop) {
+      // (thick arms lower, clear of the mouth)
+      final y = b.mouth.dy / 2 + eye * 0.95 + (a.r0 - 7) * 1.1 + drop - a.at.dy, w = (a.at.dx - mid).abs();
+      return ArmPose(const Offset(34, 30), Offset(-w * 0.2, y + 14) / a.length, Offset(-w * 1.5, y) / a.length);
+    }
+
+    return ArmsPose(to(b.arms.first, 0), to(b.arms.last, eye * 0.5), front: 0.22);
+  }
 
   /// Hands pressed to the sides of the head, at the brows, elbows out (user:
   /// Home Alone; arms thrown up were too much, and the same as happy).
@@ -58,7 +78,7 @@ class ArmsPose {
       return ArmPose(const Offset(56, 26), hand + const Offset(52, 44), hand);
     }
 
-    return ArmsPose(to(b.arms.first), to(b.arms.last), front: true);
+    return ArmsPose(to(b.arms.first), to(b.arms.last), front: 0.55);
   }
 
   /// Holding something up in front: a hand to each side of it (the frame's
@@ -81,8 +101,10 @@ class ArmsPose {
   /// one the child has picked.
   static ArmsPose of(Feeling? f, {ArmsPose rest = ease}) => switch (f) {
         null => rest,
-        // flung up and wide
-        Feeling.happy => const ArmsPose.both(ArmPose(Offset(34, 6), Offset(58, -30), Offset(70, -84))),
+        // open wide
+        Feeling.happy => const ArmsPose.both(ArmPose(Offset(30, 14), Offset(58, 4), Offset(88, -30))),
+        // flung right up
+        Feeling.excited => const ArmsPose.both(ArmPose(Offset(34, 6), Offset(56, -36), Offset(58, -98))),
         // loose and open, low
         Feeling.calm => const ArmsPose.both(ArmPose(Offset(20, 14), Offset(36, 44), Offset(56, 66))),
         // drooping, close in
@@ -92,8 +114,8 @@ class ArmsPose {
             ArmPose(Offset(70, 30), Offset(66, 50), Offset(2, 62))),
         // hands on hips, elbows out
         Feeling.cross => const ArmsPose.both(ArmPose(Offset(92, 26), Offset(92, 34), Offset(0, 62))),
-        // (see [held]: it depends on the head)
-        Feeling.scared => rest,
+        // (see [held]: they depend on its face)
+        Feeling.scared || Feeling.lonely => rest,
       };
 }
 
