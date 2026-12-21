@@ -112,6 +112,7 @@ class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin
   Future<void> _draw() async {
     final img = await drawForExercise(
       context,
+      beastie: widget.beastie,
       exerciseId: WorryScreen.exerciseId,
       exerciseTitle: WorryScreen.title,
       session: _session,

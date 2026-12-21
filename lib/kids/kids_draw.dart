@@ -1,9 +1,12 @@
+import 'dart:convert';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/drawing_level.dart';
 import '../screens/paint_screen.dart';
+import 'beastie.dart';
 
 /// Opens the drawing screen (Basic, with Shapes) for an exercise, with
 /// [corner] (the beastie, in a Hero tagged [heroTag]) flying into the
@@ -19,6 +22,10 @@ Future<ui.Image?> drawForExercise(
   required String drawingName,
   Widget? corner,
   VoidCallback? onArrived,
+  /// Kept with the page in My book: whose drawing, and the first feeling
+  /// the child gave it (shown in the page's corner).
+  Beastie? beastie,
+  Feeling? feeling,
 }) async {
   final route = MaterialPageRoute<PaintResult>(
     builder: (_) => PaintScreen(
@@ -42,6 +49,7 @@ Future<ui.Image?> drawForExercise(
   final result = await pushed;
   final png = result != null && result.saved ? result.display : null;
   if (png == null) return null;
+  if (beastie != null) await KidsPageNote.save(session, KidsPageNote(beastie.id, feeling));
   final codec = await ui.instantiateImageCodec(png);
   return (await codec.getNextFrame()).image;
 }
@@ -59,4 +67,40 @@ class BeastieHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       active ? HeroMode(enabled: flyBack, child: Hero(tag: tag, child: child)) : KeyedSubtree(child: child);
+}
+
+/// What My book keeps beside a page: the beastie it was drawn with and the
+/// first feeling the child gave it (none for a worry).
+class KidsPageNote {
+  final String beastieId;
+  final Feeling? feeling;
+  const KidsPageNote(this.beastieId, this.feeling);
+
+  static const _key = 'kids_page_notes';
+
+  static Future<Map<String, dynamic>> _all() async {
+    final raw = (await SharedPreferences.getInstance()).getString(_key);
+    if (raw == null) return {};
+    try {
+      return jsonDecode(raw) as Map<String, dynamic>;
+    } catch (_) {
+      return {};
+    }
+  }
+
+  static Future<void> save(int session, KidsPageNote note) async {
+    final all = await _all();
+    all['$session'] = {'beastie': note.beastieId, if (note.feeling != null) 'feeling': note.feeling!.name};
+    await (await SharedPreferences.getInstance()).setString(_key, jsonEncode(all));
+  }
+
+  /// Every page's note, by session.
+  static Future<Map<int, KidsPageNote>> load() async => {
+        for (final MapEntry(:key, :value) in (await _all()).entries)
+          if (int.tryParse(key) case final int session)
+            session: KidsPageNote(
+              (value as Map)['beastie'] as String,
+              Feeling.values.asNameMap()[value['feeling']],
+            ),
+      };
 }

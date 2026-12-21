@@ -3,7 +3,11 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 import '../services/database_service.dart';
+import '../widgets/swipe_away_corner.dart';
+import 'beastie.dart';
+import 'beastie_figure.dart';
 import 'kids_app.dart';
+import 'kids_draw.dart';
 import 'kids_widgets.dart';
 
 /// One page of My book: a drawing, what it's of, and when.
@@ -221,30 +225,76 @@ class _PageCard extends StatelessWidget {
       );
 }
 
-class _PageView extends StatelessWidget {
+/// A page, large, with the beastie it was drawn with in the top corner
+/// wearing the first feeling the child gave it (as on the drawing screen);
+/// swiped away, the whole drawing shows.
+class _PageView extends StatefulWidget {
   final BookPage page;
   const _PageView({required this.page});
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        body: SafeArea(
-          child: Column(children: [
-            KidsTopBar(page.label),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(color: KidsColours.paper, borderRadius: BorderRadius.circular(24)),
-                  child: Center(child: Image.memory(page.image, fit: BoxFit.contain)),
+  State<_PageView> createState() => _PageViewState();
+}
+
+class _PageViewState extends State<_PageView> {
+  Beastie? _beastie;
+  Feeling? _feeling;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final note = (await KidsPageNote.load())[widget.page.sessionTime];
+    if (note == null) return;
+    final cast = [...await Beastie.load(), ...await Beastie.loadMade()];
+    final b = cast.where((b) => b.id == note.beastieId).firstOrNull;
+    if (b == null || !mounted) return; // (one since let go: no corner)
+    setState(() {
+      _beastie = b;
+      _feeling = note.feeling;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final page = widget.page, b = _beastie;
+    return Scaffold(
+      body: SafeArea(
+        child: Column(children: [
+          KidsTopBar(page.label),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: KidsColours.paper,
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: const [BoxShadow(color: KidsColours.edge, offset: Offset(0, 5))],
                 ),
+                clipBehavior: Clip.antiAlias,
+                child: Stack(children: [
+                  Positioned.fill(child: Center(child: Image.memory(page.image, fit: BoxFit.contain))),
+                  if (b != null)
+                    Positioned.fill(
+                      child: SwipeAwayCorner(
+                        key: const ValueKey('page-beastie'),
+                        child: BeastieFigure(beastie: b, feeling: _feeling),
+                      ),
+                    ),
+                ]),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 24),
-              child: Text(_MyBookScreenState.date(page.when), style: kidsBody(18, colour: KidsColours.soft)),
-            ),
-          ]),
-        ),
-      );
+          ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 24),
+            child: Text(_MyBookScreenState.date(page.when), style: kidsBody(18, colour: KidsColours.soft)),
+          ),
+        ]),
+      ),
+    );
+  }
 }

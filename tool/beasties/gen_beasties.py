@@ -63,10 +63,12 @@ def face(expr, L, R, m, k=1.0, er=13):
         out.append(('gape', (m[0], m[1] + 10*k, 30*k, 30*k)))
     elif expr == 'scared':
         eye(L, er*1.08, er*1.15, pupil=0.22); eye(R, er*1.08, er*1.15, pupil=0.22)
-        mouth(arc(0, 4, 13, 16, 0, 2*math.pi), teeth=[fang(-6, -10, False), fang(6, -11, False)])
+        # a small open "o": white rim, dark inside, two fangs hanging from the top
+        out.append(('omouth', (m[0], m[1] + 4*k, 13*k, 16*k)))
     return out
 
-def draw_face(feat):
+def draw_face(feat, full=False):
+    """The face layer (full: at the supersampled size, not resized)."""
     img = Image.new('RGBA', (W*S, H*S), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
     for kind, args in feat:
         if kind == 'eye':
@@ -81,6 +83,14 @@ def draw_face(feat):
             pts, teeth = args
             d.polygon([(x*S, y*S) for x, y in pts], fill=WHITE)
             for t in teeth: d.polygon([(x*S, y*S) for x, y in t], fill=INK)
+        elif kind == 'omouth':
+            cx, cy, rx, ry = args
+            d.ellipse([(cx-rx)*S, (cy-ry)*S, (cx+rx)*S, (cy+ry)*S], fill=WHITE)
+            d.ellipse([(cx-rx+4.5)*S, (cy-ry+4.5)*S, (cx+rx-4.5)*S, (cy+ry-4.5)*S], fill=INK)
+            top = cy - ry + 4.5
+            for fx in (-0.4, 0.4):
+                x = cx + fx*rx
+                d.polygon([((x-3.2)*S, (top-1)*S), ((x+3.2)*S, (top-1)*S), (x*S, (top+7)*S)], fill=WHITE)
         elif kind == 'gape':
             # a wide-open mouth: dark inside, white fangs at the top and bottom
             cx, cy, rx, ry = args
@@ -95,7 +105,7 @@ def draw_face(feat):
             x, y = args
             d.polygon([(x*S, (y-6)*S), ((x+5)*S, (y+4)*S), ((x-5)*S, (y+4)*S)], fill=(150, 215, 255, 255))
             d.ellipse([(x-5)*S, y*S, (x+5)*S, (y+9)*S], fill=(150, 215, 255, 255))
-    return img.resize((W*2, H*2), Image.LANCZOS)
+    return img if full else img.resize((W*2, H*2), Image.LANCZOS)
 
 def eyes_only(feat):
     """The face without its mouth: the eyes keep the feeling while the app

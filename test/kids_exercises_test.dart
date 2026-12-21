@@ -11,6 +11,7 @@ import 'package:mindart_flutter/kids/balloon_screen.dart';
 import 'package:mindart_flutter/kids/checkin_screen.dart';
 import 'package:mindart_flutter/kids/feed_beastie.dart';
 import 'package:mindart_flutter/kids/kids_app.dart';
+import 'package:mindart_flutter/kids/kids_draw.dart';
 import 'package:mindart_flutter/kids/kids_widgets.dart';
 import 'package:mindart_flutter/kids/maker_screen.dart';
 import 'package:mindart_flutter/kids/beastie.dart';
@@ -282,5 +283,14 @@ void main() {
     expect(find.text('My beastie today'), findsNothing);
     expect(await tester.runAsync(() => db.getSession(1000)), isNull);
     await _done(tester);
+  });
+
+  test('a page remembers its beastie and the first feeling (none for a worry)', () async {
+    SharedPreferences.setMockInitialValues({});
+    await KidsPageNote.save(100, const KidsPageNote('fuzz', Feeling.sad));
+    await KidsPageNote.save(200, const KidsPageNote('drip', null));
+    final notes = await KidsPageNote.load();
+    expect((notes[100]!.beastieId, notes[100]!.feeling), ('fuzz', Feeling.sad));
+    expect((notes[200]!.beastieId, notes[200]!.feeling), ('drip', null));
   });
 }

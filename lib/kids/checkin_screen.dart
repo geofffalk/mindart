@@ -79,6 +79,8 @@ class _CheckInScreenState extends State<CheckInScreen> {
   Future<void> _draw() async {
     final img = await drawForExercise(
       context,
+      beastie: widget.beastie,
+      feeling: _feeling,
       exerciseId: CheckInScreen.meditationId,
       exerciseTitle: 'Beastie check-in',
       session: _session,

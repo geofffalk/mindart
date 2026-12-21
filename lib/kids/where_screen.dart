@@ -110,6 +110,8 @@ class _WhereScreenState extends State<WhereScreen> {
   Future<void> _draw() async {
     final img = await drawForExercise(
       context,
+      beastie: widget.beastie,
+      feeling: _feelings.isEmpty ? null : _feelings.first,
       exerciseId: WhereScreen.exerciseId,
       exerciseTitle: WhereScreen.title,
       session: _session,
