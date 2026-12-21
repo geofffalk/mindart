@@ -41,9 +41,21 @@ class _WhereScreenState extends State<WhereScreen> with TickerProviderStateMixin
     if (mounted && _drawing != null) openMyBookWith(context, _session);
   });
 
+  /// Said at the end after some feelings (see [grownUpWords]).
+  String? _tell;
+
   void _finish() {
     setState(() => _step = _Step.done);
-    _ritual.finish();
+    final tell = grownUpWords(_feelings);
+    if (tell == null) {
+      _ritual.finish();
+      return;
+    }
+    // the last words a moment, then this, then stepping out
+    Future.delayed(const Duration(milliseconds: 1800), () {
+      if (mounted) setState(() => _tell = tell);
+    });
+    _ritual.finish(after: const Duration(milliseconds: 6000));
   }
 
   @override
@@ -162,9 +174,9 @@ class _WhereScreenState extends State<WhereScreen> with TickerProviderStateMixin
   String get _words => switch (_step) {
         _Step.pick => _feelings.isEmpty ? 'Pick a feeling you have today.' : 'Pick another feeling.',
         _Step.shows => 'You feel ${_now!.name}.',
-        _Step.place => 'Where does ${_now!.name} live in you? Scribble anywhere.',
+        _Step.place => 'Where does the ${_now!.name} feeling live in you? Scribble anywhere.',
         _Step.feed => 'Feed it to your beastie to keep it safe.',
-        _Step.done => _ritual.stepOutWords ?? (_drawing == null ? 'All done. Nice work.' : 'Yum! Kept safe in My book.'),
+        _Step.done => _ritual.stepOutWords ?? _tell ?? (_drawing == null ? 'All done. Nice work.' : 'Yum! Kept safe in My book.'),
       };
 
   @override
@@ -179,6 +191,7 @@ class _WhereScreenState extends State<WhereScreen> with TickerProviderStateMixin
       wiggle: _ritual.wiggle,
       title: WhereScreen.title,
       words: _words,
+      highlight: _now == null || (_step != _Step.shows && _step != _Step.place) ? null : (_now!.name, widget.beastie.colour),
       controlsKey: _step == _Step.done ? 'done ${_ritual.steppedOut}' : _feeding ? 'feeding' : _step,
       controls: _controls(),
       stage: Stack(children: [

@@ -38,9 +38,21 @@ class _CheckInScreenState extends State<CheckInScreen> with TickerProviderStateM
     if (mounted && _drawing != null) openMyBookWith(context, _session);
   });
 
+  /// Said at the end after some feelings (see [grownUpWords]).
+  String? _tell;
+
   void _finish() {
     setState(() => _step = _Step.done);
-    _ritual.finish();
+    final tell = grownUpWords([_feeling]);
+    if (tell == null) {
+      _ritual.finish();
+      return;
+    }
+    // the last words a moment, then this, then stepping out
+    Future.delayed(const Duration(milliseconds: 1800), () {
+      if (mounted) setState(() => _tell = tell);
+    });
+    _ritual.finish(after: const Duration(milliseconds: 6000));
   }
 
   @override
@@ -131,7 +143,7 @@ class _CheckInScreenState extends State<CheckInScreen> with TickerProviderStateM
         _Step.shows => 'You feel ${_feeling!.name}.',
         _Step.canvas => 'Where do you feel it? Scribble there, or anywhere.',
         _Step.feed => 'Feed it to your beastie to keep it safe.',
-        _Step.done => _ritual.stepOutWords ?? (_drawing == null ? 'All done. Nice work.' : 'Yum! Kept safe in My book.'),
+        _Step.done => _ritual.stepOutWords ?? _tell ?? (_drawing == null ? 'All done. Nice work.' : 'Yum! Kept safe in My book.'),
       };
 
   @override
@@ -144,6 +156,7 @@ class _CheckInScreenState extends State<CheckInScreen> with TickerProviderStateM
       wiggle: _ritual.wiggle,
       title: 'Beastie check-in',
       words: _words,
+      highlight: _feeling == null || _step != _Step.shows ? null : (_feeling!.name, widget.beastie.colour),
       controlsKey: _step == _Step.done ? 'done ${_ritual.steppedOut}' : _feeding ? 'feeding' : _step,
       controls: _controls(),
       stage: _step == _Step.feed || (_step == _Step.done && _drawing != null)

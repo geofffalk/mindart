@@ -12,6 +12,7 @@ import 'package:mindart_flutter/kids/checkin_screen.dart';
 import 'package:mindart_flutter/kids/choose_beastie.dart';
 import 'package:mindart_flutter/kids/feed_beastie.dart';
 import 'package:mindart_flutter/kids/head_screen.dart';
+import 'package:mindart_flutter/kids/kids_widgets.dart';
 import 'package:mindart_flutter/kids/kids_app.dart';
 import 'package:mindart_flutter/kids/kids_draw.dart';
 import 'package:mindart_flutter/kids/maker_screen.dart';
@@ -82,7 +83,7 @@ void main() {
       for (var i = 0; i < 25; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
-      expect(find.textContaining('Where does $feeling live in you?'), findsOneWidget);
+      expect(find.textContaining('Where does the $feeling feeling live in you?'), findsOneWidget);
       GestureDetector rubOut() => tester.widget<GestureDetector>(find.byKey(const ValueKey('rub-out')));
       expect(rubOut().onTap, isNull, reason: 'nothing of this feeling yet');
       if (scribble) {
@@ -511,7 +512,7 @@ void main() {
     final loud = size('worried');
     final finger = await tester.startGesture(a.center);
     await pump(5);
-    expect(find.text('What does worried want you to know?'), findsOneWidget);
+    expect(find.text('What does the worried one want you to know?'), findsOneWidget);
     // it comes nearer; lifting only pauses, and putting it back carries on
     await pump(10);
     expect(size('worried'), greaterThan(loud));
@@ -523,7 +524,7 @@ void main() {
     await pump(50);
     await again.up();
     await pump(30);
-    expect(find.text('You listened to worried. Draw what it told you.'), findsOneWidget);
+    expect(find.text('You listened to the worried one. Draw what it told you.'), findsOneWidget);
     expect(find.text('Draw it'), findsOneWidget);
     expect(size('worried'), closeTo(loud, 2), reason: 'it stays the size the child gave it');
     await pump(60);
@@ -560,6 +561,15 @@ void main() {
     expect(find.text('All of them belong. Kept in My book.'), findsOneWidget);
     await pump(8);
     expect(find.byKey(const ValueKey('holding')), findsNothing, reason: 'put down before the head is kept');
+    await pump(30);
+    expect(find.textContaining('grown-up'), findsNothing, reason: 'worried and cross: not said');
     await _done(tester);
+  });
+
+  test('after lonely, sad or scared, telling a grown-up is mentioned (once, the first of them)', () {
+    expect(grownUpWords([Feeling.happy, Feeling.cross]), isNull);
+    expect(grownUpWords([null]), isNull);
+    expect(grownUpWords([Feeling.worried, Feeling.scared]), 'Feeling scared? Telling a grown-up you trust can really help.');
+    expect(grownUpWords([Feeling.scared, Feeling.lonely]), startsWith('Feeling lonely?'));
   });
 }

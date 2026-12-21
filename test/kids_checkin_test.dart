@@ -37,7 +37,7 @@ void main() {
     Future<void> pump(int tenths, [Set<String>? seen]) async {
       for (var i = 0; i < tenths; i++) {
         await tester.pump(const Duration(milliseconds: 100));
-        seen?.addAll([for (final t in tester.widgetList<Text>(find.byType(Text))) t.data ?? '']);
+        seen?.addAll([for (final t in tester.widgetList<Text>(find.byType(Text))) t.data ?? t.textSpan?.toPlainText() ?? '']);
       }
     }
 

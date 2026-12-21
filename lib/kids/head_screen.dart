@@ -279,6 +279,7 @@ class _HeadScreenState extends State<HeadScreen> with TickerProviderStateMixin {
   }
 
   bool _drawn = false, _flyBack = true;
+  String? _tell;
   /// What was drawn, held up by the one it's from.
   ui.Image? _drawing;
   late final AnimationController _pin = AnimationController(vsync: this, duration: const Duration(milliseconds: 520));
@@ -301,7 +302,7 @@ class _HeadScreenState extends State<HeadScreen> with TickerProviderStateMixin {
         exerciseId: HeadScreen.exerciseId,
         exerciseTitle: HeadScreen.title,
         session: _session,
-        drawingName: 'What ${p.feeling.name} said',
+        drawingName: 'What I heard',
         beastie: p.beastie,
         feeling: p.feeling,
         corner: Hero(tag: 'head-$_session', child: CornerBeastie(beastie: p.beastie, feeling: p.feeling)),
@@ -320,6 +321,13 @@ class _HeadScreenState extends State<HeadScreen> with TickerProviderStateMixin {
     // it puts the picture down first: in My book the head sits on that very
     // drawing, so it isn't shown twice (user)
     if (_drawing != null) _pin.reverse();
+    // (after some feelings: telling someone helps; see [grownUpWords])
+    final tell = grownUpWords(_here.map((p) => p.feeling));
+    if (tell != null) {
+      Future.delayed(const Duration(milliseconds: 1800), () {
+        if (mounted) setState(() => _tell = tell);
+      });
+    }
     if (widget.cast != null) return;
     if (_drawing != null) await Future<void>.delayed(const Duration(milliseconds: 750)); // (its arms too)
     if (!mounted) return;
@@ -349,7 +357,7 @@ class _HeadScreenState extends State<HeadScreen> with TickerProviderStateMixin {
         drawing: png,
       );
     }
-    await Future<void>.delayed(const Duration(milliseconds: 1100));
+    await Future<void>.delayed(Duration(milliseconds: tell == null ? 1100 : 5200));
     if (mounted && png != null) openMyBookWith(context, session);
   }
 
@@ -362,13 +370,13 @@ class _HeadScreenState extends State<HeadScreen> with TickerProviderStateMixin {
           },
         _Step.loud => 'How loud is each one? Drag it bigger or smaller.',
         _Step.listen => _listen.isAnimating && _near != null
-            ? (_listen.value < 0.6 ? 'What does ${_near!.feeling.name} want you to know?' : 'Keep listening…')
+            ? (_listen.value < 0.6 ? 'What does the ${_near!.feeling.name} one want you to know?' : 'Keep listening…')
             : _listen.value > 0
                 ? 'Put your finger back to carry on.'
                 : "Who's loudest? Hold its fingerprint and listen.",
-        _Step.heard => 'You listened to ${_heard!.feeling.name}. Draw what it told you.',
+        _Step.heard => 'You listened to the ${_heard!.feeling.name} one. Draw what it told you.',
         _Step.charge => "You're in charge. Put them where you like.",
-        _Step.done => 'All of them belong. Kept in My book.',
+        _Step.done => _tell ?? 'All of them belong. Kept in My book.',
       };
 
   @override
@@ -377,6 +385,11 @@ class _HeadScreenState extends State<HeadScreen> with TickerProviderStateMixin {
         builder: (context, _) => KidsStage(
           title: HeadScreen.title,
           words: _words,
+          highlight: switch (_step) {
+            _Step.listen => _near == null ? null : (_near!.feeling.name, _near!.beastie.colour),
+            _Step.heard => _heard == null ? null : (_heard!.feeling.name, _heard!.beastie.colour),
+            _ => null,
+          },
           controlsKey: _step,
           stage: _head(),
           controls: switch (_step) {

@@ -38,6 +38,10 @@ class KidsStage extends StatelessWidget {
   final String title;
   final Widget stage;
   final String words;
+  /// A word in [words] shown in a colour: a feeling, in the colour of the
+  /// beastie it's about (never a colour of the feeling's own: no colour is
+  /// tied to a feeling).
+  final (String, Color)? highlight;
   /// The step's controls; [controlsKey] names the step (a change of key
   /// fades the old controls out and the new in).
   final Widget controls;
@@ -48,6 +52,7 @@ class KidsStage extends StatelessWidget {
     required this.title,
     required this.stage,
     required this.words,
+    this.highlight,
     required this.controls,
     required this.controlsKey,
     this.resizeForKeyboard = false,
@@ -65,7 +70,21 @@ class KidsStage extends StatelessWidget {
   final bool resizeForKeyboard;
 
   static const wordsHeight = 62.0;
-  static const controlsHeight = 162.0;
+  // (two rows of big feeling buttons: the beastie keeps about half)
+  static const controlsHeight = 188.0;
+
+  TextSpan _spoken() {
+    final h = highlight;
+    final at = h == null ? -1 : words.indexOf(h.$1);
+    if (h == null || at < 0) return TextSpan(text: words);
+    final c = HSLColor.fromColor(h.$2);
+    return TextSpan(children: [
+      TextSpan(text: words.substring(0, at)),
+      // (a little deeper than the beastie, to read well)
+      TextSpan(text: h.$1, style: TextStyle(color: c.withLightness((c.lightness * 0.85).clamp(0.2, 0.42)).toColor())),
+      TextSpan(text: words.substring(at + h.$1.length)),
+    ]);
+  }
 
   static Widget _fadeUp(Widget child, Animation<double> a) => FadeTransition(
         opacity: a,
@@ -96,7 +115,7 @@ class KidsStage extends StatelessWidget {
                 transitionBuilder: _fadeUp,
                 child: Center(
                   key: ValueKey(words),
-                  child: Text(words,
+                  child: Text.rich(_spoken(),
                       textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: kidsHeading(23)),
                 ),
               ),
@@ -140,6 +159,18 @@ const feelingEmoji = {
   Feeling.scared: '😨',
 };
 
+/// After these, at the end of an exercise, the app says once that telling
+/// someone helps (user; as the worry monster always does).
+const tenderFeelings = [Feeling.lonely, Feeling.sad, Feeling.scared];
+
+/// Those words, if any of [felt] calls for them.
+String? grownUpWords(Iterable<Feeling?> felt) {
+  for (final f in tenderFeelings) {
+    if (felt.contains(f)) return 'Feeling ${f.name}? Telling a grown-up you trust can really help.';
+  }
+  return null;
+}
+
 /// The feelings, each an emoji with its word under it, all alike, in an
 /// even grid of four by two that never reflows: one already placed leaves
 /// its place empty.
@@ -181,8 +212,8 @@ class FeelingChips extends StatelessWidget {
                     radius: 24,
                     depth: 6,
                     press: selected == f ? 0.8 : 0,
-                    child: SizedBox(height: 64, width: double.infinity, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      Text(feelingEmoji[f]!, style: const TextStyle(fontSize: 28, height: 1.1)),
+                    child: SizedBox(height: 78, width: double.infinity, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Text(feelingEmoji[f]!, style: const TextStyle(fontSize: 34, height: 1.1)),
                       // (one line, a little smaller where it must be)
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -190,7 +221,7 @@ class FeelingChips extends StatelessWidget {
                           fit: BoxFit.scaleDown,
                           child: Text(f.name,
                               maxLines: 1,
-                              style: kidsBody(14, colour: selected == f ? Colors.white : KidsColours.ink, weight: FontWeight.w700)),
+                              style: kidsBody(16, colour: selected == f ? Colors.white : KidsColours.ink, weight: FontWeight.w700)),
                         ),
                       ),
                     ])),
