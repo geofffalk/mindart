@@ -7,7 +7,9 @@ import 'beastie_figure.dart';
 import 'kids_app.dart';
 import 'feed_beastie.dart';
 import 'kids_draw.dart';
+import 'kids_ritual.dart';
 import 'kids_widgets.dart';
+import 'my_book_screen.dart';
 
 /// Exercise 2, Where does it live? A body map of up to three feelings. For
 /// each in turn the child picks a feeling (each asked once; one already
@@ -28,10 +30,28 @@ class WhereScreen extends StatefulWidget {
   State<WhereScreen> createState() => _WhereScreenState();
 }
 
-enum _Step { pick, shows, place, feed, done }
+enum _Step { become, pick, shows, place, feed, done }
 
-class _WhereScreenState extends State<WhereScreen> {
-  _Step _step = _Step.pick;
+class _WhereScreenState extends State<WhereScreen> with TickerProviderStateMixin {
+  _Step _step = _Step.become;
+  /// Becoming the beastie at the start, stepping back out at the end.
+  late final KidsRitual _ritual = KidsRitual(this, onBecome: () {
+    if (mounted) setState(() => _step = _Step.pick);
+  }, onSteppedOut: () {
+    // the drawing goes on into its place in My book, by itself (user)
+    if (mounted && _drawing != null) openMyBookWith(context, _session);
+  });
+
+  void _finish() {
+    setState(() => _step = _Step.done);
+    _ritual.finish();
+  }
+
+  @override
+  void dispose() {
+    _ritual.dispose();
+    super.dispose();
+  }
 
   /// The feelings in the order placed; the last is the one being placed.
   final _feelings = <Feeling>[];
@@ -52,17 +72,19 @@ class _WhereScreenState extends State<WhereScreen> {
 
   Feeling? get _now => _feelings.isEmpty ? null : _feelings.last;
 
-  /// The face: the feeling being placed now; once they're all placed, none
-  /// (no one feeling is made the main one).
+  /// The face: the feeling being placed now, kept while drawing, feeding and
+  /// at the end (user: never back to neutral); neutral only while another
+  /// feeling is being chosen.
   Feeling? get _face => switch (_step) {
-        _Step.shows || _Step.place => _now,
+        _Step.become => null,
         _Step.pick => _justPicked ? _now : null,
-        _ => null,
+        _ => _now,
       };
 
   @override
   void initState() {
     super.initState();
+    _ritual.startBecome();
     // a pen is in their hand from the start: the one they chose last time
     KidsPenMemory.load().then((c) {
       if (mounted) setState(() => _pen ??= c);
@@ -112,6 +134,7 @@ class _WhereScreenState extends State<WhereScreen> {
       context,
       beastie: widget.beastie,
       feeling: _feelings.isEmpty ? null : _feelings.first,
+      scribbles: _scribbles,
       exerciseId: WhereScreen.exerciseId,
       exerciseTitle: WhereScreen.title,
       session: _session,
@@ -119,7 +142,7 @@ class _WhereScreenState extends State<WhereScreen> {
       corner: Hero(
           tag: _heroTag,
           child: BeastieFigure(
-              beastie: widget.beastie, scribbles: _scribbles)),
+              beastie: widget.beastie, feeling: _now, scribbles: _scribbles)),
       onArrived: () {
         if (mounted) setState(() => _flyBack = false);
       },
@@ -128,32 +151,36 @@ class _WhereScreenState extends State<WhereScreen> {
     setState(() {
       _drawing = img;
       // kept: the child feeds it to their beastie to keep it safe
-      _step = img == null ? _Step.done : _Step.feed;
+      if (img != null) _step = _Step.feed;
     });
+    if (img == null) _finish();
   }
 
-  // The words, all in one place (to be voiced).
+  // The words, all in one place (to be voiced). The child is the beastie
+  // now: "you" (user).
   String get _words => switch (_step) {
-        _Step.pick => _feelings.isEmpty
-            ? 'Pick a feeling your beastie has today.'
-            : 'Pick another feeling.',
-        _Step.shows => 'Your beastie feels ${_now!.name}.',
-        _Step.place => 'Where does ${_now!.name} live? Scribble there, or anywhere.',
+        _Step.become => _ritual.becomeWords,
+        _Step.pick => _feelings.isEmpty ? 'Pick a feeling you have today.' : 'Pick another feeling.',
+        _Step.shows => 'You feel ${_now!.name}.',
+        _Step.place => 'Where does ${_now!.name} live in you? Scribble anywhere.',
         _Step.feed => 'Feed it to your beastie to keep it safe.',
-        _Step.done => _drawing == null
-            ? 'All done. Nice work.'
-            : 'Yum! Kept safe in My book.',
+        _Step.done => _ritual.stepOutWords ?? (_drawing == null ? 'All done. Nice work.' : 'Yum! Kept safe in My book.'),
       };
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      AnimatedBuilder(animation: _ritual.changes, builder: (context, _) => _stage(context));
+
+  Widget _stage(BuildContext context) {
     final showKey = _feelings.isNotEmpty &&
         (_step == _Step.feed || _step == _Step.done);
     final fed = _step == _Step.feed || (_step == _Step.done && _drawing != null);
     return KidsStage(
+      wiggle: _ritual.wiggle,
+      overlay: _step == _Step.become ? BecomePrint(ritual: _ritual, beastie: widget.beastie) : null,
       title: WhereScreen.title,
       words: _words,
-      controlsKey: _feeding ? 'feeding' : _step,
+      controlsKey: _step == _Step.done ? 'done ${_ritual.steppedOut}' : _feeding ? 'feeding' : _step,
       controls: _controls(),
       stage: Stack(children: [
         Positioned.fill(
@@ -161,10 +188,10 @@ class _WhereScreenState extends State<WhereScreen> {
               ? FeedBeastie(
                   key: _feedKey,
                   beastie: widget.beastie,
-                  feeling: null,
+                  feeling: _now,
                   scribbles: _scribbles,
                   drawing: _drawing!,
-                  onFed: () => setState(() => _step = _Step.done),
+                  onFed: _finish,
                   onFeeding: () => setState(() => _feeding = true),
                 )
               : BeastieHero(
@@ -174,6 +201,11 @@ class _WhereScreenState extends State<WhereScreen> {
                   child: BeastieFigure(
                     beastie: widget.beastie,
                     feeling: _face,
+                    belly: _step == _Step.become ? _ritual.belly : 0,
+                swell: _step == _Step.become ? _ritual.spring : 1,
+                touch: beastieTummy(widget.beastie),
+                touchSpread: _ritual.lit,
+                touchLight: _step == _Step.become ? _ritual.light : 0,
                     scribbles: _scribbles,
                     pen: _step == _Step.place ? _pen : null,
                     onScribble: () => setState(() {}),
@@ -201,6 +233,8 @@ class _WhereScreenState extends State<WhereScreen> {
 
   Widget _controls() {
     switch (_step) {
+      case _Step.become:
+        return RitualSkip(_ritual);
       case _Step.pick:
         final placed = _justPicked
             ? _feelings.sublist(0, _feelings.length - 1)
@@ -243,6 +277,8 @@ class _WhereScreenState extends State<WhereScreen> {
             : KidsButton(
                 label: 'Feed it', onTap: () => _feedKey.currentState?.feed());
       case _Step.done:
+        // (a drawing: on to My book by itself)
+        if (!_ritual.steppedOut || _drawing != null) return const SizedBox.shrink();
         return Align(
             alignment: Alignment.bottomCenter,
             child: KidsButton(label: 'Back home', onTap: () => Navigator.of(context).pop()));

@@ -28,7 +28,34 @@ void main() {
     const grit = Beastie('grit', 'Grit', Color(0xFF2E2B3A), Size(800, 1040));
     await tester.pumpWidget(const MaterialApp(home: CheckInScreen(beastie: grit)));
     await tester.pump();
-    expect(find.text('How is your beastie feeling right now?'), findsOneWidget);
+    // the child becomes the beastie first: a finger held on the print
+    const ask = 'Put your finger on the print to become your beastie.';
+    expect(find.text(ask), findsOneWidget);
+    Future<void> pump(int tenths, [Set<String>? seen]) async {
+      for (var i = 0; i < tenths; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+        seen?.addAll([for (final t in tester.widgetList<Text>(find.byType(Text))) t.data ?? '']);
+      }
+    }
+
+    // untouched, it waits
+    await pump(150);
+    expect(find.text(ask), findsOneWidget);
+    // lifted early it only pauses: no failing, no starting over
+    final print = tester.getCenter(find.byKey(const ValueKey('become-print')));
+    final first = await tester.startGesture(print);
+    await pump(30);
+    await first.up();
+    await pump(60);
+    expect(find.text('Put your finger back to carry on.'), findsOneWidget);
+    final seen = <String>{};
+    final second = await tester.startGesture(print);
+    await pump(100, seen);
+    await second.up();
+    await pump(12, seen);
+    expect(seen, containsAll(['Breathe in together…', 'And out…', 'Now you are your beastie.']));
+    // then, by itself, it asks the child about themselves
+    expect(find.text('How are you feeling right now?'), findsOneWidget);
     expect(find.textContaining('Grit'), findsNothing, reason: 'beasties have no names');
     // the feelings are words only: no pen or colour is offered yet
     expect(find.bySemanticsLabel('Pen'), findsNothing);
@@ -39,7 +66,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     // a moment to notice the feeling, then the pens come by themselves
-    expect(find.text('Your beastie feels worried.'), findsOneWidget);
+    expect(find.text('You feel worried.'), findsOneWidget);
     for (var i = 0; i < 25; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }

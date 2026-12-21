@@ -186,7 +186,7 @@ class _KidsHomeState extends State<KidsHome> {
                     title: WorryScreen.title,
                     icon: Icons.cloud_rounded,
                     minutes: 7,
-                    onTap: open((b) => WorryScreen(beastie: b)),
+                    onTap: open((_) => const WorryScreen()),
                   ),
                   _Exercise(
                     title: BalloonScreen.title,

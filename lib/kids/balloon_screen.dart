@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'beastie.dart';
 import 'beastie_figure.dart';
 import 'kids_app.dart';
+import 'kids_ritual.dart';
 import 'kids_widgets.dart';
 
 /// Exercise 4, Balloon belly: five slow breaths with the beastie. Its body
@@ -22,19 +23,39 @@ class BalloonScreen extends StatefulWidget {
   State<BalloonScreen> createState() => _BalloonScreenState();
 }
 
-enum _Step { start, breathing, done }
+enum _Step { become, breathing, done }
 
-class _BalloonScreenState extends State<BalloonScreen> with SingleTickerProviderStateMixin {
-  _Step _step = _Step.start;
+class _BalloonScreenState extends State<BalloonScreen> with TickerProviderStateMixin {
+  _Step _step = _Step.become;
+  /// Becoming the beastie (short: this is a breathing exercise already),
+  /// then the breaths begin by themselves; stepping back out at the end.
+  late final KidsRitual _ritual = KidsRitual(this, breaths: 0, onBecome: () {
+    if (mounted) _start();
+  });
+
+  @override
+  void initState() {
+    super.initState();
+    _ritual.startBecome();
+  }
+
+  void _again() {
+    setState(() => _step = _Step.become);
+    _ritual.startBecome();
+  }
+
   static const _count = Duration(seconds: 1);
   static final _breath = _count * (BalloonScreen.inCounts + BalloonScreen.outCounts);
   late final AnimationController _clock = AnimationController(vsync: this, duration: _breath * BalloonScreen.breaths)
     ..addStatusListener((s) {
-      if (s == AnimationStatus.completed && mounted) setState(() => _step = _Step.done);
+      if (s != AnimationStatus.completed || !mounted) return;
+      setState(() => _step = _Step.done);
+      _ritual.finish();
     });
 
   @override
   void dispose() {
+    _ritual.dispose();
     _clock.dispose();
     super.dispose();
   }
@@ -61,30 +82,40 @@ class _BalloonScreenState extends State<BalloonScreen> with SingleTickerProvider
 
   // The words, all in one place (to be voiced).
   String _words(bool inward) => switch (_step) {
-        _Step.start => "Let's breathe with your beastie. Its tummy fills up like a balloon, then lets the air out.",
+        _Step.become => _ritual.becomeWords,
         _Step.breathing => inward ? 'Breathe in…' : 'And out…',
-        _Step.done => 'Five balloon breaths. Nice work.',
+        _Step.done => _ritual.stepOutWords ?? 'Five balloon breaths. Nice work.',
       };
 
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: _clock,
+      animation: Listenable.merge([_clock, _ritual.changes]),
       builder: (context, _) {
         final now = _now;
         final breathing = _step == _Step.breathing;
         return KidsStage(
+          wiggle: _ritual.wiggle,
+          overlay: _step == _Step.become ? BecomePrint(ritual: _ritual, beastie: widget.beastie, heightFactor: 0.88) : null,
           title: BalloonScreen.title,
           words: _words(now.inward),
-          controlsKey: _step,
+          controlsKey: _step == _Step.done ? 'done ${_ritual.steppedOut}' : _step,
           stage: FractionallySizedBox(
             // room above it to grow into
             heightFactor: 0.88,
             alignment: Alignment.bottomCenter,
-            child: BeastieFigure(beastie: widget.beastie, belly: breathing ? now.full : 0, idle: !breathing),
+            child: BeastieFigure(
+              beastie: widget.beastie,
+              belly: breathing ? now.full : 0,
+              idle: !breathing,
+              swell: _step == _Step.become ? _ritual.spring : 1,
+              touch: beastieTummy(widget.beastie),
+              touchSpread: _ritual.lit,
+              touchLight: _step == _Step.become ? _ritual.light : 0,
+            ),
           ),
           controls: switch (_step) {
-            _Step.start => Align(alignment: Alignment.bottomCenter, child: KidsButton(label: 'Start', onTap: _start)),
+            _Step.become => RitualSkip(_ritual),
             // the count, big, and the breaths done
             _Step.breathing => Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                 AnimatedSwitcher(
@@ -96,11 +127,12 @@ class _BalloonScreenState extends State<BalloonScreen> with SingleTickerProvider
                 const SizedBox(height: 10),
                 _dots(now.breath),
               ]),
+            _Step.done when !_ritual.steppedOut => const SizedBox.shrink(),
             _Step.done => Column(mainAxisAlignment: MainAxisAlignment.end, children: [
                 _dots(BalloonScreen.breaths),
                 const SizedBox(height: 18),
                 Row(children: [
-                  Expanded(child: KidsButton(label: 'Again', quiet: true, onTap: _start)),
+                  Expanded(child: KidsButton(label: 'Again', quiet: true, onTap: _again)),
                   const SizedBox(width: 12),
                   Expanded(child: KidsButton(label: 'Back home', onTap: () => Navigator.of(context).pop())),
                 ]),

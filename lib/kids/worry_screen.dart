@@ -2,28 +2,27 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../services/database_service.dart';
-import 'beastie.dart';
-import 'beastie_figure.dart';
 import 'kids_app.dart';
 import 'kids_draw.dart';
 import 'kids_widgets.dart';
 
 /// Exercise 3, My worry monster (externalising, as in narrative therapy):
-/// the child draws the worry as its own monster, outside themselves; can
-/// give it a name of their own (or skip); shows how big it is; breathes it
-/// smaller, one out-breath at a time; then lets it go, as they choose:
-/// their beastie gobbles it up, or it floats away in a bubble. Ends with
-/// the trusted grown-up line.
+/// only the child and their worry, no beastie (user: the beastie stands for
+/// the child's own body, and here the worry is what's NOT them; a third
+/// creature confused who was who). They draw the worry as its own monster,
+/// can give it a name of their own, show how big it is, blow it smaller
+/// themselves, one out-breath at a time, then let it go as they choose: it
+/// pops, or floats away in a bubble. Ends with the trusted grown-up line.
 class WorryScreen extends StatefulWidget {
-  final Beastie beastie;
   /// Tests: starts with this drawing (at the naming step).
   final ui.Image? debugWorry;
   /// Opens straight into drawing the worry (tests of the start screen: off).
   final bool startDrawing;
   const WorryScreen(
-      {super.key, required this.beastie, @visibleForTesting this.debugWorry, @visibleForTesting this.startDrawing = true});
+      {super.key, @visibleForTesting this.debugWorry, @visibleForTesting this.startDrawing = true});
 
   static const exerciseId = 1003;
   static const title = 'My worry monster';
@@ -36,10 +35,11 @@ class WorryScreen extends StatefulWidget {
 
 enum _Step { start, size, breathe, letGo, going, done }
 
-enum _Way { gobble, float }
+enum _Way { pop, float }
 
 class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin {
   _Step _step = _Step.start;
+  bool _opened = false;
   ui.Image? _worry;
   final _name = TextEditingController();
   String get _called => _name.text.trim();
@@ -49,6 +49,8 @@ class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin
   double _sizeBefore = 0.7;
   final int _session = DateTime.now().millisecondsSinceEpoch;
   _Way? _way;
+  /// When it pops, as a share of its going.
+  static const _popAt = 0.16;
 
   static const _count = Duration(seconds: 1);
   late final AnimationController _breath = AnimationController(
@@ -65,10 +67,11 @@ class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin
       _worry = widget.debugWorry;
       _step = _Step.size;
     } else if (widget.startDrawing) {
-      // straight into drawing the worry (user: fewer taps); closed without
-      // a drawing, the start's Draw it is there
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _draw();
+      // time to take in what to draw, then the paper opens by itself (user:
+      // fewer taps), or at once with Draw it; closed without a drawing, Draw
+      // it is there
+      Future.delayed(const Duration(milliseconds: 3000), () {
+        if (mounted && !_opened) _draw();
       });
     }
     _breath.addStatusListener((s) {
@@ -89,7 +92,8 @@ class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin
       if (out > 0) _size = math.max(0.15, _sizeBefore * (1 - 0.25 * Curves.easeInOut.transform(out)));
     });
     _go.addStatusListener((s) {
-      if (s == AnimationStatus.completed && mounted) setState(() => _step = _Step.done);
+      if (s != AnimationStatus.completed || !mounted) return;
+      setState(() => _step = _Step.done);
     });
   }
 
@@ -110,9 +114,9 @@ class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin
       : math.min(WorryScreen.outCounts, (_breathT - WorryScreen.inCounts).floor() + 1);
 
   Future<void> _draw() async {
+    _opened = true;
     final img = await drawForExercise(
       context,
-      beastie: widget.beastie,
       exerciseId: WorryScreen.exerciseId,
       exerciseTitle: WorryScreen.title,
       session: _session,
@@ -135,6 +139,9 @@ class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin
   }
 
   void _letGo(_Way way) {
+    if (_step != _Step.letGo) return;
+    HapticFeedback.mediumImpact();
+    _go.duration = Duration(milliseconds: way == _Way.pop ? 1600 : 3200);
     setState(() {
       _way = way;
       _step = _Step.going;
@@ -148,9 +155,9 @@ class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin
   String get _words => switch (_step) {
         _Step.start => 'Is something worrying you? Draw it as its own monster.',
         _Step.size => 'How big is $_it? Drag up or down.',
-        _Step.breathe => _breathingIn ? 'Breathe in…' : 'And blow it smaller…',
+        _Step.breathe => _breathingIn ? 'Breathe in…' : 'Now blow it smaller…',
         _Step.letGo => 'Ready to let $_it go?',
-        _Step.going => _way == _Way.gobble ? 'Gobble gobble…' : 'Off it floats…',
+        _Step.going => _way == _Way.pop ? 'Pop!' : 'Off it floats…',
         _Step.done => 'Gone. Telling a grown-up you trust can really help.',
       };
 
@@ -169,13 +176,12 @@ class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin
     );
   }
 
-  /// The worry on its paper, the beastie when it's time to let go, and
-  /// the count while breathing.
+  /// The worry on its paper; the child's breath, at the foot of the screen
+  /// where they are, and the count while breathing.
   Widget _stage() {
     final worry = _worry;
-    if (worry == null) {
-      return const Center(child: Icon(Icons.edit_rounded, size: 96, color: Color(0x331C1B22)));
-    }
+    // nothing that suggests what a worry looks like (user: never a monster)
+    if (worry == null) return const Center(child: _UnknownWorry());
     return LayoutBuilder(builder: (context, box) {
       final area = box.biggest;
       return GestureDetector(
@@ -186,73 +192,50 @@ class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin
         child: AnimatedBuilder(
           animation: Listenable.merge([_breath, _go]),
           builder: (context, _) {
-            final letting = _step == _Step.letGo || _step == _Step.going || (_step == _Step.done && _way != null);
-            // breathing it smaller: the child's beastie blows at it (user)
-            final blowing = _step == _Step.breathe;
-            final withBeastie = letting || blowing;
             final t = _go.value;
-            // the worry takes most of the screen; the beastie comes up into
-            // the bottom corner (user)
-            final beastieBox = Rect.fromLTWH(area.width * 0.64, area.height * 0.6, area.width * 0.36, area.height * 0.4);
-            final bs = widget.beastie.size;
-            final bk = math.min(beastieBox.width / bs.width, beastieBox.height / bs.height);
-            final bfit = Rect.fromCenter(center: beastieBox.center, width: bs.width * bk, height: bs.height * bk);
-            final mouth = bfit.topLeft + widget.beastie.mouth * bk;
-            var centre = withBeastie ? Offset(area.width * 0.42, area.height * 0.4) : area.center(Offset.zero);
-            // (with the beastie there a little smaller, still in proportion)
-            var side = math.min(area.width, area.height) * _size * (withBeastie ? 0.8 : 1);
-            var opacity = 1.0, turn = 0.0, bubble = 0.0;
-            var swell = 1.0, open = 0.0, belly = 0.0, blow = 0.0;
+            final gone = _step == _Step.going || _step == _Step.done;
+            var centre = area.center(Offset.zero);
+            var side = math.min(area.width, area.height) * _size;
+            var opacity = 1.0, turn = 0.0, bubble = 0.0, breath = 0.0;
             if (_step == _Step.breathe) {
-              // in: its belly fills; out: lips pursed, it blows, the worry
-              // wobbles as the wind hits it
-              belly = _breathingIn ? Curves.easeInOut.transform((_breathT / WorryScreen.inCounts).clamp(0.0, 1.0)) : 1 - Curves.easeInOut.transform(_breathOut);
-              blow = _breathingIn ? 0 : 1 - _breathOut * 0.4;
-              if (!_breathingIn) turn = math.sin(_breathT * 18) * 0.06 * (1 - _breathOut);
-            }
-            if (_step == _Step.going || _step == _Step.done) {
-              if (_way == _Way.gobble) {
-                // flies into the beastie's mouth, spinning smaller; a happy wobble
-                final fly = Curves.easeInCubic.transform((t / 0.55).clamp(0.0, 1.0));
-                // the mouth opens as it comes, then chomps and closes
-                open = t < 0.5
-                    ? Curves.easeOut.transform((t / 0.3).clamp(0.0, 1.0))
-                    : (0.5 + 0.5 * math.cos((t - 0.5) / 0.3 * math.pi * 3)) * (1 - ((t - 0.5) / 0.3).clamp(0.0, 1.0));
-                centre = Offset.lerp(centre, mouth, fly)!;
-                side *= 1 - fly;
-                turn = fly * math.pi * 1.5;
-                opacity = 1 - ((t - 0.5) / 0.08).clamp(0.0, 1.0);
-                final wobble = ((t - 0.55) / 0.45).clamp(0.0, 1.0);
-                swell = 1 + 0.07 * math.sin(wobble * math.pi * 3) * (1 - wobble);
-              } else {
-                // a bubble forms round it, then it drifts up and away
-                bubble = Curves.easeOut.transform((t / 0.25).clamp(0.0, 1.0));
-                final rise = Curves.easeIn.transform(((t - 0.2) / 0.8).clamp(0.0, 1.0));
-                centre = centre.translate(math.sin(rise * math.pi * 3) * area.width * 0.08, -rise * (area.height * 0.22 + side * 1.4));
-                opacity = 1 - ((t - 0.7) / 0.3).clamp(0.0, 1.0);
+              // in: the child's breath fills, at the foot of the screen; out:
+              // it blows up at the worry, which wobbles as the wind hits it
+              breath = _breathingIn
+                  ? Curves.easeInOut.transform((_breathT / WorryScreen.inCounts).clamp(0.0, 1.0))
+                  : 1 - Curves.easeInOut.transform(_breathOut);
+              if (!_breathingIn) {
+                turn = math.sin(_breathT * 18) * 0.06 * (1 - _breathOut);
+                centre = centre.translate(0, -10 * math.sin(math.pi * _breathOut));
               }
+            }
+            if (gone && _way == _Way.pop) {
+              // it swells a moment, then pops
+              side *= 1 + 0.3 * Curves.easeOut.transform((t / _popAt).clamp(0.0, 1.0));
+              if (t >= _popAt) opacity = 0;
+            } else if (gone) {
+              // a bubble forms round it, then it drifts up and away
+              bubble = Curves.easeOut.transform((t / 0.25).clamp(0.0, 1.0));
+              final rise = Curves.easeIn.transform(((t - 0.2) / 0.8).clamp(0.0, 1.0));
+              centre = centre.translate(
+                  math.sin(rise * math.pi * 3) * area.width * 0.08, -rise * (area.height * 0.5 + side * 1.4));
+              opacity = 1 - ((t - 0.7) / 0.3).clamp(0.0, 1.0);
             }
             final aspect = worry.width / worry.height;
             final w = aspect >= 1 ? side : side * aspect, h = aspect >= 1 ? side / aspect : side;
             return Stack(clipBehavior: Clip.none, children: [
-              if (withBeastie)
-                Positioned.fromRect(
-                  rect: beastieBox,
-                  child: TweenAnimationBuilder<double>(
-                    tween: Tween(begin: 1, end: 0),
-                    duration: const Duration(milliseconds: 600),
-                    curve: Curves.easeOutBack,
-                    builder: (context, v, child) => Transform.translate(offset: Offset(0, v * area.height * 0.5), child: child),
-                    child: BeastieFigure(
-                        beastie: widget.beastie, swell: swell, mouthOpen: open, belly: belly, blow: blow, idle: !blowing),
-                  ),
-                ),
-              // the wind from its mouth to the worry
-              if (blow > 0)
+              // the child's own breath, and its wind up to the worry
+              if (_step == _Step.breathe)
                 Positioned.fill(
                   child: IgnorePointer(
-                    child: CustomPaint(painter: _WindPainter(mouth, centre, _breathT, _breathOut)),
+                    child: CustomPaint(
+                      key: const ValueKey('own-breath'),
+                      painter: _BreathPainter(breath, centre, _breathT, _breathingIn ? null : _breathOut),
+                    ),
                   ),
+                ),
+              if (gone && _way == _Way.pop && t >= _popAt && t < 1)
+                Positioned.fill(
+                  child: CustomPaint(painter: _PopPainter(centre, side, (t - _popAt) / (1 - _popAt))),
                 ),
               if (opacity > 0 && side > 1)
                 Positioned(
@@ -264,14 +247,18 @@ class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin
                     opacity: opacity,
                     child: Transform.rotate(
                       angle: turn,
-                      child: CustomPaint(
-                        key: const ValueKey('worry'),
-                        painter: _WorryPainter(worry, bubble),
+                      child: GestureDetector(
+                        // ready to go: a tap on it pops it too
+                        onTap: _step == _Step.letGo ? () => _letGo(_Way.pop) : null,
+                        child: CustomPaint(
+                          key: const ValueKey('worry'),
+                          painter: _WorryPainter(worry, bubble),
+                        ),
                       ),
                     ),
                   ),
                 ),
-              if (_called.isNotEmpty && !withBeastie)
+              if (_called.isNotEmpty && !gone)
                 Positioned(
                   left: 0,
                   right: 0,
@@ -341,7 +328,7 @@ class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin
               child: Text('One more breath', style: kidsBody(17, colour: KidsColours.soft, weight: FontWeight.w700)),
             ),
           Row(children: [
-            Expanded(child: KidsButton(label: 'Gobble it up', onTap: () => _letGo(_Way.gobble))),
+            Expanded(child: KidsButton(label: 'Pop it', onTap: () => _letGo(_Way.pop))),
             const SizedBox(width: 12),
             Expanded(child: KidsButton(label: 'Float it away', onTap: () => _letGo(_Way.float))),
           ]),
@@ -354,8 +341,159 @@ class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin
   }
 }
 
-/// The beastie's breath: soft streams of wind curling from its mouth up to
-/// the worry, flowing along as it blows, thinning as the breath runs out.
+/// A worry not drawn yet: only a pair of worried eyes, glancing about, and a
+/// question mark under them. No body and no shape: what it looks like is
+/// the child's.
+class _UnknownWorry extends StatefulWidget {
+  const _UnknownWorry();
+
+  @override
+  State<_UnknownWorry> createState() => _UnknownWorryState();
+}
+
+class _UnknownWorryState extends State<_UnknownWorry> with SingleTickerProviderStateMixin {
+  late final AnimationController _t = AnimationController(vsync: this, duration: const Duration(seconds: 5))..repeat();
+
+  @override
+  void dispose() {
+    _t.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+        child: AnimatedBuilder(
+          animation: _t,
+          builder: (context, _) {
+            final s = math.sin(_t.value * 2 * math.pi);
+            return Column(mainAxisSize: MainAxisSize.min, children: [
+              CustomPaint(key: const ValueKey('unknown-worry'), size: const Size(230, 120), painter: _WorriedEyes(_t.value)),
+              Transform.translate(
+                offset: Offset(0, 4 * s),
+                child: Transform.rotate(angle: 0.05 * s, child: Text('?', style: kidsHeading(150))),
+              ),
+            ]);
+          },
+        ),
+      );
+}
+
+class _WorriedEyes extends CustomPainter {
+  final double t;
+  _WorriedEyes(this.t);
+
+  /// Where they look, moving on in quick glances (a share of the eye).
+  static const _looks = [(0.0, Offset(-0.45, 0.1)), (0.3, Offset(0.45, 0.15)), (0.55, Offset(0.1, -0.05)), (0.8, Offset(-0.45, 0.1))];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    var look = _looks.first.$2;
+    for (final (i, (at, to)) in _looks.indexed) {
+      if (t < at) break;
+      final from = i == 0 ? to : _looks[i - 1].$2;
+      look = Offset.lerp(from, to, Curves.easeOutCubic.transform(((t - at) / 0.05).clamp(0.0, 1.0)))!;
+    }
+    // a blink
+    final b = ((t - 0.45) / 0.05).clamp(0.0, 1.0);
+    final shut = math.sin(math.pi * b);
+    const r = 46.0;
+    final ink = Paint()
+      ..color = KidsColours.ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 7
+      ..strokeCap = StrokeCap.round;
+    for (final side in [-1.0, 1.0]) {
+      final c = Offset(size.width / 2 + side * 57, size.height / 2 + 6);
+      // the lid: high at the inside, drooping outside (worried)
+      Offset lid(double x) => c + Offset(x * r * 1.12, -r * 0.42 + side * x * r * 0.34 + shut * r * 1.05);
+      canvas.save();
+      canvas.clipPath(Path()
+        ..addPolygon([lid(-1), lid(1), c + const Offset(r * 1.3, r * 1.3), c + const Offset(-r * 1.3, r * 1.3)], true));
+      canvas.drawCircle(c, r, Paint()..color = Colors.white);
+      canvas.drawCircle(c + look * r, r * 0.3, Paint()..color = KidsColours.ink);
+      canvas.drawCircle(c, r, ink);
+      canvas.restore();
+      canvas.drawLine(lid(-0.86), lid(0.86), ink);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_WorriedEyes old) => old.t != t;
+}
+
+/// The child's own breath, where they are: a soft dome at the foot of the
+/// screen, filling as they breathe in and emptying as they blow, the wind
+/// ([out] 0..1; null: breathing in) streaming from it up to the worry.
+class _BreathPainter extends CustomPainter {
+  final double full;
+  final Offset worry;
+  final double time;
+  final double? out;
+  _BreathPainter(this.full, this.worry, this.time, this.out);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = size.width * (0.16 + 0.3 * full);
+    final c = Offset(size.width / 2, size.height + size.width * 0.1);
+    canvas.drawCircle(
+        c,
+        r,
+        Paint()
+          ..shader = const RadialGradient(colors: [Color(0xE08FC0F0), Color(0x998FC0F0), Color(0x008FC0F0)], stops: [0, 0.7, 1])
+              .createShader(Rect.fromCircle(center: c, radius: r)));
+    final o = out;
+    if (o != null) _WindPainter(Offset(c.dx, size.height - 6), worry, time, o).paint(canvas, size);
+  }
+
+  @override
+  bool shouldRepaint(_BreathPainter old) => true;
+}
+
+/// The worry popping: a ring, and bits of its paper and stars flying out.
+class _PopPainter extends CustomPainter {
+  final Offset centre;
+  final double side, t;
+  _PopPainter(this.centre, this.side, this.t);
+
+  static final _rnd = math.Random(3);
+  static final _bits = [
+    for (var i = 0; i < 44; i++)
+      (i / 44 * 2 * math.pi + 0.25 * _rnd.nextDouble(), 0.4 + 0.6 * _rnd.nextDouble(), _rnd.nextDouble(), 5 + 9 * _rnd.nextDouble())
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final e = Curves.easeOutQuart.transform(t);
+    if (t < 0.5) {
+      canvas.drawCircle(
+          centre,
+          side * 0.4 + size.width * 0.45 * e,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 14 * (1 - t * 2) + 1
+            ..color = KidsColours.go.withValues(alpha: 0.7 * (1 - t * 2)));
+    }
+    for (final (i, (angle, speed, spin, r)) in _bits.indexed) {
+      final at = centre +
+          Offset(math.cos(angle), math.sin(angle)) * (side * 0.3 + size.width * 0.6 * speed * e) +
+          Offset(0, 130 * t * t);
+      canvas.save();
+      canvas.translate(at.dx, at.dy);
+      canvas.rotate(spin * 6 + 5 * e);
+      final colour = (i.isEven ? Colors.white : kidsPens[i ~/ 2 % kidsPens.length]);
+      canvas.drawRRect(
+          RRect.fromRectAndRadius(Rect.fromCenter(center: Offset.zero, width: r * 1.7, height: r * 1.2), const Radius.circular(2)),
+          Paint()..color = colour.withValues(alpha: 1 - Curves.easeIn.transform(t)));
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PopPainter old) => old.t != t;
+}
+
+/// Soft streams of wind curling up to the worry, flowing along with the
+/// blow, thinning as the breath runs out.
 class _WindPainter extends CustomPainter {
   final Offset from, to;
   final double time, done;

@@ -119,6 +119,34 @@ class BeastieImages {
   static final _cache = <String, ui.Image>{};
   static ui.Image? get(String asset) => _cache[asset];
 
+  static final _bounds = <String, ui.Rect>{};
+
+  /// The beastie itself within its picture (which has room all round), as
+  /// shares of it: to tuck it right into a corner.
+  static Future<ui.Rect?> bounds(String bodyAsset) async {
+    final done = _bounds[bodyAsset];
+    if (done != null) return done;
+    final body = await load(bodyAsset);
+    final data = await body?.toByteData(format: ui.ImageByteFormat.rawRgba);
+    if (body == null || data == null) return null;
+    final px = data.buffer.asUint8List();
+    final w = body.width, h = body.height;
+    var l = w, t = h, r = -1, b = -1;
+    for (var y = 0; y < h; y += 2) {
+      for (var x = 0; x < w; x += 2) {
+        if (px[(y * w + x) * 4 + 3] <= 128) continue;
+        if (x < l) l = x;
+        if (x > r) r = x;
+        if (y < t) t = y;
+        if (y > b) b = y;
+      }
+    }
+    if (r < 0) return null;
+    return _bounds[bodyAsset] = ui.Rect.fromLTRB(l / w, t / h, (r + 2) / w, (b + 2) / h);
+  }
+
+  static ui.Rect? boundsNow(String bodyAsset) => _bounds[bodyAsset];
+
   static final _feet = <String, (double, double, double)>{};
 
   /// Where the body stands (from its silhouette, once): the height of its

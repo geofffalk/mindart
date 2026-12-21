@@ -12,6 +12,27 @@ class Scribble {
   final Color colour;
   final List<Offset> points;
   Scribble(this.colour) : points = [];
+
+  /// Kept with a page in My book: its colour, then its points as whole
+  /// numbers, leaving out those too close to matter.
+  List<int> toJson() {
+    final out = [colour.toARGB32()];
+    Offset? last;
+    for (final (i, p) in points.indexed) {
+      if (last != null && i < points.length - 1 && (p - last).distance < 6) continue;
+      out.addAll([p.dx.round(), p.dy.round()]);
+      last = p;
+    }
+    return out;
+  }
+
+  factory Scribble.fromJson(List<dynamic> j) {
+    final s = Scribble(Color(j.first as int));
+    for (var i = 1; i + 1 < j.length; i += 2) {
+      s.points.add(Offset((j[i] as num).toDouble(), (j[i + 1] as num).toDouble()));
+    }
+    return s;
+  }
 }
 
 /// A beastie: its body in its colour, its face for [feeling] (cross-fading
@@ -63,15 +84,23 @@ class BeastieFigure extends StatefulWidget {
     this.glowColour,
     this.glowT = 0,
     this.mouthOpen = 0,
-    this.blow = 0,
+    this.touch,
+    this.touchSpread = 0,
+    this.touchLight = 0,
     this.idle = true,
+    this.still = false,
   });
+
+  /// Quite still (many on one page, in My book): nothing ticks.
+  final bool still;
 
   /// How far its mouth is open (0..1), drawn by the app over the feeling's
   /// eyes (feeding): the eyes keep the child's feeling.
   final double mouthOpen;
-  /// Lips pursed into a little "o", blowing (0..1) (the worry monster).
-  final double blow;
+  /// A finger resting here (image pixels): a warm light spreads from it
+  /// through the body ([touchSpread] 0..1), as bright as [touchLight].
+  final Offset? touch;
+  final double touchSpread, touchLight;
   /// A gentle breathing while nothing else moves it.
   final bool idle;
 
@@ -102,6 +131,7 @@ class _BeastieFigureState extends State<BeastieFigure> with TickerProviderStateM
     if (_body == null || _faces.length < _faceAssets.length) _load();
     // the boil: a new wobble about 8 times a second; the breathing between
     _ticker = createTicker((t) {
+      if (!mounted) return;
       _now = t;
       if (t - _last >= const Duration(milliseconds: 125)) {
         _last = t;
@@ -109,7 +139,8 @@ class _BeastieFigureState extends State<BeastieFigure> with TickerProviderStateM
       } else if (widget.idle) {
         setState(() {});
       }
-    })..start();
+    });
+    if (!widget.still) _ticker.start();
   }
 
   List<(String, String)> get _faceAssets {
@@ -215,7 +246,9 @@ class _BeastieFigureState extends State<BeastieFigure> with TickerProviderStateM
               faceTo: _faces[_to],
               eyesTo: _faces['${_to}_eyes'],
               mouthOpen: widget.mouthOpen,
-              blow: widget.blow,
+              touch: widget.touch,
+              touchSpread: widget.touchSpread,
+              touchLight: widget.touchLight,
               feet: _feet,
               mouthSize: widget.beastie.mouthSize,
               // breathing: a slow, slight rise and fall (and a little hop as
@@ -260,7 +293,9 @@ class _BeastiePainter extends CustomPainter {
   final double glowT;
   final ui.Image? eyesTo;
   final (double, double, double)? feet;
-  final double mouthOpen, breath, hop, blow;
+  final double mouthOpen, breath, hop;
+  final Offset? touch;
+  final double touchSpread, touchLight;
   final Size mouthSize;
 
   _BeastiePainter({
@@ -285,7 +320,9 @@ class _BeastiePainter extends CustomPainter {
     this.eyesTo,
     this.feet,
     this.mouthOpen = 0,
-    this.blow = 0,
+    this.touch,
+    this.touchSpread = 0,
+    this.touchLight = 0,
     this.mouthSize = Size.zero,
     this.breath = 1,
     this.hop = 0,
@@ -309,11 +346,19 @@ class _BeastiePainter extends CustomPainter {
       final (y, l, r) = f;
       final c = Offset(fit.left + fit.width * (l + r) / 2, fit.top + fit.height * y);
       final w = fit.width * (r - l) * 1.25 * swell;
-      final sh = Rect.fromCenter(center: c, width: w, height: w * 0.16);
+      // a circle's soft fade, flattened to lie on the ground
+      canvas.save();
+      canvas.translate(c.dx, c.dy);
+      canvas.scale(1, 0.16);
+      final sh = Rect.fromCircle(center: Offset.zero, radius: w / 2);
       canvas.drawOval(
           sh,
           Paint()
-            ..shader = const RadialGradient(colors: [Color(0x33473A2E), Color(0x00473A2E)]).createShader(sh));
+            ..shader = const RadialGradient(
+              colors: [Color(0x3D473A2E), Color(0x26473A2E), Color(0x00473A2E)],
+              stops: [0, 0.55, 1],
+            ).createShader(sh));
+      canvas.restore();
     }
     canvas.save();
     // the breath: swelling from the feet up (and the idle breathing, and a
@@ -368,6 +413,7 @@ class _BeastiePainter extends CustomPainter {
       canvas.restore();
     }
     _paintGlow(canvas, b, src);
+    _paintTouch(canvas, b, src);
     // the face. Changing feeling: the new face is drawn whole and the old
     // one fades away over it, so the mouth never vanishes part way (user)
     final faceAlpha = face.clamp(0.0, 1.0);
@@ -378,7 +424,7 @@ class _BeastiePainter extends CustomPainter {
       if (to != null) {
         // opening: the feeling's own mouth gives way to the open one (the
         // eyes stay the same)
-        final own = eyes == null ? 1.0 : 1 - (math.max(open, blow) * 5).clamp(0.0, 1.0);
+        final own = eyes == null ? 1.0 : 1 - (open * 5).clamp(0.0, 1.0);
         if (eyes != null && own < 1) {
           canvas.drawImageRect(eyes, src, fit, Paint()
             ..color = Colors.white.withValues(alpha: faceAlpha)
@@ -396,20 +442,42 @@ class _BeastiePainter extends CustomPainter {
           ..filterQuality = FilterQuality.medium);
       }
       if (open > 0.02) _paintMouth(canvas, b, src, open);
-      if (blow > 0.02) _paintBlow(canvas, blow.clamp(0.0, 1.0));
     }
     _paintDrawing(canvas);
     canvas.restore();
   }
 
-  /// Pursed lips blowing: a small round "o" with a pale rim, a little
-  /// smaller as the breath runs out.
-  void _paintBlow(Canvas canvas, double t) {
-    final k = fit.width / imageSize.width;
-    final r = mouthSize.width * k * 0.26 * (0.65 + 0.35 * t);
-    final c = fit.topLeft + mouth * k + Offset(0, -mouthSize.height * k * 0.1);
-    canvas.drawOval(Rect.fromCenter(center: c, width: r * 2.5, height: r * 2.7), Paint()..color = Colors.white);
-    canvas.drawOval(Rect.fromCenter(center: c, width: r * 1.6, height: r * 1.8), Paint()..color = const Color(0xFF5E1525));
+  /// The light spreading from the finger, inside the body (its belly's
+  /// swelling included).
+  void _paintTouch(Canvas canvas, ui.Image b, Rect src) {
+    final at = touch;
+    if (at == null || touchLight <= 0 || touchSpread <= 0) return;
+    final c = fit.topLeft + at * (fit.width / imageSize.width);
+    final r = fit.height * (0.12 + 0.8 * touchSpread);
+    // its own colour, lit up (a plain white light only greyed it)
+    final hsl = HSLColor.fromColor(colour);
+    final lit = hsl.withLightness(0.76).withSaturation(math.max(hsl.saturation, 0.85)).toColor();
+    final core = Color.lerp(lit, const Color(0xFFFFFBEA), 0.75)!;
+    double a(double v) => (v * touchLight).clamp(0.0, 1.0);
+    canvas.saveLayer(null, Paint());
+    canvas.drawCircle(
+        c,
+        r,
+        Paint()
+          ..shader = RadialGradient(colors: [
+            core.withValues(alpha: a(0.9)),
+            lit.withValues(alpha: a(0.8)),
+            lit.withValues(alpha: a(0.6)),
+            lit.withValues(alpha: 0),
+          ], stops: const [0, 0.35, 0.7, 1]).createShader(Rect.fromCircle(center: c, radius: r)));
+    canvas.saveLayer(null, Paint()..blendMode = BlendMode.dstIn);
+    if (belly > 0) {
+      _paintBelly(canvas, b, Paint()..colorFilter = const ColorFilter.mode(Colors.white, BlendMode.srcIn));
+    } else {
+      canvas.drawImageRect(b, src, fit, Paint());
+    }
+    canvas.restore();
+    canvas.restore();
   }
 
   /// The open mouth, drawn rather than swapped in, so it can open, chomp and
@@ -564,4 +632,51 @@ class _BeastiePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_BeastiePainter old) => true;
+}
+
+/// A beastie tucked right into the top right corner of its box: the beastie
+/// itself touches the corner, not its picture's empty edges.
+class CornerBeastie extends StatefulWidget {
+  final Beastie beastie;
+  final Feeling? feeling;
+  final List<Scribble> scribbles;
+  final bool still;
+  const CornerBeastie(
+      {super.key, required this.beastie, this.feeling, this.scribbles = const [], this.still = false});
+
+  @override
+  State<CornerBeastie> createState() => _CornerBeastieState();
+}
+
+class _CornerBeastieState extends State<CornerBeastie> {
+  @override
+  void initState() {
+    super.initState();
+    if (BeastieImages.boundsNow(widget.beastie.bodyAsset) == null) {
+      BeastieImages.bounds(widget.beastie.bodyAsset).then((_) {
+        if (mounted) setState(() {});
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
+        final b = BeastieImages.boundsNow(widget.beastie.bodyAsset);
+        if (b == null) return const SizedBox.shrink();
+        final s = widget.beastie.size;
+        final k = math.min(c.maxWidth / (b.width * s.width), c.maxHeight / (b.height * s.height));
+        return Stack(clipBehavior: Clip.none, children: [
+          Positioned(
+            left: c.maxWidth - b.right * s.width * k,
+            top: -b.top * s.height * k,
+            width: s.width * k,
+            height: s.height * k,
+            child: BeastieFigure(
+                beastie: widget.beastie,
+                feeling: widget.feeling,
+                scribbles: widget.scribbles,
+                still: widget.still, idle: !widget.still),
+          ),
+        ]);
+      });
 }

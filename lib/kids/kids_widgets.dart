@@ -50,7 +50,15 @@ class KidsStage extends StatelessWidget {
     required this.controls,
     required this.controlsKey,
     this.resizeForKeyboard = false,
+    this.wiggle = 0,
+    this.overlay,
   });
+
+  /// Over the stage, touching it first (becoming the beastie's print).
+  final Widget? overlay;
+
+  /// The stage rocked by this angle (shaking out at the end).
+  final double wiggle;
 
   /// The keyboard pushes the dock up (a step with typing).
   final bool resizeForKeyboard;
@@ -73,7 +81,9 @@ class KidsStage extends StatelessWidget {
       body: SafeArea(
         child: Column(children: [
           KidsTopBar(title),
-          Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: stage)),
+          Expanded(child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Transform.rotate(angle: wiggle, alignment: Alignment.bottomCenter, child: Stack(fit: StackFit.expand, children: [stage, if (overlay != null) overlay!])))),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
             child: SizedBox(

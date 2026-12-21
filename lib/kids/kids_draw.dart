@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/drawing_level.dart';
 import '../screens/paint_screen.dart';
 import 'beastie.dart';
+import 'beastie_figure.dart';
 
 /// Opens the drawing screen (Basic, with Shapes) for an exercise, with
 /// [corner] (the beastie, in a Hero tagged [heroTag]) flying into the
@@ -26,6 +27,8 @@ Future<ui.Image?> drawForExercise(
   /// the child gave it (shown in the page's corner).
   Beastie? beastie,
   Feeling? feeling,
+  /// Where the child felt it, kept with the page too.
+  List<Scribble> scribbles = const [],
 }) async {
   final route = MaterialPageRoute<PaintResult>(
     builder: (_) => PaintScreen(
@@ -49,7 +52,7 @@ Future<ui.Image?> drawForExercise(
   final result = await pushed;
   final png = result != null && result.saved ? result.display : null;
   if (png == null) return null;
-  if (beastie != null) await KidsPageNote.save(session, KidsPageNote(beastie.id, feeling));
+  if (beastie != null) await KidsPageNote.save(session, KidsPageNote(beastie.id, feeling, scribbles));
   final codec = await ui.instantiateImageCodec(png);
   return (await codec.getNextFrame()).image;
 }
@@ -69,12 +72,14 @@ class BeastieHero extends StatelessWidget {
       active ? HeroMode(enabled: flyBack, child: Hero(tag: tag, child: child)) : KeyedSubtree(child: child);
 }
 
-/// What My book keeps beside a page: the beastie it was drawn with and the
-/// first feeling the child gave it (none for a worry).
+/// What My book keeps beside a page: the beastie it was drawn with, the
+/// first feeling the child gave it (none for a worry), and their scribbles
+/// where they felt it.
 class KidsPageNote {
   final String beastieId;
   final Feeling? feeling;
-  const KidsPageNote(this.beastieId, this.feeling);
+  final List<Scribble> scribbles;
+  const KidsPageNote(this.beastieId, this.feeling, [this.scribbles = const []]);
 
   static const _key = 'kids_page_notes';
 
@@ -90,7 +95,9 @@ class KidsPageNote {
 
   static Future<void> save(int session, KidsPageNote note) async {
     final all = await _all();
-    all['$session'] = {'beastie': note.beastieId, if (note.feeling != null) 'feeling': note.feeling!.name};
+    all['$session'] = {'beastie': note.beastieId, if (note.feeling != null) 'feeling': note.feeling!.name,
+      if (note.scribbles.isNotEmpty) 'scribbles': [for (final s in note.scribbles) s.toJson()],
+    };
     await (await SharedPreferences.getInstance()).setString(_key, jsonEncode(all));
   }
 
@@ -101,6 +108,7 @@ class KidsPageNote {
             session: KidsPageNote(
               (value as Map)['beastie'] as String,
               Feeling.values.asNameMap()[value['feeling']],
+              [for (final s in (value['scribbles'] as List?) ?? const []) Scribble.fromJson(s as List)],
             ),
       };
 }
