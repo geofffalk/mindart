@@ -10,6 +10,7 @@ import '../services/database_service.dart';
 import 'beastie.dart';
 import 'beastie_figure.dart';
 import 'kids_app.dart';
+import 'kids_draw.dart';
 import 'kids_widgets.dart';
 import 'my_book_screen.dart';
 
@@ -17,7 +18,8 @@ import 'my_book_screen.dart';
 /// of them the enemy). The child's own head, a plain outline; they pick the
 /// feelings in it, up to four, and each tumbles in as a little beastie with
 /// that face. They show how loud each is (its size; they squash and shove
-/// for room), listen to the loudest, which settles and makes room, then put
+/// for room), listen to the loudest, which settles and makes room, draw what
+/// it told them (user; its own page in My book, beside the head), then put
 /// them where they like: they're in charge. No battle: a fight has a loser,
 /// and teaches pushing feelings down. The finished head goes into My book.
 /// Here the beasties are the feelings and the head is the child (never
@@ -25,7 +27,9 @@ import 'my_book_screen.dart';
 class HeadScreen extends StatefulWidget {
   /// Tests: the cast (else the app's); not kept in My book.
   final List<Beastie>? cast;
-  const HeadScreen({super.key, this.cast});
+  /// Tests: instead of opening the drawing screen.
+  final Future<void> Function(Feeling)? debugDraw;
+  const HeadScreen({super.key, this.cast, this.debugDraw});
 
   static const exerciseId = 1005;
   static const title = "Who's in my head?";
@@ -226,9 +230,40 @@ class _HeadScreenState extends State<HeadScreen> with TickerProviderStateMixin {
         if (o != p) o.size = o.size.clamp(0.17, 0.24);
       }
     });
-    Future.delayed(const Duration(milliseconds: 3200), () {
-      if (mounted && _step == _Step.heard) setState(() => _step = _Step.charge);
+    // a moment to take it in, then the paper opens by itself, or at once
+    // with Draw it
+    Future.delayed(const Duration(milliseconds: 3500), () {
+      if (mounted) _draw();
     });
+  }
+
+  bool _drawn = false, _flyBack = true;
+  final int _session = DateTime.now().millisecondsSinceEpoch;
+
+  /// What the loudest told them, drawn with it in the paper's corner. Kept
+  /// or not, on to putting them all in their places.
+  Future<void> _draw() async {
+    final p = _heard;
+    if (_drawn || p == null || _step != _Step.heard) return;
+    _drawn = true;
+    if (widget.debugDraw != null) {
+      await widget.debugDraw!(p.feeling);
+    } else {
+      await drawForExercise(
+        context,
+        exerciseId: HeadScreen.exerciseId,
+        exerciseTitle: HeadScreen.title,
+        session: _session,
+        drawingName: 'What ${p.feeling.name} said',
+        beastie: p.beastie,
+        feeling: p.feeling,
+        corner: Hero(tag: 'head-$_session', child: CornerBeastie(beastie: p.beastie, feeling: p.feeling)),
+        onArrived: () {
+          if (mounted) setState(() => _flyBack = false);
+        },
+      );
+    }
+    if (mounted) setState(() => _step = _Step.charge);
   }
 
   Future<void> _keep() async {
@@ -265,7 +300,7 @@ class _HeadScreenState extends State<HeadScreen> with TickerProviderStateMixin {
         _Step.listen => _listen.isAnimating && _held != null
             ? 'What does ${_held!.feeling.name} want you to know?'
             : "Who's loudest? Hold a finger on it and listen.",
-        _Step.heard => 'You listened to ${_heard!.feeling.name}. Now there\'s more room.',
+        _Step.heard => 'You listened to ${_heard!.feeling.name}. Draw what it told you.',
         _Step.charge => "You're in charge. Put them where you like.",
         _Step.done => 'All of them belong. Kept in My book.',
       };
@@ -281,6 +316,7 @@ class _HeadScreenState extends State<HeadScreen> with TickerProviderStateMixin {
           controls: switch (_step) {
             _Step.who => FeelingChips(selected: null, ticked: {for (final p in _here) p.feeling}, onPick: _toggle),
             _Step.loud => KidsButton(label: 'Next', onTap: () => setState(() => _step = _Step.listen)),
+            _Step.heard => KidsButton(label: 'Draw it', onTap: _draw),
             _Step.charge => KidsButton(label: 'Keep it in My book', onTap: _keep),
             _ => const SizedBox.shrink(),
           },
@@ -339,7 +375,12 @@ class _HeadScreenState extends State<HeadScreen> with TickerProviderStateMixin {
           child: Transform.scale(
             scaleX: grow * (1 - v),
             scaleY: grow * (1 + v),
-            child: CornerBeastie(beastie: p.beastie, feeling: p.feeling, still: true, alignment: Alignment.center),
+            child: BeastieHero(
+              tag: 'head-$_session',
+              active: _step == _Step.heard && p == _heard,
+              flyBack: _flyBack,
+              child: CornerBeastie(beastie: p.beastie, feeling: p.feeling, still: true, alignment: Alignment.center),
+            ),
           ),
         ),
       ),

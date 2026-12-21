@@ -410,7 +410,8 @@ void main() {
   });
 
   testWidgets("Who's in my head: up to four, louder and quieter, the loudest heard, the child in charge", (tester) async {
-    await _pumpScreen(tester, const HeadScreen(cast: [_grit, _sly]));
+    Feeling? drew;
+    await _pumpScreen(tester, HeadScreen(cast: const [_grit, _sly], debugDraw: (f) async => drew = f));
     Future<void> pump(int tenths) async {
       for (var i = 0; i < tenths; i++) {
         await tester.pump(const Duration(milliseconds: 100));
@@ -464,9 +465,12 @@ void main() {
     await pump(40);
     await finger.up();
     await pump(8);
-    expect(find.textContaining('You listened to worried.'), findsOneWidget);
+    expect(find.text('You listened to worried. Draw what it told you.'), findsOneWidget);
+    expect(find.text('Draw it'), findsOneWidget);
+    expect(drew, isNull, reason: 'a moment first');
     expect(size('worried'), lessThan(loud), reason: 'heard, it settles');
     await pump(35);
+    expect(drew, Feeling.worried, reason: 'the paper opens by itself');
     expect(find.text("You're in charge. Put them where you like."), findsOneWidget);
     await tester.tap(find.text('Keep it in My book'));
     await pump(5);
