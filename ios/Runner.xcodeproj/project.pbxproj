@@ -418,7 +418,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# The children's app has no Firebase, accounts or network: leave its settings out\ncase \"$CONFIGURATION\" in\n  *-kids) rm -f \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/GoogleService-Info.plist\" ;;\nesac\n";
+			shellScript = "# The children's app has no Firebase, accounts or network: leave its settings\n# out, and only release it from the copy without that code\ncase \"$CONFIGURATION\" in\n  *-kids)\n    rm -f \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/GoogleService-Info.plist\"\n    if [ \"$CONFIGURATION\" = \"Release-kids\" ] && grep -q \"firebase_core:\" \"$SRCROOT/../pubspec.yaml\"; then\n      echo \"error: Inner Beasties releases are built with tool/kids_build/build.sh ipa (no Firebase, Google sign-in or payments)\"\n      exit 1\n    fi ;;\nesac\n";
 		};
 		9740EEB61CF901F6004384FC /* Run Script */ = {
 			isa = PBXShellScriptBuildPhase;

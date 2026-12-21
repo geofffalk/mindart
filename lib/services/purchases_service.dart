@@ -1,12 +1,9 @@
-import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart' show PlatformException;
-import 'package:purchases_flutter/purchases_flutter.dart';
 
 import '../config/flavor.dart';
-import 'ai_enhance_service.dart';
+import 'online.dart';
 
 /// Inner Lands Plus, through RevenueCat (Inner Lands only; Mind Art has no
 /// purchases). Plus: 40 images a month, monthly or yearly; top-ups (20 or
@@ -50,14 +47,7 @@ abstract class PurchasesService {
       if (kDebugMode || const bool.fromEnvironment('AI_STANDIN')) instance = FakePurchasesService();
       return;
     }
-    try {
-      await Purchases.configure(PurchasesConfiguration(key));
-      final s = RevenueCatPurchases();
-      s._followAccount();
-      instance = s;
-    } catch (e) {
-      debugPrint('Purchases unavailable: $e');
-    }
+    instance = await startOnlinePurchases(key);
   }
 
   /// Plus's plans (monthly, yearly), with their prices.
@@ -75,81 +65,6 @@ abstract class PurchasesService {
   String get manageUrl => defaultTargetPlatform == TargetPlatform.iOS
       ? 'https://apps.apple.com/account/subscriptions'
       : 'https://play.google.com/store/account/subscriptions';
-}
-
-/// The real thing: RevenueCat, with purchases made under the signed-in
-/// person's account id, so they follow the person to any device.
-class RevenueCatPurchases extends PurchasesService {
-  String? _uid;
-
-  void _followAccount() {
-    final ai = AiEnhanceService.instance;
-    if (ai == null) return;
-    void sync() {
-      final uid = ai.account.value?.uid;
-      if (uid == _uid) return;
-      _uid = uid;
-      unawaited(_switchTo(uid));
-    }
-
-    ai.account.addListener(sync);
-    sync();
-  }
-
-  /// Purchases under this account from now on (signed out: anonymous).
-  Future<void> _switchTo(String? uid) async {
-    try {
-      if (uid != null) {
-        await Purchases.logIn(uid);
-      } else {
-        await Purchases.logOut();
-      }
-    } catch (e) {
-      debugPrint('Purchases account switch: $e'); // (logging out when already anonymous)
-    }
-  }
-
-  Future<List<PlusProduct>> _offering(String id) async {
-    final all = await Purchases.getOfferings();
-    final o = all.getOffering(id) ?? (id == kPlusOffering ? all.current : null);
-    if (o == null) return const [];
-    return [
-      for (final p in o.availablePackages)
-        PlusProduct(
-          id: p.storeProduct.identifier.split(':').first, // (Play: "id:base-plan")
-          title: p.storeProduct.title,
-          price: p.storeProduct.priceString,
-          handle: p,
-        ),
-    ];
-  }
-
-  @override
-  Future<List<PlusProduct>> plans() async =>
-      (await _offering(kPlusOffering)).where((p) => p.isPlan).toList()..sort((a, b) => a.yearly ? 1 : (b.yearly ? -1 : 0));
-
-  @override
-  Future<List<PlusProduct>> topups() async => (await _offering(kTopupOffering)).where((p) => p.images != null).toList()
-    ..sort((a, b) => a.images!.compareTo(b.images!));
-
-  @override
-  Future<BuyResult> buy(PlusProduct p) async {
-    try {
-      await Purchases.purchase(PurchaseParams.package(p.handle as Package));
-      return BuyResult.bought;
-    } on PlatformException catch (e) {
-      final code = PurchasesErrorHelper.getErrorCode(e);
-      if (code == PurchasesErrorCode.purchaseCancelledError) return BuyResult.cancelled;
-      debugPrint('Purchase failed: $code ${e.message}');
-      return BuyResult.failed;
-    }
-  }
-
-  @override
-  Future<bool> restore() async {
-    final info = await Purchases.restorePurchases();
-    return info.entitlements.active.containsKey('plus');
-  }
 }
 
 /// A stand-in for trying the screens without the stores (debug builds).
