@@ -100,6 +100,7 @@ class _CheckInScreenState extends State<CheckInScreen> with TickerProviderStateM
       beastie: widget.beastie,
       feeling: _feeling,
       scribbles: _scribbles,
+      pen: _pen,
       exerciseId: CheckInScreen.meditationId,
       exerciseTitle: 'Beastie check-in',
       session: _session,

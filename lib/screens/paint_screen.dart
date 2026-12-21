@@ -104,6 +104,9 @@ class PaintScreen extends StatefulWidget {
   /// Beasties: the beastie with its face and scribbles, for continuity).
   /// Display only: not part of the drawing, and taps pass through it.
   final Widget? corner;
+  /// Basic: the colour in hand on opening (Inner Beasties: the pen they just
+  /// scribbled with, user); null: the one last drawn with.
+  final Color? startColour;
 
   const PaintScreen({
     super.key,
@@ -122,6 +125,7 @@ class PaintScreen extends StatefulWidget {
     this.startEyesClosed = false,
     this.startFromImage,
     this.corner,
+    this.startColour,
   });
 
   @override
@@ -149,7 +153,7 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
   // Advanced pen: smoothing and symmetry
   double _penSmoothing = 0;
   SymmetryMode _symmetry = SymmetryMode.off;
-  Color _basicColor = _defaultInk;
+  late Color _basicColor = widget.startColour ?? _defaultInk;
   double _basicSize = kBasicSizes[1].$1;
   // Basic's Shapes tool: which shape, outlined or filled (in the colour)
   ShapeKind _basicShape = ShapeKind.circle;
@@ -423,7 +427,7 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
       _fillOpacity = prefs.getDouble('fill_opacity') ?? _fillOpacity;
       _eraserSize = prefs.getDouble('eraser_size') ?? _eraserSize;
       final bc = prefs.getInt('basic_color');
-      _basicColor = bc == null ? _basicColor : Color(bc);
+      _basicColor = widget.startColour ?? (bc == null ? _basicColor : Color(bc));
       _basicSize = prefs.getDouble('basic_size') ?? _basicSize;
       final tc = prefs.getInt('text_color'), sc = prefs.getInt('shape_color');
       _textSettings = _textSettings.copyWith(

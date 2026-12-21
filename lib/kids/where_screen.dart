@@ -136,6 +136,7 @@ class _WhereScreenState extends State<WhereScreen> with TickerProviderStateMixin
       beastie: widget.beastie,
       feeling: _feelings.isEmpty ? null : _feelings.first,
       scribbles: _scribbles,
+      pen: _pen,
       exerciseId: WhereScreen.exerciseId,
       exerciseTitle: WhereScreen.title,
       session: _session,

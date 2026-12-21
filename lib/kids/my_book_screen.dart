@@ -381,8 +381,9 @@ class _PageCard extends StatelessWidget {
                 ),
               // (on the left: the beastie has the right)
               Positioned(
-                top: -18,
-                left: -18,
+                // (all inside the page: what stuck out couldn't be pressed)
+                top: 0,
+                left: 0,
                 child: AnimatedScale(
                   scale: editing ? 1 : 0,
                   duration: const Duration(milliseconds: 220),

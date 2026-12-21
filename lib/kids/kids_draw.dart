@@ -22,6 +22,8 @@ Future<ui.Image?> drawForExercise(
   required int session,
   required String drawingName,
   Widget? corner,
+  /// The pen they scribbled with, still in hand (user).
+  Color? pen,
   VoidCallback? onArrived,
   /// Kept with the page in My book: whose drawing, and the first feeling
   /// the child gave it (shown in the page's corner).
@@ -39,6 +41,7 @@ Future<ui.Image?> drawForExercise(
       drawingName: drawingName,
       level: DrawingLevel.basic,
       corner: corner,
+      startColour: pen,
     ),
   );
   final pushed = Navigator.of(context).push(route);

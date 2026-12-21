@@ -311,7 +311,12 @@ class _HeadScreenState extends State<HeadScreen> with TickerProviderStateMixin {
 
   Future<void> _keep() async {
     setState(() => _step = _Step.done);
+    // it puts the picture down first: in My book the head sits on that very
+    // drawing, so it isn't shown twice (user)
+    if (_drawing != null) _pin.reverse();
     if (widget.cast != null) return;
+    if (_drawing != null) await Future<void>.delayed(const Duration(milliseconds: 750)); // (its arms too)
+    if (!mounted) return;
     await WidgetsBinding.instance.endOfFrame;
     if (!mounted) return;
     final box = _picture.currentContext?.findRenderObject() as RenderRepaintBoundary?;
@@ -338,7 +343,7 @@ class _HeadScreenState extends State<HeadScreen> with TickerProviderStateMixin {
         drawing: png,
       );
     }
-    await Future<void>.delayed(const Duration(milliseconds: 1500));
+    await Future<void>.delayed(const Duration(milliseconds: 1100));
     if (mounted && png != null) openMyBookWith(context, session);
   }
 
@@ -513,7 +518,7 @@ class _HeadScreenState extends State<HeadScreen> with TickerProviderStateMixin {
                       feeling: p.feeling,
                       still: true,
                       alignment: Alignment.center,
-                      holding: p == _heard && _drawing != null && _step != _Step.heard ? _paperOf(p) : null,
+                      holding: p == _heard && _drawing != null && _step == _Step.charge ? _paperOf(p) : null,
                       touch: it ? beastieTummy(p.beastie) : null,
                       touchSpread: it ? _listen.value : 0,
                       touchLight: it ? 0.4 * near : 0,

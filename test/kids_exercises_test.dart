@@ -315,12 +315,12 @@ void main() {
     expect(find.text('Stormy day'), findsOneWidget);
 
     // the bin asks first; Keep it keeps it
-    await tester.tap(find.byKey(const ValueKey('remove-1000-1')));
+    await tester.tapAt(tester.getTopLeft(find.byKey(const ValueKey('remove-1000-1'))) + const Offset(9, 9)); // (its outer edge too)
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('Keep it'));
     await settle();
     expect(find.text('My beastie today'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('remove-1000-1')));
+    await tester.tapAt(tester.getTopLeft(find.byKey(const ValueKey('remove-1000-1'))) + const Offset(9, 9)); // (its outer edge too)
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('Take it out'));
     await settle();
@@ -410,7 +410,7 @@ void main() {
     expect(find.byKey(const ValueKey('page-head-2000')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('book-edit')));
     await settle();
-    await tester.tap(find.byKey(const ValueKey('remove-1000-1')));
+    await tester.tapAt(tester.getTopLeft(find.byKey(const ValueKey('remove-1000-1'))) + const Offset(9, 9)); // (its outer edge too)
     await settle();
     await tester.tap(find.text('Take it out'));
     await settle();
@@ -539,6 +539,8 @@ void main() {
     await tester.tap(find.text('Keep it in My book'));
     await pump(5);
     expect(find.text('All of them belong. Kept in My book.'), findsOneWidget);
+    await pump(8);
+    expect(find.byKey(const ValueKey('holding')), findsNothing, reason: 'put down before the head is kept');
     await _done(tester);
   });
 }

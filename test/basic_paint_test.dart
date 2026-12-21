@@ -67,4 +67,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.getRect(find.byKey(const ValueKey('beastie'))).right, closeTo(sheet.right, 1));
   });
+
+  testWidgets('opens with the pen they scribbled with, not the last one drawn with', (tester) async {
+    for (final (start, expected) in const [(Color(0xFFB45CFF), Color(0xFFB45CFF)), (null, Color(0xFF123456))]) {
+      SharedPreferences.setMockInitialValues({'basic_color': 0xFF123456});
+      await tester.pumpWidget(MaterialApp(
+        home: PaintScreen(
+            key: UniqueKey(), meditationId: 1001, meditationTitle: 't', sessionTime: 1, drawingIndex: 1,
+            level: DrawingLevel.basic, startColour: start),
+      ));
+      await tester.pumpAndSettle();
+      expect(tester.state<PaintCanvasState>(find.byType(PaintCanvas)).brushSettings.color, expected);
+    }
+  });
 }
