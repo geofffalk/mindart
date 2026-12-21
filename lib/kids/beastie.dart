@@ -27,16 +27,18 @@ class Beastie {
   /// they're held before any feeling.
   final List<BeastieArm> arms;
   final ArmsPose rest;
+  /// Bobbles in its hair (the art's frame, 400 x 520): where, how big.
+  final List<(Offset, double)> bobbles;
 
   const Beastie(this.id, this.name, this.colour, this.size,
-      {this.mouth = Offset.zero, this.mouthSize = const Size(128, 104), this.recipe, this.arms = const [], this.rest = ArmsPose.ease});
+      {this.mouth = Offset.zero, this.mouthSize = const Size(128, 104), this.recipe, this.arms = const [], this.rest = ArmsPose.ease, this.bobbles = const []});
 
   /// One the child made: its body is drawn by the app (BeastieParts) and
   /// kept in [BeastieImages] under [bodyAsset]; its faces are its shape's.
   Beastie.made(BeastieRecipe r, BodyShape shape)
       : this(r.id, '', _midTone(Color(r.colour)), Size(BodyShape.frame.width * 2, BodyShape.frame.height * 2),
             mouth: shape.mouth[r.eyes] ?? shape.mouth[2]!, mouthSize: shape.mouthSize[r.eyes] ?? const Size(128, 104), recipe: r,
-            arms: BeastieParts.arms(r, shape), rest: BeastieParts.rest(r));
+            arms: BeastieParts.arms(r, shape), rest: BeastieParts.rest(r), bobbles: BeastieParts.bobbles(r, shape));
 
   /// Very dark ones (made before the mid-tones) are lifted: a dark mouth
   /// must never disappear into its body.
@@ -116,6 +118,10 @@ class Beastie {
               [final num w, final num h] => Size(w.toDouble(), h.toDouble()),
               _ => const Size(128, 104),
             },
+            bobbles: [
+              for (final o in (b['bobbles'] as List?) ?? const [])
+                (Offset((o[0] as num).toDouble(), (o[1] as num).toDouble()), (o[2] as num).toDouble()),
+            ],
             arms: [for (final a in (b['arms'] as List?) ?? const []) BeastieArm.fromJson(a as Map<String, dynamic>)],
           ),
       ];

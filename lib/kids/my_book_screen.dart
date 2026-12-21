@@ -332,8 +332,8 @@ class _PageCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(24),
               // a thick page standing off the paper
               boxShadow: const [
-                BoxShadow(color: Color(0xFFDFCDB8), offset: Offset(0, 5)),
-                BoxShadow(color: Color(0x33604028), offset: Offset(0, 9), blurRadius: 10),
+                BoxShadow(color: Color(0xFFC6D2DF), offset: Offset(0, 5)),
+                BoxShadow(color: Color(0x2E2C4666), offset: Offset(0, 9), blurRadius: 10),
               ],
             ),
             child: Stack(clipBehavior: Clip.none, children: [

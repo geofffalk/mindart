@@ -16,7 +16,7 @@ def cubic(p0, p1, p2, p3, t):
 
 class B:
     def __init__(s, seed=1):
-        s.m = Image.new('L', (W*S, H*S), 0); s.d = ImageDraw.Draw(s.m); s.eyes = []; s.arms = []; s.rnd = random.Random(seed)
+        s.m = Image.new('L', (W*S, H*S), 0); s.d = ImageDraw.Draw(s.m); s.eyes = []; s.arms = []; s.bobbles = []; s.rnd = random.Random(seed)
     def poly(s, pts): s.d.polygon([(x*S, y*S) for x, y in pts], fill=255)
     def circ(s, x, y, r): s.d.ellipse([(x-r)*S, (y-r)*S, (x+r)*S, (y+r)*S], fill=255)
     def body(s, cx, cy, rx, ry, bell=0.0, lump=0.04, fur=None, furamp=9, furn=46, skirt=0, skirtn=5, top=0.0):
@@ -82,6 +82,15 @@ class B:
         for i, t in enumerate(tips): pts += [dips[i], t]
         pts += [dips[-1], (0.92, -0.35)]
         s.poly([(cx + px*w, y - py*w*1.45) for px, py in pts])
+    def pigtail(s, x, y, d, k=1.0):
+        """Out at 45 degrees from a bobble, a bunch of three
+        strands flopping over at their ends (user)."""
+        at = lambda px, py: (x + d*px*k, y + py*k)
+        s.noodle(at(-10, 10), at(-4, 4), at(0, 0), at(6, -6), 8*k, 6*k, 20)
+        s.circ(*at(9, -9), 12*k); s.bobbles.append([round(at(9, -9)[0], 1), round(at(9, -9)[1], 1), 12*k])   # (coloured by the app)
+        s.noodle(at(16, -16), at(20, -20), at(24, -24), at(28, -28), 6*k, 13*k, 20)
+        for c1, c2, end, r in (((44, -50), (84, -76), (100, -14), 15), ((42, -44), (76, -62), (84, 2), 17), ((40, -36), (62, -46), (66, 8), 15)):
+            s.noodle(at(26, -26), at(*c1), at(*c2), at(*end), r*k, 4*k)
     def horn(s, x, y, d, size=1.0):
         s.noodle((x, y), (x+d*14*size, y-24*size), (x+d*30*size, y-36*size), (x+d*42*size, y-62*size), 15*size, 2)
     def wing(s, x, y, d, size=1.0):
@@ -173,6 +182,13 @@ def spiky():      # the app icon's: a shock of hair, furry sides, big eyes
     b.stubby(164, 376, -1, foot=1.2); b.stubby(236, 376, 1, foot=1.2)
     b.eye(172, 268, 22); b.eye(228, 268, 22); return b
 
+def pigtails():   # a smooth pear with two floppy pigtails, big feet
+    b = B(12); b.body(200, 285, 92, 112, bell=0.2, top=0.08, lump=0.02)
+    b.pigtail(146, 194, -1); b.pigtail(254, 194, 1)
+    b.arms2(0, 1.0, 7, 5)
+    b.stubby(166, 378, -1, foot=1.4, w=16); b.stubby(234, 378, 1, foot=1.4, w=16)
+    b.eye(174, 262, 20); b.eye(226, 262, 20); return b
+
 
 # id, design, colour (deep, so white eyes and felt-tips show)
 CAST = [
@@ -181,4 +197,5 @@ CAST = [
     ('fuzz', fuzzhorn, '#5B4B8A'), ('bat', batling, '#7A4E9E'), ('drip', drippy, '#3E7F86'),
     ('bunny', bunny, '#4F6FA8'), ('dragon', dragon, '#A0525E'), ('squid', squid, '#3F8C7A'),
     ('yeti', yeti, '#8A6A45'), ('spiky', spiky, '#C2743B'),
+    ('pigtails', pigtails, '#B4527F'),
 ]

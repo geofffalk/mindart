@@ -3,7 +3,9 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// Inner Beasties' world (user chose warm paper over space): cream paper
+/// Inner Beasties' world (user chose paper over space, then a pale sky: the
+/// first, cream, came forward and felt closed in): pale blue paper, fading
+/// to white,
 /// with a fine grain (assets/kids/paper/fine.png, the drawing paper's) and
 /// a few big soft washes of colour, as if painted on, behind everything.
 /// The same on every page (see [KidsPaperTransitionsBuilder]), so moving
@@ -12,8 +14,8 @@ class KidsPaper extends StatefulWidget {
   final Widget child;
   const KidsPaper({super.key, required this.child});
 
-  static const top = Color(0xFFFFF6E8);
-  static const bottom = Color(0xFFFCEBD3);
+  static const top = Color(0xFFE3F0FB);
+  static const bottom = Color(0xFFFBFCFE);
 
   static ui.Image? _grain;
   static Future<void>? _loading;
@@ -31,9 +33,9 @@ class KidsPaper extends StatefulWidget {
   /// The soft washes: where (a share of the page), how big (a share of its
   /// width), colour.
   static const _washes = <(Offset, double, Color)>[
-    (Offset(0.05, 0.08), 0.75, Color(0xFFFFD9C2)), // peach
-    (Offset(0.95, 0.42), 0.7, Color(0xFFD6EFE3)), // mint
-    (Offset(0.15, 0.92), 0.8, Color(0xFFE6DEFA)), // lilac
+    (Offset(0.5, 0.12), 0.9, Color(0xFFF6FBFF)), // light, high up
+    (Offset(0.95, 0.72), 0.7, Color(0xFFEDEBFA)), // a breath of lilac
+    (Offset(0.3, 1.02), 0.85, Color(0xFFFFF1E4)), // warmth, low down
   ];
 
   static void paintPage(Canvas canvas, Size size, double dpr) {

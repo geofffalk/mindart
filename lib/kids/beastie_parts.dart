@@ -40,7 +40,8 @@ class BeastieRecipe {
     'antenna',
     'spikes',
     'wings',
-    'hair'
+    'hair',
+    'pigtails'
   ];
   static const eyeCounts = [2, 1];
   static const armsOptions = ['wave', 'up', 'out', 'shaggy', 'none'];
@@ -474,6 +475,15 @@ class BeastieParts {
     c.drawPath(path..close(), p);
   }
 
+  static Offset _pigtailAt(BodyShape s, double d) =>
+      s.centre + Offset(d * s.rx * 0.57 * (1 - s.top * 0.5), -s.ry * 0.78);
+
+  /// The pigtails' bobbles: where, and how big.
+  static List<(Offset, double)> bobbles(BeastieRecipe r, BodyShape s) => [
+        if (r.top == 'pigtails')
+          for (final d in [-1.0, 1.0]) (_pigtailAt(s, d) + Offset(d * 9, -9), 12),
+      ];
+
   static void _top(Canvas c, String top, BodyShape s, Paint p) {
     final t = s.centre + Offset(0, -s.ry);
     final hw = s.rx * 0.55;
@@ -487,6 +497,20 @@ class BeastieParts {
           final b = t + Offset(d * hw * 0.5, 18);
           _noodle(c, b, b + Offset(d * 8, -45), b + Offset(d * 22, -95),
               b + Offset(d * 16, -118), 22, 14, p);
+        case 'pigtails':
+          // out at 45 degrees from a bobble, flopping over (cast.py's `pigtail`)
+          final b = _pigtailAt(s, d);
+          Offset at(double x, double y) => b + Offset(d * x, y);
+          _noodle(c, at(-10, 10), at(-4, 4), at(0, 0), at(6, -6), 8, 6, p, 20);
+          c.drawCircle(at(9, -9), 12, p);
+          _noodle(c, at(16, -16), at(20, -20), at(24, -24), at(28, -28), 6, 13, p, 20);
+          for (final (c1, c2, end, r) in [
+            (at(44, -50), at(84, -76), at(100, -14), 15.0),
+            (at(42, -44), at(76, -62), at(84, 2), 17.0),
+            (at(40, -36), at(62, -46), at(66, 8), 15.0),
+          ]) {
+            _noodle(c, at(26, -26), c1, c2, end, r, 4, p);
+          }
         case 'wings':
           _wing(c, s.centre + Offset(d * s.rx * 0.7, -s.ry * 0.3), d, 0.9, p);
       }

@@ -2952,6 +2952,21 @@ class PaintCanvasState extends State<PaintCanvas> {
     _smudgeFill = null;
   }
 
+  /// Where the lines on show start and finish (drawing coordinates).
+  Iterable<Offset> _lineEnds() sync* {
+    final shown = {for (final l in _layers) if (l.visible) l.id};
+    for (final p in _paths) {
+      if (p.mask || p.points.isEmpty || p.settings.style == BrushStyle.eraser || !shown.contains(p.layer)) continue;
+      yield p.points.first;
+      yield p.points.last;
+    }
+    for (final i in _items) {
+      if (i is! ShapeItem || !i.kind.isLine || i.mask || !shown.contains(i.layer)) continue;
+      yield i.a;
+      yield i.b;
+    }
+  }
+
   /// Perform flood fill at the given point using scanline algorithm
   Future<void> _performFloodFill(Offset point) async {
     if (_canvasSize == null) return;
@@ -3032,15 +3047,53 @@ class PaintCanvasState extends State<PaintCanvas> {
       return;
     }
     
+    // a line that ends near the paper's edge reaches it (user: a horizon
+    // drawn from side to side fills below it): an unseen line on to the edge
+    final unseen = <int>{};
+    final near = 26 * s / _scale;
+    for (final end in _lineEnds()) {
+      final p = (end - frame.topLeft) * s;
+      final gaps = [p.dx, imgWidth - p.dx, p.dy, imgHeight - p.dy];
+      var side = 0;
+      for (var k = 1; k < 4; k++) {
+        if (gaps[k] < gaps[side]) side = k;
+      }
+      if (gaps[side] > near) continue;
+      final ex = p.dx.floor().clamp(0, imgWidth - 1), ey = p.dy.floor().clamp(0, imgHeight - 1);
+      switch (side) {
+        case 0:
+          for (var i = 0; i <= ex; i++) {
+            unseen.add(ey * imgWidth + i);
+          }
+        case 1:
+          for (var i = ex; i < imgWidth; i++) {
+            unseen.add(ey * imgWidth + i);
+          }
+        case 2:
+          for (var i = 0; i <= ey; i++) {
+            unseen.add(i * imgWidth + ex);
+          }
+        default:
+          for (var i = ey; i < imgHeight; i++) {
+            unseen.add(i * imgWidth + ex);
+          }
+      }
+    }
+    unseen.remove(y * imgWidth + x); // (tapped right on it)
+
     // Scanline flood fill algorithm
     var visited = List.filled(imgWidth * imgHeight, false);
     var minFX = imgWidth, minFY = imgHeight, maxFX = -1, maxFY = -1;
     final stack = Queue<int>();
     stack.add(y * imgWidth + x);
     
+    // on bare paper, any mark at all is an edge, however faint or whatever
+    // its colour
+    final bare = targetA < 8;
     bool matchesTarget(int idx) {
       if (idx < 0 || idx >= pixels.length ~/ 4) return false;
       final i = idx * 4;
+      if (bare) return pixels[i + 3] < 24;
       // Allow tolerance for antialiased edges
       final dr = (pixels[i] - targetR).abs();
       final dg = (pixels[i + 1] - targetG).abs();
@@ -3053,7 +3106,7 @@ class PaintCanvasState extends State<PaintCanvas> {
       final idx = stack.removeFirst();
       if (idx < 0 || idx >= imgWidth * imgHeight) continue;
       if (visited[idx]) continue;
-      if (!matchesTarget(idx)) continue;
+      if (!matchesTarget(idx) || unseen.contains(idx)) continue;
       
       visited[idx] = true;
       final py = idx ~/ imgWidth;
@@ -3072,7 +3125,7 @@ class PaintCanvasState extends State<PaintCanvas> {
     
     // a line that doesn't quite meet: filled as if it did (user). Measured on
     // the screen, so zooming in fills more exactly
-    final closed = closeGaps(visited, imgWidth, imgHeight, y * imgWidth + x, reach: 22 * s / _scale);
+    final closed = closeGaps(visited, imgWidth, imgHeight, y * imgWidth + x, reach: 22 * s / _scale, crossReach: 8 * s / _scale);
     if (closed != null) {
       visited = closed;
       minFX = imgWidth;
@@ -3108,6 +3161,39 @@ class PaintCanvasState extends State<PaintCanvas> {
       });
       return;
     }
+    // (filled up to the unseen line, itself included: nothing's there)
+    for (final i in unseen) {
+      if (visited[i] || !matchesTarget(i)) continue;
+      final px = i % imgWidth, py = i ~/ imgWidth;
+      if (px < minFX || px > maxFX || py < minFY || py > maxFY) continue;
+      if ((py > 0 && visited[i - imgWidth]) ||
+          (py < imgHeight - 1 && visited[i + imgWidth]) ||
+          (px > 0 && visited[i - 1]) ||
+          (px < imgWidth - 1 && visited[i + 1])) {
+        visited[i] = true;
+      }
+    }
+
+    if (bare) {
+      // a pixel further, under the line's soft edge (no pale rim between)
+      final edge = <int>[];
+      for (var i = 0; i < visited.length; i++) {
+        if (visited[i] || pixels[i * 4 + 3] < 24 || pixels[i * 4 + 3] > 140) continue;
+        final px = i % imgWidth;
+        // (within the fill's own box: its picture is cut to that)
+        if (px < minFX || px > maxFX || i ~/ imgWidth < minFY || i ~/ imgWidth > maxFY) continue;
+        if ((px > 0 && visited[i - 1]) ||
+            (px < imgWidth - 1 && visited[i + 1]) ||
+            (i >= imgWidth && visited[i - imgWidth]) ||
+            (i < visited.length - imgWidth && visited[i + imgWidth])) {
+          edge.add(i);
+        }
+      }
+      for (final i in edge) {
+        visited[i] = true;
+      }
+    }
+
     final ui.Image fillImage;
     if (photo != null) {
       fillImage = await _photoFill(photo, visited, imgWidth, minFX, minFY, w, h, a);

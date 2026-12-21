@@ -109,4 +109,22 @@ void main() {
       ..ring(120, 120, 40, gap: 16);
     expect(passage.close(120, 120), isNull);
   });
+
+  test('a line right across with a small break in it divides the paper; a wide break does not', () {
+    final p = _Page()
+      ..wall(0, 120, 100, 122)
+      ..wall(112, 120, 239, 122);
+    final got = p.close(50, 200)!;
+    expect(got[230 * w + 200], isTrue);
+    expect(got[20 * w + 200], isFalse);
+    final wide = _Page()
+      ..wall(0, 120, 100, 122)
+      ..wall(130, 120, 239, 122);
+    expect(wide.close(50, 200), isNull);
+  });
+
+  test('the paper round something drawn close to its edges fills whole', () {
+    final p = _Page()..ring(120, 120, 105);
+    expect(p.close(5, 5), isNull);
+  });
 }

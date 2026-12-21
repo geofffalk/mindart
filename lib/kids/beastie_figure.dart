@@ -286,6 +286,7 @@ class _BeastieFigureState extends State<BeastieFigure> with TickerProviderStateM
             painter: _BeastiePainter(
               body: _faceTried ? _body : null,
               arms: widget.beastie.arms,
+              bobbles: widget.beastie.bobbles,
               pose: _armsNow,
               colour: widget.beastie.colour,
               imageSize: widget.beastie.size,
@@ -326,6 +327,7 @@ class _BeastieFigureState extends State<BeastieFigure> with TickerProviderStateM
 class _BeastiePainter extends CustomPainter {
   final ui.Image? body, faceFrom, faceTo;
   final List<BeastieArm> arms;
+  final List<(Offset, double)> bobbles;
   final ArmsPose pose;
   final Color colour;
   final Size imageSize;
@@ -350,6 +352,7 @@ class _BeastiePainter extends CustomPainter {
   _BeastiePainter({
     required this.body,
     this.arms = const [],
+    this.bobbles = const [],
     this.pose = ArmsPose.ease,
     required this.colour,
     required this.imageSize,
@@ -425,6 +428,20 @@ class _BeastiePainter extends CustomPainter {
     final src = Offset.zero & Size(b.width.toDouble(), b.height.toDouble());
     // the body, in its colour (the tummy bulging when breathing in)
     _silhouette(canvas, b, src, colour);
+    // bobbles in its hair: bright, round, shining
+    for (final (at, r) in bobbles) {
+      final k = fit.width / imageSize.width * 2;
+      final ball = Rect.fromCircle(center: fit.topLeft + at * k, radius: r * k * 1.08);
+      canvas.drawOval(
+          ball,
+          Paint()
+            ..shader = const RadialGradient(
+              center: Alignment(-0.4, -0.5),
+              radius: 1.05,
+              colors: [Color(0xFFFFF0B0), Color(0xFFFFCB3D), Color(0xFFD98E1B)],
+              stops: [0, 0.45, 1],
+            ).createShader(ball));
+    }
     // the felt-tip, kept inside the outline
     if (scribbles.isNotEmpty) {
       canvas.saveLayer(fit.inflate(4), Paint());

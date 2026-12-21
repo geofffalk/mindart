@@ -2161,7 +2161,7 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
   Future<void> _openBasicShapes() async {
     await showModalBottomSheet<void>(
       context: context,
-      backgroundColor: _kids ? const Color(0xFFFFF6E8) : AppTheme.surface,
+      backgroundColor: _kids ? const Color(0xFFF5F9FD) : AppTheme.surface,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (ctx) => StatefulBuilder(builder: (ctx, redraw) {
@@ -2260,7 +2260,7 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
                 children: [
                   if (_kids)
                     Puffy(
-                      colour: selected ? _kidsGo : const Color(0xFFFFF3E0),
+                      colour: selected ? _kidsGo : const Color(0xFFEDF3F9),
                       radius: 24,
                       depth: 5,
                       press: selected ? 0 : 0.35,

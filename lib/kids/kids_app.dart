@@ -23,7 +23,7 @@ import 'worry_screen.dart';
 /// that stand a little off the page, and a coral for going on.
 class KidsColours {
   /// Behind dialogs and sheets.
-  static const page = Color(0xFFFFF6E8);
+  static const page = Color(0xFFF5F9FD);
 
   /// Cards, chips and quiet buttons: white, standing off the paper.
   static const card = Color(0xFFFFFFFF);
@@ -41,7 +41,7 @@ class KidsColours {
   static const glass = Color(0xFFFFFFFF);
 
   /// The solid "sticker" edge under cards, chips and quiet buttons.
-  static const edge = Color(0xFFE8D6BC);
+  static const edge = Color(0xFFCBD6E2);
 }
 
 TextStyle kidsHeading(double size) => kidsPop(size);
@@ -100,6 +100,8 @@ class KidsHome extends StatefulWidget {
 
 class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
   List<Beastie> _cast = const [];
+  /// Who's in the crowd: a different mix each time the app opens.
+  List<Beastie> _crowd = const [];
   /// (Null till loaded: the crowd appears all together, never shuffling.)
   List<Beastie>? _made;
   /// The last drawing in My book, for its cover.
@@ -114,7 +116,11 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
   void initState() {
     super.initState();
     Beastie.load().then((c) {
-      if (mounted) setState(() => _cast = c);
+      if (!mounted) return;
+      setState(() {
+        _cast = c;
+        _crowd = [...c]..shuffle();
+      });
     });
     _cover();
     _own();
@@ -249,7 +255,7 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
                         child: AnimatedOpacity(
                           opacity: _cast.isEmpty || _made == null ? 0 : 1,
                           duration: const Duration(milliseconds: 450),
-                          child: _made == null ? const SizedBox.shrink() : _Crowd(cast: _cast, made: _made!, t: _idle.value),
+                          child: _made == null ? const SizedBox.shrink() : _Crowd(cast: _crowd, made: _made!, t: _idle.value),
                         ),
                       ),
                       Positioned(
@@ -318,10 +324,10 @@ class _Crowd extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (cast.isEmpty) return const SizedBox.shrink();
-    // the child's own (their latest one or two, an odd
-    // number in all: the back row then stands between the front) in among them
-    final own = made.reversed.take(cast.length.isOdd ? 2 : 1).toList();
-    final all = [...cast];
+    // the child's own (their latest two) in among the cast; nine in all, so
+    // the back row stands between the front and nobody's squashed
+    final own = made.reversed.take(2).toList();
+    final all = [...cast.take(9 - own.length)];
     for (final (i, b) in own.indexed) {
       all.insert(math.min(all.length, 1 + i * 4), b);
     }

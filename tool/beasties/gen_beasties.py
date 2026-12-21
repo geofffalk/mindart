@@ -201,13 +201,13 @@ def bodies():
         L = eyes[0][:2]; R = eyes[1][:2] if len(eyes) > 1 else None
         # big eyes, side by side, as on the app icon (user)
         if R is None:
-            er = eyes[0][2] * 1.12
+            er = eyes[0][2]; L = (L[0], L[1] - er*0.2)
         else:
             mid = (L[0] + R[0])/2; er = (R[0] - L[0])/2 * EYES.get(bid, 1.18)
             L, R = (mid - er*1.02, L[1]), (mid + er*1.02, R[1])
         k = 1.0
-        m = (sum(e[0] for e in eyes) / len(eyes), eyes[0][1] + er*(1.75 if R is None else 2.0))
-        out.append((bid, bid.capitalize(), b.mask(), L, R, m, k, er, colour, b.arms))
+        m = (sum(e[0] for e in eyes) / len(eyes), L[1] + er*(2.25 if R is None else 2.0))
+        out.append((bid, bid.capitalize(), b.mask(), L, R, m, k, er, colour, b.arms, b.bobbles))
     return out
 
 def mask_image(m):
@@ -233,7 +233,8 @@ PHASES = (1.3, 4.1, 2.2)
 def body_eyes(sh, n):
     (cx, cy), (rx, ry) = sh['c'], sh['r']
     if n == 1:
-        return [(cx, cy - ry*0.22, rx*0.3)]
+        # (a clear gap between the one eye and the widest mouth: user)
+        return [(cx, cy - ry*0.32, min(rx*0.3, ry*0.34))]
     er = rx*0.28
     return [(cx - er*1.02, cy - ry*0.3, er), (cx + er*1.02, cy - ry*0.3, er)]
 
@@ -248,7 +249,7 @@ def maker():
             eyes = body_eyes(sh, n)
             L = eyes[0][:2]; R = eyes[1][:2] if n == 2 else None
             er = eyes[0][2]; k = 1.0
-            m = (sum(e[0] for e in eyes) / n, eyes[0][1] + er*(1.75 if n == 1 else 2.0))
+            m = (sum(e[0] for e in eyes) / n, eyes[0][1] + er*(2.25 if n == 1 else 2.0))
             for e in EXPRESSIONS + ['neutral', 'open']:
                 feat = face(e, L, R, m, k, er=er / k)
                 draw_face(feat).save(os.path.join(MAKER, f'{name}_{n}_{e}.png'))
@@ -265,7 +266,7 @@ def main():
     meta = []
     for f in os.listdir(OUT):
         if f.endswith('.png'): os.remove(os.path.join(OUT, f))   # the old cast goes
-    for bid, name, mask, L, R, m, k, er, colour, arms in bodies():
+    for bid, name, mask, L, R, m, k, er, colour, arms, bobbles in bodies():
         mask_image(mask).save(os.path.join(OUT, f'{bid}_body.png'))
         for e in EXPRESSIONS + ['neutral', 'open']:
             feat = face(e, L, R, m, k, er=er / k)
@@ -276,7 +277,7 @@ def main():
                      # and how big it opens (the app draws the open mouth itself)
                      'mouth': [m[0]*2, (m[1] + 0.12*er)*2], 'mouthSize': mouth_size(er),
                      # its arms, in the frame: the app draws them
-                     'arms': arms})
+                     'arms': arms, **({'bobbles': bobbles} if bobbles else {})})
     with open(os.path.join(OUT, 'beasties.json'), 'w') as f:
         json.dump({'expressions': EXPRESSIONS, 'beasties': meta}, f, indent=1)
     print('wrote', len(meta), 'beasties to', os.path.normpath(OUT))

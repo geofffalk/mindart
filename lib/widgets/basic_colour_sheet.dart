@@ -81,7 +81,7 @@ Future<(Color, double)?> showBasicColourSheet(
           margin: const EdgeInsets.all(16),
           padding: const EdgeInsets.fromLTRB(20, 12, 12, 20),
           decoration: BoxDecoration(
-              color: kids ? const Color(0xFFFFF6E8) : AppTheme.surface, borderRadius: BorderRadius.circular(kids ? 32 : 20)),
+              color: kids ? const Color(0xFFF5F9FD) : AppTheme.surface, borderRadius: BorderRadius.circular(kids ? 32 : 20)),
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,

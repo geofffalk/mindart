@@ -9,13 +9,14 @@ import 'dart:typed_data';
 /// (up to twice [reach] wide) that explains the leak is taken as closed and
 /// the inside alone is returned; the fill then ends across the gap. A leak
 /// into another closed area counts only through a very small gap
-/// ([smallReach]). Null: nothing to close, fill [region] as it is.
-List<bool>? closeGaps(List<bool> region, int w, int h, int tap, {required double reach, double smallReach = 3}) {
+/// ([smallReach]). A line right across the paper (a horizon) with a break in
+/// it, up to twice [crossReach] wide, divides it all the same. Null: nothing to close, fill [region] as it is.
+List<bool>? closeGaps(List<bool> region, int w, int h, int tap, {required double reach, double smallReach = 3, double crossReach = 8}) {
   if (tap < 0 || tap >= w * h || !region[tap]) return null;
   // a big image (zoomed in) is looked over small first: mostly there's
   // nothing to close, and that's quickly known
   final f = (math.max(w, h) / 600).ceil();
-  if (f == 1) return _close(region, w, h, tap, reach, smallReach, 1.5)?.$1;
+  if (f == 1) return _close(region, w, h, tap, reach, smallReach, crossReach, 1.5)?.$1;
   final sw = (w / f).ceil(), sh = (h / f).ceil();
   final small = List.filled(sw * sh, true);
   for (var i = 0; i < w * h; i++) {
@@ -23,13 +24,13 @@ List<bool>? closeGaps(List<bool> region, int w, int h, int tap, {required double
   }
   final at = (tap ~/ w ~/ f) * sw + (tap % w) ~/ f;
   if (!small[at]) return null; // (tapped right against a line)
-  final found = _close(small, sw, sh, at, reach / f + 1, smallReach / f, 1.5);
+  final found = _close(small, sw, sh, at, reach / f + 1, smallReach / f, crossReach / f, 1.5);
   if (found == null) return null;
-  return _close(region, w, h, tap, reach, smallReach, math.max(1.5, (found.$2 - 1.5) * f))?.$1;
+  return _close(region, w, h, tap, reach, smallReach, crossReach, math.max(1.5, (found.$2 - 1.5) * f))?.$1;
 }
 
 /// The inside, and how wide a gap (half of it) it took; trying from [from].
-(List<bool>, double)? _close(List<bool> region, int w, int h, int tap, double reach, double smallReach, double from) {
+(List<bool>, double)? _close(List<bool> region, int w, int h, int tap, double reach, double smallReach, double crossReach, double from) {
   final n = w * h;
   var leaks = false, area = 0;
   for (var i = 0; i < n; i++) {
@@ -70,7 +71,7 @@ List<bool>? closeGaps(List<bool> region, int w, int h, int tap, {required double
 
   final queue = Int32List(n);
   final limit = leaks ? reach : math.min(reach, smallReach);
-  for (var r = from; r <= limit + 0.01; r = r < limit ? math.min(limit, r * 1.35 + 0.5) : limit + 1) {
+  for (var r = from; r <= limit + 0.01; r = r < limit ? math.min(limit, r * 1.25 + 0.4) : limit + 1) {
     final deep = (r * 3).round();
     // from the tap, the nearest place wider than such a gap
     final seed = _nearest(dist, region, w, h, tap, deep, r * 3, queue);
@@ -87,7 +88,7 @@ List<bool>? closeGaps(List<bool> region, int w, int h, int tap, {required double
       final x = i % w;
       if (x == 0 || x == w - 1 || i < w || i >= n - w) {
         out = true;
-        break;
+        if (r > crossReach) break;
       }
       void reachTo(int j) {
         if (mark[j] != 0 || dist[j] <= deep) return;
@@ -95,13 +96,44 @@ List<bool>? closeGaps(List<bool> region, int w, int h, int tap, {required double
         queue[tail++] = j;
       }
 
-      reachTo(i - 1);
-      reachTo(i + 1);
-      reachTo(i - w);
-      reachTo(i + w);
+      if (x > 0) reachTo(i - 1);
+      if (x < w - 1) reachTo(i + 1);
+      if (i >= w) reachTo(i - w);
+      if (i < n - w) reachTo(i + w);
     }
     // still leaking, or hardly bigger than the gap itself: no shape
-    if (out || deepest < deep * 1.6) continue;
+    if (deepest < deep * 1.6) continue;
+    if (out) {
+      // unless it's one side of a line across the paper: another big part,
+      // reaching the edge as well, lies beyond the break
+      if (r > crossReach || inside < area * 0.12) continue;
+      final seen = Uint8List.fromList(mark);
+      final base = tail;
+      var across = false;
+      for (var e = 0; e < n && !across; e++) {
+        final ex = e % w;
+        if (ex != 0 && ex != w - 1 && e >= w && e < n - w) continue;
+        if (seen[e] != 0 || dist[e] <= deep) continue;
+        var a = base, z = base;
+        seen[e] = 1;
+        queue[z++] = e;
+        while (a < z) {
+          final i = queue[a++], x = i % w;
+          void on(int j) {
+            if (seen[j] != 0 || dist[j] <= deep) return;
+            seen[j] = 1;
+            queue[z++] = j;
+          }
+
+          if (x > 0) on(i - 1);
+          if (x < w - 1) on(i + 1);
+          if (i >= w) on(i - w);
+          if (i < n - w) on(i + w);
+        }
+        across = z - base > area * 0.12;
+      }
+      if (!across) continue;
+    }
     // both sides grow back to the lines, meeting in the middle of the gap
     // ([queue] holds the inside; the rest are the outside)
     for (var i = 0; i < n; i++) {
