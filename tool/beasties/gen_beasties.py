@@ -1,4 +1,5 @@
-"""Inner Beasties: the beasties' art for the app.
+"""Inner Beasties: the beasties' art for the app (faces in the app icon's
+style, bodies shaded: user, Dec 2026).
 
 Each beastie is one seamless silhouette (soft parts melted together, see
 sil.py) plus a face layer per expression (eyes, lids and mouth cut out of
@@ -24,113 +25,162 @@ EXPRESSIONS = ['happy', 'calm', 'sad', 'worried', 'cross', 'scared']
 INK = (0, 0, 0, 0)          # lids, pupils, teeth: holes the body shows through
 WHITE = (255, 255, 255, 255)
 
-def arc(cx, cy, rx, ry, a0, a1, n=24):
-    return [(cx + rx*math.cos(a0 + (a1-a0)*i/n), cy + ry*math.sin(a0 + (a1-a0)*i/n)) for i in range(n+1)]
+DARK = (38, 28, 62, 255)    # pupils, brows, closed lids, lines
+GULLET, TONGUE = (74, 18, 44, 255), (240, 98, 118, 255)
 
 def face(expr, L, R, m, k=1.0, er=13):
-    """The face for expr: eyes at L and R, mouth centred at m, scaled k."""
-    out = []   # (kind, args)
-    def eye(c, rx, ry, look=(0, 0), pupil=0.42, lid=None, tilt=0):
-        if c is None: return          # a one-eyed beastie
-        out.append(('eye', (c[0], c[1], rx*k, ry*k, look, pupil, lid, tilt*k)))
-    def mouth(pts, teeth=()):
-        out.append(('mouth', ([(m[0] + x*k, m[1] + y*k) for x, y in pts], [[(m[0] + x*k, m[1] + y*k) for x, y in t] for t in teeth])))
-    fang = lambda x, y, up=True: [(x-5, y), (x, y + (-12 if up else 12)), (x+5, y)]
+    """The face for expr, in the app icon's style (user): big white eyes with
+    dark shining pupils, thick brows, mouths with depth (dark inside, fangs,
+    a tongue). Eyes at L and R (None: one eye), mouth centred at m; e is the
+    eye's radius, the measure for everything."""
+    e = er * k; out = []
+    eyes = [(L, -1 if R else 0)] + ([(R, 1)] if R else [])
+    def eye(rx=1.0, ry=1.06, look=(0, 0), pupil=0.36, lid=0.0, tilt=0.0):
+        for (x, y), side in eyes:
+            # they look a little towards each other, as eyes do
+            out.append(('eye', (x, y, e*rx, e*ry, (look[0] - side*0.1, look[1]), pupil, lid, tilt*side)))
+    def brow(lift=0.0, slope=0.0, arch=0.3, w=0.15):
+        """slope > 0: inner ends down (cross); < 0: inner ends up (sad)."""
+        for (x, y), side in eyes:
+            one = side == 0 and abs(slope) < 0.1           # one eye: a single arch, or two halves meeting
+            for sd in ((-1, 1) if side == 0 and not one else (side or 1,)):
+                a, b = (-0.72, 0.72) if side or one else (0.06, 0.95)
+                out.append(('brow', (x, y - e*(1.32 + lift), e, sd, a, b, slope, arch, w)))
+    M = lambda kind, *a: out.append((kind, (m[0], m[1], e) + a))
     if expr == 'neutral':   # no feeling chosen (yet): open eyes, a short flat line of a mouth
-        eye(L, er, er*0.95, (0, 0.1)); eye(R, er, er*0.95, (0, 0.1))
-        mouth([(-15, -2), (15, -2), (15, 2), (-15, 2)])
+        eye(look=(0, 0.05)); M('line', [(-0.5, 0), (0.5, 0)])
     elif expr == 'happy':
-        eye(L, er, er*0.92, (0.3, -0.3), lid=0.2, tilt=1); eye(R, er, er*0.92, (0.3, -0.3), lid=0.2, tilt=-1)
-# a big open smile: white rim, dark inside, two fangs hanging from the top
-        out.append(('grin', (m[0], m[1] - 8*k, 34*k, 27*k)))
-    elif expr == 'calm':
-        eye(L, er, er*0.85, (0, 0.6), lid=0.86); eye(R, er, er*0.85, (0, 0.6), lid=0.86)
-        mouth([(-20, -2), (20, -4), (20, 1), (-20, 3)])
+        eye(look=(0, -0.12), pupil=0.42); brow(0.12, 0, 0.42); M('grin')
+    elif expr == 'calm':    # peacefully closed, a soft smile (half-shut looked dead: user)
+        out.extend(('closed', (x, y, e)) for (x, y), _ in eyes)
+        brow(-0.2, -0.05, 0.3, 0.11); M('line', [(-0.85, -0.16), (-0.42, 0.18), (0.42, 0.18), (0.85, -0.16)])
     elif expr == 'sad':
-        eye(L, er, er*0.85, (0, 0.7), lid=0.5, tilt=4); eye(R, er, er*0.85, (0, 0.7), lid=0.5, tilt=-4)
-        mouth(arc(0, 14, 26, 16, math.pi + 0.3, 2*math.pi - 0.3) + list(reversed(arc(0, 18, 22, 10, math.pi + 0.35, 2*math.pi - 0.35))))
+        eye(look=(0, 0.42), pupil=0.4, lid=0.3, tilt=-0.24); brow(0.0, -0.36, 0.1)
+        M('line', [(-0.86, 0.4), (-0.44, -0.08), (0.44, -0.08), (0.86, 0.4)])
         T = R or L
-        out.append(('tear', (T[0] + er*0.9*k, T[1] + er*1.2*k)))
+        out.append(('tear', (T[0] + e*0.62, T[1] + e*1.12, e)))
     elif expr == 'worried':
-        eye(L, er, er*0.92, (-0.7, 0.1), pupil=0.3, lid=0.3, tilt=5); eye(R, er, er*0.92, (-0.7, 0.1), pupil=0.3, lid=0.3, tilt=-5)
-        pts = [(-28 + 7*i, (4 if i % 2 else -2)) for i in range(9)]
-        mouth(pts + [(x, y + 5) for x, y in reversed(pts)])
+        eye(look=(-0.42, 0.05), pupil=0.3); brow(0.14, -0.34, 0.16)
+        M('line', [(-1.05, 0.12), (-0.7, -0.17), (-0.35, 0.17), (0, -0.17), (0.35, 0.17), (0.7, -0.17), (1.05, 0.12)])
     elif expr == 'cross':
-        eye(L, er, er*0.85, (0.2, 0.3), lid=0.5, tilt=-6); eye(R, er, er*0.85, (0.2, 0.3), lid=0.5, tilt=6)
-        mouth([(-30, -9), (30, -12), (30, 9), (-30, 12)],
-              teeth=[[(-30 + 10*i, 2), (-28 + 10*i, 2), (-28 + 10*i, -10), (-30 + 10*i, -10)] for i in range(1, 6)] + [[(-30, 1), (30, -2), (30, 0), (-30, 3)]])
+        eye(look=(0, 0.16), pupil=0.36, lid=0.3, tilt=0.3); brow(-0.32, 0.42, 0.04, 0.19); M('grit')
     elif expr == 'open':    # being fed (keeping a drawing safe): eyes up at it, mouth wide
-        eye(L, er, er*1.05, (0, -0.6)); eye(R, er, er*1.05, (0, -0.6))
-        out.append(('gape', (m[0], m[1] + 10*k, 30*k, 30*k)))
+        eye(look=(0, -0.5)); brow(0.2, 0, 0.45); M('gasp', 1.1)
     elif expr == 'scared':
-        eye(L, er*1.08, er*1.15, pupil=0.22); eye(R, er*1.08, er*1.15, pupil=0.22)
-        # a small open "o": white rim, dark inside, two fangs hanging from the top
-        out.append(('omouth', (m[0], m[1] + 4*k, 13*k, 16*k)))
+        eye(1.04, 1.14, pupil=0.24); brow(0.3, 0, 0.5); M('gasp', 0.92)
     return out
 
+def smooth(pts, n=16, closed=False):
+    """A smooth curve through pts."""
+    N = len(pts); out = []
+    at = (lambda i: pts[i % N]) if closed else (lambda i: pts[max(0, min(N-1, i))])
+    for i in range(N if closed else N-1):
+        p0, p1, p2, p3 = (np.array(at(i+j), float) for j in (-1, 0, 1, 2))
+        for t in np.linspace(0, 1, n, endpoint=False):
+            out.append(tuple(0.5*(2*p1 + (p2-p0)*t + (2*p0-5*p1+4*p2-p3)*t*t + (3*p1-p0-3*p2+p3)*t**3)))
+    return out if closed else out + [tuple(pts[-1])]
+
+GASP = [(0, -0.98), (0.58, -0.9), (0.92, -0.42), (1.02, 0.24), (0.72, 0.8), (0, 0.98), (-0.72, 0.8), (-1.02, 0.24), (-0.92, -0.42), (-0.58, -0.9)]
+GRIN = [(-1.16, -0.5), (-0.6, -0.36), (0, -0.31), (0.6, -0.36), (1.16, -0.5), (1.02, 0.12), (0.6, 0.62), (0, 0.8), (-0.6, 0.62), (-1.02, 0.12)]
+
 def draw_face(feat, full=False):
-    """The face layer (full: at the supersampled size, not resized)."""
-    img = Image.new('RGBA', (W*S, H*S), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+    """The face layer (full: at the supersampled size, not resized). Lids
+    are holes: the body, with its shading, shows through."""
+    size = (W*S, H*S)
+    img = Image.new('RGBA', size, (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+    def ell(d, x, y, rx, ry, c): d.ellipse([(x-rx)*S, (y-ry)*S, (x+rx)*S, (y+ry)*S], fill=c)
+    def stroke(pts, w):         # round ended; w: a width, or one per share of the way
+        n = len(pts) - 1
+        for i in range(n):
+            (x0, y0), (x1, y1) = pts[i], pts[i+1]
+            for q in range(6):
+                r = w((i + q/6)/n) if callable(w) else w
+                ell(d, x0 + (x1-x0)*q/6, y0 + (y1-y0)*q/6, r, r, DARK)
+        r = w(1) if callable(w) else w
+        ell(d, *pts[-1], r, r, DARK)
+    def cave(x, y, e, shape, s, inside):
+        """A mouth with depth: dark, with [inside] drawn in it and cut to it."""
+        pts = [((x + px*e*s)*S, (y + py*e*s)*S) for px, py in smooth(shape, closed=True)]
+        mask = Image.new('L', size, 0); ImageDraw.Draw(mask).polygon(pts, fill=255)
+        inner = Image.new('RGBA', size, GULLET); inside(ImageDraw.Draw(inner), e*s)
+        img.paste(inner, (0, 0), mask)
     for kind, args in feat:
         if kind == 'eye':
-            cx, cy, rx, ry, look, pupil, lid, tilt = args
-            d.ellipse([(cx-rx)*S, (cy-ry)*S, (cx+rx)*S, (cy+ry)*S], fill=WHITE)
-            pr = min(rx, ry) * pupil; px, py = cx + look[0]*rx*0.55, cy + look[1]*ry*0.55
-            d.ellipse([(px-pr)*S, (py-pr)*S, (px+pr)*S, (py+pr)*S], fill=INK)
-            if lid is not None:
-                y0 = cy - ry - 2; yl = cy - ry + 2*ry*lid
-                d.polygon([((cx-rx-2)*S, y0*S), ((cx+rx+2)*S, y0*S), ((cx+rx+2)*S, (yl - tilt)*S), ((cx-rx-2)*S, (yl + tilt)*S)], fill=INK)
-        elif kind == 'mouth':
-            pts, teeth = args
-            d.polygon([(x*S, y*S) for x, y in pts], fill=WHITE)
-            for t in teeth: d.polygon([(x*S, y*S) for x, y in t], fill=INK)
+            x, y, rx, ry, look, pupil, lid, tilt = args
+            ell(d, x, y, rx, ry, WHITE)
+            pr = rx*pupil; px, py = x + look[0]*rx*0.6, y + look[1]*ry*0.6
+            ell(d, px, py, pr, pr*1.08, DARK)
+            ell(d, px - pr*0.34, py - pr*0.4, pr*0.32, pr*0.34, WHITE)     # the shine
+            if lid > 0:
+                yl = y - ry + 2*ry*lid; b = rx*1.1
+                d.polygon([((x-b)*S, (y-ry-2)*S), ((x+b)*S, (y-ry-2)*S), ((x+b)*S, (yl - tilt*b)*S), ((x-b)*S, (yl + tilt*b)*S)], fill=INK)
+        elif kind == 'closed':
+            x, y, e = args
+            ell(d, x, y, e, e*0.98, (255, 255, 255, 44))                   # the lid, smooth and rounded
+            stroke([(x + e*0.98*math.cos(a), y + e*0.1 + e*0.62*math.sin(a)) for a in np.linspace(0.08, math.pi - 0.08, 20)], lambda t: e*(0.07 + 0.07*math.sin(math.pi*t)))
+        elif kind == 'brow':
+            x, y, e, sd, a, b, slope, arch, w = args
+            pts = []
+            for t in np.linspace(a, b, 16):
+                u = (t - a)/(b - a)
+                pts.append((x + sd*e*t, y - e*arch*math.sin(math.pi*u) + e*slope*(0.5 - u)*2 * 0.8))
+            stroke(pts, lambda t: e*w*(0.72 + 0.28*math.sin(math.pi*t)))
+        elif kind == 'line':
+            x, y, e, pts = args
+            stroke([(x + px*e, y + py*e) for px, py in smooth(pts)], e*0.115)
+        elif kind == 'gasp':
+            x, y, e, s = args
+            def inside(q, u, y=y + e*0.12):
+                ell(q, x, y + u*0.98, u*0.78, u*0.58, TONGUE)
+                q.line([(x*S, (y + u*0.6)*S), (x*S, (y + u*0.9)*S)], fill=(206, 68, 94, 255), width=round(u*0.06*S))
+                for sx in (-0.46, 0.46):
+                    fx = x + sx*u
+                    q.polygon([((fx - u*0.26)*S, (y - u*1.05)*S), ((fx + u*0.26)*S, (y - u*1.05)*S), ((fx + u*0.03)*S, (y - u*0.22)*S), ((fx - u*0.03)*S, (y - u*0.22)*S)], fill=WHITE)
+            cave(x, y + e*0.12, e, GASP, s, inside)
         elif kind == 'grin':
-            cx, cy, rx, ry = args
-            def smile(rx, ry, down):   # the lip dips in the middle; below it a deep curve
-                top = [(cx + rx*(i/20 - 1), cy + down + ry*0.2*(1 - (i/20 - 1)**2)) for i in range(41)]
-                low = [(cx + rx*math.cos(math.pi*i/40), cy + down + ry*math.sin(math.pi*i/40)) for i in range(41)]
-                return [(x*S, y*S) for x, y in top + low]
-            d.polygon(smile(rx, ry, 0), fill=WHITE)
-            d.ellipse([(cx-rx-1)*S, (cy-2.6)*S, (cx-rx+5)*S, (cy+3.4)*S], fill=WHITE)   # rounded corners
-            d.ellipse([(cx+rx-5)*S, (cy-2.6)*S, (cx+rx+1)*S, (cy+3.4)*S], fill=WHITE)
-            irx, iry, down = rx - 6.5, ry - 8.5, 4.2
-            d.polygon(smile(irx, iry, down), fill=INK)
-            for fx in (-0.45, 0.45):
-                x = cx + fx*irx
-                top = cy + down + iry*0.2*(1 - fx**2) - 1
-                d.polygon([((x-4.6)*S, top*S), ((x+4.6)*S, top*S), (x*S, (top+iry*0.52)*S)], fill=WHITE)
-        elif kind == 'omouth':
-            cx, cy, rx, ry = args
-            d.ellipse([(cx-rx)*S, (cy-ry)*S, (cx+rx)*S, (cy+ry)*S], fill=WHITE)
-            d.ellipse([(cx-rx+4.5)*S, (cy-ry+4.5)*S, (cx+rx-4.5)*S, (cy+ry-4.5)*S], fill=INK)
-            top = cy - ry + 4.5
-            for fx in (-0.4, 0.4):
-                x = cx + fx*rx
-                d.polygon([((x-3.2)*S, (top-1)*S), ((x+3.2)*S, (top-1)*S), (x*S, (top+7)*S)], fill=WHITE)
-        elif kind == 'gape':
-            # a wide-open mouth: dark inside, white fangs at the top and bottom
-            cx, cy, rx, ry = args
-            d.ellipse([(cx-rx)*S, (cy-ry)*S, (cx+rx)*S, (cy+ry)*S], fill=(255, 255, 255, 255))
-            d.ellipse([(cx-rx+3)*S, (cy-ry+3)*S, (cx+rx-3)*S, (cy+ry-3)*S], fill=(110, 26, 40, 255))
-            d.ellipse([(cx-rx*0.5)*S, (cy+ry*0.25)*S, (cx+rx*0.5)*S, (cy+ry-4)*S], fill=(200, 70, 90, 255))   # tongue
-            for fx in (-0.45, 0.45):
-                x = cx + fx*rx
-                d.polygon([((x-6)*S, (cy-ry+5)*S), ((x+6)*S, (cy-ry+5)*S), (x*S, (cy-ry+18)*S)], fill=(255, 255, 255, 255))
-                d.polygon([((x-5)*S, (cy+ry-5)*S), ((x+5)*S, (cy+ry-5)*S), (x*S, (cy+ry-15)*S)], fill=(255, 255, 255, 255))
+            x, y, e = args
+            def inside(q, u, y=y + e*0.08):
+                ell(q, x, y + u*0.92, u*0.72, u*0.54, TONGUE)
+                q.line([(x*S, (y + u*0.56)*S), (x*S, (y + u*0.8)*S)], fill=(206, 68, 94, 255), width=round(u*0.06*S))
+                for sx in (-0.56, 0.56):
+                    fx = x + sx*u
+                    q.polygon([((fx - u*0.23)*S, (y - u*0.6)*S), ((fx + u*0.23)*S, (y - u*0.6)*S), ((fx + u*0.03)*S, (y + u*0.2)*S), ((fx - u*0.03)*S, (y + u*0.2)*S)], fill=WHITE)
+            cave(x, y + e*0.08, e, GRIN, 1.15, inside)
+        elif kind == 'grit':     # teeth clenched, top and bottom, a gap between
+            x, y, e = args
+            box = [(-1.02, -0.36), (0, -0.46), (1.02, -0.36), (1.1, 0.04), (1.02, 0.4), (0, 0.5), (-1.02, 0.4), (-1.1, 0.04)]
+            def inside(q, u):
+                for i in range(6):
+                    tx = x + u*(-1.08 + i*0.36)
+                    for y0, y1 in ((-0.6, -0.03), (0.06, 0.62)):
+                        q.rounded_rectangle([(tx + u*0.025)*S, (y + u*y0)*S, (tx + u*0.335)*S, (y + u*y1)*S], radius=u*0.09*S, fill=WHITE)
+            cave(x, y, e, box, 1.0, inside)
         elif kind == 'tear':
-            x, y = args
-            d.polygon([(x*S, (y-6)*S), ((x+5)*S, (y+4)*S), ((x-5)*S, (y+4)*S)], fill=(150, 215, 255, 255))
-            d.ellipse([(x-5)*S, y*S, (x+5)*S, (y+9)*S], fill=(150, 215, 255, 255))
+            x, y, e = args; r = e*0.2; blue = (140, 212, 255, 255)
+            d.polygon([(x*S, (y - r*2.1)*S), ((x + r*0.92)*S, (y - r*0.3)*S), ((x - r*0.92)*S, (y - r*0.3)*S)], fill=blue)
+            ell(d, x, y, r, r, blue); ell(d, x - r*0.32, y + r*0.1, r*0.24, r*0.34, (255, 255, 255, 230))
     return img if full else img.resize((W*2, H*2), Image.LANCZOS)
 
 def eyes_only(feat):
     """The face without its mouth: the eyes keep the feeling while the app
     animates the mouth open (feeding)."""
-    return draw_face([f for f in feat if f[0] in ('eye', 'tear')])
+    return draw_face([f for f in feat if f[0] in ('eye', 'closed', 'brow', 'tear')])
 
-def mouth_size(k):
+def mouth_size(e):
     """How wide and how tall the mouth opens (app image pixels)."""
-    return [round(64*k*2), round(52*k*2)]
+    return [round(2.1*e*2), round(2.0*e*2)]
+
+def shade(alpha):
+    """Depth: the silhouette puffed up and lit from the top left, as grey
+    levels its colour is multiplied by. (The app does the same for the
+    child's own beasties: BeastieParts.shade.)"""
+    a = Image.fromarray(alpha).resize((W//2, H//2), Image.BOX)
+    h = sum(w * np.array(a.filter(ImageFilter.GaussianBlur(sg/2))).astype(np.float32)/255 for w, sg in ((0.2, 5), (0.35, 14), (0.45, 34)))
+    gy, gx = np.gradient(h); gx *= 46; gy *= 46          # (per 2 frame units)
+    lam = (0.42*gx + 0.62*gy + 0.66) / np.sqrt(gx*gx + gy*gy + 1)
+    v = np.linspace(0, 1, h.shape[0])[:, None]
+    g = np.clip(0.42 + 0.62*lam, 0.42, 1) * (1.04 - 0.16*v)
+    return np.array(Image.fromarray((np.clip(g, 0, 1)*255).astype(np.uint8)).resize((alpha.shape[1], alpha.shape[0]), Image.BICUBIC))
 
 def body_mask(b):
     m = b.mask.filter(ImageFilter.GaussianBlur(3*S))
@@ -138,6 +188,8 @@ def body_mask(b):
     img = Image.new('RGBA', (W*S, H*S), (255, 255, 255, 0))
     img.putalpha(Image.fromarray(a))
     return img.resize((W*2, H*2), Image.LANCZOS)
+
+EYES = {'yeti': 1.45, 'bat': 1.25, 'dragon': 1.25, 'bunny': 1.3}
 
 def bodies():
     """(id, name, mask, eyes L, R (None: one eye), mouth centre, scale, eye radius, colour).
@@ -147,16 +199,20 @@ def bodies():
         b = design()
         eyes = b.eyes
         L = eyes[0][:2]; R = eyes[1][:2] if len(eyes) > 1 else None
-        er = eyes[0][2]
-        k = max(0.9, min(1.5, er / 15))
-        m = (sum(e[0] for e in eyes) / len(eyes), eyes[0][1] + er*(1.55 if R is None else 2.15))
+        # big eyes, side by side, as on the app icon (user)
+        if R is None:
+            er = eyes[0][2] * 1.12
+        else:
+            mid = (L[0] + R[0])/2; er = (R[0] - L[0])/2 * EYES.get(bid, 1.18)
+            L, R = (mid - er*1.02, L[1]), (mid + er*1.02, R[1])
+        k = 1.0
+        m = (sum(e[0] for e in eyes) / len(eyes), eyes[0][1] + er*(1.75 if R is None else 2.0))
         out.append((bid, bid.capitalize(), b.mask(), L, R, m, k, er, colour, b.arms))
     return out
 
 def mask_image(m):
-    img = Image.new('RGBA', (W*S, H*S), (255, 255, 255, 0))
-    img.putalpha(m)
-    return img.resize((W*2, H*2), Image.LANCZOS)
+    a = np.array(m.resize((W*2, H*2), Image.LANCZOS)); g = shade(a)
+    return Image.fromarray(np.dstack([g, g, g, a]))
 
 # ---------------------------------------------------------------- the maker
 # Body shapes children build their own beastie on, in the cast's style
@@ -178,8 +234,8 @@ def body_eyes(sh, n):
     (cx, cy), (rx, ry) = sh['c'], sh['r']
     if n == 1:
         return [(cx, cy - ry*0.22, rx*0.3)]
-    er = rx*0.18
-    return [(cx - rx*0.26, cy - ry*0.22, er), (cx + rx*0.26, cy - ry*0.22, er)]
+    er = rx*0.28
+    return [(cx - er*1.02, cy - ry*0.3, er), (cx + er*1.02, cy - ry*0.3, er)]
 
 def maker():
     os.makedirs(MAKER, exist_ok=True)
@@ -191,14 +247,14 @@ def maker():
         for n in (1, 2):
             eyes = body_eyes(sh, n)
             L = eyes[0][:2]; R = eyes[1][:2] if n == 2 else None
-            er = eyes[0][2]; k = max(0.9, min(1.5, er / 15))
-            m = (sum(e[0] for e in eyes) / n, eyes[0][1] + er*(1.55 if n == 1 else 2.15))
+            er = eyes[0][2]; k = 1.0
+            m = (sum(e[0] for e in eyes) / n, eyes[0][1] + er*(1.75 if n == 1 else 2.0))
             for e in EXPRESSIONS + ['neutral', 'open']:
                 feat = face(e, L, R, m, k, er=er / k)
                 draw_face(feat).save(os.path.join(MAKER, f'{name}_{n}_{e}.png'))
                 eyes_only(feat).save(os.path.join(MAKER, f'{name}_{n}_{e}_eyes.png'))
-            entry[f'mouth{n}'] = [m[0]*2, (m[1] + 10*k)*2]
-            entry[f'mouthSize{n}'] = mouth_size(k)
+            entry[f'mouth{n}'] = [m[0]*2, (m[1] + 0.12*er)*2]
+            entry[f'mouthSize{n}'] = mouth_size(er)
         meta[name] = entry
     with open(os.path.join(MAKER, 'maker.json'), 'w') as f:
         json.dump({'frame': [W, H], 'scale': 2, 'phases': PHASES, 'bodies': meta}, f, indent=1)
@@ -218,7 +274,7 @@ def main():
         meta.append({'id': bid, 'name': name, 'colour': colour, 'width': W*2, 'height': H*2,
                      # where its mouth opens (image pixels): drawings are posted in here,
                      # and how big it opens (the app draws the open mouth itself)
-                     'mouth': [m[0]*2, (m[1] + 10*k)*2], 'mouthSize': mouth_size(k),
+                     'mouth': [m[0]*2, (m[1] + 0.12*er)*2], 'mouthSize': mouth_size(er),
                      # its arms, in the frame: the app draws them
                      'arms': arms})
     with open(os.path.join(OUT, 'beasties.json'), 'w') as f:

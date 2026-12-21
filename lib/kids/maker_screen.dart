@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'beastie.dart';
 import 'beastie_figure.dart';
+import 'beastie_arms.dart';
 import 'beastie_parts.dart';
 import 'kids_app.dart';
 import 'kids_widgets.dart';
@@ -303,8 +304,8 @@ class _ChoiceButtonState extends State<_ChoiceButton> {
                   : Stack(fit: StackFit.expand, children: [
                       RawImage(
                           image: _img,
-                          color: colour,
-                          colorBlendMode: BlendMode.srcIn,
+                          color: BeastieArms.lit(colour),
+                          colorBlendMode: BlendMode.modulate,
                           fit: BoxFit.contain),
                       // its face, so one eye or two shows
                       Image.asset(

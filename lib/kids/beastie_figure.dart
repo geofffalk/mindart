@@ -168,6 +168,9 @@ class _BeastieFigureState extends State<BeastieFigure> with TickerProviderStateM
 
   (double, double, double)? _feet;
 
+  /// Its body waits for its face (user: never a beastie without a mouth).
+  bool _faceTried = false;
+
   void _fromCache() {
     _body = BeastieImages.get(widget.beastie.bodyAsset);
     _feet = BeastieImages.feetNow(widget.beastie.bodyAsset);
@@ -175,16 +178,32 @@ class _BeastieFigureState extends State<BeastieFigure> with TickerProviderStateM
       final img = BeastieImages.get(asset);
       if (img != null) _faces[name] = img;
     }
+    _faceTried = _faces.containsKey(_faceOf(widget));
   }
 
   Future<void> _load() async {
-    final body = await BeastieImages.load(widget.beastie.bodyAsset);
-    _feet = await BeastieImages.feet(widget.beastie.bodyAsset);
-    for (final (name, asset) in _faceAssets) {
+    final of = widget.beastie.bodyAsset;
+    bool gone() => !mounted || widget.beastie.bodyAsset != of;
+    final assets = _faceAssets;
+    // the face it's wearing first, with its body; then the rest
+    final now = assets.firstWhere((a) => a.$1 == _faceOf(widget));
+    final body = await BeastieImages.load(of);
+    final face = await BeastieImages.load(now.$2);
+    if (gone()) return;
+    setState(() {
+      _body = body;
+      if (face != null) _faces[now.$1] = face;
+      _faceTried = true;
+    });
+    final feet = await BeastieImages.feet(of);
+    if (gone()) return;
+    setState(() => _feet = feet);
+    for (final (name, asset) in assets) {
       final img = await BeastieImages.load(asset);
+      if (gone()) return;
       if (img != null) _faces[name] = img;
     }
-    if (mounted) setState(() => _body = body);
+    setState(() {});
   }
 
   @override
@@ -258,7 +277,7 @@ class _BeastieFigureState extends State<BeastieFigure> with TickerProviderStateM
           builder: (context, _) => CustomPaint(
             size: size,
             painter: _BeastiePainter(
-              body: _body,
+              body: _faceTried ? _body : null,
               arms: widget.beastie.arms,
               pose: _armsNow,
               colour: widget.beastie.colour,
@@ -467,22 +486,29 @@ class _BeastiePainter extends CustomPainter {
 
   /// The whole beastie in one colour: its body (the tummy bulging) and its
   /// arms, held as they are now.
-  void _silhouette(Canvas canvas, ui.Image b, Rect src, Color c) {
+  void _silhouette(Canvas canvas, ui.Image b, Rect src, Color c, {bool mask = false}) {
     final paint = Paint()
-      ..colorFilter = ColorFilter.mode(c, BlendMode.srcIn)
+      // (the picture is shaded grey: its colour multiplied in, a little
+      // lifted so the lit side is brighter than the colour itself)
+      ..colorFilter = ColorFilter.mode(mask ? c : BeastieArms.lit(c), BlendMode.modulate)
       ..filterQuality = FilterQuality.medium;
+    // the arms come from behind the body, in its shade
+    _drawArms(canvas, c, mask);
     if (belly > 0) {
       _paintBelly(canvas, b, paint);
     } else {
       canvas.drawImageRect(b, src, fit, paint);
     }
+  }
+
+  void _drawArms(Canvas canvas, Color c, bool mask) {
     if (arms.isEmpty) return;
     // (the frame is half the picture's pixels)
     final k = fit.width / imageSize.width * 2;
     canvas.save();
     canvas.translate(fit.left, fit.top);
     canvas.scale(k);
-    BeastieArms.paint(canvas, arms, pose, Paint()..color = c,
+    BeastieArms.paint(canvas, arms, pose, Paint()..color = c, shaded: !mask,
         warp: belly > 0 ? (p) => (_bulge(fit.topLeft + p * k) - fit.topLeft) / k : null);
     canvas.restore();
   }
@@ -490,7 +516,7 @@ class _BeastiePainter extends CustomPainter {
   /// What's been drawn on this layer, kept only where the beastie is.
   void _keepInside(Canvas canvas, ui.Image b, Rect src) {
     canvas.saveLayer(null, Paint()..blendMode = BlendMode.dstIn);
-    _silhouette(canvas, b, src, Colors.white);
+    _silhouette(canvas, b, src, Colors.white, mask: true);
     canvas.restore();
   }
 
@@ -532,7 +558,7 @@ class _BeastiePainter extends CustomPainter {
   }
 
   /// The open mouth, drawn rather than swapped in, so it can open, chomp and
-  /// close: a dark oval at the mouth, white fangs top and bottom and a
+  /// close: a dark oval at the mouth, white fangs at the top and a
   /// tongue, kept inside the body.
   void _paintMouth(Canvas canvas, ui.Image b, Rect src, double open) {
     final k = fit.width / imageSize.width;
@@ -542,14 +568,13 @@ class _BeastiePainter extends CustomPainter {
     final c = fit.topLeft + mouth * k + Offset(0, -mouthSize.height * k * 0.2 + h * 0.3);
     final r = Rect.fromCenter(center: c, width: w, height: h);
     canvas.saveLayer(fit.inflate(4), Paint());
-    canvas.drawOval(r.inflate(3 * k * 2), Paint()..color = Colors.white);
-    canvas.drawOval(r, Paint()..color = const Color(0xFF5E1525));
+    canvas.drawOval(r, Paint()..color = const Color(0xFF4A122C));
     canvas.save();
     canvas.clipPath(Path()..addOval(r));
     // the tongue
     canvas.drawOval(
         Rect.fromCenter(center: Offset(c.dx, r.bottom - h * 0.12), width: w * 0.55, height: h * 0.5),
-        Paint()..color = const Color(0xFFD9566E));
+        Paint()..color = const Color(0xFFF06276));
     // fangs
     final fang = Paint()..color = Colors.white;
     for (final x in [-0.3, 0.3]) {
@@ -560,13 +585,6 @@ class _BeastiePainter extends CustomPainter {
             ..moveTo(fx - fw, r.top - 2)
             ..lineTo(fx + fw, r.top - 2)
             ..lineTo(fx, r.top + fh)
-            ..close(),
-          fang);
-      canvas.drawPath(
-          Path()
-            ..moveTo(fx - fw * 0.8, r.bottom + 2)
-            ..lineTo(fx + fw * 0.8, r.bottom + 2)
-            ..lineTo(fx, r.bottom - fh * 0.8)
             ..close(),
           fang);
     }

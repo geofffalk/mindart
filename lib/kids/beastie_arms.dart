@@ -75,12 +75,38 @@ class BeastieArms {
     return [for (var i = 0; i <= n; i++) _cubic(a.at, at(p.c1), at(p.c2), at(p.end), i / n)];
   }
 
+  /// The body's colour on its lit side.
+  static Color lit(Color c) => Color.from(
+      alpha: c.a, red: math.min(1, c.r * 1.28), green: math.min(1, c.g * 1.28), blue: math.min(1, c.b * 1.28));
+
+  static Color _times(Color c, double k) => Color.from(
+      alpha: c.a, red: math.min(1, c.r * k), green: math.min(1, c.g * k), blue: math.min(1, c.b * k));
+
+  /// [shaded]: rounded, lit from the top left as the body is.
   /// [paint]: its colour (and blend); [warp] moves each point (the tummy
   /// swelling pushes the arms out with it). In the frame's coordinates.
-  static void paint(Canvas canvas, List<BeastieArm> arms, ArmsPose pose, Paint paint, {Offset Function(Offset)? warp}) {
+  static void paint(Canvas canvas, List<BeastieArm> arms, ArmsPose pose, Paint paint, {bool shaded = false, Offset Function(Offset)? warp}) {
+    if (shaded) {
+      _pass(canvas, arms, pose, _times(paint.color, 0.74), 1, Offset.zero, warp);
+      for (final (light, k, shift) in const [
+        (0.82, 0.86, Offset(-0.07, -0.09)),
+        (0.9, 0.72, Offset(-0.13, -0.16)),
+        (0.98, 0.56, Offset(-0.19, -0.23)),
+        (1.06, 0.38, Offset(-0.24, -0.29)),
+      ]) {
+        _pass(canvas, arms, pose, _times(paint.color, light), k, shift, warp);
+      }
+    } else {
+      _pass(canvas, arms, pose, paint.color, 1, Offset.zero, warp);
+    }
+  }
+
+  /// One coat: [k] of the thickness, moved by [shift] (shares of it).
+  static void _pass(Canvas canvas, List<BeastieArm> arms, ArmsPose pose, Color colour, double k, Offset shift,
+      Offset Function(Offset)? warp) {
     Offset w(Offset p) => warp == null ? p : warp(p);
     final line = Paint()
-      ..color = paint.color
+      ..color = colour
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
@@ -89,15 +115,16 @@ class BeastieArms {
       const n = 26;
       final pts = _curve(a, p, n);
       for (var i = 0; i < n; i++) {
-        canvas.drawLine(w(pts[i]), w(pts[i + 1]), line..strokeWidth = 2 * (a.r0 + (a.r1 - a.r0) * i / n));
+        final r = a.r0 + (a.r1 - a.r0) * i / n;
+        canvas.drawLine(w(pts[i]) + shift * r, w(pts[i + 1]) + shift * r, line..strokeWidth = 2 * r * k);
       }
       // three claws, spread
       final dir = (pts[n] - pts[n - 2]).direction, hand = pts[n];
       for (final spread in const [-0.75, 0.0, 0.75]) {
         final aa = dir + spread;
         Offset f(double len, double curl) => hand + Offset(math.cos(aa + curl * spread.sign), math.sin(aa + curl * spread.sign)) * len * a.claw;
-        canvas.drawLine(w(hand), w(f(9, 0)), line..strokeWidth = 6 * a.claw);
-        canvas.drawLine(w(f(9, 0)), w(f(17, -0.12)), line..strokeWidth = 4.2 * a.claw);
+        canvas.drawLine(w(hand), w(f(9, 0)), line..strokeWidth = 6 * a.claw * k);
+        canvas.drawLine(w(f(9, 0)), w(f(17, -0.12)), line..strokeWidth = 4.2 * a.claw * k);
       }
     }
   }

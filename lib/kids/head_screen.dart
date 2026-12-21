@@ -18,7 +18,7 @@ import 'my_book_screen.dart';
 /// of them the enemy). The child's own head, a plain outline; they pick the
 /// feelings in it, up to four, and each tumbles in as a little beastie with
 /// that face. They show how loud each is (its size; they squash and shove
-/// for room), listen to the loudest, which settles and makes room, draw what
+/// for room), listen to the loudest, draw what
 /// it told them (user; its own page in My book, beside the head), then put
 /// them where they like: they're in charge. No battle: a fight has a loser,
 /// and teaches pushing feelings down. The finished head goes into My book.
@@ -224,16 +224,7 @@ class _HeadScreenState extends State<HeadScreen> with TickerProviderStateMixin {
       _heard = p;
       _held = null;
       _step = _Step.heard;
-      // it settles, and there's room for the rest
-      p.size = math.min(p.size, 0.19);
-      for (final o in _parts) {
-        if (o != p) o.size = o.size.clamp(0.17, 0.24);
-      }
-    });
-    // a moment to take it in, then the paper opens by itself, or at once
-    // with Draw it
-    Future.delayed(const Duration(milliseconds: 3500), () {
-      if (mounted) _draw();
+      // (every one stays as loud as the child made it: user)
     });
   }
 

@@ -253,17 +253,77 @@ class BeastieParts {
       _boxBlur(alpha, tmp, w, h, radius, horizontal: true);
       _boxBlur(tmp, alpha, w, h, radius, horizontal: false);
     }
+    for (var i = 0; i < w * h; i++) {
+      alpha[i] = ((alpha[i] - 110) * 18).clamp(0.0, 255.0);
+    }
+    final light = _shade(alpha, w, h, scale);
     final px = Uint8List(w * h * 4);
     for (var i = 0; i < w * h; i++) {
-      final a = ((alpha[i] - 110) * 18).clamp(0.0, 255.0).round();
-      px[i * 4] = a; // premultiplied white
-      px[i * 4 + 1] = a;
-      px[i * 4 + 2] = a;
+      final a = alpha[i].round(), g = (alpha[i] * light[i]).round(); // (premultiplied)
+      px[i * 4] = g;
+      px[i * 4 + 1] = g;
+      px[i * 4 + 2] = g;
       px[i * 4 + 3] = a;
     }
     final done = Completer<ui.Image>();
     ui.decodeImageFromPixels(px, w, h, ui.PixelFormat.rgba8888, done.complete);
     return _made[key] = await done.future;
+  }
+
+  /// Depth, as the cast's (gen_beasties.py `shade`): the silhouette puffed up
+  /// and lit from the top left, as shares its colour is multiplied by.
+  /// Worked out at half the frame's size: it's soft anyway.
+  static Float32List _shade(Float32List alpha, int w, int h, double scale) {
+    final sw = BodyShape.frame.width ~/ 2, sh = BodyShape.frame.height ~/ 2;
+    final small = Float32List(sw * sh);
+    final f = w / sw;
+    for (var y = 0; y < sh; y++) {
+      for (var x = 0; x < sw; x++) {
+        final sx = (x * f).floor(), sy = (y * f).floor();
+        final ex = math.max(sx + 1, ((x + 1) * f).floor()), ey = math.max(sy + 1, ((y + 1) * f).floor());
+        var sum = 0.0;
+        for (var j = sy; j < ey; j++) {
+          for (var i = sx; i < ex; i++) {
+            sum += alpha[math.min(j, h - 1) * w + math.min(i, w - 1)];
+          }
+        }
+        small[y * sw + x] = sum / ((ex - sx) * (ey - sy)) / 255;
+      }
+    }
+    final height = Float32List(sw * sh);
+    for (final (weight, sigma) in const [(0.2, 2.5), (0.35, 7.0), (0.45, 17.0)]) {
+      final a = Float32List.fromList(small), tmp = Float32List(sw * sh);
+      final r = math.max(1, ((math.sqrt(4 * sigma * sigma + 1) - 1) / 2).round());
+      for (var pass = 0; pass < 3; pass++) {
+        _boxBlur(a, tmp, sw, sh, r, horizontal: true);
+        _boxBlur(tmp, a, sw, sh, r, horizontal: false);
+      }
+      for (var i = 0; i < a.length; i++) {
+        height[i] += a[i] * weight;
+      }
+    }
+    final g = Float32List(sw * sh);
+    for (var y = 0; y < sh; y++) {
+      for (var x = 0; x < sw; x++) {
+        double at(int i, int j) => height[j.clamp(0, sh - 1) * sw + i.clamp(0, sw - 1)];
+        final gx = (at(x + 1, y) - at(x - 1, y)) * 23, gy = (at(x, y + 1) - at(x, y - 1)) * 23;
+        final lam = (0.42 * gx + 0.62 * gy + 0.66) / math.sqrt(gx * gx + gy * gy + 1);
+        g[y * sw + x] = ((0.42 + 0.62 * lam).clamp(0.42, 1.0) * (1.04 - 0.16 * y / (sh - 1))).clamp(0.0, 1.0);
+      }
+    }
+    // back up to size, smoothly
+    final out = Float32List(w * h);
+    for (var y = 0; y < h; y++) {
+      final fy = ((y + 0.5) / f - 0.5).clamp(0.0, sh - 1.0), y0 = fy.floor(), y1 = math.min(sh - 1, y0 + 1);
+      final ty = fy - y0;
+      for (var x = 0; x < w; x++) {
+        final fx = ((x + 0.5) / f - 0.5).clamp(0.0, sw - 1.0), x0 = fx.floor(), x1 = math.min(sw - 1, x0 + 1);
+        final tx = fx - x0;
+        out[y * w + x] = (g[y0 * sw + x0] * (1 - tx) + g[y0 * sw + x1] * tx) * (1 - ty) +
+            (g[y1 * sw + x0] * (1 - tx) + g[y1 * sw + x1] * tx) * ty;
+      }
+    }
+    return out;
   }
 
   /// A running-sum box blur of [src] into [dst], along rows or columns.

@@ -98,7 +98,9 @@ class KidsHome extends StatefulWidget {
 }
 
 class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
-  List<Beastie> _cast = const [], _made = const [];
+  List<Beastie> _cast = const [];
+  /// (Null till loaded: the crowd appears all together, never shuffling.)
+  List<Beastie>? _made;
   /// The last drawing in My book, for its cover.
   Uint8List? _latest;
 
@@ -223,11 +225,12 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
       body: SafeArea(
         child: LayoutBuilder(builder: (context, box) {
           const gap = 14.0;
-          final head = (box.maxHeight * 0.29).clamp(200.0, 270.0);
+          final head = (box.maxHeight * 0.331).clamp(200.0, 310.0);
           final w = math.min(box.maxWidth, 620.0);
           final cardW = (w - 40 - gap) / 2;
-          // three rows filling the screen when they can, never squat
-          final cardH = ((box.maxHeight - head - 16 - 2 * gap) / 3).clamp(cardW * 0.98, cardW * 1.35);
+          // three rows filling the screen when they can (a little squat, to give
+          // the header air: user)
+          final cardH = ((box.maxHeight - head - 16 - 2 * gap) / 3).clamp(cardW * 0.86, cardW * 1.35);
           return Center(
             child: SizedBox(
               width: w,
@@ -240,17 +243,21 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
                       Positioned(
                         left: -20,
                         right: -20,
-                        top: 18,
-                        bottom: 76,
-                        child: _Crowd(cast: _cast, made: _made, t: _idle.value),
+                        top: 16,
+                        bottom: 90,
+                        child: AnimatedOpacity(
+                          opacity: _cast.isEmpty || _made == null ? 0 : 1,
+                          duration: const Duration(milliseconds: 450),
+                          child: _made == null ? const SizedBox.shrink() : _Crowd(cast: _cast, made: _made!, t: _idle.value),
+                        ),
                       ),
                       Positioned(
                         left: 0,
                         right: 0,
-                        bottom: 20,
+                        bottom: 22,
                         child: // furry letters with claws, a paw print for the dot (user)
                         Image.asset('assets/kids/title.png',
-                            height: 52,
+                            height: 56,
                             fit: BoxFit.contain,
                             semanticLabel: 'Inner Beasties',
                             // (kids only: missing in tests)

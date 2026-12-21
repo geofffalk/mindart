@@ -144,7 +144,7 @@ void main() {
       return rec.endRecording().toImage(40, 30);
     }))!;
     // asked to draw it, no monster is shown: that would suggest one
-    await _pumpScreen(tester, const WorryScreen(startDrawing: false));
+    await _pumpScreen(tester, const WorryScreen());
     expect(find.byKey(const ValueKey('unknown-worry')), findsOneWidget);
     expect(find.byType(BeastieFigure), findsNothing);
     await tester.pumpWidget(const SizedBox());
@@ -222,7 +222,7 @@ void main() {
       const KidsHome(),
       const CheckInScreen(beastie: _grit),
       const WhereScreen(beastie: _grit),
-      const WorryScreen(startDrawing: false),
+      const WorryScreen(),
       const BalloonScreen(beastie: _grit),
       const MakerScreen(),
       const HeadScreen(cast: [_grit]),
@@ -467,10 +467,12 @@ void main() {
     await pump(8);
     expect(find.text('You listened to worried. Draw what it told you.'), findsOneWidget);
     expect(find.text('Draw it'), findsOneWidget);
-    expect(drew, isNull, reason: 'a moment first');
-    expect(size('worried'), lessThan(loud), reason: 'heard, it settles');
-    await pump(35);
-    expect(drew, Feeling.worried, reason: 'the paper opens by itself');
+    expect(size('worried'), closeTo(loud, 2), reason: 'it stays the size the child gave it');
+    await pump(60);
+    expect(drew, isNull, reason: 'only when the child asks');
+    await tester.tap(find.text('Draw it'));
+    await pump(3);
+    expect(drew, Feeling.worried);
     expect(find.text("You're in charge. Put them where you like."), findsOneWidget);
     await tester.tap(find.text('Keep it in My book'));
     await pump(5);

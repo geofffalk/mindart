@@ -19,10 +19,7 @@ import 'kids_widgets.dart';
 class WorryScreen extends StatefulWidget {
   /// Tests: starts with this drawing (at the naming step).
   final ui.Image? debugWorry;
-  /// Opens straight into drawing the worry (tests of the start screen: off).
-  final bool startDrawing;
-  const WorryScreen(
-      {super.key, @visibleForTesting this.debugWorry, @visibleForTesting this.startDrawing = true});
+  const WorryScreen({super.key, @visibleForTesting this.debugWorry});
 
   static const exerciseId = 1003;
   static const title = 'My worry monster';
@@ -39,7 +36,6 @@ enum _Way { pop, float }
 
 class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin {
   _Step _step = _Step.start;
-  bool _opened = false;
   ui.Image? _worry;
   final _name = TextEditingController();
   String get _called => _name.text.trim();
@@ -66,13 +62,6 @@ class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin
     if (widget.debugWorry != null) {
       _worry = widget.debugWorry;
       _step = _Step.size;
-    } else if (widget.startDrawing) {
-      // time to take in what to draw, then the paper opens by itself (user:
-      // fewer taps), or at once with Draw it; closed without a drawing, Draw
-      // it is there
-      Future.delayed(const Duration(milliseconds: 3000), () {
-        if (mounted && !_opened) _draw();
-      });
     }
     _breath.addStatusListener((s) {
       if (s != AnimationStatus.completed || !mounted) return;
@@ -114,7 +103,6 @@ class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin
       : math.min(WorryScreen.outCounts, (_breathT - WorryScreen.inCounts).floor() + 1);
 
   Future<void> _draw() async {
-    _opened = true;
     final img = await drawForExercise(
       context,
       exerciseId: WorryScreen.exerciseId,

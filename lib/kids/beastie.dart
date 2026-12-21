@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:ui' as ui;
 
+import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -33,9 +34,16 @@ class Beastie {
   /// One the child made: its body is drawn by the app (BeastieParts) and
   /// kept in [BeastieImages] under [bodyAsset]; its faces are its shape's.
   Beastie.made(BeastieRecipe r, BodyShape shape)
-      : this(r.id, '', Color(r.colour), Size(BodyShape.frame.width * 2, BodyShape.frame.height * 2),
+      : this(r.id, '', _midTone(Color(r.colour)), Size(BodyShape.frame.width * 2, BodyShape.frame.height * 2),
             mouth: shape.mouth[r.eyes] ?? shape.mouth[2]!, mouthSize: shape.mouthSize[r.eyes] ?? const Size(128, 104), recipe: r,
             arms: BeastieParts.arms(r, shape), rest: BeastieParts.rest(r));
+
+  /// Very dark ones (made before the mid-tones) are lifted: a dark mouth
+  /// must never disappear into its body.
+  static Color _midTone(Color c) {
+    final h = HSLColor.fromColor(c);
+    return h.lightness < 0.36 ? h.withLightness(0.4).toColor() : c;
+  }
 
   String get _faces => recipe == null ? 'assets/kids/beasties/$id' : 'assets/kids/maker/${recipe!.body}_${recipe!.eyes}';
   String get bodyAsset => recipe == null ? 'assets/kids/beasties/${id}_body.png' : 'made:${recipe!.shapeKey}';
@@ -189,9 +197,19 @@ class BeastieImages {
 
   static (double, double, double)? feetNow(String bodyAsset) => _feet[bodyAsset];
   static void put(String key, ui.Image image) => _cache[key] = image;
-  static Future<ui.Image?> load(String asset) async {
+  static final _loading = <String, Future<ui.Image?>>{};
+
+  /// (One decode each, however many ask for it at once.)
+  static Future<ui.Image?> load(String asset) {
     final done = _cache[asset];
-    if (done != null) return done;
+    if (done != null) return Future.value(done);
+    return _loading[asset] ??= _decode(asset).whenComplete(() {
+      // (a block: returning the removed future would wait for itself)
+      _loading.remove(asset);
+    });
+  }
+
+  static Future<ui.Image?> _decode(String asset) async {
     try {
       final data = await rootBundle.load(asset);
       final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());

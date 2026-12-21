@@ -62,6 +62,12 @@ void main() {
     expect(BeastieParts.arms(const BeastieRecipe(id: 'a', arms: 'none'), s), isEmpty);
   });
 
+  testWidgets('a picture asked for twice at once arrives for both (or is missing for both)', (tester) async {
+    final both = await tester.runAsync(() =>
+        Future.wait([BeastieImages.load('nowhere.png'), BeastieImages.load('nowhere.png')]).timeout(const Duration(seconds: 5)));
+    expect(both, [null, null]);
+  });
+
   testWidgets('make one: choose parts, Done keeps it', (tester) async {
     tester.view.physicalSize = const Size(1080, 2220);
     tester.view.devicePixelRatio = 2.75;
