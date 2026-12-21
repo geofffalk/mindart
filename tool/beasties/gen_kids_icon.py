@@ -1,59 +1,108 @@
-"""Inner Beasties' app icon (user, Dec 2026): a close-up of a beastie's
-scared face - the curly-horned fur ball, filling the icon - on warm paper.
+"""Inner Beasties' app icon (user, Dec 2026): a close-up of a furry beastie
+taken by surprise, drawn for the icon: a crown of tall hair spikes, big eyes
+set high, raised eyebrows, a gasping mouth with fangs and a tongue, on a
+sunny ground.
 
 Writes android/app/src/kids/res/mipmap-*/ (legacy, adaptive background =
-the whole picture, monochrome = the face's whites) and store/kids/icon-*.png.
+the whole picture, monochrome = the face) and store/kids/icon-*.png.
 
 Run:  python3 tool/beasties/gen_kids_icon.py
 """
-import os, sys
-sys.path.insert(0, os.path.dirname(__file__))
+import math, os, random
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
-import gen_beasties as gb
-import cast
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
-S = gb.S
-M = 1024
-BODY = (91, 75, 138)          # the fur ball's mid-tone purple
-PAPER_TOP, PAPER_BOTTOM = (255, 246, 232), (252, 235, 211)
+M = 1024                      # the part a launcher shows (72 of 108 dp)
+FULL = 1536                   # the whole adaptive layer
+S = 2                         # supersampling
+OFF = (FULL - M) / 2
+INK, WHITE = (38, 28, 62), (255, 255, 255)
+
+def spline(pts, n=24):
+    """A smooth closed curve through pts."""
+    out = []
+    for i in range(len(pts)):
+        p0, p1, p2, p3 = (np.array(pts[(i + k) % len(pts)], float) for k in (-1, 0, 1, 2))
+        for t in np.linspace(0, 1, n, endpoint=False):
+            out.append(tuple(0.5*((2*p1) + (p2-p0)*t + (2*p0-5*p1+4*p2-p3)*t*t + (3*p1-p0-3*p2+p3)*t**3)))
+    return out
+
+def layer(): return Image.new('L', (FULL*S, FULL*S), 0)
+def P(pts): return [((x + OFF)*S, (y + OFF)*S) for x, y in pts]
+def ell(d, x, y, rx, ry, fill=255): d.ellipse(P([(x-rx, y-ry), (x+rx, y+ry)]), fill=fill)
+
+def body():
+    m = layer(); d = ImageDraw.Draw(m)
+    # the hair: tall uneven spikes, fanning out a little
+    base, tips = 300, [(178, 196), (318, 72), (506, 18), (698, 66), (846, 190)]
+    xs = [168, 276, 428, 588, 742, 858]
+    crown = [(xs[0], 470)]
+    for i, (tx, ty) in enumerate(tips):
+        crown += [(xs[i], base - 92*math.sin(math.pi*i/5)), (tx, ty)]
+    crown += [(xs[-1], base), (850, 470)]
+    d.polygon(P(crown), fill=255)
+    # the head, wider below, furry down its sides
+    rnd = random.Random(5); pts = []
+    for side in (1, -1):
+        row = []
+        for i in range(17):
+            y = 300 + i*70; w = 338 + 105*(1 - math.exp(-i/5.0))
+            row += [(512 + side*w, y), (512 + side*(w + rnd.uniform(30, 46)), y + 56)]
+        pts += row if side == 1 else row[::-1]
+    d.polygon(P(pts), fill=255)
+    m = m.filter(ImageFilter.GaussianBlur(5*S))
+    return m.point(lambda v: max(0, min(255, (v - 112)*10)))
+
+MOUTH = [(x, y + 18) for x, y in [(512, 640), (590, 652), (636, 716), (650, 806), (610, 880), (512, 902), (414, 882), (374, 806), (390, 714), (436, 652)]]
+
+def brow(d, side, fill=255):
+    # high, even arches: surprise (dipping at either end looks worried)
+    cx = 512 + side*132
+    for i in range(121):
+        a = math.pi*(1.17 + 0.66*i/120)
+        r = 15 + 8*math.sin(math.pi*i/120)
+        ell(d, cx + 118*math.cos(a), 372 + 116*math.sin(a), r, r, fill)
 
 def picture():
-    b = cast.fuzzhorn()
-    mask = b.mask()                                 # L, W*S x H*S
-    L, R = b.eyes[0][:2], b.eyes[1][:2]
-    er = b.eyes[0][2]; k = max(0.9, min(1.5, er / 15))
-    m = ((L[0] + R[0]) / 2, L[1] + er * 2.15)
-    face = gb.draw_face(gb.face('scared', L, R, m, k, er=er / k), full=True)
-    # close in on the face: a square round the eyes and mouth, horns peeking
-    cx, cy, half = 200, 240, 140                    # frame units
-    box = tuple(int(v * S) for v in (cx - half, cy - half, cx + half, cy + half))
-    body = Image.new('RGBA', mask.size, BODY + (255,))
-    body.putalpha(mask)
-    body.alpha_composite(face)
-    body = body.crop(box).resize((M, M), Image.LANCZOS)
-    # warm paper behind, a soft peach wash
-    yy = np.linspace(0, 1, M)[:, None, None]
-    paper = (np.array(PAPER_TOP) * (1 - yy) + np.array(PAPER_BOTTOM) * yy) * np.ones((M, M, 3))
-    xx, yv = np.meshgrid(np.linspace(0, 1, M), np.linspace(0, 1, M))
-    wash = np.exp(-((xx - 0.15) ** 2 + (yv - 0.1) ** 2) / 0.12)[..., None]
-    paper = paper * (1 - 0.5 * wash) + np.array([255, 217, 194]) * 0.5 * wash
-    bg = Image.fromarray(paper.astype(np.uint8)).convert('RGBA')
-    bg.alpha_composite(body)
-    whites = face.crop(box).resize((M, M), Image.LANCZOS)
-    return bg, whites
+    n = FULL*S
+    yy, xx = np.mgrid[0:n, 0:n].astype(np.float32) / n
+    def grad(a, b, t): return Image.fromarray((np.array(a)*(1-t[..., None]) + np.array(b)*t[..., None]).clip(0, 255).astype(np.uint8))
+    glow = np.clip(np.hypot(xx - 0.5, yy - 0.36) / 0.55, 0, 1)
+    img = grad((255, 226, 122), (255, 158, 84), glow)
+    b = body()
+    # a soft shadow round it, then the body, lit from above
+    img.paste(Image.new('RGB', (n, n), (196, 92, 48)), (0, 0), b.filter(ImageFilter.GaussianBlur(20*S)).point(lambda v: v*0.4))
+    img.paste(grad((126, 100, 190), (70, 54, 122), np.clip((yy - 0.18)/0.62, 0, 1)), (0, 0), b)
+    d = ImageDraw.Draw(img)
+    for x, look in ((388, 10), (636, -10)):          # eyes: high, big, startled
+        ell(d, x, 482, 122, 132, WHITE)
+        ell(d, x + look, 486, 42, 46, INK)
+        ell(d, x + look - 14, 468, 13, 14, WHITE)
+    brow(d, 1, INK); brow(d, -1, INK)
+    # the gasp: narrow at the top, dropping open; fangs, tongue
+    mm = layer(); ImageDraw.Draw(mm).polygon(P(spline(MOUTH)), fill=255)
+    inner = Image.new('RGB', (n, n), (74, 18, 44)); di = ImageDraw.Draw(inner)
+    ell(di, 512, 918, 104, 84, (240, 98, 118)); di.line(P([(512, 860), (512, 908)]), fill=(206, 68, 94), width=8*S)
+    for x in (452, 572):
+        di.polygon(P([(x-34, 654), (x+34, 654), (x+3, 756), (x-3, 756)]), fill=WHITE)
+    img.paste(inner, (0, 0), mm)
+    # its face alone, for the one-colour icon
+    face = layer(); df = ImageDraw.Draw(face)
+    for x, look in ((388, 10), (636, -10)):
+        ell(df, x, 482, 122, 132); ell(df, x + look, 486, 42, 46, 0)
+    brow(df, 1); brow(df, -1); df.polygon(P(spline(MOUTH)), fill=255)
+    for x in (452, 572): df.polygon(P([(x-34, 648), (x+34, 648), (x+3, 756), (x-3, 756)]), fill=0)
+    size = (FULL, FULL)
+    return img.resize(size, Image.LANCZOS).convert('RGBA'), face.resize(size, Image.LANCZOS)
 
 def main():
-    full, whites = picture()
+    full, face = picture()
     res = os.path.join(ROOT, 'android/app/src/kids/res')
-    # monochrome: the face's whites (eyes and mouth), shrunk into the safe zone
-    mono = Image.new('RGBA', (M, M), (0, 0, 0, 0))
-    a = whites.getchannel('A')
-    small = Image.new('RGBA', (M, M), (255, 255, 255, 255))
-    small.putalpha(a)
-    small = small.resize((int(M * 0.7),) * 2, Image.LANCZOS)
-    mono.alpha_composite(small, (int(M * 0.15),) * 2)
+    mono = Image.new('RGBA', (FULL, FULL), (255, 255, 255, 255))
+    mono.putalpha(face)
+    layers = full                                   # 108 dp
+    full = full.crop((int(OFF), int(OFF), int(OFF) + M, int(OFF) + M))   # what's seen
     legacy = full.copy()
     lm = Image.new('L', (M, M), 0)
     ImageDraw.Draw(lm).rounded_rectangle((0, 0, M - 1, M - 1), radius=int(M * 0.2), fill=255)
@@ -64,7 +113,7 @@ def main():
         os.makedirs(dd, exist_ok=True)
         legacy.resize((round(48 * k),) * 2, Image.LANCZOS).save(os.path.join(dd, 'ic_launcher.png'))
         layer = round(108 * k)
-        full.resize((layer, layer), Image.LANCZOS).save(os.path.join(dd, 'ic_launcher_background.png'))
+        layers.resize((layer, layer), Image.LANCZOS).save(os.path.join(dd, 'ic_launcher_background.png'))
         clear.resize((layer, layer)).save(os.path.join(dd, 'ic_launcher_foreground.png'))
         mono.resize((layer, layer), Image.LANCZOS).save(os.path.join(dd, 'ic_launcher_monochrome.png'))
     any_dpi = os.path.join(res, 'mipmap-anydpi-v26')
