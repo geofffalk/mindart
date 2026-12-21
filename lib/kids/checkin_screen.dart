@@ -25,7 +25,7 @@ class CheckInScreen extends StatefulWidget {
   State<CheckInScreen> createState() => _CheckInScreenState();
 }
 
-enum _Step { feeling, shows, canvas, draw, feed, done }
+enum _Step { feeling, shows, canvas, feed, done }
 
 const _who = 'your beastie';
 
@@ -63,17 +63,18 @@ class _CheckInScreenState extends State<CheckInScreen> {
   void _pickFeeling(Feeling f) {
     setState(() => _feeling = f);
     if (_step == _Step.feeling) {
-      Future.delayed(const Duration(milliseconds: 700), () {
-        if (mounted) setState(() => _step = _Step.shows);
+      Future.delayed(const Duration(milliseconds: 450), () {
+        // the face changes and the feeling is said, a moment to notice it,
+        // then on to scribbling by itself (no Next: user)
+        if (!mounted) return;
+        setState(() => _step = _Step.shows);
+        Future.delayed(const Duration(milliseconds: 2000), () {
+          if (mounted && _step == _Step.shows) setState(() => _step = _Step.canvas);
+        });
       });
     }
   }
 
-  // the face stays as it is while the child scribbles (user)
-  void _toCanvas() => setState(() => _step = _Step.canvas);
-
-  // the feeling was said once already: straight on to drawing (user)
-  void _placed() => setState(() => _step = _Step.draw);
 
   Future<void> _draw() async {
     final img = await drawForExercise(
@@ -105,7 +106,6 @@ class _CheckInScreenState extends State<CheckInScreen> {
         _Step.feeling => 'How is $_who feeling right now?',
         _Step.shows => 'Your beastie feels ${_feeling!.name}.',
         _Step.canvas => 'Where does $_who feel it? Scribble there, or anywhere.',
-        _Step.draw => 'Want to draw it?',
         _Step.feed => 'Feed it to your beastie to keep it safe.',
         _Step.done => _drawing == null
             ? 'All done. Nice work.'
@@ -131,7 +131,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
             )
           : BeastieHero(
               tag: _heroTag,
-              active: _step == _Step.draw,
+              active: _step == _Step.canvas,
               flyBack: _flyBack,
               child: BeastieFigure(
                 beastie: widget.beastie,
@@ -149,43 +149,27 @@ class _CheckInScreenState extends State<CheckInScreen> {
       case _Step.feeling:
         return FeelingChips(selected: _feeling, onPick: _pickFeeling);
       case _Step.shows:
-        return KidsButton(label: 'Next', onTap: _toCanvas);
+        return const SizedBox.shrink();
       case _Step.canvas:
         return Column(mainAxisSize: MainAxisSize.min, children: [
           PenRow(chosen: _pen, onPick: _choosePen),
-          const SizedBox(height: 6),
-          Row(children: [
-            Expanded(
-              child: KidsButton(
-                label: 'Rub out',
-                quiet: true,
-                onTap: _scribbles.isEmpty
-                    ? null
-                    : () => setState(() => _scribbles.removeLast()),
-              ),
-            ),
+          const SizedBox(height: 16),
+          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            RubOutButton(onTap: _scribbles.isEmpty ? null : () => setState(() => _scribbles.removeLast())),
             const SizedBox(width: 12),
-            Expanded(child: KidsButton(label: 'Done', onTap: _placed)),
+            // the feeling was asked once: Done goes straight on to drawing it
+            // (user: always draw; closing the drawing unsaved just ends it)
+            Expanded(child: KidsButton(label: 'Draw it', onTap: _draw)),
           ]),
-        ]);
-      case _Step.draw:
-        return Row(children: [
-          Expanded(
-              child: KidsButton(
-                  label: 'Not now',
-                  quiet: true,
-                  onTap: () => setState(() => _step = _Step.done))),
-          const SizedBox(width: 12),
-          Expanded(child: KidsButton(label: 'Draw it', onTap: _draw)),
         ]);
       case _Step.feed:
         return _feeding
             ? const SizedBox.shrink()
-            : KidsButton(
-                label: 'Feed it', onTap: () => _feedKey.currentState?.feed());
+            : KidsButton(label: 'Feed it', onTap: () => _feedKey.currentState?.feed());
       case _Step.done:
-        return KidsButton(
-            label: 'Back home', onTap: () => Navigator.of(context).pop());
+        return Align(
+            alignment: Alignment.bottomCenter,
+            child: KidsButton(label: 'Back home', onTap: () => Navigator.of(context).pop()));
     }
   }
 }

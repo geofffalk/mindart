@@ -28,7 +28,7 @@ class WhereScreen extends StatefulWidget {
   State<WhereScreen> createState() => _WhereScreenState();
 }
 
-enum _Step { pick, shows, place, more, draw, feed, done }
+enum _Step { pick, shows, place, feed, done }
 
 class _WhereScreenState extends State<WhereScreen> {
   _Step _step = _Step.pick;
@@ -81,8 +81,14 @@ class _WhereScreenState extends State<WhereScreen> {
       _feelings.add(f);
       _from[f] = _scribbles.length;
     });
-    Future.delayed(const Duration(milliseconds: 700), () {
-      if (mounted && _step == _Step.pick) setState(() => _step = _Step.shows);
+    Future.delayed(const Duration(milliseconds: 450), () {
+      // the face changes and the feeling is said, a moment to notice it,
+      // then on to scribbling by itself (no Next: user)
+      if (!mounted || _step != _Step.pick) return;
+      setState(() => _step = _Step.shows);
+      Future.delayed(const Duration(milliseconds: 2000), () {
+        if (mounted && _step == _Step.shows) setState(() => _step = _Step.place);
+      });
     });
   }
 
@@ -131,8 +137,6 @@ class _WhereScreenState extends State<WhereScreen> {
             : 'Pick another feeling.',
         _Step.shows => 'Your beastie feels ${_now!.name}.',
         _Step.place => 'Where does ${_now!.name} live? Scribble there, or anywhere.',
-        _Step.more => 'Does your beastie have another feeling too?',
-        _Step.draw => 'Want to draw your feelings map?',
         _Step.feed => 'Feed it to your beastie to keep it safe.',
         _Step.done => _drawing == null
             ? 'All done. Nice work.'
@@ -142,7 +146,7 @@ class _WhereScreenState extends State<WhereScreen> {
   @override
   Widget build(BuildContext context) {
     final showKey = _feelings.isNotEmpty &&
-        (_step == _Step.more || _step == _Step.draw || _step == _Step.done);
+        (_step == _Step.feed || _step == _Step.done);
     final fed = _step == _Step.feed || (_step == _Step.done && _drawing != null);
     return KidsStage(
       title: WhereScreen.title,
@@ -163,7 +167,7 @@ class _WhereScreenState extends State<WhereScreen> {
                 )
               : BeastieHero(
                   tag: _heroTag,
-                  active: _step == _Step.draw,
+                  active: _step == _Step.place,
                   flyBack: _flyBack,
                   child: BeastieFigure(
                     beastie: widget.beastie,
@@ -204,61 +208,32 @@ class _WhereScreenState extends State<WhereScreen> {
             hidden: placed.toSet(),
             onPick: _pick);
       case _Step.shows:
-        return KidsButton(
-            label: 'Next', onTap: () => setState(() => _step = _Step.place));
+        return const SizedBox.shrink();
       case _Step.place:
+        final more = _feelings.length < WhereScreen.most;
         return Column(mainAxisSize: MainAxisSize.min, children: [
           PenRow(chosen: _pen, onPick: _choosePen),
-          const SizedBox(height: 6),
-          Row(children: [
-            Expanded(
-              child: KidsButton(
-                label: 'Rub out',
-                quiet: true,
-                onTap: _canRubOut
-                    ? () => setState(() => _scribbles.removeLast())
-                    : null,
+          const SizedBox(height: 16),
+          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            RubOutButton(onTap: _canRubOut ? () => setState(() => _scribbles.removeLast()) : null),
+            const SizedBox(width: 10),
+            // another feeling, if they like (up to three); else straight on
+            // to drawing the map (user: always draw, fewer choices)
+            if (more) ...[
+              Expanded(
+                child: KidsButton(
+                  label: 'Add a feeling',
+                  quiet: true,
+                  onTap: () => setState(() {
+                    _justPicked = false;
+                    _step = _Step.pick;
+                  }),
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: KidsButton(
-                label: 'Done',
-                onTap: () => setState(() => _step =
-                    _feelings.length < WhereScreen.most
-                        ? _Step.more
-                        : _Step.draw),
-              ),
-            ),
+              const SizedBox(width: 10),
+            ],
+            Expanded(child: KidsButton(label: 'Draw it', onTap: _draw)),
           ]),
-        ]);
-      case _Step.more:
-        return Row(children: [
-          Expanded(
-              child: KidsButton(
-                  label: "That's all",
-                  quiet: true,
-                  onTap: () => setState(() => _step = _Step.draw))),
-          const SizedBox(width: 12),
-          Expanded(
-            child: KidsButton(
-              label: 'Add one',
-              onTap: () => setState(() {
-                _justPicked = false;
-                _step = _Step.pick;
-              }),
-            ),
-          ),
-        ]);
-      case _Step.draw:
-        return Row(children: [
-          Expanded(
-              child: KidsButton(
-                  label: 'Not now',
-                  quiet: true,
-                  onTap: () => setState(() => _step = _Step.done))),
-          const SizedBox(width: 12),
-          Expanded(child: KidsButton(label: 'Draw it', onTap: _draw)),
         ]);
       case _Step.feed:
         return _feeding
@@ -266,8 +241,9 @@ class _WhereScreenState extends State<WhereScreen> {
             : KidsButton(
                 label: 'Feed it', onTap: () => _feedKey.currentState?.feed());
       case _Step.done:
-        return KidsButton(
-            label: 'Back home', onTap: () => Navigator.of(context).pop());
+        return Align(
+            alignment: Alignment.bottomCenter,
+            child: KidsButton(label: 'Back home', onTap: () => Navigator.of(context).pop()));
     }
   }
 }

@@ -36,6 +36,9 @@ Future<void> _pumpScreen(WidgetTester tester, Widget screen) async {
   addTearDown(tester.view.reset);
   await tester.pumpWidget(MaterialApp(home: screen));
   await tester.pump();
+  // (the fonts finish loading in the background: let them, before frames
+  // are counted on)
+  await settleFonts(tester);
 }
 
 Future<void> _done(WidgetTester tester) async {
@@ -50,15 +53,17 @@ void main() {
     expect(find.textContaining('Grit'), findsNothing);
 
     Future<void> place(String feeling, {bool scribble = true}) async {
+      // picked: straight on to scribbling (no Next)
       await tester.tap(find.text(feeling));
-      await tester.pump(const Duration(milliseconds: 800));
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
       expect(find.text('Your beastie feels $feeling.'), findsOneWidget);
-      await tester.tap(find.text('Next'));
-      for (var i = 0; i < 10; i++) {
+      for (var i = 0; i < 25; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
       expect(find.textContaining('Where does $feeling live?'), findsOneWidget);
-      KidsButton rubOut() => tester.widget<KidsButton>(find.widgetWithText(KidsButton, 'Rub out'));
+      GestureDetector rubOut() => tester.widget<GestureDetector>(find.byKey(const ValueKey('rub-out')));
       expect(rubOut().onTap, isNull, reason: 'nothing of this feeling yet');
       if (scribble) {
         await tester.tap(find.bySemanticsLabel('Pen').at(2));
@@ -67,29 +72,22 @@ void main() {
         await tester.pump();
         expect(rubOut().onTap, isNotNull);
       }
-      await tester.tap(find.text('Done'));
-      await tester.pump(const Duration(milliseconds: 400));
     }
 
     await place('worried');
-    expect(find.text('Does your beastie have another feeling too?'), findsOneWidget);
-    await tester.tap(find.text('Add one'));
+    // another feeling is offered beside Draw it (no "another feeling?" step)
+    await tester.tap(find.text('Add a feeling'));
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Pick another feeling.'), findsOneWidget);
     expect(find.text('worried').hitTestable(), findsNothing, reason: 'each feeling once');
-    // the next feeling starts with no pen chosen: nothing is scribbled for it
     await place('sad', scribble: false);
-    await tester.tap(find.text('Add one'));
+    await tester.tap(find.text('Add a feeling'));
     await tester.pump(const Duration(milliseconds: 400));
     await place('happy');
-    // three is the most: straight on to drawing, with the child's own key
-    expect(find.text('Want to draw your feelings map?'), findsOneWidget);
-    for (final f in ['worried', 'sad', 'happy']) {
-      expect(find.text(f), findsOneWidget);
-    }
-    await tester.tap(find.text('Not now'));
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('All done. Nice work.'), findsOneWidget);
+    // three is the most: only Draw it now (drawing is always next)
+    expect(find.text('Add a feeling'), findsNothing);
+    expect(find.text('Draw it'), findsOneWidget);
+    expect(find.textContaining('Want to draw'), findsNothing);
     await _done(tester);
   });
 
@@ -117,12 +115,9 @@ void main() {
       return rec.endRecording().toImage(40, 30);
     }))!;
     await _pumpScreen(tester, WorryScreen(beastie: _grit, debugWorry: img));
-    expect(find.text('Want to give it a name? You can skip this.'), findsOneWidget);
-    // no name is suggested: Next waits for the child's own
-    expect(tester.widget<KidsButton>(find.widgetWithText(KidsButton, 'Next')).onTap, isNull);
+    // sizing it, with a name of its own if they like (never suggested)
+    expect(find.textContaining('How big is your worry monster?'), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('worry-name')), 'Grumble');
-    await tester.pump();
-    await tester.tap(find.text('Next'));
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.textContaining('How big is Grumble?'), findsOneWidget);
 
@@ -132,17 +127,15 @@ void main() {
     final sized = tester.getSize(find.byKey(const ValueKey('worry'))).width;
     expect(sized, lessThan(before), reason: 'dragging down makes it smaller');
 
-    await tester.tap(find.text("That's how big"));
+    await tester.tap(find.text('Blow it smaller'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Breathe in…'), findsOneWidget);
     for (var i = 0; i < 9 * 3 + 5; i++) {
       await tester.pump(const Duration(seconds: 1));
     }
-    expect(find.text('Smaller still?'), findsOneWidget);
-    expect(tester.getSize(find.byKey(const ValueKey('worry'))).width, lessThan((sized - 20) * 0.5 + 20));
-
-    await tester.tap(find.text('Small enough'));
-    await tester.pump(const Duration(milliseconds: 400));
+    // breathed small: straight on to letting it go, one more breath offered
+    expect(find.text('One more breath'), findsOneWidget);
+    expect(tester.getSize(find.byKey(const ValueKey('worry'))).width, lessThan(sized));
     expect(find.text('Gobble it up'), findsOneWidget);
     await tester.tap(find.text('Float it away'));
     for (var i = 0; i < 5; i++) {
@@ -189,7 +182,7 @@ void main() {
       const KidsHome(),
       const CheckInScreen(beastie: _grit),
       const WhereScreen(beastie: _grit),
-      const WorryScreen(beastie: _grit),
+      const WorryScreen(beastie: _grit, startDrawing: false),
       const BalloonScreen(beastie: _grit),
       const MakerScreen(),
     ]) {
@@ -200,9 +193,10 @@ void main() {
     // the busiest steps: the pens, and the feelings chosen
     await tester.pumpWidget(const MaterialApp(home: WhereScreen(beastie: _grit)));
     await tester.tap(find.text('worried'));
-    await tester.pump(const Duration(milliseconds: 800));
-    await tester.tap(find.text('Next'));
-    await tester.pump();
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Draw it'), findsOneWidget, reason: 'the pens and buttons are up');
     expect(tester.takeException(), isNull);
     await _done(tester);
   });

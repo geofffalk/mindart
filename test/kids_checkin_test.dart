@@ -33,19 +33,22 @@ void main() {
     // the feelings are words only: no pen or colour is offered yet
     expect(find.bySemanticsLabel('Pen'), findsNothing);
 
+    // picked: the face changes and it goes straight on to scribbling (no Next)
     await tester.tap(find.text('worried'));
-    await tester.pump(const Duration(milliseconds: 800));
-    expect(find.text('Your beastie feels worried.'), findsOneWidget);
-
-    await tester.tap(find.text('Next'));
-    for (var i = 0; i < 10; i++) {
+    for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
+    // a moment to notice the feeling, then the pens come by themselves
+    expect(find.text('Your beastie feels worried.'), findsOneWidget);
+    for (var i = 0; i < 25; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Next'), findsNothing);
     expect(find.textContaining('Scribble there, or anywhere'), findsOneWidget);
     // eight pens; one is already in hand (the last one chosen, else any), so
     // the first scribble always works; the canvas itself starts empty
     expect(find.bySemanticsLabel('Pen'), findsNWidgets(8));
-    KidsButton rubOut() => tester.widget<KidsButton>(find.widgetWithText(KidsButton, 'Rub out'));
+    GestureDetector rubOut() => tester.widget<GestureDetector>(find.byKey(const ValueKey('rub-out')));
     expect(rubOut().onTap, isNull, reason: 'nothing placed for the child');
 
     final figure = tester.getCenter(find.byType(CustomPaint).first);
@@ -58,14 +61,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect((await SharedPreferences.getInstance()).getInt('kids_pen'), kidsPens[3].toARGB32());
 
-    // the feeling was asked once: Done goes straight on to drawing
-    await tester.tap(find.text('Done'));
-    await tester.pump(const Duration(seconds: 1));
-    expect(find.text('Want to draw it?'), findsOneWidget);
-    expect(find.textContaining('feel now'), findsNothing);
-    await tester.tap(find.text('Not now'));
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('All done. Nice work.'), findsOneWidget);
+    // the feeling was asked once, and drawing it is the next step (no
+    // "want to draw it?")
+    expect(find.text('Draw it'), findsOneWidget);
+    expect(find.textContaining('Want to draw'), findsNothing);
     expect(find.textContaining('Grit'), findsNothing);
     await tester.pumpWidget(const SizedBox());
     await settleFonts(tester);

@@ -63,12 +63,15 @@ class BeastieFigure extends StatefulWidget {
     this.glowColour,
     this.glowT = 0,
     this.mouthOpen = 0,
+    this.blow = 0,
     this.idle = true,
   });
 
   /// How far its mouth is open (0..1), drawn by the app over the feeling's
   /// eyes (feeding): the eyes keep the child's feeling.
   final double mouthOpen;
+  /// Lips pursed into a little "o", blowing (0..1) (the worry monster).
+  final double blow;
   /// A gentle breathing while nothing else moves it.
   final bool idle;
 
@@ -212,6 +215,7 @@ class _BeastieFigureState extends State<BeastieFigure> with TickerProviderStateM
               faceTo: _faces[_to],
               eyesTo: _faces['${_to}_eyes'],
               mouthOpen: widget.mouthOpen,
+              blow: widget.blow,
               feet: _feet,
               mouthSize: widget.beastie.mouthSize,
               // breathing: a slow, slight rise and fall (and a little hop as
@@ -256,7 +260,7 @@ class _BeastiePainter extends CustomPainter {
   final double glowT;
   final ui.Image? eyesTo;
   final (double, double, double)? feet;
-  final double mouthOpen, breath, hop;
+  final double mouthOpen, breath, hop, blow;
   final Size mouthSize;
 
   _BeastiePainter({
@@ -281,6 +285,7 @@ class _BeastiePainter extends CustomPainter {
     this.eyesTo,
     this.feet,
     this.mouthOpen = 0,
+    this.blow = 0,
     this.mouthSize = Size.zero,
     this.breath = 1,
     this.hop = 0,
@@ -373,7 +378,7 @@ class _BeastiePainter extends CustomPainter {
       if (to != null) {
         // opening: the feeling's own mouth gives way to the open one (the
         // eyes stay the same)
-        final own = eyes == null ? 1.0 : 1 - (open * 5).clamp(0.0, 1.0);
+        final own = eyes == null ? 1.0 : 1 - (math.max(open, blow) * 5).clamp(0.0, 1.0);
         if (eyes != null && own < 1) {
           canvas.drawImageRect(eyes, src, fit, Paint()
             ..color = Colors.white.withValues(alpha: faceAlpha)
@@ -391,9 +396,20 @@ class _BeastiePainter extends CustomPainter {
           ..filterQuality = FilterQuality.medium);
       }
       if (open > 0.02) _paintMouth(canvas, b, src, open);
+      if (blow > 0.02) _paintBlow(canvas, blow.clamp(0.0, 1.0));
     }
     _paintDrawing(canvas);
     canvas.restore();
+  }
+
+  /// Pursed lips blowing: a small round "o" with a pale rim, a little
+  /// smaller as the breath runs out.
+  void _paintBlow(Canvas canvas, double t) {
+    final k = fit.width / imageSize.width;
+    final r = mouthSize.width * k * 0.26 * (0.65 + 0.35 * t);
+    final c = fit.topLeft + mouth * k + Offset(0, -mouthSize.height * k * 0.1);
+    canvas.drawOval(Rect.fromCenter(center: c, width: r * 2.5, height: r * 2.7), Paint()..color = Colors.white);
+    canvas.drawOval(Rect.fromCenter(center: c, width: r * 1.6, height: r * 1.8), Paint()..color = const Color(0xFF5E1525));
   }
 
   /// The open mouth, drawn rather than swapped in, so it can open, chomp and
@@ -445,7 +461,7 @@ class _BeastiePainter extends CustomPainter {
   void _paintBelly(Canvas canvas, ui.Image b, Paint paint) {
     const nx = 28, ny = 36;
     final c = Offset(fit.center.dx, fit.top + fit.height * 0.6);
-    final rx = fit.width * 0.3, ry = fit.height * 0.2;
+    final rx = fit.width * 0.34, ry = fit.height * 0.22;
     final kx = b.width / fit.width, ky = b.height / fit.height;
     final pos = <Offset>[], tex = <Offset>[];
     for (var j = 0; j <= ny; j++) {
@@ -454,8 +470,9 @@ class _BeastiePainter extends CustomPainter {
         final d = p - c;
         final e = (d.dx / rx) * (d.dx / rx) + (d.dy / ry) * (d.dy / ry);
         // pushed out most near the tummy, mostly sideways (a balloon)
-        final push = belly * 0.32 * math.exp(-e);
-        pos.add(c + Offset(d.dx * (1 + push), d.dy * (1 + push * 0.45)));
+        // (user: about twice the volume, exaggerated)
+        final push = belly * 0.62 * math.exp(-e);
+        pos.add(c + Offset(d.dx * (1 + push), d.dy * (1 + push * 0.5)));
         tex.add(Offset((p.dx - fit.left) * kx, (p.dy - fit.top) * ky));
       }
     }

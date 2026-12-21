@@ -114,9 +114,20 @@ class KidsStage extends StatelessWidget {
   }
 }
 
-/// The feelings as words, all alike (no colours that would suggest one), in
-/// an even grid of three by two that never reflows: one already placed
-/// leaves its place empty.
+/// A simple emoji for each feeling, its main label (user), the word under
+/// it. (No colour is tied to any feeling.)
+const feelingEmoji = {
+  Feeling.happy: '😀',
+  Feeling.calm: '😌',
+  Feeling.sad: '😢',
+  Feeling.worried: '😟',
+  Feeling.cross: '😠',
+  Feeling.scared: '😨',
+};
+
+/// The feelings, each an emoji with its word under it, all alike, in an
+/// even grid of three by two that never reflows: one already placed leaves
+/// its place empty.
 class FeelingChips extends StatelessWidget {
   final Feeling? selected;
   final ValueChanged<Feeling> onPick;
@@ -137,6 +148,8 @@ class FeelingChips extends StatelessWidget {
               child: Semantics(
                 button: true,
                 selected: selected == f,
+                label: f.name,
+                excludeSemantics: true,
                 child: _Pressable(
                   onTap: () {
                     HapticFeedback.selectionClick();
@@ -144,17 +157,20 @@ class FeelingChips extends StatelessWidget {
                   },
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 160),
-                    height: 54,
+                    height: 66,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: selected == f ? KidsColours.ink : KidsColours.glass,
+                      color: selected == f ? KidsColours.ink : KidsColours.card,
                       borderRadius: BorderRadius.circular(20),
                       boxShadow: [
                         BoxShadow(color: selected == f ? Colors.transparent : KidsColours.edge, offset: const Offset(0, 4)),
                       ],
                     ),
-                    child: Text(f.name,
-                        style: kidsBody(19, colour: selected == f ? Colors.white : KidsColours.ink, weight: FontWeight.w700)),
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      Text(feelingEmoji[f]!, style: const TextStyle(fontSize: 28, height: 1.1)),
+                      Text(f.name,
+                          style: kidsBody(14, colour: selected == f ? Colors.white : KidsColours.ink, weight: FontWeight.w700)),
+                    ]),
                   ),
                 ),
               ),
@@ -198,8 +214,9 @@ class _PressableState extends State<_Pressable> {
       );
 }
 
-/// A felt-tip pen: a white barrel, its coloured cap and tip; the chosen one
-/// is lifted out with its cap off.
+/// A felt-tip pen standing in the tray: a white barrel with a band of its
+/// colour, its coloured tip and cap; the chosen one rises out of the tray
+/// with its cap popped up above it.
 class PenButton extends StatelessWidget {
   final Color colour;
   final bool chosen;
@@ -223,54 +240,44 @@ class PenButton extends StatelessWidget {
           duration: const Duration(milliseconds: 320),
           curve: Curves.easeOutBack,
           builder: (context, lift, _) => SizedBox(
-            width: 38,
-            height: 92,
+            width: 34,
+            height: 76,
             child: Stack(clipBehavior: Clip.none, alignment: Alignment.bottomCenter, children: [
-              // the barrel, rising out of the pot when chosen
+              // the pen: tip and barrel, rising when chosen
               Positioned(
-                bottom: 14 * lift,
+                bottom: 4 + 12 * lift,
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  // the tip
                   Container(
-                    width: 12,
-                    height: 10,
-                    decoration: BoxDecoration(
-                      color: colour,
-                      borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
-                    ),
+                    width: 10,
+                    height: 8,
+                    decoration: BoxDecoration(color: colour, borderRadius: const BorderRadius.vertical(top: Radius.circular(5))),
                   ),
                   Container(
-                    width: 30,
-                    height: 62,
+                    width: 24,
+                    height: 48,
+                    alignment: Alignment.bottomCenter,
+                    padding: const EdgeInsets.only(bottom: 5),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(9),
-                      border: Border.all(color: KidsColours.paperInk.withValues(alpha: 0.85), width: 2),
-                      boxShadow: const [BoxShadow(color: KidsColours.edge, offset: Offset(0, 3))],
+                      borderRadius: BorderRadius.circular(7),
+                      border: Border.all(color: KidsColours.paperInk.withValues(alpha: 0.75), width: 1.8),
                     ),
-                    alignment: Alignment.bottomCenter,
-                    padding: const EdgeInsets.only(bottom: 6),
-                    // a band of its colour on the barrel
-                    child: Container(width: 22, height: 8, decoration: BoxDecoration(color: colour, borderRadius: BorderRadius.circular(3))),
+                    child: Container(width: 16, height: 6, decoration: BoxDecoration(color: colour, borderRadius: BorderRadius.circular(3))),
                   ),
                 ]),
               ),
-              // the cap: on the tip, popped off to the side when chosen
+              // the cap: on the tip; chosen, it pops up above its own pen
               Positioned(
-                bottom: 54 + 14 * lift + 12 * lift,
-                left: 8 + 14 * lift,
+                bottom: 46 + 12 * lift + 6 * lift,
                 child: Transform.rotate(
-                  angle: 0.5 * lift,
-                  child: Opacity(
-                    opacity: (1 - lift * 0.15).clamp(0.0, 1.0),
-                    child: Container(
-                      width: 22,
-                      height: 26,
-                      decoration: BoxDecoration(
-                        color: colour,
-                        borderRadius: const BorderRadius.vertical(top: Radius.circular(11), bottom: Radius.circular(4)),
-                        border: Border.all(color: KidsColours.paperInk.withValues(alpha: 0.85), width: 2),
-                      ),
+                  angle: 0.35 * lift,
+                  child: Container(
+                    width: 18,
+                    height: 20,
+                    decoration: BoxDecoration(
+                      color: colour,
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(9), bottom: Radius.circular(3)),
+                      border: Border.all(color: KidsColours.paperInk.withValues(alpha: 0.75), width: 1.8),
                     ),
                   ),
                 ),
@@ -305,7 +312,16 @@ class KidsButton extends StatelessWidget {
           onTap: onTap,
           face: face,
           base: base,
-          child: Text(label, style: kidsBody(20, colour: quiet ? KidsColours.ink : Colors.white, weight: FontWeight.w700)),
+          // one line, shrinking a little if the button is narrow
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(label,
+                  maxLines: 1,
+                  style: kidsBody(20, colour: quiet ? KidsColours.ink : Colors.white, weight: FontWeight.w700)),
+            ),
+          ),
         ),
       ),
     );
@@ -395,8 +411,8 @@ class KidsTopBar extends StatelessWidget {
       );
 }
 
-/// The felt-tip pens standing in a row, the chosen one lifted out; they slide
-/// up one after another as they appear.
+/// The felt-tip pens standing in their tray, evenly spaced, the chosen one
+/// lifted out; they rise in one after another as they appear.
 class PenRow extends StatefulWidget {
   final Color? chosen;
   final ValueChanged<Color> onPick;
@@ -417,21 +433,73 @@ class _PenRowState extends State<PenRow> with SingleTickerProviderStateMixin {
   }
 
   @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-        animation: _in,
-        builder: (context, _) => Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          for (final (i, c) in kidsPens.indexed)
-            Builder(builder: (context) {
-              final start = i * 0.06;
-              final t = Curves.easeOutBack.transform(((_in.value - start) / 0.5).clamp(0.0, 1.0));
-              return Opacity(
-                opacity: t.clamp(0.0, 1.0),
-                child: Transform.translate(
-                  offset: Offset(0, 24 * (1 - t)),
-                  child: PenButton(colour: c, chosen: widget.chosen == c, onTap: () => widget.onPick(c)),
-                ),
-              );
-            }),
-        ]),
+  Widget build(BuildContext context) => Container(
+        height: 70,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        decoration: BoxDecoration(
+          color: KidsColours.card,
+          borderRadius: BorderRadius.circular(22),
+          boxShadow: const [BoxShadow(color: KidsColours.edge, offset: Offset(0, 4))],
+        ),
+        child: AnimatedBuilder(
+          animation: _in,
+          builder: (context, _) => Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              for (final (i, c) in kidsPens.indexed)
+                Builder(builder: (context) {
+                  final start = i * 0.06;
+                  final t = Curves.easeOutBack.transform(((_in.value - start) / 0.5).clamp(0.0, 1.0));
+                  return Opacity(
+                    opacity: t.clamp(0.0, 1.0),
+                    child: Transform.translate(
+                      offset: Offset(0, 18 * (1 - t)),
+                      child: PenButton(colour: c, chosen: widget.chosen == c, onTap: () => widget.onPick(c)),
+                    ),
+                  );
+                }),
+            ],
+          ),
+        ),
+      );
+}
+
+/// Rub out the last scribble: a small round button beside the main one
+/// (fewer big buttons to choose between).
+class RubOutButton extends StatelessWidget {
+  final VoidCallback? onTap;
+  const RubOutButton({super.key, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        enabled: onTap != null,
+        label: 'Rub out',
+        excludeSemantics: true,
+        child: AnimatedOpacity(
+          opacity: onTap == null ? 0.4 : 1,
+          duration: const Duration(milliseconds: 180),
+          child: GestureDetector(
+            key: const ValueKey('rub-out'),
+            onTap: onTap == null
+                ? null
+                : () {
+                    HapticFeedback.lightImpact();
+                    onTap!();
+                  },
+            child: Container(
+              width: 58,
+              height: 58,
+              margin: const EdgeInsets.only(bottom: 6),
+              decoration: const BoxDecoration(
+                color: KidsColours.card,
+                shape: BoxShape.circle,
+                boxShadow: [BoxShadow(color: KidsColours.edge, offset: Offset(0, 5))],
+              ),
+              child: const Icon(Icons.undo_rounded, color: KidsColours.ink, size: 28),
+            ),
+          ),
+        ),
       );
 }
