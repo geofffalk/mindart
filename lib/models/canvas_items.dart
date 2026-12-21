@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'stickers.dart';
 
 /// Text and shapes placed on the drawing. Unlike strokes they stay editable:
 /// they can be selected, moved and resized (and text retyped). Everything
@@ -53,7 +54,14 @@ extension TextFontInfo on TextFont {
 
 // ---------------------------------------------------------------- shapes
 
-enum ShapeKind { circle, ellipse, square, rectangle, pill, triangle, star, heart, line, arrow }
+enum ShapeKind {
+  circle, ellipse, square, rectangle, pill, triangle, star, heart, line, arrow,
+  // Inner Beasties' stickers (lib/models/stickers.dart)
+  eyesRound, eyesWide, eyeOne, eyesHappy, eyesSleepy, eyesCross,
+  browsUp, browsCross, browsSad,
+  mouthSmile, mouthGrin, mouthTongue, mouthFrown, mouthOpen, mouthWobbly,
+  sun, cloud, drop, lightning, flower, moon, sparkle, speech, thought, music,
+}
 
 extension ShapeKindInfo on ShapeKind {
   String get displayName => switch (this) {
@@ -67,6 +75,48 @@ extension ShapeKindInfo on ShapeKind {
         ShapeKind.heart => 'Heart',
         ShapeKind.line => 'Line',
         ShapeKind.arrow => 'Arrow',
+        ShapeKind.eyesRound => 'Round eyes',
+        ShapeKind.eyesWide => 'Wide eyes',
+        ShapeKind.eyeOne => 'One eye',
+        ShapeKind.eyesHappy => 'Smiling eyes',
+        ShapeKind.eyesSleepy => 'Sleepy eyes',
+        ShapeKind.eyesCross => 'Cross eyes',
+        ShapeKind.browsUp => 'Raised eyebrows',
+        ShapeKind.browsCross => 'Cross eyebrows',
+        ShapeKind.browsSad => 'Sad eyebrows',
+        ShapeKind.mouthSmile => 'Smile',
+        ShapeKind.mouthGrin => 'Grin',
+        ShapeKind.mouthTongue => 'Tongue out',
+        ShapeKind.mouthFrown => 'Frown',
+        ShapeKind.mouthOpen => 'Open mouth',
+        ShapeKind.mouthWobbly => 'Wobbly mouth',
+        ShapeKind.sun => 'Sun',
+        ShapeKind.cloud => 'Cloud',
+        ShapeKind.drop => 'Drop',
+        ShapeKind.lightning => 'Lightning',
+        ShapeKind.flower => 'Flower',
+        ShapeKind.moon => 'Moon',
+        ShapeKind.sparkle => 'Sparkle',
+        ShapeKind.speech => 'Speech bubble',
+        ShapeKind.thought => 'Thought bubble',
+        ShapeKind.music => 'Music',
+      };
+
+  /// One of Inner Beasties' stickers (not offered with the shapes elsewhere).
+  bool get isSticker => index > ShapeKind.arrow.index;
+
+  /// How wide it is for its height, when placed.
+  double get aspect => switch (this) {
+        ShapeKind.eyesRound || ShapeKind.eyesWide || ShapeKind.eyesHappy || ShapeKind.eyesSleepy || ShapeKind.eyesCross => 2,
+        ShapeKind.browsUp || ShapeKind.browsCross || ShapeKind.browsSad => 2.8,
+        ShapeKind.mouthSmile || ShapeKind.mouthFrown || ShapeKind.mouthGrin || ShapeKind.mouthWobbly => 2,
+        ShapeKind.mouthTongue => 1.6,
+        ShapeKind.ellipse || ShapeKind.rectangle => 1.5,
+        ShapeKind.pill => 2,
+        ShapeKind.cloud => 1.5,
+        ShapeKind.speech || ShapeKind.thought => 1.3,
+        ShapeKind.mouthOpen || ShapeKind.drop || ShapeKind.lightning || ShapeKind.music => 0.8,
+        _ => 1,
       };
 
   /// Kept as wide as they are tall when drawn or resized.
@@ -124,6 +174,9 @@ Path shapePath(ShapeKind kind, Rect r) {
       return Path()
         ..moveTo(r.left, r.top)
         ..lineTo(r.right, r.bottom);
+    default:
+      // a sticker: its outline, if it has one
+      return stickerParts(kind, r).outline ?? (Path()..addRect(r));
   }
 }
 
@@ -346,7 +399,7 @@ class ShapeItem extends CanvasItem {
 
   /// The shape's outline as drawn (not a line).
   Path get outline {
-    final o = shapePath(kind, rect);
+    final o = kind.isSticker ? (stickerParts(kind, rect).outline ?? Path()) : shapePath(kind, rect);
     return skewed ? o.transform(_slantMatrix.storage) : o;
   }
 
@@ -396,6 +449,26 @@ class ShapeItem extends CanvasItem {
       return;
     }
     final outline = this.outline;
+    if (kind.isSticker) {
+      if (hasInsideFill) {
+        canvas.drawPath(
+            outline,
+            fillPhoto != null
+                ? _photoPaint(fillPhoto!, fillOpacity)
+                : (Paint()
+                  ..isAntiAlias = true
+                  ..color = fillColor!.withValues(alpha: fillOpacity)));
+      }
+      final parts = stickerParts(kind, rect);
+      Path at(Path p) => skewed ? p.transform(_slantMatrix.storage) : p;
+      for (final p in parts.lines) {
+        canvas.drawPath(at(p), paint..style = PaintingStyle.stroke);
+      }
+      for (final p in parts.solids) {
+        canvas.drawPath(at(p), paint..style = PaintingStyle.fill);
+      }
+      return;
+    }
     if (filled && fillPhoto != null) {
       // a solid shape filled with a photo: the photo, no outline
       canvas.drawPath(outline, _photoPaint(fillPhoto!, opacity));

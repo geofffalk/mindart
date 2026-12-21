@@ -221,7 +221,7 @@ class _ShapeOptionsState extends State<ShapeOptions> {
   @override
   Widget build(BuildContext context) {
     const perRow = 5;
-    final kinds = ShapeKind.values;
+    final kinds = [for (final k in ShapeKind.values) if (!k.isSticker) k];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -298,6 +298,10 @@ class ShapePreviewPainter extends CustomPainter {
         Rect.fromCenter(center: r.center, width: r.width, height: r.height * 0.66),
       ShapeKind.pill => Rect.fromCenter(center: r.center, width: r.width, height: r.height * 0.5),
       ShapeKind.circle || ShapeKind.square => r.deflate(1.5),
+      // stickers as they're placed, wide or tall
+      final k when k.isSticker && k.aspect != 1 => k.aspect > 1
+          ? Rect.fromCenter(center: r.center, width: r.width, height: r.width / k.aspect)
+          : Rect.fromCenter(center: r.center, width: r.height * k.aspect, height: r.height),
       _ => r,
     };
     final a = kind.isLine ? r.bottomLeft : r.topLeft;
