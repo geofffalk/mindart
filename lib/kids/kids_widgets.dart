@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../widgets/puffy.dart';
 import 'beastie.dart';
 import 'kids_app.dart';
 
@@ -171,22 +172,16 @@ class FeelingChips extends StatelessWidget {
                   },
                   child: _Ticked(
                     on: ticked.contains(f),
-                    child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 160),
-                    height: 66,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: selected == f ? KidsColours.ink : KidsColours.card,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(color: selected == f ? Colors.transparent : KidsColours.edge, offset: const Offset(0, 4)),
-                      ],
-                    ),
-                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    child: Puffy(
+                    colour: selected == f ? KidsColours.go : KidsColours.card,
+                    radius: 24,
+                    depth: 6,
+                    press: selected == f ? 0.8 : 0,
+                    child: SizedBox(height: 64, width: double.infinity, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                       Text(feelingEmoji[f]!, style: const TextStyle(fontSize: 28, height: 1.1)),
                       Text(f.name,
                           style: kidsBody(14, colour: selected == f ? Colors.white : KidsColours.ink, weight: FontWeight.w700)),
-                    ]),
+                    ])),
                   ),
                   ),
                 ),
@@ -271,6 +266,10 @@ class PenButton extends StatelessWidget {
   final VoidCallback onTap;
   const PenButton({super.key, required this.colour, required this.chosen, required this.onTap});
 
+  /// Round, lit from the left.
+  static LinearGradient _round(Color c) => LinearGradient(
+      colors: [Puffy.lighter(c, 0.25), Puffy.lighter(c, 0.6), c, Puffy.darker(c, 0.28)], stops: const [0, 0.22, 0.55, 1]);
+
   @override
   Widget build(BuildContext context) {
     return Semantics(
@@ -298,7 +297,7 @@ class PenButton extends StatelessWidget {
                   Container(
                     width: 10,
                     height: 8,
-                    decoration: BoxDecoration(color: colour, borderRadius: const BorderRadius.vertical(top: Radius.circular(5))),
+                    decoration: BoxDecoration(gradient: _round(colour), borderRadius: const BorderRadius.vertical(top: Radius.circular(5))),
                   ),
                   Container(
                     width: 24,
@@ -306,11 +305,11 @@ class PenButton extends StatelessWidget {
                     alignment: Alignment.bottomCenter,
                     padding: const EdgeInsets.only(bottom: 5),
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(7),
-                      border: Border.all(color: KidsColours.paperInk.withValues(alpha: 0.75), width: 1.8),
+                      gradient: _round(const Color(0xFFF4EFF7)),
+                      borderRadius: BorderRadius.circular(8),
+                      boxShadow: const [BoxShadow(color: Color(0x40302040), blurRadius: 4, offset: Offset(1, 2))],
                     ),
-                    child: Container(width: 16, height: 6, decoration: BoxDecoration(color: colour, borderRadius: BorderRadius.circular(3))),
+                    child: Container(width: 24, height: 8, decoration: BoxDecoration(gradient: _round(colour))),
                   ),
                 ]),
               ),
@@ -323,9 +322,9 @@ class PenButton extends StatelessWidget {
                     width: 18,
                     height: 20,
                     decoration: BoxDecoration(
-                      color: colour,
-                      borderRadius: const BorderRadius.vertical(top: Radius.circular(9), bottom: Radius.circular(3)),
-                      border: Border.all(color: KidsColours.paperInk.withValues(alpha: 0.75), width: 1.8),
+                      gradient: _round(colour),
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(10), bottom: Radius.circular(3)),
+                      boxShadow: const [BoxShadow(color: Color(0x40302040), blurRadius: 3, offset: Offset(1, 1.5))],
                     ),
                   ),
                 ),
@@ -347,7 +346,6 @@ class KidsButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final face = quiet ? KidsColours.glass : KidsColours.go;
-    final base = quiet ? KidsColours.edge : const Color(0xFFD24F33);
     return Semantics(
       button: true,
       enabled: onTap != null,
@@ -359,7 +357,6 @@ class KidsButton extends StatelessWidget {
         child: _ChunkyPress(
           onTap: onTap,
           face: face,
-          base: base,
           // one line, shrinking a little if the button is narrow
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -367,7 +364,7 @@ class KidsButton extends StatelessWidget {
               fit: BoxFit.scaleDown,
               child: Text(label,
                   maxLines: 1,
-                  style: kidsBody(20, colour: quiet ? KidsColours.ink : Colors.white, weight: FontWeight.w700)),
+                  style: kidsPop(20, colour: quiet ? KidsColours.ink : Colors.white)),
             ),
           ),
         ),
@@ -376,12 +373,12 @@ class KidsButton extends StatelessWidget {
   }
 }
 
-/// A chunky button: a face on a darker base; pressed, the face sinks onto it.
+/// A big puffy button: pressed, it squashes down.
 class _ChunkyPress extends StatefulWidget {
   final VoidCallback? onTap;
-  final Color face, base;
+  final Color face;
   final Widget child;
-  const _ChunkyPress({required this.onTap, required this.face, required this.base, required this.child});
+  const _ChunkyPress({required this.onTap, required this.face, required this.child});
 
   @override
   State<_ChunkyPress> createState() => _ChunkyPressState();
@@ -392,7 +389,6 @@ class _ChunkyPressState extends State<_ChunkyPress> {
 
   @override
   Widget build(BuildContext context) {
-    const depth = 6.0;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTapDown: widget.onTap == null ? null : (_) => setState(() => _down = true),
@@ -404,33 +400,11 @@ class _ChunkyPressState extends State<_ChunkyPress> {
               HapticFeedback.lightImpact();
               widget.onTap!();
             },
-      child: SizedBox(
-        height: 58 + depth,
-        width: double.infinity,
-        child: Stack(children: [
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: 58,
-            child: DecoratedBox(
-              decoration: BoxDecoration(color: widget.base, borderRadius: BorderRadius.circular(22)),
-            ),
-          ),
-          AnimatedPositioned(
-            duration: Duration(milliseconds: _down ? 70 : 180),
-            curve: _down ? Curves.easeOut : Curves.easeOutBack,
-            left: 0,
-            right: 0,
-            top: _down ? depth - 1 : 0,
-            height: 58,
-            child: Container(
-              alignment: Alignment.center,
-              decoration: BoxDecoration(color: widget.face, borderRadius: BorderRadius.circular(22)),
-              child: widget.child,
-            ),
-          ),
-        ]),
+      child: Puffy(
+        colour: widget.face,
+        radius: 30,
+        press: _down ? 1 : 0,
+        child: SizedBox(height: 58, width: double.infinity, child: Center(child: widget.child)),
       ),
     );
   }
@@ -445,15 +419,16 @@ class KidsTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+        padding: const EdgeInsets.fromLTRB(14, 6, 14, 2),
         child: Row(children: [
-          IconButton(
-            tooltip: 'Close',
-            iconSize: 30,
-            icon: const Icon(Icons.close_rounded, color: KidsColours.ink),
-            onPressed: () => Navigator.of(context).pop(),
+          SizedBox(
+            width: 72,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: PuffyButton.icon(Icons.close_rounded, label: 'Close', onTap: () => Navigator.of(context).pop()),
+            ),
           ),
-          Expanded(child: Text(title, textAlign: TextAlign.center, style: kidsBody(17, colour: KidsColours.soft))),
+          Expanded(child: Text(title, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: kidsPop(17, colour: KidsColours.soft))),
           SizedBox(width: 72, child: Align(alignment: Alignment.centerRight, child: trailing)),
         ]),
       );
@@ -481,14 +456,11 @@ class _PenRowState extends State<PenRow> with SingleTickerProviderStateMixin {
   }
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => Stack(clipBehavior: Clip.none, children: [
+        const Positioned.fill(child: Puffy(colour: KidsColours.card, radius: 26, depth: 6)),
+        SizedBox(height: 70, child: Container(
         height: 70,
         padding: const EdgeInsets.symmetric(horizontal: 8),
-        decoration: BoxDecoration(
-          color: KidsColours.card,
-          borderRadius: BorderRadius.circular(22),
-          boxShadow: const [BoxShadow(color: KidsColours.edge, offset: Offset(0, 4))],
-        ),
         child: AnimatedBuilder(
           animation: _in,
           builder: (context, _) => Row(
@@ -510,7 +482,8 @@ class _PenRowState extends State<PenRow> with SingleTickerProviderStateMixin {
             ],
           ),
         ),
-      );
+      )),
+      ]);
 }
 
 /// Rub out the last scribble: a small round button beside the main one
@@ -536,16 +509,10 @@ class RubOutButton extends StatelessWidget {
                     HapticFeedback.lightImpact();
                     onTap!();
                   },
-            child: Container(
-              width: 58,
-              height: 58,
-              margin: const EdgeInsets.only(bottom: 6),
-              decoration: const BoxDecoration(
-                color: KidsColours.card,
-                shape: BoxShape.circle,
-                boxShadow: [BoxShadow(color: KidsColours.edge, offset: Offset(0, 5))],
-              ),
-              child: const Icon(Icons.undo_rounded, color: KidsColours.ink, size: 28),
+            child: const Puffy(
+              colour: KidsColours.card,
+              radius: 30,
+              child: SizedBox(width: 58, height: 58, child: Icon(Icons.undo_rounded, color: KidsColours.ink, size: 28)),
             ),
           ),
         ),

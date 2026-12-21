@@ -73,6 +73,15 @@ class B:
             r0 = 12*size*(1 - i/len(pts))+3; r1 = 12*size*(1 - (i+1)/len(pts))+3
             a, b = pts[i], pts[i+1]
             s.noodle(a, a, b, b, r0, r1, 20)
+    def hair(s, cx, y, w):
+        """The app icon's hairline (user): a crown of five chunky, uneven
+        spikes, w wide each side of cx, standing on y (inside the head)."""
+        tips = [(-0.97, 0.32), (-0.56, 0.68), (-0.02, 0.84), (0.54, 0.7), (0.97, 0.34)]
+        dips = [(-1, 0), (-0.68, 0.16), (-0.24, 0.25), (0.22, 0.25), (0.67, 0.16), (1, 0)]
+        pts = [(-0.92, -0.35)]
+        for i, t in enumerate(tips): pts += [dips[i], t]
+        pts += [dips[-1], (0.92, -0.35)]
+        s.poly([(cx + px*w, y - py*w*1.45) for px, py in pts])
     def horn(s, x, y, d, size=1.0):
         s.noodle((x, y), (x+d*14*size, y-24*size), (x+d*30*size, y-36*size), (x+d*42*size, y-62*size), 15*size, 2)
     def wing(s, x, y, d, size=1.0):
@@ -157,6 +166,13 @@ def yeti():       # tall, long furry arms hanging, short legs, curly horns
     b.stubby(172, 378, -1, h=56, w=19, foot=1.2); b.stubby(228, 378, 1, h=56, w=19, foot=1.2)
     b.eye(182, 190, 14); b.eye(218, 190, 14); return b
 
+def spiky():      # the app icon's: a shock of hair, furry sides, big eyes
+    b = B(11); b.body(200, 288, 104, 108, bell=0.12, fur=[(140, 220), (320, 40)], furamp=9)
+    b.hair(200, 206, 82)
+    b.arms2(6, 1.05, 8.5, 6, 1.1)
+    b.stubby(164, 376, -1, foot=1.2); b.stubby(236, 376, 1, foot=1.2)
+    b.eye(172, 268, 22); b.eye(228, 268, 22); return b
+
 
 # id, design, colour (deep, so white eyes and felt-tips show)
 CAST = [
@@ -164,5 +180,5 @@ CAST = [
     # and the white eyes and felt-tips still show
     ('fuzz', fuzzhorn, '#5B4B8A'), ('bat', batling, '#7A4E9E'), ('drip', drippy, '#3E7F86'),
     ('bunny', bunny, '#4F6FA8'), ('dragon', dragon, '#A0525E'), ('squid', squid, '#3F8C7A'),
-    ('yeti', yeti, '#8A6A45'),
+    ('yeti', yeti, '#8A6A45'), ('spiky', spiky, '#C2743B'),
 ]

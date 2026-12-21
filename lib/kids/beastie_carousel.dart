@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 
+import '../widgets/puffy.dart';
 import 'beastie.dart';
 import 'beastie_figure.dart';
 import 'kids_app.dart';
@@ -229,18 +230,13 @@ class _Place extends StatelessWidget {
     final b = beastie;
     if (b != null) return IgnorePointer(child: BeastieFigure(beastie: b, idle: false));
     return Center(
-      child: Container(
-        width: 120,
-        height: 150,
-        decoration: BoxDecoration(
-          color: KidsColours.card,
-          borderRadius: BorderRadius.circular(28),
-          boxShadow: const [BoxShadow(color: KidsColours.edge, offset: Offset(0, 5))],
-        ),
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+      child: SizedBox(
+        width: 126,
+        height: 156,
+        child: Puffy(colour: KidsColours.card, radius: 34, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           const Icon(Icons.add_rounded, size: 48, color: KidsColours.ink),
-          Text('Make one', style: kidsBody(16, weight: FontWeight.w700)),
-        ]),
+          Text('Make one', style: kidsPop(18)),
+        ])),
       ),
     );
   }

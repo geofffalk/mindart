@@ -358,12 +358,33 @@ class _UnknownWorryState extends State<UnknownWorry> with SingleTickerProviderSt
               CustomPaint(key: const ValueKey('unknown-worry'), size: const Size(230, 120), painter: _WorriedEyes(_t.value)),
               Transform.translate(
                 offset: Offset(0, 4 * s),
-                child: Transform.rotate(angle: 0.05 * s, child: Text('?', style: kidsHeading(150))),
+                child: Transform.rotate(angle: 0.05 * s, child: const _PuffyMark()),
               ),
             ]);
           },
         ),
       );
+}
+
+/// A plump question mark, as the title's letters.
+class _PuffyMark extends StatelessWidget {
+  const _PuffyMark();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget q(Color c, {List<Shadow>? shadows}) => Text('?', style: kidsPop(150, colour: c).copyWith(shadows: shadows));
+    return Stack(children: [
+      Transform.translate(
+          offset: const Offset(0, 4),
+          child: q(const Color(0xFF43366B), shadows: const [Shadow(color: Color(0x55302040), blurRadius: 8, offset: Offset(0, 5))])),
+      ShaderMask(
+        blendMode: BlendMode.srcIn,
+        shaderCallback: (r) => const LinearGradient(
+            begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF7D6FA8), Color(0xFF5B4B8A)]).createShader(r),
+        child: q(Colors.white),
+      ),
+    ]);
+  }
 }
 
 class _WorriedEyes extends CustomPainter {
@@ -385,23 +406,43 @@ class _WorriedEyes extends CustomPainter {
     final b = ((t - 0.45) / 0.05).clamp(0.0, 1.0);
     final shut = math.sin(math.pi * b);
     const r = 46.0;
-    final ink = Paint()
-      ..color = KidsColours.ink
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 7
-      ..strokeCap = StrokeCap.round;
     for (final side in [-1.0, 1.0]) {
-      final c = Offset(size.width / 2 + side * 57, size.height / 2 + 6);
-      // the lid: high at the inside, drooping outside (worried)
-      Offset lid(double x) => c + Offset(x * r * 1.12, -r * 0.42 + side * x * r * 0.34 + shut * r * 1.05);
-      canvas.save();
-      canvas.clipPath(Path()
-        ..addPolygon([lid(-1), lid(1), c + const Offset(r * 1.3, r * 1.3), c + const Offset(-r * 1.3, r * 1.3)], true));
-      canvas.drawCircle(c, r, Paint()..color = Colors.white);
-      canvas.drawCircle(c + look * r, r * 0.3, Paint()..color = KidsColours.ink);
-      canvas.drawCircle(c, r, ink);
-      canvas.restore();
-      canvas.drawLine(lid(-0.86), lid(0.86), ink);
+      final c = Offset(size.width / 2 + side * (r + 1), size.height / 2 + 12);
+      final ball = Rect.fromCircle(center: c, radius: r);
+      canvas.drawCircle(
+          c + const Offset(0, 5),
+          r,
+          Paint()
+            ..color = const Color(0x40302040)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5));
+      canvas.drawCircle(
+          c,
+          r,
+          Paint()
+            ..shader = const RadialGradient(
+                center: Alignment(-0.35, -0.45), radius: 1.1, colors: [Colors.white, Colors.white, Color(0xFFC9BEDF)], stops: [0, 0.55, 1]).createShader(ball));
+      final p = c + look * r * 0.9;
+      if (shut < 0.6) {
+        canvas.drawOval(Rect.fromCenter(center: p, width: r * 0.66, height: r * 0.7 * (1 - shut)), Paint()..color = const Color(0xFF261C3E));
+        canvas.drawCircle(p + const Offset(-r * 0.11, -r * 0.13), r * 0.11, Paint()..color = Colors.white);
+      } else {
+        // blinking: a soft line
+        canvas.drawArc(Rect.fromCircle(center: c - const Offset(0, r * 0.3), radius: r * 0.7), 0.5, math.pi - 1, false,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeCap = StrokeCap.round
+              ..strokeWidth = 6
+              ..color = const Color(0xFF261C3E));
+      }
+      // the brows: high at the inside (worried)
+      Offset at(double t) => c + Offset(side * r * (-0.62 + 1.4 * t), -r * 1.32 + r * 0.42 * t - r * 0.16 * math.sin(math.pi * t));
+      for (var i = 0; i < 24; i++) {
+        final t = i / 24;
+        canvas.drawLine(at(t), at(t + 1 / 24), Paint()
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = 11 * (0.75 + 0.25 * math.sin(math.pi * t))
+          ..color = const Color(0xFF261C3E));
+      }
     }
   }
 

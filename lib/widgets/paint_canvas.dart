@@ -8,6 +8,7 @@ import 'package:flutter/gestures.dart' show DragStartBehavior, PointerDeviceKind
 import 'package:flutter/rendering.dart';
 import 'dart:typed_data';
 import 'package:perfect_freehand/perfect_freehand.dart';
+import '../utils/gap_fill.dart';
 import '../models/brush_settings.dart';
 import '../models/canvas_items.dart';
 import 'smudge.dart';
@@ -3032,7 +3033,7 @@ class PaintCanvasState extends State<PaintCanvas> {
     }
     
     // Scanline flood fill algorithm
-    final visited = List.filled(imgWidth * imgHeight, false);
+    var visited = List.filled(imgWidth * imgHeight, false);
     var minFX = imgWidth, minFY = imgHeight, maxFX = -1, maxFY = -1;
     final stack = Queue<int>();
     stack.add(y * imgWidth + x);
@@ -3069,6 +3070,24 @@ class PaintCanvasState extends State<PaintCanvas> {
       if (py < imgHeight - 1) stack.add(idx + imgWidth);
     }
     
+    // a line that doesn't quite meet: filled as if it did (user). Measured on
+    // the screen, so zooming in fills more exactly
+    final closed = closeGaps(visited, imgWidth, imgHeight, y * imgWidth + x, reach: 22 * s / _scale);
+    if (closed != null) {
+      visited = closed;
+      minFX = imgWidth;
+      minFY = imgHeight;
+      maxFX = maxFY = -1;
+      for (var i = 0; i < visited.length; i++) {
+        if (!visited[i]) continue;
+        final px = i % imgWidth, py = i ~/ imgWidth;
+        if (px < minFX) minFX = px;
+        if (px > maxFX) maxFX = px;
+        if (py < minFY) minFY = py;
+        if (py > maxFY) maxFY = py;
+      }
+    }
+
     // an image of only the pixels this fill painted, cropped to them
     if (minFX > maxFX) return; // nothing painted
     final w = maxFX - minFX + 1, h = maxFY - minFY + 1;

@@ -378,6 +378,46 @@ void main() {
     await _done(tester);
   });
 
+  testWidgets("Who's in my head: one page, the drawing with the head in its corner; taken out together", (tester) async {
+    sqfliteFfiInit();
+    final dir = Directory.systemTemp.createTempSync('book4');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final db = DatabaseService(factory: databaseFactoryFfi, path: '${dir.path}/b.db');
+    await tester.runAsync(() async {
+      for (final (i, name) in [(1, 'What sad said'), (HeadScreen.headIndex, 'In my head today')]) {
+        await db.saveDrawing(meditationId: HeadScreen.exerciseId, meditationTitle: HeadScreen.title, sessionTime: 1000,
+            drawingIndex: i, drawingName: name, drawing: _png);
+      }
+      // nothing drawn: the head is the page
+      await db.saveDrawing(meditationId: HeadScreen.exerciseId, meditationTitle: HeadScreen.title, sessionTime: 2000,
+          drawingIndex: 1, drawingName: 'Only a head', drawing: _png);
+    });
+    await _pumpScreen(tester, MyBookScreen(database: db));
+    Future<void> settle() async {
+      for (var i = 0; i < 10; i++) {
+        await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 40)));
+        await tester.pump(const Duration(milliseconds: 60));
+      }
+    }
+
+    await settle();
+    expect(find.text('What sad said'), findsOneWidget);
+    expect(find.text('In my head today'), findsNothing);
+    expect(find.byKey(const ValueKey('page-head-1000')), findsOneWidget);
+    expect(find.text('Only a head'), findsOneWidget);
+    expect(find.byKey(const ValueKey('page-head-2000')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('book-edit')));
+    await settle();
+    await tester.tap(find.byKey(const ValueKey('remove-1000-1')));
+    await settle();
+    await tester.tap(find.text('Take it out'));
+    await settle();
+    expect(find.text('What sad said'), findsNothing);
+    expect(find.text('In my head today'), findsNothing);
+    expect(await tester.runAsync(() => db.getSession(1000)), isNull);
+    await _done(tester);
+  });
+
   testWidgets('Who are you today: swipe to another, skip into the exercise as it; remembered', (tester) async {
     Beastie? been;
     await _pumpScreen(
@@ -411,7 +451,15 @@ void main() {
 
   testWidgets("Who's in my head: up to four, louder and quieter, the loudest heard, the child in charge", (tester) async {
     Feeling? drew;
-    await _pumpScreen(tester, HeadScreen(cast: const [_grit, _sly], debugDraw: (f) async => drew = f));
+    final pic = (await tester.runAsync(() async {
+      final rec = ui.PictureRecorder();
+      Canvas(rec).drawRect(const Rect.fromLTWH(0, 0, 20, 20), Paint()..color = const Color(0xFF3060E0));
+      return rec.endRecording().toImage(20, 20);
+    }))!;
+    await _pumpScreen(tester, HeadScreen(cast: const [_grit, _sly], debugDraw: (f) async {
+      drew = f;
+      return pic;
+    }));
     Future<void> pump(int tenths) async {
       for (var i = 0; i < tenths; i++) {
         await tester.pump(const Duration(milliseconds: 100));
@@ -462,9 +510,17 @@ void main() {
     final finger = await tester.startGesture(a.center);
     await pump(5);
     expect(find.text('What does worried want you to know?'), findsOneWidget);
-    await pump(40);
+    // it comes nearer; lifting only pauses, and putting it back carries on
+    await pump(10);
+    expect(size('worried'), greaterThan(loud));
     await finger.up();
-    await pump(8);
+    await pump(10);
+    expect(find.text('Put your finger back to carry on.'), findsOneWidget);
+    expect(size('worried'), closeTo(loud, 2));
+    final again = await tester.startGesture(a.center);
+    await pump(50);
+    await again.up();
+    await pump(30);
     expect(find.text('You listened to worried. Draw what it told you.'), findsOneWidget);
     expect(find.text('Draw it'), findsOneWidget);
     expect(size('worried'), closeTo(loud, 2), reason: 'it stays the size the child gave it');
@@ -474,6 +530,10 @@ void main() {
     await pump(3);
     expect(drew, Feeling.worried);
     expect(find.text("You're in charge. Put them where you like."), findsOneWidget);
+    await pump(8);
+    expect(
+        find.descendant(of: find.byKey(const ValueKey('part-worried')), matching: find.byKey(const ValueKey('holding'))), findsOneWidget,
+        reason: 'held up by the one it is from');
     await tester.tap(find.text('Keep it in My book'));
     await pump(5);
     expect(find.text('All of them belong. Kept in My book.'), findsOneWidget);

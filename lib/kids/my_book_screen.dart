@@ -3,10 +3,13 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
+import '../models/saved_session.dart';
 import '../services/database_service.dart';
+import '../widgets/puffy.dart';
 import '../widgets/swipe_away_corner.dart';
 import 'beastie.dart';
 import 'beastie_figure.dart';
+import 'head_screen.dart';
 import 'kids_app.dart';
 import 'kids_draw.dart';
 import 'kids_widgets.dart';
@@ -18,7 +21,9 @@ class BookPage {
   final DateTime when;
   /// Where it's kept: its session and drawing number (1-based).
   final int sessionTime, drawingIndex;
-  const BookPage(this.image, this.label, this.when, {this.sessionTime = 0, this.drawingIndex = 1});
+  /// Who's in my head?: the head it was drawn from, for the page's corner.
+  final Uint8List? head;
+  const BookPage(this.image, this.label, this.when, {this.sessionTime = 0, this.drawingIndex = 1, this.head});
 }
 
 /// From the end of an exercise: My book opens in its place, and the drawing
@@ -78,18 +83,26 @@ class _MyBookScreenState extends State<MyBookScreen> with SingleTickerProviderSt
     _load();
   }
 
+  /// The head kept beside a drawing in Who's in my head?
+  static Uint8List? _headOf(SavedSession s) =>
+      s.meditationId == HeadScreen.exerciseId && s.drawings.length >= HeadScreen.headIndex && s.drawings.first != null
+          ? s.drawings[HeadScreen.headIndex - 1]
+          : null;
+
   Future<void> _load() async {
     final sessions = await _db.getAllSessions();
     final pages = <BookPage>[
       for (final s in sessions)
         for (final (i, d) in s.drawings.indexed)
-          if (d != null)
+          // (a head with a drawing is in that page's corner: user)
+          if (d != null && !(i == HeadScreen.headIndex - 1 && _headOf(s) != null))
             BookPage(
               d,
               (i < s.drawingLabels.length ? s.drawingLabels[i] : null) ?? s.meditationTitle,
               DateTime.fromMillisecondsSinceEpoch(s.sessionTime),
               sessionTime: s.sessionTime,
               drawingIndex: i + 1,
+              head: i == 0 ? _headOf(s) : null,
             ),
     ];
     if (!mounted) return;
@@ -152,6 +165,7 @@ class _MyBookScreenState extends State<MyBookScreen> with SingleTickerProviderSt
       ),
     );
     if (sure != true) return;
+    if (page.head != null) await _db.deleteDrawing(page.sessionTime, HeadScreen.headIndex);
     await _db.deleteDrawing(page.sessionTime, page.drawingIndex);
     await _load();
     if (mounted && (_pages?.isEmpty ?? true)) setState(() => _editing = false);
@@ -170,10 +184,18 @@ class _MyBookScreenState extends State<MyBookScreen> with SingleTickerProviderSt
             'My book',
             trailing: (pages?.isEmpty ?? true)
                 ? null
-                : TextButton(
+                : PuffyButton(
                     key: const ValueKey('book-edit'),
-                    onPressed: () => setState(() => _editing = !_editing),
-                    child: Text(_editing ? 'Done' : 'Edit', style: kidsBody(18, weight: FontWeight.w700)),
+                    colour: _editing ? KidsColours.go : KidsColours.card,
+                    radius: 22,
+                    depth: 5,
+                    label: _editing ? 'Done' : 'Edit',
+                    onTap: () => setState(() => _editing = !_editing),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      child: Text(_editing ? 'Done' : 'Edit',
+                          style: kidsPop(17, colour: _editing ? Colors.white : KidsColours.ink)),
+                    ),
                   ),
           ),
           Expanded(
@@ -307,8 +329,12 @@ class _PageCard extends StatelessWidget {
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: KidsColours.paper,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFF0DEC2), width: 2),
+              borderRadius: BorderRadius.circular(24),
+              // a thick page standing off the paper
+              boxShadow: const [
+                BoxShadow(color: Color(0xFFDFCDB8), offset: Offset(0, 5)),
+                BoxShadow(color: Color(0x33604028), offset: Offset(0, 9), blurRadius: 10),
+              ],
             ),
             child: Stack(clipBehavior: Clip.none, children: [
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -321,7 +347,20 @@ class _PageCard extends StatelessWidget {
                 ]),
                 Text(_MyBookScreenState.date(page.when), style: kidsBody(13, colour: const Color(0xFF55536A))),
               ]),
-              if (owner case (final beastie, final note))
+              if (page.head case final head?)
+                Positioned(
+                  top: -4,
+                  right: -4,
+                  child: IgnorePointer(
+                    child: Transform.scale(
+                      key: ValueKey('page-head-${page.sessionTime}'),
+                      scale: Curves.easeOutBack.transform(pop),
+                      alignment: Alignment.topRight,
+                      child: Image.memory(head, width: 72, height: 84, fit: BoxFit.contain, alignment: Alignment.topRight, gaplessPlayback: true),
+                    ),
+                  ),
+                )
+              else if (owner case (final beastie, final note))
                 // right in the card's corner
                 Positioned(
                   top: -5,
@@ -354,15 +393,11 @@ class _PageCard extends StatelessWidget {
                     child: GestureDetector(
                       key: ValueKey('remove-${page.sessionTime}-${page.drawingIndex}'),
                       onTap: editing ? onRemove : null,
-                      child: Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: KidsColours.go,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 3),
-                        ),
-                        child: const Icon(Icons.delete_outline_rounded, color: Colors.white, size: 22),
+                      child: const Puffy(
+                        colour: KidsColours.go,
+                        radius: 20,
+                        depth: 4,
+                        child: SizedBox(width: 40, height: 40, child: Icon(Icons.delete_outline_rounded, color: Colors.white, size: 22)),
                       ),
                     ),
                   ),
@@ -401,7 +436,14 @@ class _PageView extends StatelessWidget {
                 clipBehavior: Clip.antiAlias,
                 child: Stack(children: [
                   Positioned.fill(child: Center(child: Image.memory(page.image, fit: BoxFit.contain))),
-                  if (owner case (final b, final note))
+                  if (page.head case final head?)
+                    Positioned.fill(
+                      child: SwipeAwayCorner(
+                        key: const ValueKey('page-head'),
+                        child: Image.memory(head, fit: BoxFit.contain, alignment: Alignment.topRight),
+                      ),
+                    )
+                  else if (owner case (final b, final note))
                     Positioned.fill(
                       child: SwipeAwayCorner(
                         key: const ValueKey('page-beastie'),

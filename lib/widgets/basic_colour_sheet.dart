@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
+
+import '../config/flavor.dart';
+import 'puffy.dart';
 import '../config/theme.dart';
 import 'hsl_color_picker.dart' show panelConstraints;
 
@@ -62,6 +66,10 @@ Future<(Color, double)?> showBasicColourSheet(
   required double size,
 }) async {
   var c = colour, s = size;
+  final kids = Flavor.isKids; // (Inner Beasties: puffy paints)
+  final head = kids
+      ? GoogleFonts.outfit(color: const Color(0xFF2A2433), fontSize: 20, fontWeight: FontWeight.w700)
+      : TextStyle(color: AppTheme.inkText, fontWeight: FontWeight.w600, fontSize: 16);
   final done = await showModalBottomSheet<(Color, double)>(
     context: context,
     backgroundColor: Colors.transparent,
@@ -72,7 +80,8 @@ Future<(Color, double)?> showBasicColourSheet(
         child: Container(
           margin: const EdgeInsets.all(16),
           padding: const EdgeInsets.fromLTRB(20, 12, 12, 20),
-          decoration: BoxDecoration(color: AppTheme.surface, borderRadius: BorderRadius.circular(20)),
+          decoration: BoxDecoration(
+              color: kids ? const Color(0xFFFFF6E8) : AppTheme.surface, borderRadius: BorderRadius.circular(kids ? 32 : 20)),
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -81,9 +90,21 @@ Future<(Color, double)?> showBasicColourSheet(
                 Row(
                   children: [
                     Expanded(
-                      child: Text('Colour',
-                          style: TextStyle(color: AppTheme.inkText, fontWeight: FontWeight.w600, fontSize: 16)),
+                      child: Text('Colour', style: head),
                     ),
+                    if (kids)
+                      PuffyButton(
+                        colour: const Color(0xFFFF6B4A),
+                        radius: 20,
+                        depth: 5,
+                        label: 'Done',
+                        onTap: () => Navigator.of(context).pop((c, s)),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                          child: Text('Done', style: GoogleFonts.outfit(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700)),
+                        ),
+                      )
+                    else
                     TextButton(
                       onPressed: () => Navigator.of(context).pop((c, s)),
                       child: Text('Done', style: TextStyle(color: AppTheme.inkText, fontWeight: FontWeight.w600)),
@@ -107,7 +128,20 @@ Future<(Color, double)?> showBasicColourSheet(
                           label: name,
                           child: GestureDetector(
                             onTap: () => setState(() => c = colour),
-                            child: Container(
+                            child: kids
+                                ? Puffy(
+                                    colour: colour,
+                                    radius: 16,
+                                    depth: 5,
+                                    press: colour == c ? 1 : 0,
+                                    child: SizedBox.expand(
+                                      child: colour == c
+                                          ? Icon(Icons.check_rounded,
+                                              color: colour.computeLuminance() > 0.5 ? const Color(0xFF2A2433) : Colors.white)
+                                          : null,
+                                    ),
+                                  )
+                                : Container(
                               decoration: BoxDecoration(
                                 color: colour,
                                 borderRadius: BorderRadius.circular(12),
@@ -127,7 +161,7 @@ Future<(Color, double)?> showBasicColourSheet(
                   ),
                 ),
                 const SizedBox(height: 20),
-                Text('Size', style: TextStyle(color: AppTheme.inkText, fontWeight: FontWeight.w600, fontSize: 16)),
+                Text('Size', style: head),
                 const SizedBox(height: 10),
                 Row(
                   children: [
@@ -143,7 +177,8 @@ Future<(Color, double)?> showBasicColourSheet(
                               height: 56,
                               margin: const EdgeInsets.only(right: 10),
                               decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(14),
+                                color: kids ? Colors.white : null,
+                                borderRadius: BorderRadius.circular(kids ? 20 : 14),
                                 border: Border.all(
                                   color: size == s ? AppTheme.inkText : AppTheme.inkText.withValues(alpha: 0.15),
                                   width: size == s ? 2.5 : 1,

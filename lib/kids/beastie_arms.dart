@@ -40,6 +40,19 @@ class ArmsPose {
   static ArmsPose lerp(ArmsPose a, ArmsPose b, double t) =>
       ArmsPose(ArmPose.lerp(a.left, b.left, t), ArmPose.lerp(a.right, b.right, t));
 
+  /// Holding something up in front: a hand to each side of it (the frame's
+  /// coordinates), elbows out.
+  factory ArmsPose.holding(List<BeastieArm> arms, Offset left, Offset right) {
+    ArmPose to(BeastieArm a, Offset hand) {
+      final d = (hand - a.at) / a.length;
+      final end = Offset(d.dx * a.side, d.dy);
+      return ArmPose(Offset(math.max(40, end.dx + 34), end.dy * 0.2), Offset(math.max(46, end.dx + 44), end.dy * 0.95), end);
+    }
+
+    if (arms.length < 2) return ease;
+    return ArmsPose(to(arms.first, left), to(arms.last, right));
+  }
+
   /// Before any feeling: at ease, a little out from the sides.
   static const ease = ArmsPose.both(ArmPose(Offset(24, 16), Offset(46, 34), Offset(64, 26)));
 

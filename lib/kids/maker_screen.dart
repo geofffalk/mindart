@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'beastie.dart';
 import 'beastie_figure.dart';
+import '../widgets/puffy.dart';
 import 'beastie_arms.dart';
 import 'beastie_parts.dart';
 import 'kids_app.dart';
@@ -125,28 +126,17 @@ class _MakerScreenState extends State<MakerScreen> {
       body: SafeArea(
         child: Column(children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+            padding: const EdgeInsets.fromLTRB(14, 6, 14, 2),
             child: Row(children: [
-              IconButton(
-                tooltip: 'Close',
-                iconSize: 30,
-                icon: const Icon(Icons.close_rounded, color: KidsColours.ink),
-                onPressed: () => Navigator.of(context).pop(),
-              ),
+              PuffyButton.icon(Icons.close_rounded, label: 'Close', onTap: () => Navigator.of(context).pop()),
               Expanded(
                 child: Text(MakerScreen.title,
                     textAlign: TextAlign.center,
-                    style: kidsBody(17, colour: KidsColours.soft)),
+                    style: kidsPop(17, colour: KidsColours.soft)),
               ),
               widget.editing == null
                   ? const SizedBox(width: 48)
-                  : IconButton(
-                      tooltip: 'Say goodbye',
-                      iconSize: 28,
-                      icon: const Icon(Icons.delete_outline_rounded,
-                          color: KidsColours.ink),
-                      onPressed: _letGo,
-                    ),
+                  : PuffyButton.icon(Icons.delete_outline_rounded, label: 'Say goodbye', onTap: _letGo),
             ]),
           ),
           Expanded(
@@ -166,19 +156,19 @@ class _MakerScreenState extends State<MakerScreen> {
               runSpacing: 8,
               children: [
                 for (final p in _Part.values)
-                  ChoiceChip(
+                  PuffyButton(
                     key: ValueKey('part-${p.name}'),
-                    label: Text(_label(p),
-                        style: kidsBody(17,
-                            colour: p == _part ? Colors.white : KidsColours.ink,
-                            weight: FontWeight.w700)),
+                    colour: p == _part ? KidsColours.go : KidsColours.card,
+                    radius: 22,
+                    depth: 5,
                     selected: p == _part,
-                    showCheckmark: false,
-                    selectedColor: KidsColours.ink,
-                    backgroundColor: KidsColours.glass,
-                    side: const BorderSide(color: KidsColours.ink, width: 2),
-                    shape: const StadiumBorder(),
-                    onSelected: (_) => setState(() => _part = p),
+                    label: _label(p),
+                    onTap: () => setState(() => _part = p),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      child: Text(_label(p),
+                          style: kidsPop(17, colour: p == _part ? Colors.white : KidsColours.ink)),
+                    ),
                   ),
               ],
             ),
@@ -279,25 +269,14 @@ class _ChoiceButtonState extends State<_ChoiceButton> {
       selected: widget.chosen,
       child: GestureDetector(
         onTap: widget.onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          width: 92,
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: KidsColours.card,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-                color: widget.chosen ? KidsColours.go : const Color(0xFFF0DEC2),
-                width: widget.chosen ? 4 : 2),
-          ),
-          child: widget.colourOnly
+        child: SizedBox(width: 92, child: Puffy(
+          colour: widget.chosen ? const Color(0xFFFFC9B8) : KidsColours.card,
+          radius: 24,
+          depth: 6,
+          press: widget.chosen ? 0.7 : 0,
+          child: Padding(padding: const EdgeInsets.all(8), child: widget.colourOnly
               ? Center(
-                  child: Container(
-                    width: 58,
-                    height: 58,
-                    decoration:
-                        BoxDecoration(color: colour, shape: BoxShape.circle),
-                  ),
+                  child: SizedBox(width: 58, height: 62, child: Puffy(colour: colour, radius: 30, depth: 5)),
                 )
               : _img == null
                   ? const SizedBox()
@@ -313,7 +292,7 @@ class _ChoiceButtonState extends State<_ChoiceButton> {
                           fit: BoxFit.contain,
                           errorBuilder: (context, error, stack) =>
                               const SizedBox()),
-                    ]),
+                    ]))),
         ),
       ),
     );

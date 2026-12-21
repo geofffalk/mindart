@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'beastie.dart';
 import '../services/database_service.dart';
+import '../widgets/puffy.dart';
 import 'balloon_screen.dart';
 import 'checkin_screen.dart';
 import 'kids_widgets.dart';
@@ -43,11 +44,11 @@ class KidsColours {
   static const edge = Color(0xFFE8D6BC);
 }
 
-TextStyle kidsHeading(double size) => GoogleFonts.outfit(
-    fontSize: size,
-    fontWeight: FontWeight.w700,
-    color: KidsColours.ink,
-    height: 1.1);
+TextStyle kidsHeading(double size) => kidsPop(size);
+
+/// Headings and buttons (the chunky letters are the title's alone: user).
+TextStyle kidsPop(double size, {Color colour = KidsColours.ink}) =>
+    GoogleFonts.outfit(fontSize: size, fontWeight: FontWeight.w700, color: colour, height: 1.1);
 TextStyle kidsBody(double size,
         {Color colour = KidsColours.ink,
         FontWeight weight = FontWeight.w600}) =>
@@ -159,14 +160,14 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
       _Card(
         title: 'Beastie check-in',
         minutes: 2,
-        colours: const (Color(0xFFFFD9B8), Color(0xFFFFB98C), Color(0xFFE08F5E)),
+        colour: const Color(0xFFFFBF94),
         onTap: () => _open(ChooseBeastie(title: 'Beastie check-in', exercise: (b) => CheckInScreen(beastie: b))),
         picture: _beastie('fuzz', Alignment.bottomCenter),
       ),
       _Card(
         title: WhereScreen.title,
         minutes: 5,
-        colours: const (Color(0xFFCDEFD9), Color(0xFF9FDDB9), Color(0xFF6DB38C)),
+        colour: const Color(0xFFA8E0C0),
         onTap: () => _open(ChooseBeastie(title: WhereScreen.title, exercise: (b) => WhereScreen(beastie: b))),
         // scribbled here, there and everywhere: no one place suggested
         picture: _beastie('yeti', Alignment.bottomCenter, scribbles: _scattered),
@@ -174,7 +175,7 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
       _Card(
         title: HeadScreen.title,
         minutes: 4,
-        colours: const (Color(0xFFFFE9A8), Color(0xFFFFD766), Color(0xFFD9A92F)),
+        colour: const Color(0xFFFFDC7D),
         onTap: () => _open(const HeadScreen()),
         picture: HeadOutline(
           child: Stack(children: [
@@ -194,14 +195,14 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
       _Card(
         title: WorryScreen.title,
         minutes: 4,
-        colours: const (Color(0xFFDDD4FA), Color(0xFFBEB0F2), Color(0xFF8F7FCB)),
+        colour: const Color(0xFFC4B7F3),
         onTap: () => _open(const WorryScreen()),
         picture: const Padding(padding: EdgeInsets.all(6), child: UnknownWorry()),
       ),
       _Card(
         title: BalloonScreen.title,
         minutes: 1,
-        colours: const (Color(0xFFCDE6FB), Color(0xFF9CCBF4), Color(0xFF6A9FCE)),
+        colour: const Color(0xFFA6D1F6),
         onTap: () => _open(ChooseBeastie(
           title: BalloonScreen.title,
           breaths: 0,
@@ -216,7 +217,7 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
       _Card(
         key: const ValueKey('my-book'),
         title: 'My book',
-        colours: const (Color(0xFFFFCFD6), Color(0xFFFFA9B7), Color(0xFFD67A8B)),
+        colour: const Color(0xFFFFB3BF),
         onTap: () => _open(const MyBookScreen()),
         picture: _BookPicture(latest: _latest),
       ),
@@ -317,8 +318,9 @@ class _Crowd extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (cast.isEmpty) return const SizedBox.shrink();
-    // the child's own (their latest two) in among the cast
-    final own = made.reversed.take(2).toList();
+    // the child's own (their latest one or two, an odd
+    // number in all: the back row then stands between the front) in among them
+    final own = made.reversed.take(cast.length.isOdd ? 2 : 1).toList();
     final all = [...cast];
     for (final (i, b) in own.indexed) {
       all.insert(math.min(all.length, 1 + i * 4), b);
@@ -395,12 +397,11 @@ class _BookPicture extends StatelessWidget {
 class _Card extends StatefulWidget {
   final String title;
   final int? minutes;
-  /// Light, main and edge.
-  final (Color, Color, Color) colours;
+  final Color colour;
   final Widget picture;
   final VoidCallback onTap;
   const _Card(
-      {super.key, required this.title, this.minutes, required this.colours, required this.picture, required this.onTap});
+      {super.key, required this.title, this.minutes, required this.colour, required this.picture, required this.onTap});
 
   @override
   State<_Card> createState() => _CardState();
@@ -411,8 +412,6 @@ class _CardState extends State<_Card> {
 
   @override
   Widget build(BuildContext context) {
-    final (light, main, edge) = widget.colours;
-    const depth = 7.0;
     return Semantics(
       button: true,
       label: widget.title,
@@ -425,41 +424,25 @@ class _CardState extends State<_Card> {
           HapticFeedback.lightImpact();
           widget.onTap();
         },
-        child: Stack(children: [
-          Positioned.fill(
-            top: depth,
-            child: DecoratedBox(decoration: BoxDecoration(color: edge, borderRadius: BorderRadius.circular(28))),
-          ),
-          AnimatedPositioned(
-            duration: Duration(milliseconds: _down ? 70 : 180),
-            curve: _down ? Curves.easeOut : Curves.easeOutBack,
-            left: 0,
-            right: 0,
-            top: _down ? depth - 1 : 0,
-            bottom: _down ? 1 : depth,
-            child: Container(
-              clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [light, main]),
-                borderRadius: BorderRadius.circular(28),
-              ),
+        child: Puffy(
+          colour: widget.colour,
+          radius: 28,
+          depth: 6,
+          press: _down ? 1 : 0,
+          child: Column(children: [
+            Expanded(
+              child: Padding(padding: const EdgeInsets.fromLTRB(14, 14, 14, 4), child: widget.picture),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
               child: Column(children: [
-                Expanded(
-                  child: Padding(padding: const EdgeInsets.fromLTRB(12, 12, 12, 4), child: widget.picture),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(10, 0, 10, 11),
-                  child: Column(children: [
-                    FittedBox(child: Text(widget.title, maxLines: 1, style: kidsBody(18, weight: FontWeight.w700))),
-                    if (widget.minutes != null)
-                      Text('${widget.minutes} min',
-                          style: kidsBody(13, colour: KidsColours.ink.withValues(alpha: 0.65))),
-                  ]),
-                ),
+                FittedBox(child: Text(widget.title, maxLines: 1, style: kidsPop(18))),
+                if (widget.minutes != null)
+                  Text('${widget.minutes} min', style: kidsBody(13, colour: KidsColours.ink.withValues(alpha: 0.7))),
               ]),
             ),
-          ),
-        ]),
+          ]),
+        ),
       ),
     );
   }

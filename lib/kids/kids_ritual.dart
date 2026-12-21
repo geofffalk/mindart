@@ -316,6 +316,104 @@ class _BecomePrintState extends State<BecomePrint> {
       });
 }
 
+/// Where the print goes on a beastie wearing [feeling]: under its mouth,
+/// however wide that's open (image pixels).
+Offset printUnder(Beastie b, Feeling feeling, double radius) {
+  final eye = b.mouthSize.height / 2; // (the face is measured in these)
+  final open = switch (feeling) {
+    Feeling.happy || Feeling.scared => 1.08,
+    Feeling.cross || Feeling.sad => 0.56,
+    _ => 0.34,
+  };
+  return b.mouth + Offset(0, eye * open + radius * 1.06);
+}
+
+/// The fingerprint with its ring, as big as its box.
+class FingerPrint extends StatelessWidget {
+  final double progress, beckon;
+  const FingerPrint({super.key, required this.progress, this.beckon = 0});
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, c) => Transform.scale(
+          scale: 1 + 0.07 * beckon,
+          child: CustomPaint(
+            painter: _RingPainter(progress),
+            child: Center(
+              child: Icon(Icons.fingerprint_rounded,
+                  size: c.maxWidth * 0.6, color: Colors.white.withValues(alpha: 0.8 + 0.2 * beckon)),
+            ),
+          ),
+        ),
+      );
+}
+
+/// Listening to a feeling: quieter than becoming (attention, not a
+/// transformation). A warm glow behind it and stars drifting in as it's
+/// heard; then one soft ripple, and the stars float off.
+class ListenPainter extends CustomPainter {
+  final Offset centre;
+  /// How big the beastie is.
+  final double radius;
+  /// Held (ms), how far through, how near it has come, and after it's heard
+  /// (0..1).
+  final double heldMs, progress, near, after;
+  /// The glow (behind it), or the stars (before it).
+  final bool behind;
+  ListenPainter(this.centre, this.radius,
+      {required this.heldMs, required this.progress, required this.near, required this.after, required this.behind});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (near <= 0 && (after <= 0 || after >= 1)) return;
+    const gold = Color(0xFFFFC23D);
+    if (behind) {
+      final r = radius * (1.25 + 0.45 * progress);
+      final a = near * (0.25 + 0.4 * progress);
+      canvas.drawCircle(
+          centre,
+          r,
+          Paint()
+            ..shader = RadialGradient(colors: [gold.withValues(alpha: a), gold.withValues(alpha: a * 0.6), gold.withValues(alpha: 0)], stops: const [0, 0.5, 1])
+                .createShader(Rect.fromCircle(center: centre, radius: r)));
+      if (after > 0 && after < 1) {
+        final e = Curves.easeOutCubic.transform(after);
+        canvas.drawCircle(
+            centre,
+            radius * (0.8 + 1.3 * e),
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 14 * (1 - after) + 1
+              ..color = gold.withValues(alpha: 0.6 * (1 - after)));
+      }
+      return;
+    }
+    if (after > 0) {
+      // floating off, up and out, slowing
+      final e = Curves.easeOutCubic.transform(after);
+      for (final (i, (angle, speed, phase, r)) in _MagicPainter._out.take(36).indexed) {
+        final a = angle * 2.5;
+        final at = centre + Offset(math.cos(a), math.sin(a)) * radius * (0.75 + 1.0 * speed * e) + Offset(0, -radius * 0.45 * after);
+        _MagicPainter._star(canvas, at, r * 0.7 * (1 - 0.4 * after), phase * 6 + after,
+            (i.isEven ? gold : kidsPens[i % kidsPens.length]).withValues(alpha: math.pow(1 - after, 1.3).toDouble()));
+      }
+      return;
+    }
+    // drifting in, more of them the longer it's heard, gone before its face
+    final n = (30 * (0.3 + 0.7 * progress)).round();
+    for (final (i, (angle, far, phase, r)) in _MagicPainter._in.take(n).indexed) {
+      final p = (heldMs / 3200 + phase) % 1.0;
+      final a = angle + 0.9 * p;
+      final d = radius * (0.85 + (0.7 + far) * (1 - p));
+      _MagicPainter._star(canvas, centre + Offset(math.cos(a), math.sin(a)) * d, r * 0.75, p * 3,
+          (i.isEven ? gold : kidsPens[i % kidsPens.length]).withValues(alpha: near * math.sin(math.pi * p)));
+    }
+  }
+
+  @override
+  bool shouldRepaint(ListenPainter old) => true;
+}
+
 /// The magic: stars in every pen's colour (so none stands for a feeling)
 /// spiralling in under the finger, more as it's held; then a ripple of
 /// light and a burst of them as the child becomes the beastie.

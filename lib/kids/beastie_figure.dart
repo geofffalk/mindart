@@ -91,7 +91,11 @@ class BeastieFigure extends StatefulWidget {
     this.idle = true,
     this.still = false,
     this.pose,
+    this.holding,
   });
+
+  /// Something held up in both hands: where it is (image pixels).
+  final Rect? holding;
 
   /// The feeling its arms show, when not [feeling]: scribbles on an arm need
   /// it held as it was when they were made.
@@ -126,7 +130,9 @@ class _BeastieFigureState extends State<BeastieFigure> with TickerProviderStateM
       AnimationController(vsync: this, duration: const Duration(milliseconds: 520))..value = 1;
   late ArmsPose _armsFrom = _armsTo;
   late ArmsPose _armsTo = _poseOf(widget);
-  static ArmsPose _poseOf(BeastieFigure w) => ArmsPose.of(w.pose ?? w.feeling, rest: w.beastie.rest);
+  static ArmsPose _poseOf(BeastieFigure w) => w.holding != null
+      ? ArmsPose.holding(w.beastie.arms, w.holding!.centerLeft / 2, w.holding!.centerRight / 2)
+      : ArmsPose.of(w.pose ?? w.feeling, rest: w.beastie.rest);
   ArmsPose get _armsNow => ArmsPose.lerp(_armsFrom, _armsTo, Curves.easeOutBack.transform(_armSwing.value));
   Duration _now = Duration.zero;
   String? _from, _to;
@@ -214,7 +220,8 @@ class _BeastieFigureState extends State<BeastieFigure> with TickerProviderStateM
       _fromCache();
       _load();
       _armsFrom = _armsTo = _poseOf(widget);
-    } else if (!identical(_poseOf(old), _poseOf(widget))) {
+    } else if (old.holding != widget.holding ||
+        (widget.holding == null && !identical(_poseOf(old), _poseOf(widget)))) {
       _armsFrom = _armsNow;
       _armsTo = _poseOf(widget);
       _armSwing.forward(from: 0);
@@ -708,6 +715,11 @@ class CornerBeastie extends StatefulWidget {
   final double belly;
   /// See [BeastieFigure.pose].
   final Feeling? pose;
+  /// See [BeastieFigure.touch].
+  final Offset? touch;
+  final double touchSpread, touchLight;
+  /// See [BeastieFigure.holding] (its size stays as it was).
+  final Rect? holding;
   const CornerBeastie(
       {super.key,
       required this.beastie,
@@ -716,7 +728,30 @@ class CornerBeastie extends StatefulWidget {
       this.still = false,
       this.alignment = Alignment.topRight,
       this.belly = 0,
-      this.pose});
+      this.pose,
+      this.holding,
+      this.touch,
+      this.touchSpread = 0,
+      this.touchLight = 0});
+
+  /// Where the whole picture goes so the beastie itself, its arms held for
+  /// [feeling], fits [box] (null: not measured yet).
+  static Rect? place(Beastie beastie, Feeling? feeling, Size box, Alignment alignment) {
+    var b = BeastieImages.boundsNow(beastie.bodyAsset);
+    if (b == null) return null;
+    final s = beastie.size;
+    // its arms too, as they're held
+    final arms = BeastieArms.bounds(beastie.arms, ArmsPose.of(feeling, rest: beastie.rest));
+    if (arms != null) {
+      b = b.expandToInclude(Rect.fromLTRB(
+          arms.left * 2 / s.width, arms.top * 2 / s.height, arms.right * 2 / s.width, arms.bottom * 2 / s.height));
+    }
+    // (never much taller than it's wide: long ears would tower)
+    final tall = math.min(box.height, box.width * 1.25);
+    final k = math.min(box.width / (b.width * s.width), tall / (b.height * s.height));
+    final at = alignment.alongOffset(Offset(box.width - b.width * s.width * k, box.height - b.height * s.height * k));
+    return Rect.fromLTWH(at.dx - b.left * s.width * k, at.dy - b.top * s.height * k, s.width * k, s.height * k);
+  }
 
   @override
   State<CornerBeastie> createState() => _CornerBeastieState();
@@ -743,37 +778,23 @@ class _CornerBeastieState extends State<CornerBeastie> {
     }
   }
 
-  Offset alignment(Offset spare) => widget.alignment.alongOffset(spare);
-
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
-        var b = BeastieImages.boundsNow(widget.beastie.bodyAsset);
-        if (b == null) return const SizedBox.shrink();
-        final s = widget.beastie.size;
-        // its arms too, as they're held
-        final arms = BeastieArms.bounds(
-            widget.beastie.arms, ArmsPose.of(widget.pose ?? widget.feeling, rest: widget.beastie.rest));
-        if (arms != null) {
-          b = b.expandToInclude(Rect.fromLTRB(
-              arms.left * 2 / s.width, arms.top * 2 / s.height, arms.right * 2 / s.width, arms.bottom * 2 / s.height));
-        }
-        // (never much taller than it's wide: long ears would tower)
-        final tall = math.min(c.maxHeight, c.maxWidth * 1.25);
-        final k = math.min(c.maxWidth / (b.width * s.width), tall / (b.height * s.height));
-        final spare = Offset(c.maxWidth - b.width * s.width * k, c.maxHeight - b.height * s.height * k);
-        final at = alignment(spare);
+        final r = CornerBeastie.place(widget.beastie, widget.pose ?? widget.feeling, c.biggest, widget.alignment);
+        if (r == null) return const SizedBox.shrink();
         return Stack(clipBehavior: Clip.none, children: [
-          Positioned(
-            left: at.dx - b.left * s.width * k,
-            top: at.dy - b.top * s.height * k,
-            width: s.width * k,
-            height: s.height * k,
+          Positioned.fromRect(
+            rect: r,
             child: BeastieFigure(
                 beastie: widget.beastie,
                 feeling: widget.feeling,
                 pose: widget.pose,
                 scribbles: widget.scribbles,
                 belly: widget.belly,
+                holding: widget.holding,
+                touch: widget.touch,
+                touchSpread: widget.touchSpread,
+                touchLight: widget.touchLight,
                 still: widget.still, idle: !widget.still),
           ),
         ]);

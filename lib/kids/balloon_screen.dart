@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../widgets/puffy.dart';
 import 'beastie.dart';
 import 'beastie_figure.dart';
 import 'kids_app.dart';
@@ -138,11 +139,7 @@ class _BalloonScreenState extends State<BalloonScreen> with TickerProviderStateM
             width: i < done ? 22 : 18,
             height: i < done ? 22 : 18,
             margin: const EdgeInsets.symmetric(horizontal: 5),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: KidsColours.ink, width: 2),
-              color: i < done ? KidsColours.go : KidsColours.card,
-            ),
+            child: Puffy(colour: i < done ? KidsColours.go : KidsColours.card, radius: 12, depth: 3),
           ),
       ]);
 }

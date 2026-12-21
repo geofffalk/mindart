@@ -39,7 +39,8 @@ class BeastieRecipe {
     'ears',
     'antenna',
     'spikes',
-    'wings'
+    'wings',
+    'hair'
   ];
   static const eyeCounts = [2, 1];
   static const armsOptions = ['wave', 'up', 'out', 'shaggy', 'none'];
@@ -413,6 +414,19 @@ class BeastieParts {
         Offset((s.rx - inset) * math.cos(a), (s.ry - inset) * math.sin(a));
   }
 
+  /// The app icon's hairline: five chunky, uneven spikes (cast.py's `hair`).
+  static void _hair(Canvas c, Offset at, double w, Paint p) {
+    const tips = [(-0.97, 0.32), (-0.56, 0.68), (-0.02, 0.84), (0.54, 0.7), (0.97, 0.34)];
+    const dips = [(-1.0, 0.0), (-0.68, 0.16), (-0.24, 0.25), (0.22, 0.25), (0.67, 0.16), (1.0, 0.0)];
+    final pts = [
+      (-0.92, -0.35),
+      for (final (i, t) in tips.indexed) ...[dips[i], t],
+      dips.last,
+      (0.92, -0.35),
+    ];
+    c.drawPath(Path()..addPolygon([for (final (x, y) in pts) at + Offset(x * w, -y * w * 1.45)], true), p);
+  }
+
   static void _horn(Canvas c, Offset at, double d, double size, Paint p) =>
       _noodle(
           c,
@@ -478,6 +492,8 @@ class BeastieParts {
       }
     }
     switch (top) {
+      case 'hair':
+        _hair(c, s.centre - Offset(0, s.ry * 0.77), s.rx * 0.78 * (1 - s.top * 0.5), p);
       case 'antenna':
         final b = t + const Offset(0, 10);
         _noodle(c, b, b + const Offset(-5, -40), b + const Offset(15, -60),
