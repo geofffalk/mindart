@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'beastie_arms.dart';
 import 'beastie_parts.dart';
 
 /// Inner Beasties: one beastie's art (tool/beasties/gen_beasties.py): a
@@ -21,14 +22,20 @@ class Beastie {
   /// A beastie the child built (null: one of the cast).
   final BeastieRecipe? recipe;
 
+  /// Its arms (drawn by the app, held as the feeling is), and how
+  /// they're held before any feeling.
+  final List<BeastieArm> arms;
+  final ArmsPose rest;
+
   const Beastie(this.id, this.name, this.colour, this.size,
-      {this.mouth = Offset.zero, this.mouthSize = const Size(128, 104), this.recipe});
+      {this.mouth = Offset.zero, this.mouthSize = const Size(128, 104), this.recipe, this.arms = const [], this.rest = ArmsPose.ease});
 
   /// One the child made: its body is drawn by the app (BeastieParts) and
   /// kept in [BeastieImages] under [bodyAsset]; its faces are its shape's.
   Beastie.made(BeastieRecipe r, BodyShape shape)
       : this(r.id, '', Color(r.colour), Size(BodyShape.frame.width * 2, BodyShape.frame.height * 2),
-            mouth: shape.mouth[r.eyes] ?? shape.mouth[2]!, mouthSize: shape.mouthSize[r.eyes] ?? const Size(128, 104), recipe: r);
+            mouth: shape.mouth[r.eyes] ?? shape.mouth[2]!, mouthSize: shape.mouthSize[r.eyes] ?? const Size(128, 104), recipe: r,
+            arms: BeastieParts.arms(r, shape), rest: BeastieParts.rest(r));
 
   String get _faces => recipe == null ? 'assets/kids/beasties/$id' : 'assets/kids/maker/${recipe!.body}_${recipe!.eyes}';
   String get bodyAsset => recipe == null ? 'assets/kids/beasties/${id}_body.png' : 'made:${recipe!.shapeKey}';
@@ -45,7 +52,7 @@ class Beastie {
     final shape = (await BodyShape.load())[r.body];
     if (shape == null) return null;
     final b = Beastie.made(r, shape);
-    if (BeastieImages.get(b.bodyAsset) == null) BeastieImages.put(b.bodyAsset, await BeastieParts.render(r, shape));
+    if (BeastieImages.get(b.bodyAsset) == null) BeastieImages.put(b.bodyAsset, await BeastieParts.render(r, shape, arms: false));
     return b;
   }
 
@@ -101,6 +108,7 @@ class Beastie {
               [final num w, final num h] => Size(w.toDouble(), h.toDouble()),
               _ => const Size(128, 104),
             },
+            arms: [for (final a in (b['arms'] as List?) ?? const []) BeastieArm.fromJson(a as Map<String, dynamic>)],
           ),
       ];
     } catch (_) {

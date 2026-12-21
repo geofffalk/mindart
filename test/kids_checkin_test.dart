@@ -6,10 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mindart_flutter/config/flavor.dart';
 import 'package:mindart_flutter/kids/beastie.dart';
 import 'package:mindart_flutter/kids/checkin_screen.dart';
+import 'package:mindart_flutter/kids/choose_beastie.dart';
 import 'package:mindart_flutter/kids/kids_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fonts.dart';
+
+Widget _checkIn(Beastie b) => CheckInScreen(beastie: b);
 
 void main() {
   tearDown(() => Flavor.debugOverride = null);
@@ -26,10 +29,10 @@ void main() {
     Flavor.debugOverride = AppFlavor.kids;
     SharedPreferences.setMockInitialValues({});
     const grit = Beastie('grit', 'Grit', Color(0xFF2E2B3A), Size(800, 1040));
-    await tester.pumpWidget(const MaterialApp(home: CheckInScreen(beastie: grit)));
+    await tester.pumpWidget(const MaterialApp(home: ChooseBeastie(title: 'Beastie check-in', cast: const [grit], exercise: _checkIn)));
     await tester.pump();
     // the child becomes the beastie first: a finger held on the print
-    const ask = 'Put your finger on the print to become your beastie.';
+    const ask = 'Who are you today? Swipe, then hold the fingerprint.';
     expect(find.text(ask), findsOneWidget);
     Future<void> pump(int tenths, [Set<String>? seen]) async {
       for (var i = 0; i < tenths; i++) {

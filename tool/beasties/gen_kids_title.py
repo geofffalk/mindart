@@ -1,0 +1,71 @@
+"""Inner Beasties' title for the menu: chunky letters (Lilita One, OFL, by
+Juan Montoreano) given the beasties' fur, claws on their feet and a paw
+print for the i's dot, each letter in one of the cast's colours.
+
+    python3 tool/beasties/gen_kids_title.py LilitaOne-Regular.ttf
+"""
+import math, os, random, sys
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'assets', 'kids', 'title.png')
+S = 2                       # supersampling
+PX = 230 * S                # letter size
+COLOURS = ['#5B4B8A', '#3E7F86', '#A0525E', '#4F6FA8', '#8A6A45', '#3F8C7A', '#7A4E9E']
+# claws: how many feet each letter stands on (as shares of its width)
+FEET = {'I': [0.5], 'n': [0.2, 0.8], 'r': [0.24], 't': [0.55], 'ı': [0.5]}
+rnd = random.Random(4)
+
+def letter(font, ch, colour, turn):
+    pad = 70 * S
+    l, t, r, b = font.getbbox(ch)
+    w, h = int(font.getlength(ch)) + 2*pad, PX + 2*pad + 20*S
+    m = Image.new('L', (w, h), 0)
+    ImageDraw.Draw(m).text((pad, pad), ch, font=font, fill=255)
+    a = np.array(m).astype(np.float32)
+    soft = np.array(m.filter(ImageFilter.GaussianBlur(5*S))).astype(np.float32)
+    gy, gx = np.gradient(soft)
+    inside = a > 128
+    edge = inside & ~(np.roll(inside, 1, 0) & np.roll(inside, -1, 0) & np.roll(inside, 1, 1) & np.roll(inside, -1, 1))
+    pts = list(zip(*np.nonzero(edge))); rnd.shuffle(pts)
+    d = ImageDraw.Draw(m); kept = []; gap = 8.5 * S
+    grid = {}
+    for y, x in pts:           # tufts, evenly spaced, leaning out and a little down
+        c = (int(y//gap), int(x//gap))
+        if any((y-q)**2 + (x-p)**2 < gap*gap for i in (-1, 0, 1) for j in (-1, 0, 1) for q, p in grid.get((c[0]+i, c[1]+j), [])): continue
+        grid.setdefault(c, []).append((y, x))
+        nx, ny = -gx[y, x], -gy[y, x]; n = math.hypot(nx, ny) or 1
+        nx, ny = nx/n, ny/n + 0.35; n = math.hypot(nx, ny); nx, ny = nx/n, ny/n
+        L = rnd.uniform(6, 11) * S; W = 5.5 * S
+        # none into the holes and tight gaps: they'd fill up
+        if any(inside[min(h-1, max(0, int(y + ny*q*S))), min(w-1, max(0, int(x + nx*q*S)))] for q in range(10, 44, 3)): continue
+        d.polygon([(x - ny*W - nx*3*S, y + nx*W - ny*3*S), (x + ny*W - nx*3*S, y - nx*W - ny*3*S), (x + nx*L, y + ny*L)], fill=255)
+    base = pad + b
+    if ch == 'ı':              # the dot: a paw print
+        cx, cy = pad + (l + r)/2, pad + t - 40*S
+        def pad_(x, y, rx, ry): d.ellipse([x-rx, y-ry, x+rx, y+ry], fill=255)
+        pad_(cx, cy + 5*S, 25*S, 19*S)
+        for dx, dy in ((-30, -11), (-11.5, -28), (11.5, -28), (30, -11)): pad_(cx + dx*S, cy + dy*S, 9*S, 11.5*S)
+    m = m.filter(ImageFilter.GaussianBlur(1.3*S)).point(lambda v: max(0, min(255, (v - 110)*8)))
+    img = Image.new('RGBA', m.size, colour); img.putalpha(m)
+    d = ImageDraw.Draw(img)
+    for f in FEET.get(ch, []):   # three pale claws at the front of each foot
+        x = pad + l + (r - l)*f
+        for k in (-1, 0, 1):
+            cx = x + k*14*S; y = base - 3*S
+            d.polygon([(cx - 6*S, y - 9*S), (cx + 6*S, y - 9*S), (cx, y + 15*S)], fill='#FFF6E8')
+            d.ellipse([cx - 6*S, y - 15*S, cx + 6*S, y - 3*S], fill='#FFF6E8')
+    return img.rotate(turn, Image.BICUBIC, center=(w/2, pad + (t+b)/2)), pad
+
+def main(path):
+    font = ImageFont.truetype(path, PX)
+    sheet = Image.new('RGBA', (2600*S, 520*S), (0, 0, 0, 0)); x = 100*S; i = 0
+    for ch in 'Inner Beastıes':
+        if ch == ' ': x += 52*S; continue
+        img, pad = letter(font, ch, COLOURS[i % len(COLOURS)], rnd.uniform(3, 5) * (1 if i % 2 else -1))
+        sheet.alpha_composite(img, (int(x - pad), int(60*S + (9 if i % 2 else -5)*S)))
+        x += font.getlength(ch) + 9*S; i += 1
+    sheet = sheet.crop(sheet.getbbox())
+    w = 1200; sheet.resize((w, round(sheet.height*w/sheet.width)), Image.LANCZOS).save(OUT)
+    print(OUT, w, round(sheet.height*w/sheet.width))
+
+main(sys.argv[1])

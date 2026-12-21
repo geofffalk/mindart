@@ -181,7 +181,7 @@ class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin
   Widget _stage() {
     final worry = _worry;
     // nothing that suggests what a worry looks like (user: never a monster)
-    if (worry == null) return const Center(child: _UnknownWorry());
+    if (worry == null) return const Center(child: UnknownWorry());
     return LayoutBuilder(builder: (context, box) {
       final area = box.biggest;
       return GestureDetector(
@@ -344,14 +344,14 @@ class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin
 /// A worry not drawn yet: only a pair of worried eyes, glancing about, and a
 /// question mark under them. No body and no shape: what it looks like is
 /// the child's.
-class _UnknownWorry extends StatefulWidget {
-  const _UnknownWorry();
+class UnknownWorry extends StatefulWidget {
+  const UnknownWorry({super.key});
 
   @override
-  State<_UnknownWorry> createState() => _UnknownWorryState();
+  State<UnknownWorry> createState() => _UnknownWorryState();
 }
 
-class _UnknownWorryState extends State<_UnknownWorry> with SingleTickerProviderStateMixin {
+class _UnknownWorryState extends State<UnknownWorry> with SingleTickerProviderStateMixin {
   late final AnimationController _t = AnimationController(vsync: this, duration: const Duration(seconds: 5))..repeat();
 
   @override

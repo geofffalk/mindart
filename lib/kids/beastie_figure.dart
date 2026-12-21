@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
 import 'beastie.dart';
+import 'beastie_arms.dart';
 
 /// A felt-tip scribble on the beastie: its colour and points (in the
 /// beastie's own image coordinates).
@@ -89,7 +90,12 @@ class BeastieFigure extends StatefulWidget {
     this.touchLight = 0,
     this.idle = true,
     this.still = false,
+    this.pose,
   });
+
+  /// The feeling its arms show, when not [feeling]: scribbles on an arm need
+  /// it held as it was when they were made.
+  final Feeling? pose;
 
   /// Quite still (many on one page, in My book): nothing ticks.
   final bool still;
@@ -115,6 +121,13 @@ class _BeastieFigureState extends State<BeastieFigure> with TickerProviderStateM
   final _faces = <String, ui.Image>{};
   late final AnimationController _faceSwap = AnimationController(vsync: this, duration: const Duration(milliseconds: 220))
     ..value = 1;
+  /// The arms moving, with a little spring, to how the feeling holds them.
+  late final AnimationController _armSwing =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 520))..value = 1;
+  late ArmsPose _armsFrom = _armsTo;
+  late ArmsPose _armsTo = _poseOf(widget);
+  static ArmsPose _poseOf(BeastieFigure w) => ArmsPose.of(w.pose ?? w.feeling, rest: w.beastie.rest);
+  ArmsPose get _armsNow => ArmsPose.lerp(_armsFrom, _armsTo, Curves.easeOutBack.transform(_armSwing.value));
   Duration _now = Duration.zero;
   String? _from, _to;
   static String _faceOf(BeastieFigure w) => w.gape ? 'open' : (w.feeling?.name ?? 'neutral');
@@ -181,6 +194,11 @@ class _BeastieFigureState extends State<BeastieFigure> with TickerProviderStateM
       _faces.clear();
       _fromCache();
       _load();
+      _armsFrom = _armsTo = _poseOf(widget);
+    } else if (!identical(_poseOf(old), _poseOf(widget))) {
+      _armsFrom = _armsNow;
+      _armsTo = _poseOf(widget);
+      _armSwing.forward(from: 0);
     }
     if (_faceOf(old) != _faceOf(widget)) {
       _from = _faceOf(old);
@@ -193,6 +211,7 @@ class _BeastieFigureState extends State<BeastieFigure> with TickerProviderStateM
   void dispose() {
     _ticker.dispose();
     _faceSwap.dispose();
+    _armSwing.dispose();
     super.dispose();
   }
 
@@ -235,11 +254,13 @@ class _BeastieFigureState extends State<BeastieFigure> with TickerProviderStateM
         onPointerUp: (_) => _current = null,
         onPointerCancel: (_) => _current = null,
         child: AnimatedBuilder(
-          animation: _faceSwap,
+          animation: Listenable.merge([_faceSwap, _armSwing]),
           builder: (context, _) => CustomPaint(
             size: size,
             painter: _BeastiePainter(
               body: _body,
+              arms: widget.beastie.arms,
+              pose: _armsNow,
               colour: widget.beastie.colour,
               imageSize: widget.beastie.size,
               faceFrom: _from == null ? null : _faces[_from],
@@ -278,6 +299,8 @@ class _BeastieFigureState extends State<BeastieFigure> with TickerProviderStateM
 
 class _BeastiePainter extends CustomPainter {
   final ui.Image? body, faceFrom, faceTo;
+  final List<BeastieArm> arms;
+  final ArmsPose pose;
   final Color colour;
   final Size imageSize;
   final double swap, face, swell;
@@ -300,6 +323,8 @@ class _BeastiePainter extends CustomPainter {
 
   _BeastiePainter({
     required this.body,
+    this.arms = const [],
+    this.pose = ArmsPose.ease,
     required this.colour,
     required this.imageSize,
     required this.faceFrom,
@@ -373,14 +398,7 @@ class _BeastiePainter extends CustomPainter {
     }
     final src = Offset.zero & Size(b.width.toDouble(), b.height.toDouble());
     // the body, in its colour (the tummy bulging when breathing in)
-    final bodyPaint = Paint()
-      ..colorFilter = ColorFilter.mode(colour, BlendMode.srcIn)
-      ..filterQuality = FilterQuality.medium;
-    if (belly > 0) {
-      _paintBelly(canvas, b, bodyPaint);
-    } else {
-      canvas.drawImageRect(b, src, fit, bodyPaint);
-    }
+    _silhouette(canvas, b, src, colour);
     // the felt-tip, kept inside the outline
     if (scribbles.isNotEmpty) {
       canvas.saveLayer(fit.inflate(4), Paint());
@@ -409,7 +427,7 @@ class _BeastiePainter extends CustomPainter {
           canvas.drawPath(path, pen);
         }
       }
-      canvas.drawImageRect(b, src, fit, Paint()..blendMode = BlendMode.dstIn);
+      _keepInside(canvas, b, src);
       canvas.restore();
     }
     _paintGlow(canvas, b, src);
@@ -447,6 +465,45 @@ class _BeastiePainter extends CustomPainter {
     canvas.restore();
   }
 
+  /// The whole beastie in one colour: its body (the tummy bulging) and its
+  /// arms, held as they are now.
+  void _silhouette(Canvas canvas, ui.Image b, Rect src, Color c) {
+    final paint = Paint()
+      ..colorFilter = ColorFilter.mode(c, BlendMode.srcIn)
+      ..filterQuality = FilterQuality.medium;
+    if (belly > 0) {
+      _paintBelly(canvas, b, paint);
+    } else {
+      canvas.drawImageRect(b, src, fit, paint);
+    }
+    if (arms.isEmpty) return;
+    // (the frame is half the picture's pixels)
+    final k = fit.width / imageSize.width * 2;
+    canvas.save();
+    canvas.translate(fit.left, fit.top);
+    canvas.scale(k);
+    BeastieArms.paint(canvas, arms, pose, Paint()..color = c,
+        warp: belly > 0 ? (p) => (_bulge(fit.topLeft + p * k) - fit.topLeft) / k : null);
+    canvas.restore();
+  }
+
+  /// What's been drawn on this layer, kept only where the beastie is.
+  void _keepInside(Canvas canvas, ui.Image b, Rect src) {
+    canvas.saveLayer(null, Paint()..blendMode = BlendMode.dstIn);
+    _silhouette(canvas, b, src, Colors.white);
+    canvas.restore();
+  }
+
+  /// Where a point goes as the tummy fills: pushed out most near the tummy,
+  /// mostly sideways (user: about twice the volume, exaggerated).
+  Offset _bulge(Offset p) {
+    final c = Offset(fit.center.dx, fit.top + fit.height * 0.6);
+    final rx = fit.width * 0.34, ry = fit.height * 0.22;
+    final d = p - c;
+    final push = belly * 0.62 * math.exp(-((d.dx / rx) * (d.dx / rx) + (d.dy / ry) * (d.dy / ry)));
+    return c + Offset(d.dx * (1 + push), d.dy * (1 + push * 0.5));
+  }
+
   /// The light spreading from the finger, inside the body (its belly's
   /// swelling included).
   void _paintTouch(Canvas canvas, ui.Image b, Rect src) {
@@ -470,13 +527,7 @@ class _BeastiePainter extends CustomPainter {
             lit.withValues(alpha: a(0.6)),
             lit.withValues(alpha: 0),
           ], stops: const [0, 0.35, 0.7, 1]).createShader(Rect.fromCircle(center: c, radius: r)));
-    canvas.saveLayer(null, Paint()..blendMode = BlendMode.dstIn);
-    if (belly > 0) {
-      _paintBelly(canvas, b, Paint()..colorFilter = const ColorFilter.mode(Colors.white, BlendMode.srcIn));
-    } else {
-      canvas.drawImageRect(b, src, fit, Paint());
-    }
-    canvas.restore();
+    _keepInside(canvas, b, src);
     canvas.restore();
   }
 
@@ -528,19 +579,12 @@ class _BeastiePainter extends CustomPainter {
   /// middle), fading to nothing by the head and feet.
   void _paintBelly(Canvas canvas, ui.Image b, Paint paint) {
     const nx = 28, ny = 36;
-    final c = Offset(fit.center.dx, fit.top + fit.height * 0.6);
-    final rx = fit.width * 0.34, ry = fit.height * 0.22;
     final kx = b.width / fit.width, ky = b.height / fit.height;
     final pos = <Offset>[], tex = <Offset>[];
     for (var j = 0; j <= ny; j++) {
       for (var i = 0; i <= nx; i++) {
         final p = Offset(fit.left + fit.width * i / nx, fit.top + fit.height * j / ny);
-        final d = p - c;
-        final e = (d.dx / rx) * (d.dx / rx) + (d.dy / ry) * (d.dy / ry);
-        // pushed out most near the tummy, mostly sideways (a balloon)
-        // (user: about twice the volume, exaggerated)
-        final push = belly * 0.62 * math.exp(-e);
-        pos.add(c + Offset(d.dx * (1 + push), d.dy * (1 + push * 0.5)));
+        pos.add(_bulge(p));
         tex.add(Offset((p.dx - fit.left) * kx, (p.dy - fit.top) * ky));
       }
     }
@@ -584,8 +628,7 @@ class _BeastiePainter extends CustomPainter {
         c.withValues(alpha: alpha * 0.5),
         c.withValues(alpha: 0),
       ], stops: const [0, 0.5, 1]).createShader(Rect.fromCircle(center: centre, radius: r)));
-    // only inside the body
-    canvas.drawImageRect(b, src, fit, Paint()..blendMode = BlendMode.dstIn);
+    _keepInside(canvas, b, src);
     canvas.restore();
   }
 
@@ -634,15 +677,28 @@ class _BeastiePainter extends CustomPainter {
   bool shouldRepaint(_BeastiePainter old) => true;
 }
 
-/// A beastie tucked right into the top right corner of its box: the beastie
-/// itself touches the corner, not its picture's empty edges.
+/// A beastie fitted snugly in its box, tucked right into its top right
+/// corner (or [alignment]): the beastie itself touches the edge, not its
+/// picture's empty margins.
 class CornerBeastie extends StatefulWidget {
   final Beastie beastie;
   final Feeling? feeling;
   final List<Scribble> scribbles;
   final bool still;
+  final Alignment alignment;
+  /// How full its tummy is (see [BeastieFigure.belly]).
+  final double belly;
+  /// See [BeastieFigure.pose].
+  final Feeling? pose;
   const CornerBeastie(
-      {super.key, required this.beastie, this.feeling, this.scribbles = const [], this.still = false});
+      {super.key,
+      required this.beastie,
+      this.feeling,
+      this.scribbles = const [],
+      this.still = false,
+      this.alignment = Alignment.topRight,
+      this.belly = 0,
+      this.pose});
 
   @override
   State<CornerBeastie> createState() => _CornerBeastieState();
@@ -652,6 +708,16 @@ class _CornerBeastieState extends State<CornerBeastie> {
   @override
   void initState() {
     super.initState();
+    _measure();
+  }
+
+  @override
+  void didUpdateWidget(CornerBeastie old) {
+    super.didUpdateWidget(old);
+    if (old.beastie.bodyAsset != widget.beastie.bodyAsset) _measure();
+  }
+
+  void _measure() {
     if (BeastieImages.boundsNow(widget.beastie.bodyAsset) == null) {
       BeastieImages.bounds(widget.beastie.bodyAsset).then((_) {
         if (mounted) setState(() {});
@@ -659,22 +725,37 @@ class _CornerBeastieState extends State<CornerBeastie> {
     }
   }
 
+  Offset alignment(Offset spare) => widget.alignment.alongOffset(spare);
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
-        final b = BeastieImages.boundsNow(widget.beastie.bodyAsset);
+        var b = BeastieImages.boundsNow(widget.beastie.bodyAsset);
         if (b == null) return const SizedBox.shrink();
         final s = widget.beastie.size;
-        final k = math.min(c.maxWidth / (b.width * s.width), c.maxHeight / (b.height * s.height));
+        // its arms too, as they're held
+        final arms = BeastieArms.bounds(
+            widget.beastie.arms, ArmsPose.of(widget.pose ?? widget.feeling, rest: widget.beastie.rest));
+        if (arms != null) {
+          b = b.expandToInclude(Rect.fromLTRB(
+              arms.left * 2 / s.width, arms.top * 2 / s.height, arms.right * 2 / s.width, arms.bottom * 2 / s.height));
+        }
+        // (never much taller than it's wide: long ears would tower)
+        final tall = math.min(c.maxHeight, c.maxWidth * 1.25);
+        final k = math.min(c.maxWidth / (b.width * s.width), tall / (b.height * s.height));
+        final spare = Offset(c.maxWidth - b.width * s.width * k, c.maxHeight - b.height * s.height * k);
+        final at = alignment(spare);
         return Stack(clipBehavior: Clip.none, children: [
           Positioned(
-            left: c.maxWidth - b.right * s.width * k,
-            top: -b.top * s.height * k,
+            left: at.dx - b.left * s.width * k,
+            top: at.dy - b.top * s.height * k,
             width: s.width * k,
             height: s.height * k,
             child: BeastieFigure(
                 beastie: widget.beastie,
                 feeling: widget.feeling,
+                pose: widget.pose,
                 scribbles: widget.scribbles,
+                belly: widget.belly,
                 still: widget.still, idle: !widget.still),
           ),
         ]);

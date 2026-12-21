@@ -16,7 +16,7 @@ def cubic(p0, p1, p2, p3, t):
 
 class B:
     def __init__(s, seed=1):
-        s.m = Image.new('L', (W*S, H*S), 0); s.d = ImageDraw.Draw(s.m); s.eyes = []; s.rnd = random.Random(seed)
+        s.m = Image.new('L', (W*S, H*S), 0); s.d = ImageDraw.Draw(s.m); s.eyes = []; s.arms = []; s.rnd = random.Random(seed)
     def poly(s, pts): s.d.polygon([(x*S, y*S) for x, y in pts], fill=255)
     def circ(s, x, y, r): s.d.ellipse([(x-r)*S, (y-r)*S, (x+r)*S, (y+r)*S], fill=255)
     def body(s, cx, cy, rx, ry, bell=0.0, lump=0.04, fur=None, furamp=9, furn=46, skirt=0, skirtn=5, top=0.0):
@@ -53,10 +53,12 @@ class B:
         for a in (-0.75, -0.1, 0.55):
             aa = ang + a
             s.noodle((x, y), (x+math.cos(aa)*6*k, y+math.sin(aa)*6*k), (x+math.cos(aa+0.25)*12*k, y+math.sin(aa+0.25)*12*k), (x+math.cos(aa+0.45)*17*k, y+math.sin(aa+0.45)*17*k), 3.6*k, 1.6, 16)
-    def arm(s, deg, c1, c2, end, r=5.5, k=1.0):
-        p = s.edge(deg, 10); e = (p[0]+end[0], p[1]+end[1])
-        s.noodle(p, (p[0]+c1[0], p[1]+c1[1]), (p[0]+c2[0], p[1]+c2[1]), e, r+1.5, r-1)
-        s.claw(*e, math.atan2(end[1]-c2[1], end[0]-c2[0]), k)
+    def arms2(s, deg, length=1.0, r0=7, r1=4.5, claw=1.0, inset=10):
+        """A pair of arms at deg up from the sides. Not drawn here: the app
+        draws them (lib/kids/beastie_arms.dart), held as the feeling is."""
+        for side, d in ((-1, 180 + deg), (1, 360 - deg)):
+            x, y = s.edge(d, inset)
+            s.arms.append(dict(x=round(x, 1), y=round(y, 1), side=side, r0=r0, r1=r1, length=length, claw=claw))
     def stubby(s, x, ytop, d, h=46, w=17, foot=1.0):
         s.d.rounded_rectangle([(x-w)*S, ytop*S, (x+w)*S, (ytop+h)*S], radius=w*S, fill=255)
         fy = ytop + h
@@ -109,7 +111,7 @@ class B:
 def fuzzhorn():   # big fur ball, curly horns, thin waving arms, stubby legs
     b = B(1); b.body(200, 270, 112, 118, fur=[(0, 360)], furamp=10)
     b.horn_curl(150, 180, -1, 1.0); b.horn_curl(250, 180, 1, 1.0)
-    b.arm(195, (-30, -20), (-55, -60), (-62, -95)); b.arm(345, (30, 10), (60, 20), (78, -10))
+    b.arms2(8, 1.1)
     b.stubby(160, 370, -1); b.stubby(240, 370, 1)
     b.eye(172, 250, 22); b.eye(228, 250, 22); return b
 def batling():    # round furry body, bat wings, tiny legs
@@ -123,12 +125,12 @@ def drippy():     # tall egg melting into drips, three little horns, one big eye
     for x, d, k in ((165, -1, 0.45), (200, 1, 0.55), (235, 1, 0.45)):
         b.horn(x, 145, d if x != 200 else 0.2, k)
     b.drips([(135, 100), (162, 125), (192, 92), (222, 135), (250, 108), (270, 80)], 330)
-    b.arm(185, (-30, 10), (-50, 40), (-58, 85)); b.arm(355, (30, 10), (50, 40), (58, 85))
+    b.arms2(5, 1.05)
     b.eye(200, 230, 34); return b
 def bunny():      # tall rounded body, long ears, furry sides, big feet
     b = B(6); b.body(200, 285, 92, 118, fur=[(150, 210), (330, 30)], furamp=9)
     b.noodle((170, 185), (155, 140), (140, 95), (148, 60), 22, 14); b.noodle((230, 185), (245, 140), (262, 95), (255, 60), 22, 14)
-    b.arm(150, (-30, 20), (-45, 50), (-40, 75), r=8); b.arm(30, (30, 20), (45, 50), (40, 75), r=8)
+    b.arms2(-5, 0.95, 10, 7)
     b.stubby(168, 385, -1, h=40, w=16, foot=1.4); b.stubby(232, 385, 1, h=40, w=16, foot=1.4)
     b.eye(180, 245, 17); b.eye(220, 245, 17); return b
 def dragon():     # pear body leaning, spiky tail, claws up, horns
@@ -138,7 +140,7 @@ def dragon():     # pear body leaning, spiky tail, claws up, horns
     for t in (0.35, 0.6, 0.82):
         x, y = cubic((265, 360), (330, 390), (360, 350), (370, 300), t)
         b.poly([(x-10, y-6), (x+8, y-34), (x+12, y+2)])
-    b.arm(200, (-30, -10), (-55, -50), (-58, -90)); b.arm(340, (30, -10), (55, -50), (58, -90))
+    b.arms2(12)
     b.stubby(160, 380, -1, h=46, w=17, foot=1.3); b.stubby(230, 380, 1, h=46, w=17, foot=1.3)
     b.eye(178, 245, 18); b.eye(218, 245, 18); return b
 def squid():      # furry ball on tentacles, antenna
@@ -146,13 +148,12 @@ def squid():      # furry ball on tentacles, antenna
     b.noodle((200, 150), (195, 110), (215, 90), (235, 75), 5, 4); b.circ(238, 72, 11)
     for x, d, L in ((140, -1, 120), (175, 1, 140), (215, -1, 140), (255, 1, 120)):
         b.tentacle(x, 315, d, L, 11)
-    b.arm(185, (-30, 0), (-55, -20), (-70, 10)); b.arm(355, (30, 0), (55, -20), (70, 10))
+    b.arms2(0, 0.95)
     b.eye(175, 230, 20); b.eye(225, 230, 20); return b
 def yeti():       # tall, long furry arms hanging, short legs, curly horns
     b = B(9); b.body(200, 250, 92, 140, fur=[(110, 250), (290, 70)], furamp=7, top=0.15)
     b.horn_curl(165, 130, -1, 0.85); b.horn_curl(235, 130, 1, 0.85)
-    b.noodle(b.edge(200, 12), (85, 240), (78, 330), (82, 405), 22, 15); b.claw(82, 410, 1.6, 1.3)
-    b.noodle(b.edge(340, 12), (315, 240), (322, 330), (318, 405), 22, 15); b.claw(318, 410, 1.5, 1.3)
+    b.arms2(20, 1.4, 21, 14, 1.4, inset=14)
     b.stubby(172, 378, -1, h=56, w=19, foot=1.2); b.stubby(228, 378, 1, h=56, w=19, foot=1.2)
     b.eye(182, 190, 14); b.eye(218, 190, 14); return b
 

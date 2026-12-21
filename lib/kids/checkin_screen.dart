@@ -27,14 +27,13 @@ class CheckInScreen extends StatefulWidget {
   State<CheckInScreen> createState() => _CheckInScreenState();
 }
 
-enum _Step { become, feeling, shows, canvas, feed, done }
+enum _Step { feeling, shows, canvas, feed, done }
 
 class _CheckInScreenState extends State<CheckInScreen> with TickerProviderStateMixin {
-  _Step _step = _Step.become;
-  /// Becoming the beastie at the start, stepping back out at the end.
-  late final KidsRitual _ritual = KidsRitual(this, onBecome: () {
-    if (mounted) setState(() => _step = _Step.feeling);
-  }, onSteppedOut: () {
+  _Step _step = _Step.feeling;
+  /// Stepping back out of the beastie at the end (it's become, and chosen,
+  /// on the way in: [ChooseBeastie]).
+  late final KidsRitual _ritual = KidsRitual(this, onSteppedOut: () {
     // the drawing goes on into its place in My book, by itself (user)
     if (mounted && _drawing != null) openMyBookWith(context, _session);
   });
@@ -68,7 +67,6 @@ class _CheckInScreenState extends State<CheckInScreen> with TickerProviderStateM
   @override
   void initState() {
     super.initState();
-    _ritual.startBecome();
     // a pen is in their hand from the start: the one they chose last time
     KidsPenMemory.load().then((c) {
       if (mounted) setState(() => _pen ??= c);
@@ -110,8 +108,7 @@ class _CheckInScreenState extends State<CheckInScreen> with TickerProviderStateM
       // with its face and scribbles, while the child draws
       corner: Hero(
         tag: _heroTag,
-        child: BeastieFigure(
-            beastie: widget.beastie, feeling: _feeling, scribbles: _scribbles),
+        child: CornerBeastie(beastie: widget.beastie, feeling: _feeling, scribbles: _scribbles),
       ),
       onArrived: () {
         if (mounted) setState(() => _flyBack = false);
@@ -129,7 +126,6 @@ class _CheckInScreenState extends State<CheckInScreen> with TickerProviderStateM
   // The words, all in one place (to be voiced). The child is the beastie
   // now: "you" (user).
   String get _words => switch (_step) {
-        _Step.become => _ritual.becomeWords,
         _Step.feeling => 'How are you feeling right now?',
         _Step.shows => 'You feel ${_feeling!.name}.',
         _Step.canvas => 'Where do you feel it? Scribble there, or anywhere.',
@@ -145,7 +141,6 @@ class _CheckInScreenState extends State<CheckInScreen> with TickerProviderStateM
   Widget _stage(BuildContext context) {
     return KidsStage(
       wiggle: _ritual.wiggle,
-      overlay: _step == _Step.become ? BecomePrint(ritual: _ritual, beastie: widget.beastie) : null,
       title: 'Beastie check-in',
       words: _words,
       controlsKey: _step == _Step.done ? 'done ${_ritual.steppedOut}' : _feeding ? 'feeding' : _step,
@@ -167,11 +162,6 @@ class _CheckInScreenState extends State<CheckInScreen> with TickerProviderStateM
               child: BeastieFigure(
                 beastie: widget.beastie,
                 feeling: _feeling,
-                belly: _step == _Step.become ? _ritual.belly : 0,
-                swell: _step == _Step.become ? _ritual.spring : 1,
-                touch: beastieTummy(widget.beastie),
-                touchSpread: _ritual.lit,
-                touchLight: _step == _Step.become ? _ritual.light : 0,
                 scribbles: _scribbles,
                 pen: _step == _Step.canvas ? _pen : null,
                 onScribble: () => setState(() {}),
@@ -182,8 +172,6 @@ class _CheckInScreenState extends State<CheckInScreen> with TickerProviderStateM
 
   Widget _controls() {
     switch (_step) {
-      case _Step.become:
-        return RitualSkip(_ritual);
       case _Step.feeling:
         return FeelingChips(selected: _feeling, onPick: _pickFeeling);
       case _Step.shows:

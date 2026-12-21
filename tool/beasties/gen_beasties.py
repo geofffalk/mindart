@@ -41,7 +41,8 @@ def face(expr, L, R, m, k=1.0, er=13):
         mouth([(-15, -2), (15, -2), (15, 2), (-15, 2)])
     elif expr == 'happy':
         eye(L, er, er*0.92, (0.3, -0.3), lid=0.2, tilt=1); eye(R, er, er*0.92, (0.3, -0.3), lid=0.2, tilt=-1)
-        mouth([(-34, -8), (34, -8)] + list(reversed(arc(0, -8, 34, 24, 0.0, math.pi)))[1:-1], teeth=[fang(-18, 4), fang(18, 4)])
+# a big open smile: white rim, dark inside, two fangs hanging from the top
+        out.append(('grin', (m[0], m[1] - 8*k, 34*k, 27*k)))
     elif expr == 'calm':
         eye(L, er, er*0.85, (0, 0.6), lid=0.86); eye(R, er, er*0.85, (0, 0.6), lid=0.86)
         mouth([(-20, -2), (20, -4), (20, 1), (-20, 3)])
@@ -83,6 +84,21 @@ def draw_face(feat, full=False):
             pts, teeth = args
             d.polygon([(x*S, y*S) for x, y in pts], fill=WHITE)
             for t in teeth: d.polygon([(x*S, y*S) for x, y in t], fill=INK)
+        elif kind == 'grin':
+            cx, cy, rx, ry = args
+            def smile(rx, ry, down):   # the lip dips in the middle; below it a deep curve
+                top = [(cx + rx*(i/20 - 1), cy + down + ry*0.2*(1 - (i/20 - 1)**2)) for i in range(41)]
+                low = [(cx + rx*math.cos(math.pi*i/40), cy + down + ry*math.sin(math.pi*i/40)) for i in range(41)]
+                return [(x*S, y*S) for x, y in top + low]
+            d.polygon(smile(rx, ry, 0), fill=WHITE)
+            d.ellipse([(cx-rx-1)*S, (cy-2.6)*S, (cx-rx+5)*S, (cy+3.4)*S], fill=WHITE)   # rounded corners
+            d.ellipse([(cx+rx-5)*S, (cy-2.6)*S, (cx+rx+1)*S, (cy+3.4)*S], fill=WHITE)
+            irx, iry, down = rx - 6.5, ry - 8.5, 4.2
+            d.polygon(smile(irx, iry, down), fill=INK)
+            for fx in (-0.45, 0.45):
+                x = cx + fx*irx
+                top = cy + down + iry*0.2*(1 - fx**2) - 1
+                d.polygon([((x-4.6)*S, top*S), ((x+4.6)*S, top*S), (x*S, (top+iry*0.52)*S)], fill=WHITE)
         elif kind == 'omouth':
             cx, cy, rx, ry = args
             d.ellipse([(cx-rx)*S, (cy-ry)*S, (cx+rx)*S, (cy+ry)*S], fill=WHITE)
@@ -134,7 +150,7 @@ def bodies():
         er = eyes[0][2]
         k = max(0.9, min(1.5, er / 15))
         m = (sum(e[0] for e in eyes) / len(eyes), eyes[0][1] + er*(1.55 if R is None else 2.15))
-        out.append((bid, bid.capitalize(), b.mask(), L, R, m, k, er, colour))
+        out.append((bid, bid.capitalize(), b.mask(), L, R, m, k, er, colour, b.arms))
     return out
 
 def mask_image(m):
@@ -193,7 +209,7 @@ def main():
     meta = []
     for f in os.listdir(OUT):
         if f.endswith('.png'): os.remove(os.path.join(OUT, f))   # the old cast goes
-    for bid, name, mask, L, R, m, k, er, colour in bodies():
+    for bid, name, mask, L, R, m, k, er, colour, arms in bodies():
         mask_image(mask).save(os.path.join(OUT, f'{bid}_body.png'))
         for e in EXPRESSIONS + ['neutral', 'open']:
             feat = face(e, L, R, m, k, er=er / k)
@@ -202,7 +218,9 @@ def main():
         meta.append({'id': bid, 'name': name, 'colour': colour, 'width': W*2, 'height': H*2,
                      # where its mouth opens (image pixels): drawings are posted in here,
                      # and how big it opens (the app draws the open mouth itself)
-                     'mouth': [m[0]*2, (m[1] + 10*k)*2], 'mouthSize': mouth_size(k)})
+                     'mouth': [m[0]*2, (m[1] + 10*k)*2], 'mouthSize': mouth_size(k),
+                     # its arms, in the frame: the app draws them
+                     'arms': arms})
     with open(os.path.join(OUT, 'beasties.json'), 'w') as f:
         json.dump({'expressions': EXPRESSIONS, 'beasties': meta}, f, indent=1)
     print('wrote', len(meta), 'beasties to', os.path.normpath(OUT))

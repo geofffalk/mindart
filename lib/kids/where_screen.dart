@@ -30,14 +30,13 @@ class WhereScreen extends StatefulWidget {
   State<WhereScreen> createState() => _WhereScreenState();
 }
 
-enum _Step { become, pick, shows, place, feed, done }
+enum _Step { pick, shows, place, feed, done }
 
 class _WhereScreenState extends State<WhereScreen> with TickerProviderStateMixin {
-  _Step _step = _Step.become;
-  /// Becoming the beastie at the start, stepping back out at the end.
-  late final KidsRitual _ritual = KidsRitual(this, onBecome: () {
-    if (mounted) setState(() => _step = _Step.pick);
-  }, onSteppedOut: () {
+  _Step _step = _Step.pick;
+  /// Stepping back out of the beastie at the end (it's become, and chosen,
+  /// on the way in: [ChooseBeastie]).
+  late final KidsRitual _ritual = KidsRitual(this, onSteppedOut: () {
     // the drawing goes on into its place in My book, by itself (user)
     if (mounted && _drawing != null) openMyBookWith(context, _session);
   });
@@ -72,11 +71,14 @@ class _WhereScreenState extends State<WhereScreen> with TickerProviderStateMixin
 
   Feeling? get _now => _feelings.isEmpty ? null : _feelings.last;
 
+  /// The arms stay as the first feeling holds them, or scribbles on an arm
+  /// would be left behind when it moved (and My book shows the first).
+  Feeling? get _pose => _feelings.firstOrNull;
+
   /// The face: the feeling being placed now, kept while drawing, feeding and
   /// at the end (user: never back to neutral); neutral only while another
   /// feeling is being chosen.
   Feeling? get _face => switch (_step) {
-        _Step.become => null,
         _Step.pick => _justPicked ? _now : null,
         _ => _now,
       };
@@ -84,7 +86,6 @@ class _WhereScreenState extends State<WhereScreen> with TickerProviderStateMixin
   @override
   void initState() {
     super.initState();
-    _ritual.startBecome();
     // a pen is in their hand from the start: the one they chose last time
     KidsPenMemory.load().then((c) {
       if (mounted) setState(() => _pen ??= c);
@@ -141,8 +142,7 @@ class _WhereScreenState extends State<WhereScreen> with TickerProviderStateMixin
       drawingName: 'My feelings map',
       corner: Hero(
           tag: _heroTag,
-          child: BeastieFigure(
-              beastie: widget.beastie, feeling: _now, scribbles: _scribbles)),
+          child: CornerBeastie(beastie: widget.beastie, feeling: _now, pose: _pose, scribbles: _scribbles)),
       onArrived: () {
         if (mounted) setState(() => _flyBack = false);
       },
@@ -159,7 +159,6 @@ class _WhereScreenState extends State<WhereScreen> with TickerProviderStateMixin
   // The words, all in one place (to be voiced). The child is the beastie
   // now: "you" (user).
   String get _words => switch (_step) {
-        _Step.become => _ritual.becomeWords,
         _Step.pick => _feelings.isEmpty ? 'Pick a feeling you have today.' : 'Pick another feeling.',
         _Step.shows => 'You feel ${_now!.name}.',
         _Step.place => 'Where does ${_now!.name} live in you? Scribble anywhere.',
@@ -177,7 +176,6 @@ class _WhereScreenState extends State<WhereScreen> with TickerProviderStateMixin
     final fed = _step == _Step.feed || (_step == _Step.done && _drawing != null);
     return KidsStage(
       wiggle: _ritual.wiggle,
-      overlay: _step == _Step.become ? BecomePrint(ritual: _ritual, beastie: widget.beastie) : null,
       title: WhereScreen.title,
       words: _words,
       controlsKey: _step == _Step.done ? 'done ${_ritual.steppedOut}' : _feeding ? 'feeding' : _step,
@@ -189,6 +187,7 @@ class _WhereScreenState extends State<WhereScreen> with TickerProviderStateMixin
                   key: _feedKey,
                   beastie: widget.beastie,
                   feeling: _now,
+                  pose: _pose,
                   scribbles: _scribbles,
                   drawing: _drawing!,
                   onFed: _finish,
@@ -201,11 +200,7 @@ class _WhereScreenState extends State<WhereScreen> with TickerProviderStateMixin
                   child: BeastieFigure(
                     beastie: widget.beastie,
                     feeling: _face,
-                    belly: _step == _Step.become ? _ritual.belly : 0,
-                swell: _step == _Step.become ? _ritual.spring : 1,
-                touch: beastieTummy(widget.beastie),
-                touchSpread: _ritual.lit,
-                touchLight: _step == _Step.become ? _ritual.light : 0,
+                    pose: _pose,
                     scribbles: _scribbles,
                     pen: _step == _Step.place ? _pen : null,
                     onScribble: () => setState(() {}),
@@ -233,8 +228,6 @@ class _WhereScreenState extends State<WhereScreen> with TickerProviderStateMixin
 
   Widget _controls() {
     switch (_step) {
-      case _Step.become:
-        return RitualSkip(_ritual);
       case _Step.pick:
         final placed = _justPicked
             ? _feelings.sublist(0, _feelings.length - 1)

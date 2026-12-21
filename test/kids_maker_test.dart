@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindart_flutter/config/flavor.dart';
 import 'package:mindart_flutter/kids/beastie.dart';
+import 'package:mindart_flutter/kids/beastie_arms.dart';
 import 'package:mindart_flutter/kids/beastie_parts.dart';
 import 'package:mindart_flutter/kids/beastie_figure.dart';
 import 'package:mindart_flutter/kids/maker_screen.dart';
@@ -49,6 +50,16 @@ void main() {
   test('a beastie made before the new style still opens', () {
     final old = BeastieRecipe.fromJson({'id': 'm0', 'shape': 'pear', 'top': 'cat', 'arms': 'dangle', 'legs': 'wide', 'tail': 'curly', 'colour': 1});
     expect((old.body, old.top, old.arms, old.legs, old.tail), ('round', 'curly', 'wave', 'stubby', 'curly'));
+  });
+
+  test('the arms are held as the feeling is; no arms, nothing to hold', () {
+    final s = BodyShape.all['round']!;
+    final arms = BeastieParts.arms(const BeastieRecipe(id: 'a'), s);
+    double top(Feeling f) => BeastieArms.bounds(arms, ArmsPose.of(f))!.top;
+    double low(Feeling f) => BeastieArms.bounds(arms, ArmsPose.of(f))!.bottom;
+    expect(top(Feeling.happy), lessThan(arms.first.at.dy - 60), reason: 'flung up');
+    expect(low(Feeling.sad), greaterThan(arms.first.at.dy + 80), reason: 'drooping');
+    expect(BeastieParts.arms(const BeastieRecipe(id: 'a', arms: 'none'), s), isEmpty);
   });
 
   testWidgets('make one: choose parts, Done keeps it', (tester) async {

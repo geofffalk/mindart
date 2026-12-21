@@ -3,16 +3,16 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'beastie.dart';
-import 'beastie_carousel.dart';
+import '../services/database_service.dart';
 import 'balloon_screen.dart';
-import 'beastie_parts.dart';
 import 'checkin_screen.dart';
 import 'kids_widgets.dart';
 import 'kids_paper.dart';
-import 'maker_screen.dart';
+import 'beastie_figure.dart';
+import 'choose_beastie.dart';
+import 'head_screen.dart';
 import 'my_book_screen.dart';
 import 'where_screen.dart';
 import 'worry_screen.dart';
@@ -76,11 +76,20 @@ class KidsApp extends StatelessWidget {
         }),
         useMaterial3: true,
       ),
+      // the paper runs up behind the clock (Android's grey band otherwise)
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent),
+        child: child!,
+      ),
       home: const KidsHome(),
     );
   }
 }
 
+/// The menu: the exercises and My book, each a coloured card with a little
+/// living picture of what happens in it (user: attractive, now the choice of
+/// beastie has moved into the exercises that need one). The colours are the
+/// cards' own, never a feeling's.
 class KidsHome extends StatefulWidget {
   const KidsHome({super.key});
 
@@ -88,190 +97,363 @@ class KidsHome extends StatefulWidget {
   State<KidsHome> createState() => _KidsHomeState();
 }
 
-class _KidsHomeState extends State<KidsHome> {
-  List<Beastie> _cast = const [];
-  String? _buddy;
+class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
+  List<Beastie> _cast = const [], _made = const [];
+  /// The last drawing in My book, for its cover.
+  Uint8List? _latest;
+
+  /// The pictures' slow breathing; and the cards popping up one by one.
+  late final AnimationController _idle = AnimationController(vsync: this, duration: const Duration(seconds: 5))..repeat();
+  late final AnimationController _in = AnimationController(vsync: this, duration: const Duration(milliseconds: 1000))
+    ..forward();
 
   @override
   void initState() {
     super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    final cast = [...await Beastie.load(), ...await Beastie.loadMade()];
-    final prefs = await SharedPreferences.getInstance();
-    if (!mounted) return;
-    setState(() {
-      _cast = cast;
-      final saved = prefs.getString('kids_buddy');
-      // (one that's no longer here, e.g. from the old cast: the first)
-      _buddy = cast.any((b) => b.id == saved)
-          ? saved
-          : (cast.isEmpty ? null : cast.first.id);
+    Beastie.load().then((c) {
+      if (mounted) setState(() => _cast = c);
     });
+    _cover();
+    _own();
   }
 
-  Future<void> _pick(String id) async {
-    setState(() => _buddy = id);
-    (await SharedPreferences.getInstance()).setString('kids_buddy', id);
+  /// The child's own beasties join the crowd at the top.
+  Future<void> _own() async {
+    final made = await Beastie.loadMade();
+    if (mounted) setState(() => _made = made);
   }
 
-  Future<void> _make(BeastieRecipe? editing) async {
-    final made = await Navigator.of(context).push<Beastie>(
-        MaterialPageRoute(builder: (_) => MakerScreen(editing: editing)));
-    await _load();
-    if (made != null) await _pick(made.id);
-    if (mounted && _chosen == null && _cast.isNotEmpty)
-      await _pick(_cast.first.id);
+  @override
+  void dispose() {
+    _idle.dispose();
+    _in.dispose();
+    super.dispose();
   }
 
-  Beastie? get _chosen => _cast.where((b) => b.id == _buddy).firstOrNull;
+  Future<void> _cover() async {
+    try {
+      final sessions = await DatabaseService().getAllSessions();
+      final d = sessions.expand((s) => s.drawings).whereType<Uint8List>().firstOrNull;
+      if (mounted) setState(() => _latest = d);
+    } catch (_) {
+      // (no book yet)
+    }
+  }
+
+  Future<void> _open(Widget screen) async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+    // (perhaps a new page, or a new beastie)
+    _cover();
+    _own();
+  }
+
+  Beastie? _one(String id) => _cast.where((b) => b.id == id).firstOrNull;
+
+  double get _breath => 0.5 - 0.5 * math.cos(_idle.value * 2 * math.pi);
 
   @override
   Widget build(BuildContext context) {
-    final chosen = _chosen;
-    VoidCallback? open(Widget Function(Beastie) screen) => chosen == null
-        ? null
-        : () => Navigator.of(context)
-            .push(MaterialPageRoute(builder: (_) => screen(chosen)));
-    final selected = math.max(0, _cast.indexWhere((b) => b.id == _buddy));
+    final cards = <Widget>[
+      _Card(
+        title: 'Beastie check-in',
+        minutes: 2,
+        colours: const (Color(0xFFFFD9B8), Color(0xFFFFB98C), Color(0xFFE08F5E)),
+        onTap: () => _open(ChooseBeastie(title: 'Beastie check-in', exercise: (b) => CheckInScreen(beastie: b))),
+        picture: _beastie('fuzz', Alignment.bottomCenter),
+      ),
+      _Card(
+        title: WhereScreen.title,
+        minutes: 5,
+        colours: const (Color(0xFFCDEFD9), Color(0xFF9FDDB9), Color(0xFF6DB38C)),
+        onTap: () => _open(ChooseBeastie(title: WhereScreen.title, exercise: (b) => WhereScreen(beastie: b))),
+        // scribbled here, there and everywhere: no one place suggested
+        picture: _beastie('yeti', Alignment.bottomCenter, scribbles: _scattered),
+      ),
+      _Card(
+        title: HeadScreen.title,
+        minutes: 4,
+        colours: const (Color(0xFFFFE9A8), Color(0xFFFFD766), Color(0xFFD9A92F)),
+        onTap: () => _open(const HeadScreen()),
+        picture: HeadOutline(
+          child: Stack(children: [
+            for (final (i, (id, at, size, feeling)) in _inHead.indexed)
+              if (_one(id) case final b?)
+                Align(
+                  alignment: at + Alignment(0.06 * math.sin((_idle.value + i / 3) * 2 * math.pi), 0),
+                  child: FractionallySizedBox(
+                    widthFactor: size,
+                    heightFactor: size,
+                    child: CornerBeastie(beastie: b, feeling: feeling, still: true, alignment: Alignment.center),
+                  ),
+                ),
+          ]),
+        ),
+      ),
+      _Card(
+        title: WorryScreen.title,
+        minutes: 4,
+        colours: const (Color(0xFFDDD4FA), Color(0xFFBEB0F2), Color(0xFF8F7FCB)),
+        onTap: () => _open(const WorryScreen()),
+        picture: const Padding(padding: EdgeInsets.all(6), child: UnknownWorry()),
+      ),
+      _Card(
+        title: BalloonScreen.title,
+        minutes: 1,
+        colours: const (Color(0xFFCDE6FB), Color(0xFF9CCBF4), Color(0xFF6A9FCE)),
+        onTap: () => _open(ChooseBeastie(
+          title: BalloonScreen.title,
+          breaths: 0,
+          heightFactor: 0.88,
+          exercise: (b) => BalloonScreen(beastie: b),
+        )),
+        picture: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: _beastie('dragon', Alignment.bottomCenter, belly: _breath),
+        ),
+      ),
+      _Card(
+        key: const ValueKey('my-book'),
+        title: 'My book',
+        colours: const (Color(0xFFFFCFD6), Color(0xFFFFA9B7), Color(0xFFD67A8B)),
+        onTap: () => _open(const MyBookScreen()),
+        picture: _BookPicture(latest: _latest),
+      ),
+    ];
     return Scaffold(
       body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, box) => ListView(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
-            children: [
-              Text('Inner Beasties',
-                  textAlign: TextAlign.center, style: kidsHeading(34)),
-              const SizedBox(height: 2),
-              Text('Swipe to pick your beastie for today.',
-                  textAlign: TextAlign.center,
-                  style: kidsBody(16, colour: KidsColours.soft)),
-              SizedBox(
-                height: math.max(260.0, box.maxHeight * 0.42),
-                child: _cast.isEmpty
-                    ? const SizedBox()
-                    : BeastieCarousel(
-                        beasties: _cast,
-                        selected: selected,
-                        onSelect: (i) => _pick(_cast[i].id),
-                        onMake: () => _make(null),
-                        onHold: (b) => _make(b.recipe),
+        child: LayoutBuilder(builder: (context, box) {
+          const gap = 14.0;
+          final head = (box.maxHeight * 0.29).clamp(200.0, 270.0);
+          final w = math.min(box.maxWidth, 620.0);
+          final cardW = (w - 40 - gap) / 2;
+          // three rows filling the screen when they can, never squat
+          final cardH = ((box.maxHeight - head - 16 - 2 * gap) / 3).clamp(cardW * 0.98, cardW * 1.35);
+          return Center(
+            child: SizedBox(
+              width: w,
+              child: AnimatedBuilder(
+                animation: Listenable.merge([_idle, _in]),
+                builder: (context, _) => ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 16), children: [
+                  SizedBox(
+                    height: head,
+                    child: Stack(clipBehavior: Clip.none, children: [
+                      Positioned(
+                        left: -20,
+                        right: -20,
+                        top: 18,
+                        bottom: 76,
+                        child: _Crowd(cast: _cast, made: _made, t: _idle.value),
                       ),
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 20,
+                        child: // furry letters with claws, a paw print for the dot (user)
+                        Image.asset('assets/kids/title.png',
+                            height: 52,
+                            fit: BoxFit.contain,
+                            semanticLabel: 'Inner Beasties',
+                            // (kids only: missing in tests)
+                            errorBuilder: (context, error, stack) =>
+                                Text('Inner Beasties', textAlign: TextAlign.center, style: kidsHeading(36))),
+                      ),
+                    ]),
+                  ),
+                  Wrap(spacing: gap, runSpacing: gap, children: [
+                    for (final (i, card) in cards.indexed)
+                      SizedBox(width: cardW, height: cardH, child: _pop(i, card)),
+                  ]),
+                ]),
               ),
-              const SizedBox(height: 30),
-              // the exercises, two by two
-              GridView.count(
-                crossAxisCount: 2,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 1.1,
-                children: [
-                  _Exercise(
-                    title: 'Beastie check-in',
-                    icon: Icons.waving_hand_rounded,
-                    minutes: 2,
-                    onTap: open((b) => CheckInScreen(beastie: b)),
-                  ),
-                  _Exercise(
-                    title: WhereScreen.title,
-                    icon: Icons.map_rounded,
-                    minutes: 5,
-                    onTap: open((b) => WhereScreen(beastie: b)),
-                  ),
-                  _Exercise(
-                    title: WorryScreen.title,
-                    icon: Icons.cloud_rounded,
-                    minutes: 7,
-                    onTap: open((_) => const WorryScreen()),
-                  ),
-                  _Exercise(
-                    title: BalloonScreen.title,
-                    icon: Icons.air_rounded,
-                    minutes: 1,
-                    onTap: open((b) => BalloonScreen(beastie: b)),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              KidsButton(
-                key: const ValueKey('my-book'),
-                label: 'My book',
-                quiet: true,
-                onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const MyBookScreen())),
-              ),
-            ],
-          ),
-        ),
+            ),
+          );
+        }),
       ),
     );
   }
+
+  Widget _pop(int i, Widget child) {
+    final t = ((_in.value - i * 0.09) / 0.5).clamp(0.0, 1.0);
+    return Opacity(
+      opacity: Curves.easeOut.transform(t),
+      child: Transform.scale(scale: 0.8 + 0.2 * Curves.easeOutBack.transform(t), child: child),
+    );
+  }
+
+  Widget _beastie(String id, Alignment at, {List<Scribble> scribbles = const [], double belly = 0}) {
+    final b = _one(id);
+    if (b == null) return const SizedBox.shrink();
+    return CornerBeastie(beastie: b, scribbles: scribbles, belly: belly, still: true, alignment: at);
+  }
+
+  static const _inHead = [
+    ('bat', Alignment(-0.7, -0.75), 0.62, Feeling.happy),
+    ('drip', Alignment(0.85, 0.0), 0.5, Feeling.worried),
+    ('dragon', Alignment(-0.6, 0.85), 0.52, Feeling.cross),
+  ];
+
+  static final _scattered = [
+    for (final (pen, x, y) in [(0, 250.0, 300.0), (2, 470.0, 560.0), (4, 300.0, 760.0), (6, 480.0, 860.0), (3, 330.0, 500.0)])
+      Scribble(kidsPens[pen])
+        ..points.addAll([for (var i = 0; i < 7; i++) Offset(x + (i.isEven ? 0 : 62), y + i * 13)]),
+  ];
 }
 
-/// An exercise: a white tile standing off the paper, with its picture and
-/// name; it dips
-/// when pressed.
-class _Exercise extends StatefulWidget {
-  final String title;
-  final IconData icon;
-  final int minutes;
-  final VoidCallback? onTap;
-  const _Exercise(
-      {required this.title,
-      required this.icon,
-      required this.minutes,
-      this.onTap});
+/// The whole gang crowding the top of the menu (user), each with a face of
+/// its own, bobbing a little: the back row standing
+/// clear above the front, every face showing, nobody cut off at the edges.
+class _Crowd extends StatelessWidget {
+  final List<Beastie> cast, made;
+  final double t;
+  const _Crowd({required this.cast, required this.made, required this.t});
 
   @override
-  State<_Exercise> createState() => _ExerciseState();
+  Widget build(BuildContext context) {
+    if (cast.isEmpty) return const SizedBox.shrink();
+    // the child's own (their latest two) in among the cast
+    final own = made.reversed.take(2).toList();
+    final all = [...cast];
+    for (final (i, b) in own.indexed) {
+      all.insert(math.min(all.length, 1 + i * 4), b);
+    }
+    return LayoutBuilder(builder: (context, c) {
+      final n = all.length;
+      Widget one(int i) {
+        final back = i.isOdd;
+        final h = c.maxHeight * (back ? 0.56 : 0.6);
+        final w = c.maxWidth / n * 1.9;
+        final x = w / 2 + 8 + (c.maxWidth - w - 16) * (n == 1 ? 0.5 : i / (n - 1));
+        // each bobs in its own time
+        final bob = math.max(0.0, math.sin((t * 2 + i * 0.37) * 2 * math.pi)) * 5;
+        return Positioned(
+          left: x - w / 2,
+          bottom: (back ? c.maxHeight * 0.44 : 0) + bob,
+          width: w,
+          height: h,
+          child: CornerBeastie(
+            beastie: all[i],
+            feeling: Feeling.values[i * 5 % Feeling.values.length],
+            still: true,
+            alignment: Alignment.bottomCenter,
+          ),
+        );
+      }
+
+      return Stack(clipBehavior: Clip.none, children: [
+        for (var i = 1; i < n; i += 2) one(i),
+        for (var i = 0; i < n; i += 2) one(i),
+      ]);
+    });
+  }
 }
 
-class _ExerciseState extends State<_Exercise> {
+/// My book's cover: a few pages, the latest drawing on top.
+class _BookPicture extends StatelessWidget {
+  final Uint8List? latest;
+  const _BookPicture({required this.latest});
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
+        final h = c.maxHeight * 0.86, w = h * 0.8;
+        Widget page(double turn, Color colour, [Widget? child]) => Transform.rotate(
+              angle: turn,
+              child: Container(
+                width: w,
+                height: h,
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  color: colour,
+                  borderRadius: BorderRadius.circular(10),
+                  boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.14), blurRadius: 5, offset: const Offset(0, 2))],
+                ),
+                child: child,
+              ),
+            );
+        final d = latest;
+        return Stack(alignment: Alignment.center, children: [
+          page(-0.16, const Color(0xFFFFF1DC)),
+          page(0.1, const Color(0xFFFFFAF1)),
+          page(
+              -0.03,
+              Colors.white,
+              d == null
+                  ? const Icon(Icons.brush_rounded, color: KidsColours.go, size: 34)
+                  : Image.memory(d, fit: BoxFit.contain, gaplessPlayback: true)),
+        ]);
+      });
+}
+
+/// A card on the menu: its colour, a picture, its name; chunky, and it
+/// sinks onto its edge when pressed.
+class _Card extends StatefulWidget {
+  final String title;
+  final int? minutes;
+  /// Light, main and edge.
+  final (Color, Color, Color) colours;
+  final Widget picture;
+  final VoidCallback onTap;
+  const _Card(
+      {super.key, required this.title, this.minutes, required this.colours, required this.picture, required this.onTap});
+
+  @override
+  State<_Card> createState() => _CardState();
+}
+
+class _CardState extends State<_Card> {
   bool _down = false;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-        button: true,
-        label: widget.title,
-        excludeSemantics: true,
-        child: GestureDetector(
-          onTapDown: (_) => setState(() => _down = true),
-          onTapCancel: () => setState(() => _down = false),
-          onTapUp: (_) => setState(() => _down = false),
-          onTap: widget.onTap == null
-              ? null
-              : () {
-                  HapticFeedback.lightImpact();
-                  widget.onTap!();
-                },
-          child: AnimatedScale(
-            scale: _down ? 0.95 : 1,
-            duration: Duration(milliseconds: _down ? 90 : 220),
+  Widget build(BuildContext context) {
+    final (light, main, edge) = widget.colours;
+    const depth = 7.0;
+    return Semantics(
+      button: true,
+      label: widget.title,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTapDown: (_) => setState(() => _down = true),
+        onTapCancel: () => setState(() => _down = false),
+        onTapUp: (_) => setState(() => _down = false),
+        onTap: () {
+          HapticFeedback.lightImpact();
+          widget.onTap();
+        },
+        child: Stack(children: [
+          Positioned.fill(
+            top: depth,
+            child: DecoratedBox(decoration: BoxDecoration(color: edge, borderRadius: BorderRadius.circular(28))),
+          ),
+          AnimatedPositioned(
+            duration: Duration(milliseconds: _down ? 70 : 180),
             curve: _down ? Curves.easeOut : Curves.easeOutBack,
+            left: 0,
+            right: 0,
+            top: _down ? depth - 1 : 0,
+            bottom: _down ? 1 : depth,
             child: Container(
-              padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+              clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
-                color: KidsColours.card,
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: const [BoxShadow(color: KidsColours.edge, offset: Offset(0, 5))],
+                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [light, main]),
+                borderRadius: BorderRadius.circular(28),
               ),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: const BoxDecoration(color: KidsColours.go, shape: BoxShape.circle),
-                  child: Icon(widget.icon, color: Colors.white, size: 24),
+              child: Column(children: [
+                Expanded(
+                  child: Padding(padding: const EdgeInsets.fromLTRB(12, 12, 12, 4), child: widget.picture),
                 ),
-                const Spacer(),
-                Text(widget.title, maxLines: 2, style: kidsBody(17, weight: FontWeight.w700)),
-                Text('${widget.minutes} min', style: kidsBody(13, colour: KidsColours.soft)),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 0, 10, 11),
+                  child: Column(children: [
+                    FittedBox(child: Text(widget.title, maxLines: 1, style: kidsBody(18, weight: FontWeight.w700))),
+                    if (widget.minutes != null)
+                      Text('${widget.minutes} min',
+                          style: kidsBody(13, colour: KidsColours.ink.withValues(alpha: 0.65))),
+                  ]),
+                ),
               ]),
             ),
           ),
-        ),
-      );
+        ]),
+      ),
+    );
+  }
 }

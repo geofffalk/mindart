@@ -9,7 +9,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mindart_flutter/config/flavor.dart';
 import 'package:mindart_flutter/kids/balloon_screen.dart';
 import 'package:mindart_flutter/kids/checkin_screen.dart';
+import 'package:mindart_flutter/kids/choose_beastie.dart';
 import 'package:mindart_flutter/kids/feed_beastie.dart';
+import 'package:mindart_flutter/kids/head_screen.dart';
 import 'package:mindart_flutter/kids/kids_app.dart';
 import 'package:mindart_flutter/kids/kids_draw.dart';
 import 'package:mindart_flutter/kids/maker_screen.dart';
@@ -26,6 +28,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'support/fonts.dart';
 
 const _grit = Beastie('grit', 'Grit', Color(0xFF2E2B3A), Size(800, 1040));
+const _sly = Beastie('sly', 'Sly', Color(0xFF3F8C7A), Size(800, 1040), mouth: Offset(400, 300));
 // a 1x1 PNG
 final _png = base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
 
@@ -48,14 +51,6 @@ Future<void> _done(WidgetTester tester) async {
   await settleFonts(tester);
 }
 
-/// Straight past becoming the beastie.
-Future<void> _skipRitual(WidgetTester tester) async {
-  await tester.tap(find.byKey(const ValueKey('ritual-skip')));
-  for (var i = 0; i < 4; i++) {
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
-
 /// The end of an exercise: its last words, then shaking out and stepping
 /// back out of the beastie; only then the way home.
 Future<void> _stepsOut(WidgetTester tester, String lastWords) async {
@@ -74,7 +69,6 @@ Future<void> _stepsOut(WidgetTester tester, String lastWords) async {
 void main() {
   testWidgets('Where does it live: up to three feelings, each asked once, each scribbled by the child', (tester) async {
     await _pumpScreen(tester, const WhereScreen(beastie: _grit));
-    await _skipRitual(tester);
     expect(find.text('Pick a feeling you have today.'), findsOneWidget);
     expect(find.textContaining('Grit'), findsNothing);
 
@@ -119,16 +113,15 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
     tester.takeException(); // (the kids' paper isn't there in tests)
-    final corner = find.descendant(of: find.byType(PaintScreen), matching: find.byType(BeastieFigure));
-    expect(tester.widget<BeastieFigure>(corner).feeling, Feeling.happy);
+    final corner = find.descendant(of: find.byType(PaintScreen), matching: find.byType(CornerBeastie));
+    expect(tester.widget<CornerBeastie>(corner).feeling, Feeling.happy);
     await _done(tester);
     tester.takeException();
   });
 
   testWidgets('Balloon belly: five breaths, in for 4 and out for 5, with the count', (tester) async {
     await _pumpScreen(tester, const BalloonScreen(beastie: _grit));
-    // becoming the beastie, then the breaths begin by themselves
-    await _skipRitual(tester);
+    // (become already) the breaths begin by themselves
     expect(find.text('Start'), findsNothing);
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Breathe in…'), findsOneWidget);
@@ -232,6 +225,8 @@ void main() {
       const WorryScreen(startDrawing: false),
       const BalloonScreen(beastie: _grit),
       const MakerScreen(),
+      const HeadScreen(cast: [_grit]),
+      ChooseBeastie(title: 'x', cast: const [_grit, _sly], exercise: (_) => const SizedBox()),
     ]) {
       await tester.pumpWidget(MaterialApp(home: screen));
       await tester.pump(const Duration(milliseconds: 100));
@@ -240,7 +235,6 @@ void main() {
     // the busiest steps: the pens, and the feelings chosen
     await tester.pumpWidget(const MaterialApp(home: WhereScreen(beastie: _grit)));
     await tester.pump(const Duration(milliseconds: 100));
-    await _skipRitual(tester);
     await tester.tap(find.text('worried'));
     for (var i = 0; i < 30; i++) {
       await tester.pump(const Duration(milliseconds: 100));
@@ -381,6 +375,102 @@ void main() {
     expect(find.byKey(const ValueKey('page-owner-3000')), findsOneWidget);
     expect(find.byKey(const ValueKey('page-owner-2000')), findsOneWidget);
     expect(find.byKey(const ValueKey('page-owner-1000')), findsNothing);
+    await _done(tester);
+  });
+
+  testWidgets('Who are you today: swipe to another, skip into the exercise as it; remembered', (tester) async {
+    Beastie? been;
+    await _pumpScreen(
+        tester,
+        ChooseBeastie(
+            title: 'x',
+            cast: const [_grit, _sly],
+            exercise: (b) {
+              been = b;
+              return const Text('begun');
+            }));
+    Future<void> pump(int tenths) async {
+      for (var i = 0; i < tenths; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    await pump(20);
+    expect(find.text('Who are you today? Swipe, then hold the fingerprint.'), findsOneWidget);
+    // swiping even from the print itself brings the next one round
+    await tester.drag(find.byKey(const ValueKey('become-print')), const Offset(-170, 0));
+    await pump(25);
+    expect(find.text('begun'), findsNothing);
+    await tester.tap(find.text('Skip'));
+    await pump(10);
+    expect(find.text('begun'), findsOneWidget);
+    expect(been?.id, 'sly');
+    expect((await SharedPreferences.getInstance()).getString('kids_buddy'), 'sly');
+    await _done(tester);
+  });
+
+  testWidgets("Who's in my head: up to four, louder and quieter, the loudest heard, the child in charge", (tester) async {
+    await _pumpScreen(tester, const HeadScreen(cast: [_grit, _sly]));
+    Future<void> pump(int tenths) async {
+      for (var i = 0; i < tenths; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    double size(String f) => tester.getSize(find.byKey(ValueKey('part-$f'))).width;
+    expect(find.text("This is your head. Who's in it today?"), findsOneWidget);
+    expect(find.text("That's all"), findsNothing, reason: 'nobody suggested');
+    await tester.tap(find.text('worried'));
+    await pump(6);
+    await tester.tap(find.text('cross'));
+    await pump(15);
+    // still offered, ticked; tapped again it's taken out, and can come back
+    await tester.tap(find.text('happy'));
+    await pump(6);
+    expect(find.byKey(const ValueKey('part-happy')), findsOneWidget);
+    await tester.tap(find.text('happy'));
+    await pump(10);
+    expect(find.byKey(const ValueKey('part-happy')), findsNothing);
+    // four is the most; it waits for the child, who can still change it
+    for (final f in ['happy', 'sad', 'calm']) {
+      await tester.tap(find.text(f));
+      await pump(4);
+    }
+    await pump(15);
+    expect(find.byKey(const ValueKey('part-calm')), findsNothing);
+    expect(find.text('A full head! Tap one again to take it out.'), findsOneWidget);
+    for (final f in ['happy', 'sad']) {
+      await tester.tap(find.text(f));
+      await pump(10);
+    }
+    await tester.tap(find.text("That's all"));
+    await pump(8);
+    // dragged up: louder
+    final before = size('worried');
+    await tester.drag(find.byKey(const ValueKey('part-worried')), const Offset(0, -60), warnIfMissed: false);
+    await pump(12);
+    expect(size('worried'), greaterThan(before));
+    // they make room: not on top of each other, and inside the head
+    final a = tester.getRect(find.byKey(const ValueKey('part-worried')));
+    final b = tester.getRect(find.byKey(const ValueKey('part-cross')));
+    expect((a.center - b.center).distance, greaterThan((a.width + b.width) / 2 * 0.75));
+
+    await tester.tap(find.text('Next'));
+    await pump(5);
+    final loud = size('worried');
+    final finger = await tester.startGesture(a.center);
+    await pump(5);
+    expect(find.text('What does worried want you to know?'), findsOneWidget);
+    await pump(40);
+    await finger.up();
+    await pump(8);
+    expect(find.textContaining('You listened to worried.'), findsOneWidget);
+    expect(size('worried'), lessThan(loud), reason: 'heard, it settles');
+    await pump(35);
+    expect(find.text("You're in charge. Put them where you like."), findsOneWidget);
+    await tester.tap(find.text('Keep it in My book'));
+    await pump(5);
+    expect(find.text('All of them belong. Kept in My book.'), findsOneWidget);
     await _done(tester);
   });
 }

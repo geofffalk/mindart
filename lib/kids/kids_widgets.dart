@@ -143,7 +143,11 @@ class FeelingChips extends StatelessWidget {
   final ValueChanged<Feeling> onPick;
   /// Feelings already placed: not offered again.
   final Set<Feeling> hidden;
-  const FeelingChips({super.key, required this.selected, required this.onPick, this.hidden = const {}});
+  /// Feelings already picked where several can be: dimmed, with a tick;
+  /// tapped again, they're let go (user).
+  final Set<Feeling> ticked;
+  const FeelingChips(
+      {super.key, required this.selected, required this.onPick, this.hidden = const {}, this.ticked = const {}});
 
   @override
   Widget build(BuildContext context) {
@@ -157,7 +161,7 @@ class FeelingChips extends StatelessWidget {
               maintainState: true,
               child: Semantics(
                 button: true,
-                selected: selected == f,
+                selected: selected == f || ticked.contains(f),
                 label: f.name,
                 excludeSemantics: true,
                 child: _Pressable(
@@ -165,7 +169,9 @@ class FeelingChips extends StatelessWidget {
                     HapticFeedback.selectionClick();
                     onPick(f);
                   },
-                  child: AnimatedContainer(
+                  child: _Ticked(
+                    on: ticked.contains(f),
+                    child: AnimatedContainer(
                     duration: const Duration(milliseconds: 160),
                     height: 66,
                     alignment: Alignment.center,
@@ -182,6 +188,7 @@ class FeelingChips extends StatelessWidget {
                           style: kidsBody(14, colour: selected == f ? Colors.white : KidsColours.ink, weight: FontWeight.w700)),
                     ]),
                   ),
+                  ),
                 ),
               ),
             ),
@@ -193,6 +200,37 @@ class FeelingChips extends StatelessWidget {
       Row(children: [for (final f in all.skip(3)) chip(f)]),
     ]);
   }
+}
+
+/// A chip already picked: dimmed, a tick on its corner.
+class _Ticked extends StatelessWidget {
+  final bool on;
+  final Widget child;
+  const _Ticked({required this.on, required this.child});
+
+  @override
+  Widget build(BuildContext context) => Stack(clipBehavior: Clip.none, children: [
+        AnimatedOpacity(opacity: on ? 0.45 : 1, duration: const Duration(milliseconds: 160), child: child),
+        Positioned(
+          top: -4,
+          right: -4,
+          child: AnimatedScale(
+            scale: on ? 1 : 0,
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutBack,
+            child: Container(
+              width: 26,
+              height: 26,
+              decoration: BoxDecoration(
+                color: KidsColours.ink,
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 2),
+              ),
+              child: const Icon(Icons.check_rounded, color: Colors.white, size: 16),
+            ),
+          ),
+        ),
+      ]);
 }
 
 /// Anything tappable that dips a little when pressed and springs back.
@@ -511,5 +549,18 @@ class RubOutButton extends StatelessWidget {
             ),
           ),
         ),
+      );
+}
+
+/// A quiet way to do something less usual: just its words.
+class KidsLink extends StatelessWidget {
+  final String label;
+  final VoidCallback? onTap;
+  const KidsLink({super.key, required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => TextButton(
+        onPressed: onTap,
+        child: Text(label, style: kidsBody(17, colour: KidsColours.soft, weight: FontWeight.w700)),
       );
 }

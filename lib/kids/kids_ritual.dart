@@ -28,7 +28,7 @@ class KidsRitual {
   /// Breaths together while becoming (Balloon belly, a breathing exercise
   /// itself, has none).
   final int breaths;
-  final VoidCallback onBecome;
+  final VoidCallback? onBecome;
   /// Stepped back out (after a moment with the words).
   final VoidCallback? onSteppedOut;
 
@@ -38,14 +38,14 @@ class KidsRitual {
 
   static const _join = 1600, _breath = 4000, _arrive = 2800, _shake = 2600;
 
-  KidsRitual(TickerProvider vsync, {required this.onBecome, this.onSteppedOut, this.breaths = 2}) {
+  KidsRitual(TickerProvider vsync, {this.onBecome, this.onSteppedOut, this.breaths = 2}) {
     become = AnimationController(
         vsync: vsync, duration: Duration(milliseconds: _join + breaths * _breath + _arrive))
       ..addListener(_feel)
       ..addStatusListener((s) {
         if (s != AnimationStatus.completed) return;
         pulse.stop();
-        onBecome();
+        onBecome?.call();
       });
     hold = AnimationController(vsync: vsync, duration: const Duration(milliseconds: 350));
     pulse = AnimationController(vsync: vsync, duration: const Duration(milliseconds: 1500));
@@ -127,10 +127,19 @@ class KidsRitual {
 
   /// Straight on (a child who knows it).
   void skip() {
-    if (become.isCompleted) return;
+    if (become.isCompleted || _skipping) return;
     _turn = 1 << 20; // (quietly: no buzz)
-    become.value = 1; // completes: onBecome
+    _skipping = true;
+    // it takes the stage, and on
+    hold.forward().then((_) {
+      if (!_gone) become.value = 1; // completes: onBecome
+    });
   }
+
+  bool _skipping = false;
+
+  /// The chosen one taking the stage, the others slipping away (0..1).
+  double get focus => arrived ? 1 : Curves.easeInOut.transform(hold.value);
 
   bool get holding => hold.status == AnimationStatus.forward || hold.isCompleted;
 
@@ -149,9 +158,9 @@ class KidsRitual {
 
   /// The words while becoming.
   String get becomeWords {
-    if (arrived) return 'Now you are your beastie.';
+    if (arrived || _skipping) return 'Now you are your beastie.';
     if (!holding) {
-      return _ms == 0 ? 'Put your finger on the print to become your beastie.' : 'Put your finger back to carry on.';
+      return _ms == 0 ? 'Who are you today? Swipe, then hold the fingerprint.' : 'Put your finger back to carry on.';
     }
     final b = _ms - _join;
     if (b < 0) return 'Keep it there…';
@@ -214,67 +223,96 @@ Offset beastieTummy(Beastie b) {
   return b.mouth + Offset(0, 127 - 20 * k);
 }
 
-/// Laid over the stage while becoming: the fingerprint on the beastie's
-/// tummy, beckoning, with a ring that fills round the finger. Pressing
-/// anywhere on the stage counts (small hands needn't aim).
-class BecomePrint extends StatelessWidget {
+/// Over the beastie while becoming it: the fingerprint on its tummy,
+/// beckoning, with a ring that fills round the finger. A wide zone round it
+/// counts (small hands needn't aim); a finger moving off sideways at once is
+/// a swipe, for the carousel.
+class BecomePrint extends StatefulWidget {
   final KidsRitual ritual;
   final Beastie beastie;
-  /// The share of the stage's height the beastie is drawn in (from the
-  /// bottom).
-  final double heightFactor;
-  const BecomePrint({super.key, required this.ritual, required this.beastie, this.heightFactor = 1});
+  const BecomePrint({super.key, required this.ritual, required this.beastie});
 
+  @override
+  State<BecomePrint> createState() => _BecomePrintState();
+}
+
+class _BecomePrintState extends State<BecomePrint> {
+  KidsRitual get ritual => widget.ritual;
+  Offset? _down;
+  final _since = Stopwatch();
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
-        final h = c.maxHeight * heightFactor;
+        final beastie = widget.beastie;
+        final h = c.maxHeight;
         final s = beastie.size;
         final k = math.min(c.maxWidth / s.width, h / s.height);
-        final centre = Offset((c.maxWidth - s.width * k) / 2, c.maxHeight - h + (h - s.height * k) / 2) +
+        final centre = Offset((c.maxWidth - s.width * k) / 2, (h - s.height * k) / 2) +
             beastieTummy(beastie) * k;
         // (sized to the beastie, so it keeps clear of the mouth)
         final size = (170 * k).clamp(62.0, 84.0);
         final beckon = ritual.holding ? 0.0 : 0.5 - 0.5 * math.cos(ritual.pulse.value * 2 * math.pi);
-        return Semantics(
-          button: true,
-          label: 'Become your beastie',
-          onTap: ritual.skip, // (a screen reader can't hold)
-          child: Listener(
-            key: const ValueKey('become-print'),
-            behavior: HitTestBehavior.opaque,
-            onPointerDown: (_) => ritual.press(),
-            onPointerUp: (_) => ritual.lift(),
-            onPointerCancel: (_) => ritual.lift(),
-            child: Stack(clipBehavior: Clip.none, children: [
-              Positioned.fill(
-                child: CustomPaint(
-                  painter: _MagicPainter(centre, ritual.heldMs, ritual.progress, ritual.hold.value, ritual.magic),
-                ),
+        final zone = size * 1.9;
+        return Stack(clipBehavior: Clip.none, children: [
+          Positioned.fill(
+            child: IgnorePointer(
+              child: CustomPaint(
+                painter: _MagicPainter(centre, ritual.heldMs, ritual.progress, ritual.hold.value, ritual.magic),
               ),
-              Positioned(
-                left: centre.dx - size / 2,
-                top: centre.dy - size / 2,
-                width: size,
-                height: size,
-                child: AnimatedOpacity(
-                  opacity: ritual.arrived ? 0 : 1,
-                  duration: const Duration(milliseconds: 160),
-                  child: Transform.scale(
-                    scale: 1 + 0.07 * beckon,
-                    child: CustomPaint(
-                      painter: _RingPainter(ritual.progress),
-                      child: Center(
-                        child: Icon(Icons.fingerprint_rounded,
-                            size: size * 0.6, color: Colors.white.withValues(alpha: 0.8 + 0.2 * beckon)),
+            ),
+          ),
+          Positioned(
+            left: centre.dx - zone / 2,
+            top: centre.dy - zone / 2,
+            width: zone,
+            height: zone,
+            child: Semantics(
+              button: true,
+              label: 'Become your beastie',
+              onTap: ritual.skip, // (a screen reader can't hold)
+              child: Listener(
+                key: const ValueKey('become-print'),
+                behavior: HitTestBehavior.opaque,
+                onPointerDown: (e) {
+                  _down = e.position;
+                  _since
+                    ..reset()
+                    ..start();
+                  ritual.press();
+                },
+                onPointerMove: (e) {
+                  final d = _down;
+                  if (d == null) return;
+                  // off at once: a swipe; later, only right off it
+                  final far = (e.position - d).distance;
+                  if (far > (_since.elapsedMilliseconds < 350 ? 12 : zone)) {
+                    _down = null;
+                    ritual.lift();
+                  }
+                },
+                onPointerUp: (_) => ritual.lift(),
+                onPointerCancel: (_) => ritual.lift(),
+                child: Center(
+                  child: AnimatedOpacity(
+                    opacity: ritual.arrived ? 0 : 1,
+                    duration: const Duration(milliseconds: 160),
+                    child: Transform.scale(
+                      scale: 1 + 0.07 * beckon,
+                      child: SizedBox.square(
+                        dimension: size,
+                        child: CustomPaint(
+                          painter: _RingPainter(ritual.progress),
+                          child: Icon(Icons.fingerprint_rounded,
+                              size: size * 0.6, color: Colors.white.withValues(alpha: 0.8 + 0.2 * beckon)),
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ]),
+            ),
           ),
-        );
+        ]);
       });
 }
 
@@ -412,9 +450,6 @@ class RitualSkip extends StatelessWidget {
   const RitualSkip(this.ritual, {super.key});
 
   @override
-  Widget build(BuildContext context) => TextButton(
-        key: const ValueKey('ritual-skip'),
-        onPressed: ritual.skip,
-        child: Text('Skip', style: kidsBody(17, colour: KidsColours.soft, weight: FontWeight.w700)),
-      );
+  Widget build(BuildContext context) =>
+      KidsLink(key: const ValueKey('ritual-skip'), label: 'Skip', onTap: ritual.skip);
 }

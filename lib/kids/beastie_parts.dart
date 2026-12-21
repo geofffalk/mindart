@@ -7,6 +7,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'beastie_arms.dart';
+
 /// A beastie a child built, in the cast's style (tool/beasties/cast.py): a
 /// heavy body, a furry or smooth edge, one or two eyes, something on top,
 /// arms, legs (or tentacles, or drips), a tail, a colour.
@@ -211,10 +213,10 @@ class BeastieParts {
   static double _ground(BodyShape s) => s.centre.dy + s.ry + 32;
 
   /// The parts, sharp, in the frame's coordinates (scale the canvas first).
-  static void paintParts(Canvas c, BeastieRecipe r, BodyShape s, Paint p) {
+  static void paintParts(Canvas c, BeastieRecipe r, BodyShape s, Paint p, {bool withArms = true}) {
     _body(c, r, s, p);
     _top(c, r.top, s, p);
-    _arms(c, r.arms, s, p);
+    if (withArms) BeastieArms.paint(c, arms(r, s), rest(r), p);
     _legs(c, r.legs, s, p);
     _tail(c, r.tail, s, p);
   }
@@ -224,15 +226,15 @@ class BeastieParts {
   /// The melted body as a white image, [scale] times the frame (2: the size
   /// BeastieFigure uses; small for the maker's buttons). Kept.
   static Future<ui.Image> render(BeastieRecipe r, BodyShape s,
-      {double scale = 2}) async {
-    final key = '${r.shapeKey}@$scale';
+      {double scale = 2, bool arms = true}) async {
+    final key = '${r.shapeKey}@$scale$arms';
     final kept = _made[key];
     if (kept != null) return kept;
     final w = (BodyShape.frame.width * scale).round(),
         h = (BodyShape.frame.height * scale).round();
     final rec = ui.PictureRecorder();
     final c = Canvas(rec)..scale(scale);
-    paintParts(c, r, s, Paint()..color = Colors.white);
+    paintParts(c, r, s, Paint()..color = Colors.white, withArms: arms);
     final sharp = await rec.endRecording().toImage(w, h);
     final data = (await sharp.toByteData(format: ui.ImageByteFormat.rawRgba))!
         .buffer
@@ -351,24 +353,6 @@ class BeastieParts {
         Offset((s.rx - inset) * math.cos(a), (s.ry - inset) * math.sin(a));
   }
 
-  static void _claw(Canvas c, Offset at, double ang, Paint p, [double k = 1]) {
-    for (final a in [-0.75, -0.1, 0.55]) {
-      final aa = ang + a;
-      Offset d(double t, double len) =>
-          at + Offset(math.cos(aa + t), math.sin(aa + t)) * len * k;
-      _noodle(c, at, d(0, 6), d(0.25, 12), d(0.45, 17), 3.6 * k, 1.6, p, 16);
-    }
-  }
-
-  static void _arm(Canvas c, BodyShape s, double deg, Offset c1, Offset c2,
-      Offset end, Paint p,
-      {double r = 5.5}) {
-    final a = _edge(s, deg);
-    final e = a + end;
-    _noodle(c, a, a + c1, a + c2, e, r + 1.5, r - 1, p);
-    _claw(c, e, math.atan2(end.dy - c2.dy, end.dx - c2.dx), p);
-  }
-
   static void _horn(Canvas c, Offset at, double d, double size, Paint p) =>
       _noodle(
           c,
@@ -450,35 +434,25 @@ class BeastieParts {
     }
   }
 
-  static void _arms(Canvas c, String arms, BodyShape s, Paint p) {
-    switch (arms) {
-      case 'wave':
-        _arm(c, s, 195, const Offset(-30, -20), const Offset(-55, -60),
-            const Offset(-62, -95), p);
-        _arm(c, s, 345, const Offset(30, 10), const Offset(60, 20),
-            const Offset(78, -10), p);
-      case 'up':
-        _arm(c, s, 200, const Offset(-30, -10), const Offset(-55, -50),
-            const Offset(-58, -90), p);
-        _arm(c, s, 340, const Offset(30, -10), const Offset(55, -50),
-            const Offset(58, -90), p);
-      case 'out':
-        _arm(c, s, 185, const Offset(-30, 0), const Offset(-55, -20),
-            const Offset(-70, 10), p);
-        _arm(c, s, 355, const Offset(30, 0), const Offset(55, -20),
-            const Offset(70, 10), p);
-      case 'shaggy':
-        // long furry arms hanging to the ground (the yeti's)
-        for (final d in [-1.0, 1.0]) {
-          final a = _edge(s, d < 0 ? 200 : 340, 12);
-          final x = s.centre.dx + d * (s.rx * (1 + s.bell) + 18);
-          final end = Offset(x, _ground(s) - 30);
-          _noodle(c, a, Offset(x - d * 5, a.dy + 10), Offset(x, a.dy + 90), end,
-              22, 15, p);
-          _claw(c, end + const Offset(0, 5), d < 0 ? 1.6 : 1.5, p, 1.3);
-        }
-    }
-  }
+  /// The arms the recipe asks for (drawn by [BeastieArms], so they move with
+  /// the feeling).
+  static List<BeastieArm> arms(BeastieRecipe r, BodyShape s) => [
+        if (r.arms != 'none')
+          for (final d in [-1.0, 1.0])
+            r.arms == 'shaggy'
+                ? BeastieArm(_edge(s, d < 0 ? 196 : 344, 14), d, r0: 21, r1: 14, length: 1.3, claw: 1.4)
+                : BeastieArm(_edge(s, d < 0 ? 188 : 352), d),
+      ];
+
+  /// How they're held before any feeling: the way the child chose.
+  static ArmsPose rest(BeastieRecipe r) => switch (r.arms) {
+        'wave' => const ArmsPose(ArmPose(Offset(34, 6), Offset(56, -24), Offset(62, -72)),
+            ArmPose(Offset(24, 16), Offset(46, 34), Offset(64, 26))),
+        'up' => const ArmsPose.both(ArmPose(Offset(36, 4), Offset(56, -20), Offset(60, -66))),
+        'out' => const ArmsPose.both(ArmPose(Offset(28, 0), Offset(52, -12), Offset(74, 0))),
+        'shaggy' => const ArmsPose.both(ArmPose(Offset(26, 16), Offset(40, 50), Offset(34, 84))),
+        _ => ArmsPose.ease,
+      };
 
   static void _legs(Canvas c, String legs, BodyShape s, Paint p) {
     final bottom = s.centre.dy + s.ry;

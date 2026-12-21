@@ -15,6 +15,8 @@ import 'beastie_figure.dart';
 class FeedBeastie extends StatefulWidget {
   final Beastie beastie;
   final Feeling? feeling;
+  /// See [BeastieFigure.pose].
+  final Feeling? pose;
   final List<Scribble> scribbles;
   final bool mix;
   final ui.Image drawing;
@@ -29,6 +31,7 @@ class FeedBeastie extends StatefulWidget {
     required this.onFed,
     this.onFeeding,
     this.feeling,
+    this.pose,
     this.scribbles = const [],
     this.mix = false,
   });
@@ -203,6 +206,7 @@ class FeedBeastieState extends State<FeedBeastie> with TickerProviderStateMixin 
               child: BeastieFigure(
                 beastie: widget.beastie,
                 feeling: widget.feeling,
+                pose: widget.pose,
                 scribbles: widget.scribbles,
                 mix: widget.mix,
                 mouthOpen: _glow.isAnimating || _glow.isCompleted ? 0 : open,

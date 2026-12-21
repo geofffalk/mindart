@@ -23,25 +23,24 @@ class BalloonScreen extends StatefulWidget {
   State<BalloonScreen> createState() => _BalloonScreenState();
 }
 
-enum _Step { become, breathing, done }
+enum _Step { breathing, done }
 
 class _BalloonScreenState extends State<BalloonScreen> with TickerProviderStateMixin {
-  _Step _step = _Step.become;
-  /// Becoming the beastie (short: this is a breathing exercise already),
-  /// then the breaths begin by themselves; stepping back out at the end.
-  late final KidsRitual _ritual = KidsRitual(this, breaths: 0, onBecome: () {
-    if (mounted) _start();
-  });
+  _Step _step = _Step.breathing;
+  /// Stepping back out of the beastie at the end (it's become, and chosen,
+  /// on the way in: [ChooseBeastie]).
+  late final KidsRitual _ritual = KidsRitual(this);
 
   @override
   void initState() {
     super.initState();
-    _ritual.startBecome();
+    _clock.forward(from: 0); // the breaths begin by themselves
   }
 
   void _again() {
-    setState(() => _step = _Step.become);
-    _ritual.startBecome();
+    _ritual.stepOut.value = 0;
+    setState(() => _step = _Step.breathing);
+    _clock.forward(from: 0);
   }
 
   static const _count = Duration(seconds: 1);
@@ -58,11 +57,6 @@ class _BalloonScreenState extends State<BalloonScreen> with TickerProviderStateM
     _ritual.dispose();
     _clock.dispose();
     super.dispose();
-  }
-
-  void _start() {
-    setState(() => _step = _Step.breathing);
-    _clock.forward(from: 0);
   }
 
   /// Where the breathing is: which breath (0..4), breathing in or out, the
@@ -82,7 +76,6 @@ class _BalloonScreenState extends State<BalloonScreen> with TickerProviderStateM
 
   // The words, all in one place (to be voiced).
   String _words(bool inward) => switch (_step) {
-        _Step.become => _ritual.becomeWords,
         _Step.breathing => inward ? 'Breathe in…' : 'And out…',
         _Step.done => _ritual.stepOutWords ?? 'Five balloon breaths. Nice work.',
       };
@@ -96,7 +89,6 @@ class _BalloonScreenState extends State<BalloonScreen> with TickerProviderStateM
         final breathing = _step == _Step.breathing;
         return KidsStage(
           wiggle: _ritual.wiggle,
-          overlay: _step == _Step.become ? BecomePrint(ritual: _ritual, beastie: widget.beastie, heightFactor: 0.88) : null,
           title: BalloonScreen.title,
           words: _words(now.inward),
           controlsKey: _step == _Step.done ? 'done ${_ritual.steppedOut}' : _step,
@@ -108,14 +100,9 @@ class _BalloonScreenState extends State<BalloonScreen> with TickerProviderStateM
               beastie: widget.beastie,
               belly: breathing ? now.full : 0,
               idle: !breathing,
-              swell: _step == _Step.become ? _ritual.spring : 1,
-              touch: beastieTummy(widget.beastie),
-              touchSpread: _ritual.lit,
-              touchLight: _step == _Step.become ? _ritual.light : 0,
             ),
           ),
           controls: switch (_step) {
-            _Step.become => RitualSkip(_ritual),
             // the count, big, and the breaths done
             _Step.breathing => Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                 AnimatedSwitcher(
