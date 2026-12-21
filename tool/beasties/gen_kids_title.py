@@ -5,10 +5,10 @@ lit from the top left as they are (gen_beasties.py shade).
 
     python3 tool/beasties/gen_kids_title.py LilitaOne-Regular.ttf
 """
-import math, os, random, sys
+import json, math, os, random, sys
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageFilter
-OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'assets', 'kids', 'title.png')
+OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'assets', 'kids', 'title')
 S = 2                       # supersampling
 PX = 230 * S                # letter size
 COLOURS = ['#5B4B8A', '#3E7F86', '#A0525E', '#4F6FA8', '#8A6A45', '#3F8C7A', '#7A4E9E']
@@ -74,18 +74,31 @@ def letter(font, ch, colour, turn):
 
 def main(path):
     font = ImageFont.truetype(path, PX)
-    sheet = Image.new('RGBA', (2600*S, 520*S), (0, 0, 0, 0)); x = 100*S; i = 0
+    x = 100*S; i = 0; size = (2600*S, 520*S); done = []
     for ch in 'Inner Beastıes':
         if ch == ' ': x += 52*S; continue
         img, pad = letter(font, ch, COLOURS[i % len(COLOURS)], rnd.uniform(3, 5) * (1 if i % 2 else -1))
-        sheet.alpha_composite(img, (int(x - pad), int(60*S + (9 if i % 2 else -5)*S)))
+        one = Image.new('RGBA', size, (0, 0, 0, 0))
+        one.alpha_composite(img, (int(x - pad), int(60*S + (9 if i % 2 else -5)*S)))
+        # with its own soft shadow on the paper
+        sh = Image.new('RGBA', size, (71, 58, 46, 0))
+        sh.putalpha(ImageChops.offset(one.getchannel('A'), 3*S, 8*S).filter(ImageFilter.GaussianBlur(5*S)).point(lambda v: int(v*0.3)))
+        sh.alpha_composite(one)
+        done.append((sh, sh.getchannel('A').point(lambda v: 255 if v > 6 else 0).getbbox()))
         x += font.getlength(ch) + 9*S; i += 1
-    # a soft shadow on the paper
-    sh = Image.new('RGBA', sheet.size, (71, 58, 46, 0))
-    sh.putalpha(ImageChops.offset(sheet.getchannel('A'), 3*S, 8*S).filter(ImageFilter.GaussianBlur(5*S)).point(lambda v: int(v*0.3)))
-    sh.alpha_composite(sheet); sheet = sh
-    sheet = sheet.crop(sheet.getchannel('A').point(lambda v: 255 if v > 6 else 0).getbbox())
-    w = 1200; sheet.resize((w, round(sheet.height*w/sheet.width)), Image.LANCZOS).save(OUT)
-    print(OUT, w, round(sheet.height*w/sheet.width))
+    # each letter its own picture (the app has them hop, one after another),
+    # with where it goes in the whole title, 1200 wide
+    l, t = min(b[0] for _, b in done), min(b[1] for _, b in done)
+    r, b = max(b[2] for _, b in done), max(b[3] for _, b in done)
+    k = 1200/(r - l)
+    os.makedirs(OUT, exist_ok=True)
+    places = []
+    for i, (img, box) in enumerate(done):
+        w, h = round((box[2] - box[0])*k), round((box[3] - box[1])*k)
+        img.crop(box).resize((w, h), Image.LANCZOS).save(os.path.join(OUT, f'{i}.png'))
+        places.append([round((box[0] - l)*k, 1), round((box[1] - t)*k, 1), w, h])
+    with open(os.path.join(OUT, 'title.json'), 'w') as fh:
+        json.dump({'width': 1200, 'height': round((b - t)*k), 'letters': places}, fh)
+    print(OUT, len(places), 'letters')
 
 main(sys.argv[1])

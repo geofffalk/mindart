@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -262,14 +263,7 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
                         left: 0,
                         right: 0,
                         bottom: 22,
-                        child: // furry letters with claws, a paw print for the dot (user)
-                        Image.asset('assets/kids/title.png',
-                            height: 56,
-                            fit: BoxFit.contain,
-                            semanticLabel: 'Inner Beasties',
-                            // (kids only: missing in tests)
-                            errorBuilder: (context, error, stack) =>
-                                Text('Inner Beasties', textAlign: TextAlign.center, style: kidsHeading(36))),
+                        child: SizedBox(height: 56, child: _Title(t: _idle.value)),
                       ),
                     ]),
                   ),
@@ -311,6 +305,69 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
       Scribble(kidsPens[pen])
         ..points.addAll([for (var i = 0; i < 7; i++) Offset(x + (i.isEven ? 0 : 62), y + i * 13)]),
   ];
+}
+
+/// The title: furry letters with claws, a paw print for the dot (user),
+/// hopping one after another in a wave, as the beasties above them do
+/// (tool/beasties/gen_kids_title.py).
+class _Title extends StatefulWidget {
+  /// 0..1, round and round (the crowd's own time).
+  final double t;
+  const _Title({required this.t});
+
+  @override
+  State<_Title> createState() => _TitleState();
+}
+
+class _TitleState extends State<_Title> {
+  static Size _size = Size.zero;
+  static List<Rect> _letters = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    if (_letters.isEmpty) _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final j = jsonDecode(await rootBundle.loadString('assets/kids/title/title.json')) as Map<String, dynamic>;
+      double n(Object? v) => (v as num).toDouble();
+      _size = Size(n(j['width']), n(j['height']));
+      _letters = [
+        for (final l in j['letters'] as List) Rect.fromLTWH(n(l[0]), n(l[1]), n(l[2]), n(l[3])),
+      ];
+      if (mounted) setState(() {});
+    } catch (_) {
+      // (kids only: missing in tests)
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_letters.isEmpty) return Text('Inner Beasties', textAlign: TextAlign.center, style: kidsHeading(36));
+    return Semantics(
+      label: 'Inner Beasties',
+      header: true,
+      excludeSemantics: true,
+      child: FittedBox(
+        child: SizedBox.fromSize(
+          size: _size,
+          child: Stack(clipBehavior: Clip.none, children: [
+            for (final (i, at) in _letters.indexed)
+              Positioned.fromRect(
+                rect: at.shift(Offset(0, -_hop(i))),
+                child: Image.asset('assets/kids/title/$i.png', fit: BoxFit.fill, gaplessPlayback: true),
+              ),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  /// How high letter [i] is now (the title's own pixels): up and down once
+  /// for each of the beasties' hops, resting between.
+  double _hop(int i) => math.max(0.0, math.sin((widget.t * 2 - i * 0.055) * 2 * math.pi)) * 15;
 }
 
 /// The whole gang crowding the top of the menu (user), each with a face of

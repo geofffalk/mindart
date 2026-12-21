@@ -257,7 +257,7 @@ class _ChoiceButtonState extends State<_ChoiceButton> {
     final s = widget.shape;
     if (s == null || widget.colourOnly) return;
     final r = widget.recipe;
-    final img = await BeastieParts.render(r, s, scale: 0.25);
+    final img = await BeastieParts.render(r, s, scale: 0.5);
     if (mounted && widget.recipe == r) setState(() => _img = img);
   }
 

@@ -79,7 +79,7 @@ flutter:
     - path: assets/innerlands/paper/areas/
       flavors:
         - innerlands
-    - path: assets/kids/title.png
+    - path: assets/kids/title/
       flavors:
         - kids
     - path: assets/kids/beasties/

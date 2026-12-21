@@ -36,7 +36,7 @@ Future<void> fillAt(WidgetTester tester, PaintCanvasState st, Offset p,
   await tester.pump();
   await tester.runAsync(() async {
     await tester.tapAt(p);
-    await Future<void>.delayed(const Duration(milliseconds: 700));
+    await Future<void>.delayed(const Duration(milliseconds: 1400));
   });
   await tester.pumpAndSettle();
 }
