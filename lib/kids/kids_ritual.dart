@@ -321,7 +321,8 @@ class _BecomePrintState extends State<BecomePrint> {
 Offset printUnder(Beastie b, Feeling feeling, double radius) {
   final eye = b.mouthSize.height / 2; // (the face is measured in these)
   final open = switch (feeling) {
-    Feeling.happy || Feeling.scared => 1.08,
+    Feeling.happy => 1.08,
+    Feeling.scared => 0.8,
     Feeling.cross || Feeling.sad => 0.56,
     _ => 0.34,
   };

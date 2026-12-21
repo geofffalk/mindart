@@ -67,7 +67,9 @@ def face(expr, L, R, m, k=1.0, er=13):
     elif expr == 'open':    # being fed (keeping a drawing safe): eyes up at it, mouth wide
         eye(look=(0, -0.5)); brow(0.2, 0, 0.45); M('gasp', 1.1)
     elif expr == 'scared':
-        eye(1.04, 1.14, pupil=0.24); brow(0.3, 0, 0.5); M('gasp', 0.92)
+        # fear, not surprise (round brows and a dropped jaw are surprise): brows
+        # up AND pinched together, the mouth stretched wide and down
+        eye(1.04, 1.14, pupil=0.22); brow(0.3, -0.42, 0.1); M('fright')
     return out
 
 def smooth(pts, n=16, closed=False):
@@ -81,6 +83,7 @@ def smooth(pts, n=16, closed=False):
     return out if closed else out + [tuple(pts[-1])]
 
 GASP = [(0, -0.98), (0.58, -0.9), (0.92, -0.42), (1.02, 0.24), (0.72, 0.8), (0, 0.98), (-0.72, 0.8), (-1.02, 0.24), (-0.92, -0.42), (-0.58, -0.9)]
+FRIGHT = [(0, -0.5), (0.55, -0.42), (1.02, -0.06), (1.26, 0.42), (1.06, 0.62), (0.52, 0.5), (0, 0.46), (-0.52, 0.5), (-1.06, 0.62), (-1.26, 0.42), (-1.02, -0.06), (-0.55, -0.42)]
 GRIN = [(-1.16, -0.5), (-0.6, -0.36), (0, -0.31), (0.6, -0.36), (1.16, -0.5), (1.02, 0.12), (0.6, 0.62), (0, 0.8), (-0.6, 0.62), (-1.02, 0.12)]
 
 def draw_face(feat, full=False):
@@ -137,6 +140,14 @@ def draw_face(feat, full=False):
                     fx = x + sx*u
                     q.polygon([((fx - u*0.26)*S, (y - u*1.05)*S), ((fx + u*0.26)*S, (y - u*1.05)*S), ((fx + u*0.03)*S, (y - u*0.22)*S), ((fx - u*0.03)*S, (y - u*0.22)*S)], fill=WHITE)
             cave(x, y + e*0.12, e, GASP, s, inside)
+        elif kind == 'fright':
+            x, y, e = args
+            def inside(q, u, y=y + e*0.12):
+                ell(q, x, y + u*0.66, u*0.62, u*0.34, TONGUE)
+                for sx in (-0.5, 0.5):
+                    fx = x + sx*u
+                    q.polygon([((fx - u*0.2)*S, (y - u*0.6)*S), ((fx + u*0.2)*S, (y - u*0.6)*S), ((fx + u*0.03)*S, (y + u*0.1)*S), ((fx - u*0.03)*S, (y + u*0.1)*S)], fill=WHITE)
+            cave(x, y + e*0.12, e, FRIGHT, 1.0, inside)
         elif kind == 'grin':
             x, y, e = args
             def inside(q, u, y=y + e*0.08):

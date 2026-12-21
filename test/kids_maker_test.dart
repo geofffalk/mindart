@@ -60,6 +60,17 @@ void main() {
     expect(top(Feeling.happy), lessThan(arms.first.at.dy - 60), reason: 'flung up');
     expect(low(Feeling.sad), greaterThan(arms.first.at.dy + 80), reason: 'drooping');
     expect(BeastieParts.arms(const BeastieRecipe(id: 'a', arms: 'none'), s), isEmpty);
+    // scared: hands to the sides of the head, not thrown up as happy
+    for (final body in BeastieRecipe.bodies) {
+      final b = Beastie.made(BeastieRecipe(id: 'a', body: body), BodyShape.all[body]!);
+      final held = ArmsPose.held(b, Feeling.scared);
+      final reach = BeastieArms.bounds(b.arms, held)!;
+      expect(held.front, isTrue);
+      expect(reach.top, greaterThan(BeastieArms.bounds(b.arms, ArmsPose.held(b, Feeling.happy))!.top), reason: body);
+      final hand = b.arms.last.at + held.right.end * b.arms.last.length;
+      expect(hand.dx, lessThan(b.arms.last.at.dx), reason: '$body: in on the head');
+      expect(hand.dy, lessThan(b.arms.last.at.dy), reason: '$body: up at the brows');
+    }
   });
 
   testWidgets('a picture asked for twice at once arrives for both (or is missing for both)', (tester) async {

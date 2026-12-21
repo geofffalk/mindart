@@ -34,11 +34,32 @@ class ArmPose {
 /// Both arms, held: left then right.
 class ArmsPose {
   final ArmPose left, right;
-  const ArmsPose(this.left, this.right);
+  /// The hands come in front of the body (else the arms are all behind it).
+  final bool front;
+  const ArmsPose(this.left, this.right, {this.front = false});
   const ArmsPose.both(ArmPose p) : this(p, p);
 
   static ArmsPose lerp(ArmsPose a, ArmsPose b, double t) =>
-      ArmsPose(ArmPose.lerp(a.left, b.left, t), ArmPose.lerp(a.right, b.right, t));
+      ArmsPose(ArmPose.lerp(a.left, b.left, t), ArmPose.lerp(a.right, b.right, t), front: t < 0.5 ? a.front : b.front);
+
+  /// How [b] holds its arms for [f].
+  static ArmsPose held(Beastie b, Feeling? f) =>
+      f == Feeling.scared && b.arms.length > 1 ? ArmsPose._clutching(b) : of(f, rest: b.rest);
+
+  /// Hands pressed to the sides of the head, at the brows, elbows out (user:
+  /// Home Alone; arms thrown up were too much, and the same as happy).
+  factory ArmsPose._clutching(Beastie b) {
+    // (the face is measured in eyes: see gen_beasties.py)
+    final eye = b.mouthSize.height / 4, mid = b.mouth.dx / 2;
+    final y = b.mouth.dy / 2 - eye * 3.0;
+    ArmPose to(BeastieArm a) {
+      final x = math.max(eye * 2.04 + 12, (a.at.dx - mid).abs() * 0.88);
+      final hand = Offset((x - (a.at.dx - mid).abs()) / a.length, (y - a.at.dy) / a.length);
+      return ArmPose(const Offset(56, 26), hand + const Offset(52, 44), hand);
+    }
+
+    return ArmsPose(to(b.arms.first), to(b.arms.last), front: true);
+  }
 
   /// Holding something up in front: a hand to each side of it (the frame's
   /// coordinates), elbows out.
@@ -71,8 +92,8 @@ class ArmsPose {
             ArmPose(Offset(70, 30), Offset(66, 50), Offset(2, 62))),
         // hands on hips, elbows out
         Feeling.cross => const ArmsPose.both(ArmPose(Offset(92, 26), Offset(92, 34), Offset(0, 62))),
-        // straight up beside the head
-        Feeling.scared => const ArmsPose.both(ArmPose(Offset(46, 0), Offset(50, -60), Offset(26, -122))),
+        // (see [held]: it depends on the head)
+        Feeling.scared => rest,
       };
 }
 
@@ -97,26 +118,29 @@ class BeastieArms {
 
   /// [shaded]: rounded, lit from the top left as the body is.
   /// [paint]: its colour (and blend); [warp] moves each point (the tummy
-  /// swelling pushes the arms out with it). In the frame's coordinates.
-  static void paint(Canvas canvas, List<BeastieArm> arms, ArmsPose pose, Paint paint, {bool shaded = false, Offset Function(Offset)? warp}) {
+  /// swelling pushes the arms out with it); [from] leaves out the first part
+  /// (0..1). In the frame's coordinates.
+  static void paint(Canvas canvas, List<BeastieArm> arms, ArmsPose pose, Paint paint, {bool shaded = false, Offset Function(Offset)? warp, double from = 0}) {
     if (shaded) {
-      _pass(canvas, arms, pose, _times(paint.color, 0.74), 1, Offset.zero, warp);
+      // (in front: a darker edge, or the hands melt into the body)
+      if (from > 0) _pass(canvas, arms, pose, _times(paint.color, 0.56), 1.32, Offset.zero, warp, from);
+      _pass(canvas, arms, pose, _times(paint.color, 0.74), 1, Offset.zero, warp, from);
       for (final (light, k, shift) in const [
         (0.82, 0.86, Offset(-0.07, -0.09)),
         (0.9, 0.72, Offset(-0.13, -0.16)),
         (0.98, 0.56, Offset(-0.19, -0.23)),
         (1.06, 0.38, Offset(-0.24, -0.29)),
       ]) {
-        _pass(canvas, arms, pose, _times(paint.color, light), k, shift, warp);
+        _pass(canvas, arms, pose, _times(paint.color, light), k, shift, warp, from);
       }
     } else {
-      _pass(canvas, arms, pose, paint.color, 1, Offset.zero, warp);
+      _pass(canvas, arms, pose, paint.color, 1, Offset.zero, warp, from);
     }
   }
 
   /// One coat: [k] of the thickness, moved by [shift] (shares of it).
   static void _pass(Canvas canvas, List<BeastieArm> arms, ArmsPose pose, Color colour, double k, Offset shift,
-      Offset Function(Offset)? warp) {
+      Offset Function(Offset)? warp, double from) {
     Offset w(Offset p) => warp == null ? p : warp(p);
     final line = Paint()
       ..color = colour
@@ -127,7 +151,7 @@ class BeastieArms {
       final p = a.side < 0 ? pose.left : pose.right;
       const n = 26;
       final pts = _curve(a, p, n);
-      for (var i = 0; i < n; i++) {
+      for (var i = (n * from).round(); i < n; i++) {
         final r = a.r0 + (a.r1 - a.r0) * i / n;
         canvas.drawLine(w(pts[i]) + shift * r, w(pts[i + 1]) + shift * r, line..strokeWidth = 2 * r * k);
       }

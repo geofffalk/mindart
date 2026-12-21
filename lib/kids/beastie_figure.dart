@@ -132,7 +132,7 @@ class _BeastieFigureState extends State<BeastieFigure> with TickerProviderStateM
   late ArmsPose _armsTo = _poseOf(widget);
   static ArmsPose _poseOf(BeastieFigure w) => w.holding != null
       ? ArmsPose.holding(w.beastie.arms, w.holding!.centerLeft / 2, w.holding!.centerRight / 2)
-      : ArmsPose.of(w.pose ?? w.feeling, rest: w.beastie.rest);
+      : ArmsPose.held(w.beastie, w.pose ?? w.feeling);
   ArmsPose get _armsNow => ArmsPose.lerp(_armsFrom, _armsTo, Curves.easeOutBack.transform(_armSwing.value));
   Duration _now = Duration.zero;
   String? _from, _to;
@@ -221,7 +221,7 @@ class _BeastieFigureState extends State<BeastieFigure> with TickerProviderStateM
       _load();
       _armsFrom = _armsTo = _poseOf(widget);
     } else if (old.holding != widget.holding ||
-        (widget.holding == null && !identical(_poseOf(old), _poseOf(widget)))) {
+        (widget.holding == null && (old.pose ?? old.feeling) != (widget.pose ?? widget.feeling))) {
       _armsFrom = _armsNow;
       _armsTo = _poseOf(widget);
       _armSwing.forward(from: 0);
@@ -523,16 +523,18 @@ class _BeastiePainter extends CustomPainter {
     } else {
       canvas.drawImageRect(b, src, fit, paint);
     }
+    // its hands on its head
+    if (pose.front) _drawArms(canvas, c, mask, from: 0.55);
   }
 
-  void _drawArms(Canvas canvas, Color c, bool mask) {
+  void _drawArms(Canvas canvas, Color c, bool mask, {double from = 0}) {
     if (arms.isEmpty) return;
     // (the frame is half the picture's pixels)
     final k = fit.width / imageSize.width * 2;
     canvas.save();
     canvas.translate(fit.left, fit.top);
     canvas.scale(k);
-    BeastieArms.paint(canvas, arms, pose, Paint()..color = c, shaded: !mask,
+    BeastieArms.paint(canvas, arms, pose, Paint()..color = c, shaded: !mask, from: from,
         warp: belly > 0 ? (p) => (_bulge(fit.topLeft + p * k) - fit.topLeft) / k : null);
     canvas.restore();
   }
@@ -758,7 +760,7 @@ class CornerBeastie extends StatefulWidget {
     if (b == null) return null;
     final s = beastie.size;
     // its arms too, as they're held
-    final arms = BeastieArms.bounds(beastie.arms, ArmsPose.of(feeling, rest: beastie.rest));
+    final arms = BeastieArms.bounds(beastie.arms, ArmsPose.held(beastie, feeling));
     if (arms != null) {
       b = b.expandToInclude(Rect.fromLTRB(
           arms.left * 2 / s.width, arms.top * 2 / s.height, arms.right * 2 / s.width, arms.bottom * 2 / s.height));
