@@ -68,8 +68,10 @@ class _FeelingsMandalaState extends State<FeelingsMandala> with SingleTickerProv
         final p = centre + at * r;
         return Positioned(
           // the same key while growing and once placed: it carries on
-          // moving as it was (no restart when let go)
-          key: ValueKey(at),
+          // moving as it was (no restart when let go). With its colour:
+          // two feelings may be placed on the same spot (each feeling has
+          // its own colour)
+          key: ValueKey((at, colour)),
           left: p.dx - side / 2,
           top: p.dy - side / 2,
           width: side,
