@@ -108,10 +108,6 @@ class KidsHome extends StatefulWidget {
 
 class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
   List<Beastie> _cast = const [];
-  /// Who's in the crowd: a different mix each time the app opens.
-  List<Beastie> _crowd = const [];
-  /// (Null till loaded: the crowd appears all together, never shuffling.)
-  List<Beastie>? _made;
   /// The last drawing in My book, for its cover.
   Uint8List? _latest;
 
@@ -125,19 +121,9 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
     super.initState();
     Beastie.load().then((c) {
       if (!mounted) return;
-      setState(() {
-        _cast = c;
-        _crowd = [...c]..shuffle();
-      });
+      setState(() => _cast = c);
     });
     _cover();
-    _own();
-  }
-
-  /// The child's own beasties join the crowd at the top.
-  Future<void> _own() async {
-    final made = await Beastie.loadMade();
-    if (mounted) setState(() => _made = made);
   }
 
   // phones stay upright (on its side there's hardly any room for a beastie);
@@ -170,7 +156,6 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
     await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
     // (perhaps a new page, or a new beastie)
     _cover();
-    _own();
   }
 
   Beastie? _one(String id) => _cast.where((b) => b.id == id).firstOrNull;
@@ -292,13 +277,13 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
       body: SafeArea(
         child: LayoutBuilder(builder: (context, box) {
           const gap = 14.0;
-          // (smaller than it was: more of the menu in view, user)
-          final head = (box.maxHeight * 0.255).clamp(165.0, 240.0);
+          // the title (a strip: the crowd of beasties above it went, user)
+          final head = (box.maxHeight * 0.07).clamp(46.0, 64.0);
           final w = math.min(box.maxWidth, 620.0);
           final cardW = (w - 40 - gap) / 2;
           // three rows filling the screen when they can (a little squat, to give
           // the header air: user) ...
-          final below = box.maxHeight - head - 16;
+          final below = box.maxHeight - head - 30;
           var cardH = ((below - 2 * gap) / 3).clamp(cardW * 0.86, cardW * 1.35);
           // ... but always with the next row peeking in at the bottom (about
           // half of it), so it's plain the menu scrolls (user), unless every
@@ -329,27 +314,11 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
                     stops: [0, 0.93, 1],
                   ).createShader(r),
                   child: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 64), children: [
-                  SizedBox(
-                    height: head,
-                    child: Stack(clipBehavior: Clip.none, children: [
-                      Positioned(
-                        left: -20,
-                        right: -20,
-                        top: 10,
-                        bottom: 68,
-                        child: AnimatedOpacity(
-                          opacity: _cast.isEmpty || _made == null ? 0 : 1,
-                          duration: const Duration(milliseconds: 450),
-                          child: _made == null ? const SizedBox.shrink() : _Crowd(cast: _crowd, made: _made!, t: _idle.value),
-                        ),
-                      ),
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 14,
-                        child: SizedBox(height: 46, child: _Title(t: _idle.value)),
-                      ),
-                    ]),
+                  // just the title: the beasties are on the cards, acting
+                  // out their exercises (the crowd above went: user)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 14, bottom: 16),
+                    child: SizedBox(height: head, child: _Title(t: _idle.value)),
                   ),
                   Wrap(spacing: gap, runSpacing: gap, children: [
                     for (final (i, card) in cards.indexed)
@@ -379,15 +348,28 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
   Widget _beastie(String id, Alignment at, {List<Scribble> scribbles = const [], double belly = 0, MenuAct? act}) {
     final b = _one(id);
     if (b == null) return const SizedBox.shrink();
-    return CornerBeastie(
+    // acting out its exercise (each card a little behind the last, so they
+    // never move in step), its whole body moving with it
+    final t = _idle.value * 5 + (act?.index ?? 0) * 0.7;
+    final figure = CornerBeastie(
         beastie: b,
         scribbles: scribbles,
         belly: belly,
         still: true,
         alignment: at,
-        // acting out its exercise (each card a little behind the last, so
-        // they never move in step)
-        arms: act == null ? null : menuArms(act, _idle.value * 5 + act.index * 0.7));
+        arms: act == null ? null : menuArms(act, t));
+    if (act == null) return figure;
+    final m = menuBody(act, t);
+    return LayoutBuilder(
+      builder: (context, box) => Transform(
+        alignment: Alignment.bottomCenter,
+        transform: Matrix4.identity()
+          ..translateByDouble(0, -m.lift * box.maxHeight, 0, 1)
+          ..rotateZ(m.tilt)
+          ..scaleByDouble(m.sx, m.sy, 1, 1),
+        child: figure,
+      ),
+    );
   }
 
   static const _inHead = [
@@ -466,54 +448,6 @@ class _TitleState extends State<_Title> {
   double _hop(int i) => math.max(0.0, math.sin((widget.t * 2 - i * 0.055) * 2 * math.pi)) * 15;
 }
 
-/// The whole gang crowding the top of the menu (user), each with a face of
-/// its own, bobbing a little: the back row standing
-/// clear above the front, every face showing, nobody cut off at the edges.
-class _Crowd extends StatelessWidget {
-  final List<Beastie> cast, made;
-  final double t;
-  const _Crowd({required this.cast, required this.made, required this.t});
-
-  @override
-  Widget build(BuildContext context) {
-    if (cast.isEmpty) return const SizedBox.shrink();
-    // the child's own (their latest two) in among the cast; nine in all, so
-    // the back row stands between the front and nobody's squashed
-    final own = made.reversed.take(2).toList();
-    final all = [...cast.take(9 - own.length)];
-    for (final (i, b) in own.indexed) {
-      all.insert(math.min(all.length, 1 + i * 4), b);
-    }
-    return LayoutBuilder(builder: (context, c) {
-      final n = all.length;
-      Widget one(int i) {
-        final back = i.isOdd;
-        final h = c.maxHeight * (back ? 0.56 : 0.6);
-        final w = c.maxWidth / n * 1.9;
-        final x = w / 2 + 8 + (c.maxWidth - w - 16) * (n == 1 ? 0.5 : i / (n - 1));
-        // each bobs in its own time
-        final bob = math.max(0.0, math.sin((t * 2 + i * 0.37) * 2 * math.pi)) * 5;
-        return Positioned(
-          left: x - w / 2,
-          bottom: (back ? c.maxHeight * 0.44 : 0) + bob,
-          width: w,
-          height: h,
-          child: CornerBeastie(
-            beastie: all[i],
-            feeling: Feeling.values[i * 5 % Feeling.values.length],
-            still: true,
-            alignment: Alignment.bottomCenter,
-          ),
-        );
-      }
-
-      return Stack(clipBehavior: Clip.none, children: [
-        for (var i = 1; i < n; i += 2) one(i),
-        for (var i = 0; i < n; i += 2) one(i),
-      ]);
-    });
-  }
-}
 
 /// My book's cover: a few pages, the latest drawing on top.
 class _BookPicture extends StatelessWidget {
