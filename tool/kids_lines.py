@@ -32,6 +32,8 @@ SOURCES = [
     ('kids_ritual.dart', 'String? get stepOutWords {'),
     ('kids_widgets.dart', 'String? grownUpWords('),
     ('choose_beastie.dart', "words: chosen == null"),
+    ('calm_screen.dart', 'String get _words =>'),
+    ('break_screen.dart', 'String get _words =>'),
 ]
 
 # a Dart string literal, single or double quoted (escapes kept simple)
@@ -40,6 +42,9 @@ LITERAL = re.compile(r"'((?:[^'\\]|\\.)*)'|\"((?:[^\"\\]|\\.)*)\"")
 
 def block(text, start):
     i = text.index(start)
+    semi = text.index(';', i)
+    if start.endswith('=>') and 'switch (' not in text[i:semi]:
+        return text[i:semi]  # a one-line getter
     ends = [e for e in (text.find('\n      };', i), text.find('\n  }\n', i), text.find('\n        return KidsStage', i)) if e > 0]
     j = min(ends) if ends else len(text)
     if start.startswith('words:'):

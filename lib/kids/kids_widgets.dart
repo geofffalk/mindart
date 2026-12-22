@@ -1,3 +1,4 @@
+import 'break_screen.dart';
 import 'kids_voice.dart';
 import 'dart:math' as math;
 
@@ -60,7 +61,11 @@ class KidsStage extends StatelessWidget {
     this.wiggle = 0,
     this.overlay,
     this.say,
+    this.breakButton = true,
   });
+
+  /// "I need a break" in the top bar (not on the break or calm place itself).
+  final bool breakButton;
 
   /// What the voice says, when it isn't [words] as shown (a worry the child
   /// named is said as "your worry monster": a name can't be recorded ahead).
@@ -110,7 +115,7 @@ class KidsStage extends StatelessWidget {
       resizeToAvoidBottomInset: resizeForKeyboard,
       body: SafeArea(
         child: Column(children: [
-          KidsTopBar(title),
+          KidsTopBar(title, trailing: breakButton ? const BreakButton() : null),
           Expanded(child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Transform.rotate(angle: wiggle, alignment: Alignment.bottomCenter, child: Stack(fit: StackFit.expand, children: [stage, if (overlay != null) overlay!])))),
@@ -616,4 +621,27 @@ class _SpeakerState extends State<_Speaker> {
 
   @override
   Widget build(BuildContext context) => widget.child;
+}
+
+/// "I need a break": a quiet screen to breathe on, in front of the child's
+/// own calm place if they've drawn one; back to where they were after.
+class BreakButton extends StatelessWidget {
+  const BreakButton({super.key});
+
+  @override
+  Widget build(BuildContext context) => PuffyButton(
+        key: const ValueKey('break'),
+        colour: Colors.white,
+        radius: 21,
+        label: 'I need a break',
+        onTap: () async {
+          await KidsVoice.hush();
+          if (!context.mounted) return;
+          await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const BreakScreen()));
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+          child: Text('Break', style: kidsPop(15, colour: KidsColours.ink)),
+        ),
+      );
 }

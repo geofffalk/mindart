@@ -4,6 +4,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:mindart_flutter/kids/calm_screen.dart';
+import 'package:mindart_flutter/kids/break_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindart_flutter/kids/kids_voice.dart';
@@ -245,6 +247,8 @@ void main() {
       const MakerScreen(),
       const HeadScreen(cast: [_grit]),
       ChooseBeastie(title: 'x', cast: const [_grit, _sly], exercise: (_) => const SizedBox()),
+      const CalmPlaceScreen(beastie: _grit),
+      BreakScreen(place: _png, lookUp: false),
     ]) {
       await tester.pumpWidget(MaterialApp(home: screen));
       await tester.pump(const Duration(milliseconds: 100));
@@ -588,4 +592,80 @@ void main() {
     expect(grownUpWords([Feeling.worried, Feeling.scared]), 'Feeling scared? Telling a grown-up you trust can really help.');
     expect(grownUpWords([Feeling.scared, Feeling.lonely]), startsWith('Feeling lonely?'));
   });
+
+  testWidgets('Calm place: think of it, draw it, go there and notice, kept in My book', (tester) async {
+    final img = (await tester.runAsync(() async {
+      final rec = ui.PictureRecorder();
+      Canvas(rec).drawRect(const Rect.fromLTWH(0, 0, 60, 40), Paint()..color = const Color(0xFF8FD3A7));
+      return rec.endRecording().toImage(60, 40);
+    }))!;
+    await _pumpScreen(tester, CalmPlaceScreen(beastie: _grit, draw: (_) async => img));
+    expect(find.text('Think of a place where you feel calm and safe. It can be real or made up.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('break')), findsNothing, reason: 'here already');
+    expect(find.text('Draw it'), findsNothing, reason: 'a moment to think first');
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(find.text('Draw your calm place.'), findsOneWidget);
+    await tester.tap(find.text('Draw it'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byKey(const ValueKey('calm-place')), findsOneWidget);
+    expect(find.text('Now go there, and settle in.'), findsOneWidget);
+    // the beastie's face stays its own: no feeling shown for the child
+    expect(tester.widget<BeastieFigure>(find.byKey(const ValueKey('calm-beastie'))).feeling, isNull);
+    for (final words in ['What can you see there?', 'What can you hear?', 'What can you feel under your feet?',
+        'Your calm place is in My book. Come back any time.']) {
+      for (var i = 0; i < 13 && find.text(words).evaluate().isEmpty; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      expect(find.text(words), findsOneWidget);
+    }
+    // (then stepping out, and on into My book by itself: not followed here,
+    // there's no database in widget tests; the ritual's own timers run out)
+    await _done(tester);
+    await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('Calm place: the drawing closed unsaved ends gently', (tester) async {
+    await _pumpScreen(tester, CalmPlaceScreen(beastie: _grit, draw: (_) async => null));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    await tester.tap(find.text('Draw it'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await _stepsOut(tester, "That's OK. You can come back any time.");
+    await _done(tester);
+    await tester.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('I need a break: from any exercise, a quiet screen, then back', (tester) async {
+    await _pumpScreen(tester, const BalloonScreen(beastie: _grit));
+    expect(find.byKey(const ValueKey('break')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('break')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(BreakScreen), findsOneWidget);
+    expect(find.text('Take a break. Breathe in…'), findsOneWidget);
+    expect(find.byKey(const ValueKey('break-glow')), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    expect(find.text('And out…'), findsOneWidget);
+    await tester.tap(find.text("I'm ready"));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(BreakScreen), findsNothing);
+    expect(find.byType(BalloonScreen), findsOneWidget);
+    await _done(tester);
+  });
+
+  testWidgets('I need a break: in front of their own calm place, if they drew one', (tester) async {
+    await _pumpScreen(tester, BreakScreen(place: _png, lookUp: false));
+    expect(find.byKey(const ValueKey('break-place')), findsOneWidget);
+    await _done(tester);
+    await _pumpScreen(tester, const BreakScreen(lookUp: false));
+    expect(find.byKey(const ValueKey('break-place')), findsNothing);
+    await _done(tester);
+  });
+
 }
