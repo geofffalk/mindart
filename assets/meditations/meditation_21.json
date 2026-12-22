@@ -72,7 +72,7 @@
         "animationStyle": 1,
         "endStrokeBitmapIds": []
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m21_01",
       "duration": 12
     },
     {
@@ -91,7 +91,7 @@
         "animationStyle": 1,
         "endStrokeBitmapIds": []
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m21_02",
       "duration": 15
     },
     {
@@ -114,7 +114,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m21_03",
       "duration": 25,
       "look": {
         "rise": {
@@ -143,7 +143,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m21_04",
       "duration": 12
     },
     {
@@ -166,7 +166,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m21_05",
       "duration": 25,
       "look": {
         "area": "feet"
@@ -192,7 +192,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m21_06",
       "duration": 20,
       "look": {
         "area": "feet"
@@ -218,7 +218,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m21_07",
       "duration": 30,
       "look": {
         "area": "feet",
@@ -251,7 +251,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m21_08",
       "duration": 30,
       "look": {
         "roots": {
@@ -282,7 +282,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m21_09",
       "duration": 25,
       "look": {
         "roots": {
@@ -313,7 +313,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m21_10",
       "duration": 30,
       "look": {
         "roots": {
@@ -347,7 +347,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m21_11",
       "duration": 30,
       "look": {
         "roots": {
@@ -381,7 +381,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m21_12",
       "duration": 15,
       "look": {
         "roots": {
@@ -412,7 +412,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m21_13",
       "duration": 120
     },
     {
@@ -435,7 +435,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m21_14",
       "duration": 25,
       "look": {
         "roots": {
@@ -466,7 +466,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m21_15",
       "duration": 60,
       "look": {
         "roots": {

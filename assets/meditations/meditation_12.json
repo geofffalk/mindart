@@ -72,7 +72,7 @@
         "animationStyle": 1,
         "endStrokeBitmapIds": []
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m12_01",
       "duration": 12
     },
     {
@@ -91,7 +91,7 @@
         "animationStyle": 1,
         "endStrokeBitmapIds": []
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m12_02",
       "duration": 15
     },
     {
@@ -114,7 +114,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m12_03",
       "duration": 25,
       "look": {
         "rise": {
@@ -143,7 +143,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m12_04",
       "duration": 12
     },
     {
@@ -166,7 +166,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m12_05",
       "duration": 25
     },
     {
@@ -189,7 +189,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m12_06",
       "duration": 20
     },
     {
@@ -212,7 +212,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m12_07",
       "duration": 30,
       "feeling": {
         "name": "Calm",
@@ -239,7 +239,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m12_08",
       "duration": 30,
       "feeling": {
         "name": "Discomfort",
@@ -266,7 +266,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m12_09",
       "duration": 30,
       "feeling": {
         "name": "Excitement",
@@ -293,7 +293,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m12_10",
       "duration": 30,
       "feeling": {
         "name": "Sadness",
@@ -320,7 +320,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m12_11",
       "duration": 30,
       "feeling": {
         "name": "Tension",
@@ -347,7 +347,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m12_12",
       "duration": 30
     },
     {
@@ -370,7 +370,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m12_13",
       "duration": 30
     },
     {
@@ -393,7 +393,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m12_14",
       "duration": 15
     },
     {
@@ -416,7 +416,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m12_15",
       "duration": 120
     },
     {
@@ -439,7 +439,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m12_16",
       "duration": 30
     },
     {
@@ -462,7 +462,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m12_17",
       "duration": 60
     }
   ]

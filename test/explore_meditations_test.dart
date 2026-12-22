@@ -92,7 +92,8 @@ void main() {
       expect(drawings.map((s) => s.drawingIndex), [for (var i = 1; i <= drawings.length; i++) i]);
       expect(drawings.every((s) => s.drawingName.isNotEmpty), isTrue);
       expect(m.segments.every((s) => s.description.trim().isNotEmpty && s.duration > 0), isTrue);
-      expect(m.segments.every((s) => s.audioLocation.isEmpty), isTrue, reason: 'no recordings yet');
+      // every step spoken (generated: tool/gen_tts_audio.py)
+      expect(m.segments.every((s) => s.audioLocation.startsWith('innerlands/')), isTrue);
       // the locating step comes before the first drawing that sits on the body
       if (!areas) expect(types.indexOf(SegmentType.locating), lessThan(m.segments.lastIndexWhere((s) => s.segmentType == SegmentType.recording)));
     });

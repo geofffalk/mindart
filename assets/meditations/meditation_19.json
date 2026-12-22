@@ -75,7 +75,7 @@
         "animationStyle": 1,
         "endStrokeBitmapIds": []
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m19_01",
       "duration": 12
     },
     {
@@ -94,7 +94,7 @@
         "animationStyle": 1,
         "endStrokeBitmapIds": []
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m19_02",
       "duration": 15
     },
     {
@@ -117,7 +117,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m19_03",
       "duration": 25,
       "look": {
         "rise": {
@@ -146,7 +146,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m19_04",
       "duration": 12
     },
     {
@@ -169,7 +169,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m19_05",
       "duration": 25
     },
     {
@@ -192,7 +192,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m19_06",
       "duration": 20
     },
     {
@@ -215,9 +215,10 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m19_07",
       "duration": 40,
-      "paperDescription": "Press and hold that place. Let go when the colour is the size of the worry; move your finger up or down to change its colour, left or right to darken or lighten it."
+      "paperDescription": "Press and hold that place. Let go when the colour is the size of the worry; move your finger up or down to change its colour, left or right to darken or lighten it.",
+      "paperAudioLocation": "innerlands/m19_07_paper"
     },
     {
       "title": "",
@@ -239,7 +240,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m19_08",
       "duration": 20
     },
     {
@@ -262,7 +263,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m19_09",
       "duration": 15
     },
     {
@@ -285,7 +286,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m19_10",
       "duration": 120
     },
     {
@@ -308,12 +309,13 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m19_11",
       "duration": 25,
       "paperDescription": "Your worry is held in a bubble, light as air. Look at it for a moment. You don't need to solve it now.",
       "look": {
         "bubble": "hold"
-      }
+      },
+      "paperAudioLocation": "innerlands/m19_11_paper"
     },
     {
       "title": "",
@@ -335,7 +337,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m19_12",
       "duration": 45,
       "look": {
         "bubble": "hold"
@@ -361,13 +363,15 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m19_13",
       "duration": 25,
       "paperDescription": "Watch it rise, higher and smaller, until it is a tiny star.",
       "waterDescription": "Watch it rise, higher and smaller, until it reaches the surface, far above.",
       "look": {
         "bubble": "away"
-      }
+      },
+      "paperAudioLocation": "innerlands/m19_13_paper",
+      "waterAudioLocation": "innerlands/m19_13_water"
     },
     {
       "title": "",
@@ -389,7 +393,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m19_14",
       "duration": 25
     },
     {
@@ -412,7 +416,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m19_15",
       "duration": 15
     },
     {
@@ -435,7 +439,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m19_16",
       "duration": 15
     },
     {
@@ -458,7 +462,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m19_17",
       "duration": 120
     },
     {
@@ -481,7 +485,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m19_18",
       "duration": 60
     }
   ]

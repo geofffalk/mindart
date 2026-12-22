@@ -76,7 +76,7 @@
         "animationStyle": 1,
         "endStrokeBitmapIds": []
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m24_01",
       "duration": 12
     },
     {
@@ -95,7 +95,7 @@
         "animationStyle": 1,
         "endStrokeBitmapIds": []
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m24_02",
       "duration": 15
     },
     {
@@ -118,7 +118,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m24_03",
       "duration": 25,
       "look": {
         "rise": {
@@ -147,7 +147,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m24_04",
       "duration": 12
     },
     {
@@ -170,7 +170,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m24_05",
       "duration": 20,
       "look": {
         "area": "feet"
@@ -196,7 +196,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m24_06",
       "duration": 35,
       "look": {
         "area": "feet",
@@ -229,7 +229,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m24_07",
       "duration": 35,
       "look": {
         "area": "trunk",
@@ -261,7 +261,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m24_08",
       "duration": 35,
       "look": {
         "area": "arms",
@@ -293,7 +293,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m24_09",
       "duration": 35,
       "look": {
         "area": "head",
@@ -325,7 +325,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m24_10",
       "duration": 35,
       "look": {
         "roots": {
@@ -392,7 +392,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m24_11",
       "duration": 15,
       "look": {
         "roots": {
@@ -459,7 +459,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m24_12",
       "duration": 120
     },
     {
@@ -482,7 +482,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m24_13",
       "duration": 30,
       "look": {
         "roots": {
@@ -549,7 +549,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m24_14",
       "duration": 60,
       "look": {
         "roots": {

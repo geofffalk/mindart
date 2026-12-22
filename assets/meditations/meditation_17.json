@@ -74,7 +74,7 @@
         "animationStyle": 1,
         "endStrokeBitmapIds": []
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m17_01",
       "duration": 12,
       "look": {
         "guide": "centre"
@@ -96,12 +96,13 @@
         "animationStyle": 1,
         "endStrokeBitmapIds": []
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m17_02",
       "duration": 25,
       "paperDescription": "Let your breathing follow the colour: in as it grows, out as it fades.",
       "look": {
         "guide": "centre"
-      }
+      },
+      "paperAudioLocation": "innerlands/m17_02_paper"
     },
     {
       "title": "",
@@ -123,7 +124,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m17_03",
       "duration": 25,
       "look": {
         "rise": {
@@ -153,7 +154,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m17_04",
       "duration": 12,
       "look": {
         "guide": "corner"
@@ -179,7 +180,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m17_05",
       "duration": 25,
       "look": {
         "guide": "corner"
@@ -205,7 +206,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m17_06",
       "duration": 20,
       "look": {
         "guide": "corner"
@@ -231,12 +232,13 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m17_07",
       "duration": 40,
       "paperDescription": "Press and hold that place. Let go when the colour is the size of the feeling; move your finger up or down to change its colour, left or right to darken or lighten it.",
       "look": {
         "guide": "corner"
-      }
+      },
+      "paperAudioLocation": "innerlands/m17_07_paper"
     },
     {
       "title": "",
@@ -258,7 +260,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m17_08",
       "duration": 20,
       "look": {
         "guide": "corner"
@@ -284,7 +286,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m17_09",
       "duration": 15
     },
     {
@@ -307,7 +309,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m17_10",
       "duration": 120
     },
     {
@@ -326,13 +328,14 @@
         "animationStyle": 1,
         "endStrokeBitmapIds": []
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m17_11",
       "duration": 40,
       "paperDescription": "Now imagine a colour that would soothe this feeling. Press and hold the bloom until it turns that colour, then let go.",
       "look": {
         "guide": "centre",
         "choose": "colour"
-      }
+      },
+      "paperAudioLocation": "innerlands/m17_11_paper"
     },
     {
       "title": "",
@@ -354,7 +357,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m17_12",
       "duration": 30,
       "paperDescription": "Breathe in slowly as the bloom grows. Imagine the soothing colour coming in with your breath, down your throat and filling your lungs.",
       "look": {
@@ -366,7 +369,8 @@
           "in": "chosen",
           "out": "place"
         }
-      }
+      },
+      "paperAudioLocation": "innerlands/m17_12_paper"
     },
     {
       "title": "",
@@ -388,7 +392,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m17_13",
       "duration": 30,
       "look": {
         "guide": "corner",
@@ -421,7 +425,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m17_14",
       "duration": 30,
       "look": {
         "guide": "corner",
@@ -454,7 +458,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m17_15",
       "duration": 40,
       "look": {
         "guide": "corner",
@@ -487,7 +491,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m17_16",
       "duration": 40,
       "look": {
         "guide": "corner",
@@ -520,7 +524,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m17_17",
       "duration": 25,
       "look": {
         "guide": "corner"
@@ -546,7 +550,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m17_18",
       "duration": 15
     },
     {
@@ -569,7 +573,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m17_19",
       "duration": 120
     },
     {
@@ -592,7 +596,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m17_20",
       "duration": 120
     }
   ]

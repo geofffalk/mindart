@@ -96,10 +96,15 @@ class MeditationSegment {
   /// Inner Lands on Paper: its own recording (e.g. the Paper words read),
   /// if it has one; otherwise [audioLocation] plays.
   final String? paperAudioLocation;
+  /// Inner Lands' Deep Blue: its own recording (its words read), if it has one.
+  final String? waterAudioLocation;
 
   /// The recording to play in the look in use.
-  String audioFor({required bool paper}) =>
-      paper && (paperAudioLocation?.isNotEmpty ?? false) ? paperAudioLocation! : audioLocation;
+  String audioFor({required bool paper, bool water = false}) {
+    if (paper && (paperAudioLocation?.isNotEmpty ?? false)) return paperAudioLocation!;
+    if (water && (waterAudioLocation?.isNotEmpty ?? false)) return waterAudioLocation!;
+    return audioLocation;
+  }
 
   const MeditationSegment({
     required this.id,
@@ -117,6 +122,7 @@ class MeditationSegment {
     this.innerLandsDescription,
     this.paperDescription,
     this.paperAudioLocation,
+    this.waterAudioLocation,
     this.waterDescription,
     this.paintEyesClosed = false,
     this.paintStartFrom,
@@ -139,6 +145,7 @@ class MeditationSegment {
       innerLandsDescription: json['innerLandsDescription'] as String?,
       paperDescription: json['paperDescription'] as String?,
       paperAudioLocation: json['paperAudioLocation'] as String?,
+      waterAudioLocation: json['waterAudioLocation'] as String?,
       waterDescription: json['waterDescription'] as String?,
       paintEyesClosed: (json['paint'] as Map?)?['eyesClosed'] as bool? ?? false,
       paintStartFrom: (json['paint'] as Map?)?['startFrom'] as int?,

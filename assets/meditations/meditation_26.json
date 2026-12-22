@@ -74,7 +74,7 @@
         "animationStyle": 1,
         "endStrokeBitmapIds": []
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m26_01",
       "duration": 12
     },
     {
@@ -93,7 +93,7 @@
         "animationStyle": 1,
         "endStrokeBitmapIds": []
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m26_02",
       "duration": 15
     },
     {
@@ -116,7 +116,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m26_03",
       "duration": 25,
       "look": {
         "rise": {
@@ -145,7 +145,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m26_04",
       "duration": 12
     },
     {
@@ -168,7 +168,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m26_05",
       "duration": 25
     },
     {
@@ -191,7 +191,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m26_06",
       "duration": 25
     },
     {
@@ -214,7 +214,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m26_07",
       "duration": 120,
       "paint": {
         "eyesClosed": true
@@ -240,7 +240,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m26_08",
       "duration": 25
     },
     {
@@ -263,7 +263,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m26_09",
       "duration": 30
     },
     {
@@ -286,7 +286,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m26_10",
       "duration": 15
     },
     {
@@ -309,7 +309,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m26_11",
       "duration": 120,
       "paint": {
         "startFrom": 1
@@ -335,7 +335,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m26_12",
       "duration": 120
     }
   ]

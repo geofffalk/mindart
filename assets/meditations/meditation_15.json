@@ -75,7 +75,7 @@
         "animationStyle": 1,
         "endStrokeBitmapIds": []
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m15_01",
       "duration": 12
     },
     {
@@ -94,7 +94,7 @@
         "animationStyle": 1,
         "endStrokeBitmapIds": []
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m15_02",
       "duration": 15
     },
     {
@@ -117,7 +117,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m15_03",
       "duration": 20,
       "look": {
         "area": "core"
@@ -143,7 +143,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m15_04",
       "duration": 12
     },
     {
@@ -166,7 +166,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m15_05",
       "duration": 25
     },
     {
@@ -189,7 +189,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m15_06",
       "duration": 20
     },
     {
@@ -212,7 +212,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m15_07",
       "duration": 30
     },
     {
@@ -235,7 +235,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m15_08",
       "duration": 22
     },
     {
@@ -258,7 +258,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m15_09",
       "duration": 20
     },
     {
@@ -281,7 +281,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m15_10",
       "duration": 20
     },
     {
@@ -304,7 +304,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m15_11",
       "duration": 25
     },
     {
@@ -327,7 +327,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m15_12",
       "duration": 30
     },
     {
@@ -350,7 +350,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m15_13",
       "duration": 30
     },
     {
@@ -373,7 +373,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m15_14",
       "duration": 15
     },
     {
@@ -396,7 +396,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m15_15",
       "duration": 120
     },
     {
@@ -419,7 +419,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m15_16",
       "duration": 20
     },
     {
@@ -442,7 +442,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m15_17",
       "duration": 30
     },
     {
@@ -465,7 +465,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m15_18",
       "duration": 30
     },
     {
@@ -488,7 +488,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m15_19",
       "duration": 40
     },
     {
@@ -511,7 +511,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m15_20",
       "duration": 30
     },
     {
@@ -534,7 +534,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m15_21",
       "duration": 15
     },
     {
@@ -557,7 +557,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m15_22",
       "duration": 15
     },
     {
@@ -580,7 +580,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m15_23",
       "duration": 120
     },
     {
@@ -603,7 +603,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m15_24",
       "duration": 120
     }
   ]

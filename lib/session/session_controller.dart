@@ -68,7 +68,7 @@ class SessionDrawings {
 /// moving on when both the voice and the step's time are done, going back
 /// and forward, pausing, and the drawings made on the way.
 class SessionController extends ChangeNotifier {
-  SessionController(this.meditation, this.view, {required this.paperAudio, AudioService? audio})
+  SessionController(this.meditation, this.view, {required this.paperAudio, this.waterAudio = false, AudioService? audio})
       : audio = audio ?? AudioService(),
         sessionTime = DateTime.now().millisecondsSinceEpoch;
 
@@ -78,6 +78,9 @@ class SessionController extends ChangeNotifier {
 
   /// Inner Lands' Paper look plays its own recordings where it has them.
   final bool paperAudio;
+
+  /// Its Deep Blue look the same.
+  final bool waterAudio;
 
   /// Saved with the session's drawings.
   final int sessionTime;
@@ -130,7 +133,7 @@ class SessionController extends ChangeNotifier {
     if (drawing || _disposed) return;
 
     _startClock();
-    final name = segment.audioFor(paper: paperAudio);
+    final name = segment.audioFor(paper: paperAudio, water: waterAudio);
     if (name.isEmpty) {
       _audioDone();
       return;

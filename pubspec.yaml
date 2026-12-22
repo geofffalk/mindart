@@ -64,6 +64,9 @@ flutter:
     - path: assets/images/innerlands/
       flavors:
         - innerlands
+    - path: assets/audio/innerlands/
+      flavors:
+        - innerlands
     - path: assets/innerlands/figures/woman/
       flavors:
         - innerlands

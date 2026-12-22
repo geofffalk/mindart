@@ -71,7 +71,7 @@
         "animationStyle": 1,
         "endStrokeBitmapIds": []
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m25_01",
       "duration": 12
     },
     {
@@ -90,7 +90,7 @@
         "animationStyle": 1,
         "endStrokeBitmapIds": []
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m25_02",
       "duration": 15
     },
     {
@@ -113,7 +113,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m25_03",
       "duration": 20
     },
     {
@@ -136,7 +136,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m25_04",
       "duration": 12
     },
     {
@@ -159,7 +159,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m25_05",
       "duration": 25
     },
     {
@@ -182,7 +182,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m25_06",
       "duration": 25
     },
     {
@@ -205,7 +205,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m25_07",
       "duration": 30,
       "feeling": {
         "name": "Calm",
@@ -232,7 +232,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m25_08",
       "duration": 30,
       "feeling": {
         "name": "Joy",
@@ -259,7 +259,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m25_09",
       "duration": 30,
       "feeling": {
         "name": "Worry",
@@ -286,7 +286,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m25_10",
       "duration": 30,
       "feeling": {
         "name": "Sadness",
@@ -313,7 +313,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m25_11",
       "duration": 30,
       "feeling": {
         "name": "Anger",
@@ -340,7 +340,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m25_12",
       "duration": 30,
       "feeling": {
         "name": "Tiredness",
@@ -367,7 +367,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m25_13",
       "duration": 30
     },
     {
@@ -390,7 +390,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m25_14",
       "duration": 15
     },
     {
@@ -413,7 +413,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m25_15",
       "duration": 120
     },
     {
@@ -436,7 +436,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m25_16",
       "duration": 60
     }
   ]

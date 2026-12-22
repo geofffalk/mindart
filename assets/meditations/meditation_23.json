@@ -75,7 +75,7 @@
         "animationStyle": 1,
         "endStrokeBitmapIds": []
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m23_01",
       "duration": 12
     },
     {
@@ -94,7 +94,7 @@
         "animationStyle": 1,
         "endStrokeBitmapIds": []
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m23_02",
       "duration": 15
     },
     {
@@ -117,7 +117,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m23_03",
       "duration": 25,
       "look": {
         "rise": {
@@ -146,7 +146,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m23_04",
       "duration": 12
     },
     {
@@ -169,7 +169,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m23_05",
       "duration": 25
     },
     {
@@ -192,7 +192,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m23_06",
       "duration": 25
     },
     {
@@ -215,7 +215,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m23_07",
       "duration": 20
     },
     {
@@ -238,9 +238,10 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m23_08",
       "duration": 40,
-      "paperDescription": "Press and hold that place. Let go when the colour is the size of the feeling; move your finger up or down to change its colour, left or right to darken or lighten it."
+      "paperDescription": "Press and hold that place. Let go when the colour is the size of the feeling; move your finger up or down to change its colour, left or right to darken or lighten it.",
+      "paperAudioLocation": "innerlands/m23_08_paper"
     },
     {
       "title": "",
@@ -262,7 +263,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m23_09",
       "duration": 35
     },
     {
@@ -285,7 +286,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m23_10",
       "duration": 25
     },
     {
@@ -308,7 +309,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m23_11",
       "duration": 15
     },
     {
@@ -331,7 +332,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m23_12",
       "duration": 120
     },
     {
@@ -354,7 +355,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m23_13",
       "duration": 30
     },
     {
@@ -377,7 +378,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m23_14",
       "duration": 30
     },
     {
@@ -400,7 +401,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m23_15",
       "duration": 15
     },
     {
@@ -423,7 +424,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m23_16",
       "duration": 120
     },
     {
@@ -446,7 +447,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m23_17",
       "duration": 120
     }
   ]

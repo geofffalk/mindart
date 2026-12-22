@@ -71,7 +71,7 @@
         "animationStyle": 1,
         "endStrokeBitmapIds": []
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m31_01",
       "duration": 12
     },
     {
@@ -90,7 +90,7 @@
         "animationStyle": 1,
         "endStrokeBitmapIds": []
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m31_02",
       "duration": 15
     },
     {
@@ -113,7 +113,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m31_03",
       "duration": 12
     },
     {
@@ -136,7 +136,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m31_04",
       "duration": 30,
       "look": {
         "lights": [
@@ -184,7 +184,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m31_05",
       "duration": 25,
       "look": {
         "lights": [
@@ -224,7 +224,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m31_06",
       "duration": 35,
       "look": {
         "lights": [
@@ -264,7 +264,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m31_07",
       "duration": 30,
       "look": {
         "lights": [
@@ -304,7 +304,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m31_08",
       "duration": 15,
       "look": {
         "lights": [
@@ -344,7 +344,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m31_09",
       "duration": 15,
       "look": {
         "lights": [
@@ -384,7 +384,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m31_10",
       "duration": 120
     },
     {
@@ -407,7 +407,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m31_11",
       "duration": 30,
       "look": {
         "lights": [
@@ -447,7 +447,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m31_12",
       "duration": 60,
       "look": {
         "lights": [
@@ -487,7 +487,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "",
+      "audioLocation": "innerlands/m31_13",
       "duration": 48,
       "paperDescription": "Now let your drawings go into the sky. They are kept safe in your journal.",
       "waterDescription": "Now let your drawings drift away into the deep blue. They are kept safe in your journal.",
@@ -508,7 +508,9 @@
         ],
         "paths": [],
         "drawings": "nebula"
-      }
+      },
+      "paperAudioLocation": "innerlands/m31_13_paper",
+      "waterAudioLocation": "innerlands/m31_13_water"
     }
   ]
 }

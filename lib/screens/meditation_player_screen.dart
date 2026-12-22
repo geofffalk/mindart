@@ -359,7 +359,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
       if (!mounted) return;
       setState(() {
         _stage = stageFor(innerLands: Flavor.isInnerLands, paperLook: Look.paper, figure: meditation.look.figure);
-        _session = SessionController(meditation, this, paperAudio: Look.paper)..addListener(_sessionChanged);
+        _session = SessionController(meditation, this, paperAudio: Look.paper, waterAudio: Look.water)..addListener(_sessionChanged);
       });
       // the breathing guide's pace (one breath)
       _breathCtrl
