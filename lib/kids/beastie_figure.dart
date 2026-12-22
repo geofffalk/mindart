@@ -88,6 +88,7 @@ class BeastieFigure extends StatefulWidget {
     this.touch,
     this.touchSpread = 0,
     this.touchLight = 0,
+    this.touchColour,
     this.idle = true,
     this.still = false,
     this.pose,
@@ -111,6 +112,9 @@ class BeastieFigure extends StatefulWidget {
   /// through the body ([touchSpread] 0..1), as bright as [touchLight].
   final Offset? touch;
   final double touchSpread, touchLight;
+  /// The light's colour (Tree feet: the calm the child chose), else the
+  /// beastie's own.
+  final Color? touchColour;
   /// A gentle breathing while nothing else moves it.
   final bool idle;
 
@@ -297,6 +301,7 @@ class _BeastieFigureState extends State<BeastieFigure> with TickerProviderStateM
               touch: widget.touch,
               touchSpread: widget.touchSpread,
               touchLight: widget.touchLight,
+              touchColour: widget.touchColour,
               feet: _feet,
               mouthSize: widget.beastie.mouthSize,
               // breathing: a slow, slight rise and fall (and a little hop as
@@ -352,6 +357,7 @@ class _BeastiePainter extends CustomPainter {
   final double mouthOpen, breath, hop;
   final Offset? touch;
   final double touchSpread, touchLight;
+  final Color? touchColour;
   final Size mouthSize;
 
   _BeastiePainter({
@@ -382,6 +388,7 @@ class _BeastiePainter extends CustomPainter {
     this.touch,
     this.touchSpread = 0,
     this.touchLight = 0,
+    this.touchColour,
     this.mouthSize = Size.zero,
     this.breath = 1,
     this.hop = 0,
@@ -569,7 +576,7 @@ class _BeastiePainter extends CustomPainter {
     final c = fit.topLeft + at * (fit.width / imageSize.width);
     final r = fit.height * (0.12 + 0.8 * touchSpread);
     // its own colour, lit up (a plain white light only greyed it)
-    final hsl = HSLColor.fromColor(colour);
+    final hsl = HSLColor.fromColor(touchColour ?? colour);
     final lit = hsl.withLightness(0.76).withSaturation(math.max(hsl.saturation, 0.85)).toColor();
     final core = Color.lerp(lit, const Color(0xFFFFFBEA), 0.75)!;
     double a(double v) => (v * touchLight).clamp(0.0, 1.0);

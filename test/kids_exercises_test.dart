@@ -8,6 +8,7 @@ import 'package:mindart_flutter/kids/calm_screen.dart';
 import 'package:mindart_flutter/kids/break_screen.dart';
 import 'package:mindart_flutter/kids/glow_screen.dart';
 import 'package:mindart_flutter/kids/squeeze_screen.dart';
+import 'package:mindart_flutter/kids/tree_feet_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindart_flutter/kids/kids_voice.dart';
@@ -252,6 +253,7 @@ void main() {
       const CalmPlaceScreen(beastie: _grit),
       const GlowScanScreen(beastie: _grit),
       const SqueezeScreen(beastie: _grit),
+      const TreeFeetScreen(beastie: _grit),
       BreakScreen(place: _png, lookUp: false),
     ]) {
       await tester.pumpWidget(MaterialApp(home: screen));
@@ -725,6 +727,34 @@ void main() {
       expect(loose[5], greaterThan(0.97), reason: flop);
     }
     await _stepsOut(tester, 'All floppy and loose. Nice work.');
+    await _done(tester);
+    await tester.pump(const Duration(seconds: 3));
+  });
+
+
+  testWidgets('Tree feet: roots grow, the child picks the calm, it rises with each breath', (tester) async {
+    await _pumpScreen(tester, const TreeFeetScreen(beastie: _sly));
+    expect(find.text('Stand tall, like a tree.'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 3600));
+    expect(find.text('Imagine roots growing from your feet, down deep into the ground.'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 6600));
+    expect(find.text('Pick a colour for the calm in the ground.'), findsOneWidget);
+    // their own choice of colour (the pens: none stands for a feeling)
+    await tester.tap(find.byType(PenRow).first);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Ready'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Breathe in. The calm comes up through your roots.'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+    final full = tester.widget<BeastieFigure>(find.byKey(const ValueKey('tree-beastie')));
+    expect(full.touchColour, isNotNull);
+    expect(full.touchSpread, greaterThan(0.5), reason: 'risen up through the body');
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('Breathe out, slowly.'), findsOneWidget);
+    for (var i = 0; i < 25; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    await _stepsOut(tester, 'Strong roots, and calm all through you. Nice work.');
     await _done(tester);
     await tester.pump(const Duration(seconds: 3));
   });
