@@ -42,20 +42,7 @@ void main() {
     group(app, () {
       for (final id in ids) {
         testWidgets('meditation $id', (tester) async {
-          // KNOWN, pre-existing: Mind Art's horizon clip (_OutsideBody) has
-          // Path.combine fail on the outline at some zoom steps. Tolerated
-          // here so Body Scan stays covered; fix it on its own.
-          final onError = FlutterError.onError;
-          FlutterError.onError = (d) {
-            if (d.exception.toString().contains('Path.combine() failed')) return;
-            onError?.call(d);
-          };
-          final String text;
-          try {
-            text = await _walk(tester, id, flavor, look);
-          } finally {
-            FlutterError.onError = onError;
-          }
+          final text = await _walk(tester, id, flavor, look);
           final file = File('test/goldens/player_steps/${app}_$id.txt');
           if (_update || !file.existsSync()) {
             file

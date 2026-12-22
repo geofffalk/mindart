@@ -66,10 +66,7 @@ void main() {
     ('Inner Lands Space', AppFlavor.innerlands, InnerLandsLook.space),
   ]) {
     testWidgets('$name: each step plays its own recording', (tester) async {
-      // (Mind Art's Body Scan is left out: skipping fast through its zoom,
-      // the test renderer's Path.combine of the outline sometimes fails -
-      // an existing fragility of _OutsideBody, not of the session)
-      for (final id in flavor == AppFlavor.mindart ? [0, 7] : [0, 2, 7]) {
+      for (final id in [0, 2, 7]) {
         final info = MeditationService.loaded!.byId(id)!;
         final m = (await tester.runAsync(() => MeditationService().loadMeditation(info)))!;
         await openPlayer(tester, id, flavor: flavor, look: look);

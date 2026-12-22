@@ -3120,7 +3120,17 @@ class _OutsideBody extends CustomClipper<Path> {
       }
     }
     body.close();
-    return Path.combine(PathOperation.difference, Path()..addRect(Offset.zero & size), body);
+    final view = Offset.zero & size;
+    try {
+      return Path.combine(PathOperation.difference, Path()..addRect(view), body);
+    } on StateError {
+      // path operations sometimes fail on the long outline (at some steps of
+      // a zoom): an even-odd path makes the same hole without them
+      return Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRect(view)
+        ..addPath(body, Offset.zero);
+    }
   }
 
   @override
