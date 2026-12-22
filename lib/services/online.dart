@@ -1,3 +1,4 @@
+import '../config/plus_access.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -49,6 +50,9 @@ Future<PurchasesService?> startOnlinePurchases(String key) async {
     await Purchases.configure(PurchasesConfiguration(key));
     final s = RevenueCatPurchases();
     s._followAccount();
+    // Plus starting, renewing or ending (also bought on another device)
+    Purchases.addCustomerInfoUpdateListener(
+        (info) => PlusAccess.subscribed.value = info.entitlements.active.containsKey('plus'));
     return s;
   } catch (e) {
     debugPrint('Purchases unavailable: $e');
@@ -356,4 +360,7 @@ class RevenueCatPurchases extends PurchasesService {
     final info = await Purchases.restorePurchases();
     return info.entitlements.active.containsKey('plus');
   }
+
+  @override
+  Future<bool> active() async => (await Purchases.getCustomerInfo()).entitlements.active.containsKey('plus');
 }

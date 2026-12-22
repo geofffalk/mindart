@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../config/plus_access.dart';
 import '../config/theme.dart';
 import '../models/visual_theme.dart';
 import '../services/meditation_service.dart';
 import '../widgets/meditation_icon.dart';
 import 'meditation_player_screen.dart';
+import 'plus_screen.dart';
 
 /// Second screen for meditations that come in versions (e.g. Relaxation):
 /// one card per version, each with its length rounded to the minute.
@@ -111,16 +113,28 @@ class MeditationOptionCard extends StatelessWidget {
     return (seconds / 60).round();
   }
 
+  /// Part of Inner Lands Plus, and Plus isn't open: the card says so and
+  /// opens Plus.
+  bool get _locked => !PlusAccess.open && (MeditationService.loaded?.isPlus(info.id) ?? false);
+
   @override
   Widget build(BuildContext context) {
+    // (follows Plus starting or ending)
+    return ValueListenableBuilder<bool>(valueListenable: PlusAccess.subscribed, builder: (context, open, child) => _card(context));
+  }
+
+  Widget _card(BuildContext context) {
+    final locked = _locked;
     return Material(
       color: AppTheme.surface,
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
-        onTap: () => Navigator.of(context).push(MaterialPageRoute(
-          builder: (_) => MeditationPlayerScreen(meditationInfo: info),
-        )),
+        onTap: () => locked
+            ? openPlus(context)
+            : Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => MeditationPlayerScreen(meditationInfo: info),
+              )),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
           decoration: BoxDecoration(
@@ -187,7 +201,18 @@ class MeditationOptionCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(Icons.play_circle_outline, size: 34, color: AppTheme.inkText),
+              if (locked)
+                Container(
+                  key: const ValueKey('plus-tag'),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppTheme.accent.withValues(alpha: 0.8)),
+                  ),
+                  child: Text('Plus', style: TextStyle(color: AppTheme.accent, fontWeight: FontWeight.w600)),
+                )
+              else
+                Icon(Icons.play_circle_outline, size: 34, color: AppTheme.inkText),
             ],
           ),
         ),

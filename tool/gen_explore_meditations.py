@@ -954,6 +954,7 @@ def write_index():
             index['groups'].append(group)
         group['options'] = [{'meditation': mid, 'label': title}
                             for mid, (title, _) in MEDITATIONS.items() if group_of(mid) == name]
+        group['plus'] = True  # part of Inner Lands Plus (lib/config/plus_access.dart)
     with open(path, 'w') as f:
         json.dump(index, f, indent=2, ensure_ascii=False)
         f.write('\n')

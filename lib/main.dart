@@ -1,3 +1,4 @@
+import 'config/plus_access.dart';
 import 'config/flavor.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
@@ -29,6 +30,11 @@ void applyStyle(AppVisualTheme theme) {
   appRestyle.value++;
 }
 
+/// The look in use follows Plus (Paper and Deep Blue are part of it).
+void _followPlus() {
+  if (SettingsService().getLook() != Look.current) applyStyle(SettingsService().getTheme());
+}
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Fonts are bundled in assets/google_fonts; never download them.
@@ -52,6 +58,9 @@ void main() async {
   // AI enhance (Firebase when configured); never holds up startup for long
   await AiEnhanceService.init();
   await PurchasesService.init(); // Inner Lands Plus (after AI: purchases follow its account)
+  // Plus's looks come and go with it
+  PlusAccess.subscribed.addListener(_followPlus);
+  _followPlus();
 
   runApp(const MindArtApp());
 }

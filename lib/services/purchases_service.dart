@@ -1,3 +1,5 @@
+import 'package:shared_preferences/shared_preferences.dart';
+import '../config/plus_access.dart';
 import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
@@ -41,14 +43,40 @@ abstract class PurchasesService {
 
   static Future<void> init() async {
     instance = null;
+    PlusAccess.sellable = false;
     if (!Flavor.aiEnhance) return;
     final key = kIsWeb ? '' : (Platform.isIOS ? kRevenueCatAppleKey : kRevenueCatGoogleKey);
     if (key.isEmpty) {
       if (kDebugMode || const bool.fromEnvironment('AI_STANDIN')) instance = FakePurchasesService();
-      return;
+    } else {
+      instance = await startOnlinePurchases(key);
     }
-    instance = await startOnlinePurchases(key);
+    PlusAccess.sellable = instance != null;
+    if (instance == null) return;
+    // the last answer first (no flash of the free look while the store is
+    // asked), then the store's (from its cache when offline; never holds
+    // up start)
+    PlusAccess.subscribed.value = (await SharedPreferences.getInstance()).getBool(_lastKey) ?? false;
+    refreshPlus().timeout(const Duration(seconds: 4), onTimeout: () {});
   }
+
+  static const _lastKey = 'plus_active';
+
+  /// Asks the store whether Plus is active (after buying or restoring too).
+  static Future<void> refreshPlus() async {
+    final shop = instance;
+    if (shop == null) return;
+    try {
+      final on = await shop.active();
+      PlusAccess.subscribed.value = on;
+      await (await SharedPreferences.getInstance()).setBool(_lastKey, on);
+    } catch (e) {
+      debugPrint('Plus status unavailable: $e');
+    }
+  }
+
+  /// Whether Plus is active (the store's "plus" entitlement).
+  Future<bool> active();
 
   /// Plus's plans (monthly, yearly), with their prices.
   Future<List<PlusProduct>> plans();
@@ -97,4 +125,7 @@ class FakePurchasesService extends PurchasesService {
     await Future<void>.delayed(delay);
     return bought.any((id) => id.startsWith('plus_'));
   }
+
+  @override
+  Future<bool> active() async => bought.any((id) => id.startsWith('plus_'));
 }

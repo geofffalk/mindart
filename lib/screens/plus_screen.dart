@@ -18,8 +18,10 @@ Future<bool> openPlus(BuildContext context) async {
   return done ?? false;
 }
 
-/// Inner Lands Plus: 40 images a month (monthly or yearly), and top-ups for
-/// subscribers. Prices come from the store, in the person's own currency.
+/// Inner Lands Plus, a content subscription (lib/config/plus_access.dart):
+/// the Explore and Envision meditations, the Paper and Deep Blue looks,
+/// Advanced drawing, and 40 AI images a month (monthly or yearly); top-ups
+/// for subscribers. Prices come from the store, in the person's own currency.
 class PlusScreen extends StatefulWidget {
   /// Default: [PurchasesService.instance] and [AiEnhanceService.instance].
   final PurchasesService? purchases;
@@ -94,8 +96,11 @@ class _PlusScreenState extends State<PlusScreen> {
     setState(() => _busy = false);
     switch (r) {
       case BuyResult.bought:
+        // (Plus's meditations, looks and tools open at once)
+        await PurchasesService.refreshPlus();
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(p.isPlan ? 'Welcome to Plus. Your images are on their way.' : 'Thank you. Your images are on their way.')));
+            content: Text(p.isPlan ? 'Welcome to Plus. Everything is open.' : 'Thank you. Your images are on their way.')));
         await _waitForCredits();
         if (mounted) Navigator.of(context).pop(true);
       case BuyResult.cancelled:
@@ -127,6 +132,7 @@ class _PlusScreenState extends State<PlusScreen> {
     } catch (_) {
       plus = false;
     }
+    await PurchasesService.refreshPlus();
     if (!mounted) return;
     setState(() => _busy = false);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -160,8 +166,10 @@ class _PlusScreenState extends State<PlusScreen> {
                       Icon(Icons.auto_awesome, size: 44, color: AppTheme.primary),
                       const SizedBox(height: 12),
                       for (final line in const [
-                        '40 AI images every month',
-                        'Top up whenever you like, with images that never expire',
+                        'Every Explore and Envision meditation, and new ones as they come',
+                        'The Paper and Deep Blue looks',
+                        'Advanced drawing tools',
+                        'Plus 40 AI images every month, and top-ups that never expire',
                         'Cancel any time in your store account',
                       ])
                         Padding(
@@ -204,7 +212,7 @@ class _PlusScreenState extends State<PlusScreen> {
                                     children: [
                                       Text(p.yearly ? 'Yearly' : 'Monthly',
                                           style: TextStyle(color: ink, fontSize: 17, fontWeight: FontWeight.w600)),
-                                      Text(p.yearly ? '40 images a month, billed once a year' : '40 images a month',
+                                      Text(p.yearly ? 'Everything in Plus, billed once a year' : 'Everything in Plus',
                                           style: TextStyle(color: soft, fontSize: 13)),
                                     ],
                                   ),

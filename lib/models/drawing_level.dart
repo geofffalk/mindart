@@ -1,3 +1,4 @@
+import '../config/plus_access.dart';
 import '../config/flavor.dart';
 /// How much the drawing tools offer (Settings → Drawing tools).
 enum DrawingLevel {
@@ -25,6 +26,10 @@ extension DrawingLevelInfo on DrawingLevel {
       };
 
   /// Whether it can be chosen: Advanced is Inner Lands only (Mind Art went
-  /// back to Basic and Standard; anyone on Advanced there gets Standard).
-  bool get available => this != DrawingLevel.advanced || Flavor.isInnerLands;
+  /// back to Basic and Standard; anyone on Advanced there gets Standard),
+  /// and part of Plus (without it, Standard; the choice is kept).
+  bool get available => this != DrawingLevel.advanced || (Flavor.isInnerLands && PlusAccess.open);
+
+  /// Offered in Settings (Advanced shown in Inner Lands even when it needs Plus).
+  bool get offered => this != DrawingLevel.advanced || Flavor.isInnerLands;
 }

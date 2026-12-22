@@ -1,3 +1,5 @@
+import 'plus_screen.dart';
+import '../config/plus_access.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
@@ -599,6 +601,9 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> with SingleTicker
     );
   }
 
+  /// A background that needs Plus (Paper's own ground) while Plus isn't open.
+  bool _plusBackground(StoryBackground b) => b == StoryBackground.sheet && !PlusAccess.open;
+
   Widget _chips<T>(String title, List<T> values, T selected, String Function(T) label, void Function(T) pick) {
     return Padding(
       padding: const EdgeInsets.only(top: 10),
@@ -819,8 +824,13 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> with SingleTicker
 
     return [
       _chips('Shape', StoryFormat.values, plan.format, (v) => v.label, (v) => set(() => plan.format = v)),
-      _chips('Background', StoryBackground.values, plan.background, (v) => v.label,
-          (v) => set(() => plan.background = v)),
+      // story videos are free (they're how people hear of the app), with the
+      // free look's backgrounds: Paper's own is part of Plus
+      _chips('Background', StoryBackground.values, plan.background,
+          (v) => _plusBackground(v) ? '${v.label} · Plus' : v.label,
+          (v) => _plusBackground(v)
+              ? openPlus(context).then((_) => mounted ? setState(() {}) : null)
+              : set(() => plan.background = v)),
       _chips('Font', TextFont.values, plan.font, (v) => v.displayName, (v) => set(() => plan.font = v)),
       _chips('Words', TextLook.values, plan.textLook, (v) => v.label, (v) => set(() => plan.textLook = v)),
       if (!_pictureMode) ...[

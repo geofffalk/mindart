@@ -1,3 +1,4 @@
+import '../config/plus_access.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/visual_theme.dart';
 import '../models/drawing_level.dart';
@@ -47,8 +48,12 @@ class SettingsService {
   }
 
   /// Inner Lands' look (Settings): Space unless Paper was chosen.
-  InnerLandsLook getLook() =>
-      InnerLandsLook.values.asNameMap()[_prefs?.getString(_keyLook)] ?? InnerLandsLook.space;
+  /// (Paper and Deep Blue are part of Plus: without it, Space; the choice
+  /// is kept for when Plus is back.)
+  InnerLandsLook getLook() {
+    final chosen = InnerLandsLook.values.asNameMap()[_prefs?.getString(_keyLook)] ?? InnerLandsLook.space;
+    return chosen == InnerLandsLook.space || PlusAccess.open ? chosen : InnerLandsLook.space;
+  }
 
   Future<void> setLook(InnerLandsLook look) async {
     await _prefs?.setString(_keyLook, look.name);

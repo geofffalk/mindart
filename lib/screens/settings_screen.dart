@@ -1,3 +1,4 @@
+import '../config/plus_access.dart';
 import '../config/flavor.dart';
 import 'package:flutter/material.dart';
 import '../models/drawing_level.dart';
@@ -350,10 +351,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           RadioListTile<InnerLandsLook>(
                             key: ValueKey('look-${look.name}'),
                             title: Text(name, style: TextStyle(color: AppTheme.inkText)),
-                            subtitle: Text(blurb, style: TextStyle(color: AppTheme.inkTextSoft, fontSize: 12)),
+                            subtitle: Text(look == InnerLandsLook.space || PlusAccess.open ? blurb : '$blurb · with Plus',
+                                style: TextStyle(color: AppTheme.inkTextSoft, fontSize: 12)),
                             value: look,
                             groupValue: _settingsService.getLook(),
-                            onChanged: _onLookChanged,
+                            // Paper and Deep Blue are part of Plus
+                            onChanged: look == InnerLandsLook.space || PlusAccess.open
+                                ? _onLookChanged
+                                : (_) => openPlus(context).then((_) => mounted ? setState(() {}) : null),
                             activeColor: AppTheme.getPrimaryColor(_selectedTheme),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 8),
                           ),
@@ -388,12 +393,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   type: MaterialType.transparency,
                   child: Column(
                     children: [
-                      for (final level in DrawingLevel.values.where((l) => l.available)) ...[
+                      for (final level in DrawingLevel.values.where((l) => l.offered)) ...[
                         RadioListTile<DrawingLevel>(
                           title: Text(level.displayName,
                               style: TextStyle(
                                   color: level.available ? AppTheme.inkText : AppTheme.inkTextMuted)),
-                          subtitle: Text(level.blurb, style: TextStyle(color: AppTheme.inkTextSoft, fontSize: 12)),
+                          subtitle: Text(level.available ? level.blurb : '${level.blurb} · with Plus',
+                              style: TextStyle(color: AppTheme.inkTextSoft, fontSize: 12)),
                           value: level,
                           groupValue: _drawingLevel,
                           onChanged: level.available
@@ -402,11 +408,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   setState(() => _drawingLevel = v);
                                   _settingsService.setDrawingLevel(v);
                                 }
-                              : null,
+                              // part of Plus: tapping it offers Plus
+                              : (_) => openPlus(context).then((_) => mounted ? setState(() {}) : null),
                           activeColor: AppTheme.getPrimaryColor(_selectedTheme),
                           contentPadding: const EdgeInsets.symmetric(horizontal: 8),
                         ),
-                        if (level != DrawingLevel.values.lastWhere((l) => l.available))
+                        if (level != DrawingLevel.values.lastWhere((l) => l.offered))
                           Divider(height: 1, color: AppTheme.divider),
                       ],
                     ],

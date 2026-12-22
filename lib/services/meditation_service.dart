@@ -34,6 +34,8 @@ class MeditationGroup {
   final String icon;
   /// The apps showing it (mindart, innerlands); empty = both.
   final List<String> apps;
+  /// Part of Inner Lands Plus (index "plus": true).
+  final bool plus;
   /// Each option's label (null: shown by its length) and meditation.
   final List<(String?, MeditationInfo)> options;
 
@@ -43,6 +45,7 @@ class MeditationGroup {
     required this.icon,
     required this.apps,
     required this.options,
+    this.plus = false,
   });
 
   bool shownIn(String app) => apps.isEmpty || apps.contains(app);
@@ -74,6 +77,7 @@ class MeditationIndex {
           tile: (g['tile'] as String?) ?? g['title'] as String,
           icon: (g['icon'] as String?) ?? '',
           apps: [for (final a in (g['apps'] as List<dynamic>?) ?? const []) a as String],
+          plus: (g['plus'] as bool?) ?? false,
           options: [
             for (final o in g['options'] as List<dynamic>)
               if (byId[o['meditation']] case final info?) (o['label'] as String?, info),
@@ -82,6 +86,9 @@ class MeditationIndex {
     ];
     return MeditationIndex(meditations, groups);
   }
+
+  /// Whether meditation [id] is part of Inner Lands Plus (in a Plus group).
+  bool isPlus(int id) => groups.any((g) => g.plus && g.options.any((o) => o.$2.id == id));
 
   MeditationInfo? byId(int id) {
     for (final m in meditations) {
