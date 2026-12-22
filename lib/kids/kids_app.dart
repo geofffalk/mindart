@@ -292,26 +292,51 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
       body: SafeArea(
         child: LayoutBuilder(builder: (context, box) {
           const gap = 14.0;
-          final head = (box.maxHeight * 0.331).clamp(200.0, 310.0);
+          // (smaller than it was: more of the menu in view, user)
+          final head = (box.maxHeight * 0.255).clamp(165.0, 240.0);
           final w = math.min(box.maxWidth, 620.0);
           final cardW = (w - 40 - gap) / 2;
           // three rows filling the screen when they can (a little squat, to give
-          // the header air: user)
-          final cardH = ((box.maxHeight - head - 16 - 2 * gap) / 3).clamp(cardW * 0.86, cardW * 1.35);
+          // the header air: user) ...
+          final below = box.maxHeight - head - 16;
+          var cardH = ((below - 2 * gap) / 3).clamp(cardW * 0.86, cardW * 1.35);
+          // ... but always with the next row peeking in at the bottom (about
+          // half of it), so it's plain the menu scrolls (user), unless every
+          // row fits
+          final rowCount = (cards.length / 2).ceil();
+          final fit = (below + gap) / (cardH + gap);
+          if (fit < rowCount) {
+            var whole = fit.floor();
+            double peeking(int n) => (below - n * gap) / (n + 0.45);
+            if (fit - whole < 0.3 || fit - whole > 0.7) {
+              cardH = peeking(whole);
+              if (cardH < cardW * 0.8 && whole > 1) cardH = peeking(--whole);
+            }
+          }
           return Center(
             child: SizedBox(
               width: w,
               child: AnimatedBuilder(
                 animation: Listenable.merge([_idle, _in]),
-                builder: (context, _) => ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 16), children: [
+                // a soft fade at the bottom edge: more below (room at the end
+                // so the last cards clear it)
+                builder: (context, _) => ShaderMask(
+                  blendMode: BlendMode.dstIn,
+                  shaderCallback: (r) => const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Colors.white, Colors.white, Colors.transparent],
+                    stops: [0, 0.93, 1],
+                  ).createShader(r),
+                  child: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 64), children: [
                   SizedBox(
                     height: head,
                     child: Stack(clipBehavior: Clip.none, children: [
                       Positioned(
                         left: -20,
                         right: -20,
-                        top: 16,
-                        bottom: 90,
+                        top: 10,
+                        bottom: 68,
                         child: AnimatedOpacity(
                           opacity: _cast.isEmpty || _made == null ? 0 : 1,
                           duration: const Duration(milliseconds: 450),
@@ -321,16 +346,16 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
                       Positioned(
                         left: 0,
                         right: 0,
-                        bottom: 22,
-                        child: SizedBox(height: 56, child: _Title(t: _idle.value)),
+                        bottom: 14,
+                        child: SizedBox(height: 46, child: _Title(t: _idle.value)),
                       ),
                     ]),
                   ),
                   Wrap(spacing: gap, runSpacing: gap, children: [
                     for (final (i, card) in cards.indexed)
-                      SizedBox(width: cardW, height: cardH, child: _pop(i, card)),
+                      SizedBox(width: cardW, height: cardH, child: _pop(i, cards.length, card)),
                   ]),
-                ]),
+                ])),
               ),
             ),
           );
@@ -339,8 +364,12 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
     );
   }
 
-  Widget _pop(int i, Widget child) {
-    final t = ((_in.value - i * 0.09) / 0.5).clamp(0.0, 1.0);
+  /// Card [i] of [count] popping in, one after another: their starts spread
+  /// over the first half of the intro, so the last one finishes too (with a
+  /// fixed step, the later cards of a longer menu stayed faded: user).
+  Widget _pop(int i, int count, Widget child) {
+    final start = count < 2 ? 0.0 : 0.5 * i / (count - 1);
+    final t = ((_in.value - start) / 0.5).clamp(0.0, 1.0);
     return Opacity(
       opacity: Curves.easeOut.transform(t),
       child: Transform.scale(scale: 0.8 + 0.2 * Curves.easeOutBack.transform(t), child: child),

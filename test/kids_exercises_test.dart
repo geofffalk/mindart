@@ -861,4 +861,45 @@ void main() {
     await tester.pump(const Duration(seconds: 10));
   });
 
+
+  testWidgets('the menu: every card fully shown once it has popped in, the last too', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2220);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    await _pumpScreen(tester, const KidsHome());
+    await tester.pump(const Duration(milliseconds: 1200));
+    // (scrolled down to the end, where the last cards are)
+    await tester.drag(find.byType(ListView), const Offset(0, -3000));
+    await tester.pump(const Duration(milliseconds: 500));
+    final opacities = tester.widgetList<Opacity>(
+        find.ancestor(of: find.text('My book'), matching: find.byType(Opacity)));
+    expect(opacities, isNotEmpty);
+    expect(opacities.every((o) => o.opacity == 1), isTrue, reason: 'My book, the last card, fully shown');
+    await _done(tester);
+  });
+
+
+  for (final (name, size) in const [('a small phone', Size(360, 640)), ('a phone', Size(392, 807)), ('a tablet', Size(820, 1180)), ('a tablet on its side', Size(1180, 820))]) {
+    testWidgets('the menu shows there is more below on $name: the next row peeks in', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _pumpScreen(tester, const KidsHome());
+      await tester.pump(const Duration(milliseconds: 1200));
+      final screen = tester.getRect(find.byType(ListView));
+      final cards = [for (final e in find.textContaining(' min').evaluate()) tester.getRect(find.byWidget(e.widget)).top];
+      expect(cards, isNotEmpty);
+      // a card row cut by the bottom edge, with about half of it showing
+      final rows = {
+        for (final o in find.ancestor(of: find.textContaining(' min'), matching: find.byType(Opacity)).evaluate())
+          tester.getRect(find.byWidget(o.widget)),
+      };
+      final cut = rows.where((r) => r.top < screen.bottom && r.bottom > screen.bottom).toList();
+      expect(cut, isNotEmpty, reason: 'a row peeking in at the bottom');
+      final showing = (screen.bottom - cut.first.top) / cut.first.height;
+      expect(showing, inInclusiveRange(0.25, 0.75), reason: 'about half of it');
+      await _done(tester);
+    });
+  }
+
 }
