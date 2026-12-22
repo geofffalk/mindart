@@ -621,7 +621,20 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byKey(const ValueKey('calm-place')), findsOneWidget);
-    expect(find.text('Now go there, and settle in.'), findsOneWidget);
+    // the child puts themselves in it: dragged to a spot, sized by the handle
+    expect(find.text('Drag yourself to your spot. Pinch to change your size.'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3)); // (walked in)
+    final before = tester.getRect(find.byKey(const ValueKey('calm-beastie')));
+    await tester.drag(find.byKey(const ValueKey('calm-place')), const Offset(-80, -60));
+    await tester.pump();
+    await tester.drag(find.byKey(const ValueKey('calm-size')), const Offset(40, -40));
+    await tester.pump();
+    final after = tester.getRect(find.byKey(const ValueKey('calm-beastie')));
+    expect(after.center.dx, lessThan(before.center.dx), reason: 'moved where the child put it');
+    expect(after.height, greaterThan(before.height), reason: 'made bigger');
+    await tester.tap(find.text('Here!'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Now settle in.'), findsOneWidget);
     // the beastie's face stays its own: no feeling shown for the child
     expect(tester.widget<BeastieFigure>(find.byKey(const ValueKey('calm-beastie'))).feeling, isNull);
     for (final words in ['What can you see there?', 'What can you hear?', 'What can you feel under your feet?',
