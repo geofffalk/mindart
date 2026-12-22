@@ -1,3 +1,4 @@
+import 'before_after_screen.dart';
 import 'pizza_screen.dart';
 import 'tree_feet_screen.dart';
 import 'squeeze_screen.dart';
@@ -270,6 +271,13 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
         onTap: () => _open(const PizzaScreen()),
         // (a plain pizza: a sample one would pair colours with feelings)
         picture: const FittedBox(child: Padding(padding: EdgeInsets.all(8), child: Text('🍕', style: TextStyle(fontSize: 80)))),
+      ),
+      _Card(
+        title: BeforeAfterScreen.title,
+        minutes: 6,
+        colour: const Color(0xFFCFD8F7),
+        onTap: () => _open(ChooseBeastie(title: BeforeAfterScreen.title, exercise: (b) => BeforeAfterScreen(beastie: b))),
+        picture: _beastie('pigtails', Alignment.bottomCenter),
       ),
       _Card(
         key: const ValueKey('my-book'),

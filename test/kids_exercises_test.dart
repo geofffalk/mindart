@@ -10,6 +10,7 @@ import 'package:mindart_flutter/kids/glow_screen.dart';
 import 'package:mindart_flutter/kids/squeeze_screen.dart';
 import 'package:mindart_flutter/kids/tree_feet_screen.dart';
 import 'package:mindart_flutter/kids/pizza_screen.dart';
+import 'package:mindart_flutter/kids/before_after_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindart_flutter/kids/kids_voice.dart';
@@ -256,6 +257,7 @@ void main() {
       const SqueezeScreen(beastie: _grit),
       const TreeFeetScreen(beastie: _grit),
       const PizzaScreen(),
+      const BeforeAfterScreen(beastie: _grit),
       BreakScreen(place: _png, lookUp: false),
     ]) {
       await tester.pumpWidget(MaterialApp(home: screen));
@@ -792,6 +794,50 @@ void main() {
     expect(sized.slices.last.$3, greaterThan(sized.slices.first.$3 + 1.5), reason: 'worried is the bigger slice');
     expect(find.text('Draw it'), findsOneWidget);
     await _done(tester);
+  });
+
+
+  testWidgets('Before and after: a feeling drawn, three breaths, drawn again, side by side', (tester) async {
+    final drawn = <int>[];
+    final img = (await tester.runAsync(() async {
+      final rec = ui.PictureRecorder();
+      Canvas(rec).drawCircle(const Offset(20, 20), 15, Paint()..color = const Color(0xFF4D6BFF));
+      return rec.endRecording().toImage(40, 40);
+    }))!;
+    await _pumpScreen(tester, BeforeAfterScreen(beastie: _grit, draw: (_, which) async {
+      drawn.add(which);
+      return img;
+    }));
+    expect(find.text('What big feeling do you have right now?'), findsOneWidget);
+    await tester.tap(find.text('cross'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('You feel cross.'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 2100));
+    expect(find.text('Draw it, just as it is.'), findsOneWidget);
+    await tester.tap(find.text('Draw it'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Breathe in…'), findsOneWidget);
+    // the face keeps the feeling, breathing
+    expect(tester.widget<BeastieFigure>(find.byKey(const ValueKey('before-after-beastie'))).feeling, Feeling.cross);
+    for (var i = 0; i < 28; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(find.text('Now draw it again, just as it is now.'), findsOneWidget);
+    await tester.tap(find.text('Draw it again'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(drawn, [1, 2]);
+    expect(find.text("Look at them together. What's different?"), findsOneWidget);
+    expect(find.byKey(const ValueKey('drawing-Before')), findsOneWidget);
+    expect(find.byKey(const ValueKey('drawing-After')), findsOneWidget);
+    for (var i = 0; i < 20 && find.text('Telling a grown-up you trust about it can really help.').evaluate().isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+    expect(find.text('Telling a grown-up you trust about it can really help.'), findsOneWidget);
+    // (then stepping out and on into My book: no database in widget tests)
+    await _done(tester);
+    await tester.pump(const Duration(seconds: 10));
   });
 
 }

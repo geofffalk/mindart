@@ -40,6 +40,8 @@ SOURCES = [
     ('squeeze_screen.dart', 'String get _words =>'),
     ('tree_feet_screen.dart', 'String get _words =>'),
     ('pizza_screen.dart', 'String get _words =>'),
+    ('before_after_screen.dart', 'String get _words =>'),
+    ('before_after_screen.dart', "_tell = '"),
 ]
 
 # a Dart string literal, single or double quoted (escapes kept simple)
@@ -54,7 +56,7 @@ def block(text, start):
     ends = [e for e in (text.find('\n      };', i), text.find('\n  }\n', i), text.find('\n        return KidsStage', i),
                         text.find('\n  ];', i)) if e > 0]
     j = min(ends) if ends else len(text)
-    if start.startswith('words:'):
+    if start.startswith(('words:', "_tell = '")):
         j = text.index('\n', i)
     return text[i:j]
 
