@@ -1,0 +1,187 @@
+Envision - Best Possible Self
+> 1 breathing
+  words: Take a deep breath. | Step 1 of 13
+  shows: MistOrb,BreathingSphere,SpaceBackdrop,StepProgressBar,FadeTransition,_BreathingCircle
+  icons: prev,pause,next,close
+> 2 breathing
+  words: Let your breath find its own easy rhythm. | Step 2 of 13
+  shows: MistOrb,BreathingSphere,SpaceBackdrop,StepProgressBar,FadeTransition,_BreathingCircle
+  icons: prev,pause,next,close
+> 3 focusing
+  words: If at any point this feels like too much, open your eyes, feel your feet on the ground and look around the room. | Step 3 of 13
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+> 4 scanning
+  words: Choose one part of your life: your relationships, your work, your health, or something else. | Step 4 of 13
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+> 5 scanning
+  words: Imagine yourself a few years from now. Things have gone as well as they could, through your own effort. You have done what you set out to do. | Step 5 of 13
+  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
+> 6 scanning
+  words: Look around this future. Where are you? Who is with you? What are you doing? | Step 6 of 13
+  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
+> 7 focusing
+  words: Notice how it feels to be there. Stay with it for a moment. | Step 7 of 13
+  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
+> 8 focusing
+  words: Draw a scene from this future. | Step 8 of 13
+  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
+> 9 recording
+  words: Press the paintbrush button to begin. | Step 9 of 13
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,brush,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+  (drew) now 10
+  words: Look at your drawing. What does it tell you about what you value? | Step 10 of 13
+  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 1 paths 0 drawings 1 fresh 0 release false}
+> 10 focusing
+  words: Look at your drawing. What does it tell you about what you value? | Step 10 of 13
+  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 1 paths 0 drawings 1 fresh 0 release false}
+> 11 focusing
+  words: Is there one small thing you could do this week that points that way? | Step 11 of 13
+  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 1 paths 0 drawings 1 fresh - release false}
+> 12 reviewing
+  words: Take a moment with your drawing. Tap it to look closely. | Step 12 of 13
+  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 1 paths 0 drawings 1 fresh - release false}
+> 13 reviewing
+  words: Now let your drawings drift away into the deep blue. They are kept safe in your journal. | Step 13 of 13
+  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 1 paths 0 drawings 1 fresh - release true}
+< 12 reviewing
+  words: Take a moment with your drawing. Tap it to look closely. | Step 12 of 13
+  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 1 paths 0 drawings 1 fresh - release false}
+< 11 focusing
+  words: Is there one small thing you could do this week that points that way? | Step 11 of 13
+  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 1 paths 0 drawings 1 fresh - release false}
+< 10 focusing
+  words: Look at your drawing. What does it tell you about what you value? | Step 10 of 13
+  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 1 paths 0 drawings 1 fresh 0 release false}
+< 9 recording
+  words: Press the paintbrush button to begin. | Step 9 of 13
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,brush,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+< 8 focusing
+  words: Draw a scene from this future. | Step 8 of 13
+  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
+< 7 focusing
+  words: Notice how it feels to be there. Stay with it for a moment. | Step 7 of 13
+  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
+< 6 scanning
+  words: Look around this future. Where are you? Who is with you? What are you doing? | Step 6 of 13
+  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
+< 5 scanning
+  words: Imagine yourself a few years from now. Things have gone as well as they could, through your own effort. You have done what you set out to do. | Step 5 of 13
+  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
+< 4 scanning
+  words: Choose one part of your life: your relationships, your work, your health, or something else. | Step 4 of 13
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+< 3 focusing
+  words: If at any point this feels like too much, open your eyes, feel your feet on the ground and look around the room. | Step 3 of 13
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+< 2 breathing
+  words: Let your breath find its own easy rhythm. | Step 2 of 13
+  shows: MistOrb,BreathingSphere,SpaceBackdrop,StepProgressBar,FadeTransition,_BreathingCircle
+  icons: prev,pause,next,close
+< 1 breathing
+  words: Take a deep breath. | Step 1 of 13
+  shows: MistOrb,BreathingSphere,SpaceBackdrop,StepProgressBar,FadeTransition,_BreathingCircle
+  icons: prev,pause,next,close
+>> 2 breathing
+  words: Let your breath find its own easy rhythm. | Step 2 of 13
+  shows: MistOrb,BreathingSphere,SpaceBackdrop,StepProgressBar,FadeTransition,_BreathingCircle
+  icons: prev,pause,next,close
+>> 3 focusing
+  words: If at any point this feels like too much, open your eyes, feel your feet on the ground and look around the room. | Step 3 of 13
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+>> 4 scanning
+  words: Choose one part of your life: your relationships, your work, your health, or something else. | Step 4 of 13
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+>> 5 scanning
+  words: Imagine yourself a few years from now. Things have gone as well as they could, through your own effort. You have done what you set out to do. | Step 5 of 13
+  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
+>> 6 scanning
+  words: Look around this future. Where are you? Who is with you? What are you doing? | Step 6 of 13
+  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
+>> 7 focusing
+  words: Notice how it feels to be there. Stay with it for a moment. | Step 7 of 13
+  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
+>> 8 focusing
+  words: Draw a scene from this future. | Step 8 of 13
+  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
+>> 9 recording
+  words: Press the paintbrush button to begin. | Step 9 of 13
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,brush,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+>> 10 focusing
+  words: Look at your drawing. What does it tell you about what you value? | Step 10 of 13
+  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 1 paths 0 drawings 1 fresh 0 release false}
+>> 11 focusing
+  words: Is there one small thing you could do this week that points that way? | Step 11 of 13
+  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 1 paths 0 drawings 1 fresh - release false}
+>> 12 reviewing
+  words: Take a moment with your drawing. Tap it to look closely. | Step 12 of 13
+  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 1 paths 0 drawings 1 fresh - release false}
+>> 13 reviewing
+  words: Now let your drawings drift away into the deep blue. They are kept safe in your journal. | Step 13 of 13
+  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 1 paths 0 drawings 1 fresh - release true}
+end: 

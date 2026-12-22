@@ -1,0 +1,74 @@
+Relaxation - Short
+> 1 focusing
+  words: Get comfortable, whether you're sitting or standing, with your back straight. | Step 1 of 5
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 1474 progress 0.036 stroke #ff2b3340 w 5.000 fill false/- dotted false pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+> 2 breathing
+  words: Gently breathe in and out three times. | Step 2 of 5
+  shows: StepProgressBar,FadeTransition,_BreathingCircle
+  icons: prev,pause,next,close
+> 3 appearing
+  words: Bring your attention to your body. | Step 3 of 5
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+> 4 fading
+  words: Notice the sensations as you journey around your body, following me as I draw its outline. | Step 4 of 5
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+> 5 focusing
+  words: Follow the outline I'm drawing, noticing the sensation in the same place. | Step 5 of 5
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+  Path{pts 2528 progress 0.001 stroke #ff2b3340 w 2.600 fill false/- dotted false pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+< 4 fading
+  words: Notice the sensations as you journey around your body, following me as I draw its outline. | Step 4 of 5
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+< 3 appearing
+  words: Bring your attention to your body. | Step 3 of 5
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+< 2 breathing
+  words: Gently breathe in and out three times. | Step 2 of 5
+  shows: StepProgressBar,FadeTransition,_BreathingCircle
+  icons: prev,pause,next,close
+< 1 focusing
+  words: Get comfortable, whether you're sitting or standing, with your back straight. | Step 1 of 5
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 1474 progress 0.036 stroke #ff2b3340 w 5.000 fill false/- dotted false pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+>> 2 breathing
+  words: Gently breathe in and out three times. | Step 2 of 5
+  shows: StepProgressBar,FadeTransition,_BreathingCircle
+  icons: prev,pause,next,close
+>> 3 appearing
+  words: Bring your attention to your body. | Step 3 of 5
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+>> 4 fading
+  words: Notice the sensations as you journey around your body, following me as I draw its outline. | Step 4 of 5
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+>> 5 focusing
+  words: Follow the outline I'm drawing, noticing the sensation in the same place. | Step 5 of 5
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+  Path{pts 2528 progress 0.001 stroke #ff2b3340 w 2.600 fill false/- dotted false pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+end: 

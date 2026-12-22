@@ -1,0 +1,574 @@
+Transformation - Long
+> 1 appearing
+  words: Take a deep breath and focus on the body area that needs attention. | Step 1 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+> 2 focusing
+  words: Explore this area more deeply. | Step 2 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+> 3 locating
+  words: Identify this area by touching its location on the screen. | Step 3 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+  (held on the figure) now 4
+  words: Ask the sensation to show itself in more detail. | Step 4 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+> 4 investigating
+  words: Ask the sensation to show itself in more detail. | Step 4 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+> 5 investigating
+  words: Where exactly is the sensation? Close to the surface or deep inside? | Step 5 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+> 6 investigating
+  words: What is its size? | Step 6 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+> 7 investigating
+  words: What is its shape? | Step 7 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+> 8 investigating
+  words: If it had a color, what would that be? | Step 8 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+> 9 investigating
+  words: What is its texture and density? | Step 9 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+> 10 investigating
+  words: If it had its own emotions, what would they be? | Step 10 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+> 11 investigating
+  words: How old does it feel? | Step 11 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+> 12 investigating
+  words: If it feels old, check again. Does it feel old or ancient? | Step 12 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+> 13 investigating
+  words: What was its initial function or purpose? | Step 13 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+> 14 asking
+  words: Gently listen for an answer. | Step 14 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+> 15 asking
+  words: What does it know? Does it have any wisdom? | Step 15 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+> 16 asking
+  words: Do you still need it in its current form? | Step 16 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+> 17 asking
+  words: Now draw your experience as an image or words. | Step 17 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+> 18 recording
+  words: Press the paintbrush button when you're ready. | Step 18 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,brush,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  (drew) now 19
+  words: Take a deep breath and drop your focus back into this area. | Step 19 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+> 19 investigating
+  words: Take a deep breath and drop your focus back into this area. | Step 19 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+> 20 investigating
+  words: Check to see whether you are willing to let it change. | Step 20 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+> 21 investigating
+  words: This may have already started. You only need to be a little willing. | Step 21 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+> 22 investigating
+  words: Like a door, you only need to be a little open. | Step 22 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+> 23 asking
+  words: Now, ask for help. | Step 23 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+> 24 asking
+  words: Ask for help from your own inner strength, inner wisdom... | Step 24 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+> 25 asking
+  words: Or that part of you that's connected with a power greater than yourself... | Step 25 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+> 26 asking
+  words: ...love and compassion... | Step 26 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+> 27 asking
+  words: Ask for help and let it come in any way that seems appropriate. | Step 27 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+> 28 opening
+  words: Relax and observe any changes in the image or feeling. | Step 28 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+> 29 opening
+  words: Let go of any expectations. | Step 29 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+> 30 opening
+  words: Let yourself move out of the way and observe what's happening. | Step 30 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+> 31 opening
+  words: Take the next few minutes to observe the image or feeling as you ask for help. | Step 31 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+> 32 opening
+  words: If you feel stuck, simply ask for help again, let go, and simply observe. | Step 32 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+> 33 opening
+  words: Now document any images, key words or feelings to capture your experience. | Step 33 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+> 34 recording
+  words: Press the paintbrush button to begin. | Step 34 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,brush,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  (drew) now 35
+  words: Before | If you made drawings during this session, swipe between them to compare. What differences are there between the two images? | Step 35 of 35
+  shows: PageView,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+> 35 reviewing
+  words: Before | If you made drawings during this session, swipe between them to compare. What differences are there between the two images? | Step 35 of 35
+  shows: PageView,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+< 34 recording
+  words: Press the paintbrush button to begin. | Step 34 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,brush,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+< 33 opening
+  words: Now document any images, key words or feelings to capture your experience. | Step 33 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+< 32 opening
+  words: If you feel stuck, simply ask for help again, let go, and simply observe. | Step 32 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+< 31 opening
+  words: Take the next few minutes to observe the image or feeling as you ask for help. | Step 31 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+< 30 opening
+  words: Let yourself move out of the way and observe what's happening. | Step 30 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+< 29 opening
+  words: Let go of any expectations. | Step 29 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+< 28 opening
+  words: Relax and observe any changes in the image or feeling. | Step 28 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+< 27 asking
+  words: Ask for help and let it come in any way that seems appropriate. | Step 27 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+< 26 asking
+  words: ...love and compassion... | Step 26 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+< 25 asking
+  words: Or that part of you that's connected with a power greater than yourself... | Step 25 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+< 24 asking
+  words: Ask for help from your own inner strength, inner wisdom... | Step 24 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+< 23 asking
+  words: Now, ask for help. | Step 23 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+< 22 investigating
+  words: Like a door, you only need to be a little open. | Step 22 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+< 21 investigating
+  words: This may have already started. You only need to be a little willing. | Step 21 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+< 20 investigating
+  words: Check to see whether you are willing to let it change. | Step 20 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+< 19 investigating
+  words: Take a deep breath and drop your focus back into this area. | Step 19 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+< 18 recording
+  words: Press the paintbrush button when you're ready. | Step 18 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,brush,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+< 17 asking
+  words: Now draw your experience as an image or words. | Step 17 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+< 16 asking
+  words: Do you still need it in its current form? | Step 16 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+< 15 asking
+  words: What does it know? Does it have any wisdom? | Step 15 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+< 14 asking
+  words: Gently listen for an answer. | Step 14 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+< 13 investigating
+  words: What was its initial function or purpose? | Step 13 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+< 12 investigating
+  words: If it feels old, check again. Does it feel old or ancient? | Step 12 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+< 11 investigating
+  words: How old does it feel? | Step 11 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+< 10 investigating
+  words: If it had its own emotions, what would they be? | Step 10 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+< 9 investigating
+  words: What is its texture and density? | Step 9 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+< 8 investigating
+  words: If it had a color, what would that be? | Step 8 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+< 7 investigating
+  words: What is its shape? | Step 7 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+< 6 investigating
+  words: What is its size? | Step 6 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+< 5 investigating
+  words: Where exactly is the sensation? Close to the surface or deep inside? | Step 5 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+< 4 investigating
+  words: Ask the sensation to show itself in more detail. | Step 4 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(102.668,164.470,477.332,626.470)}
+< 3 locating
+  words: Identify this area by touching its location on the screen. | Step 3 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+< 2 focusing
+  words: Explore this area more deeply. | Step 2 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+< 1 appearing
+  words: Take a deep breath and focus on the body area that needs attention. | Step 1 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+>> 2 focusing
+  words: Explore this area more deeply. | Step 2 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+>> 3 locating
+  words: Identify this area by touching its location on the screen. | Step 3 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+>> 4 investigating
+  words: Ask the sensation to show itself in more detail. | Step 4 of 35
+  shows: StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+>> 5 investigating
+  words: Where exactly is the sensation? Close to the surface or deep inside? | Step 5 of 35
+  shows: StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+>> 6 investigating
+  words: What is its size? | Step 6 of 35
+  shows: StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+>> 7 investigating
+  words: What is its shape? | Step 7 of 35
+  shows: StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+>> 8 investigating
+  words: If it had a color, what would that be? | Step 8 of 35
+  shows: StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+>> 9 investigating
+  words: What is its texture and density? | Step 9 of 35
+  shows: StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+>> 10 investigating
+  words: If it had its own emotions, what would they be? | Step 10 of 35
+  shows: StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+>> 11 investigating
+  words: How old does it feel? | Step 11 of 35
+  shows: StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+>> 12 investigating
+  words: If it feels old, check again. Does it feel old or ancient? | Step 12 of 35
+  shows: StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+>> 13 investigating
+  words: What was its initial function or purpose? | Step 13 of 35
+  shows: StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+>> 14 asking
+  words: Gently listen for an answer. | Step 14 of 35
+  shows: StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+>> 15 asking
+  words: What does it know? Does it have any wisdom? | Step 15 of 35
+  shows: StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+>> 16 asking
+  words: Do you still need it in its current form? | Step 16 of 35
+  shows: StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+>> 17 asking
+  words: Now draw your experience as an image or words. | Step 17 of 35
+  shows: StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+>> 18 recording
+  words: Press the paintbrush button when you're ready. | Step 18 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,brush,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+>> 19 investigating
+  words: Take a deep breath and drop your focus back into this area. | Step 19 of 35
+  shows: StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+>> 20 investigating
+  words: Check to see whether you are willing to let it change. | Step 20 of 35
+  shows: StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+>> 21 investigating
+  words: This may have already started. You only need to be a little willing. | Step 21 of 35
+  shows: StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+>> 22 investigating
+  words: Like a door, you only need to be a little open. | Step 22 of 35
+  shows: StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+>> 23 asking
+  words: Now, ask for help. | Step 23 of 35
+  shows: StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+>> 24 asking
+  words: Ask for help from your own inner strength, inner wisdom... | Step 24 of 35
+  shows: StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+>> 25 asking
+  words: Or that part of you that's connected with a power greater than yourself... | Step 25 of 35
+  shows: StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+>> 26 asking
+  words: ...love and compassion... | Step 26 of 35
+  shows: StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+>> 27 asking
+  words: Ask for help and let it come in any way that seems appropriate. | Step 27 of 35
+  shows: StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+>> 28 opening
+  words: Relax and observe any changes in the image or feeling. | Step 28 of 35
+  shows: StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+>> 29 opening
+  words: Let go of any expectations. | Step 29 of 35
+  shows: StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+>> 30 opening
+  words: Let yourself move out of the way and observe what's happening. | Step 30 of 35
+  shows: StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+>> 31 opening
+  words: Take the next few minutes to observe the image or feeling as you ask for help. | Step 31 of 35
+  shows: StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+>> 32 opening
+  words: If you feel stuck, simply ask for help again, let go, and simply observe. | Step 32 of 35
+  shows: StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+>> 33 opening
+  words: Now document any images, key words or feelings to capture your experience. | Step 33 of 35
+  shows: StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+>> 34 recording
+  words: Press the paintbrush button to begin. | Step 34 of 35
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,brush,next,close
+  Path{pts 2528 progress 1.000 stroke #ff2b3340 w 2.400 fill false/- dotted true pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+  Path{pts 82 progress 1.000 stroke #ff2b3340 w 2.000 fill false/- dotted true pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+>> 35 reviewing
+  words: Before | If you made drawings during this session, swipe between them to compare. What differences are there between the two images? | Step 35 of 35
+  shows: PageView,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+end: 

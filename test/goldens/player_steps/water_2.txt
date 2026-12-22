@@ -1,0 +1,805 @@
+Body Scan - Short
+> 1 reading
+  words: Get comfortable, whether you're sitting or standing, with your back straight. | Step 1 of 52
+  shows: ConstellationFigure,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+> 2 breathing
+  words: Gently breathe in and out three times. | Step 2 of 52
+  shows: MistOrb,BreathingSphere,SpaceBackdrop,StepProgressBar,FadeTransition,_BreathingCircle
+  icons: prev,pause,next,close
+> 3 appearing
+  words: Bring your attention to your body. | Step 3 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground false groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 4 focusing
+  words: Focus on the area I am outlining now. | Step 4 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band (0.000,0.036) fadeIn true progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.040 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground false groundLevel 0.915 groundGlow 1.000 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 5 focusing
+  words: How comfortable does it feel, from 1 to 10? | Step 5 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band (0.000,0.036) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.040 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground false groundLevel 0.915 groundGlow 1.000 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 6 focusing
+  words: Sense the feeling in this area, as an image, color or words. | Step 6 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band (0.000,0.036) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.040 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground false groundLevel 0.915 groundGlow 1.000 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 7 focusing
+  words: Now document whatever information you've received. | Step 7 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band (0.000,0.036) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.040 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground false groundLevel 0.915 groundGlow 1.000 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 8 recording
+  words: Press the paintbrush button to begin. | Step 8 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,brush,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.000,0.036) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.040 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 1.000 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+  (drew) now 9
+  words: Breathe out the feeling in this area. | Step 9 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.000,0.036) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing true atHeight 0.040 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 1.000 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 9 fading
+  words: Breathe out the feeling in this area. | Step 9 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.000,0.036) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing true atHeight 0.040 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 1.000 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 10 focusing
+  words: Focus on the area I'm outlining now. | Step 10 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.040,0.319) fadeIn true progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.450 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 11 focusing
+  words: How comfortable does it feel, from 1 to 10? | Step 11 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.040,0.319) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.450 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 12 focusing
+  words: Sense the feeling in this area, as an image, color or words. | Step 12 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.040,0.319) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.450 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 13 focusing
+  words: Now document whatever information you've received. | Step 13 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.040,0.319) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.450 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 14 recording
+  words: Press the paintbrush button to begin. | Step 14 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,brush,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.040,0.319) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.450 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+  (drew) now 15
+  words: Breathe out the feeling in this area. | Step 15 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.040,0.319) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing true atHeight 0.450 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 15 fading
+  words: Breathe out the feeling in this area. | Step 15 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.040,0.319) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing true atHeight 0.450 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 16 focusing
+  words: Focus on the area I'm outlining now. | Step 16 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.321,0.372) fadeIn true progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.530 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 17 focusing
+  words: How comfortable does it feel, from 1 to 10? | Step 17 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.321,0.372) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.530 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 18 focusing
+  words: Sense the feeling in this area, as an image, color or words. | Step 18 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.321,0.372) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.530 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 19 focusing
+  words: Now document whatever information you've received. | Step 19 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.321,0.372) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.530 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 20 recording
+  words: Press the paintbrush button to begin. | Step 20 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,brush,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.321,0.372) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.530 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+  (drew) now 21
+  words: Breathe out the feeling in this area. | Step 21 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.321,0.372) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing true atHeight 0.530 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 21 fading
+  words: Breathe out the feeling in this area. | Step 21 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.321,0.372) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing true atHeight 0.530 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 22 focusing
+  words: Focus on the area I'm outlining now. | Step 22 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.394,0.451) fadeIn true progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.650 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 23 focusing
+  words: How comfortable does it feel, from 1 to 10? | Step 23 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.394,0.451) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.650 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 24 focusing
+  words: Sense the feeling in this area, as an image, color or words. | Step 24 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.394,0.451) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.650 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 25 focusing
+  words: Now document whatever information you've received. | Step 25 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.394,0.451) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.650 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 26 recording
+  words: Press the paintbrush button to begin. | Step 26 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,brush,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.394,0.451) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.650 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+  (drew) now 27
+  words: Breathe out the feeling in this area. | Step 27 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.394,0.451) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing true atHeight 0.650 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 27 fading
+  words: Breathe out the feeling in this area. | Step 27 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.394,0.451) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing true atHeight 0.650 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 28 focusing
+  words: Focus on the area I'm outlining now. | Step 28 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.466,0.800) fadeIn true progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.760 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 29 focusing
+  words: How comfortable does it feel, from 1 to 10? | Step 29 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.466,0.800) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.760 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 30 focusing
+  words: Sense the feeling in this area, as an image, color or words. | Step 30 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.466,0.800) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.760 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 31 focusing
+  words: Now document whatever information you've received. | Step 31 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.466,0.800) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.760 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 32 recording
+  words: Press the paintbrush button to begin. | Step 32 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,brush,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.466,0.800) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.760 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+  (drew) now 33
+  words: Breathe out the feeling in this area. | Step 33 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.466,0.800) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing true atHeight 0.760 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 33 fading
+  words: Breathe out the feeling in this area. | Step 33 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.466,0.800) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing true atHeight 0.760 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 34 focusing
+  words: Focus on the area I'm outlining now. | Step 34 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.965,1.012) fadeIn true progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.855 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 35 focusing
+  words: How comfortable does it feel, from 1 to 10? | Step 35 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.965,1.012) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.855 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 36 focusing
+  words: Sense the feeling in this area, as an image, color or words. | Step 36 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.965,1.012) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.855 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 37 focusing
+  words: Now document whatever information you've received. | Step 37 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.965,1.012) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.855 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 38 recording
+  words: Press the paintbrush button to begin. | Step 38 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,brush,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.965,1.012) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.855 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+  (drew) now 39
+  words: Breathe out the feeling in this area. | Step 39 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.965,1.012) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing true atHeight 0.855 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 39 fading
+  words: Breathe out the feeling in this area. | Step 39 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.965,1.012) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing true atHeight 0.855 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 40 focusing
+  words: Focus on the area I'm outlining now. | Step 40 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.020,1.160) fadeIn true progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.940 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 41 focusing
+  words: How comfortable does it feel, from 1 to 10? | Step 41 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.020,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.940 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 42 focusing
+  words: Sense the feeling in this area, as an image, color or words. | Step 42 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.020,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.940 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 43 focusing
+  words: Now document whatever information you've received. | Step 43 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.020,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.940 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 44 recording
+  words: Press the paintbrush button to begin. | Step 44 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,brush,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.020,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.940 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+  (drew) now 45
+  words: Breathe out the feeling in this area. | Step 45 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.020,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing true atHeight 0.940 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 45 fading
+  words: Breathe out the feeling in this area. | Step 45 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.020,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing true atHeight 0.940 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 46 focusing
+  words: Focus on the area I'm outlining now. | Step 46 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.135,1.160) fadeIn true progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.990 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 47 focusing
+  words: How comfortable does it feel, from 1 to 10? | Step 47 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.135,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.990 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 48 focusing
+  words: Sense the feeling in this area, as an image, color or words. | Step 48 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.135,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.990 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 49 focusing
+  words: Now document whatever information you've received. | Step 49 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.135,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.990 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 50 recording
+  words: Press the paintbrush button to begin. | Step 50 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,brush,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.135,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.990 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+  (drew) now 51
+  words: Breathe out the feeling in this area. | Step 51 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.135,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing true atHeight 0.990 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 51 fading
+  words: Breathe out the feeling in this area. | Step 51 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.135,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing true atHeight 0.990 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+> 52 reviewing
+  words: Feet | Review which areas feel blocked or conflicted by swiping left and right. Which area needs your attention right now? Use this area as the basis for a Transformation meditation. | Step 52 of 52
+  shows: PageView,SpaceBackdrop,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+< 51 fading
+  words: Breathe out the feeling in this area. | Step 51 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.135,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing true atHeight 0.990 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 50 recording
+  words: Press the paintbrush button to begin. | Step 50 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,brush,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.135,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.990 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 49 focusing
+  words: Now document whatever information you've received. | Step 49 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.135,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.990 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 48 focusing
+  words: Sense the feeling in this area, as an image, color or words. | Step 48 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.135,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.990 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 47 focusing
+  words: How comfortable does it feel, from 1 to 10? | Step 47 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.135,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.990 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 46 focusing
+  words: Focus on the area I'm outlining now. | Step 46 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.135,1.160) fadeIn true progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.990 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 45 fading
+  words: Breathe out the feeling in this area. | Step 45 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.020,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing true atHeight 0.940 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 44 recording
+  words: Press the paintbrush button to begin. | Step 44 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,brush,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.020,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.940 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 43 focusing
+  words: Now document whatever information you've received. | Step 43 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.020,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.940 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 42 focusing
+  words: Sense the feeling in this area, as an image, color or words. | Step 42 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.020,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.940 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 41 focusing
+  words: How comfortable does it feel, from 1 to 10? | Step 41 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.020,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.940 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 40 focusing
+  words: Focus on the area I'm outlining now. | Step 40 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.020,1.160) fadeIn true progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.940 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 39 fading
+  words: Breathe out the feeling in this area. | Step 39 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.965,1.012) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing true atHeight 0.855 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 38 recording
+  words: Press the paintbrush button to begin. | Step 38 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,brush,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.965,1.012) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.855 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 37 focusing
+  words: Now document whatever information you've received. | Step 37 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.965,1.012) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.855 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 36 focusing
+  words: Sense the feeling in this area, as an image, color or words. | Step 36 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.965,1.012) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.855 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 35 focusing
+  words: How comfortable does it feel, from 1 to 10? | Step 35 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.965,1.012) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.855 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 34 focusing
+  words: Focus on the area I'm outlining now. | Step 34 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.965,1.012) fadeIn true progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.855 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 33 fading
+  words: Breathe out the feeling in this area. | Step 33 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.466,0.800) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing true atHeight 0.760 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 32 recording
+  words: Press the paintbrush button to begin. | Step 32 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,brush,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.466,0.800) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.760 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 31 focusing
+  words: Now document whatever information you've received. | Step 31 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.466,0.800) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.760 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 30 focusing
+  words: Sense the feeling in this area, as an image, color or words. | Step 30 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.466,0.800) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.760 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 29 focusing
+  words: How comfortable does it feel, from 1 to 10? | Step 29 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.466,0.800) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.760 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 28 focusing
+  words: Focus on the area I'm outlining now. | Step 28 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.466,0.800) fadeIn true progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.760 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 27 fading
+  words: Breathe out the feeling in this area. | Step 27 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.394,0.451) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing true atHeight 0.650 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 26 recording
+  words: Press the paintbrush button to begin. | Step 26 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,brush,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.394,0.451) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.650 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 25 focusing
+  words: Now document whatever information you've received. | Step 25 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.394,0.451) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.650 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 24 focusing
+  words: Sense the feeling in this area, as an image, color or words. | Step 24 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.394,0.451) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.650 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 23 focusing
+  words: How comfortable does it feel, from 1 to 10? | Step 23 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.394,0.451) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.650 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 22 focusing
+  words: Focus on the area I'm outlining now. | Step 22 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.394,0.451) fadeIn true progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.650 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 21 fading
+  words: Breathe out the feeling in this area. | Step 21 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.321,0.372) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing true atHeight 0.530 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 20 recording
+  words: Press the paintbrush button to begin. | Step 20 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,brush,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.321,0.372) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.530 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 19 focusing
+  words: Now document whatever information you've received. | Step 19 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.321,0.372) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.530 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 18 focusing
+  words: Sense the feeling in this area, as an image, color or words. | Step 18 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.321,0.372) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.530 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 17 focusing
+  words: How comfortable does it feel, from 1 to 10? | Step 17 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.321,0.372) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.530 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 16 focusing
+  words: Focus on the area I'm outlining now. | Step 16 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.321,0.372) fadeIn true progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.530 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 15 fading
+  words: Breathe out the feeling in this area. | Step 15 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.040,0.319) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing true atHeight 0.450 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 14 recording
+  words: Press the paintbrush button to begin. | Step 14 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,brush,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.040,0.319) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.450 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 13 focusing
+  words: Now document whatever information you've received. | Step 13 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.040,0.319) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.450 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 12 focusing
+  words: Sense the feeling in this area, as an image, color or words. | Step 12 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.040,0.319) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.450 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 11 focusing
+  words: How comfortable does it feel, from 1 to 10? | Step 11 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.040,0.319) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.450 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 10 focusing
+  words: Focus on the area I'm outlining now. | Step 10 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.040,0.319) fadeIn true progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.450 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 9 fading
+  words: Breathe out the feeling in this area. | Step 9 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.000,0.036) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing true atHeight 0.040 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 1.000 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 8 recording
+  words: Press the paintbrush button to begin. | Step 8 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,brush,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.000,0.036) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.040 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 1.000 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 7 focusing
+  words: Now document whatever information you've received. | Step 7 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.000,0.036) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.040 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 1.000 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 6 focusing
+  words: Sense the feeling in this area, as an image, color or words. | Step 6 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.000,0.036) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.040 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 1.000 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 5 focusing
+  words: How comfortable does it feel, from 1 to 10? | Step 5 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.000,0.036) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.040 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 1.000 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 4 focusing
+  words: Focus on the area I am outlining now. | Step 4 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.000,0.036) fadeIn true progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.040 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 1.000 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 3 appearing
+  words: Bring your attention to your body. | Step 3 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+< 2 breathing
+  words: Gently breathe in and out three times. | Step 2 of 52
+  shows: MistOrb,BreathingSphere,SpaceBackdrop,StepProgressBar,FadeTransition,_BreathingCircle
+  icons: prev,pause,next,close
+< 1 reading
+  words: Get comfortable, whether you're sitting or standing, with your back straight. | Step 1 of 52
+  shows: ConstellationFigure,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+>> 2 breathing
+  words: Gently breathe in and out three times. | Step 2 of 52
+  shows: MistOrb,BreathingSphere,SpaceBackdrop,StepProgressBar,FadeTransition,_BreathingCircle
+  icons: prev,pause,next,close
+>> 3 appearing
+  words: Bring your attention to your body. | Step 3 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 4 focusing
+  words: Focus on the area I am outlining now. | Step 4 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.000,0.036) fadeIn true progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.040 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 1.000 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 5 focusing
+  words: How comfortable does it feel, from 1 to 10? | Step 5 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.000,0.036) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.040 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 1.000 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 6 focusing
+  words: Sense the feeling in this area, as an image, color or words. | Step 6 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.000,0.036) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.040 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 1.000 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 7 focusing
+  words: Now document whatever information you've received. | Step 7 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.000,0.036) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.040 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 1.000 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 8 recording
+  words: Press the paintbrush button to begin. | Step 8 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,brush,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.000,0.036) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.040 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 1.000 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 9 fading
+  words: Breathe out the feeling in this area. | Step 9 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.000,0.036) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing true atHeight 0.040 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 1.000 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 10 focusing
+  words: Focus on the area I'm outlining now. | Step 10 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.040,0.319) fadeIn true progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.450 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 11 focusing
+  words: How comfortable does it feel, from 1 to 10? | Step 11 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.040,0.319) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.450 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 12 focusing
+  words: Sense the feeling in this area, as an image, color or words. | Step 12 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.040,0.319) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.450 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 13 focusing
+  words: Now document whatever information you've received. | Step 13 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.040,0.319) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.450 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 14 recording
+  words: Press the paintbrush button to begin. | Step 14 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,brush,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.040,0.319) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.450 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 15 fading
+  words: Breathe out the feeling in this area. | Step 15 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.040,0.319) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing true atHeight 0.450 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 16 focusing
+  words: Focus on the area I'm outlining now. | Step 16 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.321,0.372) fadeIn true progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.530 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 17 focusing
+  words: How comfortable does it feel, from 1 to 10? | Step 17 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.321,0.372) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.530 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 18 focusing
+  words: Sense the feeling in this area, as an image, color or words. | Step 18 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.321,0.372) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.530 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 19 focusing
+  words: Now document whatever information you've received. | Step 19 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.321,0.372) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.530 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 20 recording
+  words: Press the paintbrush button to begin. | Step 20 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,brush,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.321,0.372) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.530 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 21 fading
+  words: Breathe out the feeling in this area. | Step 21 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.321,0.372) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing true atHeight 0.530 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 22 focusing
+  words: Focus on the area I'm outlining now. | Step 22 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.394,0.451) fadeIn true progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.650 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 23 focusing
+  words: How comfortable does it feel, from 1 to 10? | Step 23 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.394,0.451) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.650 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 24 focusing
+  words: Sense the feeling in this area, as an image, color or words. | Step 24 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.394,0.451) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.650 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 25 focusing
+  words: Now document whatever information you've received. | Step 25 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.394,0.451) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.650 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 26 recording
+  words: Press the paintbrush button to begin. | Step 26 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,brush,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.394,0.451) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.650 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 27 fading
+  words: Breathe out the feeling in this area. | Step 27 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.394,0.451) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing true atHeight 0.650 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 28 focusing
+  words: Focus on the area I'm outlining now. | Step 28 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.466,0.800) fadeIn true progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.760 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 29 focusing
+  words: How comfortable does it feel, from 1 to 10? | Step 29 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.466,0.800) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.760 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 30 focusing
+  words: Sense the feeling in this area, as an image, color or words. | Step 30 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.466,0.800) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.760 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 31 focusing
+  words: Now document whatever information you've received. | Step 31 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.466,0.800) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.760 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 32 recording
+  words: Press the paintbrush button to begin. | Step 32 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,brush,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.466,0.800) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.760 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 33 fading
+  words: Breathe out the feeling in this area. | Step 33 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.466,0.800) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing true atHeight 0.760 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 34 focusing
+  words: Focus on the area I'm outlining now. | Step 34 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.965,1.012) fadeIn true progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.855 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 35 focusing
+  words: How comfortable does it feel, from 1 to 10? | Step 35 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.965,1.012) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.855 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 36 focusing
+  words: Sense the feeling in this area, as an image, color or words. | Step 36 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.965,1.012) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.855 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 37 focusing
+  words: Now document whatever information you've received. | Step 37 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.965,1.012) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.855 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 38 recording
+  words: Press the paintbrush button to begin. | Step 38 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,brush,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.965,1.012) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.855 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 39 fading
+  words: Breathe out the feeling in this area. | Step 39 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.965,1.012) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing true atHeight 0.855 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 40 focusing
+  words: Focus on the area I'm outlining now. | Step 40 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.020,1.160) fadeIn true progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.940 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 41 focusing
+  words: How comfortable does it feel, from 1 to 10? | Step 41 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.020,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.940 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 42 focusing
+  words: Sense the feeling in this area, as an image, color or words. | Step 42 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.020,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.940 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 43 focusing
+  words: Now document whatever information you've received. | Step 43 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.020,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.940 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 44 recording
+  words: Press the paintbrush button to begin. | Step 44 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,brush,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.020,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.940 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 45 fading
+  words: Breathe out the feeling in this area. | Step 45 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.020,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing true atHeight 0.940 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 46 focusing
+  words: Focus on the area I'm outlining now. | Step 46 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.135,1.160) fadeIn true progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.990 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 47 focusing
+  words: How comfortable does it feel, from 1 to 10? | Step 47 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.135,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.990 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 48 focusing
+  words: Sense the feeling in this area, as an image, color or words. | Step 48 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.135,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.990 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 49 focusing
+  words: Now document whatever information you've received. | Step 49 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.135,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.990 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 50 recording
+  words: Press the paintbrush button to begin. | Step 50 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,brush,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.135,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.990 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 51 fading
+  words: Breathe out the feeling in this area. | Step 51 of 52
+  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  icons: prev,pause,next,close
+  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.135,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing true atHeight 0.990 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+>> 52 reviewing
+  words: Feet | Review which areas feel blocked or conflicted by swiping left and right. Which area needs your attention right now? Use this area as the basis for a Transformation meditation. | Step 52 of 52
+  shows: PageView,SpaceBackdrop,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+end: 

@@ -1,0 +1,400 @@
+Explore - Tension and Release
+> 1 breathing
+  words: Take a deep breath. | Step 1 of 23
+  shows: WatercolourBloom,StepProgressBar,FadeTransition,_BreathingCircle
+  icons: prev,pause,next,close
+> 2 breathing
+  words: Let your breath find its own easy rhythm. | Step 2 of 23
+  shows: WatercolourBloom,StepProgressBar,FadeTransition,_BreathingCircle
+  icons: prev,pause,next,close
+> 3 appearing
+  words: Bring your attention to your body, from your feet up to the top of your head. | Step 3 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf fn mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+> 4 focusing
+  words: If at any point this feels like too much, open your eyes, feel your feet on the ground and look around the room. | Step 4 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+> 5 focusing
+  words: Before you begin, draw how your body feels right now: where it is tight, and where it is easy. | Step 5 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+> 6 recording
+  words: Press the paintbrush button to begin. | Step 6 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,brush,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+  (drew) now 7
+  words: We will move up through the body, gently tightening each part, then letting it go. Use about half your strength, and skip any part that hurts. | Step 7 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+> 7 scanning
+  words: We will move up through the body, gently tightening each part, then letting it go. Use about half your strength, and skip any part that hurts. | Step 7 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+> 8 focusing
+  words: Your feet. Curl your toes and tighten your feet. Hold, and notice the tension. | Step 8 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.000,0.036) area feet fadeIn false progressOf - mistOf fn placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+> 9 focusing
+  words: And let go. Let your feet soften and spread. Notice the difference. | Step 9 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.000,0.036) area feet fadeIn false progressOf - mistOf fn placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+> 10 focusing
+  words: Your legs. Tighten your thighs and calves. Hold it there. | Step 10 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.040,0.319) area base fadeIn false progressOf - mistOf fn placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+> 11 focusing
+  words: And release. Feel your legs grow heavy and warm as they let go. | Step 11 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.040,0.319) area base fadeIn false progressOf - mistOf fn placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+> 12 focusing
+  words: Your belly. Draw it in and hold it firm. | Step 12 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.394,0.451) area solarplexus fadeIn false progressOf - mistOf fn placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+> 13 focusing
+  words: And let it go. Let your belly be soft, and your breath move freely. | Step 13 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.394,0.451) area solarplexus fadeIn false progressOf - mistOf fn placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+> 14 focusing
+  words: Your hands and arms. Make fists and tighten your arms. Hold. | Step 14 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.600,0.840) area arms fadeIn false progressOf - mistOf fn placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+> 15 focusing
+  words: And release. Let your hands open and your arms rest. | Step 15 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.600,0.840) area arms fadeIn false progressOf - mistOf fn placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+> 16 focusing
+  words: Your shoulders. Lift your shoulders up towards your ears, and hold them there. | Step 16 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.530,0.600) area shoulders fadeIn false progressOf - mistOf fn placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+> 17 focusing
+  words: And drop them. Let your shoulders fall, a little lower than before. | Step 17 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.530,0.600) area shoulders fadeIn false progressOf - mistOf fn placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+> 18 focusing
+  words: Your face. Squeeze your eyes, wrinkle your nose, tighten your jaw. Hold. | Step 18 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (1.020,1.160) area head fadeIn false progressOf - mistOf fn placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+> 19 focusing
+  words: And let go. Let your forehead smooth, your jaw loosen, your eyes rest. | Step 19 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (1.020,1.160) area head fadeIn false progressOf - mistOf fn placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+> 20 scanning
+  words: Now rest, and feel your whole body. If any part is still holding on, breathe into it and let it soften. | Step 20 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+> 21 focusing
+  words: Draw how your body feels now. | Step 21 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+> 22 recording
+  words: Press the paintbrush button when you're ready. | Step 22 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,brush,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+  (drew) now 23
+  words: Before | Swipe between your drawings. What has changed? | Step 23 of 23
+  shows: PageView,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+> 23 reviewing
+  words: Before | Swipe between your drawings. What has changed? | Step 23 of 23
+  shows: PageView,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+< 22 recording
+  words: Press the paintbrush button when you're ready. | Step 22 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,brush,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+< 21 focusing
+  words: Draw how your body feels now. | Step 21 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+< 20 scanning
+  words: Now rest, and feel your whole body. If any part is still holding on, breathe into it and let it soften. | Step 20 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+< 19 focusing
+  words: And let go. Let your forehead smooth, your jaw loosen, your eyes rest. | Step 19 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (1.020,1.160) area head fadeIn false progressOf - mistOf fn placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+< 18 focusing
+  words: Your face. Squeeze your eyes, wrinkle your nose, tighten your jaw. Hold. | Step 18 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (1.020,1.160) area head fadeIn false progressOf - mistOf fn placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+< 17 focusing
+  words: And drop them. Let your shoulders fall, a little lower than before. | Step 17 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.530,0.600) area shoulders fadeIn false progressOf - mistOf fn placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+< 16 focusing
+  words: Your shoulders. Lift your shoulders up towards your ears, and hold them there. | Step 16 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.530,0.600) area shoulders fadeIn false progressOf - mistOf fn placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+< 15 focusing
+  words: And release. Let your hands open and your arms rest. | Step 15 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.600,0.840) area arms fadeIn false progressOf - mistOf fn placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+< 14 focusing
+  words: Your hands and arms. Make fists and tighten your arms. Hold. | Step 14 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.600,0.840) area arms fadeIn false progressOf - mistOf fn placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+< 13 focusing
+  words: And let it go. Let your belly be soft, and your breath move freely. | Step 13 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.394,0.451) area solarplexus fadeIn false progressOf - mistOf fn placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+< 12 focusing
+  words: Your belly. Draw it in and hold it firm. | Step 12 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.394,0.451) area solarplexus fadeIn false progressOf - mistOf fn placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+< 11 focusing
+  words: And release. Feel your legs grow heavy and warm as they let go. | Step 11 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.040,0.319) area base fadeIn false progressOf - mistOf fn placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+< 10 focusing
+  words: Your legs. Tighten your thighs and calves. Hold it there. | Step 10 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.040,0.319) area base fadeIn false progressOf - mistOf fn placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+< 9 focusing
+  words: And let go. Let your feet soften and spread. Notice the difference. | Step 9 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.000,0.036) area feet fadeIn false progressOf - mistOf fn placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+< 8 focusing
+  words: Your feet. Curl your toes and tighten your feet. Hold, and notice the tension. | Step 8 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.000,0.036) area feet fadeIn false progressOf - mistOf fn placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+< 7 scanning
+  words: We will move up through the body, gently tightening each part, then letting it go. Use about half your strength, and skip any part that hurts. | Step 7 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+< 6 recording
+  words: Press the paintbrush button to begin. | Step 6 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,brush,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+< 5 focusing
+  words: Before you begin, draw how your body feels right now: where it is tight, and where it is easy. | Step 5 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+< 4 focusing
+  words: If at any point this feels like too much, open your eyes, feel your feet on the ground and look around the room. | Step 4 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+< 3 appearing
+  words: Bring your attention to your body, from your feet up to the top of your head. | Step 3 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf fn mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+< 2 breathing
+  words: Let your breath find its own easy rhythm. | Step 2 of 23
+  shows: WatercolourBloom,StepProgressBar,FadeTransition,_BreathingCircle
+  icons: prev,pause,next,close
+< 1 breathing
+  words: Take a deep breath. | Step 1 of 23
+  shows: WatercolourBloom,StepProgressBar,FadeTransition,_BreathingCircle
+  icons: prev,pause,next,close
+>> 2 breathing
+  words: Let your breath find its own easy rhythm. | Step 2 of 23
+  shows: WatercolourBloom,StepProgressBar,FadeTransition,_BreathingCircle
+  icons: prev,pause,next,close
+>> 3 appearing
+  words: Bring your attention to your body, from your feet up to the top of your head. | Step 3 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf fn mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+>> 4 focusing
+  words: If at any point this feels like too much, open your eyes, feel your feet on the ground and look around the room. | Step 4 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+>> 5 focusing
+  words: Before you begin, draw how your body feels right now: where it is tight, and where it is easy. | Step 5 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+>> 6 recording
+  words: Press the paintbrush button to begin. | Step 6 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,brush,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+>> 7 scanning
+  words: We will move up through the body, gently tightening each part, then letting it go. Use about half your strength, and skip any part that hurts. | Step 7 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+>> 8 focusing
+  words: Your feet. Curl your toes and tighten your feet. Hold, and notice the tension. | Step 8 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.000,0.036) area feet fadeIn false progressOf - mistOf fn placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+>> 9 focusing
+  words: And let go. Let your feet soften and spread. Notice the difference. | Step 9 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.000,0.036) area feet fadeIn false progressOf - mistOf fn placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+>> 10 focusing
+  words: Your legs. Tighten your thighs and calves. Hold it there. | Step 10 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.040,0.319) area base fadeIn false progressOf - mistOf fn placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+>> 11 focusing
+  words: And release. Feel your legs grow heavy and warm as they let go. | Step 11 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.040,0.319) area base fadeIn false progressOf - mistOf fn placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+>> 12 focusing
+  words: Your belly. Draw it in and hold it firm. | Step 12 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.394,0.451) area solarplexus fadeIn false progressOf - mistOf fn placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+>> 13 focusing
+  words: And let it go. Let your belly be soft, and your breath move freely. | Step 13 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.394,0.451) area solarplexus fadeIn false progressOf - mistOf fn placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+>> 14 focusing
+  words: Your hands and arms. Make fists and tighten your arms. Hold. | Step 14 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.600,0.840) area arms fadeIn false progressOf - mistOf fn placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+>> 15 focusing
+  words: And release. Let your hands open and your arms rest. | Step 15 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.600,0.840) area arms fadeIn false progressOf - mistOf fn placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+>> 16 focusing
+  words: Your shoulders. Lift your shoulders up towards your ears, and hold them there. | Step 16 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.530,0.600) area shoulders fadeIn false progressOf - mistOf fn placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+>> 17 focusing
+  words: And drop them. Let your shoulders fall, a little lower than before. | Step 17 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.530,0.600) area shoulders fadeIn false progressOf - mistOf fn placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+>> 18 focusing
+  words: Your face. Squeeze your eyes, wrinkle your nose, tighten your jaw. Hold. | Step 18 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (1.020,1.160) area head fadeIn false progressOf - mistOf fn placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+>> 19 focusing
+  words: And let go. Let your forehead smooth, your jaw loosen, your eyes rest. | Step 19 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (1.020,1.160) area head fadeIn false progressOf - mistOf fn placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+>> 20 scanning
+  words: Now rest, and feel your whole body. If any part is still holding on, breathe into it and let it soften. | Step 20 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+>> 21 focusing
+  words: Draw how your body feels now. | Step 21 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+>> 22 recording
+  words: Press the paintbrush button when you're ready. | Step 22 of 23
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,brush,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+>> 23 reviewing
+  words: Before | Swipe between your drawings. What has changed? | Step 23 of 23
+  shows: PageView,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+end: 

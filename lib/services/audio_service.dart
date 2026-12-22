@@ -4,6 +4,19 @@ import 'package:just_audio/just_audio.dart';
 
 /// Service for audio playback during meditation sessions
 class AudioService {
+  /// Tests put a stand-in here (widget tests have no audio plug-in).
+  @visibleForTesting
+  static AudioService Function()? debugCreate;
+
+  /// Tests set this to keep the closing bell quiet.
+  @visibleForTesting
+  static bool debugNoBell = false;
+
+  factory AudioService() => debugCreate?.call() ?? AudioService.real();
+
+  /// The real player (just_audio).
+  AudioService.real();
+
   final AudioPlayer _player = AudioPlayer();
   StreamSubscription<PlayerState>? _completionSubscription;
   
@@ -94,6 +107,7 @@ class AudioService {
 
   /// Rings the end-of-meditation bell.
   static Future<void> playBell() async {
+    if (debugNoBell) return;
     try {
       final bell = _bellPlayer ??= AudioPlayer();
       await bell.setVolume(1.0);

@@ -1,0 +1,72 @@
+Relaxation - Long
+> 1 reading
+  words: Get comfortable, whether you're sitting or standing, with your back straight. | Step 1 of 5
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 1474 progress 0.015 stroke #ff2b3340 w 5.000 fill false/- dotted false pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+> 2 breathing
+  words: Gently breathe in and out three times. | Step 2 of 5
+  shows: WatercolourBloom,StepProgressBar,FadeTransition,_BreathingCircle
+  icons: prev,pause,next,close
+> 3 appearing
+  words: Bring your attention to your body. | Step 3 of 5
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf fn mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+> 4 fading
+  words: Notice the sensations as you journey around your body, following me as I draw its outline. | Step 4 of 5
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf fn mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+> 5 focusing
+  words: Follow the colour as it travels round the body. | Step 5 of 5
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf fn mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+< 4 fading
+  words: Notice the sensations as you journey around your body, following me as I draw its outline. | Step 4 of 5
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf fn mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+< 3 appearing
+  words: Bring your attention to your body. | Step 3 of 5
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf fn mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+< 2 breathing
+  words: Gently breathe in and out three times. | Step 2 of 5
+  shows: WatercolourBloom,StepProgressBar,FadeTransition,_BreathingCircle
+  icons: prev,pause,next,close
+< 1 reading
+  words: Get comfortable, whether you're sitting or standing, with your back straight. | Step 1 of 5
+  shows: PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Path{pts 1474 progress 0.015 stroke #ff2b3340 w 5.000 fill false/- dotted false pencil false style 1 viewport R(0.000,0.000,580.000,756.000)}
+>> 2 breathing
+  words: Gently breathe in and out three times. | Step 2 of 5
+  shows: WatercolourBloom,StepProgressBar,FadeTransition,_BreathingCircle
+  icons: prev,pause,next,close
+>> 3 appearing
+  words: Bring your attention to your body. | Step 3 of 5
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf fn mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+>> 4 fading
+  words: Notice the sensations as you journey around your body, following me as I draw its outline. | Step 4 of 5
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf fn mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+>> 5 focusing
+  words: Follow the colour as it travels round the body. | Step 5 of 5
+  shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf fn mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
+end: 

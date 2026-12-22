@@ -1,0 +1,259 @@
+Explore - Feelings Mandala
+> 1 breathing
+  words: Take a deep breath. | Step 1 of 16
+  shows: WatercolourBloom,StepProgressBar,FadeTransition,_BreathingCircle
+  icons: prev,pause,next,close
+> 2 breathing
+  words: Let your breath find its own easy rhythm. | Step 2 of 16
+  shows: WatercolourBloom,StepProgressBar,FadeTransition,_BreathingCircle
+  icons: prev,pause,next,close
+> 3 appearing
+  words: Bring your attention to how you feel, right now. | Step 3 of 16
+  shows: FeelingsMandala,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 0 placing - grow 4.000}
+> 4 focusing
+  words: If at any point this feels like too much, open your eyes, feel your feet on the ground and look around the room. | Step 4 of 16
+  shows: FeelingsMandala,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 0 placing - grow 4.000}
+> 5 scanning
+  words: This circle is you, as you are today. Several feelings may be here at once. | Step 5 of 16
+  shows: FeelingsMandala,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 0 placing - grow 4.000}
+> 6 scanning
+  words: We'll place a few of them in turn. Hold your finger where each belongs in the circle: the longer you hold, the more of you it takes up. If one isn't here today, skip ahead. | Step 6 of 16
+  shows: FeelingsMandala,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 0 placing - grow 4.000}
+> 7 locating
+  words: Calm. Where does calm belong in your circle, and how much of you does it fill? | Step 7 of 16
+  shows: FeelingsMandala,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 0 placing #ff6fb7ff grow 4.000}
+  (held on the figure) now 8
+  words: Joy. Is there joy today? Place it, as large as it is. | Step 8 of 16
+  shows: FeelingsMandala,WatercolourBloom,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 1 placing #ffffd23f grow 4.000}
+> 8 locating
+  words: Joy. Is there joy today? Place it, as large as it is. | Step 8 of 16
+  shows: FeelingsMandala,WatercolourBloom,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 1 placing #ffffd23f grow 4.000}
+  (held on the figure) now 9
+  words: Worry. Where does worry sit, and how much room does it take? | Step 9 of 16
+  shows: FeelingsMandala,WatercolourBloom,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 2 placing #ffb07cff grow 4.000}
+> 9 locating
+  words: Worry. Where does worry sit, and how much room does it take? | Step 9 of 16
+  shows: FeelingsMandala,WatercolourBloom,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 2 placing #ffb07cff grow 4.000}
+  (held on the figure) now 10
+  words: Sadness. Is there sadness? Place it, as large as it is. | Step 10 of 16
+  shows: FeelingsMandala,WatercolourBloom,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 3 placing #ff4f7bff grow 4.000}
+> 10 locating
+  words: Sadness. Is there sadness? Place it, as large as it is. | Step 10 of 16
+  shows: FeelingsMandala,WatercolourBloom,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 3 placing #ff4f7bff grow 4.000}
+  (held on the figure) now 11
+  words: Anger or frustration. Where does it sit, and how big is it? | Step 11 of 16
+  shows: FeelingsMandala,WatercolourBloom,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 4 placing #ffff4a3d grow 4.000}
+> 11 locating
+  words: Anger or frustration. Where does it sit, and how big is it? | Step 11 of 16
+  shows: FeelingsMandala,WatercolourBloom,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 4 placing #ffff4a3d grow 4.000}
+  (held on the figure) now 12
+  words: Tiredness. How much of you is tired today? | Step 12 of 16
+  shows: FeelingsMandala,WatercolourBloom,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 5 placing #ff9aa6bc grow 4.000}
+> 12 locating
+  words: Tiredness. How much of you is tired today? | Step 12 of 16
+  shows: FeelingsMandala,WatercolourBloom,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 5 placing #ff9aa6bc grow 4.000}
+  (held on the figure) now 13
+  words: Look at your mandala. Which feelings take up the most room? Where is there space? | Step 13 of 16
+  shows: FeelingsMandala,WatercolourBloom,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 6 placing - grow 4.000}
+> 13 focusing
+  words: Look at your mandala. Which feelings take up the most room? Where is there space? | Step 13 of 16
+  shows: FeelingsMandala,WatercolourBloom,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 6 placing - grow 4.000}
+> 14 focusing
+  words: Draw your mandala: the feelings, their colours, and how they sit together. | Step 14 of 16
+  shows: FeelingsMandala,WatercolourBloom,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 6 placing - grow 4.000}
+> 15 recording
+  words: Press the paintbrush button to begin. | Step 15 of 16
+  shows: FeelingsMandala,WatercolourBloom,StepProgressBar,FadeTransition
+  icons: prev,brush,next,close
+  Mandala{feelings 6 placing - grow 4.000}
+  (drew) now 16
+  words: Mandala | Take a moment with your mandala before you finish. | Step 16 of 16
+  shows: PageView,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+> 16 reviewing
+  words: Mandala | Take a moment with your mandala before you finish. | Step 16 of 16
+  shows: PageView,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+< 15 recording
+  words: Press the paintbrush button to begin. | Step 15 of 16
+  shows: FeelingsMandala,WatercolourBloom,StepProgressBar,FadeTransition
+  icons: prev,brush,next,close
+  Mandala{feelings 6 placing - grow 4.000}
+< 14 focusing
+  words: Draw your mandala: the feelings, their colours, and how they sit together. | Step 14 of 16
+  shows: FeelingsMandala,WatercolourBloom,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 6 placing - grow 4.000}
+< 13 focusing
+  words: Look at your mandala. Which feelings take up the most room? Where is there space? | Step 13 of 16
+  shows: FeelingsMandala,WatercolourBloom,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 6 placing - grow 4.000}
+< 12 locating
+  words: Tiredness. How much of you is tired today? | Step 12 of 16
+  shows: FeelingsMandala,WatercolourBloom,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 5 placing #ff9aa6bc grow 4.000}
+< 11 locating
+  words: Anger or frustration. Where does it sit, and how big is it? | Step 11 of 16
+  shows: FeelingsMandala,WatercolourBloom,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 4 placing #ffff4a3d grow 4.000}
+< 10 locating
+  words: Sadness. Is there sadness? Place it, as large as it is. | Step 10 of 16
+  shows: FeelingsMandala,WatercolourBloom,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 3 placing #ff4f7bff grow 4.000}
+< 9 locating
+  words: Worry. Where does worry sit, and how much room does it take? | Step 9 of 16
+  shows: FeelingsMandala,WatercolourBloom,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 2 placing #ffb07cff grow 4.000}
+< 8 locating
+  words: Joy. Is there joy today? Place it, as large as it is. | Step 8 of 16
+  shows: FeelingsMandala,WatercolourBloom,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 1 placing #ffffd23f grow 4.000}
+< 7 locating
+  words: Calm. Where does calm belong in your circle, and how much of you does it fill? | Step 7 of 16
+  shows: FeelingsMandala,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 0 placing #ff6fb7ff grow 4.000}
+< 6 scanning
+  words: We'll place a few of them in turn. Hold your finger where each belongs in the circle: the longer you hold, the more of you it takes up. If one isn't here today, skip ahead. | Step 6 of 16
+  shows: FeelingsMandala,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 0 placing - grow 4.000}
+< 5 scanning
+  words: This circle is you, as you are today. Several feelings may be here at once. | Step 5 of 16
+  shows: FeelingsMandala,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 0 placing - grow 4.000}
+< 4 focusing
+  words: If at any point this feels like too much, open your eyes, feel your feet on the ground and look around the room. | Step 4 of 16
+  shows: FeelingsMandala,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 0 placing - grow 4.000}
+< 3 appearing
+  words: Bring your attention to how you feel, right now. | Step 3 of 16
+  shows: FeelingsMandala,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 0 placing - grow 4.000}
+< 2 breathing
+  words: Let your breath find its own easy rhythm. | Step 2 of 16
+  shows: WatercolourBloom,StepProgressBar,FadeTransition,_BreathingCircle
+  icons: prev,pause,next,close
+< 1 breathing
+  words: Take a deep breath. | Step 1 of 16
+  shows: WatercolourBloom,StepProgressBar,FadeTransition,_BreathingCircle
+  icons: prev,pause,next,close
+>> 2 breathing
+  words: Let your breath find its own easy rhythm. | Step 2 of 16
+  shows: WatercolourBloom,StepProgressBar,FadeTransition,_BreathingCircle
+  icons: prev,pause,next,close
+>> 3 appearing
+  words: Bring your attention to how you feel, right now. | Step 3 of 16
+  shows: FeelingsMandala,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 0 placing - grow 4.000}
+>> 4 focusing
+  words: If at any point this feels like too much, open your eyes, feel your feet on the ground and look around the room. | Step 4 of 16
+  shows: FeelingsMandala,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 0 placing - grow 4.000}
+>> 5 scanning
+  words: This circle is you, as you are today. Several feelings may be here at once. | Step 5 of 16
+  shows: FeelingsMandala,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 0 placing - grow 4.000}
+>> 6 scanning
+  words: We'll place a few of them in turn. Hold your finger where each belongs in the circle: the longer you hold, the more of you it takes up. If one isn't here today, skip ahead. | Step 6 of 16
+  shows: FeelingsMandala,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 0 placing - grow 4.000}
+>> 7 locating
+  words: Calm. Where does calm belong in your circle, and how much of you does it fill? | Step 7 of 16
+  shows: FeelingsMandala,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 0 placing #ff6fb7ff grow 4.000}
+>> 8 locating
+  words: Joy. Is there joy today? Place it, as large as it is. | Step 8 of 16
+  shows: FeelingsMandala,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 0 placing #ffffd23f grow 4.000}
+>> 9 locating
+  words: Worry. Where does worry sit, and how much room does it take? | Step 9 of 16
+  shows: FeelingsMandala,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 0 placing #ffb07cff grow 4.000}
+>> 10 locating
+  words: Sadness. Is there sadness? Place it, as large as it is. | Step 10 of 16
+  shows: FeelingsMandala,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 0 placing #ff4f7bff grow 4.000}
+>> 11 locating
+  words: Anger or frustration. Where does it sit, and how big is it? | Step 11 of 16
+  shows: FeelingsMandala,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 0 placing #ffff4a3d grow 4.000}
+>> 12 locating
+  words: Tiredness. How much of you is tired today? | Step 12 of 16
+  shows: FeelingsMandala,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 0 placing #ff9aa6bc grow 4.000}
+>> 13 focusing
+  words: Look at your mandala. Which feelings take up the most room? Where is there space? | Step 13 of 16
+  shows: FeelingsMandala,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 0 placing - grow 4.000}
+>> 14 focusing
+  words: Draw your mandala: the feelings, their colours, and how they sit together. | Step 14 of 16
+  shows: FeelingsMandala,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Mandala{feelings 0 placing - grow 4.000}
+>> 15 recording
+  words: Press the paintbrush button to begin. | Step 15 of 16
+  shows: FeelingsMandala,StepProgressBar,FadeTransition
+  icons: prev,brush,next,close
+  Mandala{feelings 0 placing - grow 4.000}
+>> 16 reviewing
+  words: Mandala | Take a moment with your mandala before you finish. | Step 16 of 16
+  shows: PageView,StepProgressBar,FadeTransition,Image
+  icons: prev,pause,next,close
+end: 
