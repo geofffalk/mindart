@@ -1,3 +1,4 @@
+import 'pizza_screen.dart';
 import 'tree_feet_screen.dart';
 import 'squeeze_screen.dart';
 import 'glow_screen.dart';
@@ -261,6 +262,14 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
         colour: const Color(0xFFD6E8B4),
         onTap: () => _open(ChooseBeastie(title: TreeFeetScreen.title, exercise: (b) => TreeFeetScreen(beastie: b))),
         picture: _beastie('yeti', Alignment.bottomCenter),
+      ),
+      _Card(
+        title: PizzaScreen.title,
+        minutes: 4,
+        colour: const Color(0xFFFFD0A8),
+        onTap: () => _open(const PizzaScreen()),
+        // (a plain pizza: a sample one would pair colours with feelings)
+        picture: const FittedBox(child: Padding(padding: EdgeInsets.all(8), child: Text('🍕', style: TextStyle(fontSize: 80)))),
       ),
       _Card(
         key: const ValueKey('my-book'),

@@ -9,6 +9,7 @@ import 'package:mindart_flutter/kids/break_screen.dart';
 import 'package:mindart_flutter/kids/glow_screen.dart';
 import 'package:mindart_flutter/kids/squeeze_screen.dart';
 import 'package:mindart_flutter/kids/tree_feet_screen.dart';
+import 'package:mindart_flutter/kids/pizza_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindart_flutter/kids/kids_voice.dart';
@@ -254,6 +255,7 @@ void main() {
       const GlowScanScreen(beastie: _grit),
       const SqueezeScreen(beastie: _grit),
       const TreeFeetScreen(beastie: _grit),
+      const PizzaScreen(),
       BreakScreen(place: _png, lookUp: false),
     ]) {
       await tester.pumpWidget(MaterialApp(home: screen));
@@ -740,7 +742,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 6600));
     expect(find.text('Pick a colour for the calm in the ground.'), findsOneWidget);
     // their own choice of colour (the pens: none stands for a feeling)
-    await tester.tap(find.byType(PenRow).first);
+    await tester.tap(find.byType(PenButton).at(2));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('Ready'));
     await tester.pump(const Duration(milliseconds: 300));
@@ -757,6 +759,39 @@ void main() {
     await _stepsOut(tester, 'Strong roots, and calm all through you. Nice work.');
     await _done(tester);
     await tester.pump(const Duration(seconds: 3));
+  });
+
+
+  testWidgets('Feelings pizza: feelings picked, coloured by the child, sized, then drawn', (tester) async {
+    await _pumpScreen(tester, const PizzaScreen());
+    expect(find.text('Which feelings are in you today? Pick up to four.'), findsOneWidget);
+    expect(tester.widget<KidsButton>(find.widgetWithText(KidsButton, "That's all")).onTap, isNull, reason: 'one first');
+    await tester.tap(find.text('happy'));
+    await tester.tap(find.text('worried'));
+    await tester.pump();
+    await tester.tap(find.text("That's all"));
+    await tester.pump(const Duration(milliseconds: 400));
+    // a colour of their own for each, asked one at a time (none suggested)
+    expect(find.text('What colour is happy for you?'), findsOneWidget);
+    expect(tester.widget<PenRow>(find.byType(PenRow)).chosen, isNull);
+    await tester.tap(find.byType(PenButton).at(2));
+    await tester.pump(const Duration(milliseconds: 900));
+    expect(find.text('What colour is worried for you?'), findsOneWidget);
+    await tester.tap(find.byType(PenButton).at(2));
+    await tester.pump(const Duration(milliseconds: 900));
+    expect(find.text('Make each slice as big as it feels.'), findsOneWidget);
+    final pizza = tester.widget<CustomPaint>(find.byKey(const ValueKey('pizza'))).painter! as PizzaPainter;
+    expect(pizza.slices.map((s) => s.$1), [Feeling.happy, Feeling.worried]);
+    final bigger = find.byWidgetPredicate((w) => w is Semantics && w.properties.label == 'Bigger worried');
+    await tester.tap(bigger);
+    await tester.tap(bigger);
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 16)); // (easing frame by frame)
+    }
+    final sized = tester.widget<CustomPaint>(find.byKey(const ValueKey('pizza'))).painter! as PizzaPainter;
+    expect(sized.slices.last.$3, greaterThan(sized.slices.first.$3 + 1.5), reason: 'worried is the bigger slice');
+    expect(find.text('Draw it'), findsOneWidget);
+    await _done(tester);
   });
 
 }
