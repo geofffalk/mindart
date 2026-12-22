@@ -12,6 +12,7 @@ import 'package:mindart_flutter/kids/tree_feet_screen.dart';
 import 'package:mindart_flutter/kids/pizza_screen.dart';
 import 'package:mindart_flutter/kids/before_after_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindart_flutter/kids/kids_voice.dart';
 import 'package:mindart_flutter/config/flavor.dart';
@@ -34,6 +35,7 @@ import 'package:mindart_flutter/services/database_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import 'support/player_harness.dart' show serveProjectAssets;
 import 'support/fonts.dart';
 
 const _grit = Beastie('grit', 'Grit', Color(0xFF2E2B3A), Size(800, 1040));
@@ -901,5 +903,25 @@ void main() {
       await _done(tester);
     });
   }
+
+
+  testWidgets('the menu beasties really move (they stood frozen: user)', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2220);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    serveProjectAssets(tester); // (the cast's pictures)
+    rootBundle.clear(); // (a load left pending by an earlier test never finishes)
+    await _pumpScreen(tester, const KidsHome());
+    for (var i = 0; i < 20 && find.byType(CornerBeastie).evaluate().isEmpty; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.pump(const Duration(milliseconds: 1200));
+    Offset hand() => tester.widgetList<CornerBeastie>(find.byType(CornerBeastie)).firstWhere((c) => c.arms != null).arms!.right.end;
+    final first = hand();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(hand(), isNot(first), reason: 'the waving hand has moved');
+    await _done(tester);
+  });
 
 }

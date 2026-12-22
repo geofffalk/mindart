@@ -219,7 +219,7 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
         )),
         picture: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: _beastie('dragon', Alignment.bottomCenter, belly: _breath, act: MenuAct.belly),
+          child: _beastie('dragon', Alignment.bottomCenter, breathing: true, act: MenuAct.belly),
         ),
       ),
       _Card(
@@ -345,16 +345,22 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
     );
   }
 
-  Widget _beastie(String id, Alignment at, {List<Scribble> scribbles = const [], double belly = 0, MenuAct? act}) {
+  Widget _beastie(String id, Alignment at, {List<Scribble> scribbles = const [], bool breathing = false, MenuAct? act}) {
     final b = _one(id);
     if (b == null) return const SizedBox.shrink();
+    // (the card list is built once: the picture follows the clock itself,
+    // every frame - before, every beastie stood frozen, user)
+    return AnimatedBuilder(animation: _idle, builder: (context, _) => _acting(b, at, scribbles, breathing, act));
+  }
+
+  Widget _acting(Beastie b, Alignment at, List<Scribble> scribbles, bool breathing, MenuAct? act) {
     // acting out its exercise (each card a little behind the last, so they
     // never move in step), its whole body moving with it
     final t = _idle.value * 5 + (act?.index ?? 0) * 0.7;
     final figure = CornerBeastie(
         beastie: b,
         scribbles: scribbles,
-        belly: belly,
+        belly: breathing ? _breath : 0,
         still: true,
         alignment: at,
         arms: act == null ? null : menuArms(act, t));
