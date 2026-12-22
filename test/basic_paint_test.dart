@@ -75,19 +75,20 @@ void main() {
     expect(find.bySemanticsLabel('Duplicate'), findsNothing);
   });
 
-  testWidgets('the corner swipes away to a tab, and comes back', (tester) async {
+  testWidgets('the corner picture is small and never in the way: drawing under it draws', (tester) async {
     await _open(tester, corner: const ColoredBox(key: ValueKey('beastie'), color: Color(0xFF884422)));
     final sheet = tester.getRect(find.byType(PaintCanvas));
     final shown = tester.getRect(find.byKey(const ValueKey('beastie')));
     expect(shown.right, closeTo(sheet.right, 1));
-
-    await tester.fling(find.byKey(const ValueKey('corner-figure')), const Offset(200, 0), 1000);
+    expect(shown.width, lessThanOrEqualTo(sheet.width * 0.21), reason: 'small');
+    // a stroke begun right on top of it draws on the paper
+    final canvas = tester.state<PaintCanvasState>(find.byType(PaintCanvas));
+    final before = canvas.debugHistory.length;
+    await tester.dragFrom(shown.center, const Offset(-120, 80));
     await tester.pumpAndSettle();
-    expect(tester.getRect(find.byKey(const ValueKey('beastie'))).left, greaterThanOrEqualTo(sheet.right));
-
-    await tester.tap(find.byKey(const ValueKey('corner-tab')));
-    await tester.pumpAndSettle();
-    expect(tester.getRect(find.byKey(const ValueKey('beastie'))).right, closeTo(sheet.right, 1));
+    expect(canvas.debugHistory.length, greaterThan(before), reason: 'drawn under the picture');
+    // and it can't be swiped away (there's nothing to bring back)
+    expect(find.byKey(const ValueKey('corner-tab')), findsNothing);
   });
 
   testWidgets('opens with the pen they scribbled with, not the last one drawn with', (tester) async {

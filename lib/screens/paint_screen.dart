@@ -15,7 +15,6 @@ import '../services/database_service.dart';
 import '../services/replay_store.dart';
 import '../widgets/paint_canvas.dart';
 import '../widgets/puffy.dart';
-import '../widgets/swipe_away_corner.dart';
 import '../widgets/tool_options.dart';
 import 'package:image_picker/image_picker.dart';
 import '../models/canvas_items.dart';
@@ -1547,7 +1546,23 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
                           },
                         ),
                       ),
-                      if (widget.corner != null) Positioned.fill(child: SwipeAwayCorner(child: widget.corner!)),
+                      // a small picture in the paper's top right, to draw from;
+                      // never touched (it took too much room, got in the way of
+                      // pinching and of drawing under it: user), so it stays
+                      if (widget.corner != null)
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            child: Align(
+                              alignment: Alignment.topRight,
+                              child: FractionallySizedBox(
+                                key: const ValueKey('corner-picture'),
+                                widthFactor: 0.2,
+                                heightFactor: 0.2,
+                                child: widget.corner!,
+                              ),
+                            ),
+                          ),
+                        ),
                       // eyes closed: the marks are made, unseen
                       if (_eyesClosed) Positioned.fill(child: _eyesClosedCover()),
                       // AI enhance, Eyes closed and Paper, in a row at the top
