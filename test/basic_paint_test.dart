@@ -3,11 +3,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:mindart_flutter/config/flavor.dart';
 import 'package:mindart_flutter/models/brush_settings.dart';
 import 'package:mindart_flutter/models/canvas_items.dart';
 import 'package:mindart_flutter/models/drawing_level.dart';
 import 'package:mindart_flutter/screens/paint_screen.dart';
 import 'package:mindart_flutter/widgets/paint_canvas.dart';
+
+import 'support/fonts.dart';
+import 'support/player_harness.dart' show serveProjectAssets;
 
 Future<void> _open(WidgetTester tester, {Widget? corner}) async {
   SharedPreferences.setMockInitialValues({});
@@ -27,6 +31,24 @@ Future<void> _open(WidgetTester tester, {Widget? corner}) async {
 }
 
 void main() {
+  testWidgets('Inner Beasties: the drawing screen has Shapes (stickers are gone)', (tester) async {
+    Flavor.debugOverride = AppFlavor.kids;
+    addTearDown(() => Flavor.debugOverride = null);
+    serveProjectAssets(tester);
+    await _open(tester);
+    final st = tester.state<PaintCanvasState>(find.byType(PaintCanvas));
+    await tester.tap(find.byKey(const ValueKey('basic-shapes')));
+    await tester.pumpAndSettle();
+    expect(st.brushSettings.style, BrushStyle.shape);
+    await tester.tap(find.byKey(const ValueKey('basic-shapes')));
+    await tester.pumpAndSettle();
+    expect(find.text('Shapes'), findsWidgets);
+    expect(find.textContaining('Sticker'), findsNothing);
+    // (its words are in Outfit, which finishes loading in the background)
+    await tester.pumpWidget(const SizedBox());
+    await settleFonts(tester);
+  });
+
   testWidgets('Shapes: draws a shape; tapped again, choose the shape and fill', (tester) async {
     await _open(tester);
     final st = tester.state<PaintCanvasState>(find.byType(PaintCanvas));

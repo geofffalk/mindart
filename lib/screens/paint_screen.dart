@@ -19,7 +19,6 @@ import '../widgets/tool_options.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import '../models/canvas_items.dart';
-import '../models/stickers.dart';
 import '../models/paper.dart';
 import '../widgets/hsl_color_picker.dart';
 import '../widgets/voice_notes_sheet.dart';
@@ -440,10 +439,7 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
         italic: prefs.getBool('text_italic'),
       );
       _shapeSettings = _shapeSettings.copyWith(
-        kind: switch (ShapeKind.values.asNameMap()[prefs.getString('shape_kind')]) {
-          final k? when !k.isSticker || _kids => k,
-          _ => null,
-        },
+        kind: ShapeKind.values.asNameMap()[prefs.getString('shape_kind')],
         color: sc == null ? null : Color(sc),
         opacity: prefs.getDouble('shape_opacity'),
         filled: prefs.getBool('shape_filled'),
@@ -525,8 +521,7 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
     if (_basic) {
       // Basic tools have no panels of their own, but Shapes: tapped again,
       // the shapes to choose from
-      // (Inner Beasties' stickers: the stickers to choose from at once)
-      if (style == BrushStyle.shape && (_brushSettings.style == style || _kids)) {
+      if (style == BrushStyle.shape && _brushSettings.style == style) {
         _openBasicShapes();
       } else {
         _applyTool(style);
@@ -1547,7 +1542,6 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
                           allowRotation: _advanced, // two fingers also turn the paper
                           allowSkew: _advanced, // slant handles on shapes
                           itemActions: !_basic, // Basic: no menu above a shape (user)
-                          placeOnTap: _kids, // stickers: tap to put one down
                           // undo / redo buttons follow what can be undone
                           onHistoryChanged: () {
                             _changedSinceSave = true;
@@ -2217,31 +2211,10 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (_kids)
-                    // Inner Beasties: stickers, in groups; choosing one closes the
-                    // panel, and a tap on the paper puts it down (user)
-                    for (final (title, kinds) in stickerGroups) ...[
-                      Padding(
-                        padding: const EdgeInsets.only(top: 6, bottom: 10),
-                        child: Text(title, style: GoogleFonts.outfit(fontSize: 20, fontWeight: FontWeight.w700, color: _ink)),
-                      ),
-                      Wrap(spacing: 10, runSpacing: 10, children: [
-                        for (final k in kinds)
-                          choice(k.displayName, ValueKey('basic-shape-${k.name}'), k == _basicShape,
-                              shapeArt(k, false, k == _basicShape ? Colors.white : _ink), () {
-                            _basicShape = k;
-                            _basicShapeFilled = false;
-                            _applyTool(BrushStyle.shape);
-                            Navigator.of(ctx).pop();
-                          }),
-                      ]),
-                      const SizedBox(height: 8),
-                    ]
-                  else ...[
-                  Text('Shapes', style: heading),
+                  Text('Shapes', style: _kids ? GoogleFonts.outfit(fontSize: 22, fontWeight: FontWeight.w700, color: _ink) : heading),
                   const SizedBox(height: 14),
                   Wrap(spacing: 12, runSpacing: 12, children: [
-                    for (final k in ShapeKind.values.where((k) => !k.isSticker))
+                    for (final k in ShapeKind.values)
                       choice(k.displayName, ValueKey('basic-shape-${k.name}'), k == _basicShape,
                           shapeArt(k, _basicShapeFilled && k != ShapeKind.line && k != ShapeKind.arrow,
                               k == _basicShape ? Colors.white : _ink), () {
@@ -2259,7 +2232,6 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
                         _recolourBasicShape();
                       }),
                   ]),
-                  ],
                 ],
               ),
             ),
@@ -2344,7 +2316,7 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
           tool('Draw', Icon(Icons.draw, color: on(draw)), draw, () => _onToolTap(BrushStyle.pen)),
           tool('Fill', Icon(Icons.format_color_fill, color: on(fill)), fill, () => _onToolTap(BrushStyle.fill)),
           tool(
-              _kids ? 'Stickers' : 'Shapes',
+              'Shapes',
               KeyedSubtree(
                 key: const ValueKey('basic-shapes'),
                 child: CustomPaint(

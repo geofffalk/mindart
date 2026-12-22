@@ -771,9 +771,6 @@ class PaintCanvas extends StatefulWidget {
   /// The buttons above a selected text or shape (forward, back, duplicate,
   /// delete); Basic has none (user).
   final bool itemActions;
-  /// A tap on empty paper puts the shape down at a ready size (Inner
-  /// Beasties' stickers), as well as dragging one out.
-  final bool placeOnTap;
 
   const PaintCanvas({
     super.key,
@@ -786,7 +783,6 @@ class PaintCanvas extends StatefulWidget {
     this.allowRotation = false,
     this.allowSkew = false,
     this.itemActions = true,
-    this.placeOnTap = false,
   });
 
   @override
@@ -2184,19 +2180,7 @@ class PaintCanvasState extends State<PaintCanvas> {
       case _ItemGesture.resize:
         if (_gestureMoved) setState(() => _record(_gestureItem!, _gestureOrig));
       case _ItemGesture.create:
-        if (_gestureMoved) break;
-        if (_selected != null || !widget.placeOnTap) {
-          deselect(); // a tap off the selection just ends it
-          break;
-        }
-        // a sticker, about a thumb's width, where the finger was
-        final st = shapeSettings;
-        final side = 120 / _scale, k = st.kind.aspect;
-        final size = k >= 1 ? Size(side * math.min(k, 1.6), side * math.min(k, 1.6) / k) : Size(side * k, side);
-        final at = Rect.fromCenter(center: _toCanvas(_downScreen), width: size.width, height: size.height);
-        setState(() => _selected = _addItem(ShapeItem(
-            kind: st.kind, a: at.topLeft, b: at.bottomRight, color: st.color, opacity: st.opacity,
-            filled: st.filled, strokeWidth: st.strokeWidth, layer: _activeLayer, mask: _maskMode)));
+        if (!_gestureMoved) deselect();
       case _ItemGesture.tapEmpty:
         if (_selected != null || _editing) {
           deselect(); // a tap off the selection just ends it
