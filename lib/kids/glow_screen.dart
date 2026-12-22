@@ -144,13 +144,32 @@ class _GlowScanScreenState extends State<GlowScanScreen> with TickerProviderStat
             stage: FractionallySizedBox(
               heightFactor: 0.92,
               alignment: Alignment.bottomCenter,
-              child: BeastieFigure(
-                key: const ValueKey('glow-beastie'),
-                beastie: widget.beastie,
-                touch: at,
-                touchSpread: glowing ? (wide ? 0.42 : 0.2) + 0.04 * breathe : 0,
-                touchLight: glowing ? 0.55 + 0.25 * breathe : 0,
-              ),
+              child: Stack(fit: StackFit.expand, clipBehavior: Clip.none, children: [
+                BeastieFigure(
+                  key: const ValueKey('glow-beastie'),
+                  beastie: widget.beastie,
+                  touch: at,
+                  touchSpread: glowing ? (wide ? 0.45 : 0.24) + 0.05 * breathe : 0,
+                  touchLight: glowing ? 1.0 + 0.3 * breathe : 0,
+                ),
+                // the part brought to life: a bright halo, swirling ribbons
+                // of light and sparkles round it ("far too restrained": user)
+                if (glowing && at != null)
+                  IgnorePointer(
+                    child: CustomPaint(
+                      key: const ValueKey('glow-swirl'),
+                      painter: _GlowSwirlPainter(
+                        beastie: widget.beastie,
+                        at: at,
+                        // the arms: both sides
+                        mirror: wide,
+                        seconds: _pulse.value * 4 + _at * 4,
+                        breathe: breathe,
+                        arrive: Curves.easeOut.transform(_move.value),
+                      ),
+                    ),
+                  ),
+              ]),
             ),
             controls: done && _ritual.steppedOut
                 ? Align(alignment: Alignment.bottomCenter, child: KidsButton(label: 'Back home', onTap: () => Navigator.of(context).pop()))
@@ -182,4 +201,92 @@ class _Stops extends StatelessWidget {
             ),
         ]),
       );
+}
+
+/// The glowing part, alive: a bright halo pulsing with the breath, ribbons
+/// of light swirling round it, and sparkles spiralling and twinkling, in
+/// the beastie's own colour lit up (and warm white).
+class _GlowSwirlPainter extends CustomPainter {
+  final Beastie beastie;
+  final Offset at;
+  final bool mirror;
+  final double seconds, breathe, arrive;
+  _GlowSwirlPainter({
+    required this.beastie,
+    required this.at,
+    required this.mirror,
+    required this.seconds,
+    required this.breathe,
+    required this.arrive,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = beastie.size;
+    final k = math.min(size.width / s.width, size.height / s.height);
+    final origin = Offset((size.width - s.width * k) / 2, (size.height - s.height * k) / 2);
+    final hsl = HSLColor.fromColor(beastie.colour);
+    final lit = hsl.withLightness(0.78).withSaturation(math.max(hsl.saturation, 0.9)).toColor();
+    const warm = Color(0xFFFFF6D6);
+    final r = s.height * k * (0.17 + 0.03 * breathe);
+    final centres = [origin + at * k, if (mirror) origin + Offset(s.width - at.dx, at.dy) * k];
+    for (final c in centres) {
+      // the halo
+      canvas.drawCircle(
+          c,
+          r * 1.6,
+          Paint()
+            ..blendMode = BlendMode.plus
+            ..shader = RadialGradient(colors: [
+              warm.withValues(alpha: 0.85 * arrive),
+              lit.withValues(alpha: 0.55 * arrive),
+              lit.withValues(alpha: 0),
+            ], stops: const [0, 0.35, 1]).createShader(Rect.fromCircle(center: c, radius: r * 1.6)));
+      // ribbons of light swirling round it
+      for (var arm = 0; arm < 3; arm++) {
+        final path = Path();
+        final start = seconds * 1.6 + arm * 2 * math.pi / 3;
+        for (var i = 0; i <= 30; i++) {
+          final f = i / 30;
+          final a = start + f * 2.4;
+          final d = r * (0.3 + 0.95 * f);
+          final p = c + Offset(math.cos(a), math.sin(a) * 0.8) * d;
+          i == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
+        }
+        canvas.drawPath(
+            path,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeCap = StrokeCap.round
+              ..strokeWidth = r * 0.09
+              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3)
+              ..color = (arm.isEven ? warm : lit).withValues(alpha: 0.8 * arrive));
+      }
+      // sparkles spiralling in and twinkling
+      for (var i = 0; i < 16; i++) {
+        final p = (seconds * 0.35 + i / 16) % 1.0;
+        final a = i * 2.39996 + seconds * 2.2 + p * 3;
+        final d = r * (1.5 - 1.2 * p);
+        final at = c + Offset(math.cos(a), math.sin(a)) * d;
+        final twinkle = 0.5 + 0.5 * math.sin(seconds * 9 + i * 1.7);
+        final sr = r * (0.05 + 0.05 * twinkle);
+        final paint = Paint()..color = (i.isEven ? warm : lit).withValues(alpha: arrive * math.sin(math.pi * p));
+        canvas.drawPath(
+            Path()
+              ..moveTo(at.dx, at.dy - sr * 2)
+              ..lineTo(at.dx + sr * 0.5, at.dy - sr * 0.5)
+              ..lineTo(at.dx + sr * 2, at.dy)
+              ..lineTo(at.dx + sr * 0.5, at.dy + sr * 0.5)
+              ..lineTo(at.dx, at.dy + sr * 2)
+              ..lineTo(at.dx - sr * 0.5, at.dy + sr * 0.5)
+              ..lineTo(at.dx - sr * 2, at.dy)
+              ..lineTo(at.dx - sr * 0.5, at.dy - sr * 0.5)
+              ..close(),
+            paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_GlowSwirlPainter old) => true;
 }

@@ -693,6 +693,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 1500)); // the glow arrives
       final figure = tester.widget<BeastieFigure>(find.byKey(const ValueKey('glow-beastie')));
       expect(figure.touchLight, greaterThan(0), reason: words);
+      expect(find.byKey(const ValueKey('glow-swirl')), findsOneWidget, reason: '$words: brought to life');
       // (no feeling shown for the child)
       expect(figure.feeling, isNull);
       if (!words.contains('arms')) {
