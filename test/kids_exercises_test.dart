@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 
 import 'package:mindart_flutter/kids/calm_screen.dart';
 import 'package:mindart_flutter/kids/break_screen.dart';
+import 'package:mindart_flutter/kids/glow_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindart_flutter/kids/kids_voice.dart';
@@ -248,6 +249,7 @@ void main() {
       const HeadScreen(cast: [_grit]),
       ChooseBeastie(title: 'x', cast: const [_grit, _sly], exercise: (_) => const SizedBox()),
       const CalmPlaceScreen(beastie: _grit),
+      const GlowScanScreen(beastie: _grit),
       BreakScreen(place: _png, lookUp: false),
     ]) {
       await tester.pumpWidget(MaterialApp(home: screen));
@@ -666,6 +668,33 @@ void main() {
     await _pumpScreen(tester, const BreakScreen(lookUp: false));
     expect(find.byKey(const ValueKey('break-place')), findsNothing);
     await _done(tester);
+  });
+
+
+  testWidgets('Glow scan: a glow goes up through you, each part named in turn', (tester) async {
+    await _pumpScreen(tester, const GlowScanScreen(beastie: _sly));
+    expect(find.text("Let's send a soft glow through you, from your feet to your head."), findsOneWidget);
+    expect(tester.widget<BeastieFigure>(find.byKey(const ValueKey('glow-beastie'))).touch, isNull);
+    await tester.pump(const Duration(milliseconds: 2600));
+    double? lastY;
+    for (final (_, words) in GlowScanScreen.parts) {
+      for (var i = 0; i < 14 && find.text(words).evaluate().isEmpty; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      expect(find.text(words), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 1500)); // the glow arrives
+      final figure = tester.widget<BeastieFigure>(find.byKey(const ValueKey('glow-beastie')));
+      expect(figure.touchLight, greaterThan(0), reason: words);
+      // (no feeling shown for the child)
+      expect(figure.feeling, isNull);
+      if (!words.contains('arms')) {
+        if (lastY != null) expect(figure.touch!.dy, lessThan(lastY), reason: '$words: going up');
+        lastY = figure.touch!.dy;
+      }
+    }
+    await _stepsOut(tester, 'All of you, glowing softly. Nice work.');
+    await _done(tester);
+    await tester.pump(const Duration(seconds: 3));
   });
 
 }

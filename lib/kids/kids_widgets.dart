@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'break_screen.dart';
 import 'kids_voice.dart';
 import 'dart:math' as math;
@@ -644,4 +645,23 @@ class BreakButton extends StatelessWidget {
           child: Text('Break', style: kidsPop(15, colour: KidsColours.ink)),
         ),
       );
+}
+
+/// An exercise's steps to come: timers cancelled when it closes (a child
+/// may leave part way).
+mixin KidsTimers<T extends StatefulWidget> on State<T> {
+  final _timers = <Timer>[];
+
+  /// [then], after [d], if still open.
+  void after(Duration d, VoidCallback then) => _timers.add(Timer(d, () {
+        if (mounted) then();
+      }));
+
+  @override
+  void dispose() {
+    for (final t in _timers) {
+      t.cancel();
+    }
+    super.dispose();
+  }
 }

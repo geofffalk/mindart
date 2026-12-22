@@ -34,6 +34,8 @@ SOURCES = [
     ('choose_beastie.dart', "words: chosen == null"),
     ('calm_screen.dart', 'String get _words =>'),
     ('break_screen.dart', 'String get _words =>'),
+    ('glow_screen.dart', 'static const parts ='),
+    ('glow_screen.dart', 'String get _words =>'),
 ]
 
 # a Dart string literal, single or double quoted (escapes kept simple)
@@ -45,7 +47,8 @@ def block(text, start):
     semi = text.index(';', i)
     if start.endswith('=>') and 'switch (' not in text[i:semi]:
         return text[i:semi]  # a one-line getter
-    ends = [e for e in (text.find('\n      };', i), text.find('\n  }\n', i), text.find('\n        return KidsStage', i)) if e > 0]
+    ends = [e for e in (text.find('\n      };', i), text.find('\n  }\n', i), text.find('\n        return KidsStage', i),
+                        text.find('\n  ];', i)) if e > 0]
     j = min(ends) if ends else len(text)
     if start.startswith('words:'):
         j = text.index('\n', i)

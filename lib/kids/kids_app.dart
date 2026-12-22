@@ -1,3 +1,4 @@
+import 'glow_screen.dart';
 import 'calm_screen.dart';
 import 'dart:convert';
 import 'dart:math' as math;
@@ -237,6 +238,13 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
         colour: const Color(0xFFB9E4DE),
         onTap: () => _open(ChooseBeastie(title: CalmPlaceScreen.title, exercise: (b) => CalmPlaceScreen(beastie: b))),
         picture: _beastie('bunny', Alignment.bottomCenter),
+      ),
+      _Card(
+        title: GlowScanScreen.title,
+        minutes: 2,
+        colour: const Color(0xFFFFE3A3),
+        onTap: () => _open(ChooseBeastie(title: GlowScanScreen.title, exercise: (b) => GlowScanScreen(beastie: b))),
+        picture: _beastie('squid', Alignment.bottomCenter),
       ),
       _Card(
         key: const ValueKey('my-book'),

@@ -31,13 +31,15 @@ Future<ui.Image?> drawForExercise(
   Feeling? feeling,
   /// Where the child felt it, kept with the page too.
   List<Scribble> scribbles = const [],
+  /// Which drawing of the session (Before and after: 1 and 2).
+  int drawingIndex = 1,
 }) async {
   final route = MaterialPageRoute<PaintResult>(
     builder: (_) => PaintScreen(
       meditationId: exerciseId,
       meditationTitle: exerciseTitle,
       sessionTime: session,
-      drawingIndex: 1,
+      drawingIndex: drawingIndex,
       drawingName: drawingName,
       level: DrawingLevel.basic,
       corner: corner,
