@@ -13,10 +13,10 @@ import 'kids_widgets.dart';
 /// Exercise 4, Balloon belly: five slow breaths with the beastie. Its body
 /// fills like a balloon on the in-breath (4 counts) and empties on the
 /// out-breath (5 counts), with the count shown big. No feeling is asked.
-/// Each breath brings more magic round it (stars, swirls, waves, Catherine
-/// wheels, bubbles: one more kind each breath, the earlier ones richer, in
-/// a different order every session), gathering into its tummy on the
-/// in-breath and streaming out on the out-breath.
+/// Each in-breath winds up a whirlwind round it that sweeps things up
+/// (little beasties on bicycles, a flying house, cows, cats, birds...: one
+/// more kind each breath, more of the others, in a different mix every
+/// session); each out-breath lets them fly off and drift away.
 class BalloonScreen extends StatefulWidget {
   final Beastie beastie;
   const BalloonScreen({super.key, required this.beastie});
@@ -45,13 +45,13 @@ class _BalloonScreenState extends State<BalloonScreen> with TickerProviderStateM
 
   /// This session's magic: its seed, and the order the kinds come in.
   int _seed = DateTime.now().microsecondsSinceEpoch & 0x7fffffff;
-  late List<BreathMagicKind> _order = shuffledMagic(_seed);
+  late List<Flyer> _order = shuffledFlyers(_seed);
 
   void _again() {
     _ritual.stepOut.value = 0;
     // a fresh order of magic for the new round
     _seed = (_seed * 1103515245 + 12345) & 0x7fffffff;
-    _order = shuffledMagic(_seed);
+    _order = shuffledFlyers(_seed);
     setState(() => _step = _Step.breathing);
     _clock.forward(from: 0);
   }
@@ -124,7 +124,7 @@ class _BalloonScreenState extends State<BalloonScreen> with TickerProviderStateM
                   beastieTummy(b) * k +
                   // (a little lower: the round of the tummy, clear of the face)
                   Offset(0, b.size.height * k * 0.06);
-              BreathMagicPainter magic(bool behind) => BreathMagicPainter(
+              WhirlwindPainter magic(bool behind) => WhirlwindPainter(
                     centre: tummy,
                     reach: b.size.height * k,
                     order: _order,

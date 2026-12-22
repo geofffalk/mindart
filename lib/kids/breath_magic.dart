@@ -4,27 +4,29 @@ import 'package:flutter/material.dart';
 
 import 'kids_widgets.dart' show kidsPens;
 
-/// Balloon belly's magic: each breath brings one more kind, and every kind
-/// already there grows richer, so the fifth breath is the fullest. The
-/// kinds come in a different order each session. On the in-breath they
-/// gather into the beastie's tummy; on the out-breath they stream back out
-/// and fade. In every pen's colour (and gold), so none stands for a feeling.
-enum BreathMagicKind { stars, swirls, waves, wheels, bubbles }
+/// Balloon belly's whirlwind. On each in-breath a funnel of wind winds up
+/// round the beastie and sweeps things up into it, circling and tumbling,
+/// in front of the beastie and behind it; on the out-breath the wind lets
+/// go and everything flies out and up, slows and drifts away. Each breath
+/// brings a new kind of flyer and more of those already there, so the
+/// fifth breath is the fullest. Which flyers, in what order, and their
+/// colours change every session. Drawn in code, in the pens' colours (no
+/// colour stands for a feeling).
+enum Flyer { cyclists, houses, cows, cats, birds, sheep, umbrellas, trees, fish }
 
-/// The kinds in this session's order.
-List<BreathMagicKind> shuffledMagic(int seed) => [...BreathMagicKind.values]..shuffle(math.Random(seed));
+/// The flyers in this session's order (five of them, one per breath).
+List<Flyer> shuffledFlyers(int seed) => ([...Flyer.values]..shuffle(math.Random(seed))).take(5).toList();
 
 const _gold = Color(0xFFFFD86B);
+const _ink = Color(0xFF2A2433);
 
-/// Paints the magic round [centre] (the tummy), for breath [breath] (0..),
-/// breathing in or out, [t] of the way through it (0..1), at [seconds] into
-/// the exercise. [behind]: the kinds drawn behind the beastie (waves,
-/// swirls), else those in front (stars, wheels, bubbles).
-class BreathMagicPainter extends CustomPainter {
+/// Paints the whirlwind round the beastie: [centre] is the middle of its
+/// body, [reach] its height on screen. [behind]: the half of the funnel
+/// (and the flyers) behind the beastie, else the half in front.
+class WhirlwindPainter extends CustomPainter {
   final Offset centre;
-  /// Size of the beastie on screen (its height), for the reach of the magic.
   final double reach;
-  final List<BreathMagicKind> order;
+  final List<Flyer> order;
   final int breath;
   final bool inward;
   final double t;
@@ -32,7 +34,7 @@ class BreathMagicPainter extends CustomPainter {
   final bool behind;
   final int seed;
 
-  BreathMagicPainter({
+  WhirlwindPainter({
     required this.centre,
     required this.reach,
     required this.order,
@@ -44,195 +46,366 @@ class BreathMagicPainter extends CustomPainter {
     required this.seed,
   });
 
-  static bool isBehind(BreathMagicKind k) => k == BreathMagicKind.waves || k == BreathMagicKind.swirls;
+  /// How hard the wind blows: winding up through the in-breath, still
+  /// strong as the out-breath begins, then dying away.
+  double get _wind => inward ? 0.35 + 0.65 * Curves.easeIn.transform(t) : 1 - Curves.easeIn.transform(t);
 
-  /// How far in the magic is: 0 far out, 1 gathered in the tummy (the
-  /// in-breath gathers, the out-breath lets it go again).
-  double get _gather => inward ? Curves.easeInOut.transform(t) : 1 - Curves.easeOut.transform(t);
+  /// How far the flyers have been flung out (the out-breath).
+  double get _fling => inward ? 0 : Curves.easeOut.transform(t);
 
-  /// How visible: fading in at the start of the in-breath, out at the end
-  /// of the out-breath.
-  double get _alpha => inward ? math.min(1, t * 3) : math.min(1, (1 - t) * 1.6);
+  /// How visible: swept in during the in-breath, gone by its end.
+  double get _alpha => inward ? math.min(1, t * 2.5) : 1 - Curves.easeIn.transform(t);
 
-  Color _colour(int i) => i % 3 == 0 ? _gold : kidsPens[i % kidsPens.length];
+  // The funnel: narrow by the feet, wide above the head.
+  double get _base => centre.dy + reach * 0.42;
+  double get _height => reach * 1.05;
+  double _radius(double h) => reach * (0.2 + 0.45 * h);
 
-  /// Things melt into the tummy as they reach it (nothing piles up over the
-  /// beastie's face).
-  double _melt(Offset p) {
-    final d = (p - centre).distance / reach;
-    return ((d - 0.05) / 0.13).clamp(0.0, 1.0);
-  }
+  Color _colour(int i) => i % 4 == 0 ? _gold : kidsPens[(i * 3) % kidsPens.length];
 
   @override
   void paint(Canvas canvas, Size size) {
+    _funnel(canvas);
     final shown = math.min(breath + 1, order.length);
+    // everything this breath, nearest last
+    final flyers = <(double depth, VoidCallback draw)>[];
     for (var layer = 0; layer < shown; layer++) {
       final kind = order[layer];
-      if (isBehind(kind) != behind) continue;
-      // a kind grows richer with each breath after the one that brought it
-      final rich = 1 + (breath - layer);
-      final rnd = math.Random(seed * 31 + kind.index * 7 + layer);
-      switch (kind) {
-        case BreathMagicKind.stars:
-          _stars(canvas, rich, rnd);
-        case BreathMagicKind.swirls:
-          _swirls(canvas, rich, rnd);
-        case BreathMagicKind.waves:
-          _waves(canvas, rich, rnd);
-        case BreathMagicKind.wheels:
-          _wheels(canvas, rich, rnd);
-        case BreathMagicKind.bubbles:
-          _bubbles(canvas, rich, rnd);
+      final count = math.min(2 + (breath - layer), 5) * (kind == Flyer.birds ? 2 : 1);
+      for (var j = 0; j < count; j++) {
+        final rnd = math.Random(seed * 131 + layer * 17 + j * 7 + kind.index);
+        final turn0 = rnd.nextDouble() * 2 * math.pi;
+        final h = 0.12 + rnd.nextDouble() * 0.78;
+        final speed = 0.5 + rnd.nextDouble() * 0.5;
+        final s = reach * (0.11 + rnd.nextDouble() * 0.04) * (kind == Flyer.houses ? 1.3 : 1);
+        final colour = _colour(layer * 5 + j);
+        final spin = (rnd.nextDouble() - 0.5) * 2;
+        // round the funnel, faster as the wind rises
+        final a = turn0 + seconds * speed * (0.6 + 1.8 * _wind);
+        final depth = math.sin(a); // > 0: in front of the beastie
+        if ((depth < 0) != behind) continue;
+        final out = 1 + _fling * (0.6 + 0.5 * rnd.nextDouble());
+        final at = Offset(
+          centre.dx + math.cos(a) * _radius(h) * out,
+          _base - h * _height + depth * reach * 0.06 - _fling * reach * (0.15 + 0.2 * rnd.nextDouble()),
+        );
+        final scale = 0.8 + 0.25 * depth;
+        // tumbling (houses and cows roll slowly; cyclists stay upright-ish)
+        final tumble = kind == Flyer.cyclists ? math.sin(seconds * 2 + j) * 0.25 : seconds * spin * (0.5 + _wind);
+        final facing = math.cos(a + math.pi / 2) >= 0 ? 1.0 : -1.0; // the way it's going
+        // crossing in front of the beastie's face: see-through, so the face
+        // always shows
+        final overFace = depth > 0 && (at.dx - centre.dx).abs() < reach * 0.3 && at.dy < centre.dy + reach * 0.02;
+        final seen = _alpha * (overFace ? 0.4 : 1);
+        flyers.add((
+          depth,
+          () {
+            canvas.save();
+            canvas.translate(at.dx, at.dy);
+            canvas.rotate(tumble);
+            canvas.scale(scale * facing, scale);
+            canvas.saveLayer(null, Paint()..color = Colors.white.withValues(alpha: seen));
+            _draw(canvas, kind, s, colour, j);
+            canvas.restore();
+            canvas.restore();
+          }
+        ));
       }
+    }
+    flyers.sort((x, y) => x.$1.compareTo(y.$1));
+    for (final f in flyers) {
+      f.$2();
     }
   }
 
-  // Stars spiralling in to the tummy (as when becoming), and out again.
-  void _stars(Canvas canvas, int rich, math.Random rnd) {
-    final n = 10 + rich * 5;
-    final g = _gather;
-    for (var i = 0; i < n; i++) {
-      final angle = rnd.nextDouble() * 2 * math.pi;
-      final far = reach * (0.45 + rnd.nextDouble() * 0.5);
-      final r = reach * (0.012 + rnd.nextDouble() * 0.014) * (1 + 0.15 * rich);
-      final twist = (1 - g) * (1.6 + rnd.nextDouble());
-      final a = angle + twist + seconds * 0.15;
-      final d = far * (1 - g) + reach * 0.05 * g;
-      final twinkle = 0.75 + 0.25 * math.sin(seconds * 5 + i);
-      final at = centre + Offset(math.cos(a), math.sin(a)) * d;
-      _star(canvas, at, r * twinkle, seconds + i, _colour(i).withValues(alpha: _alpha * _melt(at)));
-    }
-  }
-
-  // Ribbons of colour winding into the tummy, unwinding out again.
-  void _swirls(Canvas canvas, int rich, math.Random rnd) {
-    final arms = 2 + (rich + 1) ~/ 2;
-    final g = _gather;
-    final turnOffset = rnd.nextDouble() * 2 * math.pi;
-    for (var arm = 0; arm < arms; arm++) {
-      final path = Path();
-      final start = turnOffset + arm * 2 * math.pi / arms + seconds * 0.35;
-      const steps = 60;
-      for (var s = 0; s <= steps; s++) {
-        final f = s / steps; // along the arm, from the tummy outward
-        final radius = reach * (0.14 + f * (0.5 - 0.22 * g));
-        final a = start + f * (2.2 + 1.8 * g);
-        final p = centre + Offset(math.cos(a), math.sin(a)) * radius;
-        s == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
-      }
-      final c = _colour(arm + 1);
+  /// The wind: streaks round the funnel, more as the breaths go on.
+  void _funnel(Canvas canvas) {
+    if (behind) {
+      // the body of the whirlwind: a soft cone, narrow at the feet
+      final spread = 1 + _fling * 0.5;
+      final bottom = _radius(0) * spread, top = _radius(1) * spread;
+      final cone = Path()
+        ..moveTo(centre.dx - bottom, _base)
+        ..quadraticBezierTo(centre.dx - bottom * 1.2, _base - _height * 0.5, centre.dx - top, _base - _height)
+        ..lineTo(centre.dx + top, _base - _height)
+        ..quadraticBezierTo(centre.dx + bottom * 1.2, _base - _height * 0.5, centre.dx + bottom, _base)
+        ..close();
       canvas.drawPath(
-          path,
+          cone,
           Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeCap = StrokeCap.round
-            ..strokeWidth = reach * (0.008 + 0.002 * rich)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4)
-            ..color = c.withValues(alpha: 0.4 * _alpha));
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18)
+            ..shader = LinearGradient(
+              begin: Alignment.bottomCenter,
+              end: Alignment.topCenter,
+              colors: [
+                const Color(0xFF9DB2D6).withValues(alpha: 0.35 * _alpha * _wind),
+                const Color(0xFFB9C8E6).withValues(alpha: 0.12 * _alpha * _wind),
+              ],
+            ).createShader(Rect.fromLTRB(centre.dx - top, _base - _height, centre.dx + top, _base)));
     }
-  }
-
-  // Wavy rings: closing in on the tummy as it fills, rippling out as it empties.
-  void _waves(Canvas canvas, int rich, math.Random rnd) {
-    final rings = 1 + (rich + 1) ~/ 2;
-    final wobble = 3 + rnd.nextInt(3);
+    final rings = 7 + breath * 2;
     for (var i = 0; i < rings; i++) {
-      final f = ((i / rings) + (inward ? -t : t) * 0.5) % 1.0; // travelling
-      final radius = reach * (0.16 + 0.5 * (inward ? 1 - f : f));
-      final path = Path();
-      const steps = 72;
-      for (var s = 0; s <= steps; s++) {
-        final a = s / steps * 2 * math.pi;
-        final rr = radius * (1 + 0.025 * math.sin(a * wobble + seconds * 1.2 + i));
-        final p = centre + Offset(math.cos(a), math.sin(a)) * rr;
-        s == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
-      }
-      path.close();
-      final fade = math.sin(math.pi * f);
-      canvas.drawPath(
-          path,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = reach * 0.006
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3)
-            ..color = _colour(i + 2).withValues(alpha: 0.45 * fade * _alpha));
-    }
-  }
-
-  // Catherine wheels round the beastie: spinning faster as the breath
-  // fills, throwing sparks as it's let out.
-  void _wheels(Canvas canvas, int rich, math.Random rnd) {
-    final wheels = math.min(2 + rich ~/ 2, 5);
-    final g = _gather;
-    // round the sides and below (never over the face)
-    const places = [Offset(-0.42, 0.05), Offset(0.42, 0.05), Offset(-0.3, 0.32), Offset(0.3, 0.32), Offset(0, 0.42)];
-    for (var w = 0; w < wheels; w++) {
-      final at = centre + places[w] * reach + Offset(rnd.nextDouble() - 0.5, rnd.nextDouble() - 0.5) * reach * 0.04;
-      final size = reach * (0.075 + 0.008 * rich);
-      final spin = seconds * (2 + 4 * g) * (w.isEven ? 1 : -1);
-      const spokes = 6;
-      for (var s = 0; s < spokes; s++) {
-        final c = _colour(w + s);
-        for (var k = 0; k < 6; k++) {
-          // each spoke a curl of sparks
-          final a = spin + s * 2 * math.pi / spokes + k * 0.22;
-          final d = size * (0.25 + k * 0.15);
-          canvas.drawCircle(at + Offset(math.cos(a), math.sin(a)) * d, size * (0.09 - k * 0.01),
-              Paint()..color = c.withValues(alpha: _alpha * (1 - k / 7)));
-        }
-      }
-      // sparks flying off on the out-breath
-      if (!inward) {
-        for (var k = 0; k < 4 + rich * 2; k++) {
-          final a = spin * 0.3 + k * 1.3;
-          final d = size * (1 + 2.5 * t);
-          canvas.drawCircle(at + Offset(math.cos(a), math.sin(a)) * d, size * 0.05,
-              Paint()..color = _colour(k).withValues(alpha: (1 - t) * 0.9));
-        }
+      final h = (i + 0.5) / rings;
+      final r = _radius(h) * (1 + _fling * 0.8);
+      final y = _base - h * _height;
+      final rect = Rect.fromCenter(center: Offset(centre.dx, y), width: r * 2, height: r * 0.32);
+      final start = seconds * (1.2 + 2.5 * _wind) * (i.isEven ? 1 : 1.15) + i;
+      // each streak a part of its ring; the front half drawn in front
+      final sweep = 1.2 + 0.6 * math.sin(i * 1.7);
+      for (var k = 0; k < 2; k++) {
+        final a = start + k * math.pi;
+        final mid = math.sin(a + sweep / 2);
+        if ((mid < 0) != behind) continue;
+        canvas.drawArc(
+            rect,
+            a,
+            sweep,
+            false,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeCap = StrokeCap.round
+              ..strokeWidth = reach * (0.009 + 0.008 * _wind)
+              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3)
+              ..color = const Color(0xFF7C93BC).withValues(alpha: 0.6 * _alpha * (0.4 + 0.6 * _wind)));
       }
     }
   }
 
-  // Bubbles rising to the tummy, then floating up and away.
-  void _bubbles(Canvas canvas, int rich, math.Random rnd) {
-    final n = 6 + rich * 3;
-    final g = _gather;
-    for (var i = 0; i < n; i++) {
-      // each comes in from its own way (mostly from below) and leaves
-      // upwards, drifting
-      final from = math.pi * (0.15 + 0.7 * rnd.nextDouble()); // below
-      final to = -math.pi * (0.1 + 0.8 * rnd.nextDouble()); // above
-      final far = reach * (0.35 + rnd.nextDouble() * 0.25);
-      final r = reach * (0.015 + rnd.nextDouble() * 0.025);
-      final sway = Offset(math.sin(seconds * 1.3 + i) * reach * 0.02, 0);
-      final a = inward ? from : to;
-      final p = centre + Offset(math.cos(a), math.sin(a)) * far * (1 - g) + sway;
-      final melt = _melt(p);
-      final c = _colour(i);
-      canvas.drawCircle(
-          p,
-          r,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = math.max(1.2, r * 0.18)
-            ..color = c.withValues(alpha: 0.8 * _alpha * melt));
-      canvas.drawCircle(p + Offset(-r * 0.35, -r * 0.35), r * 0.22,
-          Paint()..color = Colors.white.withValues(alpha: 0.8 * _alpha * melt));
+  void _draw(Canvas c, Flyer kind, double s, Color colour, int j) {
+    switch (kind) {
+      case Flyer.cyclists:
+        _cyclist(c, s, colour);
+      case Flyer.houses:
+        _house(c, s, colour);
+      case Flyer.cows:
+        _cow(c, s);
+      case Flyer.cats:
+        _cat(c, s, colour);
+      case Flyer.birds:
+        _bird(c, s, colour, j);
+      case Flyer.sheep:
+        _sheep(c, s);
+      case Flyer.umbrellas:
+        _umbrella(c, s, colour);
+      case Flyer.trees:
+        _tree(c, s);
+      case Flyer.fish:
+        _fish(c, s, colour);
     }
   }
 
-  static void _star(Canvas canvas, Offset at, double r, double turn, Color colour) {
-    final path = Path();
-    for (var k = 0; k < 10; k++) {
-      final a = turn + k * math.pi / 5 - math.pi / 2;
-      final d = k.isEven ? r : r * 0.45;
-      final p = at + Offset(math.cos(a), math.sin(a)) * d;
-      k == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
+  Paint _fill(Color c) => Paint()..color = c;
+  Paint _line(Color c, double w) => Paint()
+    ..color = c
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = w
+    ..strokeCap = StrokeCap.round;
+
+  void _eyes(Canvas c, Offset at, double r, {bool two = true}) {
+    for (final dx in two ? [-r * 1.1, r * 1.1] : [0.0]) {
+      c.drawCircle(at + Offset(dx, 0), r, _fill(Colors.white));
+      c.drawCircle(at + Offset(dx + r * 0.3, r * 0.1), r * 0.5, _fill(_ink));
     }
-    path.close();
-    canvas.drawPath(path, Paint()..color = colour);
+  }
+
+  // A little beastie pedalling a bicycle, wheels turning.
+  void _cyclist(Canvas c, double s, Color colour) {
+    final w = s * 0.32;
+    final back = Offset(-s * 0.55, s * 0.45), front = Offset(s * 0.55, s * 0.45);
+    final spokeTurn = seconds * 8;
+    for (final wheel in [back, front]) {
+      c.drawCircle(wheel, w, _line(_ink, s * 0.07));
+      for (var k = 0; k < 3; k++) {
+        final a = spokeTurn + k * math.pi / 3;
+        c.drawLine(wheel - Offset(math.cos(a), math.sin(a)) * w, wheel + Offset(math.cos(a), math.sin(a)) * w,
+            _line(_ink.withValues(alpha: 0.6), s * 0.025));
+      }
+    }
+    final seat = Offset(-s * 0.15, s * 0.05);
+    final bars = Offset(s * 0.4, -s * 0.05);
+    c.drawPath(
+        Path()
+          ..moveTo(back.dx, back.dy)
+          ..lineTo(seat.dx, seat.dy)
+          ..lineTo(bars.dx, bars.dy)
+          ..lineTo(front.dx, front.dy)
+          ..moveTo(seat.dx, seat.dy)
+          ..lineTo(0, s * 0.45)
+          ..lineTo(back.dx, back.dy),
+        _line(colour.withValues(alpha: 1), s * 0.07));
+    // the rider: a round furry beastie with horns, legs going round
+    final body = Offset(-s * 0.08, -s * 0.38);
+    final pedal = Offset(0, s * 0.45) + Offset(math.cos(seconds * 8), math.sin(seconds * 8)) * s * 0.14;
+    c.drawLine(body + Offset(0, s * 0.2), pedal, _line(_ink, s * 0.07));
+    c.drawLine(body + Offset(s * 0.1, 0), bars, _line(_ink, s * 0.06));
+    for (final dx in [-0.18, 0.12]) {
+      c.drawPath(
+          Path()
+            ..moveTo(body.dx + dx * s, body.dy - s * 0.25)
+            ..lineTo(body.dx + (dx + 0.05) * s, body.dy - s * 0.45)
+            ..lineTo(body.dx + (dx + 0.1) * s, body.dy - s * 0.22),
+          _fill(colour));
+    }
+    c.drawCircle(body, s * 0.32, _fill(colour));
+    _eyes(c, body + Offset(s * 0.06, -s * 0.06), s * 0.08);
+    c.drawArc(Rect.fromCircle(center: body + Offset(s * 0.06, s * 0.08), radius: s * 0.1), 0.3, 2.5, false,
+        _line(_ink, s * 0.04));
+  }
+
+  // A house, chimney smoking, window lit.
+  void _house(Canvas c, double s, Color colour) {
+    final wall = Rect.fromCenter(center: Offset(0, s * 0.15), width: s * 1.0, height: s * 0.8);
+    c.drawRect(Rect.fromLTWH(s * 0.18, -s * 0.55, s * 0.16, s * 0.35), _fill(const Color(0xFF8A5A44)));
+    for (var k = 0; k < 3; k++) {
+      final p = (seconds * 0.8 + k / 3) % 1;
+      c.drawCircle(Offset(s * 0.26 + p * s * 0.3, -s * 0.6 - p * s * 0.5), s * (0.07 + 0.08 * p),
+          _fill(Colors.white.withValues(alpha: 0.7 * (1 - p))));
+    }
+    c.drawRect(wall, _fill(colour));
+    c.drawPath(
+        Path()
+          ..moveTo(-s * 0.62, -s * 0.25)
+          ..lineTo(0, -s * 0.72)
+          ..lineTo(s * 0.62, -s * 0.25)
+          ..close(),
+        _fill(const Color(0xFFB4483C)));
+    c.drawRect(Rect.fromLTWH(-s * 0.36, -s * 0.05, s * 0.26, s * 0.24), _fill(_gold));
+    c.drawRect(Rect.fromLTWH(s * 0.08, s * 0.12, s * 0.24, s * 0.43), _fill(const Color(0xFF6B4A3A)));
+    c.drawRect(wall, _line(_ink.withValues(alpha: 0.5), s * 0.03));
+  }
+
+  // A cow, a bit surprised.
+  void _cow(Canvas c, double s) {
+    final legs = _line(_ink, s * 0.08);
+    for (final x in [-0.35, -0.15, 0.2, 0.38]) {
+      c.drawLine(Offset(x * s, s * 0.15), Offset(x * s + math.sin(seconds * 4 + x * 9) * s * 0.08, s * 0.5), legs);
+    }
+    final body = Rect.fromCenter(center: Offset.zero, width: s * 1.15, height: s * 0.62);
+    c.drawOval(body, _fill(Colors.white));
+    c.drawOval(Rect.fromCenter(center: Offset(-s * 0.2, -s * 0.05), width: s * 0.3, height: s * 0.22), _fill(_ink));
+    c.drawOval(Rect.fromCenter(center: Offset(s * 0.18, s * 0.1), width: s * 0.22, height: s * 0.16), _fill(_ink));
+    c.drawOval(body, _line(_ink.withValues(alpha: 0.4), s * 0.03));
+    final head = Offset(s * 0.62, -s * 0.22);
+    c.drawLine(head + Offset(-s * 0.08, -s * 0.18), head + Offset(-s * 0.16, -s * 0.32), _line(_gold, s * 0.06));
+    c.drawLine(head + Offset(s * 0.1, -s * 0.18), head + Offset(s * 0.18, -s * 0.32), _line(_gold, s * 0.06));
+    c.drawOval(Rect.fromCenter(center: head, width: s * 0.42, height: s * 0.4), _fill(Colors.white));
+    c.drawOval(Rect.fromCenter(center: head + Offset(s * 0.05, s * 0.13), width: s * 0.3, height: s * 0.18),
+        _fill(const Color(0xFFFFB3C1)));
+    _eyes(c, head + Offset(0, -s * 0.05), s * 0.06);
+  }
+
+  // A cat, tail streaming.
+  void _cat(Canvas c, double s, Color colour) {
+    final tail = Path()
+      ..moveTo(-s * 0.45, 0)
+      ..quadraticBezierTo(-s * 0.85, -s * 0.2 + math.sin(seconds * 5) * s * 0.15, -s * 0.7, -s * 0.55);
+    c.drawPath(tail, _line(colour, s * 0.12));
+    c.drawOval(Rect.fromCenter(center: Offset.zero, width: s * 0.95, height: s * 0.5), _fill(colour));
+    for (final x in [-0.3, -0.1, 0.15, 0.32]) {
+      c.drawLine(Offset(x * s, s * 0.15), Offset((x + 0.1) * s, s * 0.42), _line(colour, s * 0.1));
+    }
+    final head = Offset(s * 0.48, -s * 0.22);
+    for (final dx in [-0.15, 0.12]) {
+      c.drawPath(
+          Path()
+            ..moveTo(head.dx + dx * s, head.dy - s * 0.1)
+            ..lineTo(head.dx + (dx + 0.05) * s, head.dy - s * 0.38)
+            ..lineTo(head.dx + (dx + 0.15) * s, head.dy - s * 0.12),
+          _fill(colour));
+    }
+    c.drawCircle(head, s * 0.24, _fill(colour));
+    _eyes(c, head + Offset(s * 0.02, -s * 0.02), s * 0.06);
+    for (final dy in [-0.02, 0.05]) {
+      c.drawLine(head + Offset(s * 0.12, s * (0.08 + dy)), head + Offset(s * 0.38, s * (0.05 + dy * 2)),
+          _line(_ink.withValues(alpha: 0.6), s * 0.02));
+    }
+  }
+
+  // Birds, wings flapping.
+  void _bird(Canvas c, double s, Color colour, int j) {
+    final flap = math.sin(seconds * 9 + j) * 0.5;
+    final wing = Path()
+      ..moveTo(-s * 0.45, -s * 0.1 - flap * s * 0.4)
+      ..quadraticBezierTo(-s * 0.2, -s * 0.25, 0, 0)
+      ..quadraticBezierTo(s * 0.2, -s * 0.25, s * 0.45, -s * 0.1 - flap * s * 0.4);
+    c.drawOval(Rect.fromCenter(center: const Offset(0, 0), width: s * 0.38, height: s * 0.22), _fill(colour));
+    c.drawPath(wing, _line(colour, s * 0.1));
+    c.drawPath(
+        Path()
+          ..moveTo(s * 0.2, -s * 0.03)
+          ..lineTo(s * 0.33, s * 0.02)
+          ..lineTo(s * 0.2, s * 0.06)
+          ..close(),
+        _fill(const Color(0xFFFF9F1C)));
+    c.drawCircle(Offset(s * 0.1, -s * 0.04), s * 0.035, _fill(_ink));
+  }
+
+  // A fluffy sheep.
+  void _sheep(Canvas c, double s) {
+    for (final x in [-0.3, -0.1, 0.15, 0.3]) {
+      c.drawLine(Offset(x * s, s * 0.2), Offset(x * s, s * 0.45), _line(_ink, s * 0.07));
+    }
+    for (var k = 0; k < 7; k++) {
+      final a = k / 7 * 2 * math.pi;
+      c.drawCircle(Offset(math.cos(a) * s * 0.32, math.sin(a) * s * 0.18), s * 0.2, _fill(Colors.white));
+    }
+    c.drawCircle(Offset.zero, s * 0.28, _fill(Colors.white));
+    final head = Offset(s * 0.48, -s * 0.08);
+    c.drawOval(Rect.fromCenter(center: head, width: s * 0.3, height: s * 0.36), _fill(_ink));
+    c.drawCircle(head + Offset(s * 0.04, -s * 0.04), s * 0.04, _fill(Colors.white));
+  }
+
+  // An umbrella, blown inside out now and then.
+  void _umbrella(Canvas c, double s, Color colour) {
+    final flip = math.max(0.0, math.sin(seconds * 1.7)) * 0.6;
+    final top = Path()..moveTo(-s * 0.55, 0);
+    for (var k = 0; k < 4; k++) {
+      final x0 = -s * 0.55 + k * s * 0.275;
+      top.quadraticBezierTo(x0 + s * 0.14, -s * 0.12 + flip * s * 0.5, x0 + s * 0.275, 0);
+    }
+    final canopy = Path()
+      ..moveTo(-s * 0.55, 0)
+      ..quadraticBezierTo(0, -s * (0.7 - flip * 1.3), s * 0.55, 0)
+      ..close();
+    c.drawPath(canopy, _fill(colour));
+    c.drawPath(top, _line(colour, s * 0.05));
+    c.drawPath(
+        Path()
+          ..moveTo(0, -s * 0.1)
+          ..lineTo(0, s * 0.45)
+          ..arcToPoint(Offset(s * 0.16, s * 0.45), radius: Radius.circular(s * 0.08), clockwise: false),
+        _line(_ink, s * 0.05));
+  }
+
+  // A little tree, roots and all.
+  void _tree(Canvas c, double s) {
+    c.drawRect(Rect.fromCenter(center: Offset(0, s * 0.25), width: s * 0.16, height: s * 0.5), _fill(const Color(0xFF8A5A44)));
+    for (var k = 0; k < 3; k++) {
+      final dx = -0.15 + k * 0.15;
+      c.drawLine(Offset(0, s * 0.48), Offset(dx * s * 1.5, s * 0.6), _line(const Color(0xFF8A5A44), s * 0.04));
+    }
+    const greens = [Color(0xFF3DDC84), Color(0xFF2FB36A), Color(0xFF5FE39A)];
+    for (final (k, o) in const [Offset(-0.2, -0.15), Offset(0.2, -0.15), Offset(0, -0.38), Offset(0, -0.05)].indexed) {
+      c.drawCircle(o * s, s * 0.26, _fill(greens[k % 3]));
+    }
+  }
+
+  // A fish, swimming through the air.
+  void _fish(Canvas c, double s, Color colour) {
+    final wag = math.sin(seconds * 8) * s * 0.12;
+    c.drawPath(
+        Path()
+          ..moveTo(-s * 0.3, 0)
+          ..lineTo(-s * 0.6, -s * 0.22 + wag)
+          ..lineTo(-s * 0.6, s * 0.22 + wag)
+          ..close(),
+        _fill(colour));
+    c.drawOval(Rect.fromCenter(center: Offset.zero, width: s * 0.8, height: s * 0.45), _fill(colour));
+    c.drawArc(Rect.fromCenter(center: Offset(-s * 0.05, 0), width: s * 0.3, height: s * 0.35), -1.2, 2.4, false,
+        _line(Colors.white.withValues(alpha: 0.6), s * 0.03));
+    _eyes(c, Offset(s * 0.2, -s * 0.05), s * 0.06, two: false);
   }
 
   @override
-  bool shouldRepaint(BreathMagicPainter old) => true;
+  bool shouldRepaint(WhirlwindPainter old) => true;
 }
