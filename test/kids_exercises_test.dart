@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mindart_flutter/kids/kids_voice.dart';
 import 'package:mindart_flutter/config/flavor.dart';
 import 'package:mindart_flutter/kids/balloon_screen.dart';
 import 'package:mindart_flutter/kids/checkin_screen.dart';
@@ -68,6 +69,17 @@ Future<void> _stepsOut(WidgetTester tester, String lastWords) async {
 }
 
 void main() {
+  // every line said has its spoken clip (tool/kids_lines.py lists them)
+  final said = <String>{};
+  setUpAll(() => KidsVoice.debugSaid = said.add);
+  tearDownAll(() {
+    KidsVoice.debugSaid = null;
+    final listed = (jsonDecode(File(KidsVoice.listAsset).readAsStringSync()) as Map).keys.toSet();
+    final missing = said.where((l) => !listed.contains(l.trim())).toList();
+    expect(missing, isEmpty, reason: 'lines with no clip: re-run tool/kids_lines.py and gen_tts_audio.py kids');
+    expect(said, isNotEmpty);
+  });
+
   testWidgets('Where does it live: up to three feelings, each asked once, each scribbled by the child', (tester) async {
     await _pumpScreen(tester, const WhereScreen(beastie: _grit));
     expect(find.text('Pick a feeling you have today.'), findsOneWidget);

@@ -139,6 +139,10 @@ class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin
 
   String get _it => _called.isEmpty ? 'your worry monster' : _called;
 
+  /// The words as said: a name the child gave can't be recorded ahead, so
+  /// the voice says "your worry monster" there.
+  String get _said => _called.isEmpty ? _words : _words.replaceAll(_called, 'your worry monster');
+
   // The words, all in one place (to be voiced).
   String get _words => switch (_step) {
         _Step.start => 'Is something worrying you? Draw it as its own monster.',
@@ -154,6 +158,7 @@ class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin
     return AnimatedBuilder(
       animation: _breath,
       builder: (context, _) => KidsStage(
+        say: _said,
         title: WorryScreen.title,
         words: _words,
         controlsKey: _step,

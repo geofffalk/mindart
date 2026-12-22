@@ -1,8 +1,11 @@
 // Inner Beasties' check-in: feeling to face (kept while scribbling),
 // felt-tip scribbles placed by the child (nothing placed, coloured or named
 // for them), the feeling asked only once, then drawing it.
+import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mindart_flutter/kids/kids_voice.dart';
 import 'package:mindart_flutter/config/flavor.dart';
 import 'package:mindart_flutter/kids/beastie.dart';
 import 'package:mindart_flutter/kids/checkin_screen.dart';
@@ -15,6 +18,17 @@ import 'support/fonts.dart';
 Widget _checkIn(Beastie b) => CheckInScreen(beastie: b);
 
 void main() {
+  // every line said has its spoken clip (tool/kids_lines.py lists them)
+  final said = <String>{};
+  setUpAll(() => KidsVoice.debugSaid = said.add);
+  tearDownAll(() {
+    KidsVoice.debugSaid = null;
+    final listed = (jsonDecode(File(KidsVoice.listAsset).readAsStringSync()) as Map).keys.toSet();
+    final missing = said.where((l) => !listed.contains(l.trim())).toList();
+    expect(missing, isEmpty, reason: 'lines with no clip: re-run tool/kids_lines.py and gen_tts_audio.py kids');
+    expect(said, isNotEmpty);
+  });
+
   tearDown(() => Flavor.debugOverride = null);
 
   test('the kids flavour is its own app', () {

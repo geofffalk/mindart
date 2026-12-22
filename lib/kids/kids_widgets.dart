@@ -1,3 +1,4 @@
+import 'kids_voice.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -58,7 +59,12 @@ class KidsStage extends StatelessWidget {
     this.resizeForKeyboard = false,
     this.wiggle = 0,
     this.overlay,
+    this.say,
   });
+
+  /// What the voice says, when it isn't [words] as shown (a worry the child
+  /// named is said as "your worry monster": a name can't be recorded ahead).
+  final String? say;
 
   /// Over the stage, touching it first (becoming the beastie's print).
   final Widget? overlay;
@@ -96,6 +102,10 @@ class KidsStage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return _Speaker(line: say ?? words, child: _page(context));
+  }
+
+  Widget _page(BuildContext context) {
     return Scaffold(
       resizeToAvoidBottomInset: resizeForKeyboard,
       body: SafeArea(
@@ -573,4 +583,37 @@ class KidsLink extends StatelessWidget {
         onPressed: onTap,
         child: Text(label, style: kidsBody(17, colour: KidsColours.soft, weight: FontWeight.w700)),
       );
+}
+
+/// Says its [line] whenever it changes (and stops when it goes).
+class _Speaker extends StatefulWidget {
+  final String line;
+  final Widget child;
+  const _Speaker({required this.line, required this.child});
+
+  @override
+  State<_Speaker> createState() => _SpeakerState();
+}
+
+class _SpeakerState extends State<_Speaker> {
+  @override
+  void initState() {
+    super.initState();
+    KidsVoice.say(widget.line);
+  }
+
+  @override
+  void didUpdateWidget(_Speaker old) {
+    super.didUpdateWidget(old);
+    if (old.line != widget.line) KidsVoice.say(widget.line);
+  }
+
+  @override
+  void dispose() {
+    KidsVoice.hush();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

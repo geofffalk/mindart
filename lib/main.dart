@@ -8,6 +8,7 @@ import 'screens/home_screen.dart';
 import 'services/meditation_service.dart';
 import 'services/audio_recording_service.dart';
 import 'services/settings_service.dart';
+import 'kids/kids_voice.dart';
 import 'kids/kids_app.dart';
 import 'services/ai_enhance_service.dart';
 import 'services/purchases_service.dart';
@@ -40,6 +41,7 @@ void main() async {
   // Inner Beasties is an app of its own: its own home, nothing else starts
   if (Flavor.isKids) {
     await SettingsService().init();
+    await KidsVoice.prepare(); // its spoken lines
     runApp(const KidsApp());
     return;
   }

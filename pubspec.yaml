@@ -91,6 +91,9 @@ flutter:
     - path: assets/kids/paper/
       flavors:
         - kids
+    - path: assets/kids/voice/
+      flavors:
+        - kids
     - path: assets/kids/maker/
       flavors:
         - kids
