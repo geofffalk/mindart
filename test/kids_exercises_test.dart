@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 import 'package:mindart_flutter/kids/calm_screen.dart';
 import 'package:mindart_flutter/kids/break_screen.dart';
 import 'package:mindart_flutter/kids/glow_screen.dart';
+import 'package:mindart_flutter/kids/squeeze_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindart_flutter/kids/kids_voice.dart';
@@ -250,6 +251,7 @@ void main() {
       ChooseBeastie(title: 'x', cast: const [_grit, _sly], exercise: (_) => const SizedBox()),
       const CalmPlaceScreen(beastie: _grit),
       const GlowScanScreen(beastie: _grit),
+      const SqueezeScreen(beastie: _grit),
       BreakScreen(place: _png, lookUp: false),
     ]) {
       await tester.pumpWidget(MaterialApp(home: screen));
@@ -693,6 +695,36 @@ void main() {
       }
     }
     await _stepsOut(tester, 'All of you, glowing softly. Nice work.');
+    await _done(tester);
+    await tester.pump(const Duration(seconds: 3));
+  });
+
+
+  testWidgets('Squeeze and flop: each part squeezed tight, then let go floppy', (tester) async {
+    await _pumpScreen(tester, const SqueezeScreen(beastie: _sly));
+    expect(find.text("Let's squeeze and flop, like a rag doll."), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 3600));
+    for (final (squeeze, flop) in SqueezeScreen.parts) {
+      for (var i = 0; i < 12 && find.text(squeeze).evaluate().isEmpty; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      expect(find.text(squeeze), findsOneWidget);
+      await tester.pump(const Duration(seconds: 2));
+      // scrunched down while squeezing
+      final tight = tester.widget<Transform>(find.byKey(const ValueKey('squeeze-body'))).transform.storage;
+      expect(tight[5], lessThan(0.95), reason: squeeze);
+      expect(find.byKey(const ValueKey('sigh')), findsNothing);
+      for (var i = 0; i < 12 && find.text(flop).evaluate().isEmpty; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      expect(find.text(flop), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byKey(const ValueKey('sigh')), findsOneWidget, reason: 'a sigh as it flops');
+      await tester.pump(const Duration(seconds: 3));
+      final loose = tester.widget<Transform>(find.byKey(const ValueKey('squeeze-body'))).transform.storage;
+      expect(loose[5], greaterThan(0.97), reason: flop);
+    }
+    await _stepsOut(tester, 'All floppy and loose. Nice work.');
     await _done(tester);
     await tester.pump(const Duration(seconds: 3));
   });

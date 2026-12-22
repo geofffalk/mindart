@@ -1,3 +1,4 @@
+import 'squeeze_screen.dart';
 import 'glow_screen.dart';
 import 'calm_screen.dart';
 import 'dart:convert';
@@ -245,6 +246,13 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
         colour: const Color(0xFFFFE3A3),
         onTap: () => _open(ChooseBeastie(title: GlowScanScreen.title, exercise: (b) => GlowScanScreen(beastie: b))),
         picture: _beastie('squid', Alignment.bottomCenter),
+      ),
+      _Card(
+        title: SqueezeScreen.title,
+        minutes: 2,
+        colour: const Color(0xFFF7C1D9),
+        onTap: () => _open(ChooseBeastie(title: SqueezeScreen.title, exercise: (b) => SqueezeScreen(beastie: b))),
+        picture: _beastie('spiky', Alignment.bottomCenter),
       ),
       _Card(
         key: const ValueKey('my-book'),

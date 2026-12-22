@@ -36,6 +36,8 @@ SOURCES = [
     ('break_screen.dart', 'String get _words =>'),
     ('glow_screen.dart', 'static const parts ='),
     ('glow_screen.dart', 'String get _words =>'),
+    ('squeeze_screen.dart', 'static const parts ='),
+    ('squeeze_screen.dart', 'String get _words =>'),
 ]
 
 # a Dart string literal, single or double quoted (escapes kept simple)
