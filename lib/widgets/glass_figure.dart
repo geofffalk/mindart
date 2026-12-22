@@ -1,3 +1,4 @@
+import 'figure_scene.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -162,6 +163,54 @@ class GlassFigure extends StatefulWidget {
   /// The part of each frame to show (frame pixels), cutting the empty
   /// margins so the body is bigger; null = the whole frame.
   final Rect? crop;
+
+  /// The figure showing [s], what a step shows on the body (shared with
+  /// the Paper figure); the rest is the glass figure's own.
+  GlassFigure.scene(
+    FigureScene s, {
+    super.key,
+    required this.folder,
+    this.frames = 240,
+    this.region,
+    this.fill = 0,
+    this.progress,
+    this.turn = const Duration(seconds: 36),
+    this.sphereColor = const Color(0xFF5AB4FF),
+    this.turning = true,
+    this.orbsOf,
+    this.sphereFrame,
+    this.focus = false,
+    this.frameSize = const Size(600, 1100),
+    this.crop,
+    this.drawing,
+    this.drawingAtHeight,
+    this.drawingProgressOf,
+    this.drawingOpacityOf,
+    this.drawingBackground = const Color(0xFF0F1622),
+    this.ground = false,
+    this.groundLevel = 0.87,
+    this.groundGlow = 1,
+  })  : mistA = s.mist.$1,
+        mistB = s.mist.$2,
+        orb = s.orb,
+        band = s.band,
+        fadeIn = s.fadeIn,
+        progressOf = s.progressOf,
+        mistOf = s.mistOf,
+        placeSphere = s.placeSphere,
+        onSphere = s.onSphere,
+        sphereColours = s.sphereColours,
+        cyclesColour = s.cyclesColour,
+        keepsSphere = s.keepsSphere,
+        sphere = s.sphere,
+        sphereRadius = s.sphereRadius,
+        sphereVisible = s.sphereVisible,
+        sphereLevel = s.sphereLevel,
+        marks = s.marks,
+        breath = s.breath,
+        rootsOf = s.rootsOf,
+        rootsColours = s.rootsColours,
+        tendrilColours = s.tendrilColours;
 
   const GlassFigure({
     super.key,

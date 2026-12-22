@@ -13,6 +13,7 @@ import '../widgets/glass_bubble.dart';
 import '../widgets/breath_flow.dart';
 import '../widgets/space_backdrop.dart';
 import '../widgets/constellation_figure.dart';
+import '../widgets/figure_scene.dart';
 import '../widgets/glass_figure.dart';
 import '../widgets/paper_figure.dart';
 import '../widgets/watercolour_bloom.dart';
@@ -827,6 +828,67 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   /// Inner Lands on Paper: the dotted figure with a watercolour wash, driven
   /// by the same step looks as the glass figure (no arrival from a star, no
   /// turning; the horizon a pen line).
+  /// What this step shows on the body, the same whether it's the glass
+  /// figure or the Paper one ([region]: the area lit; [choosing]: the
+  /// locating step).
+  FigureScene _figureScene(String? region, bool choosing) => FigureScene(
+        // the meditation's mist (vibrant cyan-blue by default: the regions'
+        // own chakra colours didn't work on the glass)
+        mist: (_look.mist.first, _look.mist[_look.mist.length > 1 ? 1 : 0]),
+        orb: _look.orb,
+        band: BodyAreas.of(region)?.route,
+        // thickening in while the region is traced
+        fadeIn: region != null && (_meditation?.currentSegment.graphic.animationPathIds.contains(region) ?? false),
+        progressOf: _glassQuickScan
+            ? _routeProgress
+            // a step's mist rising from the feet to the crown
+            : _stepLook.riseSeconds != null
+                ? () => ((_segmentElapsed - _stepLook.riseDelay) / _stepLook.riseSeconds!).clamp(0.0, 1.0)
+                : null,
+        mistOf: _stepLook.mist != null ? _stepMist : null,
+        // the first choice in the choosing step; later long presses on the
+        // body redo it
+        placeSphere: _glassChoosing && (choosing || _glassSphere != null),
+        onSphere: _placingFeeling ? _placedFeeling : _placedSphere,
+        // a feeling: its own colour, handed over as one of the marks
+        sphereColours: _placingFeeling
+            ? GlassMark.orbColours(_feelingColour)
+            : (_placeColourNow == null ? null : GlassMark.orbColours(_placeColourNow!)),
+        // held on past full size, the chosen place's colour moves through
+        // the spectrum (a feeling keeps its own)
+        cyclesColour: !_placingFeeling,
+        keepsSphere: !_placingFeeling,
+        marks: [
+          for (final f in _feelings.values)
+            if (f.at != null) GlassMark(f.at!, f.radius!, f.colour),
+        ],
+        sphere: _glassSphere,
+        sphereRadius: _glassSphereRadius,
+        sphereLevel: _sphereLevel,
+        // Balloon: the worry's place fades once it's let go
+        sphereVisible: _balloonReleased && _balloonDrawing != null ? 0 : 1,
+        // Colour Breathing: the breath carries the soothing colour in
+        breath: _stepLook.breath != null && _glassSphere != null
+            ? BreathFlow(
+                phaseOf: () => _breathCtrl.value,
+                soothe: _breathIn(_stepLook.breath!),
+                old: _placeOld,
+                outColour: _breathOut(_stepLook.breath!),
+                changeOf: _placeChange,
+                look: _stepLook.breath!,
+              )
+            : null,
+        // roots from the soles, growing over the step (or grown)
+        rootsOf: _stepLook.roots == null
+            ? null
+            : () {
+                final grow = _stepLook.roots?.growSeconds;
+                return grow == null ? 1.0 : (_segmentElapsed / grow).clamp(0.0, 1.0);
+              },
+        rootsColours: _stepLook.roots?.colours ?? const RootsLook().colours,
+        tendrilColours: _stepLook.roots?.tendrils,
+      );
+
   Widget _paperFigure() {
     // nothing to arrive: settled from the start
     _glassSettled = true;
@@ -836,41 +898,14 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     return Stack(
       fit: StackFit.expand,
       children: [
-        PaperFigure(
+        PaperFigure.scene(
+          _figureScene(region, choosing),
           key: _glassKey,
           who: SettingsService().getGender(),
-          washA: _look.mist.first,
-          washB: _look.mist[_look.mist.length > 1 ? 1 : 0],
-          orb: _look.orb,
-          band: BodyAreas.of(region)?.route,
           area: region,
           fill: region == null ? 0 : 1,
-          fadeIn: region != null &&
-              (_meditation?.currentSegment.graphic.animationPathIds.contains(region) ?? false),
           ground: _horizonOpen ||
               (_horizonOpen = _look.horizonAt == 'always' || (_look.horizonAt != null && region == _look.horizonAt)),
-          progressOf: _glassQuickScan
-              ? _routeProgress
-              : _stepLook.riseSeconds != null
-                  ? () => ((_segmentElapsed - _stepLook.riseDelay) / _stepLook.riseSeconds!).clamp(0.0, 1.0)
-                  : null,
-          mistOf: _stepLook.mist != null ? _stepMist : null,
-          placeSphere: _glassChoosing && (choosing || _glassSphere != null),
-          onSphere: _placingFeeling ? _placedFeeling : _placedSphere,
-          sphereColours: _placingFeeling
-              ? GlassMark.orbColours(_feelingColour)
-              : (_placeColourNow == null ? null : GlassMark.orbColours(_placeColourNow!)),
-          cyclesColour: !_placingFeeling,
-          keepsSphere: !_placingFeeling,
-          marks: [
-            for (final f in _feelings.values)
-              if (f.at != null) GlassMark(f.at!, f.radius!, f.colour),
-          ],
-          sphere: _glassSphere,
-          sphereRadius: _glassSphereRadius,
-          sphereLevel: _sphereLevel,
-          // Balloon: the worry's place fades once it's let go
-          sphereVisible: _balloonReleased && _balloonDrawing != null ? 0 : 1,
           // Body Scan: the finished drawing going back into its area, at its
           // own pace (it may soak on into the next step)
           drawing: _soakDrawing,
@@ -889,28 +924,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
                         o.coloursAt(_segmentElapsed),
                       ),
                   ],
-          // roots from the soles, growing over the step (or grown)
-          rootsOf: _stepLook.roots == null
-              ? null
-              : () {
-                  final grow = _stepLook.roots?.growSeconds;
-                  return grow == null ? 1.0 : (_segmentElapsed / grow).clamp(0.0, 1.0);
-                },
-          rootsColours: _stepLook.roots?.colours ?? const RootsLook().colours,
-          tendrilColours: _stepLook.roots?.tendrils,
           // (paper roots go down into the ground: more room than the glass figure's)
           roomBelow: _look.roomBelow > 0 ? 0.32 : 0,
-          // Colour Breathing: the breath carries the soothing colour in
-          breath: _stepLook.breath != null && _glassSphere != null
-              ? BreathFlow(
-                  phaseOf: () => _breathCtrl.value,
-                  soothe: _breathIn(_stepLook.breath!),
-                  old: _placeOld,
-                  outColour: _breathOut(_stepLook.breath!),
-                  changeOf: _placeChange,
-                  look: _stepLook.breath!,
-                )
-              : null,
         ),
         if (_sideDrawings() case final side?) side,
         // Balloon: the worry in a painted bubble
@@ -1028,29 +1043,20 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
                 onSettled: () {
                   if (mounted && !_glassSettled) setState(() => _glassSettled = true);
                 },
-                child: GlassFigure(
+                child: GlassFigure.scene(
+                _figureScene(region, choosing),
                 key: _glassKey,
                 folder: 'assets/innerlands/figures/${SettingsService().getGender()}',
                 crop: _glassCrop,
-                // the meditation's mist (vibrant cyan-blue by default: the
-                // regions' own chakra colours didn't work on the glass)
-                mistA: _look.mist.first,
-                mistB: _look.mist[_look.mist.length > 1 ? 1 : 0],
                 turn: Duration(milliseconds: (_look.turnSeconds * 1000).round()),
                 turning: _stepLook.turning ?? _look.turning,
-                orb: _look.orb,
-                band: BodyAreas.of(region)?.route,
                 // (only once the body has settled from its arrival)
                 fill: region == null || !_glassSettled ? 0 : 1,
-                // thickening in while the region is traced
-                fadeIn: region != null &&
-                    (_meditation?.currentSegment.graphic.animationPathIds.contains(region) ?? false),
                 drawing: _glassDrawing == null ? null : _drawingImages[_glassDrawing],
                 drawingAtHeight: _glassBodyScan ? BodyAreas.of(region)?.centre : null,
                 drawingProgressOf: _glassDrawingProgress,
                 drawingOpacityOf: _glassDrawingOpacity,
                 drawingBackground: AppTheme.sheet,
-                sphereLevel: _sphereLevel,
                 // Body Scan: the event horizon, behind the body just above the
                 // heels, bursting open as the feet step begins ("Allow your
                 // awareness to move down to both your feet"), once the body has
@@ -1062,23 +1068,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
                 // the body when there's room below the feet
                 groundLevel: (kGlassFigureCrop.top + 0.915 * kGlassFigureCrop.height - _glassCrop.top) / _glassCrop.height,
                 // softer once attention has moved on from the feet
-                groundGlow: region == _look.horizonAt ? 1.0 : _look.horizonGlowAway,
                 // ('always': open from the start, at the dimmer glow)
-                progressOf: _glassQuickScan
-                    ? _routeProgress
-                    // a step's mist rising from the feet to the crown
-                    : _stepLook.riseSeconds != null
-                        ? () => ((_segmentElapsed - _stepLook.riseDelay) / _stepLook.riseSeconds!).clamp(0.0, 1.0)
-                        : null,
-                // roots from the feet, growing over the step (or grown)
-                rootsOf: _stepLook.roots == null
-                    ? null
-                    : () {
-                        final grow = _stepLook.roots?.growSeconds;
-                        return grow == null ? 1.0 : (_segmentElapsed / grow).clamp(0.0, 1.0);
-                      },
-                rootsColours: _stepLook.roots?.colours ?? const RootsLook().colours,
-                tendrilColours: _stepLook.roots?.tendrils,
+                groundGlow: region == _look.horizonAt ? 1.0 : _look.horizonGlowAway,
                 // orbs placed in or around the body, growing or shrinking
                 orbsOf: _stepLook.orbs.isEmpty
                     ? null
@@ -1093,38 +1084,6 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
                               o.fixed,
                             ),
                         ],
-                // the first choice in the choosing step; later long presses
-                // on the body redo it
-                placeSphere: _glassChoosing && (choosing || _glassSphere != null),
-                onSphere: _placingFeeling ? _placedFeeling : _placedSphere,
-                // a feeling: its own colour, handed over as one of the marks
-                sphereColours: _placingFeeling
-                    ? GlassMark.orbColours(_feelingColour)
-                    : (_placeColourNow == null ? null : GlassMark.orbColours(_placeColourNow!)),
-                mistOf: _stepLook.mist != null ? _stepMist : null,
-                // Balloon: the worry's place fades once it's let go
-                sphereVisible: _balloonReleased && _balloonDrawing != null ? 0 : 1,
-                // Colour Breathing: the breath carries the soothing colour in
-                breath: _stepLook.breath != null && _glassSphere != null
-                    ? BreathFlow(
-                        phaseOf: () => _breathCtrl.value,
-                        soothe: _breathIn(_stepLook.breath!),
-                        old: _placeOld,
-                        outColour: _breathOut(_stepLook.breath!),
-                        changeOf: _placeChange,
-                        look: _stepLook.breath!,
-                      )
-                    : null,
-                // held on past full size, the chosen place's colour moves
-                // through the spectrum (a feeling keeps its own)
-                cyclesColour: !_placingFeeling,
-                keepsSphere: !_placingFeeling,
-                marks: [
-                  for (final f in _feelings.values)
-                    if (f.at != null) GlassMark(f.at!, f.radius!, f.colour),
-                ],
-                sphere: _glassSphere,
-                sphereRadius: _glassSphereRadius,
                 sphereFrame: _glassSphereFrame,
                 focus: _glassSphere != null,
               ),

@@ -1,3 +1,4 @@
+import 'figure_scene.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -91,6 +92,44 @@ class PaperFigure extends StatefulWidget {
   /// its radius (metres) and colours. Moons are round watercolour washes on
   /// faint pencil orbits; the rest small wet blooms.
   final List<(PlacedOrb, (double, double, double), double, List<Color>)> Function()? orbsOf;
+
+  /// The figure showing [s], what a step shows on the body (shared with
+  /// the glass figure); the rest is the Paper figure's own.
+  PaperFigure.scene(
+    FigureScene s, {
+    super.key,
+    required this.who,
+    this.fill = 0,
+    this.area,
+    this.ground = false,
+    this.groundLevel = 0.915,
+    this.roomBelow = 0,
+    this.orbsOf,
+    this.drawing,
+    this.drawingAtHeight,
+    this.drawingArea,
+    this.drawingSecondsOf,
+  })  : washA = s.mist.$1,
+        washB = s.mist.$2,
+        orb = s.orb,
+        band = s.band,
+        fadeIn = s.fadeIn,
+        progressOf = s.progressOf,
+        mistOf = s.mistOf,
+        placeSphere = s.placeSphere,
+        onSphere = s.onSphere,
+        sphereColours = s.sphereColours,
+        cyclesColour = s.cyclesColour,
+        keepsSphere = s.keepsSphere,
+        sphere = s.sphere,
+        sphereRadius = s.sphereRadius,
+        sphereVisible = s.sphereVisible,
+        sphereLevel = s.sphereLevel,
+        marks = s.marks,
+        breath = s.breath,
+        rootsOf = s.rootsOf,
+        rootsColours = s.rootsColours,
+        tendrilColours = s.tendrilColours;
 
   const PaperFigure({
     super.key,
