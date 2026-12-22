@@ -13,10 +13,10 @@ import 'kids_widgets.dart';
 /// Exercise 4, Balloon belly: five slow breaths with the beastie. Its body
 /// fills like a balloon on the in-breath (4 counts) and empties on the
 /// out-breath (5 counts), with the count shown big. No feeling is asked.
-/// Each in-breath winds up a whirlwind round it that sweeps things up
-/// (little beasties on bicycles, a flying house, cows, cats, birds...: one
-/// more kind each breath, more of the others, in a different mix every
-/// session); each out-breath lets them fly off and drift away.
+/// Each breath has its own breath toy, a different one each time (a
+/// dandelion, bubbles, a pinwheel, a feather, a paper boat, a kite): air
+/// drifts in at its mouth as it breathes in, and as it blows out the toy
+/// answers; the toys done wait small along the top.
 class BalloonScreen extends StatefulWidget {
   final Beastie beastie;
   const BalloonScreen({super.key, required this.beastie});
@@ -45,13 +45,13 @@ class _BalloonScreenState extends State<BalloonScreen> with TickerProviderStateM
 
   /// This session's magic: its seed, and the order the kinds come in.
   int _seed = DateTime.now().microsecondsSinceEpoch & 0x7fffffff;
-  late List<Flyer> _order = shuffledFlyers(_seed);
+  late List<BreathToy> _order = shuffledToys(_seed);
 
   void _again() {
     _ritual.stepOut.value = 0;
     // a fresh order of magic for the new round
     _seed = (_seed * 1103515245 + 12345) & 0x7fffffff;
-    _order = shuffledFlyers(_seed);
+    _order = shuffledToys(_seed);
     setState(() => _step = _Step.breathing);
     _clock.forward(from: 0);
   }
@@ -113,39 +113,45 @@ class _BalloonScreenState extends State<BalloonScreen> with TickerProviderStateM
           title: BalloonScreen.title,
           words: _words(now.inward),
           controlsKey: _step == _Step.done ? 'done ${_ritual.steppedOut}' : _step,
-          stage: FractionallySizedBox(
-            // room above it to grow into
-            heightFactor: 0.88,
-            alignment: Alignment.bottomCenter,
-            child: LayoutBuilder(builder: (context, c) {
-              final b = widget.beastie;
-              final k = math.min(c.maxWidth / b.size.width, c.maxHeight / b.size.height);
-              final tummy = Offset((c.maxWidth - b.size.width * k) / 2, (c.maxHeight - b.size.height * k) / 2) +
-                  beastieTummy(b) * k +
-                  // (a little lower: the round of the tummy, clear of the face)
-                  Offset(0, b.size.height * k * 0.06);
-              WhirlwindPainter magic(bool behind) => WhirlwindPainter(
-                    centre: tummy,
-                    reach: b.size.height * k,
-                    order: _order,
-                    breath: now.breath,
-                    inward: now.inward,
-                    t: now.phase,
-                    seconds: now.seconds,
-                    behind: behind,
-                    seed: _seed,
-                  );
-              return Stack(clipBehavior: Clip.none, fit: StackFit.expand, children: [
-                if (breathing) IgnorePointer(child: CustomPaint(key: const ValueKey('magic-behind'), painter: magic(true))),
-                BeastieFigure(
+          // the beastie a little to the left: its breath toy stands to its
+          // right
+          stage: LayoutBuilder(builder: (context, c) {
+            final b = widget.beastie;
+            final h = c.maxHeight * 0.8;
+            final k = math.min(c.maxWidth * 0.68 / b.size.width, h / b.size.height);
+            final box = Rect.fromLTWH(c.maxWidth * 0.04, c.maxHeight - b.size.height * k, b.size.width * k, b.size.height * k);
+            final mouth = box.topLeft + b.mouth * k;
+            final blowing = breathing && !now.inward;
+            return Stack(clipBehavior: Clip.none, children: [
+              Positioned.fromRect(
+                rect: box,
+                child: BeastieFigure(
                   beastie: b,
                   belly: breathing ? now.full : 0,
                   idle: !breathing,
+                  // a small round mouth as it blows
+                  mouthOpen: blowing ? 0.32 * math.sin(math.pi * math.min(1, now.phase * 1.2)) : 0,
                 ),
-                if (breathing) IgnorePointer(child: CustomPaint(key: const ValueKey('magic-front'), painter: magic(false))),
-              ]);
-            }),
-          ),
+              ),
+              // (at the end, the row of toys stays: a little reward)
+              Positioned.fill(
+                  child: IgnorePointer(
+                    child: CustomPaint(
+                      key: ValueKey(breathing ? 'breath-toys' : 'breath-toys-done'),
+                      painter: BreathToysPainter(
+                        mouth: mouth,
+                        reach: b.size.height * k,
+                        order: _order,
+                        breath: breathing ? now.breath : _order.length,
+                        inward: now.inward,
+                        t: now.phase,
+                        seconds: now.seconds,
+                      ),
+                    ),
+                  ),
+                ),
+            ]);
+          }),
           controls: switch (_step) {
             // the count, big, and the breaths done
             _Step.breathing => Column(mainAxisAlignment: MainAxisAlignment.center, children: [

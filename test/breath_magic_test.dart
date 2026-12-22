@@ -1,17 +1,10 @@
-// Balloon belly's whirlwind: every flyer paints at every breath and phase,
-// each breath fuller than the last, a different mix each session.
+// Balloon belly's breath toys: five different ones a session, each drawn at
+// every moment of its breath, and the done ones waiting along the top.
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindart_flutter/kids/breath_magic.dart';
-
-/// How much a painting draws (more drawn = fuller).
-int _drawn(WhirlwindPainter p) {
-  final canvas = _Counting();
-  p.paint(canvas, const Size(400, 600));
-  return canvas.calls;
-}
 
 /// A canvas that only counts what's drawn on it.
 class _Counting implements Canvas {
@@ -23,58 +16,49 @@ class _Counting implements Canvas {
   }
 }
 
-WhirlwindPainter _p(List<Flyer> order, int breath, {bool inward = true, double t = 0.5, bool behind = false, double secs = 3}) =>
-    WhirlwindPainter(
-      centre: const Offset(200, 300),
-      reach: 500,
+BreathToysPainter _p(List<BreathToy> order, int breath, {bool inward = false, double t = 0.5}) => BreathToysPainter(
+      mouth: const Offset(150, 300),
+      reach: 400,
       order: order,
       breath: breath,
       inward: inward,
       t: t,
-      seconds: secs,
-      behind: behind,
-      seed: 3,
+      seconds: 3 + breath * 9 + t,
     );
 
-int _both(List<Flyer> order, int breath) {
-  var n = 0;
-  // over a few moments (flyers pass in front and behind)
-  for (final secs in [1.0, 2.3, 3.7, 5.1]) {
-    n += _drawn(_p(order, breath, secs: secs)) + _drawn(_p(order, breath, secs: secs, behind: true));
-  }
-  return n;
-}
-
 void main() {
-  test('each session has five different flyers, in its own mix', () {
-    final mixes = {for (var seed = 0; seed < 40; seed++) shuffledFlyers(seed).join()};
-    expect(mixes.length, greaterThan(20));
+  test('each session: five different toys, in its own order', () {
+    final orders = {for (var seed = 0; seed < 40; seed++) shuffledToys(seed).join()};
+    expect(orders.length, greaterThan(20));
     for (var seed = 0; seed < 5; seed++) {
-      expect(shuffledFlyers(seed).toSet(), hasLength(5));
+      expect(shuffledToys(seed).toSet(), hasLength(5));
     }
   });
 
-  testWidgets('every flyer paints at every breath and phase, behind and in front', (tester) async {
-    for (final kind in Flyer.values) {
-      final order = [kind, ...Flyer.values.where((k) => k != kind)].take(5).toList();
-      for (var breath = 0; breath < 5; breath++) {
-        for (final inward in [true, false]) {
-          for (final t in [0.0, 0.4, 1.0]) {
-            for (final behind in [true, false]) {
-              final rec = ui.PictureRecorder();
-              _p(order, breath, inward: inward, t: t, behind: behind).paint(Canvas(rec), const Size(400, 600));
-              rec.endRecording().dispose();
-            }
-          }
+  test('every toy draws at every moment of its breath', () {
+    for (final toy in BreathToy.values) {
+      final order = [toy, ...BreathToy.values.where((k) => k != toy)].take(5).toList();
+      for (final inward in [true, false]) {
+        for (final t in [0.0, 0.3, 0.7, 1.0]) {
+          final rec = ui.PictureRecorder();
+          _p(order, 0, inward: inward, t: t).paint(Canvas(rec), const Size(400, 600));
+          rec.endRecording().dispose();
         }
       }
     }
   });
 
-  test('each breath is fuller than the one before', () {
-    final order = shuffledFlyers(11);
+  test('the toys done wait along the top: more of them each breath', () {
+    final order = shuffledToys(3);
+    int drawn(int breath) {
+      final c = _Counting();
+      // (before the blow: only the toys done, the air and this one's toy)
+      _p(order, breath, inward: true, t: 0).paint(c, const Size(400, 600));
+      return c.calls;
+    }
+
     for (var breath = 1; breath < 5; breath++) {
-      expect(_both(order, breath), greaterThan(_both(order, breath - 1)), reason: 'breath ${breath + 1}');
+      expect(drawn(breath) - drawn(0), greaterThan(0), reason: 'breath ${breath + 1}');
     }
   });
 }
