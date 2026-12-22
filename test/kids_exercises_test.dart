@@ -776,18 +776,25 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     // a colour of their own for each, asked one at a time (none suggested)
     expect(find.text('What colour is happy for you?'), findsOneWidget);
+    // just the picked ones now, up at the top; the pizza empty below
+    expect((tester.widget<CustomPaint>(find.byKey(const ValueKey('pizza'))).painter! as PizzaPainter).slices, isEmpty);
     expect(tester.widget<PenRow>(find.byType(PenRow)).chosen, isNull);
     await tester.tap(find.byType(PenButton).at(2));
-    await tester.pump(const Duration(milliseconds: 900));
+    for (var i = 0; i < 16; i++) {
+      await tester.pump(const Duration(milliseconds: 100)); // flies down into the pizza, then on
+    }
     expect(find.text('What colour is worried for you?'), findsOneWidget);
     await tester.tap(find.byType(PenButton).at(2));
-    await tester.pump(const Duration(milliseconds: 900));
-    expect(find.text('Make each slice as big as it feels.'), findsOneWidget);
+    for (var i = 0; i < 16; i++) {
+      await tester.pump(const Duration(milliseconds: 100)); // flies down into the pizza, then on
+    }
+    expect(find.text('Drag a slice up to make it bigger, or down to make it smaller.'), findsOneWidget);
     final pizza = tester.widget<CustomPaint>(find.byKey(const ValueKey('pizza'))).painter! as PizzaPainter;
     expect(pizza.slices.map((s) => s.$1), [Feeling.happy, Feeling.worried]);
-    final bigger = find.byWidgetPredicate((w) => w is Semantics && w.properties.label == 'Bigger worried');
-    await tester.tap(bigger);
-    await tester.tap(bigger);
+    expect(pizza.arrows, isTrue, reason: 'each slice shows it can be dragged');
+    // worried is the second slice: the left half; dragged up, it grows
+    final box = tester.getRect(find.byKey(const ValueKey('pizza')));
+    await tester.dragFrom(box.center - Offset(box.width * 0.25, 0), const Offset(0, -160));
     for (var i = 0; i < 40; i++) {
       await tester.pump(const Duration(milliseconds: 16)); // (easing frame by frame)
     }

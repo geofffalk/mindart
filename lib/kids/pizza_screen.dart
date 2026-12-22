@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'beastie.dart';
-import 'kids_app.dart';
 import 'kids_draw.dart';
 import 'kids_widgets.dart';
 import 'my_book_screen.dart';
@@ -28,24 +27,33 @@ class PizzaScreen extends StatefulWidget {
 
 enum _Step { pick, colour, size, done }
 
-class _PizzaScreenState extends State<PizzaScreen> with SingleTickerProviderStateMixin, KidsTimers {
+class _PizzaScreenState extends State<PizzaScreen> with TickerProviderStateMixin, KidsTimers {
   _Step _step = _Step.pick;
   final _picked = <Feeling>[];
   final _colours = <Feeling, Color>{};
-  final _sizes = <Feeling, int>{};
+  final _sizes = <Feeling, double>{};
+  /// Slices in the pizza (their emoji has flown down into it).
+  final _landed = <Feeling>[];
   /// The feeling being given a colour.
   int _colouring = 0;
+  /// The slice being dragged.
+  Feeling? _dragging;
   final int _session = DateTime.now().millisecondsSinceEpoch;
   bool _drew = false;
   String? _tell;
 
-  /// The slices easing to their sizes.
+  /// The slices easing to their sizes (growing in as they land).
   late final AnimationController _tick = AnimationController(vsync: this, duration: const Duration(seconds: 1))..repeat();
   final _shown = <Feeling, double>{};
+
+  /// An emoji flying down from the row at the top into the pizza.
+  late final AnimationController _fly = AnimationController(vsync: this, duration: const Duration(milliseconds: 750));
+  Feeling? _flying;
 
   @override
   void dispose() {
     _tick.dispose();
+    _fly.dispose();
     super.dispose();
   }
 
@@ -54,25 +62,46 @@ class _PizzaScreenState extends State<PizzaScreen> with SingleTickerProviderStat
       });
 
   void _colour(Color c) {
+    if (_flying != null) return;
     final f = _picked[_colouring];
-    setState(() => _colours[f] = c);
-    after(const Duration(milliseconds: 700), () {
+    setState(() {
+      _colours[f] = c;
+      _flying = f;
+    });
+    // its emoji flies down into the pizza, where its slice grows in
+    _fly.forward(from: 0).then((_) {
+      if (!mounted) return;
       setState(() {
-        if (_colouring < _picked.length - 1) {
-          _colouring++;
-        } else {
-          for (final f in _picked) {
-            _sizes[f] = 2;
+        _flying = null;
+        _landed.add(f);
+        _sizes[f] = 2;
+      });
+      after(const Duration(milliseconds: 500), () {
+        setState(() {
+          if (_colouring < _picked.length - 1) {
+            _colouring++;
+          } else {
+            _step = _Step.size;
           }
-          _step = _Step.size;
-        }
+        });
       });
     });
   }
 
-  void _resize(Feeling f, int by) => setState(() {
-        _sizes[f] = (_sizes[f]! + by).clamp(PizzaScreen.smallest, PizzaScreen.biggest);
-      });
+  /// A slice dragged up grows, dragged down shrinks (the drag, not buttons:
+  /// "what child will understand this?" user).
+  void _dragStart(Offset at, Size size) => setState(() => _dragging = PizzaPainter.sliceAt(at, size, _slices()));
+
+  void _drag(double dy) {
+    final f = _dragging;
+    if (f == null) return;
+    setState(() => _sizes[f] =
+        (_sizes[f]! - dy / 45).clamp(PizzaScreen.smallest.toDouble(), PizzaScreen.biggest.toDouble()));
+  }
+
+  List<(Feeling, Color, double)> _slices() => [
+        for (final f in _landed) (f, _colours[f]!, _shown[f] ?? 0),
+      ];
 
   Future<void> _draw() async {
     final img = await drawForExercise(
@@ -81,6 +110,20 @@ class _PizzaScreenState extends State<PizzaScreen> with SingleTickerProviderStat
       exerciseTitle: PizzaScreen.title,
       session: _session,
       drawingName: 'My feelings pizza',
+      // the pizza in the paper's top right, to draw from (user)
+      corner: Align(
+        alignment: Alignment.topRight,
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: AspectRatio(
+            aspectRatio: 1,
+            child: CustomPaint(
+              key: const ValueKey('corner-pizza'),
+              painter: PizzaPainter([for (final f in _landed) (f, _colours[f]!, _sizes[f] ?? 2)]),
+            ),
+          ),
+        ),
+      ),
     );
     if (!mounted) return;
     _drew = img != null;
@@ -94,56 +137,33 @@ class _PizzaScreenState extends State<PizzaScreen> with SingleTickerProviderStat
   String get _words => switch (_step) {
         _Step.pick => 'Which feelings are in you today? Pick up to four.',
         _Step.colour => 'What colour is ${_picked[_colouring].name} for you?',
-        _Step.size => 'Make each slice as big as it feels.',
+        _Step.size => 'Drag a slice up to make it bigger, or down to make it smaller.',
         _Step.done => _tell ?? (_drew ? 'Your feelings pizza is in My book.' : 'All done. Nice work.'),
       };
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-        animation: _tick,
+        animation: Listenable.merge([_tick, _fly]),
         builder: (context, _) {
-          for (final f in _picked) {
-            final target = (_sizes[f] ?? 2).toDouble();
+          for (final f in _landed) {
+            final target = _sizes[f] ?? 2;
             final now = _shown[f] ?? 0;
             _shown[f] = now + (target - now) * 0.18;
           }
-          final slices = [
-            for (final f in _picked)
-              if (_colours[f] != null) (f, _colours[f]!, _shown[f] ?? 0),
-          ];
           return KidsStage(
             title: PizzaScreen.title,
             words: _words,
             controlsKey: _step == _Step.colour ? 'colour $_colouring' : _step,
-            stage: Column(children: [
-              Expanded(
-                child: Center(
-                  child: AspectRatio(
-                    aspectRatio: 1,
-                    child: CustomPaint(key: const ValueKey('pizza'), painter: PizzaPainter(slices)),
-                  ),
-                ),
-              ),
-              // (the feelings fill the dock: "that's all" waits here)
-              if (_step == _Step.pick)
-                AnimatedOpacity(
-                  opacity: _picked.isEmpty ? 0 : 1,
-                  duration: const Duration(milliseconds: 250),
+            stage: LayoutBuilder(builder: (context, box) => _stage(box.biggest)),
+            controls: switch (_step) {
+              _Step.pick => Align(
+                  alignment: Alignment.bottomCenter,
                   child: KidsButton(
                       label: "That's all",
                       onTap: _picked.isEmpty ? null : () => setState(() => _step = _Step.colour)),
                 ),
-            ]),
-            controls: switch (_step) {
-              _Step.pick => FeelingChips(selected: null, ticked: _picked.toSet(), onPick: _toggle),
               _Step.colour => Center(child: PenRow(chosen: _colours[_picked[_colouring]], onPick: _colour)),
-              _Step.size => Column(mainAxisSize: MainAxisSize.min, children: [
-                  Wrap(alignment: WrapAlignment.center, spacing: 10, runSpacing: 6, children: [
-                    for (final f in _picked) _SizeRow(feeling: f, colour: _colours[f]!, onSize: (by) => _resize(f, by)),
-                  ]),
-                  const SizedBox(height: 10),
-                  KidsButton(label: 'Draw it', onTap: _draw),
-                ]),
+              _Step.size => Align(alignment: Alignment.bottomCenter, child: KidsButton(label: 'Draw it', onTap: _draw)),
               _Step.done => _drew
                   ? const SizedBox.shrink()
                   : Align(alignment: Alignment.bottomCenter, child: KidsButton(label: 'Back home', onTap: () => Navigator.of(context).pop())),
@@ -151,40 +171,159 @@ class _PizzaScreenState extends State<PizzaScreen> with SingleTickerProviderStat
           );
         },
       );
+
+  /// Picking: the eight feelings as big buttons, nothing else. Then the
+  /// picked ones glide up into a row at the top (the rest fade away), and
+  /// the pizza waits below for them.
+  Widget _stage(Size size) {
+    final picking = _step == _Step.pick;
+    const cols = 4;
+    final gap = size.width * 0.03;
+    final bw = (size.width - gap * (cols + 1)) / cols;
+    final bh = math.min(bw * 1.15, (size.height - gap * 3) / 2);
+    final gridTop = (size.height - (bh * 2 + gap)) / 2;
+    // the row at the top, once picked
+    final rw = math.min(bw * 0.85, size.width / (_picked.length + 1));
+    final rowLeft = (size.width - rw * _picked.length - gap * (_picked.length - 1)) / 2;
+    Rect topSpot(int i) => Rect.fromLTWH(rowLeft + i * (rw + gap), 0, rw, rw * 1.1);
+    final pizzaTop = rw * 1.1 + gap * 1.5;
+    final pizza = Rect.fromLTWH(0, pizzaTop, size.width, math.max(0, size.height - pizzaTop));
+    final pizzaC = pizza.center;
+
+    final children = <Widget>[
+      // the pizza, once the feelings are up top
+      AnimatedPositioned(
+        duration: const Duration(milliseconds: 600),
+        curve: Curves.easeOutCubic,
+        left: pizza.left,
+        top: picking ? size.height : pizza.top,
+        width: pizza.width,
+        height: pizza.height,
+        child: AnimatedOpacity(
+          duration: const Duration(milliseconds: 500),
+          opacity: picking ? 0 : 1,
+          child: Center(
+            child: AspectRatio(
+              aspectRatio: 1,
+              child: LayoutBuilder(
+                builder: (context, box) => GestureDetector(
+                  onVerticalDragStart: _step == _Step.size ? (d) => _dragStart(d.localPosition, box.biggest) : null,
+                  onVerticalDragUpdate: _step == _Step.size ? (d) => _drag(d.delta.dy) : null,
+                  onVerticalDragEnd: _step == _Step.size ? (_) => setState(() => _dragging = null) : null,
+                  child: CustomPaint(
+                    key: const ValueKey('pizza'),
+                    painter: PizzaPainter(_slices(), lifted: _dragging, arrows: _step == _Step.size),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ];
+    for (final (i, f) in Feeling.values.indexed) {
+      final picked = _picked.indexOf(f);
+      final inGrid = Rect.fromLTWH(gap + (i % cols) * (bw + gap), gridTop + (i ~/ cols) * (bh + gap), bw, bh);
+      final spot = picking || picked < 0 ? inGrid : topSpot(picked);
+      final asked = _step == _Step.colour && picked == _colouring;
+      children.add(AnimatedPositioned(
+        key: ValueKey('feeling-${f.name}'),
+        duration: const Duration(milliseconds: 650),
+        curve: Curves.easeInOutBack,
+        left: spot.left,
+        top: spot.top,
+        width: spot.width,
+        height: spot.height,
+        child: AnimatedOpacity(
+          duration: const Duration(milliseconds: 350),
+          // the ones not picked fade away
+          opacity: picking || picked >= 0 ? 1 : 0,
+          child: IgnorePointer(
+            ignoring: !picking,
+            child: AnimatedScale(
+              duration: const Duration(milliseconds: 300),
+              scale: asked ? 1.18 : 1,
+              child: _FeelingButton(
+                feeling: f,
+                picked: picking && picked >= 0,
+                colour: _colours[f],
+                small: !picking,
+                onTap: () => _toggle(f),
+              ),
+            ),
+          ),
+        ),
+      ));
+    }
+    // a colour chosen: its emoji flies down into the pizza
+    final flying = _flying;
+    if (flying != null) {
+      final from = topSpot(_picked.indexOf(flying)).center;
+      final t = Curves.easeIn.transform(_fly.value);
+      final at = Offset.lerp(from, pizzaC, t)! + Offset(0, -math.sin(math.pi * t) * size.height * 0.08);
+      children.add(Positioned(
+        left: at.dx - 30,
+        top: at.dy - 30,
+        width: 60,
+        height: 60,
+        child: IgnorePointer(
+          child: Transform.scale(
+            scale: 1.3 - 0.5 * t,
+            child: FittedBox(child: Text(feelingEmoji[flying]!, key: const ValueKey('flying'), style: const TextStyle(fontSize: 48))),
+          ),
+        ),
+      ));
+    }
+    return Stack(clipBehavior: Clip.none, children: children);
+  }
 }
 
-/// One feeling's size: smaller, its emoji, bigger.
-class _SizeRow extends StatelessWidget {
+/// One feeling as a big soft button: its emoji, its word under it; ticked
+/// when picked; once up top, ringed in the colour the child gave it.
+class _FeelingButton extends StatelessWidget {
   final Feeling feeling;
-  final Color colour;
-  final ValueChanged<int> onSize;
-  const _SizeRow({required this.feeling, required this.colour, required this.onSize});
+  final bool picked, small;
+  final Color? colour;
+  final VoidCallback onTap;
+  const _FeelingButton({required this.feeling, required this.picked, required this.small, required this.colour, required this.onTap});
 
   @override
-  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-        _round('−', 'Smaller ${feeling.name}', () => onSize(-1)),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Text(feelingEmoji[feeling]!, style: const TextStyle(fontSize: 26)),
-        ),
-        _round('+', 'Bigger ${feeling.name}', () => onSize(1)),
-      ]);
-
-  Widget _round(String sign, String label, VoidCallback onTap) => Semantics(
-        label: label,
+  Widget build(BuildContext context) => Semantics(
         button: true,
+        selected: picked,
+        label: feeling.name,
         child: GestureDetector(
           onTap: onTap,
-          child: Container(
-            width: 40,
-            height: 40,
-            alignment: Alignment.center,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
             decoration: BoxDecoration(
-              shape: BoxShape.circle,
               color: Colors.white,
-              border: Border.all(color: colour, width: 3),
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(
+                  color: colour ?? (picked ? const Color(0xFFFF6B4A) : const Color(0xFFCBD6E2)), width: colour != null || picked ? 5 : 2),
+              boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 8, offset: Offset(0, 4))],
             ),
-            child: Text(sign, style: kidsPop(22)),
+            child: Stack(clipBehavior: Clip.none, children: [
+              Padding(
+                padding: const EdgeInsets.all(6),
+                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Expanded(child: FittedBox(child: Text(feelingEmoji[feeling]!, style: const TextStyle(fontSize: 48)))),
+                  if (!small)
+                    FittedBox(child: Text(feeling.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF2A2433)))),
+                ]),
+              ),
+              // picked: a tick on its corner (the emoji keeps its size)
+              if (picked)
+                const Positioned(
+                  right: -8,
+                  top: -8,
+                  child: CircleAvatar(
+                    radius: 13,
+                    backgroundColor: Color(0xFF2A2433),
+                    child: Icon(Icons.check_rounded, size: 18, color: Colors.white),
+                  ),
+                ),
+            ]),
           ),
         ),
       );
@@ -194,7 +333,30 @@ class _SizeRow extends StatelessWidget {
 /// it, as big as they made it, its emoji on top.
 class PizzaPainter extends CustomPainter {
   final List<(Feeling, Color, double)> slices;
-  PizzaPainter(this.slices);
+  /// The slice being dragged: lifted out a little.
+  final Feeling? lifted;
+  /// Up-and-down arrows on each slice (they can be dragged).
+  final bool arrows;
+  PizzaPainter(this.slices, {this.lifted, this.arrows = false});
+
+  /// The slice under [at] (in a pizza of [size]), if any.
+  static Feeling? sliceAt(Offset at, Size size, List<(Feeling, Color, double)> slices) {
+    final c = size.center(Offset.zero);
+    final d = at - c;
+    if (d.distance > size.shortestSide * 0.48) return null;
+    final total = slices.fold<double>(0, (a, s) => a + s.$3);
+    if (total <= 0) return null;
+    // the angle round from the top, clockwise
+    var a = math.atan2(d.dy, d.dx) + math.pi / 2;
+    if (a < 0) a += 2 * math.pi;
+    var start = 0.0;
+    for (final (f, _, share) in slices) {
+      final sweep = 2 * math.pi * share / total;
+      if (a < start + sweep) return f;
+      start += sweep;
+    }
+    return slices.last.$1;
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -216,14 +378,24 @@ class PizzaPainter extends CustomPainter {
     final rect = Rect.fromCircle(center: c, radius: r);
     for (final (f, colour, share) in slices) {
       final sweep = 2 * math.pi * share / total;
-      canvas.drawArc(rect, start, sweep, true, Paint()..color = colour);
-      canvas.drawArc(rect, start, sweep, true, Paint()
+      final mid = start + sweep / 2;
+      // the one held lifts out of the pizza a little
+      final out = f == lifted ? Offset(math.cos(mid), math.sin(mid)) * r * 0.06 : Offset.zero;
+      final slice = rect.shift(out);
+      canvas.drawArc(slice, start, sweep, true, Paint()..color = colour);
+      canvas.drawArc(slice, start, sweep, true, Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 4
         ..color = Colors.white);
       // its emoji on top, in the middle of the slice
-      final mid = start + sweep / 2;
-      final at = c + Offset(math.cos(mid), math.sin(mid)) * r * 0.6;
+      final at = c + out + Offset(math.cos(mid), math.sin(mid)) * r * 0.6;
+      if (arrows) {
+        final up = TextPainter(
+          text: TextSpan(text: '↕', style: TextStyle(fontSize: r * 0.16, color: Colors.white, fontWeight: FontWeight.w900)),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        up.paint(canvas, at + Offset(-up.width / 2, r * 0.12));
+      }
       final tp = TextPainter(
         text: TextSpan(text: feelingEmoji[f], style: TextStyle(fontSize: r * 0.22)),
         textDirection: TextDirection.ltr,
