@@ -1,3 +1,4 @@
+import 'menu_acting.dart';
 import 'before_after_screen.dart';
 import 'pizza_screen.dart';
 import 'tree_feet_screen.dart';
@@ -184,7 +185,7 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
         minutes: 2,
         colour: const Color(0xFFFFBF94),
         onTap: () => _open(ChooseBeastie(title: 'Beastie check-in', exercise: (b) => CheckInScreen(beastie: b))),
-        picture: _beastie('fuzz', Alignment.bottomCenter),
+        picture: _beastie('fuzz', Alignment.bottomCenter, act: MenuAct.wave),
       ),
       _Card(
         title: WhereScreen.title,
@@ -192,7 +193,7 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
         colour: const Color(0xFFA8E0C0),
         onTap: () => _open(ChooseBeastie(title: WhereScreen.title, exercise: (b) => WhereScreen(beastie: b))),
         // scribbled here, there and everywhere: no one place suggested
-        picture: _beastie('yeti', Alignment.bottomCenter, scribbles: _scattered),
+        picture: _beastie('yeti', Alignment.bottomCenter, scribbles: _scattered, act: MenuAct.pat),
       ),
       _Card(
         title: HeadScreen.title,
@@ -233,7 +234,7 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
         )),
         picture: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: _beastie('dragon', Alignment.bottomCenter, belly: _breath),
+          child: _beastie('dragon', Alignment.bottomCenter, belly: _breath, act: MenuAct.belly),
         ),
       ),
       _Card(
@@ -241,28 +242,28 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
         minutes: 4,
         colour: const Color(0xFFB9E4DE),
         onTap: () => _open(ChooseBeastie(title: CalmPlaceScreen.title, exercise: (b) => CalmPlaceScreen(beastie: b))),
-        picture: _beastie('bunny', Alignment.bottomCenter),
+        picture: _beastie('bunny', Alignment.bottomCenter, act: MenuAct.sway),
       ),
       _Card(
         title: GlowScanScreen.title,
         minutes: 2,
         colour: const Color(0xFFFFE3A3),
         onTap: () => _open(ChooseBeastie(title: GlowScanScreen.title, exercise: (b) => GlowScanScreen(beastie: b))),
-        picture: _beastie('squid', Alignment.bottomCenter),
+        picture: _beastie('squid', Alignment.bottomCenter, act: MenuAct.rise),
       ),
       _Card(
         title: SqueezeScreen.title,
         minutes: 2,
         colour: const Color(0xFFF7C1D9),
         onTap: () => _open(ChooseBeastie(title: SqueezeScreen.title, exercise: (b) => SqueezeScreen(beastie: b))),
-        picture: _beastie('spiky', Alignment.bottomCenter),
+        picture: _beastie('spiky', Alignment.bottomCenter, act: MenuAct.squeeze),
       ),
       _Card(
         title: TreeFeetScreen.title,
         minutes: 2,
         colour: const Color(0xFFD6E8B4),
         onTap: () => _open(ChooseBeastie(title: TreeFeetScreen.title, exercise: (b) => TreeFeetScreen(beastie: b))),
-        picture: _beastie('yeti', Alignment.bottomCenter),
+        picture: _beastie('yeti', Alignment.bottomCenter, act: MenuAct.branches),
       ),
       _Card(
         title: PizzaScreen.title,
@@ -277,7 +278,7 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
         minutes: 6,
         colour: const Color(0xFFCFD8F7),
         onTap: () => _open(ChooseBeastie(title: BeforeAfterScreen.title, exercise: (b) => BeforeAfterScreen(beastie: b))),
-        picture: _beastie('pigtails', Alignment.bottomCenter),
+        picture: _beastie('pigtails', Alignment.bottomCenter, act: MenuAct.present),
       ),
       _Card(
         key: const ValueKey('my-book'),
@@ -346,10 +347,18 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
     );
   }
 
-  Widget _beastie(String id, Alignment at, {List<Scribble> scribbles = const [], double belly = 0}) {
+  Widget _beastie(String id, Alignment at, {List<Scribble> scribbles = const [], double belly = 0, MenuAct? act}) {
     final b = _one(id);
     if (b == null) return const SizedBox.shrink();
-    return CornerBeastie(beastie: b, scribbles: scribbles, belly: belly, still: true, alignment: at);
+    return CornerBeastie(
+        beastie: b,
+        scribbles: scribbles,
+        belly: belly,
+        still: true,
+        alignment: at,
+        // acting out its exercise (each card a little behind the last, so
+        // they never move in step)
+        arms: act == null ? null : menuArms(act, _idle.value * 5 + act.index * 0.7));
   }
 
   static const _inHead = [

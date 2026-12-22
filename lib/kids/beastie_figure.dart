@@ -89,6 +89,7 @@ class BeastieFigure extends StatefulWidget {
     this.touchSpread = 0,
     this.touchLight = 0,
     this.touchColour,
+    this.arms,
     this.idle = true,
     this.still = false,
     this.pose,
@@ -115,6 +116,9 @@ class BeastieFigure extends StatefulWidget {
   /// The light's colour (Tree feet: the calm the child chose), else the
   /// beastie's own.
   final Color? touchColour;
+  /// The arms held exactly so, followed frame by frame (the menu's beasties
+  /// acting out their exercises); else as [pose] or the feeling holds them.
+  final ArmsPose? arms;
   /// A gentle breathing while nothing else moves it.
   final bool idle;
 
@@ -134,9 +138,9 @@ class _BeastieFigureState extends State<BeastieFigure> with TickerProviderStateM
       AnimationController(vsync: this, duration: const Duration(milliseconds: 520))..value = 1;
   late ArmsPose _armsFrom = _armsTo;
   late ArmsPose _armsTo = _poseOf(widget);
-  static ArmsPose _poseOf(BeastieFigure w) => w.holding != null
+  static ArmsPose _poseOf(BeastieFigure w) => w.arms ?? (w.holding != null
       ? ArmsPose.holding(w.beastie.arms, w.holding!.centerLeft / 2, w.holding!.centerRight / 2)
-      : ArmsPose.held(w.beastie, w.pose ?? w.feeling);
+      : ArmsPose.held(w.beastie, w.pose ?? w.feeling));
   ArmsPose get _armsNow => ArmsPose.lerp(_armsFrom, _armsTo, Curves.easeOutBack.transform(_armSwing.value));
   Duration _now = Duration.zero;
   String? _from, _to;
@@ -224,6 +228,10 @@ class _BeastieFigureState extends State<BeastieFigure> with TickerProviderStateM
       _fromCache();
       _load();
       _armsFrom = _armsTo = _poseOf(widget);
+    } else if (widget.arms != null) {
+      // (moved by the caller, every frame: no spring)
+      _armsFrom = _armsTo = widget.arms!;
+      _armSwing.value = 1;
     } else if (old.holding != widget.holding ||
         (widget.holding == null && (old.pose ?? old.feeling) != (widget.pose ?? widget.feeling))) {
       _armsFrom = _armsNow;
@@ -751,6 +759,8 @@ class CornerBeastie extends StatefulWidget {
   final double touchSpread, touchLight;
   /// See [BeastieFigure.holding] (its size stays as it was).
   final Rect? holding;
+  /// See [BeastieFigure.arms] (fitted as if at rest).
+  final ArmsPose? arms;
   const CornerBeastie(
       {super.key,
       required this.beastie,
@@ -761,6 +771,7 @@ class CornerBeastie extends StatefulWidget {
       this.belly = 0,
       this.pose,
       this.holding,
+      this.arms,
       this.touch,
       this.touchSpread = 0,
       this.touchLight = 0});
@@ -820,6 +831,7 @@ class _CornerBeastieState extends State<CornerBeastie> {
                 beastie: widget.beastie,
                 feeling: widget.feeling,
                 pose: widget.pose,
+                arms: widget.arms,
                 scribbles: widget.scribbles,
                 belly: widget.belly,
                 holding: widget.holding,
