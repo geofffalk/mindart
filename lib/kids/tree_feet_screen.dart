@@ -94,7 +94,7 @@ class _TreeFeetScreenState extends State<TreeFeetScreen> with TickerProviderStat
   // The words, all in one place (to be voiced). The child is the beastie: "you".
   String get _words => switch (_step) {
         _Step.stand => 'Stand tall, like a tree.',
-        _Step.roots => 'Imagine roots growing from your feet, down deep into the ground.',
+        _Step.roots => 'Roots grow from your feet, deep into the ground.',
         _Step.pick => 'Pick a colour for the calm in the ground.',
         _Step.breathe => _now.inward ? 'Breathe in. The calm comes up through your roots.' : 'Breathe out, slowly.',
         _Step.done => _ritual.stepOutWords ?? 'Strong roots, and calm all through you. Nice work.',

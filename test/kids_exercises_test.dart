@@ -610,7 +610,7 @@ void main() {
       return rec.endRecording().toImage(60, 40);
     }))!;
     await _pumpScreen(tester, CalmPlaceScreen(beastie: _grit, draw: (_) async => img));
-    expect(find.text('Think of a place where you feel calm and safe. It can be real or made up.'), findsOneWidget);
+    expect(find.text('Think of a calm, safe place. It can be real or made up.'), findsOneWidget);
     expect(find.byKey(const ValueKey('break')), findsNothing, reason: 'here already');
     expect(find.text('Draw it'), findsNothing, reason: 'a moment to think first');
     for (var i = 0; i < 10; i++) {
@@ -681,7 +681,7 @@ void main() {
 
   testWidgets('Glow scan: a glow goes up through you, each part named in turn', (tester) async {
     await _pumpScreen(tester, const GlowScanScreen(beastie: _sly));
-    expect(find.text("Let's send a soft glow through you, from your feet to your head."), findsOneWidget);
+    expect(find.text("Let's send a glow up through you, feet to head."), findsOneWidget);
     expect(tester.widget<BeastieFigure>(find.byKey(const ValueKey('glow-beastie'))).touch, isNull);
     await tester.pump(const Duration(milliseconds: 2600));
     double? lastY;
@@ -741,7 +741,7 @@ void main() {
     await _pumpScreen(tester, const TreeFeetScreen(beastie: _sly));
     expect(find.text('Stand tall, like a tree.'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 3600));
-    expect(find.text('Imagine roots growing from your feet, down deep into the ground.'), findsOneWidget);
+    expect(find.text('Roots grow from your feet, deep into the ground.'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 6600));
     expect(find.text('Pick a colour for the calm in the ground.'), findsOneWidget);
     // their own choice of colour (the pens: none stands for a feeling)

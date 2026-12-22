@@ -82,6 +82,26 @@ class KidsStage extends StatelessWidget {
   final bool resizeForKeyboard;
 
   static const wordsHeight = 62.0;
+
+  /// The words' style: as big as fits in two lines across [width], from
+  /// 23 down to [smallest] (a long line is never cut off mid-word).
+  static const smallest = 18.0;
+  static TextStyle wordsStyle(String words, double width, [TextScaler scaler = TextScaler.noScaling]) {
+    for (var size = 23.0; size > smallest; size -= 1) {
+      final style = kidsHeading(size);
+      final tp = TextPainter(
+        text: TextSpan(text: words, style: style),
+        textAlign: TextAlign.center,
+        textDirection: TextDirection.ltr,
+        maxLines: 2,
+        textScaler: scaler,
+      )..layout(maxWidth: width);
+      final fits = !tp.didExceedMaxLines;
+      tp.dispose();
+      if (fits) return style;
+    }
+    return kidsHeading(smallest);
+  }
   // (two rows of big feeling buttons: the beastie keeps about half)
   static const controlsHeight = 188.0;
 
@@ -131,8 +151,14 @@ class KidsStage extends StatelessWidget {
                 transitionBuilder: _fadeUp,
                 child: Center(
                   key: ValueKey(words),
-                  child: Text.rich(_spoken(),
-                      textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: kidsHeading(23)),
+                  // a long line is set a little smaller rather than cut off
+                  child: LayoutBuilder(
+                    builder: (context, box) => Text.rich(_spoken(),
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: wordsStyle(words, box.maxWidth, MediaQuery.textScalerOf(context))),
+                  ),
                 ),
               ),
             ),

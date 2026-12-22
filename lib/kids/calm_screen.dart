@@ -115,7 +115,7 @@ class _CalmPlaceScreenState extends State<CalmPlaceScreen> with TickerProviderSt
 
   // The words, all in one place (to be voiced). The child is the beastie: "you".
   String get _words => switch (_step) {
-        _Step.think => 'Think of a place where you feel calm and safe. It can be real or made up.',
+        _Step.think => 'Think of a calm, safe place. It can be real or made up.',
         _Step.draw => 'Draw your calm place.',
         _Step.arrive => 'Now go there, and settle in.',
         _Step.see => 'What can you see there?',

@@ -121,7 +121,7 @@ class _GlowScanScreenState extends State<GlowScanScreen> with TickerProviderStat
 
   // The words, all in one place (to be voiced). The child is the beastie: "you".
   String get _words => _at < 0
-      ? "Let's send a soft glow through you, from your feet to your head."
+      ? "Let's send a glow up through you, feet to head."
       : _at >= GlowScanScreen.parts.length
           ? _ritual.stepOutWords ?? 'All of you, glowing softly. Nice work.'
           : GlowScanScreen.parts[_at].$2;

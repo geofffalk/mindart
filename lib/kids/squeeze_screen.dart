@@ -100,13 +100,14 @@ class _SqueezeScreenState extends State<SqueezeScreen> with TickerProviderStateM
           double sx = 1, sy = 1, lean = 0;
           if (going && _squeezing) {
             final tight = Curves.easeOut.transform(math.min(1, p * 3));
-            sx = 1 + 0.06 * tight;
-            sy = 1 - 0.1 * tight;
-            lean = (_shake.value - 0.5) * 0.03 * tight;
+            // (a real scrunch: squashed down and out, shaking with effort)
+            sx = 1 + 0.11 * tight;
+            sy = 1 - 0.17 * tight;
+            lean = (_shake.value - 0.5) * 0.07 * tight;
           } else if (going) {
             final b = Curves.elasticOut.transform(math.min(1, p * 1.6));
-            sx = 1.06 - 0.08 * b + 0.02 * p;
-            sy = 0.9 + 0.12 * b - 0.02 * p;
+            sx = 1.11 - 0.13 * b + 0.02 * p;
+            sy = 0.83 + 0.19 * b - 0.02 * p;
             lean = 0.06 * math.sin(math.min(1, p * 1.2) * math.pi / 2) * (_part.isEven ? 1 : -1);
           }
           return KidsStage(
