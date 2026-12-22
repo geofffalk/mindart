@@ -24,7 +24,6 @@ import '../models/body_model.dart' show Vec3;
 import '../config/theme.dart';
 import '../models/meditation.dart';
 import '../models/meditation_segment.dart';
-import '../services/audio_service.dart';
 import '../services/meditation_service.dart';
 import '../services/settings_service.dart';
 import '../widgets/hand_scan_animation.dart';
@@ -36,6 +35,7 @@ import '../models/visual_theme.dart';
 import '../utils/body_path_geometry.dart';
 import '../widgets/paint_canvas.dart' show CanvasSnapshot;
 import 'paint_screen.dart';
+import '../session/session_controller.dart';
 
 /// Main meditation player screen
 class MeditationPlayerScreen extends StatefulWidget {
@@ -50,37 +50,22 @@ class MeditationPlayerScreen extends StatefulWidget {
   State<MeditationPlayerScreen> createState() => _MeditationPlayerScreenState();
 }
 
-enum PlayerState { loading, playing, paused, stopped }
-
 class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin
+    implements SessionView {
   final MeditationService _meditationService = MeditationService();
-  final AudioService _audioService = AudioService();
-
-  Meditation? _meditation;
-  PlayerState _playerState = PlayerState.loading;
-  int _sessionTime = 0;
-  Timer? _progressTimer;
-  StreamSubscription<Duration>? _positionSubscription;
+  /// The run through the meditation (time, voice, steps): once it's loaded.
+  SessionController? _session;
+  Meditation? get _meditation => _session?.meditation;
+  PlayerState get _playerState => _session?.state ?? PlayerState.loading;
+  bool get _hasStarted => _session?.hasStarted ?? false;
+  int get _sessionTime => _session?.sessionTime ?? 0;
   int _currentDrawingIndex = 0;
-  bool _hasStarted = false; // Track if playback has ever started
-  /// The one clock for the current step: paused and resumed with playback.
-  /// Everything shown (countdown, progress bar) and the step's minimum
-  /// duration are read from it, so nothing fights over the time.
-  final Stopwatch _segmentClock = Stopwatch();
-  double get _segmentElapsed => _segmentClock.elapsedMilliseconds / 1000.0;
+  double get _segmentElapsed => _session?.elapsed ?? 0;
   /// Drives smooth redraws of the progress bar and countdown.
   late final AnimationController _clockTicker;
 
-  void _resetSegmentClock() {
-    _segmentClock
-      ..stop()
-      ..reset();
-  }
-  bool _audioFinished = false;  // Track if audio for segment has finished
-  bool _timerFinished = false;  // Track if duration timer has finished
   Timer? _sequenceTimer;        // Timer for sequenceTiming delay
-  int _playTransactionId = 0;   // Track current playback "transaction" to prevent race conditions
 
   // Animation controllers for different segment types
   late AnimationController _pathAnimationController;
@@ -302,18 +287,19 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   Color? _locColour;
   Color get _locStartColour => AppTheme.getPrimaryColor(_visualTheme);
   
-  // Drawing persistence for fading segments
-  final Map<int, Uint8List> _savedDrawings = {};
+  /// The drawings made in this session.
+  final SessionDrawings _drawings = SessionDrawings();
+  Map<int, Uint8List> get _savedDrawings => _drawings.saved;
   /// Inner Lands: the drawings decoded, for the glass figure to draw.
   final Map<int, ui.Image> _drawingImages = {};
   /// What each drawing is of (e.g. "Feet"), shown as its title when reviewing.
-  final Map<int, String> _drawingNames = {};
+  Map<int, String> get _drawingNames => _drawings.names;
   /// For each drawing, the step (segment index) where it was made.
-  final Map<int, int> _drawingStep = {};
+  Map<int, int> get _drawingStep => _drawings.step;
   /// Each drawing's strokes and fills, and its voice note, so going back to
   /// its step reopens it for editing (kept for this session only).
-  final Map<int, CanvasSnapshot> _drawingCanvas = {};
-  final Map<int, List<Uint8List>> _drawingNotes = {};
+  Map<int, CanvasSnapshot> get _drawingCanvas => _drawings.canvas;
+  Map<int, List<Uint8List>> get _drawingNotes => _drawings.notes;
 
   /// Drawings to show over the body at the current step: made at an earlier
   /// drawing step, and no later drawing step reached yet. Worked out from the
@@ -323,16 +309,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   List<int> get _shownDrawings {
     final m = _meditation;
     if (m == null) return const [];
-    final here = m.cursorPosition;
-    final shown = <int>[];
-    for (final k in _savedDrawings.keys) {
-      final made = _drawingStep[k];
-      if (made == null || made >= here) continue;
-      final laterDrawingStep = Iterable.generate(here - made, (i) => made + 1 + i)
-          .any((i) => m.segments[i].segmentType == SegmentType.recording);
-      if (!laterDrawingStep) shown.add(k);
-    }
-    return shown..sort();
+    return _drawings.shownAt(m, m.cursorPosition);
   }
   late AnimationController _fadeAnimationController;
   late AppVisualTheme _visualTheme;
@@ -340,7 +317,6 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   @override
   void initState() {
     super.initState();
-    _sessionTime = DateTime.now().millisecondsSinceEpoch;
     // keep the screen on for the whole meditation (including its drawings)
     WakelockPlus.enable();
     
@@ -377,9 +353,9 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   Future<void> _loadMeditation() async {
     try {
       final meditation = await _meditationService.loadMeditation(widget.meditationInfo);
+      if (!mounted) return;
       setState(() {
-        _meditation = meditation;
-        _playerState = PlayerState.paused;
+        _session = SessionController(meditation, this, paperAudio: Look.paper)..addListener(_sessionChanged);
       });
       // the breathing guide's pace (one breath)
       _breathCtrl
@@ -400,14 +376,12 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   @override
   void dispose() {
     WakelockPlus.disable();
-    _progressTimer?.cancel();
+    _session?.dispose();
     _sequenceTimer?.cancel();
-    _positionSubscription?.cancel();
     _clockTicker.dispose();
     _holdCtrl.dispose();
     _breathCtrl.dispose();
     _sootheHold.dispose();
-    _audioService.dispose();
     _pathAnimationController.dispose();
     _fadeAnimationController.dispose();
     for (final img in _drawingImages.values) {
@@ -1546,13 +1520,16 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     });
   }
 
-  void _play() async {
-    if (_meditation == null) return;
-    
-    _hasStarted = true;
+  void _sessionChanged() {
+    if (mounted) setState(() {});
+  }
 
-    final segment = _meditation!.currentSegment;
+  /// Starts the current step (the session keeps its time and voice).
+  void _play() => _session?.play();
 
+  /// A step begins: what it shows is reset and made ready.
+  @override
+  Future<void> enterStep(MeditationSegment segment) async {
     if (segment.look.bubble == 'away') {
       _balloonReleased = true; // let go now, if it wasn't
     } else if (segment.segmentType == SegmentType.locating ||
@@ -1588,16 +1565,9 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
       _glassSphereColour = null;
     }
     
-    // Increment transaction ID at start to invalidate any previous listeners/timers
-    _playTransactionId++;
-    final int currentId = _playTransactionId;
-
-    // For recording segments: reset state, load paths, but don't auto-play audio
+    // For recording segments: reset state, load paths (no time, no voice)
     if (segment.segmentType == SegmentType.recording) {
       setState(() {
-        _playerState = PlayerState.paused;
-        _audioFinished = false;
-        _timerFinished = false;
         _completedPaths.clear();
         _allAnimationsComplete = (segment.graphic.animationPathIds.isEmpty);
       });
@@ -1608,9 +1578,6 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     }
 
     setState(() {
-      _playerState = PlayerState.playing;
-      _audioFinished = false;
-      _timerFinished = false;
       _completedPaths.clear();
       _allAnimationsComplete = (segment.graphic.animationPathIds.isEmpty);
     });
@@ -1675,60 +1642,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
       _fadeAnimationController.reverse(from: 1.0);
     }
     
-    // Start min duration timer
-    _startProgressTimer();
-
-    // Play audio for current segment
-  // (Paper: its own recording, where it has one)
-  final audio = segment.audioFor(paper: Look.paper);
-  if (audio.isNotEmpty) {
-    // Transaction ID already incremented at start of _play()
-    
-    debugPrint('🎵 MeditationPlayerScreen: Starting playAsset for $audio (ID: $currentId)');
-    _audioService.playAsset(audio).then((success) {
-      if (!mounted || currentId != _playTransactionId) return;
-      
-      if (!success) {
-        debugPrint('⚠️ Audio failed to load for segment ${segment.id}, proceeding without audio.');
-        setState(() {
-          _audioFinished = true;
-          _checkSegmentCompletion();
-        });
-      }
-    });
-    
-    _audioService.onComplete(() {
-      if (!mounted || currentId != _playTransactionId) return;
-      
-      debugPrint('🎵 Audio finished for segment ${segment.id} (ID: $currentId)');
-      setState(() {
-        _audioFinished = true;
-        _checkSegmentCompletion();
-      });
-    });
-  } else {
-    // No audio, consider audio finished immediately
-    setState(() {
-      _audioFinished = true;
-      _checkSegmentCompletion();
-    });
-  }
-}
-
-  void _checkSegmentCompletion() {
-    if (_audioFinished && _timerFinished) {
-      debugPrint('✅ Both audio and timer finished. Moving to next segment.');
-      _onSegmentComplete();
-    } else {
-      if (!_audioFinished && _timerFinished) {
-        debugPrint('⏳ Timer finished, waiting for audio...');
-      } else if (_audioFinished && !_timerFinished) {
-        debugPrint('⏳ Audio finished, waiting for timer (${_meditation!.currentSegment.duration}s)...');
-      }
-    }
   }
 
-  
   void _onPathAnimationComplete(AnimationStatus status) {
     if (status == AnimationStatus.completed) {
       debugPrint('Animation completed! Index: $_currentAnimationIndex/${_currentAnimationPaths.length - 1}');
@@ -1776,92 +1691,54 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     }
   }
 
-  void _onSegmentComplete() {
-    if (!mounted || _meditation == null) return;
-    
-    final segment = _meditation!.currentSegment;
-    
-    // For LOCATING segments, don't auto-advance - wait for user tap
-    if (segment.segmentType == SegmentType.locating && _userLocation == null) {
-      debugPrint('📍 LOCATING segment - waiting for user tap before advancing');
-      return;
-    }
-    
-    // Remove the animation listener to avoid duplicate calls
-    _pathAnimationController.removeStatusListener(_onPathAnimationComplete);
-    
-    // Persist the current animation paths to the completed list
-    if (_currentPathData != null && _currentPathData!.isNotEmpty) {
-      // Avoid duplicates if already added in _onPathAnimationComplete
-      if (_completedPaths.isEmpty || _completedPaths.last != _currentPathData) {
-        _completedPaths.add(List.from(_currentPathData!));
-      }
-    }
-    
-    // Reset animation and elapsed time for next segment
-    _pathAnimationController.reset();
-    _currentPathData = null;
-    _currentAnimationIndex = 0;
-    _resetSegmentClock();
-    
-    if (_meditation!.move(1)) {
-      // Move to next segment
-      _play();
-    } else {
-      // Meditation complete
-      setState(() => _playerState = PlayerState.stopped);
-      _showCompletionDialog();
+  /// The current step can't end by itself: its place isn't chosen yet.
+  @override
+  bool waitsHere(MeditationSegment segment) =>
+      segment.segmentType == SegmentType.locating && _userLocation == null;
+
+  @override
+  void leaveStep(StepExit how) {
+    switch (how) {
+      case StepExit.completed:
+        // Remove the animation listener to avoid duplicate calls
+        _pathAnimationController.removeStatusListener(_onPathAnimationComplete);
+        // Persist the current animation paths to the completed list
+        if (_currentPathData != null && _currentPathData!.isNotEmpty) {
+          // Avoid duplicates if already added in _onPathAnimationComplete
+          if (_completedPaths.isEmpty || _completedPaths.last != _currentPathData) {
+            _completedPaths.add(List.from(_currentPathData!));
+          }
+        }
+        _pathAnimationController.reset();
+        _currentPathData = null;
+        _currentAnimationIndex = 0;
+      case StepExit.next:
+        _pathAnimationController.reset();
+        _currentPathData = null;
+      case StepExit.previous:
+        _pathAnimationController.reset();
+        _currentPathData = null;
+        _completedPaths.clear();
     }
   }
 
-  void _startProgressTimer() {
-    _progressTimer?.cancel();
-    _resetSegmentClock();
-    _timerFinished = false;
-    _segmentClock.start();
-    _watchSegmentClock();
-  }
+  @override
+  void paused() => _pathAnimationController.stop();
 
-  /// Checks the clock for the end of the step's minimum duration.
-  void _watchSegmentClock() {
-    final duration = _meditation!.currentSegment.duration;
-    _progressTimer?.cancel();
-    _progressTimer = Timer.periodic(const Duration(milliseconds: 200), (timer) {
-      if (!mounted) {
-        timer.cancel();
-        return;
-      }
-      if (!_timerFinished && _segmentElapsed >= duration) {
-        timer.cancel();
-        _segmentClock.stop();
-        _timerFinished = true;
-        _checkSegmentCompletion();
-      }
-    });
-  }
-
-  void _pause() {
-    _progressTimer?.cancel();
-    _segmentClock.stop();
-    _audioService.pause();
-    _pathAnimationController.stop();
-    setState(() => _playerState = PlayerState.paused);
-  }
-
-  void _resume() {
-    _audioService.resume();
-    if (!_timerFinished) {
-      _segmentClock.start();
-      _watchSegmentClock();
-    }
-    final segment = _meditation?.currentSegment;
-    if (segment?.segmentType == SegmentType.focusing) {
+  @override
+  void resumed(MeditationSegment segment) {
+    if (segment.segmentType == SegmentType.focusing) {
       // Re-attach listener for sequential animations
       _pathAnimationController.addStatusListener(_onPathAnimationComplete);
       _pathAnimationController.forward();
     }
-    setState(() => _playerState = PlayerState.playing);
   }
+
+  @override
+  void finished() => _showCompletionDialog();
+
+  void _pause() => _session?.pause();
+  void _resume() => _session?.resume();
 
   void _launchPaintScreen() async {
     final segment = _meditation!.currentSegment;
@@ -1911,26 +1788,12 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
       }
       
       // Drawing saved, continue to next segment
-      if (_meditation!.move(1)) {
-        _play();
-      } else {
-        setState(() => _playerState = PlayerState.stopped);
-        _showCompletionDialog();
-      }
+      _session!.drawingDone();
     }
   }
 
-  /// Quick Scan's last track already ends with the bell recorded in it.
-  bool get _audioEndsWithBell => _meditation?.audioEndsWithBell ?? false;
-
+  /// The end (the session has rung the bell).
   void _showCompletionDialog() {
-    // Quick Scan's recording carries its own bell (left to play out if the
-    // last step was skipped); every other meditation ends with the bell,
-    // after the voice is stopped
-    if (!_audioEndsWithBell) {
-      _audioService.stop();
-      AudioService.playBell();
-    }
     // Show different message for relaxation meditations (no drawing)
     final hasDrawing = _savedDrawings.isNotEmpty;
     final message = hasDrawing
@@ -2344,42 +2207,10 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   }
 
   /// Skip to previous segment
-  void _skipPrevious() {
-    if (_meditation == null || _meditation!.cursorPosition <= 0) return;
-    
-    _audioService.stop();
-    _progressTimer?.cancel();
-    _pathAnimationController.reset();
-    _currentPathData = null;
-    _completedPaths.clear();
-    _resetSegmentClock();
-    
-    _meditation!.move(-1);
-    setState(() {});
-    _completedPaths.clear();
-    _play();
-  }
+  void _skipPrevious() => _session?.previous();
 
   /// Skip to next segment
-  void _skipNext() {
-    if (_meditation == null) return;
-    
-    if (_meditation!.cursorPosition >= _meditation!.totalSegments - 1) {
-      // Last segment - complete meditation
-      _onSegmentComplete();
-      return;
-    }
-    
-    _audioService.stop();
-    _progressTimer?.cancel();
-    _pathAnimationController.reset();
-    _currentPathData = null;
-    _resetSegmentClock();
-    
-    _meditation!.move(1);
-    setState(() {});
-    _play();
-  }
+  void _skipNext() => _session?.next();
 
   /// Builds a record button for RECORDING segments (matching original Android RecordButton)
   Widget _buildRecordButton() {
