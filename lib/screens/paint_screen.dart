@@ -1,12 +1,13 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
+import 'paint/paint_features.dart';
+import 'paint/paint_skin.dart';
 import '../widgets/basic_colour_sheet.dart';
 import '../services/settings_service.dart';
 import '../models/drawing_level.dart';
 import '../utils/drawing_image.dart';
 import 'package:flutter/material.dart';
-import '../config/flavor.dart';
 import '../config/theme.dart';
 import '../models/saved_session.dart';
 import '../models/brush_settings.dart';
@@ -16,7 +17,6 @@ import '../widgets/paint_canvas.dart';
 import '../widgets/puffy.dart';
 import '../widgets/swipe_away_corner.dart';
 import '../widgets/tool_options.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import '../models/canvas_items.dart';
 import '../models/paper.dart';
@@ -30,20 +30,17 @@ import 'enhance_screen.dart';
 /// Paint screen for drawing during meditation
 /// Ink and paper, matching the rest of the app.
 // Neon: soft white icons, cyan only as a quiet highlight.
-/// Inner Beasties: the same tools on its own soft, rounded buttons (user).
-bool get _kids => Flavor.isKids;
-const _kidsGo = Color(0xFFFF6B4A);
-Color get _ink => _kids ? const Color(0xFF2A2433) : AppTheme.isNeon ? const Color(0xFFD3DEE9) : AppTheme.primary;
-Color get _selFill =>
-    _kids ? _kidsGo : AppTheme.isNeon ? AppTheme.primary.withValues(alpha: 0.16) : AppTheme.primary;
-Color get _selBorder =>
-    AppTheme.isNeon ? AppTheme.primary.withValues(alpha: 0.55) : AppTheme.primary;
+/// How it looks (Inner Beasties: the same tools on its own soft, rounded
+/// buttons: user); what it offers is [PaintFeatures].
+PaintSkin get _skin => PaintSkin.current;
+Color get _ink => _skin.ink;
+Color get _selFill => _skin.selectedFill;
+Color get _selBorder => _skin.selectedBorder;
 Color get _paper => AppTheme.surface;
 // plain frame around the sheet
 /// The tools' colour until one is chosen (never black): a luminous cyan on
 /// Neon Glow / Inner Lands' dark sheet, an ink blue on Paper.
 Color get _defaultInk => AppTheme.isNeon ? const Color(0xFF7FE3FF) : const Color(0xFF2F5DA8);
-Color get _chrome => AppTheme.isNeon ? const Color(0xFF0B111B) : const Color(0xFFF4F1EA);
 
 /// What a saved drawing hands back to the meditation.
 class PaintResult {
@@ -148,8 +145,10 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
   bool get _basic => _level == DrawingLevel.basic;
   /// Inner Lands' Standard: the paper in the top bar, no Eyes closed (user);
   /// Mind Art's Standard keeps both on the sheet, as before.
-  bool get _standard => _level == DrawingLevel.standard && Flavor.isInnerLands;
-  bool get _advanced => _level == DrawingLevel.advanced;
+    bool get _advanced => _features.advanced;
+  /// What it offers, for this app and level (where Eyes closed and Paper
+  /// live, AI enhance, Back gestures...).
+  PaintFeatures get _features => PaintFeatures.of(_level, freeDrawing: widget.asksTitle);
   // Advanced pen: smoothing and symmetry
   double _penSmoothing = 0;
   SymmetryMode _symmetry = SymmetryMode.off;
@@ -837,7 +836,7 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
   /// AI enhance on the sheet: free drawings, and (Inner Lands, always) the
   /// drawings made in a meditation, where the kept image becomes that step's
   /// drawing, painted over from there.
-  bool get _offersEnhance => AiEnhanceService.instance != null && (widget.asksTitle || Flavor.isInnerLands);
+  bool get _offersEnhance => AiEnhanceService.instance != null && _features.enhance;
 
   // Saved on this screen already (AI enhance saves without leaving):
   // the entry it went to and its name; later saves go there silently.
@@ -922,7 +921,7 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
         voiceNotes: _voiceNotes,
         updateTitle: title != null,
         // the sheet it's on (Inner Lands: dark in Space, paper in Paper)
-        sheetColour: Flavor.isInnerLands ? AppTheme.sheet.toARGB32() : null,
+        sheetColour: _features.keepsSheetAndReplay ? AppTheme.sheet.toARGB32() : null,
       );
     }
     if (original != null || enhancedBefore) {
@@ -951,7 +950,7 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
   /// enhanced, and the drawing now), for the replay in story videos. Never
   /// stops the drawing being saved.
   Future<void> _saveReplay(int sessionTime) async {
-    if (!Flavor.isInnerLands) return;
+    if (!_features.keepsSheetAndReplay) return;
     try {
       final canvas = _canvasKey.currentState;
       final now = canvas?.snapshot();
@@ -1400,9 +1399,9 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
     return PopScope(
       // Inner Beasties: only its ✕ closes it (user): a stroke from the edge of
       // the screen is Android's Back, and lost the drawing
-      canPop: !widget.keepsDraft && !_kids,
+      canPop: !widget.keepsDraft && _features.backGestureCloses,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && !_kids) _close();
+        if (!didPop && _features.backGestureCloses) _close();
       },
       // the overflow open: a tap elsewhere (toolbar, top bar) also closes it
       child: Listener(
@@ -1414,7 +1413,7 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
       },
       child: DecoratedBox(
       // (Inner Beasties: its warm paper shows through)
-      decoration: BoxDecoration(color: _kids ? Colors.transparent : _chrome),
+      decoration: BoxDecoration(color: _skin.frame),
       child: Scaffold(
       backgroundColor: Colors.transparent,
       extendBodyBehindAppBar: false,
@@ -1426,15 +1425,14 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
         elevation: 0,
         scrolledUnderElevation: 0,
         foregroundColor: _ink,
-        systemOverlayStyle:
-            _kids ? SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent) : AppTheme.statusBarStyle,
+        systemOverlayStyle: _skin.statusBar,
         iconTheme: IconThemeData(color: _ink),
-        toolbarHeight: _kids ? 62 : null,
-        leadingWidth: _kids ? 64 : null,
+        toolbarHeight: _skin.toolbarHeight,
+        leadingWidth: _skin.leadingWidth,
         // eyes closed: nothing up here to touch by accident
         leading: _eyesClosed
             ? const SizedBox.shrink()
-            : _kids
+            : _skin.puffy
                 ? Center(child: PuffyButton.icon(Icons.close_rounded, label: 'Close', onTap: _close))
                 : IconButton(
                 icon: Icon(Icons.close),
@@ -1442,16 +1440,16 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
                 onPressed: _close,
               ),
         // (Inner Beasties: only the buttons; its name was always cut short)
-        title: _eyesClosed || _kids
+        title: _eyesClosed || !_skin.showsTitle
             ? null
             : Text(
                 _shownName ?? 'Your Expression',
                 style: TextStyle(fontSize: 16, color: _ink, fontWeight: FontWeight.w600),
               ),
-        actions: _eyesClosed ? const [] : _kids ? [
+        actions: _eyesClosed ? const [] : _skin.puffy ? [
           for (final b in [
             PuffyButton.icon(_voiceNotes.isNotEmpty ? Icons.mic_rounded : Icons.mic_none_rounded,
-                label: 'Voice notes', onTap: _onRecordAudio, ink: _voiceNotes.isNotEmpty ? _kidsGo : _ink),
+                label: 'Voice notes', onTap: _onRecordAudio, ink: _voiceNotes.isNotEmpty ? _skin.go : _ink),
             PuffyButton.icon(Icons.undo_rounded, label: 'Undo', onTap: _canUndo ? _onUndo : null),
             PuffyButton.icon(Icons.redo_rounded, label: 'Redo', onTap: _canRedo ? _onRedo : null),
             PuffyButton.icon(Icons.delete_outline_rounded, label: 'Clear', onTap: _onClear),
@@ -1461,7 +1459,7 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
             Padding(padding: const EdgeInsets.only(right: 9), child: Center(child: b)),
         ] : [
           // Standard: the paper in the top bar (no Eyes closed: user)
-          if (_standard) _topPaperButton(),
+          if (_features.sheetButtons == SheetButtons.topBar) _topPaperButton(),
           _voiceNoteButton(),
           // compact, so six buttons and the title fit on small phones
           IconButton(
@@ -1507,7 +1505,7 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
                   : EdgeInsets.fromLTRB(14, 4, 14, bottomInset + 96),
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(_kids ? 26 : 10),
+                  borderRadius: BorderRadius.circular(_skin.sheetRadius),
                   boxShadow: [
                     BoxShadow(
                       color: const Color(0xFF3B3326).withValues(alpha: 0.16),
@@ -1517,7 +1515,7 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
                   ],
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(_kids ? 24 : 8),
+                  borderRadius: BorderRadius.circular(_skin.paperRadius),
                   child: Stack(
                     children: [
                       // the sheet: handmade paper (not part of the saved drawing)
@@ -1573,8 +1571,8 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
                               // (Advanced: these two are in the corner menu)
                               // (Standard: no Eyes closed, the paper in the top bar)
                               // (Inner Beasties: no Eyes closed, user)
-                              if (!_advanced && !_standard && !_toolHasSheetButtons && !Flavor.isKids) _eyesClosedButton(),
-                              if (!_advanced && !_standard && !_toolHasSheetButtons) _paperButton(),
+                              if (_features.sheetButtons == SheetButtons.sheet && !_toolHasSheetButtons && _features.eyesClosed) _eyesClosedButton(),
+                              if (_features.sheetButtons == SheetButtons.sheet && !_toolHasSheetButtons) _paperButton(),
                             ],
                           ),
                         ),
@@ -1705,7 +1703,7 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
   }
 
   Widget _buildFloatingToolbar() {
-    if (_kids) return Puffy(colour: Colors.white, radius: 30, child: _buildMainToolbarRow());
+    if (_skin.puffy) return Puffy(colour: Colors.white, radius: 30, child: _buildMainToolbarRow());
     return Builder(
       builder: (context) {
         return Container(
@@ -1755,7 +1753,7 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
           spacing: 2,
           children: [
             action(Icons.close, 'Close', _close),
-            if (_standard) _topPaperButton(),
+            if (_features.sheetButtons == SheetButtons.topBar) _topPaperButton(),
             _voiceNoteButton(),
             action(Icons.undo, 'Undo', _canUndo ? _onUndo : null),
             action(Icons.redo, 'Redo', _canRedo ? _onRedo : null),
@@ -2165,7 +2163,7 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
   Future<void> _openBasicShapes() async {
     await showModalBottomSheet<void>(
       context: context,
-      backgroundColor: _kids ? const Color(0xFFF5F9FD) : AppTheme.surface,
+      backgroundColor: _skin.panel,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (ctx) => StatefulBuilder(builder: (ctx, redraw) {
@@ -2180,9 +2178,9 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
                   onTap();
                   redraw(() {});
                 },
-                child: _kids
+                child: _skin.puffy
                     ? Puffy(
-                        colour: selected ? _kidsGo : Colors.white,
+                        colour: selected ? _skin.go : Colors.white,
                         radius: 20,
                         depth: 6,
                         child: SizedBox(width: 64, height: 60, child: Padding(padding: const EdgeInsets.all(13), child: art)))
@@ -2211,7 +2209,7 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Shapes', style: _kids ? GoogleFonts.outfit(fontSize: 22, fontWeight: FontWeight.w700, color: _ink) : heading),
+                  Text('Shapes', style: _skin.heading(heading)),
                   const SizedBox(height: 14),
                   Wrap(spacing: 12, runSpacing: 12, children: [
                     for (final k in ShapeKind.values)
@@ -2262,9 +2260,9 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (_kids)
+                  if (_skin.puffy)
                     Puffy(
-                      colour: selected ? _kidsGo : const Color(0xFFEDF3F9),
+                      colour: selected ? _skin.go : _skin.quiet,
                       radius: 24,
                       depth: 5,
                       press: selected ? 0 : 0.35,
@@ -2331,7 +2329,7 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
           // the colour (and size), shown as a dot of that size and colour
           tool(
             'Colour',
-            _kids
+            _skin.puffy
                 ? SizedBox(width: 32, height: 34, child: Puffy(colour: _basicColor, radius: 16, depth: 3))
                 : Container(
               width: 30,
