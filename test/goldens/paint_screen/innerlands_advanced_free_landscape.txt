@@ -1,0 +1,2769 @@
+== at first
+decorated #fff4f1ea 
+scaffold #0 resize=false
+material #0  e0
+decorated - r10
+decorated #fffffdf8 
+material #ffb3233b stadium e2
+icon e0b7 #ffffffff 16
+text "AI enhance" #ffffffff 14
+tooltip "More"
+material #fffffdf8 circle e2
+icon e402 #ff2c4c70 22
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+material #0 stadium e0
+tooltip "Close"
+icon e16a #ff2c4c70 -
+material #0 stadium e0
+tooltip "Voice notes"
+icon e3e4 #ff2c4c70 -
+material #0 stadium e0
+tooltip "Undo"
+icon e68c #4d2c4c70 -
+material #0 stadium e0
+tooltip "Redo"
+icon e512 #4d2c4c70 -
+material #0 stadium e0
+tooltip "Clear"
+icon e1bb #ff2c4c70 -
+material #ff2c4c70 circle e0
+material #0 stadium e0
+tooltip "Save"
+icon e156 #ffffffff -
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Pen"
+box #ff2c4c70 circle
+decorated #ff2c4c70 
+icon f04f3 #ffffffff 20
+tooltip "Pen colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Fill"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon e2b1 #ff2c4c70 20
+tooltip "Fill colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Text"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon e668 #ff2c4c70 20
+tooltip "Text colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Shape"
+box #fffffdf8 circle
+decorated #fffffdf8 
+tooltip "Shape colour"
+box - r22
+decorated - r22
+tooltip "Eraser (tap again for size)"
+box #0 circle
+decorated #0 
+== More, tapped
+decorated #fff4f1ea 
+scaffold #0 resize=false
+material #0  e0
+decorated - r10
+decorated #fffffdf8 
+material #ffb3233b stadium e2
+icon e0b7 #ffffffff 16
+text "AI enhance" #ffffffff 14
+tooltip "More"
+material #fffffdf8 circle e2
+icon e16a #ff2c4c70 22
+material #fffffdf8 stadium e2
+text "Select" #ff2c4c70 14
+material #fffffdf8 stadium e2
+icon f157 #ff2c4c70 20
+text "Layers" #ff2c4c70 14
+material #fffffdf8 stadium e2
+icon e1a3 #ff2c4c70 20
+text "Crop" #ff2c4c70 14
+material #fffffdf8 stadium e2
+text "Paper" #ff2c4c70 14
+material #fffffdf8 stadium e2
+icon f4a0 #ff2c4c70 20
+text "Eyes closed" #ff2c4c70 14
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+material #0 stadium e0
+tooltip "Close"
+icon e16a #ff2c4c70 -
+material #0 stadium e0
+tooltip "Voice notes"
+icon e3e4 #ff2c4c70 -
+material #0 stadium e0
+tooltip "Undo"
+icon e68c #4d2c4c70 -
+material #0 stadium e0
+tooltip "Redo"
+icon e512 #4d2c4c70 -
+material #0 stadium e0
+tooltip "Clear"
+icon e1bb #ff2c4c70 -
+material #ff2c4c70 circle e0
+material #0 stadium e0
+tooltip "Save"
+icon e156 #ffffffff -
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Pen"
+box #ff2c4c70 circle
+decorated #ff2c4c70 
+icon f04f3 #ffffffff 20
+tooltip "Pen colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Fill"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon e2b1 #ff2c4c70 20
+tooltip "Fill colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Text"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon e668 #ff2c4c70 20
+tooltip "Text colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Shape"
+box #fffffdf8 circle
+decorated #fffffdf8 
+tooltip "Shape colour"
+box - r22
+decorated - r22
+tooltip "Eraser (tap again for size)"
+box #0 circle
+decorated #0 
+== More, tapped again
+decorated #fff4f1ea 
+scaffold #0 resize=false
+material #0  e0
+decorated - r10
+decorated #fffffdf8 
+material #ffb3233b stadium e2
+icon e0b7 #ffffffff 16
+text "AI enhance" #ffffffff 14
+tooltip "More"
+material #fffffdf8 circle e2
+icon e402 #ff2c4c70 22
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+material #0 stadium e0
+tooltip "Close"
+icon e16a #ff2c4c70 -
+material #0 stadium e0
+tooltip "Voice notes"
+icon e3e4 #ff2c4c70 -
+material #0 stadium e0
+tooltip "Undo"
+icon e68c #4d2c4c70 -
+material #0 stadium e0
+tooltip "Redo"
+icon e512 #4d2c4c70 -
+material #0 stadium e0
+tooltip "Clear"
+icon e1bb #ff2c4c70 -
+material #ff2c4c70 circle e0
+material #0 stadium e0
+tooltip "Save"
+icon e156 #ffffffff -
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Pen"
+box #ff2c4c70 circle
+decorated #ff2c4c70 
+icon f04f3 #ffffffff 20
+tooltip "Pen colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Fill"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon e2b1 #ff2c4c70 20
+tooltip "Fill colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Text"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon e668 #ff2c4c70 20
+tooltip "Text colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Shape"
+box #fffffdf8 circle
+decorated #fffffdf8 
+tooltip "Shape colour"
+box - r22
+decorated - r22
+tooltip "Eraser (tap again for size)"
+box #0 circle
+decorated #0 
+== Pen, tapped
+decorated #fff4f1ea 
+scaffold #0 resize=false
+material #0  e0
+decorated - r10
+decorated #fffffdf8 
+material #ffb3233b stadium e2
+icon e0b7 #ffffffff 16
+text "AI enhance" #ffffffff 14
+tooltip "More"
+material #fffffdf8 circle e2
+icon e402 #ff2c4c70 22
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+material #0 stadium e0
+tooltip "Close"
+icon e16a #ff2c4c70 -
+material #0 stadium e0
+tooltip "Voice notes"
+icon e3e4 #ff2c4c70 -
+material #0 stadium e0
+tooltip "Undo"
+icon e68c #4d2c4c70 -
+material #0 stadium e0
+tooltip "Redo"
+icon e512 #4d2c4c70 -
+material #0 stadium e0
+tooltip "Clear"
+icon e1bb #ff2c4c70 -
+material #ff2c4c70 circle e0
+material #0 stadium e0
+tooltip "Save"
+icon e156 #ffffffff -
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Pen"
+box #ff2c4c70 circle
+decorated #ff2c4c70 
+icon f04f3 #ffffffff 20
+tooltip "Pen colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Fill"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon e2b1 #ff2c4c70 20
+tooltip "Fill colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Text"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon e668 #ff2c4c70 20
+tooltip "Text colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Shape"
+box #fffffdf8 circle
+decorated #fffffdf8 
+tooltip "Shape colour"
+box - r22
+decorated - r22
+tooltip "Eraser (tap again for size)"
+box #0 circle
+decorated #0 
+label "Scrim"
+label "Dialog"
+material #0 r28 e1
+box #ffbdbdbd r2
+decorated #ffbdbdbd r2
+material #fffffdf8 stadium e0
+text "Done" - -
+box #fffffdf8 r20
+decorated #fffffdf8 r20
+text "Colour" #ff243b58 16
+material #0 stadium e0
+tooltip "Pick a colour from the drawing"
+icon e17d #ff243b58 -
+label "Chosen colour"
+box #ff2f5da8 r8
+decorated #ff2f5da8 r8
+material #ff2c4c70 r12 e0
+icon f04f3 #ffffffff 22
+text "Pen" #ffffffff 7.5
+material #0 r12 e0
+icon e21a #ff243b58 22
+text "Pencil" #ff243b58 7.5
+material #0 r12 e0
+icon e113 #ff243b58 22
+text "Brush" #ff243b58 7.5
+material #0 r12 e0
+icon e0fa #ff243b58 22
+text "Marker" #ff243b58 7.5
+material #0 r12 e0
+icon e2e2 #ff243b58 22
+text "Spray" #ff243b58 7.5
+material #0 r12 e0
+icon e653 #ff243b58 22
+text "Charcoal" #ff243b58 7.5
+material #0 r12 e0
+icon f0695 #ff243b58 22
+text "Watercolour" #ff243b58 7.5
+material #0 r12 e0
+icon f24f #ff243b58 22
+text "Oils" #ff243b58 7.5
+material #0 r12 e0
+icon e0ed #ff243b58 22
+text "Smudge" #ff243b58 7.5
+text "Smoothing" #ff576981 12
+text "Off" #ff576981 12
+text "Symmetry" #ff576981 12
+label "Symmetry Off" selected
+material #ff2c4c70 r12 e0
+text "Off" #ffffffff 12
+label "Symmetry Mirror"
+material #0 r12 e0
+text "Mirror" #ff243b58 12
+label "Symmetry Four-way"
+material #0 r12 e0
+text "Four-way" #ff243b58 12
+label "Symmetry Radial 6"
+material #0 r12 e0
+text "Radial 6" #ff243b58 12
+label "Symmetry Radial 8"
+material #0 r12 e0
+text "Radial 8" #ff243b58 12
+material #0 stadium e0
+box #ff9ec9e2 circle
+decorated #ff9ec9e2 
+box #ff6fa8c8 circle
+decorated #ff6fa8c8 
+box #ffa8d5ba circle
+decorated #ffa8d5ba 
+text "Calm" #ff243b58 13
+material #0 stadium e0
+box #ffffd447 circle
+decorated #ffffd447 
+box #ffffa62b circle
+decorated #ffffa62b 
+box #ffff7eb6 circle
+decorated #ffff7eb6 
+text "Joy" #ff243b58 13
+material #0 stadium e0
+box #ffd7263d circle
+decorated #ffd7263d 
+box #ff8b0000 circle
+decorated #ff8b0000 
+box #ffff4b1f circle
+decorated #ffff4b1f 
+text "Anger" #ff243b58 13
+material #0 stadium e0
+box #ff2e4057 circle
+decorated #ff2e4057 
+box #ff5b7db1 circle
+decorated #ff5b7db1 
+box #ff8e9aaf circle
+decorated #ff8e9aaf 
+text "Sadness" #ff243b58 13
+material #0 stadium e0
+box #ff3d2c3e circle
+decorated #ff3d2c3e 
+box #ff5e4b56 circle
+decorated #ff5e4b56 
+box #ff7a7d7d circle
+decorated #ff7a7d7d 
+text "Fear" #ff243b58 13
+material #0 stadium e0
+box #ffe84a5f circle
+decorated #ffe84a5f 
+box #ffff847c circle
+decorated #ffff847c 
+box #fffeceab circle
+decorated #fffeceab 
+text "Love" #ff243b58 13
+material #0 stadium e0
+box #ffff006e circle
+decorated #ffff006e 
+box #fffb5607 circle
+decorated #fffb5607 
+box #ffffbe0b circle
+decorated #ffffbe0b 
+text "Energy" #ff243b58 13
+material #0 stadium e0
+box #ff22223b circle
+decorated #ff22223b 
+box #ff4a4e69 circle
+decorated #ff4a4e69 
+box #ff6b705c circle
+decorated #ff6b705c 
+text "Grief" #ff243b58 13
+box - r12
+decorated - r12
+decorated - r12
+box #ff2f5da8 circle
+decorated #ff2f5da8 
+text "Hue" #ff576981 12
+box - r12
+decorated - r12
+box #ffffffff r4
+decorated #ffffffff r4
+text "Opacity" #ff576981 12
+text "100%" #ff576981 12
+text "Thickness" #ff576981 12
+text "5" #ff576981 12
+box #ff2f5da8 r12
+decorated #ff2f5da8 r12
+text "Hex" - -
+text "#" #ff8592a3 -
+== Pen, tapped again
+decorated #fff4f1ea 
+scaffold #0 resize=false
+material #0  e0
+decorated - r10
+decorated #fffffdf8 
+material #ffb3233b stadium e2
+icon e0b7 #ffffffff 16
+text "AI enhance" #ffffffff 14
+tooltip "More"
+material #fffffdf8 circle e2
+icon e402 #ff2c4c70 22
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+material #0 stadium e0
+tooltip "Close"
+icon e16a #ff2c4c70 -
+material #0 stadium e0
+tooltip "Voice notes"
+icon e3e4 #ff2c4c70 -
+material #0 stadium e0
+tooltip "Undo"
+icon e68c #4d2c4c70 -
+material #0 stadium e0
+tooltip "Redo"
+icon e512 #4d2c4c70 -
+material #0 stadium e0
+tooltip "Clear"
+icon e1bb #ff2c4c70 -
+material #ff2c4c70 circle e0
+material #0 stadium e0
+tooltip "Save"
+icon e156 #ffffffff -
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Pen"
+box #ff2c4c70 circle
+decorated #ff2c4c70 
+icon f04f3 #ffffffff 20
+tooltip "Pen colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Fill"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon e2b1 #ff2c4c70 20
+tooltip "Fill colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Text"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon e668 #ff2c4c70 20
+tooltip "Text colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Shape"
+box #fffffdf8 circle
+decorated #fffffdf8 
+tooltip "Shape colour"
+box - r22
+decorated - r22
+tooltip "Eraser (tap again for size)"
+box #0 circle
+decorated #0 
+== Pen colour, tapped
+decorated #fff4f1ea 
+scaffold #0 resize=false
+material #0  e0
+decorated - r10
+decorated #fffffdf8 
+material #ffb3233b stadium e2
+icon e0b7 #ffffffff 16
+text "AI enhance" #ffffffff 14
+tooltip "More"
+material #fffffdf8 circle e2
+icon e402 #ff2c4c70 22
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+material #0 stadium e0
+tooltip "Close"
+icon e16a #ff2c4c70 -
+material #0 stadium e0
+tooltip "Voice notes"
+icon e3e4 #ff2c4c70 -
+material #0 stadium e0
+tooltip "Undo"
+icon e68c #4d2c4c70 -
+material #0 stadium e0
+tooltip "Redo"
+icon e512 #4d2c4c70 -
+material #0 stadium e0
+tooltip "Clear"
+icon e1bb #ff2c4c70 -
+material #ff2c4c70 circle e0
+material #0 stadium e0
+tooltip "Save"
+icon e156 #ffffffff -
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Pen"
+box #ff2c4c70 circle
+decorated #ff2c4c70 
+icon f04f3 #ffffffff 20
+tooltip "Pen colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Fill"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon e2b1 #ff2c4c70 20
+tooltip "Fill colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Text"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon e668 #ff2c4c70 20
+tooltip "Text colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Shape"
+box #fffffdf8 circle
+decorated #fffffdf8 
+tooltip "Shape colour"
+box - r22
+decorated - r22
+tooltip "Eraser (tap again for size)"
+box #0 circle
+decorated #0 
+label "Scrim"
+label "Dialog"
+material #0 r28 e1
+box #ffbdbdbd r2
+decorated #ffbdbdbd r2
+material #fffffdf8 stadium e0
+text "Done" - -
+box #fffffdf8 r20
+decorated #fffffdf8 r20
+text "Colour" #ff243b58 16
+material #0 stadium e0
+tooltip "Pick a colour from the drawing"
+icon e17d #ff243b58 -
+label "Chosen colour"
+box #ff2f5da8 r8
+decorated #ff2f5da8 r8
+material #ff2c4c70 r12 e0
+icon f04f3 #ffffffff 22
+text "Pen" #ffffffff 7.5
+material #0 r12 e0
+icon e21a #ff243b58 22
+text "Pencil" #ff243b58 7.5
+material #0 r12 e0
+icon e113 #ff243b58 22
+text "Brush" #ff243b58 7.5
+material #0 r12 e0
+icon e0fa #ff243b58 22
+text "Marker" #ff243b58 7.5
+material #0 r12 e0
+icon e2e2 #ff243b58 22
+text "Spray" #ff243b58 7.5
+material #0 r12 e0
+icon e653 #ff243b58 22
+text "Charcoal" #ff243b58 7.5
+material #0 r12 e0
+icon f0695 #ff243b58 22
+text "Watercolour" #ff243b58 7.5
+material #0 r12 e0
+icon f24f #ff243b58 22
+text "Oils" #ff243b58 7.5
+material #0 r12 e0
+icon e0ed #ff243b58 22
+text "Smudge" #ff243b58 7.5
+text "Smoothing" #ff576981 12
+text "Off" #ff576981 12
+text "Symmetry" #ff576981 12
+label "Symmetry Off" selected
+material #ff2c4c70 r12 e0
+text "Off" #ffffffff 12
+label "Symmetry Mirror"
+material #0 r12 e0
+text "Mirror" #ff243b58 12
+label "Symmetry Four-way"
+material #0 r12 e0
+text "Four-way" #ff243b58 12
+label "Symmetry Radial 6"
+material #0 r12 e0
+text "Radial 6" #ff243b58 12
+label "Symmetry Radial 8"
+material #0 r12 e0
+text "Radial 8" #ff243b58 12
+material #0 stadium e0
+box #ff9ec9e2 circle
+decorated #ff9ec9e2 
+box #ff6fa8c8 circle
+decorated #ff6fa8c8 
+box #ffa8d5ba circle
+decorated #ffa8d5ba 
+text "Calm" #ff243b58 13
+material #0 stadium e0
+box #ffffd447 circle
+decorated #ffffd447 
+box #ffffa62b circle
+decorated #ffffa62b 
+box #ffff7eb6 circle
+decorated #ffff7eb6 
+text "Joy" #ff243b58 13
+material #0 stadium e0
+box #ffd7263d circle
+decorated #ffd7263d 
+box #ff8b0000 circle
+decorated #ff8b0000 
+box #ffff4b1f circle
+decorated #ffff4b1f 
+text "Anger" #ff243b58 13
+material #0 stadium e0
+box #ff2e4057 circle
+decorated #ff2e4057 
+box #ff5b7db1 circle
+decorated #ff5b7db1 
+box #ff8e9aaf circle
+decorated #ff8e9aaf 
+text "Sadness" #ff243b58 13
+material #0 stadium e0
+box #ff3d2c3e circle
+decorated #ff3d2c3e 
+box #ff5e4b56 circle
+decorated #ff5e4b56 
+box #ff7a7d7d circle
+decorated #ff7a7d7d 
+text "Fear" #ff243b58 13
+material #0 stadium e0
+box #ffe84a5f circle
+decorated #ffe84a5f 
+box #ffff847c circle
+decorated #ffff847c 
+box #fffeceab circle
+decorated #fffeceab 
+text "Love" #ff243b58 13
+material #0 stadium e0
+box #ffff006e circle
+decorated #ffff006e 
+box #fffb5607 circle
+decorated #fffb5607 
+box #ffffbe0b circle
+decorated #ffffbe0b 
+text "Energy" #ff243b58 13
+material #0 stadium e0
+box #ff22223b circle
+decorated #ff22223b 
+box #ff4a4e69 circle
+decorated #ff4a4e69 
+box #ff6b705c circle
+decorated #ff6b705c 
+text "Grief" #ff243b58 13
+box - r12
+decorated - r12
+decorated - r12
+box #ff2f5da8 circle
+decorated #ff2f5da8 
+text "Hue" #ff576981 12
+box - r12
+decorated - r12
+box #ffffffff r4
+decorated #ffffffff r4
+text "Opacity" #ff576981 12
+text "100%" #ff576981 12
+text "Thickness" #ff576981 12
+text "5" #ff576981 12
+box #ff2f5da8 r12
+decorated #ff2f5da8 r12
+text "Hex" - -
+text "#" #ff8592a3 -
+text "Recent Colors" #ff576981 12
+box #ff2f5da8 r8
+decorated #ff2f5da8 r8
+== Pen colour, tapped again
+decorated #fff4f1ea 
+scaffold #0 resize=false
+material #0  e0
+decorated - r10
+decorated #fffffdf8 
+material #ffb3233b stadium e2
+icon e0b7 #ffffffff 16
+text "AI enhance" #ffffffff 14
+tooltip "More"
+material #fffffdf8 circle e2
+icon e402 #ff2c4c70 22
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+material #0 stadium e0
+tooltip "Close"
+icon e16a #ff2c4c70 -
+material #0 stadium e0
+tooltip "Voice notes"
+icon e3e4 #ff2c4c70 -
+material #0 stadium e0
+tooltip "Undo"
+icon e68c #4d2c4c70 -
+material #0 stadium e0
+tooltip "Redo"
+icon e512 #4d2c4c70 -
+material #0 stadium e0
+tooltip "Clear"
+icon e1bb #ff2c4c70 -
+material #ff2c4c70 circle e0
+material #0 stadium e0
+tooltip "Save"
+icon e156 #ffffffff -
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Pen"
+box #ff2c4c70 circle
+decorated #ff2c4c70 
+icon f04f3 #ffffffff 20
+tooltip "Pen colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Fill"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon e2b1 #ff2c4c70 20
+tooltip "Fill colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Text"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon e668 #ff2c4c70 20
+tooltip "Text colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Shape"
+box #fffffdf8 circle
+decorated #fffffdf8 
+tooltip "Shape colour"
+box - r22
+decorated - r22
+tooltip "Eraser (tap again for size)"
+box #0 circle
+decorated #0 
+== Fill, tapped
+decorated #fff4f1ea 
+scaffold #0 resize=false
+material #0  e0
+decorated - r10
+decorated #fffffdf8 
+material #ffb3233b stadium e2
+icon e0b7 #ffffffff 16
+text "AI enhance" #ffffffff 14
+tooltip "More"
+material #fffffdf8 circle e2
+icon e402 #ff2c4c70 22
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+material #0 stadium e0
+tooltip "Close"
+icon e16a #ff2c4c70 -
+material #0 stadium e0
+tooltip "Voice notes"
+icon e3e4 #ff2c4c70 -
+material #0 stadium e0
+tooltip "Undo"
+icon e68c #4d2c4c70 -
+material #0 stadium e0
+tooltip "Redo"
+icon e512 #4d2c4c70 -
+material #0 stadium e0
+tooltip "Clear"
+icon e1bb #ff2c4c70 -
+material #ff2c4c70 circle e0
+material #0 stadium e0
+tooltip "Save"
+icon e156 #ffffffff -
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Pen"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon f04f3 #ff2c4c70 20
+tooltip "Pen colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Fill"
+box #ff2c4c70 circle
+decorated #ff2c4c70 
+icon e2b1 #ffffffff 20
+tooltip "Fill colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Text"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon e668 #ff2c4c70 20
+tooltip "Text colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Shape"
+box #fffffdf8 circle
+decorated #fffffdf8 
+tooltip "Shape colour"
+box - r22
+decorated - r22
+tooltip "Eraser (tap again for size)"
+box #0 circle
+decorated #0 
+== Fill, tapped again
+decorated #fff4f1ea 
+scaffold #0 resize=false
+material #0  e0
+decorated - r10
+decorated #fffffdf8 
+material #ffb3233b stadium e2
+icon e0b7 #ffffffff 16
+text "AI enhance" #ffffffff 14
+tooltip "More"
+material #fffffdf8 circle e2
+icon e402 #ff2c4c70 22
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+material #0 stadium e0
+tooltip "Close"
+icon e16a #ff2c4c70 -
+material #0 stadium e0
+tooltip "Voice notes"
+icon e3e4 #ff2c4c70 -
+material #0 stadium e0
+tooltip "Undo"
+icon e68c #4d2c4c70 -
+material #0 stadium e0
+tooltip "Redo"
+icon e512 #4d2c4c70 -
+material #0 stadium e0
+tooltip "Clear"
+icon e1bb #ff2c4c70 -
+material #ff2c4c70 circle e0
+material #0 stadium e0
+tooltip "Save"
+icon e156 #ffffffff -
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Pen"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon f04f3 #ff2c4c70 20
+tooltip "Pen colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Fill"
+box #ff2c4c70 circle
+decorated #ff2c4c70 
+icon e2b1 #ffffffff 20
+tooltip "Fill colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Text"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon e668 #ff2c4c70 20
+tooltip "Text colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Shape"
+box #fffffdf8 circle
+decorated #fffffdf8 
+tooltip "Shape colour"
+box - r22
+decorated - r22
+tooltip "Eraser (tap again for size)"
+box #0 circle
+decorated #0 
+label "Scrim"
+label "Dialog"
+material #0 r28 e1
+box #ffbdbdbd r2
+decorated #ffbdbdbd r2
+material #fffffdf8 stadium e0
+text "Done" - -
+box #fffffdf8 r20
+decorated #fffffdf8 r20
+text "Fill" #ff243b58 16
+material #0 stadium e0
+tooltip "Pick a colour from the drawing"
+icon e17d #ff243b58 -
+label "Chosen colour"
+box #ff2f5da8 r8
+decorated #ff2f5da8 r8
+label "Colour" selected
+material #ff2c4c70 r12 e0
+icon f24f #ffffffff 18
+text "Colour" #ffffffff 13
+label "Photo"
+material #0 r12 e0
+icon f29e #ff243b58 18
+text "Photo" #ff243b58 13
+material #0 stadium e0
+box #ff9ec9e2 circle
+decorated #ff9ec9e2 
+box #ff6fa8c8 circle
+decorated #ff6fa8c8 
+box #ffa8d5ba circle
+decorated #ffa8d5ba 
+text "Calm" #ff243b58 13
+material #0 stadium e0
+box #ffffd447 circle
+decorated #ffffd447 
+box #ffffa62b circle
+decorated #ffffa62b 
+box #ffff7eb6 circle
+decorated #ffff7eb6 
+text "Joy" #ff243b58 13
+material #0 stadium e0
+box #ffd7263d circle
+decorated #ffd7263d 
+box #ff8b0000 circle
+decorated #ff8b0000 
+box #ffff4b1f circle
+decorated #ffff4b1f 
+text "Anger" #ff243b58 13
+material #0 stadium e0
+box #ff2e4057 circle
+decorated #ff2e4057 
+box #ff5b7db1 circle
+decorated #ff5b7db1 
+box #ff8e9aaf circle
+decorated #ff8e9aaf 
+text "Sadness" #ff243b58 13
+material #0 stadium e0
+box #ff3d2c3e circle
+decorated #ff3d2c3e 
+box #ff5e4b56 circle
+decorated #ff5e4b56 
+box #ff7a7d7d circle
+decorated #ff7a7d7d 
+text "Fear" #ff243b58 13
+material #0 stadium e0
+box #ffe84a5f circle
+decorated #ffe84a5f 
+box #ffff847c circle
+decorated #ffff847c 
+box #fffeceab circle
+decorated #fffeceab 
+text "Love" #ff243b58 13
+material #0 stadium e0
+box #ffff006e circle
+decorated #ffff006e 
+box #fffb5607 circle
+decorated #fffb5607 
+box #ffffbe0b circle
+decorated #ffffbe0b 
+text "Energy" #ff243b58 13
+material #0 stadium e0
+box #ff22223b circle
+decorated #ff22223b 
+box #ff4a4e69 circle
+decorated #ff4a4e69 
+box #ff6b705c circle
+decorated #ff6b705c 
+text "Grief" #ff243b58 13
+box - r12
+decorated - r12
+decorated - r12
+box #ff2f5da8 circle
+decorated #ff2f5da8 
+text "Hue" #ff576981 12
+box - r12
+decorated - r12
+box #ffffffff r4
+decorated #ffffffff r4
+text "Opacity" #ff576981 12
+text "100%" #ff576981 12
+box #ff2f5da8 r12
+decorated #ff2f5da8 r12
+text "Hex" - -
+text "#" #ff8592a3 -
+text "Recent Colors" #ff576981 12
+box #ff2f5da8 r8
+decorated #ff2f5da8 r8
+== Fill colour, tapped
+decorated #fff4f1ea 
+scaffold #0 resize=false
+material #0  e0
+decorated - r10
+decorated #fffffdf8 
+material #ffb3233b stadium e2
+icon e0b7 #ffffffff 16
+text "AI enhance" #ffffffff 14
+tooltip "More"
+material #fffffdf8 circle e2
+icon e402 #ff2c4c70 22
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+material #0 stadium e0
+tooltip "Close"
+icon e16a #ff2c4c70 -
+material #0 stadium e0
+tooltip "Voice notes"
+icon e3e4 #ff2c4c70 -
+material #0 stadium e0
+tooltip "Undo"
+icon e68c #4d2c4c70 -
+material #0 stadium e0
+tooltip "Redo"
+icon e512 #4d2c4c70 -
+material #0 stadium e0
+tooltip "Clear"
+icon e1bb #ff2c4c70 -
+material #ff2c4c70 circle e0
+material #0 stadium e0
+tooltip "Save"
+icon e156 #ffffffff -
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Pen"
+box #ff2c4c70 circle
+decorated #ff2c4c70 
+icon f04f3 #ffffffff 20
+tooltip "Pen colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Fill"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon e2b1 #ff2c4c70 20
+tooltip "Fill colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Text"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon e668 #ff2c4c70 20
+tooltip "Text colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Shape"
+box #fffffdf8 circle
+decorated #fffffdf8 
+tooltip "Shape colour"
+box - r22
+decorated - r22
+tooltip "Eraser (tap again for size)"
+box #0 circle
+decorated #0 
+label "Scrim"
+label "Dialog"
+material #0 r28 e1
+box #ffbdbdbd r2
+decorated #ffbdbdbd r2
+material #fffffdf8 stadium e0
+text "Done" - -
+box #fffffdf8 r20
+decorated #fffffdf8 r20
+text "Fill" #ff243b58 16
+material #0 stadium e0
+tooltip "Pick a colour from the drawing"
+icon e17d #ff243b58 -
+label "Chosen colour"
+box #ff2f5da8 r8
+decorated #ff2f5da8 r8
+label "Colour" selected
+material #ff2c4c70 r12 e0
+icon f24f #ffffffff 18
+text "Colour" #ffffffff 13
+label "Photo"
+material #0 r12 e0
+icon f29e #ff243b58 18
+text "Photo" #ff243b58 13
+material #0 stadium e0
+box #ff9ec9e2 circle
+decorated #ff9ec9e2 
+box #ff6fa8c8 circle
+decorated #ff6fa8c8 
+box #ffa8d5ba circle
+decorated #ffa8d5ba 
+text "Calm" #ff243b58 13
+material #0 stadium e0
+box #ffffd447 circle
+decorated #ffffd447 
+box #ffffa62b circle
+decorated #ffffa62b 
+box #ffff7eb6 circle
+decorated #ffff7eb6 
+text "Joy" #ff243b58 13
+material #0 stadium e0
+box #ffd7263d circle
+decorated #ffd7263d 
+box #ff8b0000 circle
+decorated #ff8b0000 
+box #ffff4b1f circle
+decorated #ffff4b1f 
+text "Anger" #ff243b58 13
+material #0 stadium e0
+box #ff2e4057 circle
+decorated #ff2e4057 
+box #ff5b7db1 circle
+decorated #ff5b7db1 
+box #ff8e9aaf circle
+decorated #ff8e9aaf 
+text "Sadness" #ff243b58 13
+material #0 stadium e0
+box #ff3d2c3e circle
+decorated #ff3d2c3e 
+box #ff5e4b56 circle
+decorated #ff5e4b56 
+box #ff7a7d7d circle
+decorated #ff7a7d7d 
+text "Fear" #ff243b58 13
+material #0 stadium e0
+box #ffe84a5f circle
+decorated #ffe84a5f 
+box #ffff847c circle
+decorated #ffff847c 
+box #fffeceab circle
+decorated #fffeceab 
+text "Love" #ff243b58 13
+material #0 stadium e0
+box #ffff006e circle
+decorated #ffff006e 
+box #fffb5607 circle
+decorated #fffb5607 
+box #ffffbe0b circle
+decorated #ffffbe0b 
+text "Energy" #ff243b58 13
+material #0 stadium e0
+box #ff22223b circle
+decorated #ff22223b 
+box #ff4a4e69 circle
+decorated #ff4a4e69 
+box #ff6b705c circle
+decorated #ff6b705c 
+text "Grief" #ff243b58 13
+box - r12
+decorated - r12
+decorated - r12
+box #ff2f5da8 circle
+decorated #ff2f5da8 
+text "Hue" #ff576981 12
+box - r12
+decorated - r12
+box #ffffffff r4
+decorated #ffffffff r4
+text "Opacity" #ff576981 12
+text "100%" #ff576981 12
+box #ff2f5da8 r12
+decorated #ff2f5da8 r12
+text "Hex" - -
+text "#" #ff8592a3 -
+text "Recent Colors" #ff576981 12
+box #ff2f5da8 r8
+decorated #ff2f5da8 r8
+== Fill colour, tapped again
+decorated #fff4f1ea 
+scaffold #0 resize=false
+material #0  e0
+decorated - r10
+decorated #fffffdf8 
+material #ffb3233b stadium e2
+icon e0b7 #ffffffff 16
+text "AI enhance" #ffffffff 14
+tooltip "More"
+material #fffffdf8 circle e2
+icon e402 #ff2c4c70 22
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+material #0 stadium e0
+tooltip "Close"
+icon e16a #ff2c4c70 -
+material #0 stadium e0
+tooltip "Voice notes"
+icon e3e4 #ff2c4c70 -
+material #0 stadium e0
+tooltip "Undo"
+icon e68c #4d2c4c70 -
+material #0 stadium e0
+tooltip "Redo"
+icon e512 #4d2c4c70 -
+material #0 stadium e0
+tooltip "Clear"
+icon e1bb #ff2c4c70 -
+material #ff2c4c70 circle e0
+material #0 stadium e0
+tooltip "Save"
+icon e156 #ffffffff -
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Pen"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon f04f3 #ff2c4c70 20
+tooltip "Pen colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Fill"
+box #ff2c4c70 circle
+decorated #ff2c4c70 
+icon e2b1 #ffffffff 20
+tooltip "Fill colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Text"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon e668 #ff2c4c70 20
+tooltip "Text colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Shape"
+box #fffffdf8 circle
+decorated #fffffdf8 
+tooltip "Shape colour"
+box - r22
+decorated - r22
+tooltip "Eraser (tap again for size)"
+box #0 circle
+decorated #0 
+== Text, tapped
+decorated #fff4f1ea 
+scaffold #0 resize=false
+material #0  e0
+decorated - r10
+decorated #fffffdf8 
+material #ffb3233b stadium e2
+icon e0b7 #ffffffff 16
+text "AI enhance" #ffffffff 14
+tooltip "More"
+material #fffffdf8 circle e2
+icon e402 #ff2c4c70 22
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+material #0 stadium e0
+tooltip "Close"
+icon e16a #ff2c4c70 -
+material #0 stadium e0
+tooltip "Voice notes"
+icon e3e4 #ff2c4c70 -
+material #0 stadium e0
+tooltip "Undo"
+icon e68c #4d2c4c70 -
+material #0 stadium e0
+tooltip "Redo"
+icon e512 #4d2c4c70 -
+material #0 stadium e0
+tooltip "Clear"
+icon e1bb #ff2c4c70 -
+material #ff2c4c70 circle e0
+material #0 stadium e0
+tooltip "Save"
+icon e156 #ffffffff -
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Pen"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon f04f3 #ff2c4c70 20
+tooltip "Pen colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Fill"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon e2b1 #ff2c4c70 20
+tooltip "Fill colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Text"
+box #ff2c4c70 circle
+decorated #ff2c4c70 
+icon e668 #ffffffff 20
+tooltip "Text colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Shape"
+box #fffffdf8 circle
+decorated #fffffdf8 
+tooltip "Shape colour"
+box - r22
+decorated - r22
+tooltip "Eraser (tap again for size)"
+box #0 circle
+decorated #0 
+== Text, tapped again
+decorated #fff4f1ea 
+scaffold #0 resize=false
+material #0  e0
+decorated - r10
+decorated #fffffdf8 
+material #ffb3233b stadium e2
+icon e0b7 #ffffffff 16
+text "AI enhance" #ffffffff 14
+tooltip "More"
+material #fffffdf8 circle e2
+icon e402 #ff2c4c70 22
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+material #0 stadium e0
+tooltip "Close"
+icon e16a #ff2c4c70 -
+material #0 stadium e0
+tooltip "Voice notes"
+icon e3e4 #ff2c4c70 -
+material #0 stadium e0
+tooltip "Undo"
+icon e68c #4d2c4c70 -
+material #0 stadium e0
+tooltip "Redo"
+icon e512 #4d2c4c70 -
+material #0 stadium e0
+tooltip "Clear"
+icon e1bb #ff2c4c70 -
+material #ff2c4c70 circle e0
+material #0 stadium e0
+tooltip "Save"
+icon e156 #ffffffff -
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Pen"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon f04f3 #ff2c4c70 20
+tooltip "Pen colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Fill"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon e2b1 #ff2c4c70 20
+tooltip "Fill colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Text"
+box #ff2c4c70 circle
+decorated #ff2c4c70 
+icon e668 #ffffffff 20
+tooltip "Text colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Shape"
+box #fffffdf8 circle
+decorated #fffffdf8 
+tooltip "Shape colour"
+box - r22
+decorated - r22
+tooltip "Eraser (tap again for size)"
+box #0 circle
+decorated #0 
+label "Scrim"
+label "Dialog"
+material #0 r28 e1
+box #ffbdbdbd r2
+decorated #ffbdbdbd r2
+material #fffffdf8 stadium e0
+text "Done" - -
+box #fffffdf8 r20
+decorated #fffffdf8 r20
+text "Text" #ff243b58 16
+material #0 stadium e0
+tooltip "Pick a colour from the drawing"
+icon e17d #ff243b58 -
+label "Chosen colour"
+box #ff2f5da8 r8
+decorated #ff2f5da8 r8
+label "Clean font" selected
+material #ff2c4c70 r12 e0
+text "Aa" #ffffffff 22
+text "Clean" #ffffffff 11
+label "Round font"
+material #0 r12 e0
+text "Aa" #ff243b58 22
+text "Round" #ff243b58 11
+label "Hand font"
+material #0 r12 e0
+text "Aa" #ff243b58 22
+text "Hand" #ff243b58 11
+label "Serif font"
+material #0 r12 e0
+text "Aa" #ff243b58 22
+text "Serif" #ff243b58 11
+label "Bold"
+material #0 r12 e0
+icon e2af #ff243b58 -
+label "Italic"
+material #0 r12 e0
+icon e2b6 #ff243b58 -
+text "Size" #ff576981 12
+text "32" #ff576981 12
+material #0 stadium e0
+box #ff9ec9e2 circle
+decorated #ff9ec9e2 
+box #ff6fa8c8 circle
+decorated #ff6fa8c8 
+box #ffa8d5ba circle
+decorated #ffa8d5ba 
+text "Calm" #ff243b58 13
+material #0 stadium e0
+box #ffffd447 circle
+decorated #ffffd447 
+box #ffffa62b circle
+decorated #ffffa62b 
+box #ffff7eb6 circle
+decorated #ffff7eb6 
+text "Joy" #ff243b58 13
+material #0 stadium e0
+box #ffd7263d circle
+decorated #ffd7263d 
+box #ff8b0000 circle
+decorated #ff8b0000 
+box #ffff4b1f circle
+decorated #ffff4b1f 
+text "Anger" #ff243b58 13
+material #0 stadium e0
+box #ff2e4057 circle
+decorated #ff2e4057 
+box #ff5b7db1 circle
+decorated #ff5b7db1 
+box #ff8e9aaf circle
+decorated #ff8e9aaf 
+text "Sadness" #ff243b58 13
+material #0 stadium e0
+box #ff3d2c3e circle
+decorated #ff3d2c3e 
+box #ff5e4b56 circle
+decorated #ff5e4b56 
+box #ff7a7d7d circle
+decorated #ff7a7d7d 
+text "Fear" #ff243b58 13
+material #0 stadium e0
+box #ffe84a5f circle
+decorated #ffe84a5f 
+box #ffff847c circle
+decorated #ffff847c 
+box #fffeceab circle
+decorated #fffeceab 
+text "Love" #ff243b58 13
+material #0 stadium e0
+box #ffff006e circle
+decorated #ffff006e 
+box #fffb5607 circle
+decorated #fffb5607 
+box #ffffbe0b circle
+decorated #ffffbe0b 
+text "Energy" #ff243b58 13
+material #0 stadium e0
+box #ff22223b circle
+decorated #ff22223b 
+box #ff4a4e69 circle
+decorated #ff4a4e69 
+box #ff6b705c circle
+decorated #ff6b705c 
+text "Grief" #ff243b58 13
+box - r12
+decorated - r12
+decorated - r12
+box #ff2f5da8 circle
+decorated #ff2f5da8 
+text "Hue" #ff576981 12
+box - r12
+decorated - r12
+box #ffffffff r4
+decorated #ffffffff r4
+text "Opacity" #ff576981 12
+text "100%" #ff576981 12
+box #ff2f5da8 r12
+decorated #ff2f5da8 r12
+text "Hex" - -
+text "#" #ff8592a3 -
+text "Recent Colors" #ff576981 12
+box #ff2f5da8 r8
+decorated #ff2f5da8 r8
+== Text colour, tapped
+decorated #fff4f1ea 
+scaffold #0 resize=false
+material #0  e0
+decorated - r10
+decorated #fffffdf8 
+material #ffb3233b stadium e2
+icon e0b7 #ffffffff 16
+text "AI enhance" #ffffffff 14
+tooltip "More"
+material #fffffdf8 circle e2
+icon e402 #ff2c4c70 22
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+material #0 stadium e0
+tooltip "Close"
+icon e16a #ff2c4c70 -
+material #0 stadium e0
+tooltip "Voice notes"
+icon e3e4 #ff2c4c70 -
+material #0 stadium e0
+tooltip "Undo"
+icon e68c #4d2c4c70 -
+material #0 stadium e0
+tooltip "Redo"
+icon e512 #4d2c4c70 -
+material #0 stadium e0
+tooltip "Clear"
+icon e1bb #ff2c4c70 -
+material #ff2c4c70 circle e0
+material #0 stadium e0
+tooltip "Save"
+icon e156 #ffffffff -
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Pen"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon f04f3 #ff2c4c70 20
+tooltip "Pen colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Fill"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon e2b1 #ff2c4c70 20
+tooltip "Fill colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Text"
+box #ff2c4c70 circle
+decorated #ff2c4c70 
+icon e668 #ffffffff 20
+tooltip "Text colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Shape"
+box #fffffdf8 circle
+decorated #fffffdf8 
+tooltip "Shape colour"
+box - r22
+decorated - r22
+tooltip "Eraser (tap again for size)"
+box #0 circle
+decorated #0 
+label "Scrim"
+label "Dialog"
+material #0 r28 e1
+box #ffbdbdbd r2
+decorated #ffbdbdbd r2
+material #fffffdf8 stadium e0
+text "Done" - -
+box #fffffdf8 r20
+decorated #fffffdf8 r20
+text "Text" #ff243b58 16
+material #0 stadium e0
+tooltip "Pick a colour from the drawing"
+icon e17d #ff243b58 -
+label "Chosen colour"
+box #ff2f5da8 r8
+decorated #ff2f5da8 r8
+label "Clean font" selected
+material #ff2c4c70 r12 e0
+text "Aa" #ffffffff 22
+text "Clean" #ffffffff 11
+label "Round font"
+material #0 r12 e0
+text "Aa" #ff243b58 22
+text "Round" #ff243b58 11
+label "Hand font"
+material #0 r12 e0
+text "Aa" #ff243b58 22
+text "Hand" #ff243b58 11
+label "Serif font"
+material #0 r12 e0
+text "Aa" #ff243b58 22
+text "Serif" #ff243b58 11
+label "Bold"
+material #0 r12 e0
+icon e2af #ff243b58 -
+label "Italic"
+material #0 r12 e0
+icon e2b6 #ff243b58 -
+text "Size" #ff576981 12
+text "32" #ff576981 12
+material #0 stadium e0
+box #ff9ec9e2 circle
+decorated #ff9ec9e2 
+box #ff6fa8c8 circle
+decorated #ff6fa8c8 
+box #ffa8d5ba circle
+decorated #ffa8d5ba 
+text "Calm" #ff243b58 13
+material #0 stadium e0
+box #ffffd447 circle
+decorated #ffffd447 
+box #ffffa62b circle
+decorated #ffffa62b 
+box #ffff7eb6 circle
+decorated #ffff7eb6 
+text "Joy" #ff243b58 13
+material #0 stadium e0
+box #ffd7263d circle
+decorated #ffd7263d 
+box #ff8b0000 circle
+decorated #ff8b0000 
+box #ffff4b1f circle
+decorated #ffff4b1f 
+text "Anger" #ff243b58 13
+material #0 stadium e0
+box #ff2e4057 circle
+decorated #ff2e4057 
+box #ff5b7db1 circle
+decorated #ff5b7db1 
+box #ff8e9aaf circle
+decorated #ff8e9aaf 
+text "Sadness" #ff243b58 13
+material #0 stadium e0
+box #ff3d2c3e circle
+decorated #ff3d2c3e 
+box #ff5e4b56 circle
+decorated #ff5e4b56 
+box #ff7a7d7d circle
+decorated #ff7a7d7d 
+text "Fear" #ff243b58 13
+material #0 stadium e0
+box #ffe84a5f circle
+decorated #ffe84a5f 
+box #ffff847c circle
+decorated #ffff847c 
+box #fffeceab circle
+decorated #fffeceab 
+text "Love" #ff243b58 13
+material #0 stadium e0
+box #ffff006e circle
+decorated #ffff006e 
+box #fffb5607 circle
+decorated #fffb5607 
+box #ffffbe0b circle
+decorated #ffffbe0b 
+text "Energy" #ff243b58 13
+material #0 stadium e0
+box #ff22223b circle
+decorated #ff22223b 
+box #ff4a4e69 circle
+decorated #ff4a4e69 
+box #ff6b705c circle
+decorated #ff6b705c 
+text "Grief" #ff243b58 13
+box - r12
+decorated - r12
+decorated - r12
+box #ff2f5da8 circle
+decorated #ff2f5da8 
+text "Hue" #ff576981 12
+box - r12
+decorated - r12
+box #ffffffff r4
+decorated #ffffffff r4
+text "Opacity" #ff576981 12
+text "100%" #ff576981 12
+box #ff2f5da8 r12
+decorated #ff2f5da8 r12
+text "Hex" - -
+text "#" #ff8592a3 -
+text "Recent Colors" #ff576981 12
+box #ff2f5da8 r8
+decorated #ff2f5da8 r8
+== Text colour, tapped again
+decorated #fff4f1ea 
+scaffold #0 resize=false
+material #0  e0
+decorated - r10
+decorated #fffffdf8 
+material #ffb3233b stadium e2
+icon e0b7 #ffffffff 16
+text "AI enhance" #ffffffff 14
+tooltip "More"
+material #fffffdf8 circle e2
+icon e402 #ff2c4c70 22
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+material #0 stadium e0
+tooltip "Close"
+icon e16a #ff2c4c70 -
+material #0 stadium e0
+tooltip "Voice notes"
+icon e3e4 #ff2c4c70 -
+material #0 stadium e0
+tooltip "Undo"
+icon e68c #4d2c4c70 -
+material #0 stadium e0
+tooltip "Redo"
+icon e512 #4d2c4c70 -
+material #0 stadium e0
+tooltip "Clear"
+icon e1bb #ff2c4c70 -
+material #ff2c4c70 circle e0
+material #0 stadium e0
+tooltip "Save"
+icon e156 #ffffffff -
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Pen"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon f04f3 #ff2c4c70 20
+tooltip "Pen colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Fill"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon e2b1 #ff2c4c70 20
+tooltip "Fill colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Text"
+box #ff2c4c70 circle
+decorated #ff2c4c70 
+icon e668 #ffffffff 20
+tooltip "Text colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Shape"
+box #fffffdf8 circle
+decorated #fffffdf8 
+tooltip "Shape colour"
+box - r22
+decorated - r22
+tooltip "Eraser (tap again for size)"
+box #0 circle
+decorated #0 
+== Shape, tapped
+decorated #fff4f1ea 
+scaffold #0 resize=false
+material #0  e0
+decorated - r10
+decorated #fffffdf8 
+material #ffb3233b stadium e2
+icon e0b7 #ffffffff 16
+text "AI enhance" #ffffffff 14
+tooltip "More"
+material #fffffdf8 circle e2
+icon e402 #ff2c4c70 22
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+material #0 stadium e0
+tooltip "Close"
+icon e16a #ff2c4c70 -
+material #0 stadium e0
+tooltip "Voice notes"
+icon e3e4 #ff2c4c70 -
+material #0 stadium e0
+tooltip "Undo"
+icon e68c #4d2c4c70 -
+material #0 stadium e0
+tooltip "Redo"
+icon e512 #4d2c4c70 -
+material #0 stadium e0
+tooltip "Clear"
+icon e1bb #ff2c4c70 -
+material #ff2c4c70 circle e0
+material #0 stadium e0
+tooltip "Save"
+icon e156 #ffffffff -
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Pen"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon f04f3 #ff2c4c70 20
+tooltip "Pen colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Fill"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon e2b1 #ff2c4c70 20
+tooltip "Fill colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Text"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon e668 #ff2c4c70 20
+tooltip "Text colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Shape"
+box #ff2c4c70 circle
+decorated #ff2c4c70 
+tooltip "Shape colour"
+box - r22
+decorated - r22
+tooltip "Eraser (tap again for size)"
+box #0 circle
+decorated #0 
+== Shape, tapped again
+decorated #fff4f1ea 
+scaffold #0 resize=false
+material #0  e0
+decorated - r10
+decorated #fffffdf8 
+material #ffb3233b stadium e2
+icon e0b7 #ffffffff 16
+text "AI enhance" #ffffffff 14
+tooltip "More"
+material #fffffdf8 circle e2
+icon e402 #ff2c4c70 22
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+material #0 stadium e0
+tooltip "Close"
+icon e16a #ff2c4c70 -
+material #0 stadium e0
+tooltip "Voice notes"
+icon e3e4 #ff2c4c70 -
+material #0 stadium e0
+tooltip "Undo"
+icon e68c #4d2c4c70 -
+material #0 stadium e0
+tooltip "Redo"
+icon e512 #4d2c4c70 -
+material #0 stadium e0
+tooltip "Clear"
+icon e1bb #ff2c4c70 -
+material #ff2c4c70 circle e0
+material #0 stadium e0
+tooltip "Save"
+icon e156 #ffffffff -
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Pen"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon f04f3 #ff2c4c70 20
+tooltip "Pen colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Fill"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon e2b1 #ff2c4c70 20
+tooltip "Fill colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Text"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon e668 #ff2c4c70 20
+tooltip "Text colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Shape"
+box #ff2c4c70 circle
+decorated #ff2c4c70 
+tooltip "Shape colour"
+box - r22
+decorated - r22
+tooltip "Eraser (tap again for size)"
+box #0 circle
+decorated #0 
+label "Scrim"
+label "Dialog"
+material #0 r28 e1
+box #ffbdbdbd r2
+decorated #ffbdbdbd r2
+material #fffffdf8 stadium e0
+text "Done" - -
+box #fffffdf8 r20
+decorated #fffffdf8 r20
+text "Shape" #ff243b58 16
+material #0 stadium e0
+tooltip "Pick a colour from the drawing"
+icon e17d #ff243b58 -
+label "Chosen colour"
+box #ff2f5da8 r8
+decorated #ff2f5da8 r8
+label "Circle" selected
+material #ff2c4c70 r12 e0
+label "Oval"
+material #0 r12 e0
+label "Square"
+material #0 r12 e0
+label "Rectangle"
+material #0 r12 e0
+label "Pill"
+material #0 r12 e0
+label "Triangle"
+material #0 r12 e0
+label "Star"
+material #0 r12 e0
+label "Heart"
+material #0 r12 e0
+label "Line"
+material #0 r12 e0
+label "Arrow"
+material #0 r12 e0
+label "Outline" selected
+material #ff2c4c70 r12 e0
+text "Outline" #ffffffff 13
+label "Filled"
+material #0 r12 e0
+text "Filled" #ff243b58 13
+material #0 stadium e0
+box #ff9ec9e2 circle
+decorated #ff9ec9e2 
+box #ff6fa8c8 circle
+decorated #ff6fa8c8 
+box #ffa8d5ba circle
+decorated #ffa8d5ba 
+text "Calm" #ff243b58 13
+material #0 stadium e0
+box #ffffd447 circle
+decorated #ffffd447 
+box #ffffa62b circle
+decorated #ffffa62b 
+box #ffff7eb6 circle
+decorated #ffff7eb6 
+text "Joy" #ff243b58 13
+material #0 stadium e0
+box #ffd7263d circle
+decorated #ffd7263d 
+box #ff8b0000 circle
+decorated #ff8b0000 
+box #ffff4b1f circle
+decorated #ffff4b1f 
+text "Anger" #ff243b58 13
+material #0 stadium e0
+box #ff2e4057 circle
+decorated #ff2e4057 
+box #ff5b7db1 circle
+decorated #ff5b7db1 
+box #ff8e9aaf circle
+decorated #ff8e9aaf 
+text "Sadness" #ff243b58 13
+material #0 stadium e0
+box #ff3d2c3e circle
+decorated #ff3d2c3e 
+box #ff5e4b56 circle
+decorated #ff5e4b56 
+box #ff7a7d7d circle
+decorated #ff7a7d7d 
+text "Fear" #ff243b58 13
+material #0 stadium e0
+box #ffe84a5f circle
+decorated #ffe84a5f 
+box #ffff847c circle
+decorated #ffff847c 
+box #fffeceab circle
+decorated #fffeceab 
+text "Love" #ff243b58 13
+material #0 stadium e0
+box #ffff006e circle
+decorated #ffff006e 
+box #fffb5607 circle
+decorated #fffb5607 
+box #ffffbe0b circle
+decorated #ffffbe0b 
+text "Energy" #ff243b58 13
+material #0 stadium e0
+box #ff22223b circle
+decorated #ff22223b 
+box #ff4a4e69 circle
+decorated #ff4a4e69 
+box #ff6b705c circle
+decorated #ff6b705c 
+text "Grief" #ff243b58 13
+box - r12
+decorated - r12
+decorated - r12
+box #ff2f5da8 circle
+decorated #ff2f5da8 
+text "Hue" #ff576981 12
+box - r12
+decorated - r12
+box #ffffffff r4
+decorated #ffffffff r4
+text "Opacity" #ff576981 12
+text "100%" #ff576981 12
+text "Line width" #ff576981 12
+text "4" #ff576981 12
+box #ff2f5da8 r12
+decorated #ff2f5da8 r12
+text "Hex" - -
+text "#" #ff8592a3 -
+text "Recent Colors" #ff576981 12
+box #ff2f5da8 r8
+decorated #ff2f5da8 r8
+== Shape colour, tapped
+decorated #fff4f1ea 
+scaffold #0 resize=false
+material #0  e0
+decorated - r10
+decorated #fffffdf8 
+material #ffb3233b stadium e2
+icon e0b7 #ffffffff 16
+text "AI enhance" #ffffffff 14
+tooltip "More"
+material #fffffdf8 circle e2
+icon e402 #ff2c4c70 22
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+material #0 stadium e0
+tooltip "Close"
+icon e16a #ff2c4c70 -
+material #0 stadium e0
+tooltip "Voice notes"
+icon e3e4 #ff2c4c70 -
+material #0 stadium e0
+tooltip "Undo"
+icon e68c #4d2c4c70 -
+material #0 stadium e0
+tooltip "Redo"
+icon e512 #4d2c4c70 -
+material #0 stadium e0
+tooltip "Clear"
+icon e1bb #ff2c4c70 -
+material #ff2c4c70 circle e0
+material #0 stadium e0
+tooltip "Save"
+icon e156 #ffffffff -
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Pen"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon f04f3 #ff2c4c70 20
+tooltip "Pen colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Fill"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon e2b1 #ff2c4c70 20
+tooltip "Fill colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Text"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon e668 #ff2c4c70 20
+tooltip "Text colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Shape"
+box #ff2c4c70 circle
+decorated #ff2c4c70 
+tooltip "Shape colour"
+box - r22
+decorated - r22
+tooltip "Eraser (tap again for size)"
+box #0 circle
+decorated #0 
+label "Scrim"
+label "Dialog"
+material #0 r28 e1
+box #ffbdbdbd r2
+decorated #ffbdbdbd r2
+material #fffffdf8 stadium e0
+text "Done" - -
+box #fffffdf8 r20
+decorated #fffffdf8 r20
+text "Shape" #ff243b58 16
+material #0 stadium e0
+tooltip "Pick a colour from the drawing"
+icon e17d #ff243b58 -
+label "Chosen colour"
+box #ff2f5da8 r8
+decorated #ff2f5da8 r8
+label "Circle" selected
+material #ff2c4c70 r12 e0
+label "Oval"
+material #0 r12 e0
+label "Square"
+material #0 r12 e0
+label "Rectangle"
+material #0 r12 e0
+label "Pill"
+material #0 r12 e0
+label "Triangle"
+material #0 r12 e0
+label "Star"
+material #0 r12 e0
+label "Heart"
+material #0 r12 e0
+label "Line"
+material #0 r12 e0
+label "Arrow"
+material #0 r12 e0
+label "Outline" selected
+material #ff2c4c70 r12 e0
+text "Outline" #ffffffff 13
+label "Filled"
+material #0 r12 e0
+text "Filled" #ff243b58 13
+material #0 stadium e0
+box #ff9ec9e2 circle
+decorated #ff9ec9e2 
+box #ff6fa8c8 circle
+decorated #ff6fa8c8 
+box #ffa8d5ba circle
+decorated #ffa8d5ba 
+text "Calm" #ff243b58 13
+material #0 stadium e0
+box #ffffd447 circle
+decorated #ffffd447 
+box #ffffa62b circle
+decorated #ffffa62b 
+box #ffff7eb6 circle
+decorated #ffff7eb6 
+text "Joy" #ff243b58 13
+material #0 stadium e0
+box #ffd7263d circle
+decorated #ffd7263d 
+box #ff8b0000 circle
+decorated #ff8b0000 
+box #ffff4b1f circle
+decorated #ffff4b1f 
+text "Anger" #ff243b58 13
+material #0 stadium e0
+box #ff2e4057 circle
+decorated #ff2e4057 
+box #ff5b7db1 circle
+decorated #ff5b7db1 
+box #ff8e9aaf circle
+decorated #ff8e9aaf 
+text "Sadness" #ff243b58 13
+material #0 stadium e0
+box #ff3d2c3e circle
+decorated #ff3d2c3e 
+box #ff5e4b56 circle
+decorated #ff5e4b56 
+box #ff7a7d7d circle
+decorated #ff7a7d7d 
+text "Fear" #ff243b58 13
+material #0 stadium e0
+box #ffe84a5f circle
+decorated #ffe84a5f 
+box #ffff847c circle
+decorated #ffff847c 
+box #fffeceab circle
+decorated #fffeceab 
+text "Love" #ff243b58 13
+material #0 stadium e0
+box #ffff006e circle
+decorated #ffff006e 
+box #fffb5607 circle
+decorated #fffb5607 
+box #ffffbe0b circle
+decorated #ffffbe0b 
+text "Energy" #ff243b58 13
+material #0 stadium e0
+box #ff22223b circle
+decorated #ff22223b 
+box #ff4a4e69 circle
+decorated #ff4a4e69 
+box #ff6b705c circle
+decorated #ff6b705c 
+text "Grief" #ff243b58 13
+box - r12
+decorated - r12
+decorated - r12
+box #ff2f5da8 circle
+decorated #ff2f5da8 
+text "Hue" #ff576981 12
+box - r12
+decorated - r12
+box #ffffffff r4
+decorated #ffffffff r4
+text "Opacity" #ff576981 12
+text "100%" #ff576981 12
+text "Line width" #ff576981 12
+text "4" #ff576981 12
+box #ff2f5da8 r12
+decorated #ff2f5da8 r12
+text "Hex" - -
+text "#" #ff8592a3 -
+text "Recent Colors" #ff576981 12
+box #ff2f5da8 r8
+decorated #ff2f5da8 r8
+== Shape colour, tapped again
+decorated #fff4f1ea 
+scaffold #0 resize=false
+material #0  e0
+decorated - r10
+decorated #fffffdf8 
+material #ffb3233b stadium e2
+icon e0b7 #ffffffff 16
+text "AI enhance" #ffffffff 14
+tooltip "More"
+material #fffffdf8 circle e2
+icon e402 #ff2c4c70 22
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+material #0 stadium e0
+tooltip "Close"
+icon e16a #ff2c4c70 -
+material #0 stadium e0
+tooltip "Voice notes"
+icon e3e4 #ff2c4c70 -
+material #0 stadium e0
+tooltip "Undo"
+icon e68c #4d2c4c70 -
+material #0 stadium e0
+tooltip "Redo"
+icon e512 #4d2c4c70 -
+material #0 stadium e0
+tooltip "Clear"
+icon e1bb #ff2c4c70 -
+material #ff2c4c70 circle e0
+material #0 stadium e0
+tooltip "Save"
+icon e156 #ffffffff -
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Pen"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon f04f3 #ff2c4c70 20
+tooltip "Pen colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Fill"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon e2b1 #ff2c4c70 20
+tooltip "Fill colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Text"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon e668 #ff2c4c70 20
+tooltip "Text colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Shape"
+box #ff2c4c70 circle
+decorated #ff2c4c70 
+tooltip "Shape colour"
+box - r22
+decorated - r22
+tooltip "Eraser (tap again for size)"
+box #0 circle
+decorated #0 
+== Eraser (tap again for size), tapped
+decorated #fff4f1ea 
+scaffold #0 resize=false
+material #0  e0
+decorated - r10
+decorated #fffffdf8 
+material #ffb3233b stadium e2
+icon e0b7 #ffffffff 16
+text "AI enhance" #ffffffff 14
+tooltip "More"
+material #fffffdf8 circle e2
+icon e402 #ff2c4c70 22
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+material #0 stadium e0
+tooltip "Close"
+icon e16a #ff2c4c70 -
+material #0 stadium e0
+tooltip "Voice notes"
+icon e3e4 #ff2c4c70 -
+material #0 stadium e0
+tooltip "Undo"
+icon e68c #4d2c4c70 -
+material #0 stadium e0
+tooltip "Redo"
+icon e512 #4d2c4c70 -
+material #0 stadium e0
+tooltip "Clear"
+icon e1bb #ff2c4c70 -
+material #ff2c4c70 circle e0
+material #0 stadium e0
+tooltip "Save"
+icon e156 #ffffffff -
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Pen"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon f04f3 #ff2c4c70 20
+tooltip "Pen colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Fill"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon e2b1 #ff2c4c70 20
+tooltip "Fill colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Text"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon e668 #ff2c4c70 20
+tooltip "Text colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Shape"
+box #fffffdf8 circle
+decorated #fffffdf8 
+tooltip "Shape colour"
+box - r22
+decorated - r22
+tooltip "Eraser (tap again for size)"
+box #ff2c4c70 circle
+decorated #ff2c4c70 
+== Eraser (tap again for size), tapped again
+decorated #fff4f1ea 
+scaffold #0 resize=false
+material #0  e0
+decorated - r10
+decorated #fffffdf8 
+material #ffb3233b stadium e2
+icon e0b7 #ffffffff 16
+text "AI enhance" #ffffffff 14
+tooltip "More"
+material #fffffdf8 circle e2
+icon e402 #ff2c4c70 22
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+material #0 stadium e0
+tooltip "Close"
+icon e16a #ff2c4c70 -
+material #0 stadium e0
+tooltip "Voice notes"
+icon e3e4 #ff2c4c70 -
+material #0 stadium e0
+tooltip "Undo"
+icon e68c #4d2c4c70 -
+material #0 stadium e0
+tooltip "Redo"
+icon e512 #4d2c4c70 -
+material #0 stadium e0
+tooltip "Clear"
+icon e1bb #ff2c4c70 -
+material #ff2c4c70 circle e0
+material #0 stadium e0
+tooltip "Save"
+icon e156 #ffffffff -
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Pen"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon f04f3 #ff2c4c70 20
+tooltip "Pen colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Fill"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon e2b1 #ff2c4c70 20
+tooltip "Fill colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Text"
+box #fffffdf8 circle
+decorated #fffffdf8 
+icon e668 #ff2c4c70 20
+tooltip "Text colour"
+box - r24
+decorated - r24
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+box #ff2f5da8 r24
+decorated #ff2f5da8 r24
+tooltip "Shape"
+box #fffffdf8 circle
+decorated #fffffdf8 
+tooltip "Shape colour"
+box - r22
+decorated - r22
+tooltip "Eraser (tap again for size)"
+box #ff2c4c70 circle
+decorated #ff2c4c70 
+label "Scrim"
+label "Dialog"
+material #0 r28 e1
+box #fffffdf8 r20
+decorated #fffffdf8 r20
+text "Eraser size" #ff243b58 16
+material #0 stadium e0
+text "Done" #ff243b58 -
+box - circle
+decorated - 

@@ -1,0 +1,1031 @@
+== at first
+decorated #0 
+scaffold #0 resize=false
+material #0  e0
+decorated - r26
+decorated #fffffdf8 
+tooltip "Paper"
+material #e6fffdf8 circle e0
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+material #0 stadium e0
+tooltip "Close"
+icon e16a #ff2a2433 -
+material #0 stadium e0
+tooltip "Voice notes"
+icon e3e4 #ff2a2433 -
+material #0 stadium e0
+tooltip "Undo"
+icon e68c #4d2a2433 -
+material #0 stadium e0
+tooltip "Redo"
+icon e512 #4d2a2433 -
+material #0 stadium e0
+tooltip "Clear"
+icon e1bb #ff2a2433 -
+material #ffff6b4a circle e0
+material #0 stadium e0
+tooltip "Save"
+icon e156 #ffffffff -
+text "Before" #992a2433 13
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+label "Draw" selected
+puffy #ffff6b4a r24 d5
+icon f04f3 #ffffffff -
+text "Draw" #ff2a2433 12
+label "Fill"
+puffy #ffedf3f9 r24 d5
+icon e2b1 #ff2a2433 -
+text "Fill" #ff2a2433 12
+label "Shapes"
+puffy #ffedf3f9 r24 d5
+keyed KeyedSubtree key=basic-shapes
+text "Shapes" #ff2a2433 12
+label "Eraser"
+puffy #ffedf3f9 r24 d5
+text "Eraser" #ff2a2433 12
+label "Colour"
+puffy #ffedf3f9 r24 d5
+puffy #ff2f5da8 r16 d3
+text "Colour" #ff2a2433 12
+== Paper, tapped
+decorated #0 
+scaffold #0 resize=false
+material #0  e0
+decorated - r26
+decorated #fffffdf8 
+tooltip "Paper"
+material #e6fffdf8 circle e0
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+material #0 stadium e0
+tooltip "Close"
+icon e16a #ff2a2433 -
+material #0 stadium e0
+tooltip "Voice notes"
+icon e3e4 #ff2a2433 -
+material #0 stadium e0
+tooltip "Undo"
+icon e68c #4d2a2433 -
+material #0 stadium e0
+tooltip "Redo"
+icon e512 #4d2a2433 -
+material #0 stadium e0
+tooltip "Clear"
+icon e1bb #ff2a2433 -
+material #ffff6b4a circle e0
+material #0 stadium e0
+tooltip "Save"
+icon e156 #ffffffff -
+text "Before" #992a2433 13
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+label "Draw" selected
+puffy #ffff6b4a r24 d5
+icon f04f3 #ffffffff -
+text "Draw" #ff2a2433 12
+label "Fill"
+puffy #ffedf3f9 r24 d5
+icon e2b1 #ff2a2433 -
+text "Fill" #ff2a2433 12
+label "Shapes"
+puffy #ffedf3f9 r24 d5
+keyed KeyedSubtree key=basic-shapes
+text "Shapes" #ff2a2433 12
+label "Eraser"
+puffy #ffedf3f9 r24 d5
+text "Eraser" #ff2a2433 12
+label "Colour"
+puffy #ffedf3f9 r24 d5
+puffy #ff2f5da8 r16 d3
+text "Colour" #ff2a2433 12
+label "Scrim"
+label "Dialog"
+material #fffffdf8 r20 e1
+text "Paper" #ff243b58 16
+text "Texture" #ff243b58 14
+label "Smooth" selected
+keyed GestureDetector key=paper-plain
+box - r12
+decorated - r12
+text "Smooth" #ff243b58 12
+label "Watercolour"
+keyed GestureDetector key=paper-watercolour
+box - r12
+decorated - r12
+text "Watercolour" #ff243b58 12
+label "Canvas"
+keyed GestureDetector key=paper-canvas
+box - r12
+decorated - r12
+text "Canvas" #ff243b58 12
+label "Sketchbook"
+keyed GestureDetector key=paper-sketchbook
+box - r12
+decorated - r12
+text "Sketchbook" #ff243b58 12
+label "Kraft"
+keyed GestureDetector key=paper-kraft
+box - r12
+decorated - r12
+text "Kraft" #ff243b58 12
+text "Colour" #ff243b58 14
+label "Natural" selected
+keyed GestureDetector key=paper-tone-natural
+box - r12
+decorated - r12
+text "Natural" #ff243b58 12
+label "White"
+keyed GestureDetector key=paper-tone-white
+box - r12
+decorated - r12
+text "White" #ff243b58 12
+label "Ivory"
+keyed GestureDetector key=paper-tone-ivory
+box - r12
+decorated - r12
+text "Ivory" #ff243b58 12
+label "Cream"
+keyed GestureDetector key=paper-tone-cream
+box - r12
+decorated - r12
+text "Cream" #ff243b58 12
+label "Sand"
+keyed GestureDetector key=paper-tone-sand
+box - r12
+decorated - r12
+text "Sand" #ff243b58 12
+label "Peach"
+keyed GestureDetector key=paper-tone-peach
+box - r12
+decorated - r12
+text "Peach" #ff243b58 12
+label "Rose"
+keyed GestureDetector key=paper-tone-rose
+box - r12
+decorated - r12
+text "Rose" #ff243b58 12
+label "Lavender"
+keyed GestureDetector key=paper-tone-lavender
+box - r12
+decorated - r12
+text "Lavender" #ff243b58 12
+label "Sky"
+keyed GestureDetector key=paper-tone-sky
+box - r12
+decorated - r12
+text "Sky" #ff243b58 12
+label "Blue-grey"
+keyed GestureDetector key=paper-tone-blueGrey
+box - r12
+decorated - r12
+text "Blue-grey" #ff243b58 12
+label "Sage"
+keyed GestureDetector key=paper-tone-sage
+box - r12
+decorated - r12
+text "Sage" #ff243b58 12
+label "Mint"
+keyed GestureDetector key=paper-tone-mint
+box - r12
+decorated - r12
+text "Mint" #ff243b58 12
+label "Stone"
+keyed GestureDetector key=paper-tone-stone
+box - r12
+decorated - r12
+text "Stone" #ff243b58 12
+label "Brown"
+keyed GestureDetector key=paper-tone-kraft
+box - r12
+decorated - r12
+text "Brown" #ff243b58 12
+label "Slate"
+keyed GestureDetector key=paper-tone-slate
+box - r12
+decorated - r12
+text "Slate" #ff243b58 12
+label "Black"
+keyed GestureDetector key=paper-tone-black
+box - r12
+decorated - r12
+text "Black" #ff243b58 12
+== Paper, tapped again
+decorated #0 
+scaffold #0 resize=false
+material #0  e0
+decorated - r26
+decorated #fffffdf8 
+tooltip "Paper"
+material #e6fffdf8 circle e0
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+material #0 stadium e0
+tooltip "Close"
+icon e16a #ff2a2433 -
+material #0 stadium e0
+tooltip "Voice notes"
+icon e3e4 #ff2a2433 -
+material #0 stadium e0
+tooltip "Undo"
+icon e68c #4d2a2433 -
+material #0 stadium e0
+tooltip "Redo"
+icon e512 #4d2a2433 -
+material #0 stadium e0
+tooltip "Clear"
+icon e1bb #ff2a2433 -
+material #ffff6b4a circle e0
+material #0 stadium e0
+tooltip "Save"
+icon e156 #ffffffff -
+text "Before" #992a2433 13
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+label "Draw" selected
+puffy #ffff6b4a r24 d5
+icon f04f3 #ffffffff -
+text "Draw" #ff2a2433 12
+label "Fill"
+puffy #ffedf3f9 r24 d5
+icon e2b1 #ff2a2433 -
+text "Fill" #ff2a2433 12
+label "Shapes"
+puffy #ffedf3f9 r24 d5
+keyed KeyedSubtree key=basic-shapes
+text "Shapes" #ff2a2433 12
+label "Eraser"
+puffy #ffedf3f9 r24 d5
+text "Eraser" #ff2a2433 12
+label "Colour"
+puffy #ffedf3f9 r24 d5
+puffy #ff2f5da8 r16 d3
+text "Colour" #ff2a2433 12
+label "Scrim"
+label "Dialog"
+material #fffffdf8 r20 e1
+text "Paper" #ff243b58 16
+text "Texture" #ff243b58 14
+label "Smooth" selected
+keyed GestureDetector key=paper-plain
+box - r12
+decorated - r12
+text "Smooth" #ff243b58 12
+label "Watercolour"
+keyed GestureDetector key=paper-watercolour
+box - r12
+decorated - r12
+text "Watercolour" #ff243b58 12
+label "Canvas"
+keyed GestureDetector key=paper-canvas
+box - r12
+decorated - r12
+text "Canvas" #ff243b58 12
+label "Sketchbook"
+keyed GestureDetector key=paper-sketchbook
+box - r12
+decorated - r12
+text "Sketchbook" #ff243b58 12
+label "Kraft"
+keyed GestureDetector key=paper-kraft
+box - r12
+decorated - r12
+text "Kraft" #ff243b58 12
+text "Colour" #ff243b58 14
+label "Natural" selected
+keyed GestureDetector key=paper-tone-natural
+box - r12
+decorated - r12
+text "Natural" #ff243b58 12
+label "White"
+keyed GestureDetector key=paper-tone-white
+box - r12
+decorated - r12
+text "White" #ff243b58 12
+label "Ivory"
+keyed GestureDetector key=paper-tone-ivory
+box - r12
+decorated - r12
+text "Ivory" #ff243b58 12
+label "Cream"
+keyed GestureDetector key=paper-tone-cream
+box - r12
+decorated - r12
+text "Cream" #ff243b58 12
+label "Sand"
+keyed GestureDetector key=paper-tone-sand
+box - r12
+decorated - r12
+text "Sand" #ff243b58 12
+label "Peach"
+keyed GestureDetector key=paper-tone-peach
+box - r12
+decorated - r12
+text "Peach" #ff243b58 12
+label "Rose"
+keyed GestureDetector key=paper-tone-rose
+box - r12
+decorated - r12
+text "Rose" #ff243b58 12
+label "Lavender"
+keyed GestureDetector key=paper-tone-lavender
+box - r12
+decorated - r12
+text "Lavender" #ff243b58 12
+label "Sky"
+keyed GestureDetector key=paper-tone-sky
+box - r12
+decorated - r12
+text "Sky" #ff243b58 12
+label "Blue-grey"
+keyed GestureDetector key=paper-tone-blueGrey
+box - r12
+decorated - r12
+text "Blue-grey" #ff243b58 12
+label "Sage"
+keyed GestureDetector key=paper-tone-sage
+box - r12
+decorated - r12
+text "Sage" #ff243b58 12
+label "Mint"
+keyed GestureDetector key=paper-tone-mint
+box - r12
+decorated - r12
+text "Mint" #ff243b58 12
+label "Stone"
+keyed GestureDetector key=paper-tone-stone
+box - r12
+decorated - r12
+text "Stone" #ff243b58 12
+label "Brown"
+keyed GestureDetector key=paper-tone-kraft
+box - r12
+decorated - r12
+text "Brown" #ff243b58 12
+label "Slate"
+keyed GestureDetector key=paper-tone-slate
+box - r12
+decorated - r12
+text "Slate" #ff243b58 12
+label "Black"
+keyed GestureDetector key=paper-tone-black
+box - r12
+decorated - r12
+text "Black" #ff243b58 12
+== Draw, tapped
+decorated #0 
+scaffold #0 resize=false
+material #0  e0
+decorated - r26
+decorated #fffffdf8 
+tooltip "Paper"
+material #e6fffdf8 circle e0
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+material #0 stadium e0
+tooltip "Close"
+icon e16a #ff2a2433 -
+material #0 stadium e0
+tooltip "Voice notes"
+icon e3e4 #ff2a2433 -
+material #0 stadium e0
+tooltip "Undo"
+icon e68c #4d2a2433 -
+material #0 stadium e0
+tooltip "Redo"
+icon e512 #4d2a2433 -
+material #0 stadium e0
+tooltip "Clear"
+icon e1bb #ff2a2433 -
+material #ffff6b4a circle e0
+material #0 stadium e0
+tooltip "Save"
+icon e156 #ffffffff -
+text "Before" #992a2433 13
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+label "Draw" selected
+puffy #ffff6b4a r24 d5
+icon f04f3 #ffffffff -
+text "Draw" #ff2a2433 12
+label "Fill"
+puffy #ffedf3f9 r24 d5
+icon e2b1 #ff2a2433 -
+text "Fill" #ff2a2433 12
+label "Shapes"
+puffy #ffedf3f9 r24 d5
+keyed KeyedSubtree key=basic-shapes
+text "Shapes" #ff2a2433 12
+label "Eraser"
+puffy #ffedf3f9 r24 d5
+text "Eraser" #ff2a2433 12
+label "Colour"
+puffy #ffedf3f9 r24 d5
+puffy #ff2f5da8 r16 d3
+text "Colour" #ff2a2433 12
+== Draw, tapped again
+decorated #0 
+scaffold #0 resize=false
+material #0  e0
+decorated - r26
+decorated #fffffdf8 
+tooltip "Paper"
+material #e6fffdf8 circle e0
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+material #0 stadium e0
+tooltip "Close"
+icon e16a #ff2a2433 -
+material #0 stadium e0
+tooltip "Voice notes"
+icon e3e4 #ff2a2433 -
+material #0 stadium e0
+tooltip "Undo"
+icon e68c #4d2a2433 -
+material #0 stadium e0
+tooltip "Redo"
+icon e512 #4d2a2433 -
+material #0 stadium e0
+tooltip "Clear"
+icon e1bb #ff2a2433 -
+material #ffff6b4a circle e0
+material #0 stadium e0
+tooltip "Save"
+icon e156 #ffffffff -
+text "Before" #992a2433 13
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+label "Draw" selected
+puffy #ffff6b4a r24 d5
+icon f04f3 #ffffffff -
+text "Draw" #ff2a2433 12
+label "Fill"
+puffy #ffedf3f9 r24 d5
+icon e2b1 #ff2a2433 -
+text "Fill" #ff2a2433 12
+label "Shapes"
+puffy #ffedf3f9 r24 d5
+keyed KeyedSubtree key=basic-shapes
+text "Shapes" #ff2a2433 12
+label "Eraser"
+puffy #ffedf3f9 r24 d5
+text "Eraser" #ff2a2433 12
+label "Colour"
+puffy #ffedf3f9 r24 d5
+puffy #ff2f5da8 r16 d3
+text "Colour" #ff2a2433 12
+== Fill, tapped
+decorated #0 
+scaffold #0 resize=false
+material #0  e0
+decorated - r26
+decorated #fffffdf8 
+tooltip "Paper"
+material #e6fffdf8 circle e0
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+material #0 stadium e0
+tooltip "Close"
+icon e16a #ff2a2433 -
+material #0 stadium e0
+tooltip "Voice notes"
+icon e3e4 #ff2a2433 -
+material #0 stadium e0
+tooltip "Undo"
+icon e68c #4d2a2433 -
+material #0 stadium e0
+tooltip "Redo"
+icon e512 #4d2a2433 -
+material #0 stadium e0
+tooltip "Clear"
+icon e1bb #ff2a2433 -
+material #ffff6b4a circle e0
+material #0 stadium e0
+tooltip "Save"
+icon e156 #ffffffff -
+text "Before" #992a2433 13
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+label "Draw"
+puffy #ffedf3f9 r24 d5
+icon f04f3 #ff2a2433 -
+text "Draw" #ff2a2433 12
+label "Fill" selected
+puffy #ffff6b4a r24 d5
+icon e2b1 #ffffffff -
+text "Fill" #ff2a2433 12
+label "Shapes"
+puffy #ffedf3f9 r24 d5
+keyed KeyedSubtree key=basic-shapes
+text "Shapes" #ff2a2433 12
+label "Eraser"
+puffy #ffedf3f9 r24 d5
+text "Eraser" #ff2a2433 12
+label "Colour"
+puffy #ffedf3f9 r24 d5
+puffy #ff2f5da8 r16 d3
+text "Colour" #ff2a2433 12
+== Fill, tapped again
+decorated #0 
+scaffold #0 resize=false
+material #0  e0
+decorated - r26
+decorated #fffffdf8 
+tooltip "Paper"
+material #e6fffdf8 circle e0
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+material #0 stadium e0
+tooltip "Close"
+icon e16a #ff2a2433 -
+material #0 stadium e0
+tooltip "Voice notes"
+icon e3e4 #ff2a2433 -
+material #0 stadium e0
+tooltip "Undo"
+icon e68c #4d2a2433 -
+material #0 stadium e0
+tooltip "Redo"
+icon e512 #4d2a2433 -
+material #0 stadium e0
+tooltip "Clear"
+icon e1bb #ff2a2433 -
+material #ffff6b4a circle e0
+material #0 stadium e0
+tooltip "Save"
+icon e156 #ffffffff -
+text "Before" #992a2433 13
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+label "Draw"
+puffy #ffedf3f9 r24 d5
+icon f04f3 #ff2a2433 -
+text "Draw" #ff2a2433 12
+label "Fill" selected
+puffy #ffff6b4a r24 d5
+icon e2b1 #ffffffff -
+text "Fill" #ff2a2433 12
+label "Shapes"
+puffy #ffedf3f9 r24 d5
+keyed KeyedSubtree key=basic-shapes
+text "Shapes" #ff2a2433 12
+label "Eraser"
+puffy #ffedf3f9 r24 d5
+text "Eraser" #ff2a2433 12
+label "Colour"
+puffy #ffedf3f9 r24 d5
+puffy #ff2f5da8 r16 d3
+text "Colour" #ff2a2433 12
+== Shapes, tapped
+decorated #0 
+scaffold #0 resize=false
+material #0  e0
+decorated - r26
+decorated #fffffdf8 
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+material #0 stadium e0
+tooltip "Close"
+icon e16a #ff2a2433 -
+material #0 stadium e0
+tooltip "Voice notes"
+icon e3e4 #ff2a2433 -
+material #0 stadium e0
+tooltip "Undo"
+icon e68c #4d2a2433 -
+material #0 stadium e0
+tooltip "Redo"
+icon e512 #4d2a2433 -
+material #0 stadium e0
+tooltip "Clear"
+icon e1bb #ff2a2433 -
+material #ffff6b4a circle e0
+material #0 stadium e0
+tooltip "Save"
+icon e156 #ffffffff -
+text "Before" #992a2433 13
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+label "Draw"
+puffy #ffedf3f9 r24 d5
+icon f04f3 #ff2a2433 -
+text "Draw" #ff2a2433 12
+label "Fill"
+puffy #ffedf3f9 r24 d5
+icon e2b1 #ff2a2433 -
+text "Fill" #ff2a2433 12
+label "Shapes" selected
+puffy #ffff6b4a r24 d5
+keyed KeyedSubtree key=basic-shapes
+text "Shapes" #ff2a2433 12
+label "Eraser"
+puffy #ffedf3f9 r24 d5
+text "Eraser" #ff2a2433 12
+label "Colour"
+puffy #ffedf3f9 r24 d5
+puffy #ff2f5da8 r16 d3
+text "Colour" #ff2a2433 12
+== Shapes, tapped again
+decorated #0 
+scaffold #0 resize=false
+material #0  e0
+decorated - r26
+decorated #fffffdf8 
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+material #0 stadium e0
+tooltip "Close"
+icon e16a #ff2a2433 -
+material #0 stadium e0
+tooltip "Voice notes"
+icon e3e4 #ff2a2433 -
+material #0 stadium e0
+tooltip "Undo"
+icon e68c #4d2a2433 -
+material #0 stadium e0
+tooltip "Redo"
+icon e512 #4d2a2433 -
+material #0 stadium e0
+tooltip "Clear"
+icon e1bb #ff2a2433 -
+material #ffff6b4a circle e0
+material #0 stadium e0
+tooltip "Save"
+icon e156 #ffffffff -
+text "Before" #992a2433 13
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+label "Draw"
+puffy #ffedf3f9 r24 d5
+icon f04f3 #ff2a2433 -
+text "Draw" #ff2a2433 12
+label "Fill"
+puffy #ffedf3f9 r24 d5
+icon e2b1 #ff2a2433 -
+text "Fill" #ff2a2433 12
+label "Shapes" selected
+puffy #ffff6b4a r24 d5
+keyed KeyedSubtree key=basic-shapes
+text "Shapes" #ff2a2433 12
+label "Eraser"
+puffy #ffedf3f9 r24 d5
+text "Eraser" #ff2a2433 12
+label "Colour"
+puffy #ffedf3f9 r24 d5
+puffy #ff2f5da8 r16 d3
+text "Colour" #ff2a2433 12
+label "Scrim"
+label "Dialog"
+material #fff5f9fd r20 e1
+text "Shapes" #ff2a2433 22
+label "Circle" selected
+keyed GestureDetector key=basic-shape-circle
+puffy #ffff6b4a r20 d6
+label "Oval"
+keyed GestureDetector key=basic-shape-ellipse
+puffy #ffffffff r20 d6
+label "Square"
+keyed GestureDetector key=basic-shape-square
+puffy #ffffffff r20 d6
+label "Rectangle"
+keyed GestureDetector key=basic-shape-rectangle
+puffy #ffffffff r20 d6
+label "Pill"
+keyed GestureDetector key=basic-shape-pill
+puffy #ffffffff r20 d6
+label "Triangle"
+keyed GestureDetector key=basic-shape-triangle
+puffy #ffffffff r20 d6
+label "Star"
+keyed GestureDetector key=basic-shape-star
+puffy #ffffffff r20 d6
+label "Heart"
+keyed GestureDetector key=basic-shape-heart
+puffy #ffffffff r20 d6
+label "Line"
+keyed GestureDetector key=basic-shape-line
+puffy #ffffffff r20 d6
+label "Arrow"
+keyed GestureDetector key=basic-shape-arrow
+puffy #ffffffff r20 d6
+label "Outline" selected
+keyed GestureDetector key=basic-shape-outline
+puffy #ffff6b4a r20 d6
+label "Filled"
+keyed GestureDetector key=basic-shape-filled
+puffy #ffffffff r20 d6
+== Eraser, tapped
+decorated #0 
+scaffold #0 resize=false
+material #0  e0
+decorated - r26
+decorated #fffffdf8 
+tooltip "Paper"
+material #e6fffdf8 circle e0
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+material #0 stadium e0
+tooltip "Close"
+icon e16a #ff2a2433 -
+material #0 stadium e0
+tooltip "Voice notes"
+icon e3e4 #ff2a2433 -
+material #0 stadium e0
+tooltip "Undo"
+icon e68c #4d2a2433 -
+material #0 stadium e0
+tooltip "Redo"
+icon e512 #4d2a2433 -
+material #0 stadium e0
+tooltip "Clear"
+icon e1bb #ff2a2433 -
+material #ffff6b4a circle e0
+material #0 stadium e0
+tooltip "Save"
+icon e156 #ffffffff -
+text "Before" #992a2433 13
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+label "Draw"
+puffy #ffedf3f9 r24 d5
+icon f04f3 #ff2a2433 -
+text "Draw" #ff2a2433 12
+label "Fill"
+puffy #ffedf3f9 r24 d5
+icon e2b1 #ff2a2433 -
+text "Fill" #ff2a2433 12
+label "Shapes"
+puffy #ffedf3f9 r24 d5
+keyed KeyedSubtree key=basic-shapes
+text "Shapes" #ff2a2433 12
+label "Eraser" selected
+puffy #ffff6b4a r24 d5
+text "Eraser" #ff2a2433 12
+label "Colour"
+puffy #ffedf3f9 r24 d5
+puffy #ff2f5da8 r16 d3
+text "Colour" #ff2a2433 12
+== Eraser, tapped again
+decorated #0 
+scaffold #0 resize=false
+material #0  e0
+decorated - r26
+decorated #fffffdf8 
+tooltip "Paper"
+material #e6fffdf8 circle e0
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+material #0 stadium e0
+tooltip "Close"
+icon e16a #ff2a2433 -
+material #0 stadium e0
+tooltip "Voice notes"
+icon e3e4 #ff2a2433 -
+material #0 stadium e0
+tooltip "Undo"
+icon e68c #4d2a2433 -
+material #0 stadium e0
+tooltip "Redo"
+icon e512 #4d2a2433 -
+material #0 stadium e0
+tooltip "Clear"
+icon e1bb #ff2a2433 -
+material #ffff6b4a circle e0
+material #0 stadium e0
+tooltip "Save"
+icon e156 #ffffffff -
+text "Before" #992a2433 13
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+label "Draw"
+puffy #ffedf3f9 r24 d5
+icon f04f3 #ff2a2433 -
+text "Draw" #ff2a2433 12
+label "Fill"
+puffy #ffedf3f9 r24 d5
+icon e2b1 #ff2a2433 -
+text "Fill" #ff2a2433 12
+label "Shapes"
+puffy #ffedf3f9 r24 d5
+keyed KeyedSubtree key=basic-shapes
+text "Shapes" #ff2a2433 12
+label "Eraser" selected
+puffy #ffff6b4a r24 d5
+text "Eraser" #ff2a2433 12
+label "Colour"
+puffy #ffedf3f9 r24 d5
+puffy #ff2f5da8 r16 d3
+text "Colour" #ff2a2433 12
+== Colour, tapped
+decorated #0 
+scaffold #0 resize=false
+material #0  e0
+decorated - r26
+decorated #fffffdf8 
+tooltip "Paper"
+material #e6fffdf8 circle e0
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+material #0 stadium e0
+tooltip "Close"
+icon e16a #ff2a2433 -
+material #0 stadium e0
+tooltip "Voice notes"
+icon e3e4 #ff2a2433 -
+material #0 stadium e0
+tooltip "Undo"
+icon e68c #4d2a2433 -
+material #0 stadium e0
+tooltip "Redo"
+icon e512 #4d2a2433 -
+material #0 stadium e0
+tooltip "Clear"
+icon e1bb #ff2a2433 -
+material #ffff6b4a circle e0
+material #0 stadium e0
+tooltip "Save"
+icon e156 #ffffffff -
+text "Before" #992a2433 13
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+label "Draw" selected
+puffy #ffff6b4a r24 d5
+icon f04f3 #ffffffff -
+text "Draw" #ff2a2433 12
+label "Fill"
+puffy #ffedf3f9 r24 d5
+icon e2b1 #ff2a2433 -
+text "Fill" #ff2a2433 12
+label "Shapes"
+puffy #ffedf3f9 r24 d5
+keyed KeyedSubtree key=basic-shapes
+text "Shapes" #ff2a2433 12
+label "Eraser"
+puffy #ffedf3f9 r24 d5
+text "Eraser" #ff2a2433 12
+label "Colour"
+puffy #ffedf3f9 r24 d5
+puffy #ff2f5da8 r16 d3
+text "Colour" #ff2a2433 12
+label "Scrim"
+label "Dialog"
+material #0 r28 e1
+box #fff5f9fd r32
+decorated #fff5f9fd r32
+text "Colour" #ff2a2433 20
+puffyButton #ffff6b4a r20
+label "Done"
+puffy #ffff6b4a r20 d5
+text "Done" #ffffffff 17
+label "Black"
+puffy #ff000000 r16 d5
+label "Dark grey"
+puffy #ff424242 r16 d5
+label "Grey"
+puffy #ff9e9e9e r16 d5
+label "Light grey"
+puffy #ffe0e0e0 r16 d5
+label "White"
+puffy #ffffffff r16 d5
+label "Brown"
+puffy #ff6d4c41 r16 d5
+label "Red"
+puffy #ffe53935 r16 d5
+label "Orange"
+puffy #fffb8c00 r16 d5
+label "Yellow"
+puffy #fffdd835 r16 d5
+label "Green"
+puffy #ff43a047 r16 d5
+label "Blue"
+puffy #ff1e88e5 r16 d5
+label "Purple"
+puffy #ff8e24aa r16 d5
+label "Pink"
+puffy #ffd81b60 r16 d5
+label "Amber"
+puffy #ffffb300 r16 d5
+label "Lime"
+puffy #ff7cb342 r16 d5
+label "Teal"
+puffy #ff00897b r16 d5
+label "Sky"
+puffy #ff039be5 r16 d5
+label "Indigo"
+puffy #ff3949ab r16 d5
+label "Light red"
+puffy #ffef9a9a r16 d5
+label "Light orange"
+puffy #ffffcc80 r16 d5
+label "Light yellow"
+puffy #fffff59d r16 d5
+label "Light green"
+puffy #ffa5d6a7 r16 d5
+label "Light blue"
+puffy #ff90caf9 r16 d5
+label "Light purple"
+puffy #ffce93d8 r16 d5
+label "Light pink"
+puffy #fff48fb1 r16 d5
+label "Light amber"
+puffy #ffffe082 r16 d5
+label "Light lime"
+puffy #ffc5e1a5 r16 d5
+label "Light teal"
+puffy #ff80cbc4 r16 d5
+label "Light sky"
+puffy #ff81d4fa r16 d5
+label "Light indigo"
+puffy #ff9fa8da r16 d5
+label "Dark red"
+puffy #ffb71c1c r16 d5
+label "Dark orange"
+puffy #ffe65100 r16 d5
+label "Dark yellow"
+puffy #fff9a825 r16 d5
+label "Dark green"
+puffy #ff1b5e20 r16 d5
+label "Dark blue"
+puffy #ff0d47a1 r16 d5
+label "Dark purple"
+puffy #ff4a148c r16 d5
+label "Dark pink"
+puffy #ff880e4f r16 d5
+label "Dark amber"
+puffy #ffff6f00 r16 d5
+label "Dark lime"
+puffy #ff33691e r16 d5
+label "Dark teal"
+puffy #ff004d40 r16 d5
+label "Dark sky"
+puffy #ff01579b r16 d5
+label "Dark indigo"
+puffy #ff1a237e r16 d5
+text "Size" #ff2a2433 20
+label "Thin"
+box #ffffffff r20
+decorated #ffffffff r20
+box #ff2f5da8 circle
+decorated #ff2f5da8 
+label "Medium" selected
+box #ffffffff r20
+decorated #ffffffff r20
+box #ff2f5da8 circle
+decorated #ff2f5da8 
+label "Thick"
+box #ffffffff r20
+decorated #ffffffff r20
+box #ff2f5da8 circle
+decorated #ff2f5da8 
+== Colour, tapped again
+decorated #0 
+scaffold #0 resize=false
+material #0  e0
+decorated - r26
+decorated #fffffdf8 
+tooltip "Paper"
+material #e6fffdf8 circle e0
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+material #0 stadium e0
+tooltip "Close"
+icon e16a #ff2a2433 -
+material #0 stadium e0
+tooltip "Voice notes"
+icon e3e4 #ff2a2433 -
+material #0 stadium e0
+tooltip "Undo"
+icon e68c #4d2a2433 -
+material #0 stadium e0
+tooltip "Redo"
+icon e512 #4d2a2433 -
+material #0 stadium e0
+tooltip "Clear"
+icon e1bb #ff2a2433 -
+material #ffff6b4a circle e0
+material #0 stadium e0
+tooltip "Save"
+icon e156 #ffffffff -
+text "Before" #992a2433 13
+box #fffffdf8 r24
+decorated #fffffdf8 r24
+label "Draw" selected
+puffy #ffff6b4a r24 d5
+icon f04f3 #ffffffff -
+text "Draw" #ff2a2433 12
+label "Fill"
+puffy #ffedf3f9 r24 d5
+icon e2b1 #ff2a2433 -
+text "Fill" #ff2a2433 12
+label "Shapes"
+puffy #ffedf3f9 r24 d5
+keyed KeyedSubtree key=basic-shapes
+text "Shapes" #ff2a2433 12
+label "Eraser"
+puffy #ffedf3f9 r24 d5
+text "Eraser" #ff2a2433 12
+label "Colour"
+puffy #ffedf3f9 r24 d5
+puffy #ff2f5da8 r16 d3
+text "Colour" #ff2a2433 12
