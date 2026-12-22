@@ -139,6 +139,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Breathe in…'), findsOneWidget);
     expect(find.text('1'), findsWidgets);
+    // the magic round the beastie while it breathes
+    expect(find.byKey(const ValueKey('magic-front')), findsOneWidget);
+    expect(find.byKey(const ValueKey('magic-behind')), findsOneWidget);
     await tester.pump(const Duration(seconds: 4));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('And out…'), findsOneWidget);
@@ -147,6 +150,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     }
     await _stepsOut(tester, 'Five balloon breaths. Nice work.');
+    expect(find.byKey(const ValueKey('magic-front')), findsNothing); // done: gone
     await _done(tester);
   });
 
