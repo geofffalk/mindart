@@ -36,6 +36,7 @@ import '../utils/body_path_geometry.dart';
 import '../widgets/paint_canvas.dart' show CanvasSnapshot;
 import 'paint_screen.dart';
 import '../session/session_controller.dart';
+import '../session/stage.dart';
 
 /// Main meditation player screen
 class MeditationPlayerScreen extends StatefulWidget {
@@ -56,6 +57,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   final MeditationService _meditationService = MeditationService();
   /// The run through the meditation (time, voice, steps): once it's loaded.
   SessionController? _session;
+  /// How the figure is shown (once the meditation is loaded).
+  StageKind _stage = StageKind.outline;
   Meditation? get _meditation => _session?.meditation;
   PlayerState get _playerState => _session?.state ?? PlayerState.loading;
   bool get _hasStarted => _session?.hasStarted ?? false;
@@ -355,6 +358,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
       final meditation = await _meditationService.loadMeditation(widget.meditationInfo);
       if (!mounted) return;
       setState(() {
+        _stage = stageFor(innerLands: Flavor.isInnerLands, paperLook: Look.paper, figure: meditation.look.figure);
         _session = SessionController(meditation, this, paperAudio: Look.paper)..addListener(_sessionChanged);
       });
       // the breathing guide's pace (one breath)
@@ -667,7 +671,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
 
   /// Feelings Mandala (Inner Lands): a circle in place of the body, the
   /// feelings placed on it (by the step that placed each).
-  bool get _mandala => Flavor.isInnerLands && _look.figure == 'mandala';
+  bool get _mandala => _stage == StageKind.mandala;
   final Map<int, MandalaFeeling> _mandalaFeelings = {};
 
   Widget _mandalaView() {
@@ -983,7 +987,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     // Feelings Mandala: a circle in place of the body
     if (_mandala) return [Positioned.fill(child: _mandalaView())];
     // Envision: a horizon of light, with the step's lights and paths
-    if (Flavor.isInnerLands && _look.figure == 'horizon') {
+    if (_stage == StageKind.horizon) {
       return [
         Positioned.fill(
           child: HorizonScene(
@@ -999,7 +1003,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
         ),
       ];
     }
-    if (_glassFigureShown && Look.paper) return [Positioned.fill(child: _paperFigure())];
+    if (_glassFigureShown && _stage == StageKind.paper) return [Positioned.fill(child: _paperFigure())];
     if (_glassFigureShown) {
       final choosing = _meditation?.currentSegment.segmentType == SegmentType.locating;
       // a step's own area (any glass meditation), else Body Scan's
@@ -2094,7 +2098,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
       // Inner Lands' Transformation: the figure with Before and After beside it
       if (_glassChoosing) return _buildPathAnimation();
       // Envision: the drawings in their spheres (tap one to look closely)
-      if (Flavor.isInnerLands && _look.figure == 'horizon') return _buildPathAnimation();
+      if (_stage == StageKind.horizon) return _buildPathAnimation();
       return _buildReviewingCarousel();
     }
     
