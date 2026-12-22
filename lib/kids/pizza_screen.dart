@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'beastie.dart';
+import 'kids_app.dart';
 import 'kids_draw.dart';
 import 'kids_widgets.dart';
 import 'my_book_screen.dart';
@@ -119,7 +120,7 @@ class _PizzaScreenState extends State<PizzaScreen> with TickerProviderStateMixin
             aspectRatio: 1,
             child: CustomPaint(
               key: const ValueKey('corner-pizza'),
-              painter: PizzaPainter([for (final f in _landed) (f, _colours[f]!, _sizes[f] ?? 2)]),
+              painter: PizzaPainter([for (final f in _landed) (f, _colours[f]!, _sizes[f] ?? 2)], emoji: 0.46),
             ),
           ),
         ),
@@ -299,18 +300,32 @@ class _FeelingButton extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(22),
-              border: Border.all(
-                  color: colour ?? (picked ? const Color(0xFFFF6B4A) : const Color(0xFFCBD6E2)), width: colour != null || picked ? 5 : 2),
+              // (one width for all: a thicker border nudged the picked one's
+              // emoji and word out of line with the rest)
+              border: Border.all(color: colour ?? (picked ? const Color(0xFFFF6B4A) : const Color(0xFFE1E8F0)), width: 4),
               boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 8, offset: Offset(0, 4))],
             ),
             child: Stack(clipBehavior: Clip.none, children: [
-              Padding(
-                padding: const EdgeInsets.all(6),
-                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Expanded(child: FittedBox(child: Text(feelingEmoji[feeling]!, style: const TextStyle(fontSize: 48)))),
-                  if (!small)
-                    FittedBox(child: Text(feeling.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF2A2433)))),
-                ]),
+              // emoji and word together, centred in the button both ways
+              // (they used to cling to its top left)
+              Positioned.fill(
+                child: LayoutBuilder(
+                  builder: (context, box) => Center(
+                    child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.center, children: [
+                      Text(feelingEmoji[feeling]!,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: math.min(box.maxWidth, box.maxHeight) * (small ? 0.62 : 0.42), height: 1.1)),
+                      // every word the same size (sized for the longest,
+                      // from the button's width: user's rule for siblings)
+                      if (!small)
+                        Text(feeling.name,
+                            maxLines: 1,
+                            softWrap: false,
+                            textAlign: TextAlign.center,
+                            style: kidsPop(math.min(18, box.maxWidth / 4.6))),
+                    ]),
+                  ),
+                ),
               ),
               // picked: a tick on its corner (the emoji keeps its size)
               if (picked)
@@ -337,7 +352,10 @@ class PizzaPainter extends CustomPainter {
   final Feeling? lifted;
   /// Up-and-down arrows on each slice (they can be dragged).
   final bool arrows;
-  PizzaPainter(this.slices, {this.lifted, this.arrows = false});
+  /// The emojis' size, as a share of the pizza's radius (bigger on a small
+  /// pizza, as in the drawing's corner, so they still read: user).
+  final double emoji;
+  PizzaPainter(this.slices, {this.lifted, this.arrows = false, this.emoji = 0.22});
 
   /// The slice under [at] (in a pizza of [size]), if any.
   static Feeling? sliceAt(Offset at, Size size, List<(Feeling, Color, double)> slices) {
@@ -397,7 +415,7 @@ class PizzaPainter extends CustomPainter {
         up.paint(canvas, at + Offset(-up.width / 2, r * 0.12));
       }
       final tp = TextPainter(
-        text: TextSpan(text: feelingEmoji[f], style: TextStyle(fontSize: r * 0.22)),
+        text: TextSpan(text: feelingEmoji[f], style: TextStyle(fontSize: r * emoji)),
         textDirection: TextDirection.ltr,
       )..layout();
       tp.paint(canvas, at - Offset(tp.width / 2, tp.height / 2));
