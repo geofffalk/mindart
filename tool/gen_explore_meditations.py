@@ -104,16 +104,17 @@ def scene(*lights, paths=()):
 
 
 def wish(appear=False, grow=False, big=False):
-    # (review #14: the wish is the brightest thing on the horizon)
-    size = [0, 0.06] if appear else ([0.06, 0.1] if grow else (0.1 if big else 0.06))
-    return {'at': [0.62, 0.57], 'size': size, 'seconds': 10 if grow else 6, 'colours': WISH}
+    # (review #14/#27: the wish as a place, a doorway of warm light standing
+    # on the horizon, the brightest thing there; [size] = its height)
+    size = [0, 0.12] if appear else ([0.12, 0.17] if grow else (0.17 if big else 0.12))
+    return {'at': [0.62, 0.62], 'size': size, 'seconds': 10 if grow else 6, 'colours': WISH, 'style': 'door'}
 
 
 def obstacle(appear=False):
     # the obstacle is INNER (WOOP): fog rising on the near part of the path,
     # on the person's own side, smaller and dimmer than the wish (review #14;
     # it was a bold moon in the sky the path didn't pass)
-    return {'at': [0.43, 0.9], 'size': [0, 0.065] if appear else 0.065, 'seconds': 8, 'colours': DIM_MOON}
+    return {'at': [0.44, 0.82], 'size': [0, 0.22] if appear else 0.22, 'seconds': 8, 'colours': DIM_MOON, 'style': 'fog'}
 
 
 def traced(look, mode='keep'):

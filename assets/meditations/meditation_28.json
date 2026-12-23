@@ -149,18 +149,19 @@
           {
             "at": [
               0.62,
-              0.57
+              0.62
             ],
             "size": [
               0,
-              0.06
+              0.12
             ],
             "seconds": 6,
             "colours": [
               "#FFD27A",
               "#FFE9B8",
               "#FFFFFF"
-            ]
+            ],
+            "style": "door"
           }
         ],
         "paths": []
@@ -194,15 +195,16 @@
           {
             "at": [
               0.62,
-              0.57
+              0.62
             ],
-            "size": 0.06,
+            "size": 0.12,
             "seconds": 6,
             "colours": [
               "#FFD27A",
               "#FFE9B8",
               "#FFFFFF"
-            ]
+            ],
+            "style": "door"
           }
         ],
         "paths": []
@@ -235,18 +237,19 @@
           {
             "at": [
               0.62,
-              0.57
+              0.62
             ],
             "size": [
-              0.06,
-              0.1
+              0.12,
+              0.17
             ],
             "seconds": 10,
             "colours": [
               "#FFD27A",
               "#FFE9B8",
               "#FFFFFF"
-            ]
+            ],
+            "style": "door"
           }
         ],
         "paths": []
@@ -280,15 +283,16 @@
           {
             "at": [
               0.62,
-              0.57
+              0.62
             ],
-            "size": 0.1,
+            "size": 0.17,
             "seconds": 6,
             "colours": [
               "#FFD27A",
               "#FFE9B8",
               "#FFFFFF"
-            ]
+            ],
+            "style": "door"
           }
         ],
         "paths": []
@@ -322,15 +326,16 @@
           {
             "at": [
               0.62,
-              0.57
+              0.62
             ],
-            "size": 0.1,
+            "size": 0.17,
             "seconds": 6,
             "colours": [
               "#FFD27A",
               "#FFE9B8",
               "#FFFFFF"
-            ]
+            ],
+            "style": "door"
           }
         ],
         "paths": []
@@ -386,31 +391,33 @@
           {
             "at": [
               0.62,
-              0.57
+              0.62
             ],
-            "size": 0.1,
+            "size": 0.17,
             "seconds": 6,
             "colours": [
               "#FFD27A",
               "#FFE9B8",
               "#FFFFFF"
-            ]
+            ],
+            "style": "door"
           },
           {
             "at": [
-              0.43,
-              0.9
+              0.44,
+              0.82
             ],
             "size": [
               0,
-              0.065
+              0.22
             ],
             "seconds": 8,
             "colours": [
               "#A9A2C2",
               "#5E5873",
               "#201D2B"
-            ]
+            ],
+            "style": "fog"
           }
         ],
         "paths": []
@@ -444,28 +451,30 @@
           {
             "at": [
               0.62,
-              0.57
+              0.62
             ],
-            "size": 0.1,
+            "size": 0.17,
             "seconds": 6,
             "colours": [
               "#FFD27A",
               "#FFE9B8",
               "#FFFFFF"
-            ]
+            ],
+            "style": "door"
           },
           {
             "at": [
-              0.43,
-              0.9
+              0.44,
+              0.82
             ],
-            "size": 0.065,
+            "size": 0.22,
             "seconds": 8,
             "colours": [
               "#A9A2C2",
               "#5E5873",
               "#201D2B"
-            ]
+            ],
+            "style": "fog"
           }
         ],
         "paths": []
@@ -499,28 +508,30 @@
           {
             "at": [
               0.62,
-              0.57
+              0.62
             ],
-            "size": 0.1,
+            "size": 0.17,
             "seconds": 6,
             "colours": [
               "#FFD27A",
               "#FFE9B8",
               "#FFFFFF"
-            ]
+            ],
+            "style": "door"
           },
           {
             "at": [
-              0.43,
-              0.9
+              0.44,
+              0.82
             ],
-            "size": 0.065,
+            "size": 0.22,
             "seconds": 8,
             "colours": [
               "#A9A2C2",
               "#5E5873",
               "#201D2B"
-            ]
+            ],
+            "style": "fog"
           }
         ],
         "paths": [],
@@ -555,28 +566,30 @@
           {
             "at": [
               0.62,
-              0.57
+              0.62
             ],
-            "size": 0.1,
+            "size": 0.17,
             "seconds": 6,
             "colours": [
               "#FFD27A",
               "#FFE9B8",
               "#FFFFFF"
-            ]
+            ],
+            "style": "door"
           },
           {
             "at": [
-              0.43,
-              0.9
+              0.44,
+              0.82
             ],
-            "size": 0.065,
+            "size": 0.22,
             "seconds": 8,
             "colours": [
               "#A9A2C2",
               "#5E5873",
               "#201D2B"
-            ]
+            ],
+            "style": "fog"
           }
         ],
         "paths": [],
@@ -611,28 +624,30 @@
           {
             "at": [
               0.62,
-              0.57
+              0.62
             ],
-            "size": 0.1,
+            "size": 0.17,
             "seconds": 6,
             "colours": [
               "#FFD27A",
               "#FFE9B8",
               "#FFFFFF"
-            ]
+            ],
+            "style": "door"
           },
           {
             "at": [
-              0.43,
-              0.9
+              0.44,
+              0.82
             ],
-            "size": 0.065,
+            "size": 0.22,
             "seconds": 8,
             "colours": [
               "#A9A2C2",
               "#5E5873",
               "#201D2B"
-            ]
+            ],
+            "style": "fog"
           }
         ],
         "paths": [],
@@ -689,28 +704,30 @@
           {
             "at": [
               0.62,
-              0.57
+              0.62
             ],
-            "size": 0.1,
+            "size": 0.17,
             "seconds": 6,
             "colours": [
               "#FFD27A",
               "#FFE9B8",
               "#FFFFFF"
-            ]
+            ],
+            "style": "door"
           },
           {
             "at": [
-              0.43,
-              0.9
+              0.44,
+              0.82
             ],
-            "size": 0.065,
+            "size": 0.22,
             "seconds": 8,
             "colours": [
               "#A9A2C2",
               "#5E5873",
               "#201D2B"
-            ]
+            ],
+            "style": "fog"
           }
         ],
         "paths": [],
@@ -746,28 +763,30 @@
           {
             "at": [
               0.62,
-              0.57
+              0.62
             ],
-            "size": 0.1,
+            "size": 0.17,
             "seconds": 6,
             "colours": [
               "#FFD27A",
               "#FFE9B8",
               "#FFFFFF"
-            ]
+            ],
+            "style": "door"
           },
           {
             "at": [
-              0.43,
-              0.9
+              0.44,
+              0.82
             ],
-            "size": 0.065,
+            "size": 0.22,
             "seconds": 8,
             "colours": [
               "#A9A2C2",
               "#5E5873",
               "#201D2B"
-            ]
+            ],
+            "style": "fog"
           }
         ],
         "paths": [],

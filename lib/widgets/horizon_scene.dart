@@ -603,6 +603,14 @@ class _ScenePainter extends CustomPainter {
         _person(canvas, c, r, colours);
         continue;
       }
+      if (style == 'door') {
+        _door(canvas, c, r, colours);
+        continue;
+      }
+      if (style == 'fog') {
+        _fog(canvas, c, r, colours);
+        continue;
+      }
       final glowR = r * (style == 'star' ? 5 : 2.2);
       final glowC = colours[colours.length > 1 ? 1 : 0];
       canvas.drawCircle(
@@ -631,6 +639,60 @@ class _ScenePainter extends CustomPainter {
           ).createShader(Rect.fromCircle(center: c, radius: r)),
       );
     }
+  }
+
+  /// The wish as a place (review #27): a doorway of warm light standing on
+  /// the horizon, its light spilling out onto the ground in front of it. [c]
+  /// is the foot of the doorway, [r] its height.
+  void _door(Canvas canvas, Offset c, double r, List<Color> colours) {
+    final w = r * 0.55;
+    final arch = Path()
+      ..moveTo(c.dx - w / 2, c.dy)
+      ..lineTo(c.dx - w / 2, c.dy - r + w / 2)
+      ..arcToPoint(Offset(c.dx + w / 2, c.dy - r + w / 2), radius: Radius.circular(w / 2))
+      ..lineTo(c.dx + w / 2, c.dy)
+      ..close();
+    // the glow round it, and the light spilling out on the ground
+    canvas.drawCircle(c - Offset(0, r * 0.5), r * 1.6, Paint()
+      ..shader = RadialGradient(colors: [colours.first.withValues(alpha: 0.35), colours.first.withValues(alpha: 0)])
+          .createShader(Rect.fromCircle(center: c - Offset(0, r * 0.5), radius: r * 1.6)));
+    final spill = Path()
+      ..moveTo(c.dx - w / 2, c.dy)
+      ..lineTo(c.dx + w / 2, c.dy)
+      ..lineTo(c.dx + w * 1.6, c.dy + r * 0.9)
+      ..lineTo(c.dx - w * 1.6, c.dy + r * 0.9)
+      ..close();
+    canvas.drawPath(spill, Paint()
+      ..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [
+        colours.first.withValues(alpha: 0.45),
+        colours.first.withValues(alpha: 0),
+      ]).createShader(spill.getBounds()));
+    canvas.drawPath(arch, Paint()
+      ..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [
+        colours[1 % colours.length],
+        colours.last,
+      ]).createShader(arch.getBounds())
+      ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.03));
+    canvas.drawPath(arch, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = math.max(1, r * 0.03)
+      ..color = colours.first.withValues(alpha: 0.9));
+  }
+
+  /// The obstacle as a bank of fog lying across the near path (review #27):
+  /// low, wide, drifting slowly. [c] its middle, [r] its half width.
+  void _fog(Canvas canvas, Offset c, double r, List<Color> colours) {
+    for (var i = 0; i < 6; i++) {
+      final dx = math.sin(time * 0.15 + i * 1.3) * r * 0.12 + (i - 2.5) * r * 0.28;
+      final dy = math.cos(time * 0.11 + i) * r * 0.03 + (i.isEven ? -1 : 1) * r * 0.05;
+      final band = Rect.fromCenter(center: c + Offset(dx, dy), width: r * 0.9, height: r * 0.32);
+      canvas.drawOval(band, Paint()
+        ..color = colours[1 % colours.length].withValues(alpha: 0.45)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.1));
+    }
+    canvas.drawOval(Rect.fromCenter(center: c, width: r * 2.1, height: r * 0.3), Paint()
+      ..color = colours.first.withValues(alpha: 0.2)
+      ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.14));
   }
 
   /// A presence made of stars (Letter from Further On's future self; review
@@ -722,6 +784,14 @@ class _ScenePainter extends CustomPainter {
     }
     for (final (c, r, colours, style) in lights) {
       if (r < 0.5) continue;
+      if (style == 'door') {
+        _door(canvas, c, r, colours);
+        continue;
+      }
+      if (style == 'fog') {
+        _fog(canvas, c, r, const [Color(0xFF8C93A8), Color(0xFFB5BACB), Color(0x008C93A8)]);
+        continue;
+      }
       if (style == 'person') {
         // (pencil-blue stars on paper)
         _person(canvas, c, r, const [Color(0xFF2F5DA8), Color(0xFF7D9BD0), Color(0x002F5DA8)]);

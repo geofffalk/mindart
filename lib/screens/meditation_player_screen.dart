@@ -3570,31 +3570,41 @@ class _TracePainter extends CustomPainter {
   final List<Offset> points;
   _TracePainter(this.points);
 
+  /// The trace as drawn, rounded (Chaikin, twice): never straightened.
+  static List<Offset> _smooth(List<Offset> pts) {
+    var out = pts;
+    for (var k = 0; k < 2; k++) {
+      if (out.length < 3) break;
+      final next = <Offset>[out.first];
+      for (var i = 0; i + 1 < out.length; i++) {
+        next.add(Offset.lerp(out[i], out[i + 1], 0.25)!);
+        next.add(Offset.lerp(out[i], out[i + 1], 0.75)!);
+      }
+      next.add(out.last);
+      out = next;
+    }
+    return out;
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     if (points.length < 2) return;
-    final path = Path()..moveTo(points.first.dx * size.width, points.first.dy * size.height);
-    for (final p in points.skip(1)) {
-      path.lineTo(p.dx * size.width, p.dy * size.height);
+    final pts = [for (final p in _smooth(points)) Offset(p.dx * size.width, p.dy * size.height)];
+    final w = size.width * 0.011;
+    // in short pieces, each glowing more as the way nears its end (the wish)
+    for (var i = 0; i + 1 < pts.length; i++) {
+      final t = i / (pts.length - 1);
+      final a = 0.35 + 0.65 * t;
+      canvas.drawLine(pts[i], pts[i + 1], Paint()
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = w * (2.2 + 2.2 * t)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, w * (1 + 1.5 * t))
+        ..color = const Color(0xFFFFD9A0).withValues(alpha: 0.4 * a));
+      canvas.drawLine(pts[i], pts[i + 1], Paint()
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = w * (0.8 + 0.4 * t)
+        ..color = const Color(0xFFFFF1D6).withValues(alpha: a));
     }
-    final w = size.width * 0.012;
-    canvas.drawPath(
-        path,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeCap = StrokeCap.round
-          ..strokeJoin = StrokeJoin.round
-          ..strokeWidth = w * 3
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, w * 1.5)
-          ..color = const Color(0xFFFFD9A0).withValues(alpha: 0.55));
-    canvas.drawPath(
-        path,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeCap = StrokeCap.round
-          ..strokeJoin = StrokeJoin.round
-          ..strokeWidth = w
-          ..color = const Color(0xFFFFF1D6));
   }
 
   @override
