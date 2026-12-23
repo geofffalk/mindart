@@ -46,6 +46,8 @@ class FigureScene {
   final BreathFlow? breath;
   /// Roots from the soles growing (0..1), or null.
   final double? Function()? rootsOf;
+  final (double, int, int)? Function()? treeOf;
+  final bool faceFront;
   final List<Color> rootsColours;
   final List<Color>? tendrilColours;
 
@@ -69,6 +71,8 @@ class FigureScene {
     this.marks = const [],
     this.breath,
     this.rootsOf,
+    this.treeOf,
+    this.faceFront = false,
     this.rootsColours = const [Color(0xFFFFB45A), Color(0xFFC8783A)],
     this.tendrilColours,
   });

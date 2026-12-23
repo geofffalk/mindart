@@ -174,41 +174,69 @@
     {
       "title": "",
       "description": "Now breathe slowly in... and slowly out.",
-      "id": 1,
-      "segmentName": "breathing",
+      "id": 8,
+      "segmentName": "focusing",
       "drawingIndex": 0,
       "drawingName": "",
       "graphic": {
-        "startStrokeBitmapIds": [],
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
         "startFillBitmapIds": [],
         "sequenceTiming": 0,
         "animationSpeed": 100,
         "animationPathIds": [],
-        "animationStyle": 1,
-        "endStrokeBitmapIds": []
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
       },
       "audioLocation": "innerlands/m13_06",
-      "duration": 30
+      "duration": 30,
+      "look": {
+        "guide": "corner",
+        "breath": {
+          "enter": "nostrils",
+          "lungs": true,
+          "then": "body",
+          "in": "#BFE6FF",
+          "out": "none"
+        }
+      }
     },
     {
       "title": "",
       "description": "Breathe in as the light grows, and out a little longer as it fades.",
-      "id": 1,
-      "segmentName": "breathing",
+      "id": 8,
+      "segmentName": "focusing",
       "drawingIndex": 0,
       "drawingName": "",
       "graphic": {
-        "startStrokeBitmapIds": [],
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
         "startFillBitmapIds": [],
         "sequenceTiming": 0,
         "animationSpeed": 100,
         "animationPathIds": [],
-        "animationStyle": 1,
-        "endStrokeBitmapIds": []
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
       },
       "audioLocation": "innerlands/m13_07",
       "duration": 30,
       "paperDescription": "Breathe in as the bloom grows, and out a little longer as it fades.",
+      "look": {
+        "guide": "corner",
+        "breath": {
+          "enter": "nostrils",
+          "lungs": true,
+          "then": "body",
+          "in": "#BFE6FF",
+          "out": "none"
+        }
+      },
       "paperAudioLocation": "innerlands/m13_07_paper"
     },
     {
@@ -232,7 +260,17 @@
         ]
       },
       "audioLocation": "innerlands/m13_08",
-      "duration": 25
+      "duration": 25,
+      "look": {
+        "guide": "corner",
+        "breath": {
+          "enter": "nostrils",
+          "lungs": true,
+          "then": "body",
+          "in": "#BFE6FF",
+          "out": "none"
+        }
+      }
     },
     {
       "title": "",

@@ -479,6 +479,19 @@ class StepLook {
   /// 'nebula': the drawings in the horizon scene rise into the sky and
   /// burst into nebulae of their own colours.
   final String? drawings;
+  /// Clearing a Space's stones (review #19): 'add' (the person sets each
+  /// concern down as a stone on the ground beside the figure, and slides it
+  /// out as far as feels right), 'keep' (they stay), 'back' (tap one to bring
+  /// it back near).
+  final String? stones;
+  /// Tree of Life's tree of light on the figure (review #18): 'branches'
+  /// (they grow out and up from the shoulders), 'leaves' / 'fruit' (the
+  /// person taps to add one for each person who matters / each gift
+  /// received), 'keep'.
+  final String? tree;
+  /// Wish and the Way (review #27): 'draw' (the person traces the way with a
+  /// finger, through or round the obstacle), 'keep' (it stays).
+  final String? trace;
 
   const StepLook({
     this.area,
@@ -497,6 +510,9 @@ class StepLook {
     this.lights = const [],
     this.paths = const [],
     this.drawings,
+    this.stones,
+    this.tree,
+    this.trace,
   });
 
   static const none = StepLook();
@@ -520,6 +536,9 @@ class StepLook {
       lights: [for (final o in (v['lights'] as List?) ?? const []) SceneLight.fromJson(o as Map)],
       paths: [for (final o in (v['paths'] as List?) ?? const []) ScenePath.fromJson(o as Map)],
       drawings: v['drawings'] as String?,
+      stones: v['stones'] as String?,
+      tree: v['tree'] as String?,
+      trace: v['trace'] as String?,
     );
   }
 }

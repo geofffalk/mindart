@@ -82,6 +82,9 @@ flutter:
     - path: assets/innerlands/paper/areas/
       flavors:
         - innerlands
+    - path: assets/innerlands/templates/
+      flavors:
+        - innerlands
     - path: assets/kids/title/
       flavors:
         - kids

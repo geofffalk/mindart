@@ -377,7 +377,7 @@
     },
     {
       "title": "",
-      "description": "Draw your mandala: the feelings, their colours, and how they sit together.",
+      "description": "Now colour in your mandala: your feelings, their colours, and how they sit together.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -419,7 +419,10 @@
         ]
       },
       "audioLocation": "innerlands/m25_15",
-      "duration": 120
+      "duration": 120,
+      "paint": {
+        "template": "mandala"
+      }
     },
     {
       "title": "",

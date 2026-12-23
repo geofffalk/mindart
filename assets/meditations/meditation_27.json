@@ -172,7 +172,7 @@
     },
     {
       "title": "",
-      "description": "Draw your mask: the face you show.",
+      "description": "Draw on your mask the face you show the world.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -214,7 +214,10 @@
         ]
       },
       "audioLocation": "innerlands/m27_07",
-      "duration": 120
+      "duration": 120,
+      "paint": {
+        "template": "mask"
+      }
     },
     {
       "title": "",

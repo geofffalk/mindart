@@ -892,7 +892,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
         // Balloon: the worry's place fades once it's let go
         sphereVisible: _balloonReleased && _balloonDrawing != null ? 0 : 1,
         // Colour Breathing: the breath carries the soothing colour in
-        breath: _stepLook.breath != null && _glassSphere != null
+        breath: _stepLook.breath != null && (_glassSphere != null || _stepLook.breath!.then == 'body')
             ? BreathFlow(
                 phaseOf: () => _breathCtrl.value,
                 soothe: _breathIn(_stepLook.breath!),
@@ -902,6 +902,12 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
                 look: _stepLook.breath!,
               )
             : null,
+        // Tree of Life: the tree of light on the body (grows on the branches
+        // step), with the leaves and fruit the person adds
+        faceFront: _stepLook.tree != null,
+        treeOf: _stepLook.tree == null
+            ? null
+            : () => (_stepLook.tree == 'branches' ? (_segmentElapsed / 6).clamp(0.0, 1.0) : 1.0, _leaves, _fruit),
         // roots from the soles, growing over the step (or grown)
         rootsOf: _stepLook.roots == null
             ? null
@@ -970,6 +976,33 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
 
   /// The sphere was grown and let go: the figure turns on with the sphere
   /// in place inside it (no zoom), and the step moves on.
+  /// Clearing a Space: what's been set down, as stones beside the figure
+  /// (distance from the middle, a share of the width: + right, - left).
+  /// Kept for the session; going back doesn't lose them.
+  final List<double> _stones = [];
+
+  /// Wish and the Way: the way the person traced (shares of the area).
+  final List<Offset> _trace = [];
+
+  /// Tree of Life: the leaves and fruit the person has added (in order).
+  int _leaves = 0, _fruit = 0;
+
+  /// The glass figure's frame (600 x 1100) as drawn in the figure's area.
+  Rect _figureBox(Size area) {
+    final crop = _glassCrop;
+    final k = math.min(area.width / crop.width, area.height / crop.height);
+    final left = (area.width - crop.width * k) / 2, top = (area.height - crop.height * k) / 2;
+    return Rect.fromLTWH(left - crop.left * k, top - crop.top * k, 600 * k, 1100 * k);
+  }
+
+  /// Where the ground is in the figure's area (the glass figure's horizon).
+  double _stoneGround(Size area) {
+    final crop = _glassCrop;
+    final k = math.min(area.width / crop.width, area.height / crop.height);
+    final top = (area.height - crop.height * k) / 2;
+    return top + (kGlassFigureCrop.top + 0.915 * kGlassFigureCrop.height - crop.top) * k;
+  }
+
   /// The chosen place's size now (a step look's orb grow and pulse).
   double _orbScale() {
     final l = _stepLook;
@@ -1744,6 +1777,17 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     final segment = _meditation!.currentSegment;
     _currentDrawingIndex = segment.drawingIndex;
 
+    // a line picture to start from (the mandala to colour, the mask), the
+    // first time only
+    Uint8List? template;
+    final t = segment.paintTemplate;
+    if (t != null && _drawingCanvas[segment.drawingIndex] == null) {
+      try {
+        template = (await rootBundle.load('assets/innerlands/templates/$t.png')).buffer.asUint8List();
+      } catch (_) {}
+      if (!mounted) return;
+    }
+
     // reopens this step's drawing, if there is one, to carry on editing it
     final result = await Navigator.of(context).push<PaintResult>(
       MaterialPageRoute(
@@ -1757,6 +1801,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
           initialCanvas: _drawingCanvas[_currentDrawingIndex] ??
               (segment.paintStartFrom == null ? null : _drawingCanvas[segment.paintStartFrom]),
           startEyesClosed: segment.paintEyesClosed && _drawingCanvas[_currentDrawingIndex] == null,
+          startFromImage: template,
           initialVoiceNotes: _drawingNotes[_currentDrawingIndex] ?? const [],
         ),
       ),
@@ -1927,9 +1972,37 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
         // the gesture, shown (not said: review G2), on the glass figure's
         // choosing steps
         final hint = Flavor.isInnerLands && segment.segmentType == SegmentType.locating && _glassChoosing && _glassSphere == null;
-        if (!_hasBreathGuide && !hint) return area;
+        final stones = _stepLook.stones;
+        final tree = _stepLook.tree;
+        final trace = _stepLook.trace;
+        if (!_hasBreathGuide && !hint && stones == null && tree == null && trace == null) return area;
         return Stack(children: [
           Positioned.fill(child: area),
+          if (trace != null)
+            Positioned.fill(
+              child: TraceLayer(key: const ValueKey('trace'), points: _trace, drawing: trace == 'draw', onChanged: () => setState(() {})),
+            ),
+          if (tree != null)
+            Positioned.fill(
+              child: TreeLayer(
+                key: const ValueKey('tree'),
+                mode: tree,
+                figure: _figureBox(Size(box.maxWidth, box.maxHeight)),
+                leaves: _leaves,
+                fruit: _fruit,
+                onChanged: () => setState(() {}),
+              ),
+            ),
+          if (stones != null)
+            Positioned.fill(
+              child: StonesLayer(
+                key: const ValueKey('stones'),
+                stones: _stones,
+                mode: stones,
+                ground: _stoneGround(Size(box.maxWidth, box.maxHeight)),
+                onChanged: () => setState(() {}),
+              ),
+            ),
           if (_hasBreathGuide) Positioned.fill(child: _breathGuide(segment)),
           if (hint)
             const Positioned(
@@ -3247,5 +3320,268 @@ class _LocateHintState extends State<_LocateHint> with SingleTickerProviderState
           );
         },
       );
+}
+
+/// Clearing a Space (review #19): each concern set down as a stone on the
+/// ground beside the figure. 'add': a quiet "Set one down" puts the next one
+/// at the feet, and the person slides it out as far as feels right; 'keep':
+/// they stay where they were left; 'back': tap one to bring it back near.
+class StonesLayer extends StatelessWidget {
+  final List<double> stones;
+  final String mode;
+  final double ground;
+  final VoidCallback onChanged;
+  const StonesLayer({super.key, required this.stones, required this.mode, required this.ground, required this.onChanged});
+
+  static const near = 0.2;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        final w = box.maxWidth;
+        final size = (w * 0.09).clamp(26.0, 54.0);
+        return Stack(clipBehavior: Clip.none, children: [
+          for (final (i, x) in stones.indexed)
+            AnimatedPositioned(
+              key: ValueKey('stone-$i'),
+              duration: const Duration(milliseconds: 600),
+              curve: Curves.easeOutCubic,
+              left: w / 2 + x * w - size / 2,
+              top: ground - size * 0.62,
+              width: size,
+              height: size * 0.7,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                // setting down: each tap moves it further away (as far as
+                // feels right); a slide works too
+                onHorizontalDragUpdate: mode == 'add'
+                    ? (d) {
+                        final side = x >= 0 ? 1.0 : -1.0;
+                        stones[i] = side * ((x.abs() + side * d.delta.dx / w).clamp(near, 0.46));
+                        onChanged();
+                      }
+                    : null,
+                // taken back: it comes near again
+                onTap: switch (mode) {
+                  'add' => () {
+                      final side = x >= 0 ? 1.0 : -1.0;
+                      stones[i] = side * math.min(0.46, x.abs() + 0.07);
+                      onChanged();
+                    },
+                  'back' => () {
+                      stones[i] = x >= 0 ? near * 0.6 : -near * 0.6;
+                      onChanged();
+                    },
+                  _ => null,
+                },
+                child: const CustomPaint(painter: _StonePainter()),
+              ),
+            ),
+          if (mode == 'add')
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 8,
+              child: Center(
+                child: TextButton.icon(
+                  key: const ValueKey('set-one-down'),
+                  onPressed: () {
+                    // beside the feet, alternating sides, a little further each time
+                    final n = stones.length;
+                    stones.add((n.isEven ? 1 : -1) * (near + 0.06 * (n ~/ 2)));
+                    onChanged();
+                  },
+                  icon: const Icon(Icons.add_circle_outline, size: 20),
+                  label: const Text('Set one down'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    backgroundColor: Colors.black.withValues(alpha: 0.28),
+                    shape: const StadiumBorder(),
+                  ),
+                ),
+              ),
+            ),
+        ]);
+      });
+}
+
+/// A smooth stone, dark and heavy, lit softly from above.
+class _StonePainter extends CustomPainter {
+  const _StonePainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = Offset.zero & size;
+    final shape = Path()
+      ..moveTo(r.left + r.width * 0.08, r.bottom * 0.92)
+      ..cubicTo(r.left - r.width * 0.02, r.height * 0.35, r.width * 0.3, r.top, r.width * 0.55, r.top + r.height * 0.05)
+      ..cubicTo(r.width * 0.85, r.top + r.height * 0.1, r.right + r.width * 0.02, r.height * 0.55, r.right - r.width * 0.06, r.bottom * 0.92)
+      ..close();
+    canvas.drawOval(Rect.fromLTWH(r.left, r.bottom * 0.85, r.width, r.height * 0.2), Paint()..color = const Color(0x55000000)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3));
+    canvas.drawPath(
+        shape,
+        Paint()
+          ..shader = const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [
+            Color(0xFFA9A2C2),
+            Color(0xFF5E5873),
+            Color(0xFF2A2638),
+          ], stops: [0, 0.45, 1]).createShader(r));
+    canvas.drawPath(shape, Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = const Color(0x66FFFFFF));
+  }
+
+  @override
+  bool shouldRepaint(_StonePainter old) => false;
+}
+
+/// Tree of Life (review #18): a tree of light grown on the glass figure,
+/// which stands facing front: the trunk up the body, branches out and UP
+/// from the shoulders (where you are reaching), a canopy over the head with
+/// a leaf for each person who matters and fruit for each gift received,
+/// added by the person ("Add a leaf" / "Add a fruit"). [figure] is the
+/// figure's 600 x 1100 frame on screen.
+class TreeLayer extends StatefulWidget {
+  final String mode;
+  final Rect figure;
+  final int leaves, fruit;
+  final VoidCallback onChanged;
+  const TreeLayer({super.key, required this.mode, required this.figure, required this.leaves, required this.fruit, required this.onChanged});
+
+  @override
+  State<TreeLayer> createState() => _TreeLayerState();
+}
+
+class _TreeLayerState extends State<TreeLayer> with SingleTickerProviderStateMixin {
+  late final AnimationController _grow =
+      AnimationController(vsync: this, duration: const Duration(seconds: 6))..value = widget.mode == 'branches' ? 0 : 1;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.mode == 'branches') _grow.forward();
+  }
+
+  @override
+  void dispose() {
+    _grow.dispose();
+    super.dispose();
+  }
+
+  void _add() {
+    final state = context.findAncestorStateOfType<_MeditationPlayerScreenState>();
+    if (state == null) return;
+    if (widget.mode == 'leaves') state._leaves++;
+    if (widget.mode == 'fruit') state._fruit++;
+    widget.onChanged();
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(children: [
+        if (widget.mode == 'leaves' || widget.mode == 'fruit')
+          Positioned(
+            left: 0,
+            right: 0,
+            // (low down: the canopy is up by the head)
+            bottom: 12,
+            child: Center(
+              child: TextButton.icon(
+                key: ValueKey('add-${widget.mode}'),
+                onPressed: _add,
+                icon: const Icon(Icons.add_circle_outline, size: 20),
+                label: Text(widget.mode == 'leaves' ? 'Add a leaf' : 'Add a fruit'),
+                style: TextButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  backgroundColor: Colors.black.withValues(alpha: 0.28),
+                  shape: const StadiumBorder(),
+                ),
+              ),
+            ),
+          ),
+      ]);
+}
+
+/// Wish and the Way (review #27): the person traces the way themselves, a
+/// line of warm light from where they stand towards the wish, through or
+/// round the fog of the obstacle; it stays for the rest of the practice.
+/// [points] are shares of the area (kept by the player).
+class TraceLayer extends StatelessWidget {
+  final List<Offset> points;
+  final bool drawing;
+  final VoidCallback onChanged;
+  const TraceLayer({super.key, required this.points, required this.drawing, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        final size = box.biggest;
+        Offset share(Offset p) => Offset(p.dx / size.width, p.dy / size.height);
+        final paint = CustomPaint(size: size, painter: _TracePainter(points));
+        if (!drawing) return IgnorePointer(child: paint);
+        return Stack(children: [
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              // (a new trace replaces the old: try again freely)
+              onPanStart: (d) {
+                points
+                  ..clear()
+                  ..add(share(d.localPosition));
+                onChanged();
+              },
+              onPanUpdate: (d) {
+                final p = share(d.localPosition);
+                if ((p - points.last).distance > 0.004) {
+                  points.add(p);
+                  onChanged();
+                }
+              },
+              child: paint,
+            ),
+          ),
+          if (points.isEmpty)
+            const Positioned(
+              left: 0,
+              right: 0,
+              bottom: 12,
+              child: IgnorePointer(
+                child: Center(
+                  child: Icon(Icons.gesture_rounded, key: ValueKey('trace-hint'), color: Colors.white60, size: 30),
+                ),
+              ),
+            ),
+        ]);
+      });
+}
+
+class _TracePainter extends CustomPainter {
+  final List<Offset> points;
+  _TracePainter(this.points);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (points.length < 2) return;
+    final path = Path()..moveTo(points.first.dx * size.width, points.first.dy * size.height);
+    for (final p in points.skip(1)) {
+      path.lineTo(p.dx * size.width, p.dy * size.height);
+    }
+    final w = size.width * 0.012;
+    canvas.drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round
+          ..strokeWidth = w * 3
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, w * 1.5)
+          ..color = const Color(0xFFFFD9A0).withValues(alpha: 0.55));
+    canvas.drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round
+          ..strokeWidth = w
+          ..color = const Color(0xFFFFF1D6));
+  }
+
+  @override
+  bool shouldRepaint(_TracePainter old) => true;
 }
 

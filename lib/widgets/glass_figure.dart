@@ -107,6 +107,11 @@ class GlassFigure extends StatefulWidget {
 
   /// Roots from the feet (asked each frame: how far grown, 0..1; null = none).
   final double? Function()? rootsOf;
+  /// Tree of Life's tree of light: how far grown (0..1), its leaves and fruit.
+  final (double, int, int)? Function()? treeOf;
+  /// Turn to face the viewer and stay (Tree of Life: the tree is seen
+  /// whole); dragging still turns it, and it comes back.
+  final bool faceFront;
   final List<Color> rootsColours;
   final List<Color>? tendrilColours;
 
@@ -213,6 +218,8 @@ class GlassFigure extends StatefulWidget {
         marks = s.marks,
         breath = s.breath,
         rootsOf = s.rootsOf,
+        treeOf = s.treeOf,
+        faceFront = s.faceFront,
         rootsColours = s.rootsColours,
         tendrilColours = s.tendrilColours;
 
@@ -237,6 +244,8 @@ class GlassFigure extends StatefulWidget {
     this.orb = const OrbLook(),
     this.turning = true,
     this.rootsOf,
+    this.treeOf,
+    this.faceFront = false,
     this.rootsColours = const [Color(0xFFFFB45A), Color(0xFFC8783A)],
     this.orbsOf,
     this.tendrilColours,
@@ -398,9 +407,14 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
     final dt = (e - _lastTick).inMicroseconds / 1e6;
     _lastTick = e;
     // ease the turning to a stop while pressed, and gently back after
-    final target = _pressing || !widget.turning ? 0.0 : 1.0;
+    final target = _pressing || !widget.turning || widget.faceFront ? 0.0 : 1.0;
     _speed += (target - _speed) * (1 - math.exp(-dt * (_pressing ? 12 : 1.5)));
     _spin += dt * _speed * widget.frames / (widget.turn.inMicroseconds / 1e6);
+    if (widget.faceFront && !_pressing) {
+      // (the nearest front-facing turn, eased to)
+      final front = (_spin / widget.frames).roundToDouble() * widget.frames;
+      _spin += (front - _spin) * (1 - math.exp(-dt * 1.2));
+    }
     if (_growing) {
       final now = e.inMicroseconds / 1e6;
       // resting: largest after growSeconds, smallest again after twice that
@@ -502,6 +516,7 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
       widget.marks.isNotEmpty ||
       widget.orbsOf != null ||
       widget.rootsOf != null ||
+      widget.treeOf != null ||
       widget.breath != null;
   String get _mapName => _route || _sphereMode || _band != null ? 'path' : (widget.region ?? '');
   bool get _hasMaps => _route || _sphereMode || _band != null || widget.region != null;
@@ -693,15 +708,27 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
       dp = h != null ? body.project(Vec3(0, 0, h * body.top), body.angleAt(_shown)) : sp;
     }
     final flow = widget.breath;
-    final breath = flow != null && body != null && sphere != null && !_growing
-        ? flow.frame(body, body.angleAt(_shown), sphere)
+    // (a breath that spreads through the whole body needs no chosen place:
+    // Breath shows it before anything is located)
+    final target = sphere ?? (flow != null && body != null && flow.look.then == 'body' ? Vec3(0, 0, body.top * 0.72) : null);
+    final breath = flow != null && body != null && target != null && !_growing
+        ? flow.frame(body, body.angleAt(_shown), target)
         : null;
     final mist = widget.mistOf?.call();
     final grown = widget.rootsOf?.call();
-    final roots = grown != null && body != null
+    var roots = grown != null && body != null
         ? RootsFlow(progress: grown, colours: widget.rootsColours, tendrilColours: widget.tendrilColours)
             .frame(body, body.angleAt(_shown))
         : null;
+    final tree = widget.treeOf?.call();
+    if (tree != null && body != null) {
+      final t = LifeTree(grown: tree.$1, leaves: tree.$2, fruit: tree.$3).frame(body, body.angleAt(_shown));
+      if (roots == null) {
+        roots = t;
+      } else {
+        roots.outside.addAll(t.outside);
+      }
+    }
     final orbs = body == null || widget.orbsOf == null
         ? const <((double, double, double), double, List<Color>, bool, String, bool)>[]
         : widget.orbsOf!();

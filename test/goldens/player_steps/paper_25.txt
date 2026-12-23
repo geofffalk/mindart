@@ -93,7 +93,7 @@ Explore - Feelings Mandala
   icons: prev,pause,next,close
   Mandala{feelings 6 placing - grow 4.000}
 > 14 focusing
-  words: Draw your mandala: the feelings, their colours, and how they sit together. | Step 14 of 16
+  words: Now colour in your mandala: your feelings, their colours, and how they sit together. | Step 14 of 16
   shows: FeelingsMandala,WatercolourBloom,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Mandala{feelings 6 placing - grow 4.000}
@@ -116,7 +116,7 @@ Explore - Feelings Mandala
   icons: prev,brush,next,close
   Mandala{feelings 6 placing - grow 4.000}
 < 14 focusing
-  words: Draw your mandala: the feelings, their colours, and how they sit together. | Step 14 of 16
+  words: Now colour in your mandala: your feelings, their colours, and how they sit together. | Step 14 of 16
   shows: FeelingsMandala,WatercolourBloom,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Mandala{feelings 6 placing - grow 4.000}
@@ -243,7 +243,7 @@ Explore - Feelings Mandala
   icons: prev,pause,next,close
   Mandala{feelings 0 placing - grow 4.000}
 >> 14 focusing
-  words: Draw your mandala: the feelings, their colours, and how they sit together. | Step 14 of 16
+  words: Now colour in your mandala: your feelings, their colours, and how they sit together. | Step 14 of 16
   shows: FeelingsMandala,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Mandala{feelings 0 placing - grow 4.000}

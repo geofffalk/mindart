@@ -46,6 +46,9 @@ SAFE = ('focusing', 'If at any point this feels like too much, open your eyes, f
         'and look around the room.', 12)
 # (review G2: the gesture manual, 30 words inside a meditation, made short)
 LOCATE = 'Press and hold where you feel it. Let go when it feels the right size; slide to change its colour.'
+# The breath, seen (Breath): in at the nostrils, the lungs filling, out
+# through the whole body; a soft pale light, no colour to choose.
+BREATH_SEEN = {'enter': 'nostrils', 'lungs': True, 'then': 'body', 'in': '#BFE6FF', 'out': 'none'}
 BEGIN = ('recording', 'Press the paintbrush button to begin.', 120)
 READY = ('recording', "Press the paintbrush button when you're ready.", 120)
 
@@ -111,6 +114,11 @@ def obstacle(appear=False):
     # on the person's own side, smaller and dimmer than the wish (review #14;
     # it was a bold moon in the sky the path didn't pass)
     return {'at': [0.43, 0.9], 'size': [0, 0.065] if appear else 0.065, 'seconds': 8, 'colours': DIM_MOON}
+
+
+def traced(look, mode='keep'):
+    """[look] with the person's own traced way: 'draw' it now, or 'keep' it."""
+    return {'look': {**look['look'], 'trace': mode}}
 
 
 def way(grow=None):
@@ -222,19 +230,24 @@ MEDITATIONS = {
         SAFE,
         ('scanning', 'Ask yourself, "How am I right now? What is between me and feeling all right?"', 25),
         ('scanning', "Let one concern come. You don't need to go into it.", 20),
-        ('focusing', 'Give it a simple image: a box, a stone, a parcel, a colour.', 20),
-        ('focusing', 'Now imagine setting it down outside you, at whatever distance feels comfortable.', 25),
-        ('focusing', "It hasn't gone. It's waiting there, a little way off.", 15),
-        ('focusing', 'Is there anything else between you and feeling all right?', 20),
-        ('focusing', 'Let each one come, give it an image, and set it down beside the first.', 40),
-        ('opening', 'When the space feels clear, ask: "Apart from all these, can I feel all right?"', 25),
-        ('scanning', 'Notice where in your body that all-right feeling is.', 25),
-        ('locating', 'Touch the place where you feel it.', 22),
-        ('focusing', 'Let it spread a little. Notice its colour, its warmth, its texture.', 30, {'look': {'orb': {'grow': 1.35}}}),
+        ('focusing', 'Give it a simple image, like a stone you could hold.', 20),
+        # (review #19: each concern visibly set down, a stone beside the figure,
+        # slid out as far as feels right; they stay; one can be taken back)
+        ('focusing', 'Now set it down outside you: tap Set one down, then tap the stone to move it as far away as feels right.', 30,
+         {'look': {'stones': 'add'}}),
+        ('focusing', "It hasn't gone. It's waiting there, a little way off.", 15, {'look': {'stones': 'keep'}}),
+        ('focusing', 'Is there anything else between you and feeling all right?', 20, {'look': {'stones': 'keep'}}),
+        ('focusing', 'Let each one come, give it an image, and set it down beside the others.', 40, {'look': {'stones': 'add'}}),
+        ('opening', 'When the space feels clear, ask: "Apart from all these, can I feel all right?"', 25, {'look': {'stones': 'keep'}}),
+        ('scanning', 'Notice where in your body that all-right feeling is.', 25, {'look': {'stones': 'keep'}}),
+        ('locating', 'Touch the place where you feel it.', 22, {'look': {'stones': 'keep'}}),
+        ('focusing', 'Let it spread a little. Notice its colour, its warmth, its texture.', 30,
+         {'look': {'orb': {'grow': 1.35}, 'stones': 'keep'}}),
         ('focusing', 'Now draw the place that feels all right, as an image, colour or words.', 15),
         (*BEGIN, 1, 'All right'),
-        ('opening', "Look at what you set aside. Is there one you'd like to take back now, or leave for later?", 30),
-        ('opening', 'Whatever you choose is fine.', 10),
+        ('opening', "Look at what you set down. Is there one you'd like to take back now? Tap it, or leave them for later.", 30,
+         {'look': {'stones': 'back'}}),
+        ('opening', 'Whatever you choose is fine.', 10, {'look': {'stones': 'keep'}}),
         ('reviewing', 'Take a moment with your drawing. You can come back to this place whenever you need.', 60),
     ]),
     11: ('Calm Place', [  # (was Safe Place: some people have no place that feels safe)
@@ -285,9 +298,13 @@ MEDITATIONS = {
         SAFE,
         ('focusing', 'Before you begin, draw how you feel right now, quickly, without thinking too much.', 15),
         (*BEGIN, 1, 'Before'),
-        ('breathing', 'Now breathe slowly in... and slowly out.', 30),
-        ('breathing', 'Breathe in as the light grows, and out a little longer as it fades.', 30),
-        ('scanning', 'Feel the breath moving in your body.', 25),
+        # (review #27: the breath itself, seen in the glass body: in at the
+        # nostrils, down into the lungs, through the body; no orb in the sky;
+        # a small guide in the corner paces it, 4 in / 6 out)
+        ('focusing', 'Now breathe slowly in... and slowly out.', 30, {'guide': 'corner', 'look': {'breath': BREATH_SEEN}}),
+        ('focusing', 'Breathe in as the light grows, and out a little longer as it fades.', 30,
+         {'guide': 'corner', 'look': {'breath': BREATH_SEEN}}),
+        ('scanning', 'Feel the breath moving in your body.', 25, {'guide': 'corner', 'look': {'breath': BREATH_SEEN}}),
         ('locating', 'Touch the place where you feel your breath most clearly.', 22),
         ('focusing', 'Rest your attention there. Feel it rise and fall.', 30, {'look': {'orb': {'pulse': 'breath'}}}),
         ('focusing', 'Notice its rhythm, its temperature, its texture.', 30),
@@ -559,18 +576,22 @@ MEDITATIONS = {
          {'look': {'area': 'feet', 'roots': {'tendrils': TENDRILS}}}),
         ('focusing', 'Your trunk: what holds you up. Your strengths, your values, what you are good at.', 35,
          {'look': {'area': 'trunk', 'roots': {'tendrils': TENDRILS}}}),
+        # (review #18: a tree of light grown on the figure: branches out and UP
+        # from the shoulders, a canopy over the head, a leaf per person, a
+        # fruit per gift, added by the person)
         ('focusing', 'Your branches: where you are reaching. Your hopes and dreams.', 35,
-         {'look': {'area': 'arms', 'roots': {'tendrils': TENDRILS}}}),
-        ('focusing', 'Your leaves: the people who matter to you, and those you matter to.', 35,
-         {'look': {'area': 'head', 'roots': {'tendrils': TENDRILS}}}),
-        ('focusing', 'Your fruit: what others have given you: kindness, help, things they taught you.', 35,
-         {'look': {'roots': {'tendrils': TENDRILS}, 'orbs': fruit(0, 0.05, 6)}}),
+         {'look': {'tree': 'branches', 'roots': {'tendrils': TENDRILS}}}),
+        ('focusing', 'Your leaves: the people who matter to you. Tap Add a leaf for each one.', 40,
+         {'look': {'tree': 'leaves', 'roots': {'tendrils': TENDRILS}}}),
+        ('focusing', 'Your fruit: what others have given you: kindness, help, things they taught you. '
+                     'Tap Add a fruit for each.', 40,
+         {'look': {'tree': 'fruit', 'roots': {'tendrils': TENDRILS}}}),
         ('focusing', 'Now draw your tree of life: roots, trunk, branches, leaves and fruit.', 15,
-         {'look': {'roots': {'tendrils': TENDRILS}, 'orbs': fruit(0.05)}}),
+         {'look': {'tree': 'keep', 'roots': {'tendrils': TENDRILS}}}),
         (*BEGIN, 1, 'Tree'),
         ('focusing', 'Look at your tree. What do you notice? What would you like to grow?', 30,
-         {'look': {'roots': {'tendrils': TENDRILS}, 'orbs': fruit(0.05)}}),
-        ('reviewing', 'Take a moment with your tree before you finish.', 60, {'look': {'roots': {'tendrils': TENDRILS}, 'orbs': fruit(0.05)}}),
+         {'look': {'tree': 'keep', 'roots': {'tendrils': TENDRILS}}}),
+        ('reviewing', 'Take a moment with your tree before you finish.', 60, {'look': {'tree': 'keep', 'roots': {'tendrils': TENDRILS}}}),
     ]),
     # Body Map's feelings placed on a circle instead of the body: the longer
     # the hold, the more of you each takes up.
@@ -588,8 +609,9 @@ MEDITATIONS = {
         ('feel', 'Anger', '#FF4A3D', 'Anger or frustration. Where does it sit, and how big is it?', 30),
         ('feel', 'Tiredness', '#9AA6BC', 'Tiredness. How much of you is tired today?', 30),
         ('focusing', 'Look at your mandala. Which feelings take up the most room? Where is there space?', 30),
-        ('focusing', 'Draw your mandala: the feelings, their colours, and how they sit together.', 15),
-        (*BEGIN, 1, 'Mandala'),
+        # (a structured mandala to colour, not free drawing: Curry & Kasser 2005; review #21)
+        ('focusing', 'Now colour in your mandala: your feelings, their colours, and how they sit together.', 15),
+        (*BEGIN, 1, 'Mandala', {'paint': {'template': 'mandala'}}),
         ('reviewing', 'Take a moment with your mandala before you finish.', 60),
     ]),
     # A scribble made with eyes closed, then an image found in it and drawn
@@ -613,8 +635,9 @@ MEDITATIONS = {
         SAFE,
         ('scanning', 'Think about the face you show the world: how you seem to others.', 25),
         ('scanning', 'And what lies underneath it, that others may not see.', 25),
-        ('focusing', 'Draw your mask: the face you show.', 15),
-        (*BEGIN, 1, 'Mask'),
+        ('focusing', 'Draw on your mask the face you show the world.', 15),
+        # (a plain mask shape to draw on: the face you show; review #27)
+        (*BEGIN, 1, 'Mask', {'paint': {'template': 'mask'}}),
         ('focusing', 'Now, only as far as feels OK today, gently turn towards what is underneath. What does it look like? How does it feel?', 30),
         ('focusing', 'There is no need to share it with anyone. Just let it be seen, here, by you.', 25),
         ('focusing', 'Draw what is underneath.', 15),
@@ -642,16 +665,19 @@ MEDITATIONS = {
         ('focusing', 'Now ask: what is it in me that holds me back? A habit, a feeling, a thought. Find the main one.', 30,
          scene(wish(big=True), obstacle(appear=True))),
         ('focusing', 'Picture it clearly. When does it show up, and how?', 30, scene(wish(big=True), obstacle())),
-        ('focusing', 'What could you do when it shows up? One action, or one thought.', 30,
-         scene(wish(big=True), obstacle(), paths=[way(grow=12)])),
+        # (review #27: the person traces the way themselves, through or round
+        # the fog; it stays)
+        ('focusing', 'What could you do when it shows up? One action, or one thought. '
+                     'Trace your way to the wish with your finger, through or round it.', 40,
+         traced(scene(wish(big=True), obstacle()), 'draw')),
         ('focusing', 'Make a plan in your own words: "When this happens, I will do that." Say it to yourself twice.', 30,
-         scene(wish(big=True), obstacle(), paths=[way()])),
+         traced(scene(wish(big=True), obstacle()))),
         ('focusing', 'Draw the way: the obstacle, and what you will do.', 15,
-         scene(wish(big=True), obstacle(), paths=[way()])),
+         traced(scene(wish(big=True), obstacle()))),
         (*READY, 2, 'Way'),
         ('reviewing', 'Tap your drawings to look at them closely: the wish, and the way.', 90,
-         scene(wish(big=True), obstacle(), paths=[way()])),
-        NEBULA(scene(wish(big=True), obstacle(), paths=[way()])),
+         traced(scene(wish(big=True), obstacle()))),
+        NEBULA(traced(scene(wish(big=True), obstacle()))),
     ]),
     29: ('Best Possible Self', [
         *SETTLE,

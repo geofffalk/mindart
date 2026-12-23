@@ -23,7 +23,7 @@ Explore - Mask
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 > 6 focusing
-  words: Draw your mask: the face you show. | Step 6 of 12
+  words: Draw on your mask the face you show the world. | Step 6 of 12
   shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
@@ -93,7 +93,7 @@ Explore - Mask
   icons: prev,brush,next,close
   Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 < 6 focusing
-  words: Draw your mask: the face you show. | Step 6 of 12
+  words: Draw on your mask the face you show the world. | Step 6 of 12
   shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
@@ -140,7 +140,7 @@ Explore - Mask
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 >> 6 focusing
-  words: Draw your mask: the face you show. | Step 6 of 12
+  words: Draw on your mask the face you show the world. | Step 6 of 12
   shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}

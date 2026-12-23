@@ -194,7 +194,7 @@
     },
     {
       "title": "",
-      "description": "Give it a simple image: a box, a stone, a parcel, a colour.",
+      "description": "Give it a simple image, like a stone you could hold.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -217,7 +217,7 @@
     },
     {
       "title": "",
-      "description": "Now imagine setting it down outside you, at whatever distance feels comfortable.",
+      "description": "Now set it down outside you: tap Set one down, then tap the stone to move it as far away as feels right.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -236,7 +236,10 @@
         ]
       },
       "audioLocation": "innerlands/m10_08",
-      "duration": 25,
+      "duration": 30,
+      "look": {
+        "stones": "add"
+      },
       "advance": "tap"
     },
     {
@@ -260,7 +263,10 @@
         ]
       },
       "audioLocation": "innerlands/m10_09",
-      "duration": 15
+      "duration": 15,
+      "look": {
+        "stones": "keep"
+      }
     },
     {
       "title": "",
@@ -283,11 +289,14 @@
         ]
       },
       "audioLocation": "innerlands/m10_10",
-      "duration": 20
+      "duration": 20,
+      "look": {
+        "stones": "keep"
+      }
     },
     {
       "title": "",
-      "description": "Let each one come, give it an image, and set it down beside the first.",
+      "description": "Let each one come, give it an image, and set it down beside the others.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -307,6 +316,9 @@
       },
       "audioLocation": "innerlands/m10_11",
       "duration": 40,
+      "look": {
+        "stones": "add"
+      },
       "advance": "tap"
     },
     {
@@ -331,6 +343,9 @@
       },
       "audioLocation": "innerlands/m10_12",
       "duration": 25,
+      "look": {
+        "stones": "keep"
+      },
       "advance": "tap"
     },
     {
@@ -355,6 +370,9 @@
       },
       "audioLocation": "innerlands/m10_13",
       "duration": 25,
+      "look": {
+        "stones": "keep"
+      },
       "advance": "tap"
     },
     {
@@ -378,7 +396,10 @@
         ]
       },
       "audioLocation": "innerlands/m10_14",
-      "duration": 22
+      "duration": 22,
+      "look": {
+        "stones": "keep"
+      }
     },
     {
       "title": "",
@@ -405,7 +426,8 @@
       "look": {
         "orb": {
           "grow": 1.35
-        }
+        },
+        "stones": "keep"
       },
       "advance": "tap"
     },
@@ -457,7 +479,7 @@
     },
     {
       "title": "",
-      "description": "Look at what you set aside. Is there one you'd like to take back now, or leave for later?",
+      "description": "Look at what you set down. Is there one you'd like to take back now? Tap it, or leave them for later.",
       "id": 2,
       "segmentName": "opening",
       "drawingIndex": 0,
@@ -477,6 +499,9 @@
       },
       "audioLocation": "innerlands/m10_18",
       "duration": 30,
+      "look": {
+        "stones": "back"
+      },
       "advance": "tap"
     },
     {
@@ -500,7 +525,10 @@
         ]
       },
       "audioLocation": "innerlands/m10_19",
-      "duration": 10
+      "duration": 10,
+      "look": {
+        "stones": "keep"
+      }
     },
     {
       "title": "",

@@ -474,7 +474,7 @@
     },
     {
       "title": "",
-      "description": "What could you do when it shows up? One action, or one thought.",
+      "description": "What could you do when it shows up? One action, or one thought. Trace your way to the wish with your finger, through or round it.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -493,7 +493,7 @@
         ]
       },
       "audioLocation": "innerlands/m28_12",
-      "duration": 30,
+      "duration": 40,
       "look": {
         "lights": [
           {
@@ -523,32 +523,8 @@
             ]
           }
         ],
-        "paths": [
-          {
-            "points": [
-              [
-                0.5,
-                0.98
-              ],
-              [
-                0.26,
-                0.72
-              ],
-              [
-                0.36,
-                0.6
-              ],
-              [
-                0.62,
-                0.57
-              ]
-            ],
-            "colours": [
-              "#FFD9A0"
-            ],
-            "growSeconds": 12
-          }
-        ]
+        "paths": [],
+        "trace": "draw"
       },
       "advance": "tap"
     },
@@ -603,31 +579,8 @@
             ]
           }
         ],
-        "paths": [
-          {
-            "points": [
-              [
-                0.5,
-                0.98
-              ],
-              [
-                0.26,
-                0.72
-              ],
-              [
-                0.36,
-                0.6
-              ],
-              [
-                0.62,
-                0.57
-              ]
-            ],
-            "colours": [
-              "#FFD9A0"
-            ]
-          }
-        ]
+        "paths": [],
+        "trace": "keep"
       },
       "advance": "tap"
     },
@@ -682,31 +635,8 @@
             ]
           }
         ],
-        "paths": [
-          {
-            "points": [
-              [
-                0.5,
-                0.98
-              ],
-              [
-                0.26,
-                0.72
-              ],
-              [
-                0.36,
-                0.6
-              ],
-              [
-                0.62,
-                0.57
-              ]
-            ],
-            "colours": [
-              "#FFD9A0"
-            ]
-          }
-        ]
+        "paths": [],
+        "trace": "keep"
       }
     },
     {
@@ -783,31 +713,8 @@
             ]
           }
         ],
-        "paths": [
-          {
-            "points": [
-              [
-                0.5,
-                0.98
-              ],
-              [
-                0.26,
-                0.72
-              ],
-              [
-                0.36,
-                0.6
-              ],
-              [
-                0.62,
-                0.57
-              ]
-            ],
-            "colours": [
-              "#FFD9A0"
-            ]
-          }
-        ]
+        "paths": [],
+        "trace": "keep"
       }
     },
     {
@@ -863,31 +770,8 @@
             ]
           }
         ],
-        "paths": [
-          {
-            "points": [
-              [
-                0.5,
-                0.98
-              ],
-              [
-                0.26,
-                0.72
-              ],
-              [
-                0.36,
-                0.6
-              ],
-              [
-                0.62,
-                0.57
-              ]
-            ],
-            "colours": [
-              "#FFD9A0"
-            ]
-          }
-        ],
+        "paths": [],
+        "trace": "keep",
         "drawings": "nebula"
       },
       "paperAudioLocation": "innerlands/m28_17_paper",

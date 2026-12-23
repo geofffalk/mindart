@@ -301,7 +301,7 @@
       "audioLocation": "innerlands/m24_09",
       "duration": 35,
       "look": {
-        "area": "arms",
+        "tree": "branches",
         "roots": {
           "tendrils": [
             "#5CC8FF",
@@ -313,7 +313,7 @@
     },
     {
       "title": "",
-      "description": "Your leaves: the people who matter to you, and those you matter to.",
+      "description": "Your leaves: the people who matter to you. Tap Add a leaf for each one.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -332,9 +332,9 @@
         ]
       },
       "audioLocation": "innerlands/m24_10",
-      "duration": 35,
+      "duration": 40,
       "look": {
-        "area": "head",
+        "tree": "leaves",
         "roots": {
           "tendrils": [
             "#5CC8FF",
@@ -346,7 +346,7 @@
     },
     {
       "title": "",
-      "description": "Your fruit: what others have given you: kindness, help, things they taught you.",
+      "description": "Your fruit: what others have given you: kindness, help, things they taught you. Tap Add a fruit for each.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -365,50 +365,15 @@
         ]
       },
       "audioLocation": "innerlands/m24_11",
-      "duration": 35,
+      "duration": 40,
       "look": {
+        "tree": "fruit",
         "roots": {
           "tendrils": [
             "#5CC8FF",
             "#3D7BFF"
           ]
-        },
-        "orbs": [
-          {
-            "at": [
-              0.39,
-              -0.03,
-              0.47
-            ],
-            "size": [
-              0,
-              0.05
-            ],
-            "seconds": 6,
-            "colours": [
-              "#FF8A5B",
-              "#FFC38A",
-              "#FFF0E0"
-            ]
-          },
-          {
-            "at": [
-              -0.39,
-              -0.03,
-              0.47
-            ],
-            "size": [
-              0,
-              0.05
-            ],
-            "seconds": 6,
-            "colours": [
-              "#FF8A5B",
-              "#FFC38A",
-              "#FFF0E0"
-            ]
-          }
-        ]
+        }
       },
       "advance": "tap"
     },
@@ -435,48 +400,13 @@
       "audioLocation": "innerlands/m24_12",
       "duration": 15,
       "look": {
+        "tree": "keep",
         "roots": {
           "tendrils": [
             "#5CC8FF",
             "#3D7BFF"
           ]
-        },
-        "orbs": [
-          {
-            "at": [
-              0.39,
-              -0.03,
-              0.47
-            ],
-            "size": [
-              0.05,
-              0.05
-            ],
-            "seconds": 3,
-            "colours": [
-              "#FF8A5B",
-              "#FFC38A",
-              "#FFF0E0"
-            ]
-          },
-          {
-            "at": [
-              -0.39,
-              -0.03,
-              0.47
-            ],
-            "size": [
-              0.05,
-              0.05
-            ],
-            "seconds": 3,
-            "colours": [
-              "#FF8A5B",
-              "#FFC38A",
-              "#FFF0E0"
-            ]
-          }
-        ]
+        }
       }
     },
     {
@@ -525,48 +455,13 @@
       "audioLocation": "innerlands/m24_14",
       "duration": 30,
       "look": {
+        "tree": "keep",
         "roots": {
           "tendrils": [
             "#5CC8FF",
             "#3D7BFF"
           ]
-        },
-        "orbs": [
-          {
-            "at": [
-              0.39,
-              -0.03,
-              0.47
-            ],
-            "size": [
-              0.05,
-              0.05
-            ],
-            "seconds": 3,
-            "colours": [
-              "#FF8A5B",
-              "#FFC38A",
-              "#FFF0E0"
-            ]
-          },
-          {
-            "at": [
-              -0.39,
-              -0.03,
-              0.47
-            ],
-            "size": [
-              0.05,
-              0.05
-            ],
-            "seconds": 3,
-            "colours": [
-              "#FF8A5B",
-              "#FFC38A",
-              "#FFF0E0"
-            ]
-          }
-        ]
+        }
       },
       "advance": "tap"
     },
@@ -593,48 +488,13 @@
       "audioLocation": "innerlands/m24_15",
       "duration": 60,
       "look": {
+        "tree": "keep",
         "roots": {
           "tendrils": [
             "#5CC8FF",
             "#3D7BFF"
           ]
-        },
-        "orbs": [
-          {
-            "at": [
-              0.39,
-              -0.03,
-              0.47
-            ],
-            "size": [
-              0.05,
-              0.05
-            ],
-            "seconds": 3,
-            "colours": [
-              "#FF8A5B",
-              "#FFC38A",
-              "#FFF0E0"
-            ]
-          },
-          {
-            "at": [
-              -0.39,
-              -0.03,
-              0.47
-            ],
-            "size": [
-              0.05,
-              0.05
-            ],
-            "seconds": 3,
-            "colours": [
-              "#FF8A5B",
-              "#FFC38A",
-              "#FFF0E0"
-            ]
-          }
-        ]
+        }
       }
     }
   ]
