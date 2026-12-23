@@ -88,11 +88,24 @@ class _BreakScreenState extends State<BreakScreen> with SingleTickerProviderStat
                     child: Stack(fit: StackFit.expand, children: [
                       Image.memory(_place!, key: const ValueKey('break-place'), fit: BoxFit.contain, gaplessPlayback: true),
                       // (said whose it is: an unlabelled picture was a puzzle)
+                      // (on its own little label, clear of the drawing's lines)
                       Positioned(
                         left: 0,
                         right: 0,
                         top: 10,
-                        child: Text('Your calm place', textAlign: TextAlign.center, style: kidsBody(16, colour: KidsColours.soft, weight: FontWeight.w700)),
+                        child: Center(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(14),
+                              boxShadow: const [BoxShadow(color: KidsColours.edge, offset: Offset(0, 2))],
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                              child: Text('Your calm place', style: kidsBody(16, colour: KidsColours.soft, weight: FontWeight.w700)),
+                            ),
+                          ),
+                        ),
                       ),
                     ]),
                   ),
