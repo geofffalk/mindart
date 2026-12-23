@@ -496,6 +496,13 @@ class StepLook {
   /// is like how they feel: it plays softly over the scene), 'show', 'kinder'
   /// (a slider eases it, only as far as feels right).
   final String? weather;
+  /// The person moves the scene on (review #27, Best Possible Self and
+  /// Rehearsal): the scene's lights move only while they hold the button
+  /// labelled [drive] ("Bring up the dawn", "Walk on").
+  final String? drive;
+  /// Inner Helper: 'invite' (the helper, a presence of stars, comes beside
+  /// the body when the person taps "It's here"), 'show'.
+  final String? presence;
 
   const StepLook({
     this.area,
@@ -518,6 +525,8 @@ class StepLook {
     this.tree,
     this.trace,
     this.weather,
+    this.drive,
+    this.presence,
   });
 
   static const none = StepLook();
@@ -545,6 +554,8 @@ class StepLook {
       tree: v['tree'] as String?,
       trace: v['trace'] as String?,
       weather: v['weather'] as String?,
+      drive: v['drive'] as String?,
+      presence: v['presence'] as String?,
     );
   }
 }

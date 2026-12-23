@@ -148,7 +148,7 @@
     },
     {
       "title": "",
-      "description": "Imagine yourself a few years from now. Things have gone as well as they could, through your own effort. You have done what you set out to do.",
+      "description": "Imagine yourself a few years from now. Things have gone as well as they could, through your own effort. Hold to bring up the dawn as the picture comes.",
       "id": 1,
       "segmentName": "scanning",
       "drawingIndex": 0,
@@ -167,7 +167,7 @@
         ]
       },
       "audioLocation": "innerlands/m29_05",
-      "duration": 35,
+      "duration": 40,
       "look": {
         "lights": [
           {
@@ -196,7 +196,8 @@
             ]
           }
         ],
-        "paths": []
+        "paths": [],
+        "drive": "bring up the dawn"
       },
       "advance": "tap"
     },

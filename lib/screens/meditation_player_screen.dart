@@ -388,6 +388,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     _clockTicker.dispose();
     _holdCtrl.dispose();
     _breathCtrl.dispose();
+    _driveTick?.cancel();
     _sootheHold.dispose();
     _pathAnimationController.dispose();
     _fadeAnimationController.dispose();
@@ -981,6 +982,35 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   /// Kept for the session; going back doesn't lose them.
   final List<double> _stones = [];
 
+  /// A step the person moves on (step look drive): how far it has been
+  /// moved (seconds of the scene's own time), and whether it's moving now.
+  double _driven = 0;
+  bool _driving = false;
+  Timer? _driveTick;
+  int _drivenStep = -1;
+
+  void _startDriving() {
+    final here = _meditation?.cursorPosition ?? 0;
+    if (_drivenStep != here) {
+      _drivenStep = here;
+      _driven = 0;
+    }
+    setState(() => _driving = true);
+    _driveTick?.cancel();
+    _driveTick = Timer.periodic(const Duration(milliseconds: 50), (_) {
+      if (!mounted || !_driving) return;
+      setState(() => _driven += 0.05 * 2); // (twice the scene's pace while held)
+    });
+  }
+
+  void _stopDriving() {
+    _driveTick?.cancel();
+    if (mounted) setState(() => _driving = false);
+  }
+
+  /// Inner Helper: the helper has come (the person said so).
+  bool _helperHere = false;
+
   /// Inner Weather: the weather the person picked, and how much kinder.
   String? _weather;
   double _kinder = 0;
@@ -1080,7 +1110,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
             key: _horizonKey,
             lights: _stepLook.lights,
             paths: _stepLook.paths,
-            elapsed: () => _segmentElapsed,
+            // (a step the person moves on: only while they hold)
+            elapsed: () => _stepLook.drive == null ? _segmentElapsed : _driven,
             // the drawings made so far, in glass spheres in the foreground
             drawings: _sceneDrawings.$1,
             fresh: _sceneDrawings.$2,
@@ -1980,9 +2011,45 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
         final tree = _stepLook.tree;
         final trace = _stepLook.trace;
         final weather = _stepLook.weather;
-        if (!_hasBreathGuide && !hint && stones == null && tree == null && trace == null && weather == null) return area;
+        final drive = _stepLook.drive;
+        final presence = _stepLook.presence;
+        if (!_hasBreathGuide && !hint && stones == null && tree == null && trace == null && weather == null && drive == null && presence == null) {
+          return area;
+        }
         return Stack(children: [
           Positioned.fill(child: area),
+          if (presence != null)
+            Positioned.fill(
+              child: PresenceLayer(
+                key: const ValueKey('presence'),
+                here: _helperHere || presence == 'show',
+                invite: presence == 'invite' && !_helperHere,
+                onHere: () => setState(() => _helperHere = true),
+              ),
+            ),
+          if (drive != null)
+            Positioned(
+              left: 16,
+              right: 16,
+              bottom: 10,
+              child: Center(
+                child: FittedBox(fit: BoxFit.scaleDown, child: Listener(
+                  key: const ValueKey('drive'),
+                  onPointerDown: (_) => _startDriving(),
+                  onPointerUp: (_) => _stopDriving(),
+                  onPointerCancel: (_) => _stopDriving(),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                    decoration: BoxDecoration(color: Colors.black.withValues(alpha: _driving ? 0.45 : 0.28), borderRadius: BorderRadius.circular(22)),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      const Icon(Icons.touch_app_outlined, color: Colors.white70, size: 20),
+                      const SizedBox(width: 6),
+                      Text('Hold: $drive', style: const TextStyle(color: Colors.white, fontSize: 15)),
+                    ]),
+                  ),
+                )),
+              ),
+            ),
           if (weather != null)
             Positioned.fill(
               child: WeatherLayer(
@@ -3749,5 +3816,83 @@ class _WeatherPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_WeatherPainter old) => true;
+}
+
+/// Inner Helper (review #27/#15): the helper as a presence of stars standing
+/// beside the glass body, arriving when the person says it's here ("It's
+/// here"), not before; then it stays.
+class PresenceLayer extends StatelessWidget {
+  final bool here, invite;
+  final VoidCallback onHere;
+  const PresenceLayer({super.key, required this.here, required this.invite, required this.onHere});
+
+  @override
+  Widget build(BuildContext context) => Stack(children: [
+        Positioned.fill(
+          child: IgnorePointer(
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(end: here ? 1 : 0),
+              duration: const Duration(seconds: 3),
+              curve: Curves.easeInOut,
+              builder: (context, t, _) => CustomPaint(painter: _PresencePainter(t)),
+            ),
+          ),
+        ),
+        if (invite)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 10,
+            child: Center(
+              child: TextButton(
+                key: const ValueKey('helper-here'),
+                onPressed: onHere,
+                style: TextButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  backgroundColor: Colors.black.withValues(alpha: 0.28),
+                  shape: const StadiumBorder(),
+                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                ),
+                child: const Text("It's here"),
+              ),
+            ),
+          ),
+      ]);
+}
+
+class _PresencePainter extends CustomPainter {
+  final double t;
+  _PresencePainter(this.t);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (t <= 0) return;
+    // beside the body, a little smaller, as if a step behind
+    final r = math.min(size.height * 0.2, size.width * 0.15);
+    final c = Offset(size.width - r * 0.9, size.height * 0.56);
+    const pts = [
+      Offset(0, -0.92), Offset(0, -0.66), Offset(-0.26, -0.58), Offset(0.26, -0.58), Offset(-0.36, -0.2),
+      Offset(0.36, -0.2), Offset(-0.4, 0.15), Offset(0.4, 0.15), Offset(0, -0.1), Offset(-0.15, 0.2),
+      Offset(0.15, 0.2), Offset(-0.18, 0.58), Offset(0.18, 0.58), Offset(-0.2, 0.95), Offset(0.2, 0.95),
+    ];
+    const bones = [[0, 1], [1, 2], [1, 3], [2, 4], [3, 5], [4, 6], [5, 7], [1, 8], [8, 9], [8, 10], [9, 11], [10, 12], [11, 13], [12, 14]];
+    final at = [for (final p in pts) c + p * r];
+    final line = Paint()
+      ..strokeWidth = 1.2
+      ..color = const Color(0xFFFFE9B8).withValues(alpha: 0.22 * t);
+    for (final b in bones) {
+      canvas.drawLine(at[b[0]], at[b[1]], line);
+    }
+    for (final (i, p) in at.indexed) {
+      final s = r * 0.03 * (i == 0 ? 1.8 : 1.0);
+      canvas.drawCircle(p, s * 5, Paint()
+        ..shader = RadialGradient(colors: [const Color(0xFFFFE9B8).withValues(alpha: 0.45 * t), const Color(0x00FFE9B8)])
+            .createShader(Rect.fromCircle(center: p, radius: s * 5)));
+      canvas.drawCircle(p, s, Paint()..color = Colors.white.withValues(alpha: t));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PresencePainter old) => old.t != t;
 }
 

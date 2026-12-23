@@ -149,7 +149,7 @@
     },
     {
       "title": "",
-      "description": "Imagine a presence that is wise and kind towards you: a person, an animal, a light, or simply a feeling.",
+      "description": "Imagine a presence that is wise and kind towards you: a person, an animal, a light, or simply a feeling. When it's here, tap It's here.",
       "id": 1,
       "segmentName": "scanning",
       "drawingIndex": 0,
@@ -168,7 +168,10 @@
         ]
       },
       "audioLocation": "innerlands/m14_05",
-      "duration": 30,
+      "duration": 35,
+      "look": {
+        "presence": "invite"
+      },
       "advance": "tap"
     },
     {
@@ -193,6 +196,9 @@
       },
       "audioLocation": "innerlands/m14_06",
       "duration": 30,
+      "look": {
+        "presence": "show"
+      },
       "advance": "tap"
     },
     {
@@ -216,7 +222,10 @@
         ]
       },
       "audioLocation": "innerlands/m14_07",
-      "duration": 20
+      "duration": 20,
+      "look": {
+        "presence": "show"
+      }
     },
     {
       "title": "",
@@ -240,6 +249,9 @@
       },
       "audioLocation": "innerlands/m14_08",
       "duration": 25,
+      "look": {
+        "presence": "show"
+      },
       "advance": "tap"
     },
     {
@@ -263,7 +275,10 @@
         ]
       },
       "audioLocation": "innerlands/m14_09",
-      "duration": 22
+      "duration": 22,
+      "look": {
+        "presence": "show"
+      }
     },
     {
       "title": "",
@@ -287,6 +302,9 @@
       },
       "audioLocation": "innerlands/m14_10",
       "duration": 25,
+      "look": {
+        "presence": "show"
+      },
       "advance": "tap"
     },
     {
@@ -310,7 +328,10 @@
         ]
       },
       "audioLocation": "innerlands/m14_11",
-      "duration": 20
+      "duration": 20,
+      "look": {
+        "presence": "show"
+      }
     },
     {
       "title": "",
@@ -334,6 +355,9 @@
       },
       "audioLocation": "innerlands/m14_12",
       "duration": 40,
+      "look": {
+        "presence": "show"
+      },
       "advance": "tap"
     },
     {
@@ -357,7 +381,10 @@
         ]
       },
       "audioLocation": "innerlands/m14_13",
-      "duration": 15
+      "duration": 15,
+      "look": {
+        "presence": "show"
+      }
     },
     {
       "title": "",

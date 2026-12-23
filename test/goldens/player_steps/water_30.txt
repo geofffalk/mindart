@@ -23,9 +23,9 @@ Envision - Rehearsal
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 1 drawings 0 fresh - release false}
 > 6 scanning
-  words: Now walk through it slowly, step by step, as it might really go. | Step 6 of 14
+  words: Hold: walk on | Now walk through it slowly, step by step, as it might really go. Hold to walk on. | Step 6 of 14
   shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
-  icons: prev,pause,next,close
+  icons: iconf453,prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 1 drawings 0 fresh - release false}
 > 7 focusing
   words: Notice any tension as you do. Breathe into it, and as you breathe out, let it soften a little. | Step 7 of 14
@@ -38,9 +38,9 @@ Envision - Rehearsal
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 2 paths 1 drawings 0 fresh - release false}
 > 9 focusing
-  words: Carry on through to the end, at your own steady pace. | Step 9 of 14
+  words: Hold: walk on | Carry on through to the end, at your own steady pace. Hold to walk on. | Step 9 of 14
   shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
-  icons: prev,pause,next,close
+  icons: iconf453,prev,pause,next,close
   Horizon{at 0.620 lights 2 paths 1 drawings 0 fresh - release false}
 > 10 focusing
   words: Draw the way from here to there, with your first step on it. | Step 10 of 14
@@ -93,9 +93,9 @@ Envision - Rehearsal
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 1 drawings 0 fresh - release false}
 < 9 focusing
-  words: Carry on through to the end, at your own steady pace. | Step 9 of 14
+  words: Hold: walk on | Carry on through to the end, at your own steady pace. Hold to walk on. | Step 9 of 14
   shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
-  icons: prev,pause,next,close
+  icons: iconf453,prev,pause,next,close
   Horizon{at 0.620 lights 2 paths 1 drawings 0 fresh - release false}
 < 8 focusing
   words: Now imagine something not going to plan. See yourself pausing, breathing, and responding calmly. | Step 8 of 14
@@ -108,9 +108,9 @@ Envision - Rehearsal
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 1 drawings 0 fresh - release false}
 < 6 scanning
-  words: Now walk through it slowly, step by step, as it might really go. | Step 6 of 14
+  words: Hold: walk on | Now walk through it slowly, step by step, as it might really go. Hold to walk on. | Step 6 of 14
   shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
-  icons: prev,pause,next,close
+  icons: iconf453,prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 1 drawings 0 fresh - release false}
 < 5 scanning
   words: Picture the start of it: where you are, who is there, what you can see and hear. | Step 5 of 14
@@ -155,9 +155,9 @@ Envision - Rehearsal
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 1 drawings 0 fresh - release false}
 >> 6 scanning
-  words: Now walk through it slowly, step by step, as it might really go. | Step 6 of 14
+  words: Hold: walk on | Now walk through it slowly, step by step, as it might really go. Hold to walk on. | Step 6 of 14
   shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
-  icons: prev,pause,next,close
+  icons: iconf453,prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 1 drawings 0 fresh - release false}
 >> 7 focusing
   words: Notice any tension as you do. Breathe into it, and as you breathe out, let it soften a little. | Step 7 of 14
@@ -170,9 +170,9 @@ Envision - Rehearsal
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 2 paths 1 drawings 0 fresh - release false}
 >> 9 focusing
-  words: Carry on through to the end, at your own steady pace. | Step 9 of 14
+  words: Hold: walk on | Carry on through to the end, at your own steady pace. Hold to walk on. | Step 9 of 14
   shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
-  icons: prev,pause,next,close
+  icons: iconf453,prev,pause,next,close
   Horizon{at 0.620 lights 2 paths 1 drawings 0 fresh - release false}
 >> 10 focusing
   words: Draw the way from here to there, with your first step on it. | Step 10 of 14

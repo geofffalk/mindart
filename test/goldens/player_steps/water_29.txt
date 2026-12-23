@@ -18,9 +18,9 @@ Envision - Best Possible Self
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 > 5 scanning
-  words: Imagine yourself a few years from now. Things have gone as well as they could, through your own effort. You have done what you set out to do. | Step 5 of 13
+  words: Hold: bring up the dawn | Imagine yourself a few years from now. Things have gone as well as they could, through your own effort. Hold to bring up the dawn as the picture comes. | Step 5 of 13
   shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
-  icons: prev,pause,next,close
+  icons: iconf453,prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
 > 6 scanning
   words: Look around this future. Where are you? Who is with you? What are you doing? | Step 6 of 13
@@ -103,9 +103,9 @@ Envision - Best Possible Self
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
 < 5 scanning
-  words: Imagine yourself a few years from now. Things have gone as well as they could, through your own effort. You have done what you set out to do. | Step 5 of 13
+  words: Hold: bring up the dawn | Imagine yourself a few years from now. Things have gone as well as they could, through your own effort. Hold to bring up the dawn as the picture comes. | Step 5 of 13
   shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
-  icons: prev,pause,next,close
+  icons: iconf453,prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
 < 4 scanning
   words: Choose one part of your life: your relationships, your work, your health, or something else. | Step 4 of 13
@@ -140,9 +140,9 @@ Envision - Best Possible Self
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 >> 5 scanning
-  words: Imagine yourself a few years from now. Things have gone as well as they could, through your own effort. You have done what you set out to do. | Step 5 of 13
+  words: Hold: bring up the dawn | Imagine yourself a few years from now. Things have gone as well as they could, through your own effort. Hold to bring up the dawn as the picture comes. | Step 5 of 13
   shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
-  icons: prev,pause,next,close
+  icons: iconf453,prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
 >> 6 scanning
   words: Look around this future. Where are you? Who is with you? What are you doing? | Step 6 of 13

@@ -241,7 +241,7 @@
     },
     {
       "title": "",
-      "description": "Now walk through it slowly, step by step, as it might really go.",
+      "description": "Now walk through it slowly, step by step, as it might really go. Hold to walk on.",
       "id": 1,
       "segmentName": "scanning",
       "drawingIndex": 0,
@@ -260,7 +260,7 @@
         ]
       },
       "audioLocation": "innerlands/m30_06",
-      "duration": 35,
+      "duration": 40,
       "look": {
         "lights": [
           {
@@ -307,7 +307,8 @@
             ],
             "width": 0.006
           }
-        ]
+        ],
+        "drive": "walk on"
       },
       "advance": "tap"
     },
@@ -464,7 +465,7 @@
     },
     {
       "title": "",
-      "description": "Carry on through to the end, at your own steady pace.",
+      "description": "Carry on through to the end, at your own steady pace. Hold to walk on.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -483,7 +484,7 @@
         ]
       },
       "audioLocation": "innerlands/m30_09",
-      "duration": 30,
+      "duration": 35,
       "look": {
         "lights": [
           {
@@ -547,7 +548,8 @@
             ],
             "width": 0.006
           }
-        ]
+        ],
+        "drive": "walk on"
       },
       "advance": "tap"
     },

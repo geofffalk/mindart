@@ -117,6 +117,11 @@ def obstacle(appear=False):
     return {'at': [0.44, 0.82], 'size': [0, 0.22] if appear else 0.22, 'seconds': 8, 'colours': DIM_MOON, 'style': 'fog'}
 
 
+def driven(look, label):
+    """[look] moved on by the person, holding a button labelled [label]."""
+    return {'look': {**look['look'], 'drive': label}}
+
+
 def traced(look, mode='keep'):
     """[look] with the person's own traced way: 'draw' it now, or 'keep' it."""
     return {'look': {**look['look'], 'trace': mode}}
@@ -321,15 +326,18 @@ MEDITATIONS = {
         *SETTLE,
         ('appearing', 'Bring your attention to your body, from your feet up to the top of your head.', 25),
         SAFE,
-        ('scanning', 'Imagine a presence that is wise and kind towards you: a person, an animal, a light, or simply a feeling.', 30),
-        ('scanning', "Let it come in its own way. If what comes doesn't feel kind, let it go and invite another.", 30),
-        ('scanning', "It's fine if nothing comes. You can imagine the kindest person you know instead.", 20),
-        ('scanning', 'Notice how your body responds to its presence.', 25),
-        ('locating', 'Touch the place in your body where you feel its support.', 22),
-        ('focusing', 'What is that support like there? Warm, steady, light?', 25),
-        ('focusing', "Is there something you'd like to ask it?", 20),
-        ('focusing', 'Ask, and listen for an answer. It may come as words, an image or a feeling.', 40),
-        ('focusing', 'Thank it, and know you can return to it.', 15),
+        # (review #27/#15: the helper as a presence beside the body, arriving
+        # when the person says it has)
+        ('scanning', 'Imagine a presence that is wise and kind towards you: a person, an animal, a light, or simply a '
+                     "feeling. When it's here, tap It's here.", 35, {'look': {'presence': 'invite'}}),
+        ('scanning', "Let it come in its own way. If what comes doesn't feel kind, let it go and invite another.", 30, {'look': {'presence': 'show'}}),
+        ('scanning', "It's fine if nothing comes. You can imagine the kindest person you know instead.", 20, {'look': {'presence': 'show'}}),
+        ('scanning', 'Notice how your body responds to its presence.', 25, {'look': {'presence': 'show'}}),
+        ('locating', 'Touch the place in your body where you feel its support.', 22, {'look': {'presence': 'show'}}),
+        ('focusing', 'What is that support like there? Warm, steady, light?', 25, {'look': {'presence': 'show'}}),
+        ('focusing', "Is there something you'd like to ask it?", 20, {'look': {'presence': 'show'}}),
+        ('focusing', 'Ask, and listen for an answer. It may come as words, an image or a feeling.', 40, {'look': {'presence': 'show'}}),
+        ('focusing', 'Thank it, and know you can return to it.', 15, {'look': {'presence': 'show'}}),
         ('focusing', 'Now draw your helper, or how its support feels, as an image, colour or words.', 15),
         (*BEGIN, 1, 'Helper'),
         ('opening', 'Look at your drawing and feel that support in your body again.', 25),
@@ -691,8 +699,9 @@ MEDITATIONS = {
         SAFE,
         ('scanning', 'Choose one part of your life: your relationships, your work, your health, or something else.', 25,
          scene()),
+        # (review #27: the dawn comes up as the person brings it, not on a timer)
         ('scanning', 'Imagine yourself a few years from now. Things have gone as well as they could, through your own '
-                     'effort. You have done what you set out to do.', 35, scene(dawn(rising=True))),
+                     'effort. Hold to bring up the dawn as the picture comes.', 40, driven(scene(dawn(rising=True)), 'bring up the dawn')),
         ('scanning', 'Look around this future. Where are you? Who is with you? What are you doing?', 35, scene(dawn())),
         ('focusing', 'Notice how it feels to be there. Stay with it for a moment.', 30, scene(dawn())),
         ('focusing', 'Draw a scene from this future.', 15, scene(dawn())),
@@ -709,14 +718,15 @@ MEDITATIONS = {
          scene(paths=[road(grow=10)])),
         ('scanning', 'Picture the start of it: where you are, who is there, what you can see and hear.', 30,
          scene(walker(0), paths=[road()])),
-        ('scanning', 'Now walk through it slowly, step by step, as it might really go.', 35,
-         scene(walker(0, 1), paths=[road()])),
+        # (review #27: the person walks it on, holding; it stops at the setback)
+        ('scanning', 'Now walk through it slowly, step by step, as it might really go. Hold to walk on.', 40,
+         driven(scene(walker(0, 1), paths=[road()]), 'walk on')),
         ('focusing', 'Notice any tension as you do. Breathe into it, and as you breathe out, let it soften a little.', 30,
          scene(walker(1), paths=[road()])),
         ('focusing', 'Now imagine something not going to plan. See yourself pausing, breathing, and responding calmly.', 35,
          scene(walker(1), setback(appear=True), paths=[road()])),
-        ('focusing', 'Carry on through to the end, at your own steady pace.', 30,
-         scene(walker(1, 2), setback(leave=True), paths=[road()])),
+        ('focusing', 'Carry on through to the end, at your own steady pace. Hold to walk on.', 35,
+         driven(scene(walker(1, 2), setback(leave=True), paths=[road()]), 'walk on')),
         ('focusing', 'Draw the way from here to there, with your first step on it.', 15, scene(walker(2), paths=[road()])),
         (*BEGIN, 1, 'Rehearsal'),
         ('focusing', 'What is the first thing you will do? When will you do it?', 30, scene(walker(2), paths=[road()])),
