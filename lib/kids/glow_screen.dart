@@ -44,12 +44,12 @@ class GlowScanScreen extends StatefulWidget {
 class _GlowScanScreenState extends State<GlowScanScreen> with TickerProviderStateMixin, KidsTimers {
   /// The stop the glow is at (-1: not started; parts.length: done).
   int _at = -1;
-  late final KidsRitual _ritual = KidsRitual(this);
+  late final KidsRitual _ritual = KidsRitual(this, pauser: pauser);
 
   /// The glow moving from one part up to the next.
-  late final AnimationController _move = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400));
+  late final AnimationController _move = pausable(AnimationController(vsync: this, duration: const Duration(milliseconds: 1400)));
   Offset? _from, _to;
-  late final AnimationController _pulse = AnimationController(vsync: this, duration: const Duration(seconds: 4))..repeat();
+  late final AnimationController _pulse = pausable(AnimationController(vsync: this, duration: const Duration(seconds: 4))..repeat(), repeat: true);
 
   @override
   void initState() {
@@ -138,6 +138,7 @@ class _GlowScanScreenState extends State<GlowScanScreen> with TickerProviderStat
           final breathe = 0.5 - 0.5 * math.cos(_pulse.value * 2 * math.pi);
           return KidsStage(
             wiggle: _ritual.wiggle,
+            pauser: done && _ritual.steppedOut ? null : pauser,
             title: GlowScanScreen.title,
             words: _words,
             controlsKey: done ? 'done ${_ritual.steppedOut}' : 'scan',

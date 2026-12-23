@@ -48,7 +48,7 @@ class _PizzaScreenState extends State<PizzaScreen> with TickerProviderStateMixin
   final _shown = <Feeling, double>{};
 
   /// An emoji flying down from the row at the top into the pizza.
-  late final AnimationController _fly = AnimationController(vsync: this, duration: const Duration(milliseconds: 750));
+  late final AnimationController _fly = pausable(AnimationController(vsync: this, duration: const Duration(milliseconds: 750)));
   Feeling? _flying;
 
   @override
@@ -152,6 +152,7 @@ class _PizzaScreenState extends State<PizzaScreen> with TickerProviderStateMixin
             _shown[f] = now + (target - now) * 0.18;
           }
           return KidsStage(
+            pauser: _step == _Step.done ? null : pauser,
             title: PizzaScreen.title,
             words: _words,
             controlsKey: _step == _Step.colour ? 'colour $_colouring' : _step,

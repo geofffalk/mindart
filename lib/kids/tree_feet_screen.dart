@@ -30,9 +30,9 @@ enum _Step { stand, roots, pick, breathe, done }
 class _TreeFeetScreenState extends State<TreeFeetScreen> with TickerProviderStateMixin, KidsTimers {
   _Step _step = _Step.stand;
   Color? _calm;
-  late final KidsRitual _ritual = KidsRitual(this);
-  late final AnimationController _grow = AnimationController(vsync: this, duration: const Duration(seconds: 6));
-  late final AnimationController _breath = AnimationController(
+  late final KidsRitual _ritual = KidsRitual(this, pauser: pauser);
+  late final AnimationController _grow = pausable(AnimationController(vsync: this, duration: const Duration(seconds: 6)));
+  late final AnimationController _breath = pausable(AnimationController(
       vsync: this,
       duration: Duration(milliseconds: ((TreeFeetScreen.inSecs + TreeFeetScreen.outSecs) * 1000 * TreeFeetScreen.breaths).round()))
     ..addStatusListener((s) {
@@ -40,7 +40,7 @@ class _TreeFeetScreenState extends State<TreeFeetScreen> with TickerProviderStat
         setState(() => _step = _Step.done);
         _ritual.finish(after: const Duration(milliseconds: 2500));
       }
-    });
+    }));
 
   @override
   void initState() {
@@ -112,6 +112,7 @@ class _TreeFeetScreenState extends State<TreeFeetScreen> with TickerProviderStat
           final feetPoint = Offset(b.size.width / 2, ground - b.size.height * 0.05);
           return KidsStage(
             wiggle: _ritual.wiggle,
+            pauser: _step == _Step.done && _ritual.steppedOut ? null : pauser,
             title: TreeFeetScreen.title,
             words: _words,
             controlsKey: _step == _Step.done ? 'done ${_ritual.steppedOut}' : _step,

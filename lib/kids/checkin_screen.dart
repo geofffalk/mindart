@@ -29,11 +29,11 @@ class CheckInScreen extends StatefulWidget {
 
 enum _Step { feeling, shows, canvas, feed, done }
 
-class _CheckInScreenState extends State<CheckInScreen> with TickerProviderStateMixin {
+class _CheckInScreenState extends State<CheckInScreen> with TickerProviderStateMixin, KidsTimers {
   _Step _step = _Step.feeling;
   /// Stepping back out of the beastie at the end (it's become, and chosen,
   /// on the way in: [ChooseBeastie]).
-  late final KidsRitual _ritual = KidsRitual(this, onSteppedOut: () {
+  late final KidsRitual _ritual = KidsRitual(this, pauser: pauser, onSteppedOut: () {
     // the drawing goes on into its place in My book, by itself (user)
     if (mounted && _drawing != null) openMyBookWith(context, _session);
   });
@@ -49,9 +49,7 @@ class _CheckInScreenState extends State<CheckInScreen> with TickerProviderStateM
       return;
     }
     // the last words a moment, then this, then stepping out
-    Future.delayed(const Duration(milliseconds: 1800), () {
-      if (mounted) setState(() => _tell = tell);
-    });
+    after(const Duration(milliseconds: 1800), () => setState(() => _tell = tell));
     _ritual.finish(after: const Duration(milliseconds: 6000));
   }
 
@@ -93,12 +91,12 @@ class _CheckInScreenState extends State<CheckInScreen> with TickerProviderStateM
   void _pickFeeling(Feeling f) {
     setState(() => _feeling = f);
     if (_step == _Step.feeling) {
-      Future.delayed(const Duration(milliseconds: 450), () {
+      after(const Duration(milliseconds: 450), () {
         // the face changes and the feeling is said, a moment to notice it,
         // then on to scribbling by itself (no Next: user)
         if (!mounted) return;
         setState(() => _step = _Step.shows);
-        Future.delayed(const Duration(milliseconds: 2000), () {
+        after(const Duration(milliseconds: 2000), () {
           if (mounted && _step == _Step.shows) setState(() => _step = _Step.canvas);
         });
       });
@@ -154,6 +152,7 @@ class _CheckInScreenState extends State<CheckInScreen> with TickerProviderStateM
   Widget _stage(BuildContext context) {
     return KidsStage(
       wiggle: _ritual.wiggle,
+      pauser: _step == _Step.done && _ritual.steppedOut ? null : pauser,
       title: 'Beastie check-in',
       words: _words,
       highlight: _feeling == null || _step != _Step.shows ? null : (_feeling!.name, widget.beastie.colour),

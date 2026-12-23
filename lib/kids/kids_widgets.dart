@@ -62,11 +62,13 @@ class KidsStage extends StatelessWidget {
     this.wiggle = 0,
     this.overlay,
     this.say,
-    this.breakButton = true,
+    this.pauser,
   });
 
-  /// "I need a break" in the top bar (not on the break or calm place itself).
-  final bool breakButton;
+  /// The exercise's pause (its timers, animations and voice): a Pause button
+  /// in the top bar while it runs. None (null) on choosers, finished steps
+  /// and the calming screen: nothing to pause there.
+  final KidsPauser? pauser;
 
   /// What the voice says, when it isn't [words] as shown (a worry the child
   /// named is said as "your worry monster": a name can't be recorded ahead).
@@ -128,15 +130,25 @@ class KidsStage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _Speaker(line: say ?? words, child: _page(context));
+    return _Speaker(line: say ?? words, pauser: pauser, child: _page(context));
   }
 
   Widget _page(BuildContext context) {
     return Scaffold(
       resizeToAvoidBottomInset: resizeForKeyboard,
       body: SafeArea(
-        child: Column(children: [
-          KidsTopBar(title, trailing: breakButton ? const BreakButton() : null),
+        child: Stack(children: [
+          _column(context),
+          // told once, the first time there's a Pause to press
+          if (pauser != null) const Positioned(top: 62, right: 10, child: PauseTip()),
+        ]),
+      ),
+    );
+  }
+
+  Widget _column(BuildContext context) {
+    return Column(children: [
+          KidsTopBar(title, trailing: pauser == null ? null : PauseButton(pauser: pauser!)),
           Expanded(child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Transform.rotate(angle: wiggle, alignment: Alignment.bottomCenter, child: Stack(fit: StackFit.expand, children: [stage, if (overlay != null) overlay!])))),
@@ -145,9 +157,11 @@ class KidsStage extends StatelessWidget {
             child: SizedBox(
               height: wordsHeight,
               child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 220),
-                switchInCurve: Curves.easeOutCubic,
-                switchOutCurve: Curves.easeInCubic,
+                duration: const Duration(milliseconds: 360),
+                // the old line has gone before the new one comes (two lines
+                // over each other were unreadable)
+                switchInCurve: const Interval(0.5, 1, curve: Curves.easeOutCubic),
+                switchOutCurve: const Interval(0.5, 1, curve: Curves.easeInCubic),
                 transitionBuilder: _fadeUp,
                 child: Center(
                   key: ValueKey(words),
@@ -182,9 +196,7 @@ class KidsStage extends StatelessWidget {
               ),
             )),
           ),
-        ]),
-      ),
-    );
+        ]);
   }
 }
 
@@ -617,31 +629,53 @@ class KidsLink extends StatelessWidget {
       );
 }
 
-/// Says its [line] whenever it changes (and stops when it goes).
+/// Says its [line] whenever it changes (and stops when it goes); quiet
+/// while paused, and says the line again when the exercise carries on.
 class _Speaker extends StatefulWidget {
   final String line;
+  final KidsPauser? pauser;
   final Widget child;
-  const _Speaker({required this.line, required this.child});
+  const _Speaker({required this.line, required this.pauser, required this.child});
 
   @override
   State<_Speaker> createState() => _SpeakerState();
 }
 
 class _SpeakerState extends State<_Speaker> {
+  bool _wasPaused = false;
+
+  void _say() {
+    if (widget.pauser?.paused ?? false) return;
+    KidsVoice.say(widget.line);
+  }
+
+  void _pauseChanged() {
+    final p = widget.pauser!.paused;
+    if (_wasPaused && !p) KidsVoice.say(widget.line);
+    _wasPaused = p;
+  }
+
   @override
   void initState() {
     super.initState();
-    KidsVoice.say(widget.line);
+    widget.pauser?.addListener(_pauseChanged);
+    _wasPaused = widget.pauser?.paused ?? false;
+    _say();
   }
 
   @override
   void didUpdateWidget(_Speaker old) {
     super.didUpdateWidget(old);
-    if (old.line != widget.line) KidsVoice.say(widget.line);
+    if (old.pauser != widget.pauser) {
+      old.pauser?.removeListener(_pauseChanged);
+      widget.pauser?.addListener(_pauseChanged);
+    }
+    if (old.line != widget.line) _say();
   }
 
   @override
   void dispose() {
+    widget.pauser?.removeListener(_pauseChanged);
     KidsVoice.hush();
     super.dispose();
   }
@@ -650,44 +684,273 @@ class _SpeakerState extends State<_Speaker> {
   Widget build(BuildContext context) => widget.child;
 }
 
-/// "I need a break": a quiet screen to breathe on, in front of the child's
-/// own calm place if they've drawn one; back to where they were after.
-class BreakButton extends StatelessWidget {
-  const BreakButton({super.key});
+/// Pause (user: "Break" didn't make sense, and it never paused anything):
+/// a round button with the pause sign and its word under it. Pressed, the
+/// exercise freezes (its timers, its animations, the voice) and a sheet
+/// says "Paused. That's OK." with Carry on / Something calming / Stop for now.
+class PauseButton extends StatelessWidget {
+  final KidsPauser pauser;
+  const PauseButton({super.key, required this.pauser});
 
   @override
-  Widget build(BuildContext context) => PuffyButton(
-        key: const ValueKey('break'),
-        colour: Colors.white,
-        radius: 21,
-        label: 'I need a break',
-        onTap: () async {
-          await KidsVoice.hush();
-          if (!context.mounted) return;
-          await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const BreakScreen()));
-        },
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-          child: Text('Break', style: kidsPop(15, colour: KidsColours.ink)),
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: 'Pause',
+        excludeSemantics: true,
+        child: GestureDetector(
+          key: const ValueKey('pause'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            HapticFeedback.lightImpact();
+            showKidsPause(context, pauser);
+          },
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Puffy(
+              colour: Colors.white,
+              radius: 19,
+              depth: 4,
+              child: SizedBox(width: 38, height: 38, child: Icon(Icons.pause_rounded, color: KidsColours.ink, size: 26)),
+            ),
+            const SizedBox(height: 1),
+            Text('Pause', style: kidsBody(12, colour: KidsColours.soft, weight: FontWeight.w700)),
+          ]),
         ),
       );
 }
 
-/// An exercise's steps to come: timers cancelled when it closes (a child
-/// may leave part way).
-mixin KidsTimers<T extends StatefulWidget> on State<T> {
-  final _timers = <Timer>[];
+/// "You can press Pause whenever you like.": shown once, under the button,
+/// the first time an exercise has one (then remembered).
+class PauseTip extends StatefulWidget {
+  const PauseTip({super.key});
 
-  /// [then], after [d], if still open.
-  void after(Duration d, VoidCallback then) => _timers.add(Timer(d, () {
-        if (mounted) then();
-      }));
+  static const words = 'You can press Pause whenever you like.';
+  static const _pref = 'kids_pause_told';
+
+  @override
+  State<PauseTip> createState() => _PauseTipState();
+}
+
+class _PauseTipState extends State<PauseTip> {
+  bool _shown = false;
+  Timer? _hide;
+
+  @override
+  void initState() {
+    super.initState();
+    SharedPreferences.getInstance().then((p) {
+      if (!mounted || (p.getBool(PauseTip._pref) ?? false)) return;
+      p.setBool(PauseTip._pref, true);
+      setState(() => _shown = true);
+      _hide = Timer(const Duration(seconds: 6), () {
+        if (mounted) setState(() => _shown = false);
+      });
+    });
+  }
 
   @override
   void dispose() {
-    for (final t in _timers) {
-      t.cancel();
+    _hide?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+        child: AnimatedOpacity(
+          opacity: _shown ? 1 : 0,
+          duration: const Duration(milliseconds: 300),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 200),
+            child: Puffy(
+              colour: Colors.white,
+              radius: 16,
+              depth: 4,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                child: Text(PauseTip.words, key: const ValueKey('pause-tip'), style: kidsBody(15, weight: FontWeight.w700)),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+/// The pause itself: everything stops, then the child chooses.
+Future<void> showKidsPause(BuildContext context, KidsPauser pauser) async {
+  pauser.pause();
+  final choice = await showModalBottomSheet<String>(
+    context: context,
+    backgroundColor: Colors.transparent,
+    isScrollControlled: true,
+    builder: (_) => const _PauseSheet(),
+  );
+  if (!context.mounted) return;
+  switch (choice) {
+    case 'calm':
+      await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const BreakScreen()));
+      if (context.mounted) pauser.resume();
+    case 'stop':
+      Navigator.of(context).pop();
+    default:
+      pauser.resume();
+  }
+}
+
+class _PauseSheet extends StatefulWidget {
+  const _PauseSheet();
+
+  @override
+  State<_PauseSheet> createState() => _PauseSheetState();
+}
+
+class _PauseSheetState extends State<_PauseSheet> {
+  bool _stopping = false;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Puffy(
+            colour: KidsColours.card,
+            radius: 30,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
+              child: AnimatedSize(
+                duration: const Duration(milliseconds: 220),
+                child: Column(mainAxisSize: MainAxisSize.min, children: _stopping ? _stop() : _choose()),
+              ),
+            ),
+          ),
+        ),
+      );
+
+  List<Widget> _choose() => [
+        Text("Paused. That's OK.", textAlign: TextAlign.center, style: kidsHeading(24)),
+        const SizedBox(height: 18),
+        KidsButton(key: const ValueKey('pause-carry-on'), label: 'Carry on', onTap: () => Navigator.of(context).pop('on')),
+        const SizedBox(height: 12),
+        KidsButton(key: const ValueKey('pause-calm'), label: 'Something calming', quiet: true, onTap: () => Navigator.of(context).pop('calm')),
+        const SizedBox(height: 6),
+        KidsLink(key: const ValueKey('pause-stop'), label: 'Stop for now', onTap: () => setState(() => _stopping = true)),
+      ];
+
+  // (stopping is never scolded; nothing unsaved is kept)
+  List<Widget> _stop() => [
+        Text('Well done for listening to yourself.', textAlign: TextAlign.center, style: kidsHeading(22)),
+        const SizedBox(height: 6),
+        Text('You can come back any time.', textAlign: TextAlign.center, style: kidsBody(18)),
+        const SizedBox(height: 18),
+        KidsButton(key: const ValueKey('pause-home'), label: 'Back home', onTap: () => Navigator.of(context).pop('stop')),
+      ];
+}
+
+/// What an exercise can pause: its timers ([KidsTimers.after]) and the
+/// animations it registered ([KidsTimers.pausable]); listeners hear when it
+/// pauses and carries on (the voice is quiet while paused).
+class KidsPauser extends ChangeNotifier {
+  bool _paused = false;
+  bool get paused => _paused;
+  final _timers = <_PauseTimer>[];
+  final _controllers = <AnimationController, ({bool repeat, bool reverse})>{};
+  final _running = <AnimationController, AnimationStatus>{};
+  Timer? _tick;
+  static const _step = Duration(milliseconds: 20);
+
+  void after(Duration d, VoidCallback then) {
+    _timers.add(_PauseTimer(d, then));
+    _ensureTick();
+  }
+
+  void _ensureTick() {
+    if (_paused || _timers.isEmpty || _tick != null) return;
+    _tick = Timer.periodic(_step, (_) {
+      if (_paused) return;
+      for (final t in [..._timers]) {
+        t.left -= _step;
+        if (t.left <= Duration.zero) {
+          _timers.remove(t);
+          t.then();
+        }
+      }
+      if (_timers.isEmpty) {
+        _tick?.cancel();
+        _tick = null;
+      }
+    });
+  }
+
+  T add<T extends AnimationController>(T c, {bool repeat = false, bool reverse = false}) {
+    _controllers[c] = (repeat: repeat, reverse: reverse);
+    return c;
+  }
+
+  void pause() {
+    if (_paused) return;
+    _paused = true;
+    _tick?.cancel();
+    _tick = null;
+    _running.clear();
+    for (final c in _controllers.keys) {
+      if (c.isAnimating) {
+        _running[c] = c.status;
+        c.stop();
+      }
     }
+    KidsVoice.hush();
+    notifyListeners();
+  }
+
+  void resume() {
+    if (!_paused) return;
+    _paused = false;
+    for (final MapEntry(key: c, value: status) in _running.entries) {
+      final how = _controllers[c]!;
+      if (how.repeat) {
+        c.repeat(reverse: how.reverse);
+      } else if (status == AnimationStatus.reverse) {
+        c.reverse();
+      } else {
+        c.forward();
+      }
+    }
+    _running.clear();
+    _ensureTick();
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    _timers.clear();
+    super.dispose();
+  }
+}
+
+class _PauseTimer {
+  Duration left;
+  final VoidCallback then;
+  _PauseTimer(this.left, this.then);
+}
+
+/// An exercise's steps to come, pausable: timers cancelled when it closes
+/// (a child may leave part way), and frozen while it's paused, as are the
+/// animations given to [pausable].
+mixin KidsTimers<T extends StatefulWidget> on State<T> {
+  final KidsPauser pauser = KidsPauser();
+
+  /// [then], after [d] of running time (not paused), if still open.
+  void after(Duration d, VoidCallback then) => pauser.after(d, () {
+        if (mounted) then();
+      });
+
+  /// [c], frozen while paused ([repeat]: it was repeating, [reverse] too).
+  C pausable<C extends AnimationController>(C c, {bool repeat = false, bool reverse = false}) =>
+      pauser.add(c, repeat: repeat, reverse: reverse);
+
+  bool get paused => pauser.paused;
+
+  @override
+  void dispose() {
+    pauser.dispose();
     super.dispose();
   }
 }

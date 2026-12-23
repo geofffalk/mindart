@@ -612,7 +612,7 @@ void main() {
     }))!;
     await _pumpScreen(tester, CalmPlaceScreen(beastie: _grit, draw: (_) async => img));
     expect(find.text('Think of a calm, safe place. It can be real or made up.'), findsOneWidget);
-    expect(find.byKey(const ValueKey('break')), findsNothing, reason: 'here already');
+    expect(find.byKey(const ValueKey('pause')), findsOneWidget);
     expect(find.text('Draw it'), findsNothing, reason: 'a moment to think first');
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(seconds: 1));
@@ -664,32 +664,120 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
   });
 
-  testWidgets('I need a break: from any exercise, a quiet screen, then back', (tester) async {
+  String words(WidgetTester tester) => tester.widget<KidsStage>(find.byType(KidsStage).first).words;
+
+  testWidgets('Pause really pauses: nothing moves on, nothing is said, until Carry on', (tester) async {
     await _pumpScreen(tester, const BalloonScreen(beastie: _grit));
-    expect(find.byKey(const ValueKey('break')), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('break')));
+    await tester.pump(const Duration(milliseconds: 1500));
+    final before = words(tester);
+    expect(find.byKey(const ValueKey('pause')), findsOneWidget);
+    expect(find.text(PauseTip.words), findsOneWidget, reason: 'told once, the first time');
+    await tester.tap(find.byKey(const ValueKey('pause')));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.byType(BreakScreen), findsOneWidget);
-    expect(find.text('Take a break. Breathe in…'), findsOneWidget);
-    expect(find.byKey(const ValueKey('break-glow')), findsOneWidget);
-    await tester.pump(const Duration(seconds: 5));
-    expect(find.text('And out…'), findsOneWidget);
-    await tester.tap(find.text("I'm ready"));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.byType(BreakScreen), findsNothing);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text("Paused. That's OK."), findsOneWidget);
+    said.clear();
+    // a long pause: the breaths would all be over by now
+    for (var i = 0; i < 60; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(said, isEmpty, reason: 'nothing is said while paused');
     expect(find.byType(BalloonScreen), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('pause-carry-on')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text("Paused. That's OK."), findsNothing);
+    expect(words(tester), before, reason: 'carries on where it was');
+    expect(said, contains(before), reason: 'the line is said again');
+    // and then it moves on as before
+    await tester.pump(const Duration(seconds: 4));
+    expect(words(tester), isNot(before));
     await _done(tester);
   });
 
-  testWidgets('I need a break: in front of their own calm place, if they drew one', (tester) async {
+  testWidgets('Pause, Stop for now: a kind word, then home', (tester) async {
+    await tester.pumpWidget(const SizedBox());
+    Flavor.debugOverride = AppFlavor.kids;
+    SharedPreferences.setMockInitialValues({});
+    addTearDown(() => Flavor.debugOverride = null);
+    await tester.pumpWidget(MaterialApp(
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const BalloonScreen(beastie: _grit))),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('open'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    await settleFonts(tester);
+    await tester.tap(find.byKey(const ValueKey('pause')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.byKey(const ValueKey('pause-stop')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Well done for listening to yourself.'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('pause-home')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.byType(BalloonScreen), findsNothing);
+    expect(find.text('open'), findsOneWidget);
+    await _done(tester);
+  });
+
+  testWidgets('Pause, Something calming: a quiet glow, no instructions at first; back, still paused till then', (tester) async {
+    await _pumpScreen(tester, const BalloonScreen(beastie: _grit));
+    await tester.pump(const Duration(milliseconds: 1500));
+    final before = words(tester);
+    await tester.tap(find.byKey(const ValueKey('pause')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.byKey(const ValueKey('pause-calm')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.byType(BreakScreen), findsOneWidget);
+    expect(find.byKey(const ValueKey('break-glow')), findsOneWidget);
+    expect(find.text('Breathe with it if you like.'), findsNothing);
+    expect(find.byKey(const ValueKey('pause')), findsNothing, reason: 'nothing to pause there');
+    await tester.pump(const Duration(seconds: 6));
+    expect(find.text('Breathe with it if you like.'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 60));
+    await tester.tap(find.text("I'm ready"));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.byType(BreakScreen), findsNothing);
+    expect(words(tester), before);
+    await _done(tester);
+  });
+
+  testWidgets('Something calming: in front of their own calm place, labelled, if they drew one', (tester) async {
     await _pumpScreen(tester, BreakScreen(place: _png, lookUp: false));
     expect(find.byKey(const ValueKey('break-place')), findsOneWidget);
+    expect(find.text('Your calm place'), findsOneWidget);
     await _done(tester);
     await _pumpScreen(tester, const BreakScreen(lookUp: false));
     expect(find.byKey(const ValueKey('break-place')), findsNothing);
     await _done(tester);
+  });
+
+  testWidgets('a paused timer keeps its place: time paused does not count', (tester) async {
+    final p = KidsPauser();
+    var fired = 0;
+    p.after(const Duration(seconds: 3), () => fired++);
+    await tester.pump(const Duration(seconds: 2));
+    p.pause();
+    await tester.pump(const Duration(seconds: 30));
+    expect(fired, 0);
+    p.resume();
+    await tester.pump(const Duration(milliseconds: 900));
+    expect(fired, 0);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(fired, 1);
+    p.dispose();
   });
 
 

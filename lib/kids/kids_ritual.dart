@@ -38,7 +38,13 @@ class KidsRitual {
 
   static const _join = 1600, _breath = 4000, _arrive = 2800, _shake = 2600;
 
-  KidsRitual(TickerProvider vsync, {this.onBecome, this.onSteppedOut, this.breaths = 2}) {
+  /// The exercise's pause: its delays and animations freeze with it.
+  final KidsPauser? pauser;
+
+  void _later(Duration d, VoidCallback then) =>
+      pauser == null ? Future.delayed(d, then) : pauser!.after(d, then);
+
+  KidsRitual(TickerProvider vsync, {this.onBecome, this.onSteppedOut, this.breaths = 2, this.pauser}) {
     become = AnimationController(
         vsync: vsync, duration: Duration(milliseconds: _join + breaths * _breath + _arrive))
       ..addListener(_feel)
@@ -52,17 +58,21 @@ class KidsRitual {
     stepOut = AnimationController(vsync: vsync, duration: const Duration(milliseconds: _shake + 400))
       ..addStatusListener((s) {
         if (s != AnimationStatus.completed || onSteppedOut == null) return;
-        Future.delayed(const Duration(milliseconds: 1500), () {
+        _later(const Duration(milliseconds: 1500), () {
           if (!_gone && stepOut.isCompleted) onSteppedOut!();
         });
       });
+    _register();
   }
 
   bool _gone = false;
 
+  /// (its stepping out freezes with the exercise)
+  void _register() => pauser?.add(stepOut);
+
   /// The exercise is over: its last words a moment, then the stepping out.
   void finish({Duration after = const Duration(milliseconds: 1800)}) {
-    Future.delayed(after, () {
+    _later(after, () {
       if (!_gone) startStepOut();
     });
   }

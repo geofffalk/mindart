@@ -33,6 +33,7 @@ class KidsVoice {
 
   /// Says [line] (stopping whatever was being said); nothing if it has no clip.
   static Future<void> say(String line) async {
+    if (line.trim().isEmpty) return;
     final said = debugSaid;
     if (said != null) return said(line);
     final name = _clips[line.trim()];

@@ -36,12 +36,12 @@ class CalmPlaceScreen extends StatefulWidget {
 
 enum _Step { think, draw, place, arrive, see, hear, feel, done }
 
-class _CalmPlaceScreenState extends State<CalmPlaceScreen> with TickerProviderStateMixin {
+class _CalmPlaceScreenState extends State<CalmPlaceScreen> with TickerProviderStateMixin, KidsTimers {
   _Step _step = _Step.think;
   final int _session = DateTime.now().millisecondsSinceEpoch;
   ui.Image? _drawing;
 
-  late final KidsRitual _ritual = KidsRitual(this, onSteppedOut: () {
+  late final KidsRitual _ritual = KidsRitual(this, pauser: pauser, onSteppedOut: () {
     if (mounted && _drawing != null) openMyBookWith(context, _session);
   });
 
@@ -51,16 +51,14 @@ class _CalmPlaceScreenState extends State<CalmPlaceScreen> with TickerProviderSt
 
   /// Going into the place: from the edge to its middle, getting smaller as
   /// it goes further in.
-  late final AnimationController _walk = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600));
+  late final AnimationController _walk = pausable(AnimationController(vsync: this, duration: const Duration(milliseconds: 2600)));
 
   static const _think = Duration(seconds: 9);
   static const _notice = Duration(seconds: 6);
 
-  /// The steps to come (cancelled if the child leaves part way).
-  final _timers = <Timer>[];
-  void _after(Duration d, VoidCallback then) => _timers.add(Timer(d, () {
-        if (mounted) then();
-      }));
+  /// The steps to come (cancelled if the child leaves part way; frozen
+  /// while paused).
+  void _after(Duration d, VoidCallback then) => after(d, then);
 
   @override
   void initState() {
@@ -72,9 +70,6 @@ class _CalmPlaceScreenState extends State<CalmPlaceScreen> with TickerProviderSt
 
   @override
   void dispose() {
-    for (final t in _timers) {
-      t.cancel();
-    }
     _ritual.dispose();
     _breath.dispose();
     _walk.dispose();
@@ -149,8 +144,7 @@ class _CalmPlaceScreenState extends State<CalmPlaceScreen> with TickerProviderSt
         builder: (context, _) => KidsStage(
           wiggle: _ritual.wiggle,
           title: CalmPlaceScreen.title,
-          // (here already: no break button)
-          breakButton: false,
+          pauser: _step == _Step.done ? null : pauser,
           words: _words,
           controlsKey: _step == _Step.done ? 'done ${_ritual.steppedOut}' : _step,
           stage: _drawing == null ? _alone() : _inThePlace(_drawing!),

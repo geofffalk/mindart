@@ -32,11 +32,11 @@ class WhereScreen extends StatefulWidget {
 
 enum _Step { pick, shows, place, feed, done }
 
-class _WhereScreenState extends State<WhereScreen> with TickerProviderStateMixin {
+class _WhereScreenState extends State<WhereScreen> with TickerProviderStateMixin, KidsTimers {
   _Step _step = _Step.pick;
   /// Stepping back out of the beastie at the end (it's become, and chosen,
   /// on the way in: [ChooseBeastie]).
-  late final KidsRitual _ritual = KidsRitual(this, onSteppedOut: () {
+  late final KidsRitual _ritual = KidsRitual(this, pauser: pauser, onSteppedOut: () {
     // the drawing goes on into its place in My book, by itself (user)
     if (mounted && _drawing != null) openMyBookWith(context, _session);
   });
@@ -52,9 +52,7 @@ class _WhereScreenState extends State<WhereScreen> with TickerProviderStateMixin
       return;
     }
     // the last words a moment, then this, then stepping out
-    Future.delayed(const Duration(milliseconds: 1800), () {
-      if (mounted) setState(() => _tell = tell);
-    });
+    after(const Duration(milliseconds: 1800), () => setState(() => _tell = tell));
     _ritual.finish(after: const Duration(milliseconds: 6000));
   }
 
@@ -116,12 +114,12 @@ class _WhereScreenState extends State<WhereScreen> with TickerProviderStateMixin
       _feelings.add(f);
       _from[f] = _scribbles.length;
     });
-    Future.delayed(const Duration(milliseconds: 450), () {
+    after(const Duration(milliseconds: 450), () {
       // the face changes and the feeling is said, a moment to notice it,
       // then on to scribbling by itself (no Next: user)
       if (!mounted || _step != _Step.pick) return;
       setState(() => _step = _Step.shows);
-      Future.delayed(const Duration(milliseconds: 2000), () {
+      after(const Duration(milliseconds: 2000), () {
         if (mounted && _step == _Step.shows) setState(() => _step = _Step.place);
       });
     });
@@ -189,6 +187,7 @@ class _WhereScreenState extends State<WhereScreen> with TickerProviderStateMixin
     final fed = _step == _Step.feed || (_step == _Step.done && _drawing != null);
     return KidsStage(
       wiggle: _ritual.wiggle,
+      pauser: _step == _Step.done && _ritual.steppedOut ? null : pauser,
       title: WhereScreen.title,
       words: _words,
       highlight: _now == null || (_step != _Step.shows && _step != _Step.place) ? null : (_now!.name, widget.beastie.colour),

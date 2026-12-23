@@ -34,7 +34,7 @@ enum _Step { start, size, breathe, letGo, going, done }
 
 enum _Way { pop, float }
 
-class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin {
+class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin, KidsTimers {
   _Step _step = _Step.start;
   ui.Image? _worry;
   final _name = TextEditingController();
@@ -49,12 +49,12 @@ class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin
   static const _popAt = 0.16;
 
   static const _count = Duration(seconds: 1);
-  late final AnimationController _breath = AnimationController(
+  late final AnimationController _breath = pausable(AnimationController(
     vsync: this,
     duration: _count * (WorryScreen.inCounts + WorryScreen.outCounts),
-  );
+  ));
   int _breathsLeft = 0;
-  late final AnimationController _go = AnimationController(vsync: this, duration: const Duration(milliseconds: 3200));
+  late final AnimationController _go = pausable(AnimationController(vsync: this, duration: const Duration(milliseconds: 3200)));
 
   @override
   void initState() {
@@ -159,6 +159,7 @@ class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin
       animation: _breath,
       builder: (context, _) => KidsStage(
         say: _said,
+        pauser: pauser,
         title: WorryScreen.title,
         words: _words,
         controlsKey: _step,

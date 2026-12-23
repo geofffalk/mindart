@@ -64,7 +64,7 @@ class _Part {
 /// The head's inside, as shares of its width: an oval this tall.
 const _tall = 1.22;
 
-class _HeadScreenState extends State<HeadScreen> with TickerProviderStateMixin {
+class _HeadScreenState extends State<HeadScreen> with TickerProviderStateMixin, KidsTimers {
   _Step _step = _Step.who;
   List<Beastie> _cast = const [];
   final _parts = <_Part>[];
@@ -80,19 +80,19 @@ class _HeadScreenState extends State<HeadScreen> with TickerProviderStateMixin {
   /// less and less as it's heard. Lifting the finger pauses it.
   _Part? _near;
   static const _listenMs = 6000;
-  late final AnimationController _listen = AnimationController(vsync: this, duration: const Duration(milliseconds: _listenMs))
+  late final AnimationController _listen = pausable(AnimationController(vsync: this, duration: const Duration(milliseconds: _listenMs))
     ..addListener(_feel)
     ..addStatusListener((s) {
       if (s == AnimationStatus.completed) _wasHeard();
-    });
+    }));
   /// How near the one listened to has come.
   late final AnimationController _come = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 550), reverseDuration: const Duration(milliseconds: 700));
   /// The soft ripple once it's heard, then back among the others.
-  late final AnimationController _after = AnimationController(vsync: this, duration: const Duration(milliseconds: 1900))
+  late final AnimationController _after = pausable(AnimationController(vsync: this, duration: const Duration(milliseconds: 1900))
     ..addStatusListener((s) {
       if (s == AnimationStatus.completed && mounted) _come.reverse();
-    });
+    }));
 
   // a soft tick now and then, like a slow heartbeat
   int _beat = 0;
@@ -324,9 +324,7 @@ class _HeadScreenState extends State<HeadScreen> with TickerProviderStateMixin {
     // (after some feelings: telling someone helps; see [grownUpWords])
     final tell = grownUpWords(_here.map((p) => p.feeling));
     if (tell != null) {
-      Future.delayed(const Duration(milliseconds: 1800), () {
-        if (mounted) setState(() => _tell = tell);
-      });
+      after(const Duration(milliseconds: 1800), () => setState(() => _tell = tell));
     }
     if (widget.cast != null) return;
     if (_drawing != null) await Future<void>.delayed(const Duration(milliseconds: 750)); // (its arms too)
@@ -383,6 +381,7 @@ class _HeadScreenState extends State<HeadScreen> with TickerProviderStateMixin {
   Widget build(BuildContext context) => AnimatedBuilder(
         animation: Listenable.merge([_listen, _come, _after, _pin]),
         builder: (context, _) => KidsStage(
+          pauser: _step == _Step.done ? null : pauser,
           title: HeadScreen.title,
           words: _words,
           highlight: switch (_step) {

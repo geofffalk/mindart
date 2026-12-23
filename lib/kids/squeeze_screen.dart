@@ -39,10 +39,12 @@ class _SqueezeScreenState extends State<SqueezeScreen> with TickerProviderStateM
   /// Which part (-1: not started; parts.length: done), and squeezing or flopping.
   int _part = -1;
   bool _squeezing = false;
-  late final KidsRitual _ritual = KidsRitual(this);
-  late final AnimationController _phase = AnimationController(vsync: this, duration: SqueezeScreen.squeeze);
-  late final AnimationController _shake = AnimationController(vsync: this, duration: const Duration(milliseconds: 120))
-    ..repeat(reverse: true);
+  late final KidsRitual _ritual = KidsRitual(this, pauser: pauser);
+  late final AnimationController _phase = pausable(AnimationController(vsync: this, duration: SqueezeScreen.squeeze));
+  late final AnimationController _shake = pausable(
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 120))..repeat(reverse: true),
+      repeat: true,
+      reverse: true);
 
   @override
   void initState() {
@@ -112,6 +114,7 @@ class _SqueezeScreenState extends State<SqueezeScreen> with TickerProviderStateM
           }
           return KidsStage(
             wiggle: _ritual.wiggle,
+            pauser: !going && _part >= 0 && _ritual.steppedOut ? null : pauser,
             title: SqueezeScreen.title,
             words: _words,
             controlsKey: going ? 'squeeze' : _part < 0 ? 'start' : 'done ${_ritual.steppedOut}',

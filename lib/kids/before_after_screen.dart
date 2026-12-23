@@ -44,16 +44,16 @@ class _BeforeAfterScreenState extends State<BeforeAfterScreen> with TickerProvid
   String? _tell;
   final int _session = DateTime.now().millisecondsSinceEpoch;
 
-  late final KidsRitual _ritual = KidsRitual(this, onSteppedOut: () {
+  late final KidsRitual _ritual = KidsRitual(this, pauser: pauser, onSteppedOut: () {
     if (mounted && _before != null) openMyBookWith(context, _session);
   });
-  late final AnimationController _breath = AnimationController(
+  late final AnimationController _breath = pausable(AnimationController(
       vsync: this,
       duration: Duration(
           milliseconds: ((BeforeAfterScreen.inSecs + BeforeAfterScreen.outSecs) * 1000 * BeforeAfterScreen.breaths).round()))
     ..addStatusListener((s) {
       if (s == AnimationStatus.completed && mounted) setState(() => _step = _Step.after);
-    });
+    }));
 
   @override
   void dispose() {
@@ -142,6 +142,7 @@ class _BeforeAfterScreenState extends State<BeforeAfterScreen> with TickerProvid
         animation: Listenable.merge([_ritual.changes, _breath]),
         builder: (context, _) => KidsStage(
           wiggle: _ritual.wiggle,
+          pauser: _step == _Step.done && _ritual.steppedOut ? null : pauser,
           title: BeforeAfterScreen.title,
           words: _words,
           highlight: _feeling == null || _step != _Step.shows ? null : (_feeling!.name, widget.beastie.colour),

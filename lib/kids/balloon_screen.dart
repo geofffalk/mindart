@@ -31,11 +31,11 @@ class BalloonScreen extends StatefulWidget {
 
 enum _Step { breathing, done }
 
-class _BalloonScreenState extends State<BalloonScreen> with TickerProviderStateMixin {
+class _BalloonScreenState extends State<BalloonScreen> with TickerProviderStateMixin, KidsTimers {
   _Step _step = _Step.breathing;
   /// Stepping back out of the beastie at the end (it's become, and chosen,
   /// on the way in: [ChooseBeastie]).
-  late final KidsRitual _ritual = KidsRitual(this);
+  late final KidsRitual _ritual = KidsRitual(this, pauser: pauser);
 
   @override
   void initState() {
@@ -58,12 +58,12 @@ class _BalloonScreenState extends State<BalloonScreen> with TickerProviderStateM
 
   static const _count = Duration(seconds: 1);
   static final _breath = _count * (BalloonScreen.inCounts + BalloonScreen.outCounts);
-  late final AnimationController _clock = AnimationController(vsync: this, duration: _breath * BalloonScreen.breaths)
+  late final AnimationController _clock = pausable(AnimationController(vsync: this, duration: _breath * BalloonScreen.breaths)
     ..addStatusListener((s) {
       if (s != AnimationStatus.completed || !mounted) return;
       setState(() => _step = _Step.done);
       _ritual.finish();
-    });
+    }));
 
   @override
   void dispose() {
@@ -110,6 +110,7 @@ class _BalloonScreenState extends State<BalloonScreen> with TickerProviderStateM
         final breathing = _step == _Step.breathing;
         return KidsStage(
           wiggle: _ritual.wiggle,
+          pauser: breathing ? pauser : null,
           title: BalloonScreen.title,
           words: _words(now.inward),
           controlsKey: _step == _Step.done ? 'done ${_ritual.steppedOut}' : _step,
