@@ -370,8 +370,9 @@ class _PageCard extends StatelessWidget {
                       scale: Curves.easeOutBack.transform(pop),
                       alignment: Alignment.topRight,
                       child: SizedBox(
-                        width: 58,
-                        height: 58,
+                        // (the body with its marks needs a little more room)
+                        width: note.body.isEmpty ? 58 : 76,
+                        height: note.body.isEmpty ? 58 : 76,
                         child: NoteCorner(beastie: beastie, note: note, still: true),
                       ),
                     ),

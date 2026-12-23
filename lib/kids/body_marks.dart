@@ -51,7 +51,9 @@ class BodyMark {
 /// Paints [marks] on the body ([body] = its outline in body pixels): lines
 /// and stains kept inside it, "everywhere" a wash over all of it, "not in my
 /// body" a soft blot beside it. In body pixels (the caller scales).
-void paintBodyMarks(Canvas canvas, Path body, List<BodyMark> marks) {
+/// [least] is the smallest a line or stain may be drawn (body pixels): a
+/// thumbnail (My book's page corner) draws them big enough to read.
+void paintBodyMarks(Canvas canvas, Path body, List<BodyMark> marks, {double least = 0}) {
   if (marks.isEmpty) return;
   for (final (i, m) in marks.where((m) => m.kind == MarkKind.outside).indexed) {
     // (several: one under another)
@@ -72,27 +74,31 @@ void paintBodyMarks(Canvas canvas, Path body, List<BodyMark> marks) {
       case MarkKind.stain:
         if (m.points.isEmpty) continue;
         final c = m.points.first;
-        final strength = ((m.radius - BodyMark.stainFrom) / (BodyMark.stainTo - BodyMark.stainFrom)).clamp(0.0, 1.0);
+        // (a thumbnail: as strong as the strongest, or it reads as nothing)
+        final strength = least > 0
+            ? 1.0
+            : ((m.radius - BodyMark.stainFrom) / (BodyMark.stainTo - BodyMark.stainFrom)).clamp(0.0, 1.0);
+        final radius = math.max(m.radius, least * 1.4);
         canvas.drawCircle(
             c,
-            m.radius,
+            radius,
             Paint()
               ..shader = RadialGradient(colors: [
                 m.colour.withValues(alpha: 0.55 + 0.4 * strength),
                 m.colour.withValues(alpha: 0.35 + 0.3 * strength),
                 m.colour.withValues(alpha: 0),
               ], stops: const [0, 0.6, 1])
-                  .createShader(Rect.fromCircle(center: c, radius: m.radius)));
+                  .createShader(Rect.fromCircle(center: c, radius: radius)));
       case MarkKind.line:
         if (m.points.isEmpty) continue;
         final pen = Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 16
+          ..strokeWidth = math.max(16, least)
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round
           ..color = m.colour;
         if (m.points.length == 1) {
-          canvas.drawCircle(m.points.first, 8, Paint()..color = m.colour);
+          canvas.drawCircle(m.points.first, math.max(8, least / 2), Paint()..color = m.colour);
           continue;
         }
         final path = Path()..moveTo(m.points.first.dx, m.points.first.dy);

@@ -186,7 +186,9 @@ class ChildBodyPainter extends CustomPainter {
     final pts = ChildBody.points(pose);
     final body = ChildBody.outline(pts);
     // paper-white, rounded by a soft shade inside its edge (as the head)
-    canvas.drawPath(body, Paint()..color = Colors.white);
+    // small (a page's corner): a faint fill, so it doesn't vanish on white
+    final small = box.height < 220;
+    canvas.drawPath(body, Paint()..color = small ? const Color(0xFFEDE8F5) : Colors.white);
     canvas.save();
     canvas.clipPath(body);
     canvas.drawPath(
@@ -256,7 +258,8 @@ class ChildBodyPainter extends CustomPainter {
             ..color = HSLColor.fromColor(colour).withLightness(0.45).toColor().withValues(alpha: 0.5 * l.strength * math.min(1, l.reveal * 1.5)));
       canvas.restore();
     }
-    paintBodyMarks(canvas, body, marks);
+    // (marks at least ~4 px across on screen, whatever the size)
+    paintBodyMarks(canvas, body, marks, least: small ? 4.5 / k : 0);
     if (scrunch > 0.01) _face(canvas);
     _fists(canvas, pose['fists'] ?? 0);
     // the line
@@ -264,7 +267,7 @@ class ChildBodyPainter extends CustomPainter {
         body,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = math.max(2.2, 1.6 / k)
+          ..strokeWidth = math.max(2.2, (small ? 1.3 : 1.6) / k)
           ..strokeJoin = StrokeJoin.round
           ..color = KidsColours.soft);
     canvas.restore();

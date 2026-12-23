@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindart_flutter/kids/kids_voice.dart';
 import 'package:mindart_flutter/config/flavor.dart';
@@ -140,5 +141,49 @@ void main() {
     expect(notes[2]!.body.map((m) => m.kind), [MarkKind.stain, MarkKind.everywhere]);
     expect(notes[2]!.body.first.radius, 50);
     expect(notes[2]!.body.first.points.single, const Offset(300, 400));
+  });
+
+  testWidgets("My book's corner: a page's body marks show in colour at thumbnail size", (tester) async {
+    Flavor.debugOverride = AppFlavor.kids;
+    const sly = Beastie('sly', 'Sly', Color(0xFF3F8C7A), Size(800, 1040), mouth: Offset(400, 300));
+    final key = GlobalKey();
+    const green = Color(0xFF3DDC84);
+    final note = KidsPageNote('sly', Feeling.happy, const [], [
+      BodyMark(MarkKind.stain, green, [const Offset(300, 330)], 30),
+      BodyMark(MarkKind.line, const Color(0xFFFF4D4D), [const Offset(270, 420), const Offset(330, 430)]),
+    ]);
+    await tester.pumpWidget(MaterialApp(
+      home: Center(
+        child: RepaintBoundary(
+          key: key,
+          child: const SizedBox(width: 76, height: 76, child: ColoredBox(color: Colors.white)),
+        ),
+      ),
+    ));
+    await tester.pumpWidget(MaterialApp(
+      home: Center(
+        child: RepaintBoundary(
+          key: key,
+          child: SizedBox(width: 76, height: 76, child: ColoredBox(color: Colors.white, child: NoteCorner(beastie: sly, note: note, still: true))),
+        ),
+      ),
+    ));
+    await tester.pump();
+    final bytes = (await tester.runAsync(() async {
+      final img = await (key.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage();
+      return (await img.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+    }))!;
+    var green_ = 0, red = 0, fill = 0;
+    for (var i = 0; i < bytes.lengthInBytes; i += 4) {
+      final r = bytes.getUint8(i), g = bytes.getUint8(i + 1), b = bytes.getUint8(i + 2);
+      if (g - r > 50 && g > 150) green_++;
+      if (r - g > 60 && r > 180) red++;
+      if (r == 0xED && g == 0xE8 && b == 0xF5) fill++;
+    }
+    expect(green_, greaterThan(15), reason: 'the stain shows');
+    expect(red, greaterThan(6), reason: 'the line shows');
+    expect(fill, greaterThan(100), reason: 'a faint fill: the body does not vanish on white');
+    await tester.pumpWidget(const SizedBox());
+    await settleFonts(tester);
   });
 }
