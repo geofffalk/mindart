@@ -44,9 +44,9 @@ Explore - Inner Helper
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 > 9 locating
-  words: Touch the place in your body where you feel its support. | Step 9 of 17
+  words: Hold: its size | Slide: its colour | Touch the place in your body where you feel its support. | Step 9 of 17
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
-  icons: prev,pause,next,close
+  icons: iconf453,iconf01fc,prev,pause,next,close
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
   (held on the figure) now 10
@@ -156,9 +156,9 @@ Explore - Inner Helper
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour true keepsSphere true sphereColours [#ff3d7bff #ff81a9ff #ffe2ebff] onSphere fn sphere Vec3(299.196, 395.470, 0.000) r 0.085 marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 < 9 locating
-  words: Touch the place in your body where you feel its support. | Step 9 of 17
+  words: Hold: its size | Slide: its colour | Touch the place in your body where you feel its support. | Step 9 of 17
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
-  icons: prev,pause,next,close
+  icons: iconf453,iconf01fc,prev,pause,next,close
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 < 8 scanning
@@ -246,9 +246,9 @@ Explore - Inner Helper
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 >> 9 locating
-  words: Touch the place in your body where you feel its support. | Step 9 of 17
+  words: Hold: its size | Slide: its colour | Touch the place in your body where you feel its support. | Step 9 of 17
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
-  icons: prev,pause,next,close
+  icons: iconf453,iconf01fc,prev,pause,next,close
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 >> 10 focusing

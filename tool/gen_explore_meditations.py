@@ -160,12 +160,12 @@ def future_self(coming=False):
 
 def thanks(appear=False):
     # (review #22: a light on the ground beside the seed, not a star lost in a corner)
-    return {'at': [0.4, 0.665], 'size': [0, 0.022] if appear else 0.022, 'seconds': 5, 'colours': WALKER,
+    return {'at': [0.4, 0.665], 'size': [0, 0.012] if appear else 0.012, 'seconds': 5, 'colours': WALKER,
             'style': 'star'}
 
 
 def seed_light(appear=False):
-    return {'at': [0.5, 0.66], 'size': [0, 0.04] if appear else 0.04, 'seconds': 6, 'colours': SEEDC}
+    return {'at': [0.5, 0.66], 'size': [0, 0.055] if appear else 0.055, 'seconds': 6, 'colours': SEEDC}
 
 
 def shoot(grow=None):
@@ -230,7 +230,7 @@ MEDITATIONS = {
         ('opening', 'When the space feels clear, ask: "Apart from all these, can I feel all right?"', 25),
         ('scanning', 'Notice where in your body that all-right feeling is.', 25),
         ('locating', 'Touch the place where you feel it.', 22),
-        ('focusing', 'Let it spread a little. Notice its colour, its warmth, its texture.', 30),
+        ('focusing', 'Let it spread a little. Notice its colour, its warmth, its texture.', 30, {'look': {'orb': {'grow': 1.35}}}),
         ('focusing', 'Now draw the place that feels all right, as an image, colour or words.', 15),
         (*BEGIN, 1, 'All right'),
         ('opening', "Look at what you set aside. Is there one you'd like to take back now, or leave for later?", 30),
@@ -248,7 +248,8 @@ MEDITATIONS = {
         ('focusing', 'If that ease had a colour, what would it be?', 18),
         ('locating', 'Touch the place in your body where you feel that ease most. Slide your finger to give it that colour.', 30),
         ('focusing', 'Is it soft or firm, warm or cool, still or flowing?', 25),
-        ('focusing', 'Breathe into it and let it grow a little, as far as feels comfortable.', 30),
+        ('focusing', 'Breathe into it and let it grow a little, as far as feels comfortable.', 30,
+         {'look': {'orb': {'grow': 1.3, 'pulse': 'breath'}}}),
         ('focusing', 'Is there a word or a small gesture that could bring this feeling back?', 25),
         ('focusing', 'Now draw your calm place, or the feeling of it, as an image, colour or words.', 15),
         (*BEGIN, 1, 'Calm place'),
@@ -288,7 +289,7 @@ MEDITATIONS = {
         ('breathing', 'Breathe in as the light grows, and out a little longer as it fades.', 30),
         ('scanning', 'Feel the breath moving in your body.', 25),
         ('locating', 'Touch the place where you feel your breath most clearly.', 22),
-        ('focusing', 'Rest your attention there. Feel it rise and fall.', 30),
+        ('focusing', 'Rest your attention there. Feel it rise and fall.', 30, {'look': {'orb': {'pulse': 'breath'}}}),
         ('focusing', 'Notice its rhythm, its temperature, its texture.', 30),
         ('focusing', 'With each out-breath, let your body soften a little.', 40),
         ('focusing', 'Now draw how you feel now.', 15),
@@ -353,7 +354,8 @@ MEDITATIONS = {
         ('locating', 'Touch the place in your body where you feel it most.', 22),
         ('focusing', "Now let it be here. You don't need to like it or change it. Just let it stay.", 25),
         ('focusing', 'You might say to yourself, "This can be here for now."', 15),
-        ('focusing', 'Breathe gently around it, as if making a little more room.', 25),
+        ('focusing', 'Breathe gently around it, as if making a little more room.', 25,
+         {'look': {'orb': {'grow': 1.15, 'pulse': 'breath'}}}),
         ('focusing', 'Draw this feeling as it is right now.', 15),
         (*BEGIN, 1, 'Before'),
         ('focusing', 'Look at the feeling with curiosity, as you would at something new.', 20),

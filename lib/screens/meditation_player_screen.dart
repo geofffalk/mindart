@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/services.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 import 'dart:async';
@@ -323,6 +324,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     super.initState();
     // keep the screen on for the whole meditation (including its drawings)
     WakelockPlus.enable();
+    _arrivedToday();
     
     // Load preferences from settings
     _genderPrefix = SettingsService().getGender();
@@ -747,6 +749,26 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   /// session: once only, so going back or on to other steps doesn't repeat it.
   bool _glassArrived = false;
 
+  /// The arrival from a star is a flourish: once a day, not every session
+  /// (review #28, spectacle budget).
+  static const _arrivalKey = 'glass_arrival_day';
+  static String get _today => DateTime.now().toIso8601String().substring(0, 10);
+
+  Future<void> _arrivedToday() async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      if (p.getString(_arrivalKey) == _today && mounted && !_glassArrived) setState(() => _glassArrived = true);
+    } catch (_) {
+      // (no preferences: it arrives as before)
+    }
+  }
+
+  Future<void> _rememberArrival() async {
+    try {
+      (await SharedPreferences.getInstance()).setString(_arrivalKey, _today);
+    } catch (_) {}
+  }
+
   /// The arrival has finished: the body has settled in place.
   bool _glassSettled = false;
 
@@ -864,6 +886,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
         ],
         sphere: _glassSphere,
         sphereRadius: _glassSphereRadius,
+        // the place answers the words: growing, rising and falling (G4)
+        sphereScaleOf: _stepLook.orbGrow == 1 && !_stepLook.orbPulse ? null : _orbScale,
         sphereLevel: _sphereLevel,
         // Balloon: the worry's place fades once it's let go
         sphereVisible: _balloonReleased && _balloonDrawing != null ? 0 : 1,
@@ -946,6 +970,16 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
 
   /// The sphere was grown and let go: the figure turns on with the sphere
   /// in place inside it (no zoom), and the step moves on.
+  /// The chosen place's size now (a step look's orb grow and pulse).
+  double _orbScale() {
+    final l = _stepLook;
+    final d = _meditation?.currentSegment.duration ?? 0;
+    final t = d <= 0 ? 1.0 : Curves.easeInOut.transform((_segmentElapsed / math.min(d, 12)).clamp(0.0, 1.0));
+    var k = 1 + (l.orbGrow - 1) * t;
+    if (l.orbPulse) k *= (_meditation?.look ?? const MeditationLook()).breathScale(_breathCtrl.value) * 0.18 + 0.82;
+    return k;
+  }
+
   void _placedSphere(Vec3 centre, double radius, double frame, Color? colour) {
     HapticFeedback.lightImpact();
     if (_glassSphere != null) {
@@ -1039,7 +1073,10 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
             child: Center(
               child: _GlassArrival(
                 travel: !_glassArrived,
-                onArrived: () => _glassArrived = true,
+                onArrived: () {
+                  _glassArrived = true;
+                  _rememberArrival();
+                },
                 onSettled: () {
                   if (mounted && !_glassSettled) setState(() => _glassSettled = true);
                 },
@@ -1887,8 +1924,21 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   Widget _measuredArea(MeditationSegment segment) => LayoutBuilder(builder: (context, box) {
         _areaSize = Size(box.maxWidth, box.maxHeight);
         final area = Center(child: _buildAnimationArea(segment));
-        if (!_hasBreathGuide) return area;
-        return Stack(children: [Positioned.fill(child: area), Positioned.fill(child: _breathGuide(segment))]);
+        // the gesture, shown (not said: review G2), on the glass figure's
+        // choosing steps
+        final hint = Flavor.isInnerLands && segment.segmentType == SegmentType.locating && _glassChoosing && _glassSphere == null;
+        if (!_hasBreathGuide && !hint) return area;
+        return Stack(children: [
+          Positioned.fill(child: area),
+          if (_hasBreathGuide) Positioned.fill(child: _breathGuide(segment)),
+          if (hint)
+            const Positioned(
+              left: 16,
+              right: 16,
+              bottom: 8,
+              child: IgnorePointer(child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: _LocateHint()))),
+            ),
+        ]);
       });
 
   TextStyle get _wordsStyle => Theme.of(context).textTheme.titleMedium!.copyWith(
@@ -3151,3 +3201,51 @@ class _FeelingsPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _FeelingsPainter old) => !listEquals(old.marks, marks);
 }
+
+/// How to place a feeling on the glass body, shown as a quiet picture under
+/// it (review G2: the gesture manual came out of the words): a finger held
+/// still = how big; sliding = its colour. It fades in, stays a while, fades.
+class _LocateHint extends StatefulWidget {
+  const _LocateHint();
+
+  @override
+  State<_LocateHint> createState() => _LocateHintState();
+}
+
+class _LocateHintState extends State<_LocateHint> with SingleTickerProviderStateMixin {
+  late final AnimationController _t = AnimationController(vsync: this, duration: const Duration(seconds: 14))..forward();
+
+  @override
+  void dispose() {
+    _t.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: _t,
+        builder: (context, _) {
+          final v = _t.value;
+          final a = v < 0.1 ? v / 0.1 : (v > 0.85 ? (1 - v) / 0.15 : 1.0);
+          final style = Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.white.withValues(alpha: 0.85));
+          return Opacity(
+            key: const ValueKey('locate-hint'),
+            opacity: a.clamp(0.0, 1.0),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.28), borderRadius: BorderRadius.circular(18)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.touch_app_outlined, color: Colors.white70, size: 20),
+                const SizedBox(width: 6),
+                Text('Hold: its size', style: style),
+                const SizedBox(width: 14),
+                const Icon(Icons.swap_vert_rounded, color: Colors.white70, size: 20),
+                const SizedBox(width: 4),
+                Text('Slide: its colour', style: style),
+              ]),
+            ),
+          );
+        },
+      );
+}
+

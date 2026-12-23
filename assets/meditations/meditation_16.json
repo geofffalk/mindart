@@ -291,6 +291,12 @@
       },
       "audioLocation": "innerlands/m16_10",
       "duration": 25,
+      "look": {
+        "orb": {
+          "grow": 1.15,
+          "pulse": "breath"
+        }
+      },
       "advance": "tap"
     },
     {

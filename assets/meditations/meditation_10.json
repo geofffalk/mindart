@@ -402,6 +402,11 @@
       },
       "audioLocation": "innerlands/m10_15",
       "duration": 30,
+      "look": {
+        "orb": {
+          "grow": 1.35
+        }
+      },
       "advance": "tap"
     },
     {

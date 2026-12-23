@@ -122,6 +122,9 @@ class GlassFigure extends StatefulWidget {
   /// being rebuilt between steps). Overrides one grown here.
   final Vec3? sphere;
   final double? sphereRadius;
+  /// The chosen sphere's size this frame, as a multiple (a step's words:
+  /// "let it grow", "feel it rise and fall"; review G4). Null: as chosen.
+  final double Function()? sphereScaleOf;
 
   /// The turn the user chose the sphere at (frames): the figure stays there.
   final double? sphereFrame;
@@ -204,6 +207,7 @@ class GlassFigure extends StatefulWidget {
         keepsSphere = s.keepsSphere,
         sphere = s.sphere,
         sphereRadius = s.sphereRadius,
+        sphereScaleOf = s.sphereScaleOf,
         sphereVisible = s.sphereVisible,
         sphereLevel = s.sphereLevel,
         marks = s.marks,
@@ -243,6 +247,7 @@ class GlassFigure extends StatefulWidget {
     this.onSphere,
     this.sphere,
     this.sphereRadius,
+    this.sphereScaleOf,
     this.sphereFrame,
     this.focus = false,
     this.frameSize = const Size(600, 1100),
@@ -752,7 +757,9 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
               frameHeight: widget.frameSize.height,
               crop: widget.crop,
               sphere: sp,
-              sphereRadius: widget.sphere != null && !_growing ? (widget.sphereRadius ?? _radius) : _radius,
+              sphereRadius: widget.sphere != null && !_growing
+                  ? (widget.sphereRadius ?? _radius) * (widget.sphereScaleOf?.call() ?? 1)
+                  : _radius,
               sphereColor: widget.sphereColor,
               breath: breath,
               roots: roots,

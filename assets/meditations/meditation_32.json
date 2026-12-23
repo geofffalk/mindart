@@ -149,7 +149,7 @@
             ],
             "size": [
               0,
-              0.022
+              0.012
             ],
             "seconds": 5,
             "colours": [
@@ -193,7 +193,7 @@
               0.4,
               0.665
             ],
-            "size": 0.022,
+            "size": 0.012,
             "seconds": 5,
             "colours": [
               "#FFFFFF",
@@ -236,7 +236,7 @@
               0.4,
               0.665
             ],
-            "size": 0.022,
+            "size": 0.012,
             "seconds": 5,
             "colours": [
               "#FFFFFF",
@@ -279,7 +279,7 @@
               0.4,
               0.665
             ],
-            "size": 0.022,
+            "size": 0.012,
             "seconds": 5,
             "colours": [
               "#FFFFFF",
@@ -295,7 +295,7 @@
             ],
             "size": [
               0,
-              0.04
+              0.055
             ],
             "seconds": 6,
             "colours": [
@@ -338,7 +338,7 @@
               0.4,
               0.665
             ],
-            "size": 0.022,
+            "size": 0.012,
             "seconds": 5,
             "colours": [
               "#FFFFFF",
@@ -352,7 +352,7 @@
               0.5,
               0.66
             ],
-            "size": 0.04,
+            "size": 0.055,
             "seconds": 6,
             "colours": [
               "#9CFFB0",
@@ -462,7 +462,7 @@
               0.4,
               0.665
             ],
-            "size": 0.022,
+            "size": 0.012,
             "seconds": 5,
             "colours": [
               "#FFFFFF",
@@ -476,7 +476,7 @@
               0.5,
               0.66
             ],
-            "size": 0.04,
+            "size": 0.055,
             "seconds": 6,
             "colours": [
               "#9CFFB0",
@@ -605,7 +605,7 @@
               0.4,
               0.665
             ],
-            "size": 0.022,
+            "size": 0.012,
             "seconds": 5,
             "colours": [
               "#FFFFFF",
@@ -619,7 +619,7 @@
               0.5,
               0.66
             ],
-            "size": 0.04,
+            "size": 0.055,
             "seconds": 6,
             "colours": [
               "#9CFFB0",
@@ -727,7 +727,7 @@
               0.4,
               0.665
             ],
-            "size": 0.022,
+            "size": 0.012,
             "seconds": 5,
             "colours": [
               "#FFFFFF",
@@ -741,7 +741,7 @@
               0.5,
               0.66
             ],
-            "size": 0.04,
+            "size": 0.055,
             "seconds": 6,
             "colours": [
               "#9CFFB0",

@@ -278,7 +278,12 @@
         ]
       },
       "audioLocation": "innerlands/m13_10",
-      "duration": 30
+      "duration": 30,
+      "look": {
+        "orb": {
+          "pulse": "breath"
+        }
+      }
     },
     {
       "title": "",

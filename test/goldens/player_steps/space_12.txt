@@ -28,49 +28,49 @@ Explore - Body Map
   icons: prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground false groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
 > 7 locating
-  words: Calm. Where do you feel calm, if anywhere? | Step 7 of 17
+  words: Hold: its size | Slide: its colour | Calm. Where do you feel calm, if anywhere? | Step 7 of 17
   shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
-  icons: prev,pause,next,close
+  icons: iconf453,iconf01fc,prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ff6fb7ff #ffa1d0ff #ffe9f4ff] keepsSphere false marks 0 onSphere fn cyclesColour false turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
   (held on the figure) now 8
-  words: Discomfort. Where do you feel any discomfort? | Step 8 of 17
+  words: Hold: its size | Slide: its colour | Discomfort. Where do you feel any discomfort? | Step 8 of 17
   shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
-  icons: prev,pause,next,close
+  icons: iconf453,iconf01fc,prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ffd7263d #ffe57281 #fff9dee2] keepsSphere false marks 1 onSphere fn cyclesColour false turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
 > 8 locating
-  words: Discomfort. Where do you feel any discomfort? | Step 8 of 17
+  words: Hold: its size | Slide: its colour | Discomfort. Where do you feel any discomfort? | Step 8 of 17
   shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
-  icons: prev,pause,next,close
+  icons: iconf453,iconf01fc,prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ffd7263d #ffe57281 #fff9dee2] keepsSphere false marks 1 onSphere fn cyclesColour false turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
   (held on the figure) now 9
-  words: Excitement. Where do you feel excitement or energy? | Step 9 of 17
+  words: Hold: its size | Slide: its colour | Excitement. Where do you feel excitement or energy? | Step 9 of 17
   shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
-  icons: prev,pause,next,close
+  icons: iconf453,iconf01fc,prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ffffb627 #ffffd073 #fffff4df] keepsSphere false marks 2 onSphere fn cyclesColour false turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
 > 9 locating
-  words: Excitement. Where do you feel excitement or energy? | Step 9 of 17
+  words: Hold: its size | Slide: its colour | Excitement. Where do you feel excitement or energy? | Step 9 of 17
   shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
-  icons: prev,pause,next,close
+  icons: iconf453,iconf01fc,prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ffffb627 #ffffd073 #fffff4df] keepsSphere false marks 2 onSphere fn cyclesColour false turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
   (held on the figure) now 10
-  words: Sadness. Where do you feel any sadness? | Step 10 of 17
+  words: Hold: its size | Slide: its colour | Sadness. Where do you feel any sadness? | Step 10 of 17
   shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
-  icons: prev,pause,next,close
+  icons: iconf453,iconf01fc,prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ff8e6cff #ffb69fff #ffeee9ff] keepsSphere false marks 3 onSphere fn cyclesColour false turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
 > 10 locating
-  words: Sadness. Where do you feel any sadness? | Step 10 of 17
+  words: Hold: its size | Slide: its colour | Sadness. Where do you feel any sadness? | Step 10 of 17
   shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
-  icons: prev,pause,next,close
+  icons: iconf453,iconf01fc,prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ff8e6cff #ffb69fff #ffeee9ff] keepsSphere false marks 3 onSphere fn cyclesColour false turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
   (held on the figure) now 11
-  words: Tension. Where do you feel tension or holding? | Step 11 of 17
+  words: Hold: its size | Slide: its colour | Tension. Where do you feel tension or holding? | Step 11 of 17
   shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
-  icons: prev,pause,next,close
+  icons: iconf453,iconf01fc,prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ffff7a1a #ffffa96a #ffffebdd] keepsSphere false marks 4 onSphere fn cyclesColour false turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
 > 11 locating
-  words: Tension. Where do you feel tension or holding? | Step 11 of 17
+  words: Hold: its size | Slide: its colour | Tension. Where do you feel tension or holding? | Step 11 of 17
   shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
-  icons: prev,pause,next,close
+  icons: iconf453,iconf01fc,prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ffff7a1a #ffffa96a #ffffebdd] keepsSphere false marks 4 onSphere fn cyclesColour false turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
   (held on the figure) now 12
   words: Look at the map of your feelings. Notice where they are, and where there is space. | Step 12 of 17
@@ -142,29 +142,29 @@ Explore - Body Map
   icons: prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 5 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
 < 11 locating
-  words: Tension. Where do you feel tension or holding? | Step 11 of 17
+  words: Hold: its size | Slide: its colour | Tension. Where do you feel tension or holding? | Step 11 of 17
   shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
-  icons: prev,pause,next,close
+  icons: iconf453,iconf01fc,prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ffff7a1a #ffffa96a #ffffebdd] keepsSphere false marks 4 onSphere fn cyclesColour false turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
 < 10 locating
-  words: Sadness. Where do you feel any sadness? | Step 10 of 17
+  words: Hold: its size | Slide: its colour | Sadness. Where do you feel any sadness? | Step 10 of 17
   shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
-  icons: prev,pause,next,close
+  icons: iconf453,iconf01fc,prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ff8e6cff #ffb69fff #ffeee9ff] keepsSphere false marks 3 onSphere fn cyclesColour false turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
 < 9 locating
-  words: Excitement. Where do you feel excitement or energy? | Step 9 of 17
+  words: Hold: its size | Slide: its colour | Excitement. Where do you feel excitement or energy? | Step 9 of 17
   shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
-  icons: prev,pause,next,close
+  icons: iconf453,iconf01fc,prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ffffb627 #ffffd073 #fffff4df] keepsSphere false marks 2 onSphere fn cyclesColour false turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
 < 8 locating
-  words: Discomfort. Where do you feel any discomfort? | Step 8 of 17
+  words: Hold: its size | Slide: its colour | Discomfort. Where do you feel any discomfort? | Step 8 of 17
   shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
-  icons: prev,pause,next,close
+  icons: iconf453,iconf01fc,prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ffd7263d #ffe57281 #fff9dee2] keepsSphere false marks 1 onSphere fn cyclesColour false turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
 < 7 locating
-  words: Calm. Where do you feel calm, if anywhere? | Step 7 of 17
+  words: Hold: its size | Slide: its colour | Calm. Where do you feel calm, if anywhere? | Step 7 of 17
   shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
-  icons: prev,pause,next,close
+  icons: iconf453,iconf01fc,prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ff6fb7ff #ffa1d0ff #ffe9f4ff] keepsSphere false marks 0 onSphere fn cyclesColour false turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
 < 6 scanning
   words: We'll look for a few of them in turn. Hold your finger where you feel each one. If one isn't there today, skip ahead. | Step 6 of 17
@@ -219,29 +219,29 @@ Explore - Body Map
   icons: prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
 >> 7 locating
-  words: Calm. Where do you feel calm, if anywhere? | Step 7 of 17
+  words: Hold: its size | Slide: its colour | Calm. Where do you feel calm, if anywhere? | Step 7 of 17
   shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
-  icons: prev,pause,next,close
+  icons: iconf453,iconf01fc,prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ff6fb7ff #ffa1d0ff #ffe9f4ff] keepsSphere false marks 0 onSphere fn cyclesColour false turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
 >> 8 locating
-  words: Discomfort. Where do you feel any discomfort? | Step 8 of 17
+  words: Hold: its size | Slide: its colour | Discomfort. Where do you feel any discomfort? | Step 8 of 17
   shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
-  icons: prev,pause,next,close
+  icons: iconf453,iconf01fc,prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ffd7263d #ffe57281 #fff9dee2] keepsSphere false marks 0 onSphere fn cyclesColour false turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
 >> 9 locating
-  words: Excitement. Where do you feel excitement or energy? | Step 9 of 17
+  words: Hold: its size | Slide: its colour | Excitement. Where do you feel excitement or energy? | Step 9 of 17
   shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
-  icons: prev,pause,next,close
+  icons: iconf453,iconf01fc,prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ffffb627 #ffffd073 #fffff4df] keepsSphere false marks 0 onSphere fn cyclesColour false turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
 >> 10 locating
-  words: Sadness. Where do you feel any sadness? | Step 10 of 17
+  words: Hold: its size | Slide: its colour | Sadness. Where do you feel any sadness? | Step 10 of 17
   shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
-  icons: prev,pause,next,close
+  icons: iconf453,iconf01fc,prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ff8e6cff #ffb69fff #ffeee9ff] keepsSphere false marks 0 onSphere fn cyclesColour false turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
 >> 11 locating
-  words: Tension. Where do you feel tension or holding? | Step 11 of 17
+  words: Hold: its size | Slide: its colour | Tension. Where do you feel tension or holding? | Step 11 of 17
   shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
-  icons: prev,pause,next,close
+  icons: iconf453,iconf01fc,prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ffff7a1a #ffffa96a #ffffebdd] keepsSphere false marks 0 onSphere fn cyclesColour false turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
 >> 12 focusing
   words: Look at the map of your feelings. Notice where they are, and where there is space. | Step 12 of 17

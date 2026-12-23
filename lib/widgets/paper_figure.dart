@@ -49,6 +49,7 @@ class PaperFigure extends StatefulWidget {
   final void Function(Vec3 at, double radius, double frame, Color? colour)? onSphere;
   final Vec3? sphere;
   final double? sphereRadius;
+  final double Function()? sphereScaleOf;
   final List<GlassMark> marks;
   final ValueNotifier<double?>? sphereLevel;
   /// The chosen place's wash (0 = gone: Balloon's worry, once let go, fades).
@@ -123,6 +124,7 @@ class PaperFigure extends StatefulWidget {
         keepsSphere = s.keepsSphere,
         sphere = s.sphere,
         sphereRadius = s.sphereRadius,
+        sphereScaleOf = s.sphereScaleOf,
         sphereVisible = s.sphereVisible,
         sphereLevel = s.sphereLevel,
         marks = s.marks,
@@ -150,6 +152,7 @@ class PaperFigure extends StatefulWidget {
     this.onSphere,
     this.sphere,
     this.sphereRadius,
+    this.sphereScaleOf,
     this.marks = const [],
     this.sphereLevel,
     this.sphereVisible = 1,
@@ -449,7 +452,7 @@ class _PaperFigureState extends State<PaperFigure> with TickerProviderStateMixin
     if (_growing && _held != null) {
       pool(_held!, _radius, _heldColour);
     } else if (widget.sphere != null && widget.sphereVisible > 0) {
-      pool(Offset(widget.sphere!.x, widget.sphere!.y), widget.sphereRadius ?? 0.1,
+      pool(Offset(widget.sphere!.x, widget.sphere!.y), (widget.sphereRadius ?? 0.1) * (widget.sphereScaleOf?.call() ?? 1),
           (widget.sphereColours ?? widget.orb.colours).first);
     }
     return Listener(

@@ -33,6 +33,8 @@ class FigureScene {
   final bool keepsSphere;
   final Vec3? sphere;
   final double? sphereRadius;
+  /// The chosen place's size this frame, as a multiple (see GlassFigure).
+  final double Function()? sphereScaleOf;
   /// How visible the chosen place is (Balloon: gone once let go).
   final double sphereVisible;
   /// The chosen place's height on the figure, for drawings beside it.
@@ -61,6 +63,7 @@ class FigureScene {
     this.keepsSphere = true,
     this.sphere,
     this.sphereRadius,
+    this.sphereScaleOf,
     this.sphereVisible = 1,
     this.sphereLevel,
     this.marks = const [],

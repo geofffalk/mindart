@@ -467,6 +467,12 @@ class StepLook {
   /// Seconds into the step before it starts rising (the body arriving).
   final double riseDelay;
   final List<PlacedOrb> orbs;
+  /// The chosen place, answering the step's words (review G4): growing to
+  /// [orbGrow] times its size over the step ("let it grow"), and with
+  /// [orbPulse] rising and falling with the breathing guide ("feel it rise
+  /// and fall"). Step look "orb": {"grow": 1.3, "pulse": "breath"}.
+  final double orbGrow;
+  final bool orbPulse;
   /// The horizon scene's lights and paths (figure 'horizon').
   final List<SceneLight> lights;
   final List<ScenePath> paths;
@@ -486,6 +492,8 @@ class StepLook {
     this.riseSeconds,
     this.riseDelay = 0,
     this.orbs = const [],
+    this.orbGrow = 1,
+    this.orbPulse = false,
     this.lights = const [],
     this.paths = const [],
     this.drawings,
@@ -507,6 +515,8 @@ class StepLook {
       riseSeconds: _num((v['rise'] as Map?)?['seconds']),
       riseDelay: _num((v['rise'] as Map?)?['delay']) ?? 0,
       orbs: [for (final o in (v['orbs'] as List?) ?? const []) PlacedOrb.fromJson(o as Map)],
+      orbGrow: v['orb'] is Map ? _num((v['orb'] as Map)['grow']) ?? 1 : 1,
+      orbPulse: v['orb'] is Map && (v['orb'] as Map)['pulse'] == 'breath',
       lights: [for (final o in (v['lights'] as List?) ?? const []) SceneLight.fromJson(o as Map)],
       paths: [for (final o in (v['paths'] as List?) ?? const []) ScenePath.fromJson(o as Map)],
       drawings: v['drawings'] as String?,

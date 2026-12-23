@@ -83,4 +83,12 @@ void main() {
     expect(longOut.breathScale(0.4), closeTo(1.4, 1e-9), reason: 'full at 4 of 10 s');
     expect(longOut.breathScale(0.7), closeTo(1.0, 1e-9), reason: 'half way out at 7 s');
   });
+
+  test('a step can make the chosen place answer its words: grow, and rise and fall with the breath (G4)', () {
+    final l = StepLook.fromJson({'orb': {'grow': 1.3, 'pulse': 'breath'}});
+    expect(l.orbGrow, 1.3);
+    expect(l.orbPulse, isTrue);
+    expect(StepLook.fromJson({}).orbGrow, 1);
+    expect(StepLook.fromJson({}).orbPulse, isFalse);
+  });
 }

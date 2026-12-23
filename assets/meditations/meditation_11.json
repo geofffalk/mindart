@@ -311,6 +311,12 @@
       },
       "audioLocation": "innerlands/m11_11",
       "duration": 30,
+      "look": {
+        "orb": {
+          "grow": 1.3,
+          "pulse": "breath"
+        }
+      },
       "advance": "tap"
     },
     {
