@@ -189,7 +189,7 @@ void main() {
       await tester.scrollUntilVisible(find.text(heading), 300, scrollable: find.byType(Scrollable).first);
       expect(find.text(heading), findsOneWidget);
     }
-    for (final label in ['Situations', 'Emotions', 'Discomfort', 'Felt Sense', 'Turning Toward']) {
+    for (final label in ['Situations', 'Emotions', 'Discomfort', 'Inner Listening', 'Turning Toward']) {
       await tester.scrollUntilVisible(find.text(label), 300, scrollable: find.byType(Scrollable).first);
       expect(find.text(label), findsOneWidget);
     }

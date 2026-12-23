@@ -68,10 +68,6 @@
       ],
       "options": [
         {
-          "meditation": 9,
-          "label": "Felt Sense"
-        },
-        {
           "meditation": 10,
           "label": "Clearing a Space"
         },
@@ -118,14 +114,6 @@
         {
           "meditation": 21,
           "label": "Roots"
-        },
-        {
-          "meditation": 22,
-          "label": "Moons"
-        },
-        {
-          "meditation": 23,
-          "label": "The Bridge"
         },
         {
           "meditation": 24,

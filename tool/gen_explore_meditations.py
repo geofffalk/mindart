@@ -927,6 +927,16 @@ def main():
     write_index()
 
 
+# Merged into another and no longer offered (review, 23 Dec 2026: 24 -> 21):
+# Felt Sense into Inner Listening (both Focusing; 15 is the better script),
+# Moons into Clearing a Space (both "set it at a distance"; 10 is the real
+# technique), The Bridge into Wish and the Way (both here -> there -> the
+# way). Their ids are in saved sessions: NEVER renumber or reuse them; they
+# stay in the index's meditation list and their JSON stays, so old Journal
+# entries still open; only the groups leave them out.
+MERGED = {9: 15, 22: 10, 23: 28}
+
+
 def group_of(mid):
     """The Meditate group a meditation is offered in."""
     return 'Envision' if mid in ENVISION_IDS else 'Explore'
@@ -953,7 +963,7 @@ def write_index():
             group = {'title': name, 'icon': GROUP_ICONS[name], 'apps': ['innerlands'], 'options': []}
             index['groups'].append(group)
         group['options'] = [{'meditation': mid, 'label': title}
-                            for mid, (title, _) in MEDITATIONS.items() if group_of(mid) == name]
+                            for mid, (title, _) in MEDITATIONS.items() if group_of(mid) == name and mid not in MERGED]
         group['plus'] = True  # part of Inner Lands Plus (lib/config/plus_access.dart)
     with open(path, 'w') as f:
         json.dump(index, f, indent=2, ensure_ascii=False)
