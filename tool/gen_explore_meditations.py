@@ -101,13 +101,16 @@ def scene(*lights, paths=()):
 
 
 def wish(appear=False, grow=False, big=False):
-    size = [0, 0.035] if appear else ([0.035, 0.06] if grow else (0.06 if big else 0.035))
+    # (review #14: the wish is the brightest thing on the horizon)
+    size = [0, 0.06] if appear else ([0.06, 0.1] if grow else (0.1 if big else 0.06))
     return {'at': [0.62, 0.57], 'size': size, 'seconds': 10 if grow else 6, 'colours': WISH}
 
 
 def obstacle(appear=False):
-    return {'at': [0.42, 0.47], 'size': [0, 0.05] if appear else 0.05, 'seconds': 6, 'colours': DIM_MOON,
-            'style': 'moon'}
+    # the obstacle is INNER (WOOP): fog rising on the near part of the path,
+    # on the person's own side, smaller and dimmer than the wish (review #14;
+    # it was a bold moon in the sky the path didn't pass)
+    return {'at': [0.43, 0.9], 'size': [0, 0.065] if appear else 0.065, 'seconds': 8, 'colours': DIM_MOON}
 
 
 def way(grow=None):
@@ -145,7 +148,8 @@ def walker(at, to=None):
 
 def setback(appear=False, leave=False):
     size = [0, 0.03] if appear else ([0.03, 0] if leave else 0.03)
-    return {'at': [0.6, 0.68], 'size': size, 'seconds': 6, 'colours': DIM_MOON, 'style': 'moon'}
+    # (review #14: on the road itself, just ahead of where the walker pauses)
+    return {'at': [0.5, 0.74], 'size': size, 'seconds': 6, 'colours': DIM_MOON, 'style': 'moon'}
 
 
 def future_self(coming=False):
@@ -155,12 +159,13 @@ def future_self(coming=False):
 
 
 def thanks(appear=False):
-    return {'at': [0.24, 0.3], 'size': [0, 0.014] if appear else 0.014, 'seconds': 5, 'colours': WALKER,
+    # (review #22: a light on the ground beside the seed, not a star lost in a corner)
+    return {'at': [0.4, 0.665], 'size': [0, 0.022] if appear else 0.022, 'seconds': 5, 'colours': WALKER,
             'style': 'star'}
 
 
 def seed_light(appear=False):
-    return {'at': [0.5, 0.66], 'size': [0, 0.022] if appear else 0.022, 'seconds': 6, 'colours': SEEDC}
+    return {'at': [0.5, 0.66], 'size': [0, 0.04] if appear else 0.04, 'seconds': 6, 'colours': SEEDC}
 
 
 def shoot(grow=None):
@@ -707,7 +712,8 @@ MEDITATIONS = {
     32: ('Intention Seed', [
         *SETTLE,
         SAFE,
-        ('scanning', 'Bring to mind something you are grateful for today, however small.', 30, scene(thanks(appear=True))),
+        ('scanning', 'Bring to mind something you are grateful for today, however small. Let it be a light on the ground.', 30,
+         scene(thanks(appear=True))),
         ('focusing', 'Let yourself feel it for a moment.', 25, scene(thanks())),
         ('scanning', 'Now choose a value you want to live by today: courage, patience, kindness, honesty, or another.', 30,
          scene(thanks())),

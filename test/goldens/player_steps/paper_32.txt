@@ -13,7 +13,7 @@ Envision - Intention Seed
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 > 4 scanning
-  words: Bring to mind something you are grateful for today, however small. | Step 4 of 12
+  words: Bring to mind something you are grateful for today, however small. Let it be a light on the ground. | Step 4 of 12
   shows: HorizonScene,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
@@ -98,7 +98,7 @@ Envision - Intention Seed
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
 < 4 scanning
-  words: Bring to mind something you are grateful for today, however small. | Step 4 of 12
+  words: Bring to mind something you are grateful for today, however small. Let it be a light on the ground. | Step 4 of 12
   shows: HorizonScene,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
@@ -125,7 +125,7 @@ Envision - Intention Seed
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 >> 4 scanning
-  words: Bring to mind something you are grateful for today, however small. | Step 4 of 12
+  words: Bring to mind something you are grateful for today, however small. Let it be a light on the ground. | Step 4 of 12
   shows: HorizonScene,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}

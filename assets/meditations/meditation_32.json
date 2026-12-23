@@ -120,7 +120,7 @@
     },
     {
       "title": "",
-      "description": "Bring to mind something you are grateful for today, however small.",
+      "description": "Bring to mind something you are grateful for today, however small. Let it be a light on the ground.",
       "id": 1,
       "segmentName": "scanning",
       "drawingIndex": 0,
@@ -144,12 +144,12 @@
         "lights": [
           {
             "at": [
-              0.24,
-              0.3
+              0.4,
+              0.665
             ],
             "size": [
               0,
-              0.014
+              0.022
             ],
             "seconds": 5,
             "colours": [
@@ -190,10 +190,10 @@
         "lights": [
           {
             "at": [
-              0.24,
-              0.3
+              0.4,
+              0.665
             ],
-            "size": 0.014,
+            "size": 0.022,
             "seconds": 5,
             "colours": [
               "#FFFFFF",
@@ -233,10 +233,10 @@
         "lights": [
           {
             "at": [
-              0.24,
-              0.3
+              0.4,
+              0.665
             ],
-            "size": 0.014,
+            "size": 0.022,
             "seconds": 5,
             "colours": [
               "#FFFFFF",
@@ -276,10 +276,10 @@
         "lights": [
           {
             "at": [
-              0.24,
-              0.3
+              0.4,
+              0.665
             ],
-            "size": 0.014,
+            "size": 0.022,
             "seconds": 5,
             "colours": [
               "#FFFFFF",
@@ -295,7 +295,7 @@
             ],
             "size": [
               0,
-              0.022
+              0.04
             ],
             "seconds": 6,
             "colours": [
@@ -335,10 +335,10 @@
         "lights": [
           {
             "at": [
-              0.24,
-              0.3
+              0.4,
+              0.665
             ],
-            "size": 0.014,
+            "size": 0.022,
             "seconds": 5,
             "colours": [
               "#FFFFFF",
@@ -352,7 +352,7 @@
               0.5,
               0.66
             ],
-            "size": 0.022,
+            "size": 0.04,
             "seconds": 6,
             "colours": [
               "#9CFFB0",
@@ -459,10 +459,10 @@
         "lights": [
           {
             "at": [
-              0.24,
-              0.3
+              0.4,
+              0.665
             ],
-            "size": 0.014,
+            "size": 0.022,
             "seconds": 5,
             "colours": [
               "#FFFFFF",
@@ -476,7 +476,7 @@
               0.5,
               0.66
             ],
-            "size": 0.022,
+            "size": 0.04,
             "seconds": 6,
             "colours": [
               "#9CFFB0",
@@ -602,10 +602,10 @@
         "lights": [
           {
             "at": [
-              0.24,
-              0.3
+              0.4,
+              0.665
             ],
-            "size": 0.014,
+            "size": 0.022,
             "seconds": 5,
             "colours": [
               "#FFFFFF",
@@ -619,7 +619,7 @@
               0.5,
               0.66
             ],
-            "size": 0.022,
+            "size": 0.04,
             "seconds": 6,
             "colours": [
               "#9CFFB0",
@@ -724,10 +724,10 @@
         "lights": [
           {
             "at": [
-              0.24,
-              0.3
+              0.4,
+              0.665
             ],
-            "size": 0.014,
+            "size": 0.022,
             "seconds": 5,
             "colours": [
               "#FFFFFF",
@@ -741,7 +741,7 @@
               0.5,
               0.66
             ],
-            "size": 0.022,
+            "size": 0.04,
             "seconds": 6,
             "colours": [
               "#9CFFB0",
