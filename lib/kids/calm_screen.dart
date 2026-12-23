@@ -40,7 +40,7 @@ class _CalmPlaceScreenState extends State<CalmPlaceScreen> with TickerProviderSt
 
 
   /// Slow breaths throughout (the tummy rising and falling).
-  late final AnimationController _breath = AnimationController(vsync: this, duration: const Duration(seconds: 8))
+  late final AnimationController _breath = AnimationController(vsync: this, duration: const Duration(seconds: 10))
     ..repeat();
 
   /// Going into the place: from the edge to its middle, getting smaller as
@@ -134,7 +134,7 @@ class _CalmPlaceScreenState extends State<CalmPlaceScreen> with TickerProviderSt
         // "calm" and "cosy", not "safe": some children have no safe place
         _Step.think => _thinkMore
             ? "If a place doesn't feel nice, you can choose another."
-            : 'Think of a calm, cosy place. It can be real or made up.',
+            : 'Close your eyes if you like, and think of a place where you feel calm.',
         _Step.draw => 'Draw your calm place.',
         _Step.place => 'Drag yourself to your spot. Pinch to change your size.',
         _Step.arrive => 'Now settle in.',
@@ -171,12 +171,40 @@ class _CalmPlaceScreenState extends State<CalmPlaceScreen> with TickerProviderSt
         ),
       );
 
-  /// Before the place is drawn: the child's body, breathing slowly.
-  Widget _alone() => FractionallySizedBox(
-        heightFactor: 0.9,
-        alignment: Alignment.bottomCenter,
-        child: ChildBodyFigure(pose: {'tummyOut': _step == _Step.done ? 0 : _belly * 0.3}),
-      );
+  /// Before the place is drawn (user): the blank sheet it will be drawn on,
+  /// where the drawing will be, gently brightening and dimming at a slow
+  /// breathing pace (4.5 s in, 5.5 s out); still under reduced motion.
+  Widget _alone() {
+    final v = _breath.value;
+    final glow = MediaQuery.disableAnimationsOf(context) || _step == _Step.done
+        ? 0.5
+        : (v < 0.45 ? Curves.easeInOut.transform(v / 0.45) : 1 - Curves.easeInOut.transform((v - 0.45) / 0.55));
+    return Padding(
+      padding: const EdgeInsets.all(6),
+      child: DecoratedBox(
+        key: const ValueKey('calm-sheet'),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          // the drawing paper's own fine grain (as the drawing screen has it)
+          image: DecorationImage(
+            image: const AssetImage('assets/kids/paper/fine.png'),
+            repeat: ImageRepeat.repeat,
+            fit: BoxFit.none,
+            alignment: Alignment.topLeft,
+            scale: MediaQuery.devicePixelRatioOf(context),
+            onError: (e, s) {}, // (not in tests: plain white)
+          ),
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [
+            BoxShadow(color: const Color(0x22302040), blurRadius: 8, offset: const Offset(0, 3)),
+            // the soft breathing light round the sheet
+            BoxShadow(color: const Color(0xFFFFF6DA).withValues(alpha: 0.25 + 0.5 * glow), blurRadius: 18 + 22 * glow, spreadRadius: 2 + 6 * glow),
+          ],
+        ),
+        child: const SizedBox.expand(),
+      ),
+    );
+  }
 
   /// In the place: the drawing filling the stage, and the beastie where the
   /// child put it (dragged with a finger; pinched, or its corner handle

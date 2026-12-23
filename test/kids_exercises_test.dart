@@ -608,7 +608,10 @@ void main() {
       return rec.endRecording().toImage(60, 40);
     }))!;
     await _pumpScreen(tester, CalmPlaceScreen(draw: (_) async => img));
-    expect(find.text('Think of a calm, cosy place. It can be real or made up.'), findsOneWidget);
+    expect(find.text('Close your eyes if you like, and think of a place where you feel calm.'), findsOneWidget);
+    // the blank sheet the place will be drawn on, breathing softly; no figure yet
+    expect(find.byKey(const ValueKey('calm-sheet')), findsOneWidget);
+    expect(find.byType(ChildBodyFigure), findsNothing);
     expect(find.byKey(const ValueKey('pause')), findsOneWidget);
     expect(find.text('Draw it'), findsNothing, reason: 'a moment to think first');
     for (var i = 0; i < 13; i++) {
