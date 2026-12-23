@@ -2,174 +2,172 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import 'beastie.dart';
-import 'beastie_figure.dart';
-import 'kids_ritual.dart';
+import 'child_body.dart';
 import 'kids_widgets.dart';
 
-/// Exercise 6, Squeeze and flop (progressive muscle relaxation for
-/// children). As their beastie, the child squeezes one part of the body
-/// tight, holds it, then lets it flop: hands, shoulders, face, tummy, toes.
-/// The beastie scrunches down and trembles while squeezing, then flops
-/// loose with a bounce and a sigh. No colours, no feelings: just tight,
-/// then loose.
+/// Exercise 6, Squeeze and flop (progressive muscle relaxation for children,
+/// after Koeppen: the lemons and the turtle are in the words only). On the
+/// child's own body (review, 23 Dec 2026), one part at a time: the figure
+/// SHOWS the squeeze gently, at about half strength, over a couple of
+/// seconds (fists close, shoulders rise part way, a mild scrunch; no
+/// straining, no trembling), then goes quiet for the rest of the hold so
+/// attention goes to the child's own body, not the phone. Letting go is the
+/// big moment: the part opens, drops and softens, its light spreading out,
+/// then time to notice how it feels. Hands twice.
 class SqueezeScreen extends StatefulWidget {
-  final Beastie beastie;
-  const SqueezeScreen({super.key, required this.beastie});
+  const SqueezeScreen({super.key});
 
   static const title = 'Squeeze and flop';
   static const exerciseId = 1008;
 
-  /// Each part: what to squeeze, and how to let it go.
-  static const parts = <(String, String)>[
-    ('Squeeze your hands into tight fists.', 'And flop! Let your hands go floppy.'),
-    ('Lift your shoulders right up to your ears.', 'And flop! Let them drop.'),
-    ('Scrunch up your whole face.', 'And flop! Let your face go soft.'),
-    ('Make your tummy hard, like a drum.', 'And flop! Let it go soft.'),
-    ('Curl your toes up tight.', 'And flop! Let your feet go loose.'),
+  /// Each squeeze: the part lit, the pose and how far the figure shows it,
+  /// what to squeeze, how to let go, and what to notice.
+  static const parts = <({String part, String pose, double show, String squeeze, String letGo, String notice})>[
+    (
+      part: 'hands', pose: 'fists', show: 0.9,
+      squeeze: 'Pretend to squeeze a lemon in each hand. Squeeze, squeeze…',
+      letGo: 'And drop the lemons. Let your hands go soft and floppy.',
+      notice: 'Notice how your hands feel now.',
+    ),
+    (
+      part: 'hands', pose: 'fists', show: 0.9,
+      squeeze: 'Once more: squeeze the juice out of the lemons.',
+      letGo: 'And drop them. Feel how soft your hands are.',
+      notice: 'Notice how different they feel.',
+    ),
+    (
+      part: 'shoulders', pose: 'shouldersUp', show: 0.65,
+      squeeze: 'Be a turtle: pull your shoulders up towards your ears.',
+      letGo: 'And pop back out. Let your shoulders sink down.',
+      notice: 'Notice how your shoulders feel now.',
+    ),
+    (
+      part: 'face', pose: 'scrunch', show: 0.6,
+      squeeze: 'Scrunch up your face, like you smelled something funny.',
+      letGo: 'And let it go smooth and soft.',
+      notice: 'Notice how your face feels now.',
+    ),
+    (
+      part: 'tummy', pose: 'tummyTight', show: 0.7,
+      squeeze: 'Make your tummy tight and strong, like a drum.',
+      letGo: 'And let your tummy go soft.',
+      notice: 'Notice your tummy moving as you breathe.',
+    ),
+    (
+      part: 'feet', pose: 'toesCurled', show: 0.8,
+      squeeze: 'Squish your toes down into some squishy mud.',
+      letGo: 'And step out. Let your feet go loose.',
+      notice: 'Notice how your feet feel now.',
+    ),
   ];
 
-  static const squeeze = Duration(seconds: 5), flop = Duration(seconds: 5);
+  /// The squeeze shown, then held quietly; letting go, then noticing.
+  static const show = Duration(milliseconds: 2500), hold = Duration(milliseconds: 3500);
+  static const letGo = Duration(seconds: 4), notice = Duration(seconds: 9);
 
   @override
   State<SqueezeScreen> createState() => _SqueezeScreenState();
 }
 
+enum _Phase { start, safe, squeeze, hold, letGo, notice, done }
+
 class _SqueezeScreenState extends State<SqueezeScreen> with TickerProviderStateMixin, KidsTimers {
-  /// Which part (-1: not started; parts.length: done), and squeezing or flopping.
-  int _part = -1;
-  bool _squeezing = false;
-  late final KidsRitual _ritual = KidsRitual(this, pauser: pauser);
-  late final AnimationController _phase = pausable(AnimationController(vsync: this, duration: SqueezeScreen.squeeze));
-  late final AnimationController _shake = pausable(
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 120))..repeat(reverse: true),
-      repeat: true,
-      reverse: true);
+  int _part = 0;
+  _Phase _phase = _Phase.start;
+
+  /// How tight the part is shown (0..1, eased in and released).
+  late final AnimationController _tight =
+      pausable(AnimationController(vsync: this, duration: SqueezeScreen.show, reverseDuration: const Duration(milliseconds: 1400)));
+  /// The light spreading out once it's let go.
+  late final AnimationController _spread = pausable(AnimationController(vsync: this, duration: const Duration(seconds: 5)));
 
   @override
   void initState() {
     super.initState();
-    after(const Duration(milliseconds: 3500), () => _next(0));
+    after(const Duration(milliseconds: 5000), () => setState(() => _phase = _Phase.safe));
+    after(const Duration(milliseconds: 10000), () => _next(0));
   }
 
   void _next(int i) {
     if (i >= SqueezeScreen.parts.length) {
-      setState(() => _part = i);
-      _ritual.finish(after: const Duration(milliseconds: 2500));
+      setState(() => _phase = _Phase.done);
       return;
     }
     setState(() {
       _part = i;
-      _squeezing = true;
+      _phase = _Phase.squeeze;
     });
-    _phase
-      ..duration = SqueezeScreen.squeeze
-      ..forward(from: 0);
-    after(SqueezeScreen.squeeze, () {
-      setState(() => _squeezing = false);
-      _phase
-        ..duration = SqueezeScreen.flop
-        ..forward(from: 0);
-      after(SqueezeScreen.flop, () => _next(i + 1));
+    _spread.value = 0;
+    _tight.forward(from: 0);
+    after(SqueezeScreen.show, () => setState(() => _phase = _Phase.hold));
+    after(SqueezeScreen.show + SqueezeScreen.hold, () {
+      setState(() => _phase = _Phase.letGo);
+      _tight.reverse();
+      _spread.forward(from: 0);
     });
+    after(SqueezeScreen.show + SqueezeScreen.hold + SqueezeScreen.letGo, () => setState(() => _phase = _Phase.notice));
+    after(SqueezeScreen.show + SqueezeScreen.hold + SqueezeScreen.letGo + SqueezeScreen.notice, () => _next(i + 1));
   }
 
   @override
   void dispose() {
-    _ritual.dispose();
-    _phase.dispose();
-    _shake.dispose();
+    _tight.dispose();
+    _spread.dispose();
     super.dispose();
   }
 
-  // The words, all in one place (to be voiced). The child is the beastie: "you".
-  String get _words => _part < 0
-      ? "Let's squeeze and flop, like a rag doll."
-      : _part >= SqueezeScreen.parts.length
-          ? _ritual.stepOutWords ?? 'All floppy and loose. Nice work.'
-          : _squeezing
-              ? SqueezeScreen.parts[_part].$1
-              : SqueezeScreen.parts[_part].$2;
+  // The words, all in one place (to be voiced).
+  String get _words {
+    final p = SqueezeScreen.parts[_part];
+    return switch (_phase) {
+      _Phase.start => "Put your phone down where you can still see it. Let's squeeze and let go.",
+      _Phase.safe => 'Squeeze just a bit, not so hard it hurts. Keep breathing.',
+      _Phase.squeeze => p.squeeze,
+      _Phase.hold => 'Close your eyes if you like, and feel the squeeze.',
+      _Phase.letGo => p.letGo,
+      _Phase.notice => p.notice,
+      _Phase.done => 'All soft and floppy. Nice work.',
+    };
+  }
+
+  bool get _going => _phase.index >= _Phase.squeeze.index && _phase != _Phase.done;
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-        animation: Listenable.merge([_ritual.changes, _phase, _shake]),
+        animation: Listenable.merge([_tight, _spread]),
         builder: (context, _) {
-          final going = _part >= 0 && _part < SqueezeScreen.parts.length;
-          final p = _phase.value;
-          // squeezing: scrunched down and wider, trembling more as it's held;
-          // flopping: a loose bounce back, a lean, settling
-          double sx = 1, sy = 1, lean = 0;
-          if (going && _squeezing) {
-            final tight = Curves.easeOut.transform(math.min(1, p * 3));
-            // (a real scrunch: squashed down and out, shaking with effort)
-            sx = 1 + 0.11 * tight;
-            sy = 1 - 0.17 * tight;
-            lean = (_shake.value - 0.5) * 0.07 * tight;
-          } else if (going) {
-            final b = Curves.elasticOut.transform(math.min(1, p * 1.6));
-            sx = 1.11 - 0.13 * b + 0.02 * p;
-            sy = 0.83 + 0.19 * b - 0.02 * p;
-            lean = 0.06 * math.sin(math.min(1, p * 1.2) * math.pi / 2) * (_part.isEven ? 1 : -1);
-          }
+          final p = SqueezeScreen.parts[_part];
+          // shown gently: eased in, held still; let go with a small settle
+          final letting = _phase == _Phase.letGo || _phase == _Phase.notice;
+          final t = Curves.easeInOut.transform(_tight.value);
+          final settle = letting ? -0.06 * math.sin(math.pi * _spread.value.clamp(0.0, 0.5) * 2) : 0.0;
+          final w = _going ? (t * p.show + settle).clamp(-0.1, 1.0) : 0.0;
+          final spread = Curves.easeOut.transform(_spread.value);
+          final light = !_going
+              ? null
+              : letting
+                  ? PartLight(0.75 - 0.4 * spread, spread: spread)
+                  : PartLight(0.55 + 0.35 * t);
           return KidsStage(
-            wiggle: _ritual.wiggle,
-            pauser: !going && _part >= 0 && _ritual.steppedOut ? null : pauser,
             title: SqueezeScreen.title,
+            pauser: _phase == _Phase.done ? null : pauser,
             words: _words,
-            controlsKey: going ? 'squeeze' : _part < 0 ? 'start' : 'done ${_ritual.steppedOut}',
-            stage: FractionallySizedBox(
-              heightFactor: 0.9,
-              alignment: Alignment.bottomCenter,
-              child: Stack(fit: StackFit.expand, clipBehavior: Clip.none, children: [
-                Transform(
-                  key: const ValueKey('squeeze-body'),
-                  alignment: Alignment.bottomCenter,
-                  transform: Matrix4.identity()
-                    ..rotateZ(lean)
-                    ..scaleByDouble(sx, sy, 1, 1),
-                  child: BeastieFigure(beastie: widget.beastie),
-                ),
-                // a sigh as it flops
-                if (going && !_squeezing)
-                  IgnorePointer(child: CustomPaint(key: const ValueKey('sigh'), painter: _SighPainter(p, widget.beastie))),
-              ]),
+            controlsKey: _phase == _Phase.done ? 'done' : 'squeeze',
+            stage: ChildBodyFigure(
+              key: const ValueKey('squeeze-body'),
+              pose: p.pose == 'scrunch' || !_going ? const {} : {p.pose: w},
+              scrunch: p.pose == 'scrunch' && _going ? w.clamp(0.0, 1.0) : 0,
+              lit: light == null ? const {} : {p.part: light},
             ),
-            controls: going
-                ? _Parts(at: _part)
-                : _part >= 0 && _ritual.steppedOut
-                    ? Align(alignment: Alignment.bottomCenter, child: KidsButton(label: 'Back home', onTap: () => Navigator.of(context).pop()))
-                    : const SizedBox.shrink(),
+            controls: _phase == _Phase.done
+                ? Align(alignment: Alignment.bottomCenter, child: KidsButton(label: 'Back home', onTap: () => Navigator.of(context).pop()))
+                : _Parts(at: _going ? _part : -1),
           );
         },
       );
 }
 
-/// Puffs of breath rising from the beastie's mouth as it flops.
-class _SighPainter extends CustomPainter {
-  final double t;
-  final Beastie beastie;
-  _SighPainter(this.t, this.beastie);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final s = beastie.size;
-    final k = math.min(size.width / s.width, size.height / s.height);
-    final origin = Offset((size.width - s.width * k) / 2, (size.height - s.height * k) / 2);
-    final mouth = origin + beastie.mouth * k;
-    for (var i = 0; i < 4; i++) {
-      final p = (t * 1.5 - i * 0.18).clamp(0.0, 1.0);
-      if (p <= 0 || p >= 1) continue;
-      final at = mouth + Offset(math.sin(p * 4 + i) * 12 * k * 4, -p * size.height * 0.35);
-      canvas.drawCircle(at, (6 + 14 * p) * k * 3, Paint()..color = Colors.white.withValues(alpha: 0.7 * (1 - p)));
-    }
-  }
-
-  @override
-  bool shouldRepaint(_SighPainter old) => old.t != t;
-}
-
-/// The parts, one dot each, the ones done filled.
+/// The squeezes, one dot each, the ones done filled.
 class _Parts extends StatelessWidget {
   final int at;
   const _Parts({required this.at});

@@ -7,12 +7,16 @@ import 'beastie.dart';
 import 'beastie_figure.dart';
 import 'breath_magic.dart';
 import 'kids_app.dart';
-import 'kids_ritual.dart';
+import 'child_body.dart';
+import 'child_body_data.dart';
 import 'kids_widgets.dart';
 
-/// Exercise 4, Balloon belly: five slow breaths with the beastie. Its body
-/// fills like a balloon on the in-breath (4 counts) and empties on the
-/// out-breath (5 counts), with the count shown big. No feeling is asked.
+/// Exercise 4, Balloon belly: five slow breaths. On the child's own body
+/// (review, 23 Dec 2026) the tummy fills like a balloon on the in-breath (4
+/// counts), lit and swelling at the sides, and empties on the out-breath (5
+/// counts), with the count shown big; the chosen beastie is the child's
+/// breathing buddy, resting on the tummy and rising and falling with it (the
+/// classroom "breathing buddies"). No feeling is asked.
 /// Each breath has its own breath toy, a different one each time (a
 /// dandelion, bubbles, a pinwheel, a feather, a paper boat, a kite): air
 /// drifts in at its mouth as it breathes in, and as it blows out the toy
@@ -33,9 +37,6 @@ enum _Step { breathing, done }
 
 class _BalloonScreenState extends State<BalloonScreen> with TickerProviderStateMixin, KidsTimers {
   _Step _step = _Step.breathing;
-  /// Stepping back out of the beastie at the end (it's become, and chosen,
-  /// on the way in: [ChooseBeastie]).
-  late final KidsRitual _ritual = KidsRitual(this, pauser: pauser);
 
   @override
   void initState() {
@@ -48,7 +49,6 @@ class _BalloonScreenState extends State<BalloonScreen> with TickerProviderStateM
   late List<BreathToy> _order = shuffledToys(_seed);
 
   void _again() {
-    _ritual.stepOut.value = 0;
     // a fresh order of magic for the new round
     _seed = (_seed * 1103515245 + 12345) & 0x7fffffff;
     _order = shuffledToys(_seed);
@@ -62,12 +62,10 @@ class _BalloonScreenState extends State<BalloonScreen> with TickerProviderStateM
     ..addStatusListener((s) {
       if (s != AnimationStatus.completed || !mounted) return;
       setState(() => _step = _Step.done);
-      _ritual.finish();
     }));
 
   @override
   void dispose() {
-    _ritual.dispose();
     _clock.dispose();
     super.dispose();
   }
@@ -102,40 +100,56 @@ class _BalloonScreenState extends State<BalloonScreen> with TickerProviderStateM
         _Step.breathing => inward
             ? (breath == 0 ? 'Put a hand on your tummy. Breathe in through your nose.' : 'Breathe in through your nose. Feel your tummy puff up.')
             : 'Blow out slowly, like blowing bubbles. Feel it go down.',
-        _Step.done => _ritual.stepOutWords ?? 'Five balloon breaths. Nice work.',
+        _Step.done => 'Five balloon breaths. Nice work.',
       };
 
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: Listenable.merge([_clock, _ritual.changes]),
+      animation: _clock,
       builder: (context, _) {
         final now = _now;
         final breathing = _step == _Step.breathing;
         return KidsStage(
-          wiggle: _ritual.wiggle,
           pauser: breathing ? pauser : null,
           title: BalloonScreen.title,
           words: _words(now.inward, now.breath),
-          controlsKey: _step == _Step.done ? 'done ${_ritual.steppedOut}' : _step,
+          controlsKey: _step,
           // the beastie a little to the left: its breath toy stands to its
           // right
+          // the body a little to the left: the breath toy stands to its right
           stage: LayoutBuilder(builder: (context, c) {
             final b = widget.beastie;
-            final h = c.maxHeight * 0.8;
-            final k = math.min(c.maxWidth * 0.68 / b.size.width, h / b.size.height);
-            final box = Rect.fromLTWH(c.maxWidth * 0.04, c.maxHeight - b.size.height * k, b.size.width * k, b.size.height * k);
-            final mouth = box.topLeft + b.mouth * k;
-            final blowing = breathing && !now.inward;
+            final full = breathing ? now.full : 0.0;
+            final box = ChildBody.fit(Size(c.maxWidth * 0.66, c.maxHeight), alignment: Alignment.bottomCenter);
+            final k = box.width / ChildBody.size.width;
+            final pts = ChildBody.points({'tummyOut': full});
+            final tummy = ChildBody.part('tummy', pts).getBounds();
+            final mouth = box.topLeft + Offset(childBodyFace.mouth.$1, childBodyFace.mouth.$2) * k;
+            // the buddy on the tummy: as wide as the tummy, rising with it
+            final bw = tummy.width * k * 0.9;
+            final bh = bw * b.size.height / b.size.width;
+            final buddyAt = box.topLeft + tummy.center * k - Offset(0, 6 * full * k + bh * 0.08);
             return Stack(clipBehavior: Clip.none, children: [
               Positioned.fromRect(
                 rect: box,
-                child: BeastieFigure(
-                  beastie: b,
-                  belly: breathing ? now.full : 0,
-                  idle: !breathing,
-                  // a small round mouth as it blows
-                  mouthOpen: blowing ? 0.32 * math.sin(math.pi * math.min(1, now.phase * 1.2)) : 0,
+                child: ChildBodyFigure(
+                  key: const ValueKey('balloon-body'),
+                  pose: {'tummyOut': full},
+                  lit: {
+                    'tummy': PartLight(0.35 + 0.5 * full, spread: 0.3 * full),
+                    'chest': PartLight(0.15 + 0.2 * full),
+                  },
+                ),
+              ),
+              Positioned(
+                left: buddyAt.dx - bw / 2,
+                top: buddyAt.dy - bh / 2,
+                width: bw,
+                height: bh,
+                child: Transform.scale(
+                  scale: 1 + 0.1 * full,
+                  child: BeastieFigure(key: const ValueKey('buddy'), beastie: b, belly: full, idle: !breathing),
                 ),
               ),
               // (at the end, the row of toys stays: a little reward)
@@ -145,7 +159,7 @@ class _BalloonScreenState extends State<BalloonScreen> with TickerProviderStateM
                       key: ValueKey(breathing ? 'breath-toys' : 'breath-toys-done'),
                       painter: BreathToysPainter(
                         mouth: mouth,
-                        reach: b.size.height * k,
+                        reach: box.height * 0.8,
                         order: _order,
                         breath: breathing ? now.breath : _order.length,
                         inward: now.inward,
@@ -169,7 +183,6 @@ class _BalloonScreenState extends State<BalloonScreen> with TickerProviderStateM
                 const SizedBox(height: 10),
                 _dots(now.breath),
               ]),
-            _Step.done when !_ritual.steppedOut => const SizedBox.shrink(),
             _Step.done => Column(mainAxisAlignment: MainAxisAlignment.end, children: [
                 _dots(BalloonScreen.breaths),
                 const SizedBox(height: 18),

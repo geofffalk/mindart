@@ -34,7 +34,14 @@ class ChooseBeastie extends StatefulWidget {
     this.breaths = 2,
     this.heightFactor = 1,
     this.cast,
+    this.become = true,
+    this.pickWords = 'Pick your beastie for today.',
   });
+
+  /// Become it (a fingerprint held), or only pick it (a tap on This one:
+  /// the breathing buddy).
+  final bool become;
+  final String pickWords;
 
   @override
   State<ChooseBeastie> createState() => _ChooseBeastieState();
@@ -57,7 +64,7 @@ class _ChooseBeastieState extends State<ChooseBeastie> with TickerProviderStateM
   @override
   void initState() {
     super.initState();
-    _ritual.startBecome();
+    if (widget.become) _ritual.startBecome();
     _load();
   }
 
@@ -107,14 +114,25 @@ class _ChooseBeastieState extends State<ChooseBeastie> with TickerProviderStateM
         final chosen = _chosen;
         return KidsStage(
           title: widget.title,
-          words: chosen == null && _cast.isNotEmpty ? 'Make a beastie of your own.' : _ritual.becomeWords,
+          words: chosen == null && _cast.isNotEmpty
+              ? 'Make a beastie of your own.'
+              : widget.become
+                  ? _ritual.becomeWords
+                  : widget.pickWords,
           controlsKey: chosen?.id ?? 'make',
           controls: chosen == null
               ? const SizedBox.shrink()
               : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   if (chosen.recipe != null)
                     KidsLink(label: 'Change it', onTap: () => _make(chosen.recipe)),
-                  RitualSkip(_ritual),
+                  if (widget.become)
+                    RitualSkip(_ritual)
+                  else
+                    SizedBox(
+                      width: 200,
+                      child: KidsButton(
+                          key: const ValueKey('this-one'), label: 'This one', onTap: () => setState(() => _become = chosen)),
+                    ),
                 ]),
           stage: _cast.isEmpty
               ? const SizedBox.shrink()
@@ -128,7 +146,7 @@ class _ChooseBeastieState extends State<ChooseBeastie> with TickerProviderStateM
                   locked: () => _ritual.holding || _ritual.arrived,
                   focus: _ritual.focus,
                   heightFactor: widget.heightFactor,
-                  front: (b) => Stack(fit: StackFit.expand, clipBehavior: Clip.none, children: [
+                  front: (b) => !widget.become ? BeastieFigure(beastie: b) : Stack(fit: StackFit.expand, clipBehavior: Clip.none, children: [
                     BeastieFigure(
                       beastie: b,
                       belly: _ritual.belly,

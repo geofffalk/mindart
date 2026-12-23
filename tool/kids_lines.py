@@ -37,7 +37,7 @@ SOURCES = [
     ('glow_screen.dart', 'static const parts ='),
     ('glow_screen.dart', 'String get _words =>'),
     ('squeeze_screen.dart', 'static const parts ='),
-    ('squeeze_screen.dart', 'String get _words =>'),
+    ('squeeze_screen.dart', 'String get _words {'),
     ('tree_feet_screen.dart', 'String get _words =>'),
     ('pizza_screen.dart', 'String get _words =>'),
     ('before_after_screen.dart', 'String get _words =>'),
@@ -80,7 +80,7 @@ def lines():
             if not re.search(r'[A-Za-z]{2}', s) or s.startswith(('package:', 'assets/')):
                 continue
             # a few literals in these blocks aren't words said (keys, ids)
-            if re.fullmatch(r'[a-z_]+', s):
+            if re.fullmatch(r'[a-z][A-Za-z_]*', s):
                 continue
             for x in expand(s):
                 if x not in found:

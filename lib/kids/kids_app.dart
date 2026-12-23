@@ -20,6 +20,7 @@ import 'checkin_screen.dart';
 import 'kids_widgets.dart';
 import 'kids_paper.dart';
 import 'beastie_figure.dart';
+import 'child_body.dart';
 import 'choose_beastie.dart';
 import 'head_screen.dart';
 import 'my_book_screen.dart';
@@ -158,6 +159,16 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
     _cover();
   }
 
+  /// The child's body on a card, acting out its exercise (the light, the
+  /// fists, the branches) on the menu's slow clock.
+  Widget _body(Map<String, PartLight> Function(double t) lit, {Map<String, double> Function(double t)? pose}) => Padding(
+        padding: const EdgeInsets.only(top: 6, bottom: 2),
+        child: AnimatedBuilder(
+          animation: _idle,
+          builder: (context, _) => ChildBodyFigure(lit: lit(_idle.value), pose: pose?.call(_idle.value) ?? const {}),
+        ),
+      );
+
   Beastie? _one(String id) => _cast.where((b) => b.id == id).firstOrNull;
 
   double get _breath => 0.5 - 0.5 * math.cos(_idle.value * 2 * math.pi);
@@ -213,8 +224,8 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
         colour: const Color(0xFFA6D1F6),
         onTap: () => _open(ChooseBeastie(
           title: BalloonScreen.title,
-          breaths: 0,
-          heightFactor: 0.88,
+          become: false,
+          pickWords: 'Pick a breathing buddy.',
           exercise: (b) => BalloonScreen(beastie: b),
         )),
         picture: Padding(
@@ -231,24 +242,29 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
       ),
       _Card(
         title: GlowScanScreen.title,
-        minutes: 2,
+        minutes: 3,
         colour: const Color(0xFFFFE3A3),
-        onTap: () => _open(ChooseBeastie(title: GlowScanScreen.title, exercise: (b) => GlowScanScreen(beastie: b))),
-        picture: _beastie('squid', Alignment.bottomCenter, act: MenuAct.rise),
+        onTap: () => _open(const GlowScanScreen()),
+        // the child's body, as in the exercise: the light rising part by part
+        picture: _body((t) => {
+              for (final (i, p) in ['feet', 'legs', 'tummy', 'chest', 'shoulders', 'head'].indexed)
+                p: PartLight(((t * 6 - i).clamp(0.0, 1.0)) * (1 - ((t * 6 - i - 1).clamp(0.0, 1.0)) * 0.7) * 0.85),
+            }),
       ),
       _Card(
         title: SqueezeScreen.title,
         minutes: 2,
         colour: const Color(0xFFF7C1D9),
-        onTap: () => _open(ChooseBeastie(title: SqueezeScreen.title, exercise: (b) => SqueezeScreen(beastie: b))),
-        picture: _beastie('spiky', Alignment.bottomCenter, act: MenuAct.squeeze),
+        onTap: () => _open(const SqueezeScreen()),
+        picture: _body((t) => {'hands': PartLight(0.4 + 0.5 * math.sin(math.pi * t))},
+            pose: (t) => {'fists': math.sin(math.pi * t)}),
       ),
       _Card(
         title: TreeFeetScreen.title,
         minutes: 2,
         colour: const Color(0xFFD6E8B4),
-        onTap: () => _open(ChooseBeastie(title: TreeFeetScreen.title, exercise: (b) => TreeFeetScreen(beastie: b))),
-        picture: _beastie('yeti', Alignment.bottomCenter, act: MenuAct.branches),
+        onTap: () => _open(const TreeFeetScreen()),
+        picture: _body((t) => {'feet': const PartLight(0.8)}, pose: (t) => {'branches': 0.5 - 0.5 * math.cos(2 * math.pi * t)}),
       ),
       _Card(
         title: PizzaScreen.title,

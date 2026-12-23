@@ -18,6 +18,7 @@ import 'package:mindart_flutter/kids/kids_voice.dart';
 import 'package:mindart_flutter/config/flavor.dart';
 import 'package:mindart_flutter/kids/balloon_screen.dart';
 import 'package:mindart_flutter/kids/checkin_screen.dart';
+import 'package:mindart_flutter/kids/child_body.dart';
 import 'package:mindart_flutter/kids/choose_beastie.dart';
 import 'package:mindart_flutter/kids/feed_beastie.dart';
 import 'package:mindart_flutter/kids/head_screen.dart';
@@ -148,16 +149,23 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Put a hand on your tummy. Breathe in through your nose.'), findsOneWidget);
     expect(find.text('1'), findsWidgets);
+    // the child's body, its tummy filling; the buddy resting on it
+    expect(find.byKey(const ValueKey('buddy')), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+    final body = tester.widget<ChildBodyFigure>(find.byKey(const ValueKey('balloon-body')));
+    expect(body.pose['tummyOut'], greaterThan(0.6));
+    expect(body.lit['tummy']!.strength, greaterThan(body.lit['chest']!.strength));
     // its breath toy, while it breathes
     expect(find.byKey(const ValueKey('breath-toys')), findsOneWidget);
-    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Blow out slowly, like blowing bubbles. Feel it go down.'), findsOneWidget);
     expect(find.text('1'), findsWidgets);
-    for (var i = 0; i < 38; i++) {
+    for (var i = 0; i < 42; i++) {
       await tester.pump(const Duration(seconds: 1));
     }
-    await _stepsOut(tester, 'Five balloon breaths. Nice work.');
+    expect(find.text('Five balloon breaths. Nice work.'), findsOneWidget);
+    expect(find.text('Back home'), findsOneWidget);
     expect(find.byKey(const ValueKey('breath-toys')), findsNothing); // done: gone
     await _done(tester);
   });
@@ -261,9 +269,9 @@ void main() {
       const HeadScreen(cast: [_grit]),
       ChooseBeastie(title: 'x', cast: const [_grit, _sly], exercise: (_) => const SizedBox()),
       const CalmPlaceScreen(beastie: _grit),
-      const GlowScanScreen(beastie: _grit),
-      const SqueezeScreen(beastie: _grit),
-      const TreeFeetScreen(beastie: _grit),
+      const GlowScanScreen(),
+      const SqueezeScreen(),
+      const TreeFeetScreen(),
       const PizzaScreen(),
       const BeforeAfterScreen(beastie: _grit),
       BreakScreen(place: _png, lookUp: false),
@@ -791,89 +799,161 @@ void main() {
   });
 
 
-  testWidgets('Glow scan: a glow goes up through you, each part named in turn', (tester) async {
-    await _pumpScreen(tester, const GlowScanScreen(beastie: _sly));
-    expect(find.text("Let's send a glow up through you, feet to head."), findsOneWidget);
-    expect(tester.widget<BeastieFigure>(find.byKey(const ValueKey('glow-beastie'))).touch, isNull);
-    await tester.pump(const Duration(milliseconds: 2600));
+  testWidgets('the child body: each part is where it should be, and the parts tile the body', (tester) async {
+    final pts = ChildBody.points();
+    final body = ChildBody.outline(pts).getBounds();
+    Rect r(String p) => ChildBody.part(p, pts).getBounds();
+    // top to bottom, as on a body (y down)
+    expect(r('head').center.dy, lessThan(r('shoulders').center.dy));
+    expect(r('shoulders').center.dy, lessThan(r('chest').center.dy));
+    expect(r('chest').center.dy, lessThan(r('tummy').center.dy));
+    expect(r('tummy').center.dy, lessThan(r('legs').center.dy));
+    expect(r('legs').center.dy, lessThan(r('feet').center.dy));
+    expect(r('hands').center.dy, greaterThan(r('arms').center.dy));
+    // the head about a sixth of the height; the feet at the bottom
+    expect(r('head').height / body.height, inInclusiveRange(0.14, 0.2));
+    expect(r('feet').bottom, closeTo(body.bottom, 1));
+    // arms and hands are out at the sides, the trunk parts in the middle
+    expect(r('hands').width, greaterThan(r('tummy').width));
+    expect(ChildBody.partAt(Offset(body.center.dx, r('tummy').center.dy)), 'tummy');
+    expect(ChildBody.partAt(Offset(body.center.dx, r('chest').center.dy)), 'chest');
+    expect(ChildBody.partAt(r('face').center), 'face');
+    // a hand: left of the body, at the hand's height (outside the trunk)
+    final left = ChildBody.part('hands', pts).getBounds().left + 12;
+    expect(ChildBody.partAt(Offset(left, r('hands').center.dy)), 'hands');
+    // the tummy stops at the waist: below it (the pelvis) is no part of its own
+    final pelvis = Offset(body.center.dx, (r('tummy').bottom + r('legs').top) / 2);
+    expect(ChildBody.partAt(pelvis), 'body');
+    expect(ChildBody.partAt(Offset(body.right + 10, body.center.dy)), isNull);
+    // gaps between the arms and the trunk, and between the legs
+    expect(ChildBody.partAt(Offset(r('tummy').right + 8, r('tummy').center.dy)), isNull, reason: 'arms away from the body');
+    expect(ChildBody.partAt(Offset(body.center.dx, r('legs').bottom - 30)), isNull, reason: 'a gap between the legs');
+  });
+
+  test('the child body: poses morph the same outline (shoulders rise, fists are smaller)', () {
+    final relaxed = ChildBody.points();
+    final up = ChildBody.points({'shouldersUp': 1});
+    expect(up.length, relaxed.length);
+    expect(ChildBody.at('shoulder', up).dy, lessThan(ChildBody.at('shoulder', relaxed).dy - 25));
+    expect(ChildBody.at('shoulder', up, left: true).dy, lessThan(ChildBody.at('shoulder', relaxed, left: true).dy - 25));
+    final fist = ChildBody.part('hands', ChildBody.points({'fists': 1})).getBounds();
+    expect(fist.height, lessThan(ChildBody.part('hands', relaxed).getBounds().height * 0.85));
+    final full = ChildBody.part('tummy', ChildBody.points({'tummyOut': 1})).getBounds();
+    expect(full.width, greaterThan(ChildBody.part('tummy', relaxed).getBounds().width + 20));
+  });
+
+  testWidgets('Glow scan: the light comes into each part in turn, feet to head, on the child body', (tester) async {
+    await _pumpScreen(tester, const GlowScanScreen());
+    expect(find.text("Let's send a warm glow up through your body, feet to head."), findsOneWidget);
+    expect(find.byType(BeastieFigure), findsNothing, reason: 'the child body, not a beastie');
+    await tester.pump(const Duration(milliseconds: 4600));
     double? lastY;
-    for (final (_, words) in GlowScanScreen.parts) {
-      for (var i = 0; i < 14 && find.text(words).evaluate().isEmpty; i++) {
+    final pts = ChildBody.points();
+    for (final (parts, words, notice) in GlowScanScreen.parts) {
+      for (var i = 0; i < 40 && find.text(words).evaluate().isEmpty; i++) {
         await tester.pump(const Duration(milliseconds: 500));
       }
       expect(find.text(words), findsOneWidget);
-      await tester.pump(const Duration(milliseconds: 1500)); // the glow arrives
-      final figure = tester.widget<BeastieFigure>(find.byKey(const ValueKey('glow-beastie')));
-      expect(figure.touchLight, greaterThan(0), reason: words);
-      expect(find.byKey(const ValueKey('glow-swirl')), findsOneWidget, reason: '$words: brought to life');
-      // (no feeling shown for the child)
-      expect(figure.feeling, isNull);
-      if (!words.contains('arms')) {
-        if (lastY != null) expect(figure.touch!.dy, lessThan(lastY), reason: '$words: going up');
-        lastY = figure.touch!.dy;
+      await tester.pump(const Duration(milliseconds: 2400)); // the light comes in
+      final lit = tester.widget<ChildBodyFigure>(find.byKey(const ValueKey('glow-body'))).lit;
+      // the part named is the brightest thing lit
+      for (final p in parts) {
+        expect(lit[p]!.strength, greaterThan(0.7), reason: words);
+        for (final MapEntry(:key, :value) in lit.entries) {
+          if (!parts.contains(key)) expect(value.strength, lessThan(0.3), reason: '$words: only $parts bright');
+        }
       }
-    }
-    await _stepsOut(tester, 'All of you, glowing softly. Nice work.');
-    await _done(tester);
-    await tester.pump(const Duration(seconds: 3));
-  });
-
-
-  testWidgets('Squeeze and flop: each part squeezed tight, then let go floppy', (tester) async {
-    await _pumpScreen(tester, const SqueezeScreen(beastie: _sly));
-    expect(find.text("Let's squeeze and flop, like a rag doll."), findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 3600));
-    for (final (squeeze, flop) in SqueezeScreen.parts) {
-      for (var i = 0; i < 12 && find.text(squeeze).evaluate().isEmpty; i++) {
+      if (!parts.contains('arms')) {
+        final y = ChildBody.part(parts.first, pts).getBounds().center.dy;
+        if (lastY != null) expect(y, lessThan(lastY), reason: '$words: going up');
+        lastY = y;
+      }
+      // time to notice
+      for (var i = 0; i < 24 && find.text(notice).evaluate().isEmpty; i++) {
         await tester.pump(const Duration(milliseconds: 500));
       }
-      expect(find.text(squeeze), findsOneWidget);
+      expect(find.text(notice), findsOneWidget);
+    }
+    for (var i = 0; i < 20 && find.text('Now your whole self, all at once.').evaluate().isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+    await tester.pump(const Duration(seconds: 3));
+    final all = tester.widget<ChildBodyFigure>(find.byKey(const ValueKey('glow-body'))).lit;
+    expect(all.keys.toSet(), ChildBody.parts.toSet(), reason: 'all of you, glowing');
+    await tester.pump(const Duration(seconds: 8));
+    expect(find.text('Back home'), findsOneWidget);
+    await _done(tester);
+  });
+
+  testWidgets('Squeeze and flop: shown gently, held quietly, let go: the named part, by shape', (tester) async {
+    await _pumpScreen(tester, const SqueezeScreen());
+    expect(find.text("Put your phone down where you can still see it. Let's squeeze and let go."), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 5100));
+    expect(find.text('Squeeze just a bit, not so hard it hurts. Keep breathing.'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 5000));
+    ChildBodyFigure body() => tester.widget<ChildBodyFigure>(find.byKey(const ValueKey('squeeze-body')));
+    for (final p in SqueezeScreen.parts) {
+      for (var i = 0; i < 40 && find.text(p.squeeze).evaluate().isEmpty; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      expect(find.text(p.squeeze), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 2600));
+      // shown at about half strength, then quiet: only that part lit
+      expect(find.text('Close your eyes if you like, and feel the squeeze.'), findsOneWidget);
+      final shown = p.pose == 'scrunch' ? body().scrunch : body().pose[p.pose]!;
+      expect(shown, inInclusiveRange(0.4, 0.95), reason: p.squeeze);
+      expect(body().lit.keys, [p.part]);
       await tester.pump(const Duration(seconds: 2));
-      // scrunched down while squeezing
-      final tight = tester.widget<Transform>(find.byKey(const ValueKey('squeeze-body'))).transform.storage;
-      expect(tight[5], lessThan(0.95), reason: squeeze);
-      expect(find.byKey(const ValueKey('sigh')), findsNothing);
-      for (var i = 0; i < 12 && find.text(flop).evaluate().isEmpty; i++) {
+      expect(p.pose == 'scrunch' ? body().scrunch : body().pose[p.pose], closeTo(shown, 0.01), reason: 'held still, no trembling');
+      // let go: the big moment, the part softening and its light spreading
+      for (var i = 0; i < 10 && find.text(p.letGo).evaluate().isEmpty; i++) {
         await tester.pump(const Duration(milliseconds: 500));
       }
-      expect(find.text(flop), findsOneWidget);
-      await tester.pump(const Duration(milliseconds: 400));
-      expect(find.byKey(const ValueKey('sigh')), findsOneWidget, reason: 'a sigh as it flops');
+      expect(find.text(p.letGo), findsOneWidget);
       await tester.pump(const Duration(seconds: 3));
-      final loose = tester.widget<Transform>(find.byKey(const ValueKey('squeeze-body'))).transform.storage;
-      expect(loose[5], greaterThan(0.97), reason: flop);
+      expect(body().lit[p.part]!.spread, greaterThan(0.5));
+      expect((p.pose == 'scrunch' ? body().scrunch : body().pose[p.pose]!).abs(), lessThan(0.15));
+      for (var i = 0; i < 10 && find.text(p.notice).evaluate().isEmpty; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      expect(find.text(p.notice), findsOneWidget);
     }
-    await _stepsOut(tester, 'All floppy and loose. Nice work.');
+    for (var i = 0; i < 30 && find.text('Back home').evaluate().isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+    expect(find.text('All soft and floppy. Nice work.'), findsOneWidget);
     await _done(tester);
-    await tester.pump(const Duration(seconds: 3));
   });
 
-
-  testWidgets('Tree feet: roots grow, the child picks the calm, it rises with each breath', (tester) async {
-    await _pumpScreen(tester, const TreeFeetScreen(beastie: _sly));
-    expect(find.text('Stand tall, like a tree.'), findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 3600));
-    expect(find.text('Roots grow from your feet, deep into the ground.'), findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 6600));
-    expect(find.text('Pick a colour for the calm in the ground.'), findsOneWidget);
-    // their own choice of colour (the pens: none stands for a feeling)
+  testWidgets('Tree feet: stand and press, roots in a colour picked, the breath rising up the body', (tester) async {
+    await _pumpScreen(tester, const TreeFeetScreen());
+    expect(find.text('Stand up if you can, and put your phone down where you can see it.'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 5100));
+    expect(find.text('Push your feet into the floor. Feel the floor pushing back.'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
+    expect(tester.widget<ChildBodyFigure>(find.byKey(const ValueKey('tree-body'))).lit.keys, ['feet']);
+    await tester.pump(const Duration(seconds: 7));
+    expect(find.text('Imagine roots growing down from your feet, deep into the ground.'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 7));
+    expect(find.text('Pick a colour for your roots.'), findsOneWidget);
     await tester.tap(find.byType(PenButton).at(2));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('Ready'));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Breathe in. The calm comes up through your roots.'), findsOneWidget);
+    expect(find.text('Breathe in… feel tall and strong.'), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
-    final full = tester.widget<BeastieFigure>(find.byKey(const ValueKey('tree-beastie')));
-    expect(full.touchColour, isNotNull);
-    expect(full.touchSpread, greaterThan(0.5), reason: 'risen up through the body');
+    final full = tester.widget<ChildBodyFigure>(find.byKey(const ValueKey('tree-body')));
+    expect(full.fillColour, kidsPens[2]);
+    expect(full.fill, greaterThan(0.6), reason: 'risen up through the body');
+    expect(full.pose['branches'], greaterThan(0.3), reason: 'standing tall');
     await tester.pump(const Duration(seconds: 2));
-    expect(find.text('Breathe out, slowly.'), findsOneWidget);
-    for (var i = 0; i < 25; i++) {
+    expect(find.text('Breathe out… feel heavy and steady.'), findsOneWidget);
+    for (var i = 0; i < 45; i++) {
       await tester.pump(const Duration(seconds: 1));
     }
-    await _stepsOut(tester, 'Strong roots, and calm all through you. Nice work.');
+    expect(find.text('Strong roots, steady feet. Nice work.'), findsOneWidget);
+    expect(find.text('Back home'), findsOneWidget);
     await _done(tester);
-    await tester.pump(const Duration(seconds: 3));
   });
 
 

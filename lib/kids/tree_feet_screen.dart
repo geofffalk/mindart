@@ -2,65 +2,62 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import 'beastie.dart';
-import 'beastie_figure.dart';
-import 'kids_ritual.dart';
+import 'child_body.dart';
 import 'kids_widgets.dart';
 
-/// Exercise 7, Tree feet (grounding). As their beastie, the child stands
-/// tall like a tree; roots grow from their feet down deep into the ground
-/// and spread out. They pick a colour for the calm in the ground (theirs:
-/// none is suggested), then breathe it in: on each in-breath it climbs the
-/// roots and rises up through them; on each out-breath it settles.
+/// Exercise 7, Tree feet (grounding), on the child's own body (review, 23
+/// Dec 2026). Grounding is felt contact first: stand up if you can, push the
+/// feet into the floor, feel it push back (the feet light). Then roots grow
+/// from the feet into the ground, in a colour the child picks for them (the
+/// roots', never a feeling's), and with each breath in, it climbs up through
+/// the body from the feet as the arms lift a little like branches; each
+/// breath out, it settles.
 class TreeFeetScreen extends StatefulWidget {
-  final Beastie beastie;
-  const TreeFeetScreen({super.key, required this.beastie});
+  const TreeFeetScreen({super.key});
 
   static const title = 'Tree feet';
   static const exerciseId = 1009;
-  static const breaths = 3;
+  static const breaths = 5;
   static const inSecs = 4.0, outSecs = 5.0;
 
   @override
   State<TreeFeetScreen> createState() => _TreeFeetScreenState();
 }
 
-enum _Step { stand, roots, pick, breathe, done }
+enum _Step { stand, press, roots, pick, breathe, done }
 
 class _TreeFeetScreenState extends State<TreeFeetScreen> with TickerProviderStateMixin, KidsTimers {
   _Step _step = _Step.stand;
-  Color? _calm;
-  late final KidsRitual _ritual = KidsRitual(this, pauser: pauser);
+  Color? _roots;
   late final AnimationController _grow = pausable(AnimationController(vsync: this, duration: const Duration(seconds: 6)));
+  late final AnimationController _feet = pausable(AnimationController(vsync: this, duration: const Duration(milliseconds: 1800)));
   late final AnimationController _breath = pausable(AnimationController(
       vsync: this,
       duration: Duration(milliseconds: ((TreeFeetScreen.inSecs + TreeFeetScreen.outSecs) * 1000 * TreeFeetScreen.breaths).round()))
     ..addStatusListener((s) {
-      if (s == AnimationStatus.completed && mounted) {
-        setState(() => _step = _Step.done);
-        _ritual.finish(after: const Duration(milliseconds: 2500));
-      }
+      if (s == AnimationStatus.completed && mounted) setState(() => _step = _Step.done);
     }));
 
   @override
   void initState() {
     super.initState();
-    // (where the feet are)
-    BeastieImages.bounds(widget.beastie.bodyAsset).then((_) => mounted ? setState(() {}) : null);
-    BeastieImages.feet(widget.beastie.bodyAsset).then((_) => mounted ? setState(() {}) : null);
     // a pen already in hand: the one they chose last
     KidsPenMemory.load().then((c) {
-      if (mounted) setState(() => _calm ??= c);
+      if (mounted) setState(() => _roots ??= c);
     });
-    after(const Duration(milliseconds: 3500), () {
+    after(const Duration(milliseconds: 5000), () {
+      setState(() => _step = _Step.press);
+      _feet.forward(from: 0);
+    });
+    after(const Duration(milliseconds: 14000), () {
       setState(() => _step = _Step.roots);
       _grow.forward(from: 0);
-      after(const Duration(milliseconds: 6500), () => setState(() => _step = _Step.pick));
     });
+    after(const Duration(milliseconds: 21000), () => setState(() => _step = _Step.pick));
   }
 
   void _pick(Color c) {
-    setState(() => _calm = c);
+    setState(() => _roots = c);
     KidsPenMemory.save(c);
   }
 
@@ -71,15 +68,15 @@ class _TreeFeetScreenState extends State<TreeFeetScreen> with TickerProviderStat
 
   @override
   void dispose() {
-    _ritual.dispose();
     _grow.dispose();
+    _feet.dispose();
     _breath.dispose();
     super.dispose();
   }
 
-  /// Which breath, in or out, and how far up the calm has come (0..1).
+  /// Which breath, in or out, and how far up it has come (0..1).
   ({int breath, bool inward, double up}) get _now {
-    final per = TreeFeetScreen.inSecs + TreeFeetScreen.outSecs;
+    const per = TreeFeetScreen.inSecs + TreeFeetScreen.outSecs;
     final secs = _breath.value * per * TreeFeetScreen.breaths;
     final breath = math.min(TreeFeetScreen.breaths - 1, secs ~/ per);
     final t = secs - breath * per;
@@ -91,41 +88,39 @@ class _TreeFeetScreenState extends State<TreeFeetScreen> with TickerProviderStat
     return (breath: breath, inward: inward, up: up);
   }
 
-  // The words, all in one place (to be voiced). The child is the beastie: "you".
+  // The words, all in one place (to be voiced).
   String get _words => switch (_step) {
-        _Step.stand => 'Stand tall, like a tree.',
-        _Step.roots => 'Roots grow from your feet, deep into the ground.',
-        _Step.pick => 'Pick a colour for the calm in the ground.',
-        _Step.breathe => _now.inward ? 'Breathe in. The calm comes up through your roots.' : 'Breathe out, slowly.',
-        _Step.done => _ritual.stepOutWords ?? 'Strong roots, and calm all through you. Nice work.',
+        _Step.stand => 'Stand up if you can, and put your phone down where you can see it.',
+        _Step.press => 'Push your feet into the floor. Feel the floor pushing back.',
+        _Step.roots => 'Imagine roots growing down from your feet, deep into the ground.',
+        _Step.pick => 'Pick a colour for your roots.',
+        _Step.breathe => _now.inward ? 'Breathe in… feel tall and strong.' : 'Breathe out… feel heavy and steady.',
+        _Step.done => 'Strong roots, steady feet. Nice work.',
       };
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-        animation: Listenable.merge([_ritual.changes, _grow, _breath]),
+        animation: Listenable.merge([_grow, _breath, _feet]),
         builder: (context, _) {
-          final b = widget.beastie;
           final breathing = _step == _Step.breathe;
           final now = _now;
-          final feet = BeastieImages.feetNow(b.bodyAsset);
-          final ground = (feet?.$1 ?? 0.95) * b.size.height;
-          final feetPoint = Offset(b.size.width / 2, ground - b.size.height * 0.05);
+          final feetLit = _step == _Step.press || _step == _Step.roots || _step == _Step.pick || breathing;
           return KidsStage(
-            wiggle: _ritual.wiggle,
-            pauser: _step == _Step.done && _ritual.steppedOut ? null : pauser,
             title: TreeFeetScreen.title,
+            pauser: _step == _Step.done ? null : pauser,
             words: _words,
-            controlsKey: _step == _Step.done ? 'done ${_ritual.steppedOut}' : _step,
+            controlsKey: _step,
             stage: LayoutBuilder(builder: (context, c) {
-              // the beastie in the top part, the ground below for its roots
-              final h = c.maxHeight * 0.66;
-              final k = math.min(c.maxWidth / b.size.width, h / b.size.height);
-              final left = (c.maxWidth - b.size.width * k) / 2;
-              final top = (h - b.size.height * k);
-              final soil = top + ground * k;
+              // the body in the top part, the ground below for its roots
+              final h = c.maxHeight * 0.74;
+              final box = ChildBody.fit(Size(c.maxWidth, h));
+              final k = box.width / ChildBody.size.width;
+              final pts = ChildBody.points();
+              final soles = ChildBody.outline(pts).getBounds().bottom;
+              final soil = box.top + soles * k - 6;
               final xs = [
-                left + (feet?.$2 ?? 0.38) * b.size.width * k,
-                left + (feet?.$3 ?? 0.62) * b.size.width * k,
+                box.left + ChildBody.at('toe2', pts, left: true).dx * k,
+                box.left + ChildBody.at('toe2', pts).dx * k,
               ];
               return Stack(clipBehavior: Clip.none, children: [
                 Positioned.fill(
@@ -134,38 +129,37 @@ class _TreeFeetScreenState extends State<TreeFeetScreen> with TickerProviderStat
                     painter: _RootsPainter(
                       soil: soil,
                       feet: xs,
-                      grown: _step == _Step.stand ? 0 : Curves.easeOut.transform(_grow.value),
-                      calm: breathing ? _calm : null,
+                      grown: _step.index < _Step.roots.index ? 0 : Curves.easeOut.transform(_grow.value),
+                      // (brown until the child picks their colour)
+                      colour: _step.index >= _Step.pick.index ? _roots : null,
                       up: breathing ? now.up : 0,
-                      seed: b.id.hashCode,
                     ),
                   ),
                 ),
                 Positioned(
-                  left: left,
-                  top: top,
-                  width: b.size.width * k,
-                  height: b.size.height * k,
-                  child: BeastieFigure(
-                    key: const ValueKey('tree-beastie'),
-                    beastie: b,
-                    // the calm rising from the feet through the body
-                    touch: breathing ? feetPoint : null,
-                    touchSpread: breathing ? 0.15 + 0.75 * now.up : 0,
-                    touchLight: breathing ? 0.4 + 0.5 * now.up : 0,
-                    touchColour: _calm,
-                    belly: breathing ? 0.35 * now.up : 0,
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  height: h,
+                  child: ChildBodyFigure(
+                    key: const ValueKey('tree-body'),
+                    // standing tall: the arms lift a little like branches
+                    pose: breathing ? {'branches': 0.55 * now.up} : const {},
+                    lit: feetLit ? {'feet': PartLight(0.8, reveal: Curves.easeOut.transform(_feet.value))} : const {},
+                    // what's breathed in comes up from the roots through the body
+                    fill: breathing ? 0.1 + 0.8 * now.up : 0,
+                    fillColour: _roots,
                   ),
                 ),
               ]);
             }),
             controls: switch (_step) {
               _Step.pick => Column(mainAxisSize: MainAxisSize.min, children: [
-                  PenRow(chosen: _calm, onPick: _pick),
+                  PenRow(chosen: _roots, onPick: _pick),
                   const SizedBox(height: 16),
-                  KidsButton(label: 'Ready', onTap: _calm == null ? null : _start),
+                  KidsButton(label: 'Ready', onTap: _roots == null ? null : _start),
                 ]),
-              _Step.done when _ritual.steppedOut =>
+              _Step.done =>
                 Align(alignment: Alignment.bottomCenter, child: KidsButton(label: 'Back home', onTap: () => Navigator.of(context).pop())),
               _ => const SizedBox.shrink(),
             },
@@ -175,31 +169,30 @@ class _TreeFeetScreenState extends State<TreeFeetScreen> with TickerProviderStat
 }
 
 /// Roots from each foot, down into the soil and out to the sides, growing
-/// ([grown] 0..1); then the calm climbing them ([up] 0..1) in its colour.
+/// ([grown] 0..1), in the child's colour; then what's breathed in climbing
+/// them ([up] 0..1).
 class _RootsPainter extends CustomPainter {
   final double soil;
   final List<double> feet;
   final double grown, up;
-  final Color? calm;
-  final int seed;
-  _RootsPainter({required this.soil, required this.feet, required this.grown, required this.calm, required this.up, required this.seed});
+  final Color? colour;
+  _RootsPainter({required this.soil, required this.feet, required this.grown, required this.colour, required this.up});
 
   static const _brown = Color(0xFF8A5A44);
 
-  /// Each root: a wavy line from a foot, down and out, with a few side shoots.
   List<List<Offset>> _roots(Size size) {
-    final rnd = math.Random(seed);
+    final rnd = math.Random(7);
     final out = <List<Offset>>[];
     final depth = size.height - soil;
     for (final x in feet) {
       for (var r = 0; r < 4; r++) {
-        final spread = (r - 1.5) * size.width * 0.14 + (rnd.nextDouble() - 0.5) * size.width * 0.05;
+        final spread = (r - 1.5) * size.width * 0.11 + (rnd.nextDouble() - 0.5) * size.width * 0.04;
         final pts = <Offset>[];
         for (var i = 0; i <= 24; i++) {
           final f = i / 24;
           pts.add(Offset(
             x + spread * math.pow(f, 0.8) + math.sin(f * 7 + r) * size.width * 0.012,
-            soil + depth * 0.92 * f,
+            soil + depth * 0.9 * f,
           ));
         }
         out.add(pts);
@@ -229,26 +222,25 @@ class _RootsPainter extends CustomPainter {
             Color(0xFFC4A57F),
           ]).createShader(ground));
     if (grown <= 0) return;
+    final c = colour ?? _brown;
     for (final pts in _roots(size)) {
       canvas.drawPath(
           _along(pts, grown),
           Paint()
             ..style = PaintingStyle.stroke
             ..strokeCap = StrokeCap.round
-            ..strokeWidth = 7
-            ..color = _brown);
-      final c = calm;
-      if (c != null && up > 0) {
-        // the calm climbs from the deep end up to the foot
-        final rev = pts.reversed.toList();
+            ..strokeWidth = 6
+            ..color = Color.lerp(c, _brown, 0.35)!);
+      if (up > 0) {
+        // climbing from the deep end up to the foot
         canvas.drawPath(
-            _along(rev, up),
+            _along(pts.reversed.toList(), up),
             Paint()
               ..style = PaintingStyle.stroke
               ..strokeCap = StrokeCap.round
               ..strokeWidth = 5
               ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2)
-              ..color = c.withValues(alpha: 0.9));
+              ..color = c.withValues(alpha: 0.95));
       }
     }
   }
@@ -256,4 +248,3 @@ class _RootsPainter extends CustomPainter {
   @override
   bool shouldRepaint(_RootsPainter old) => true;
 }
-
