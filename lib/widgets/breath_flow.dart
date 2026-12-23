@@ -471,56 +471,74 @@ class LifeTree {
   static const _leaf = Color(0xFF7CFFB2);
   static const _fruit = Color(0xFFFFB46B);
 
+  /// The branches, in body space (x across, z height as a share of the
+  /// body's height): the trunk up the spine; branches curving out across
+  /// the chest and up to the shoulders, a little way onto the upper arms,
+  /// with twigs; the crown is the chest and shoulders, a soft glow there.
+  /// A tree IN the body (review: prongs above the head read as antlers).
+  static List<(List<(double, double)>, double, double, bool)> get _branches => [
+        ([(0, 0.42), (0.005, 0.52), (-0.004, 0.62), (0, 0.7), (0, 0.77)], 0, 0.3, true),
+        for (final s in [-1.0, 1.0]) ...[
+          // the big limbs: out from the trunk, sweeping up to the shoulder
+          ([(0, 0.62), (s * 0.05, 0.66), (s * 0.1, 0.71), (s * 0.15, 0.76), (s * 0.19, 0.785)], 0.2, 0.55, true),
+          // and on a little way down the upper arm, curling
+          ([(s * 0.19, 0.785), (s * 0.215, 0.76), (s * 0.23, 0.725), (s * 0.235, 0.69)], 0.5, 0.75, false),
+          // higher, smaller limbs towards the collarbones
+          ([(0, 0.7), (s * 0.04, 0.735), (s * 0.08, 0.765), (s * 0.11, 0.785)], 0.35, 0.65, false),
+          // twigs
+          ([(s * 0.1, 0.71), (s * 0.115, 0.745), (s * 0.12, 0.77)], 0.5, 0.8, false),
+          ([(s * 0.05, 0.66), (s * 0.075, 0.665), (s * 0.1, 0.675)], 0.55, 0.85, false),
+          ([(s * 0.15, 0.76), (s * 0.17, 0.74), (s * 0.185, 0.725)], 0.65, 0.95, false),
+        ],
+      ];
+
+  /// Where leaves and fruit come, in the order they're added (in the crown:
+  /// along the limbs; fruit hanging just under them).
+  static const _leafAt = [
+    (0.12, 0.775), (-0.12, 0.775), (0.07, 0.69), (-0.07, 0.69), (0.17, 0.77), (-0.17, 0.77), (0.04, 0.745),
+    (-0.04, 0.745), (0.215, 0.74), (-0.215, 0.74), (0.13, 0.73), (-0.13, 0.73), (0.09, 0.755), (-0.09, 0.755),
+  ];
+  static const _fruitAt = [
+    (0.1, 0.695), (-0.1, 0.695), (0.165, 0.735), (-0.165, 0.735), (0.05, 0.645), (-0.05, 0.645), (0.225, 0.705),
+    (-0.225, 0.705),
+  ];
+
   BreathFrame frame(BodyModel body, double angle) {
     final f = BreathFrame(_light, 0);
     final top = body.top;
     Projected p(Vec3 v) => body.project(v, angle);
-    Vec3 at(double x, double z, [double y = 0]) => Vec3(x, y, z * top);
-    List<Projected> line(List<Vec3> pts, double from, double to) {
+    Vec3 at((double, double) xz, [double y = -0.06]) => Vec3(xz.$1, y, xz.$2 * top);
+    final big = <List<Projected>>[], small = <List<Projected>>[];
+    for (final (pts, from, to, main) in _branches) {
       final t = ((grown - from) / (to - from)).clamp(0.0, 1.0);
-      if (t <= 0) return const [];
-      final s = BreathFlow._sample(pts, 0.01);
+      if (t <= 0) continue;
+      final s = BreathFlow._sample([for (final q in pts) at(q)], 0.01);
       final n = math.max(1, (t * (s.length - 1)).round());
-      return [for (final v in s.take(n + 1)) p(v)];
+      (main ? big : small).add([for (final v in s.take(n + 1)) p(v)]);
     }
-
-    final trunk = line([at(0, 0.5, -0.02), at(0, 0.66, -0.02), at(0, 0.8, -0.02)], 0, 0.3);
-    final big = <List<Projected>>[if (trunk.isNotEmpty) trunk];
-    final small = <List<Projected>>[];
-    for (final s in [-1.0, 1.0]) {
-      final b = line([at(s * 0.12, 0.8), at(s * 0.24, 0.85), at(s * 0.34, 0.91), at(s * 0.42, 0.98)], 0.25, 0.7);
-      if (b.isNotEmpty) big.add(b);
-      final t1 = line([at(s * 0.26, 0.86), at(s * 0.22, 0.93), at(s * 0.2, 0.99)], 0.5, 0.9);
-      if (t1.isNotEmpty) small.add(t1);
-      final t2 = line([at(s * 0.34, 0.91), at(s * 0.48, 0.93)], 0.6, 1);
-      if (t2.isNotEmpty) small.add(t2);
+    // the crown: a soft glow over the chest and shoulders as it grows
+    if (grown > 0.3) {
+      final a = ((grown - 0.3) / 0.7).clamp(0.0, 1.0);
+      for (final c in [at((0, 0.73), -0.02), at((0.12, 0.75), -0.02), at((-0.12, 0.75), -0.02)]) {
+        f.outside.add(BreathOrb(p(c), 0.09, _light, 0.14 * a));
+      }
     }
-    if (big.isNotEmpty) f.outside.add(BreathTree(big, 0.014, _light, 0.9));
-    if (small.isNotEmpty) f.outside.add(BreathTree(small, 0.008, _light, 0.85));
-    // leaves and fruit in the canopy over the head (seeded places)
-    final rnd = math.Random(24);
-    Vec3 spot() {
-      // among the branches, either side of the head (the frame's top is
-      // just over it)
-      final side = rnd.nextBool() ? 1.0 : -1.0;
-      return at(side * (0.17 + 0.3 * rnd.nextDouble()), 0.88 + 0.1 * rnd.nextDouble(), (rnd.nextDouble() - 0.5) * 0.15);
-    }
-
+    if (big.isNotEmpty) f.outside.add(BreathTree(big, 0.01, _light, 0.9));
+    if (small.isNotEmpty) f.outside.add(BreathTree(small, 0.005, _light, 0.85));
     final leafLines = <List<Projected>>[];
-    for (var i = 0; i < leaves; i++) {
-      final c = spot();
-      final a = rnd.nextDouble() * math.pi;
-      final d = Vec3(math.cos(a) * 0.025, 0, math.sin(a) * 0.025);
+    for (var i = 0; i < math.min(leaves, _leafAt.length * 2); i++) {
+      final c = at(_leafAt[i % _leafAt.length], i < _leafAt.length ? -0.07 : -0.05);
+      final a = (i * 2.4) % math.pi;
+      final d = Vec3(math.cos(a) * 0.008, 0, math.sin(a) * 0.008);
       leafLines.add([p(c - d), p(c + d)]);
     }
-    if (leafLines.isNotEmpty) f.outside.add(BreathTree(leafLines, 0.022, _leaf, 0.95));
+    if (leafLines.isNotEmpty) f.outside.add(BreathTree(leafLines, 0.02, _leaf, 0.95));
     final fruitLines = <List<Projected>>[];
-    for (var i = 0; i < fruit; i++) {
-      final c = spot() - Vec3(0, 0, 0.03 * top);
-      fruitLines.add([p(c), p(c - Vec3(0, 0, 0.004))]);
+    for (var i = 0; i < math.min(fruit, _fruitAt.length * 2); i++) {
+      final c = at(_fruitAt[i % _fruitAt.length], -0.07) - Vec3(0, 0, 0.012 * top);
+      fruitLines.add([p(c), p(c - Vec3(0, 0, 0.003))]);
     }
-    if (fruitLines.isNotEmpty) f.outside.add(BreathTree(fruitLines, 0.03, _fruit, 1));
+    if (fruitLines.isNotEmpty) f.outside.add(BreathTree(fruitLines, 0.022, _fruit, 1));
     return f;
   }
 }
-
