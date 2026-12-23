@@ -4,7 +4,7 @@ Envision - Rehearsal
   shows: MistOrb,BreathingSphere,SpaceBackdrop,StepProgressBar,FadeTransition,_BreathingCircle
   icons: prev,pause,next,close
 > 2 breathing
-  words: Let your breath find its own easy rhythm. | Step 2 of 14
+  words: Breathe with the light, or at your own easy pace. | Step 2 of 14
   shows: MistOrb,BreathingSphere,SpaceBackdrop,StepProgressBar,FadeTransition,_BreathingCircle
   icons: prev,pause,next,close
 > 3 focusing
@@ -128,7 +128,7 @@ Envision - Rehearsal
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 < 2 breathing
-  words: Let your breath find its own easy rhythm. | Step 2 of 14
+  words: Breathe with the light, or at your own easy pace. | Step 2 of 14
   shows: MistOrb,BreathingSphere,SpaceBackdrop,StepProgressBar,FadeTransition,_BreathingCircle
   icons: prev,pause,next,close
 < 1 breathing
@@ -136,7 +136,7 @@ Envision - Rehearsal
   shows: MistOrb,BreathingSphere,SpaceBackdrop,StepProgressBar,FadeTransition,_BreathingCircle
   icons: prev,pause,next,close
 >> 2 breathing
-  words: Let your breath find its own easy rhythm. | Step 2 of 14
+  words: Breathe with the light, or at your own easy pace. | Step 2 of 14
   shows: MistOrb,BreathingSphere,SpaceBackdrop,StepProgressBar,FadeTransition,_BreathingCircle
   icons: prev,pause,next,close
 >> 3 focusing

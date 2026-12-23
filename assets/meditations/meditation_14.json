@@ -76,7 +76,7 @@
     },
     {
       "title": "",
-      "description": "Let your breath find its own easy rhythm.",
+      "description": "Breathe with the light, or at your own easy pace.",
       "id": 1,
       "segmentName": "breathing",
       "drawingIndex": 0,
@@ -91,7 +91,9 @@
         "endStrokeBitmapIds": []
       },
       "audioLocation": "innerlands/m14_02",
-      "duration": 15
+      "duration": 15,
+      "paperDescription": "Breathe with the colour, or at your own easy pace.",
+      "paperAudioLocation": "innerlands/m14_02_paper"
     },
     {
       "title": "",
@@ -166,7 +168,8 @@
         ]
       },
       "audioLocation": "innerlands/m14_05",
-      "duration": 30
+      "duration": 30,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -189,7 +192,31 @@
         ]
       },
       "audioLocation": "innerlands/m14_06",
-      "duration": 30
+      "duration": 30,
+      "advance": "tap"
+    },
+    {
+      "title": "",
+      "description": "It's fine if nothing comes. You can imagine the kindest person you know instead.",
+      "id": 1,
+      "segmentName": "scanning",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 1,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m14_07",
+      "duration": 20
     },
     {
       "title": "",
@@ -211,8 +238,9 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m14_07",
-      "duration": 25
+      "audioLocation": "innerlands/m14_08",
+      "duration": 25,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -234,7 +262,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m14_08",
+      "audioLocation": "innerlands/m14_09",
       "duration": 22
     },
     {
@@ -257,8 +285,9 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m14_09",
-      "duration": 25
+      "audioLocation": "innerlands/m14_10",
+      "duration": 25,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -280,7 +309,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m14_10",
+      "audioLocation": "innerlands/m14_11",
       "duration": 20
     },
     {
@@ -303,35 +332,13 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m14_11",
-      "duration": 40
+      "audioLocation": "innerlands/m14_12",
+      "duration": 40,
+      "advance": "tap"
     },
     {
       "title": "",
       "description": "Thank it, and know you can return to it.",
-      "id": 8,
-      "segmentName": "focusing",
-      "drawingIndex": 0,
-      "drawingName": "",
-      "graphic": {
-        "startStrokeBitmapIds": [
-          "body_full"
-        ],
-        "startFillBitmapIds": [],
-        "sequenceTiming": 0,
-        "animationSpeed": 100,
-        "animationPathIds": [],
-        "animationStyle": 2,
-        "endStrokeBitmapIds": [
-          "body_full"
-        ]
-      },
-      "audioLocation": "innerlands/m14_12",
-      "duration": 15
-    },
-    {
-      "title": "",
-      "description": "Now draw your helper, or how its support feels, as an image, colour or words.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -354,6 +361,29 @@
     },
     {
       "title": "",
+      "description": "Now draw your helper, or how its support feels, as an image, colour or words.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m14_14",
+      "duration": 15
+    },
+    {
+      "title": "",
       "description": "Press the paintbrush button to begin.",
       "id": 8,
       "segmentName": "recording",
@@ -372,7 +402,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m14_14",
+      "audioLocation": "innerlands/m14_15",
       "duration": 120
     },
     {
@@ -395,8 +425,9 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m14_15",
-      "duration": 25
+      "audioLocation": "innerlands/m14_16",
+      "duration": 25,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -418,7 +449,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m14_16",
+      "audioLocation": "innerlands/m14_17",
       "duration": 60
     }
   ]

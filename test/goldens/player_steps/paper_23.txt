@@ -4,7 +4,7 @@ Explore - The Bridge
   shows: WatercolourBloom,StepProgressBar,FadeTransition,_BreathingCircle
   icons: prev,pause,next,close
 > 2 breathing
-  words: Let your breath find its own easy rhythm. | Step 2 of 17
+  words: Breathe with the colour, or at your own easy pace. | Step 2 of 17
   shows: WatercolourBloom,StepProgressBar,FadeTransition,_BreathingCircle
   icons: prev,pause,next,close
 > 3 appearing
@@ -38,7 +38,7 @@ Explore - The Bridge
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 > 8 locating
-  words: Press and hold that place. Let go when the colour is the size of the feeling; move your finger up or down to change its colour, left or right to darken or lighten it. | Step 8 of 17
+  words: Press and hold where you feel it. Let go when it feels the right size; slide to change its colour. | Step 8 of 17
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
@@ -175,7 +175,7 @@ Explore - The Bridge
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour true keepsSphere true sphereColours [#ff3d7bff #ff81a9ff #ffe2ebff] onSphere fn sphere Vec3(290.000, 382.868, 0.000) r 0.085 marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 < 8 locating
-  words: Press and hold that place. Let go when the colour is the size of the feeling; move your finger up or down to change its colour, left or right to darken or lighten it. | Step 8 of 17
+  words: Press and hold where you feel it. Let go when it feels the right size; slide to change its colour. | Step 8 of 17
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
@@ -211,7 +211,7 @@ Explore - The Bridge
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf fn mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 < 2 breathing
-  words: Let your breath find its own easy rhythm. | Step 2 of 17
+  words: Breathe with the colour, or at your own easy pace. | Step 2 of 17
   shows: WatercolourBloom,StepProgressBar,FadeTransition,_BreathingCircle
   icons: prev,pause,next,close
 < 1 breathing
@@ -219,7 +219,7 @@ Explore - The Bridge
   shows: WatercolourBloom,StepProgressBar,FadeTransition,_BreathingCircle
   icons: prev,pause,next,close
 >> 2 breathing
-  words: Let your breath find its own easy rhythm. | Step 2 of 17
+  words: Breathe with the colour, or at your own easy pace. | Step 2 of 17
   shows: WatercolourBloom,StepProgressBar,FadeTransition,_BreathingCircle
   icons: prev,pause,next,close
 >> 3 appearing
@@ -253,7 +253,7 @@ Explore - The Bridge
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 >> 8 locating
-  words: Press and hold that place. Let go when the colour is the size of the feeling; move your finger up or down to change its colour, left or right to darken or lighten it. | Step 8 of 17
+  words: Press and hold where you feel it. Let go when it feels the right size; slide to change its colour. | Step 8 of 17
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}

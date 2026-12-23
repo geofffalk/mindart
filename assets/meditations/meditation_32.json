@@ -76,7 +76,7 @@
     },
     {
       "title": "",
-      "description": "Let your breath find its own easy rhythm.",
+      "description": "Breathe with the light, or at your own easy pace.",
       "id": 1,
       "segmentName": "breathing",
       "drawingIndex": 0,
@@ -91,7 +91,9 @@
         "endStrokeBitmapIds": []
       },
       "audioLocation": "innerlands/m32_02",
-      "duration": 15
+      "duration": 15,
+      "paperDescription": "Breathe with the colour, or at your own easy pace.",
+      "paperAudioLocation": "innerlands/m32_02_paper"
     },
     {
       "title": "",
@@ -118,33 +120,6 @@
     },
     {
       "title": "",
-      "description": "Feel your feet on the ground, and the ground holding you.",
-      "id": 8,
-      "segmentName": "focusing",
-      "drawingIndex": 0,
-      "drawingName": "",
-      "graphic": {
-        "startStrokeBitmapIds": [
-          "body_full"
-        ],
-        "startFillBitmapIds": [],
-        "sequenceTiming": 0,
-        "animationSpeed": 100,
-        "animationPathIds": [],
-        "animationStyle": 2,
-        "endStrokeBitmapIds": [
-          "body_full"
-        ]
-      },
-      "audioLocation": "innerlands/m32_04",
-      "duration": 25,
-      "look": {
-        "lights": [],
-        "paths": []
-      }
-    },
-    {
-      "title": "",
       "description": "Bring to mind something you are grateful for today, however small.",
       "id": 1,
       "segmentName": "scanning",
@@ -163,7 +138,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m32_05",
+      "audioLocation": "innerlands/m32_04",
       "duration": 30,
       "look": {
         "lights": [
@@ -186,7 +161,8 @@
           }
         ],
         "paths": []
-      }
+      },
+      "advance": "tap"
     },
     {
       "title": "",
@@ -208,7 +184,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m32_06",
+      "audioLocation": "innerlands/m32_05",
       "duration": 25,
       "look": {
         "lights": [
@@ -228,7 +204,8 @@
           }
         ],
         "paths": []
-      }
+      },
+      "advance": "tap"
     },
     {
       "title": "",
@@ -250,7 +227,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m32_07",
+      "audioLocation": "innerlands/m32_06",
       "duration": 30,
       "look": {
         "lights": [
@@ -270,7 +247,8 @@
           }
         ],
         "paths": []
-      }
+      },
+      "advance": "tap"
     },
     {
       "title": "",
@@ -292,7 +270,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m32_08",
+      "audioLocation": "innerlands/m32_07",
       "duration": 30,
       "look": {
         "lights": [
@@ -328,11 +306,12 @@
           }
         ],
         "paths": []
-      }
+      },
+      "advance": "tap"
     },
     {
       "title": "",
-      "description": "Set an intention: one way you will act on it today. Watch it begin to grow.",
+      "description": "Set an intention in your own words: \"When this happens today, I will do that.\" Watch it begin to grow.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -350,7 +329,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m32_09",
+      "audioLocation": "innerlands/m32_08",
       "duration": 30,
       "look": {
         "lights": [
@@ -451,7 +430,8 @@
             "growSeconds": 16.0
           }
         ]
-      }
+      },
+      "advance": "tap"
     },
     {
       "title": "",
@@ -473,7 +453,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m32_10",
+      "audioLocation": "innerlands/m32_09",
       "duration": 15,
       "look": {
         "lights": [
@@ -593,7 +573,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m32_11",
+      "audioLocation": "innerlands/m32_10",
       "duration": 120
     },
     {
@@ -616,7 +596,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m32_12",
+      "audioLocation": "innerlands/m32_11",
       "duration": 60,
       "look": {
         "lights": [
@@ -736,7 +716,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m32_13",
+      "audioLocation": "innerlands/m32_12",
       "duration": 48,
       "paperDescription": "Now let your drawings go into the sky. They are kept safe in your journal.",
       "waterDescription": "Now let your drawings drift away into the deep blue. They are kept safe in your journal.",
@@ -838,8 +818,8 @@
         ],
         "drawings": "nebula"
       },
-      "paperAudioLocation": "innerlands/m32_13_paper",
-      "waterAudioLocation": "innerlands/m32_13_water"
+      "paperAudioLocation": "innerlands/m32_12_paper",
+      "waterAudioLocation": "innerlands/m32_12_water"
     }
   ]
 }

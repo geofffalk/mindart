@@ -382,6 +382,15 @@ class MeditationLook {
   /// The breathing guide: its colour, and the length of one breath.
   final Color guideColour;
   final double breathSeconds;
+  /// The share of a breath that is the in-breath (0.5: as long in as out;
+  /// 0.4: a longer out-breath, 4 in / 6 out).
+  final double breathIn;
+
+  /// The breathing guide's size at [phase] (0..1 through one breath): from
+  /// 0.6 (out) to 1.4 (in), growing for the in-breath, shrinking for the out.
+  double breathScale(double phase) => phase < breathIn
+      ? 0.6 + 0.8 * (phase / breathIn)
+      : 1.4 - 0.8 * ((phase - breathIn) / (1 - breathIn));
   /// Extra room shown below the feet (a fraction of the frame's height), for
   /// what grows into the ground (Roots).
   final double roomBelow;
@@ -401,6 +410,7 @@ class MeditationLook {
     this.orb = const OrbLook(),
     this.guideColour = const Color(0xFF3D7BFF),
     this.breathSeconds = 10,
+    this.breathIn = 0.5,
     this.bubbleSize = 0.15,
     this.bubbleRiseSeconds = 9,
     this.roomBelow = 0,
@@ -426,6 +436,7 @@ class MeditationLook {
       orb: OrbLook.fromJson(v['orb']),
       guideColour: v['guideColour'] is String ? colourOf(v['guideColour'] as String) : d.guideColour,
       breathSeconds: _num(v['breathSeconds']) ?? d.breathSeconds,
+      breathIn: _num(v['breathIn']) ?? d.breathIn,
       bubbleSize: bubble is Map ? _num(bubble['size']) ?? d.bubbleSize : d.bubbleSize,
       bubbleRiseSeconds: bubble is Map ? _num(bubble['riseSeconds']) ?? d.bubbleRiseSeconds : d.bubbleRiseSeconds,
       roomBelow: _num(v['roomBelow']) ?? 0,

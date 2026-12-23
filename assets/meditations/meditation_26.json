@@ -38,7 +38,7 @@
     "white"
   ],
   "look": {
-    "figure": "regions"
+    "figure": "horizon"
   },
   "story": {
     "intro": [
@@ -79,7 +79,7 @@
     },
     {
       "title": "",
-      "description": "Let your breath find its own easy rhythm.",
+      "description": "Breathe with the light, or at your own easy pace.",
       "id": 1,
       "segmentName": "breathing",
       "drawingIndex": 0,
@@ -94,36 +94,9 @@
         "endStrokeBitmapIds": []
       },
       "audioLocation": "innerlands/m26_02",
-      "duration": 15
-    },
-    {
-      "title": "",
-      "description": "Bring your attention to your body, from your feet up to the top of your head.",
-      "id": 1,
-      "segmentName": "appearing",
-      "drawingIndex": 0,
-      "drawingName": "",
-      "graphic": {
-        "startStrokeBitmapIds": [
-          "body_full"
-        ],
-        "startFillBitmapIds": [],
-        "sequenceTiming": 0,
-        "animationSpeed": 50,
-        "animationPathIds": [],
-        "animationStyle": 1,
-        "endStrokeBitmapIds": [
-          "body_full"
-        ]
-      },
-      "audioLocation": "innerlands/m26_03",
-      "duration": 25,
-      "look": {
-        "rise": {
-          "seconds": 16,
-          "delay": 6
-        }
-      }
+      "duration": 15,
+      "paperDescription": "Breathe with the colour, or at your own easy pace.",
+      "paperAudioLocation": "innerlands/m26_02_paper"
     },
     {
       "title": "",
@@ -145,7 +118,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m26_04",
+      "audioLocation": "innerlands/m26_03",
       "duration": 12
     },
     {
@@ -168,8 +141,9 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m26_05",
-      "duration": 25
+      "audioLocation": "innerlands/m26_04",
+      "duration": 25,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -191,8 +165,9 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m26_06",
-      "duration": 25
+      "audioLocation": "innerlands/m26_05",
+      "duration": 25,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -214,7 +189,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m26_07",
+      "audioLocation": "innerlands/m26_06",
       "duration": 120,
       "paint": {
         "eyesClosed": true
@@ -240,8 +215,9 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m26_08",
-      "duration": 25
+      "audioLocation": "innerlands/m26_07",
+      "duration": 25,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -263,8 +239,9 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m26_09",
-      "duration": 30
+      "audioLocation": "innerlands/m26_08",
+      "duration": 30,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -286,7 +263,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m26_10",
+      "audioLocation": "innerlands/m26_09",
       "duration": 15
     },
     {
@@ -309,7 +286,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m26_11",
+      "audioLocation": "innerlands/m26_10",
       "duration": 120,
       "paint": {
         "startFrom": 1
@@ -317,7 +294,7 @@
     },
     {
       "title": "",
-      "description": "Swipe between your drawings. What did you find?",
+      "description": "Tap your drawings to look at them closely. What did you find?",
       "id": 17,
       "segmentName": "reviewing",
       "drawingIndex": 0,
@@ -335,7 +312,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m26_12",
+      "audioLocation": "innerlands/m26_11",
       "duration": 120
     }
   ]

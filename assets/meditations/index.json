@@ -73,7 +73,7 @@
         },
         {
           "meditation": 11,
-          "label": "Safe Place"
+          "label": "Calm Place"
         },
         {
           "meditation": 12,
@@ -250,7 +250,7 @@
     },
     {
       "id": 11,
-      "title": "Explore - Safe Place",
+      "title": "Explore - Calm Place",
       "name": "Explore",
       "description": "A calm inner place, felt in the body and drawn",
       "file": "meditation_11.json"

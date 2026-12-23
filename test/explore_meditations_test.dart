@@ -16,7 +16,7 @@ void main() {
 
   test('nineteen Explore meditations, each with its own config', () {
     expect(explore.map((m) => m.title.substring(10)), [
-      'Felt Sense', 'Clearing a Space', 'Safe Place', 'Body Map', 'Breath', 'Inner Helper',
+      'Felt Sense', 'Clearing a Space', 'Calm Place', 'Body Map', 'Breath', 'Inner Helper',
       'Inner Listening', 'Turning Toward', 'Colour Breathing', 'Tension and Release', 'Balloon', 'Inner Weather',
       'Roots', 'Moons', 'The Bridge', 'Tree of Life', 'Feelings Mandala', 'Scribble', 'Mask',
     ]);
@@ -84,7 +84,8 @@ void main() {
       expect(types.first, SegmentType.breathing);
       // (those whose body isn't for choosing a place in have no locating
       // step: Tension and Release, Roots, Backpack, Tree of Life, Scribble)
-      final areas = m.look.figure == 'regions';
+      // (Scribble and Mask never use the body: the horizon only, review #25)
+      final areas = m.look.figure == 'regions' || m.look.figure == 'horizon';
       if (!areas) expect(types, contains(SegmentType.locating));
       expect(types.last, SegmentType.reviewing);
       final drawings = m.segments.where((s) => s.segmentType == SegmentType.recording).toList();

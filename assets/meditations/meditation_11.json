@@ -1,7 +1,7 @@
 {
-  "title": "Safe Place",
+  "title": "Calm Place",
   "id": 11,
-  "description": "Explore: Safe Place",
+  "description": "Explore: Calm Place",
   "author": "Mind Art (draft for review)",
   "touchRegionElement": "body_outer",
   "coordinateBounds": [
@@ -42,7 +42,7 @@
   },
   "story": {
     "intro": [
-      "Imagine a place where you feel completely safe and at ease."
+      "Imagine a place where you feel calm and at ease."
     ],
     "drawings": {
       "1": [
@@ -76,7 +76,7 @@
     },
     {
       "title": "",
-      "description": "Let your breath find its own easy rhythm.",
+      "description": "Breathe with the light, or at your own easy pace.",
       "id": 1,
       "segmentName": "breathing",
       "drawingIndex": 0,
@@ -91,7 +91,9 @@
         "endStrokeBitmapIds": []
       },
       "audioLocation": "innerlands/m11_02",
-      "duration": 15
+      "duration": 15,
+      "paperDescription": "Breathe with the colour, or at your own easy pace.",
+      "paperAudioLocation": "innerlands/m11_02_paper"
     },
     {
       "title": "",
@@ -147,7 +149,7 @@
     },
     {
       "title": "",
-      "description": "Imagine a place where you feel completely safe and at ease. It can be real or imagined.",
+      "description": "Imagine a place where you feel calm and at ease. It can be real or imagined. If no place comes, imagine one that would feel good.",
       "id": 1,
       "segmentName": "scanning",
       "drawingIndex": 0,
@@ -166,7 +168,8 @@
         ]
       },
       "audioLocation": "innerlands/m11_05",
-      "duration": 25
+      "duration": 30,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -189,7 +192,8 @@
         ]
       },
       "audioLocation": "innerlands/m11_06",
-      "duration": 30
+      "duration": 30,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -212,34 +216,12 @@
         ]
       },
       "audioLocation": "innerlands/m11_07",
-      "duration": 25
+      "duration": 25,
+      "advance": "tap"
     },
     {
       "title": "",
-      "description": "Touch the place in your body where you feel that ease most.",
-      "id": 1,
-      "segmentName": "locating",
-      "drawingIndex": 0,
-      "drawingName": "",
-      "graphic": {
-        "startStrokeBitmapIds": [
-          "body_full"
-        ],
-        "startFillBitmapIds": [],
-        "sequenceTiming": 5,
-        "animationSpeed": 600,
-        "animationPathIds": [],
-        "animationStyle": 2,
-        "endStrokeBitmapIds": [
-          "body_full"
-        ]
-      },
-      "audioLocation": "innerlands/m11_08",
-      "duration": 22
-    },
-    {
-      "title": "",
-      "description": "What colour is the feeling?",
+      "description": "If that ease had a colour, what would it be?",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -257,8 +239,31 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m11_09",
+      "audioLocation": "innerlands/m11_08",
       "duration": 18
+    },
+    {
+      "title": "",
+      "description": "Touch the place in your body where you feel that ease most. Slide your finger to give it that colour.",
+      "id": 1,
+      "segmentName": "locating",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 5,
+        "animationSpeed": 600,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m11_09",
+      "duration": 30
     },
     {
       "title": "",
@@ -281,7 +286,8 @@
         ]
       },
       "audioLocation": "innerlands/m11_10",
-      "duration": 25
+      "duration": 25,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -304,7 +310,8 @@
         ]
       },
       "audioLocation": "innerlands/m11_11",
-      "duration": 30
+      "duration": 30,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -327,11 +334,12 @@
         ]
       },
       "audioLocation": "innerlands/m11_12",
-      "duration": 25
+      "duration": 25,
+      "advance": "tap"
     },
     {
       "title": "",
-      "description": "Now draw your safe place, or the feeling of it, as an image, colour or words.",
+      "description": "Now draw your calm place, or the feeling of it, as an image, colour or words.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -358,7 +366,7 @@
       "id": 8,
       "segmentName": "recording",
       "drawingIndex": 1,
-      "drawingName": "Safe place",
+      "drawingName": "Calm place",
       "graphic": {
         "startStrokeBitmapIds": [
           "body_full"
@@ -396,7 +404,8 @@
         ]
       },
       "audioLocation": "innerlands/m11_15",
-      "duration": 25
+      "duration": 25,
+      "advance": "tap"
     },
     {
       "title": "",

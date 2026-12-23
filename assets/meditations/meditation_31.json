@@ -76,7 +76,7 @@
     },
     {
       "title": "",
-      "description": "Let your breath find its own easy rhythm.",
+      "description": "Breathe with the light, or at your own easy pace.",
       "id": 1,
       "segmentName": "breathing",
       "drawingIndex": 0,
@@ -91,7 +91,9 @@
         "endStrokeBitmapIds": []
       },
       "audioLocation": "innerlands/m31_02",
-      "duration": 15
+      "duration": 15,
+      "paperDescription": "Breathe with the colour, or at your own easy pace.",
+      "paperAudioLocation": "innerlands/m31_02_paper"
     },
     {
       "title": "",
@@ -162,7 +164,8 @@
           }
         ],
         "paths": []
-      }
+      },
+      "advance": "tap"
     },
     {
       "title": "",
@@ -202,6 +205,47 @@
           }
         ],
         "paths": []
+      },
+      "advance": "tap"
+    },
+    {
+      "title": "",
+      "description": "First, tell them one thing about your life right now.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m31_06",
+      "duration": 20,
+      "look": {
+        "lights": [
+          {
+            "at": [
+              0.5,
+              0.42
+            ],
+            "size": 0.07,
+            "colours": [
+              "#FFD27A",
+              "#FFE9B8",
+              "#FFFFFF"
+            ]
+          }
+        ],
+        "paths": []
       }
     },
     {
@@ -224,7 +268,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m31_06",
+      "audioLocation": "innerlands/m31_07",
       "duration": 35,
       "look": {
         "lights": [
@@ -242,7 +286,8 @@
           }
         ],
         "paths": []
-      }
+      },
+      "advance": "tap"
     },
     {
       "title": "",
@@ -264,7 +309,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m31_07",
+      "audioLocation": "innerlands/m31_08",
       "duration": 30,
       "look": {
         "lights": [
@@ -282,51 +327,12 @@
           }
         ],
         "paths": []
-      }
+      },
+      "advance": "tap"
     },
     {
       "title": "",
       "description": "Thank them.",
-      "id": 8,
-      "segmentName": "focusing",
-      "drawingIndex": 0,
-      "drawingName": "",
-      "graphic": {
-        "startStrokeBitmapIds": [
-          "body_full"
-        ],
-        "startFillBitmapIds": [],
-        "sequenceTiming": 0,
-        "animationSpeed": 100,
-        "animationPathIds": [],
-        "animationStyle": 2,
-        "endStrokeBitmapIds": [
-          "body_full"
-        ]
-      },
-      "audioLocation": "innerlands/m31_08",
-      "duration": 15,
-      "look": {
-        "lights": [
-          {
-            "at": [
-              0.5,
-              0.42
-            ],
-            "size": 0.07,
-            "colours": [
-              "#FFD27A",
-              "#FFE9B8",
-              "#FFFFFF"
-            ]
-          }
-        ],
-        "paths": []
-      }
-    },
-    {
-      "title": "",
-      "description": "Draw or write what they told you.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -366,6 +372,46 @@
     },
     {
       "title": "",
+      "description": "Write their reply, or draw it.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m31_10",
+      "duration": 15,
+      "look": {
+        "lights": [
+          {
+            "at": [
+              0.5,
+              0.42
+            ],
+            "size": 0.07,
+            "colours": [
+              "#FFD27A",
+              "#FFE9B8",
+              "#FFFFFF"
+            ]
+          }
+        ],
+        "paths": []
+      }
+    },
+    {
+      "title": "",
       "description": "Press the paintbrush button to begin.",
       "id": 8,
       "segmentName": "recording",
@@ -384,7 +430,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m31_10",
+      "audioLocation": "innerlands/m31_11",
       "duration": 120
     },
     {
@@ -407,7 +453,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m31_11",
+      "audioLocation": "innerlands/m31_12",
       "duration": 30,
       "look": {
         "lights": [
@@ -425,7 +471,8 @@
           }
         ],
         "paths": []
-      }
+      },
+      "advance": "tap"
     },
     {
       "title": "",
@@ -447,7 +494,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m31_12",
+      "audioLocation": "innerlands/m31_13",
       "duration": 60,
       "look": {
         "lights": [
@@ -487,7 +534,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m31_13",
+      "audioLocation": "innerlands/m31_14",
       "duration": 48,
       "paperDescription": "Now let your drawings go into the sky. They are kept safe in your journal.",
       "waterDescription": "Now let your drawings drift away into the deep blue. They are kept safe in your journal.",
@@ -509,8 +556,8 @@
         "paths": [],
         "drawings": "nebula"
       },
-      "paperAudioLocation": "innerlands/m31_13_paper",
-      "waterAudioLocation": "innerlands/m31_13_water"
+      "paperAudioLocation": "innerlands/m31_14_paper",
+      "waterAudioLocation": "innerlands/m31_14_water"
     }
   ]
 }

@@ -214,7 +214,7 @@
     },
     {
       "title": "",
-      "description": "Press and hold that place. Let go when the mist is the size of the feeling; move your finger up or down to change its colour, left or right to darken or lighten it.",
+      "description": "Press and hold where you feel it. Let go when it feels the right size; slide to change its colour.",
       "id": 1,
       "segmentName": "locating",
       "drawingIndex": 0,
@@ -234,11 +234,9 @@
       },
       "audioLocation": "innerlands/m17_07",
       "duration": 40,
-      "paperDescription": "Press and hold that place. Let go when the colour is the size of the feeling; move your finger up or down to change its colour, left or right to darken or lighten it.",
       "look": {
         "guide": "corner"
-      },
-      "paperAudioLocation": "innerlands/m17_07_paper"
+      }
     },
     {
       "title": "",
@@ -314,7 +312,7 @@
     },
     {
       "title": "",
-      "description": "Now imagine a colour that would soothe this feeling. Press and hold the light until it turns that colour, then let go.",
+      "description": "Now imagine a colour that feels kind to you, as if it cares about you. Press and hold the light until it turns that colour, then let go.",
       "id": 1,
       "segmentName": "breathing",
       "drawingIndex": 0,
@@ -330,7 +328,7 @@
       },
       "audioLocation": "innerlands/m17_11",
       "duration": 40,
-      "paperDescription": "Now imagine a colour that would soothe this feeling. Press and hold the bloom until it turns that colour, then let go.",
+      "paperDescription": "Now imagine a colour that feels kind to you, as if it cares about you. Press and hold the bloom until it turns that colour, then let go.",
       "look": {
         "guide": "centre",
         "choose": "colour"
@@ -374,7 +372,7 @@
     },
     {
       "title": "",
-      "description": "As you breathe in, let it flow on from your lungs to the place you chose, and gather there.",
+      "description": "As you breathe in, let it flow on from your lungs to the place you chose, and gather round it like a warm hand.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,

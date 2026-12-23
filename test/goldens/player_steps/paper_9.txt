@@ -4,7 +4,7 @@ Explore - Felt Sense
   shows: WatercolourBloom,StepProgressBar,FadeTransition,_BreathingCircle
   icons: prev,pause,next,close
 > 2 breathing
-  words: Let your breath find its own easy rhythm. | Step 2 of 23
+  words: Breathe with the colour, or at your own easy pace. | Step 2 of 23
   shows: WatercolourBloom,StepProgressBar,FadeTransition,_BreathingCircle
   icons: prev,pause,next,close
 > 3 appearing
@@ -287,7 +287,7 @@ Explore - Felt Sense
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.330,0.550) area core fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 < 2 breathing
-  words: Let your breath find its own easy rhythm. | Step 2 of 23
+  words: Breathe with the colour, or at your own easy pace. | Step 2 of 23
   shows: WatercolourBloom,StepProgressBar,FadeTransition,_BreathingCircle
   icons: prev,pause,next,close
 < 1 breathing
@@ -295,7 +295,7 @@ Explore - Felt Sense
   shows: WatercolourBloom,StepProgressBar,FadeTransition,_BreathingCircle
   icons: prev,pause,next,close
 >> 2 breathing
-  words: Let your breath find its own easy rhythm. | Step 2 of 23
+  words: Breathe with the colour, or at your own easy pace. | Step 2 of 23
   shows: WatercolourBloom,StepProgressBar,FadeTransition,_BreathingCircle
   icons: prev,pause,next,close
 >> 3 appearing

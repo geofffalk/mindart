@@ -101,6 +101,12 @@ class SessionController extends ChangeNotifier {
   double get elapsed => _clock.elapsedMilliseconds / 1000.0;
 
   Timer? _timer;
+  /// A step the person paces ([MeditationSegment.waitsForTap]): done, it
+  /// waits for Continue, or the grace to run out.
+  bool _waiting = false, _released = false;
+  Timer? _grace;
+  static Duration grace = const Duration(seconds: 60);
+  bool get waitingForTap => _waiting;
   bool _audioFinished = false;
   bool _timerFinished = false;
 
@@ -125,6 +131,7 @@ class SessionController extends ChangeNotifier {
     final segment = step;
     final id = ++_transaction;
     final drawing = segment.segmentType == SegmentType.recording;
+    _endWait();
     _audioFinished = false;
     _timerFinished = false;
     // drawing steps wait for the drawing: no clock, no voice
@@ -192,9 +199,39 @@ class SessionController extends ChangeNotifier {
     if (_disposed) return;
     // a choosing step waits for its place
     if (view.waitsHere(step)) return;
+    // a step the person paces waits for them (or the long grace)
+    if (step.waitsForTap && !_released) {
+      if (!_waiting) {
+        _waiting = true;
+        _startGrace();
+        notifyListeners();
+      }
+      return;
+    }
+    _endWait();
     view.leaveStep(StepExit.completed);
     _resetClock();
     _advance();
+  }
+
+  void _startGrace() {
+    _grace?.cancel();
+    _grace = Timer(grace, carryOn);
+  }
+
+  void _endWait() {
+    _grace?.cancel();
+    _grace = null;
+    _waiting = false;
+    _released = false;
+  }
+
+  /// Continue (a step the person paces): on to the next.
+  void carryOn() {
+    if (_disposed || !_waiting) return;
+    _grace?.cancel();
+    _released = true;
+    complete();
   }
 
   void _advance() {
@@ -221,6 +258,7 @@ class SessionController extends ChangeNotifier {
     }
     audio.stop();
     _timer?.cancel();
+    _endWait();
     view.leaveStep(StepExit.next);
     _resetClock();
     meditation.move(1);
@@ -233,6 +271,7 @@ class SessionController extends ChangeNotifier {
     if (position <= 0) return;
     audio.stop();
     _timer?.cancel();
+    _endWait();
     view.leaveStep(StepExit.previous);
     _resetClock();
     meditation.move(-1);
@@ -242,6 +281,7 @@ class SessionController extends ChangeNotifier {
 
   void pause() {
     _timer?.cancel();
+    _grace?.cancel();
     _clock.stop();
     audio.pause();
     view.paused();
@@ -250,6 +290,7 @@ class SessionController extends ChangeNotifier {
 
   void resume() {
     audio.resume();
+    if (_waiting) _startGrace();
     if (!_timerFinished) {
       _clock.start();
       _watchClock();
@@ -265,6 +306,7 @@ class SessionController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _timer?.cancel();
+    _grace?.cancel();
     audio.dispose();
     super.dispose();
   }

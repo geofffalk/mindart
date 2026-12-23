@@ -71,6 +71,11 @@ class MeditationSegment {
   final String audioLocation;
   final int duration;
   final SegmentGraphic graphic;
+  /// A reflective step the person paces (review #24, Inner Lands' Explore
+  /// and Envision; JSON "advance": "tap"): when its voice and time are done
+  /// it waits, with a quiet Continue, and goes on by itself only after a
+  /// long grace. Breathing steps stay timed.
+  final bool waitsForTap;
   /// A locating step that places a feeling (Explore's Body Map): its name
   /// and colour (0xAARRGGBB). Each such step adds its own coloured orb;
   /// null on ordinary locating steps (one place, chosen once).
@@ -126,6 +131,7 @@ class MeditationSegment {
     this.waterDescription,
     this.paintEyesClosed = false,
     this.paintStartFrom,
+    this.waitsForTap = false,
   });
 
   factory MeditationSegment.fromJson(Map<String, dynamic> json) {
@@ -149,6 +155,7 @@ class MeditationSegment {
       waterDescription: json['waterDescription'] as String?,
       paintEyesClosed: (json['paint'] as Map?)?['eyesClosed'] as bool? ?? false,
       paintStartFrom: (json['paint'] as Map?)?['startFrom'] as int?,
+      waitsForTap: json['advance'] == 'tap',
     );
   }
 

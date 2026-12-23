@@ -76,7 +76,7 @@
     },
     {
       "title": "",
-      "description": "Let your breath find its own easy rhythm.",
+      "description": "Breathe with the light, or at your own easy pace.",
       "id": 1,
       "segmentName": "breathing",
       "drawingIndex": 0,
@@ -91,7 +91,9 @@
         "endStrokeBitmapIds": []
       },
       "audioLocation": "innerlands/m29_02",
-      "duration": 15
+      "duration": 15,
+      "paperDescription": "Breathe with the colour, or at your own easy pace.",
+      "paperAudioLocation": "innerlands/m29_02_paper"
     },
     {
       "title": "",
@@ -141,7 +143,8 @@
       "look": {
         "lights": [],
         "paths": []
-      }
+      },
+      "advance": "tap"
     },
     {
       "title": "",
@@ -194,7 +197,8 @@
           }
         ],
         "paths": []
-      }
+      },
+      "advance": "tap"
     },
     {
       "title": "",
@@ -234,7 +238,8 @@
           }
         ],
         "paths": []
-      }
+      },
+      "advance": "tap"
     },
     {
       "title": "",
@@ -274,7 +279,8 @@
           }
         ],
         "paths": []
-      }
+      },
+      "advance": "tap"
     },
     {
       "title": "",
@@ -377,7 +383,8 @@
           }
         ],
         "paths": []
-      }
+      },
+      "advance": "tap"
     },
     {
       "title": "",
@@ -417,11 +424,12 @@
           }
         ],
         "paths": []
-      }
+      },
+      "advance": "tap"
     },
     {
       "title": "",
-      "description": "Take a moment with your drawing. Tap it to look closely.",
+      "description": "Take a moment with your drawing. Tap it to look closely. Try this again on the next few days, if you like.",
       "id": 17,
       "segmentName": "reviewing",
       "drawingIndex": 0,

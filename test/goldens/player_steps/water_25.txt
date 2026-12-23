@@ -4,7 +4,7 @@ Explore - Feelings Mandala
   shows: MistOrb,BreathingSphere,SpaceBackdrop,StepProgressBar,FadeTransition,_BreathingCircle
   icons: prev,pause,next,close
 > 2 breathing
-  words: Let your breath find its own easy rhythm. | Step 2 of 16
+  words: Breathe with the light, or at your own easy pace. | Step 2 of 16
   shows: MistOrb,BreathingSphere,SpaceBackdrop,StepProgressBar,FadeTransition,_BreathingCircle
   icons: prev,pause,next,close
 > 3 appearing
@@ -176,7 +176,7 @@ Explore - Feelings Mandala
   icons: prev,pause,next,close
   Mandala{feelings 0 placing - grow 4.000}
 < 2 breathing
-  words: Let your breath find its own easy rhythm. | Step 2 of 16
+  words: Breathe with the light, or at your own easy pace. | Step 2 of 16
   shows: MistOrb,BreathingSphere,SpaceBackdrop,StepProgressBar,FadeTransition,_BreathingCircle
   icons: prev,pause,next,close
 < 1 breathing
@@ -184,7 +184,7 @@ Explore - Feelings Mandala
   shows: MistOrb,BreathingSphere,SpaceBackdrop,StepProgressBar,FadeTransition,_BreathingCircle
   icons: prev,pause,next,close
 >> 2 breathing
-  words: Let your breath find its own easy rhythm. | Step 2 of 16
+  words: Breathe with the light, or at your own easy pace. | Step 2 of 16
   shows: MistOrb,BreathingSphere,SpaceBackdrop,StepProgressBar,FadeTransition,_BreathingCircle
   icons: prev,pause,next,close
 >> 3 appearing

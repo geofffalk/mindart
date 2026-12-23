@@ -76,7 +76,7 @@
     },
     {
       "title": "",
-      "description": "Let your breath find its own easy rhythm.",
+      "description": "Breathe with the light, or at your own easy pace.",
       "id": 1,
       "segmentName": "breathing",
       "drawingIndex": 0,
@@ -91,7 +91,9 @@
         "endStrokeBitmapIds": []
       },
       "audioLocation": "innerlands/m25_02",
-      "duration": 15
+      "duration": 15,
+      "paperDescription": "Breathe with the colour, or at your own easy pace.",
+      "paperAudioLocation": "innerlands/m25_02_paper"
     },
     {
       "title": "",
@@ -160,7 +162,8 @@
         ]
       },
       "audioLocation": "innerlands/m25_05",
-      "duration": 25
+      "duration": 25,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -183,7 +186,8 @@
         ]
       },
       "audioLocation": "innerlands/m25_06",
-      "duration": 25
+      "duration": 25,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -368,7 +372,8 @@
         ]
       },
       "audioLocation": "innerlands/m25_13",
-      "duration": 30
+      "duration": 30,
+      "advance": "tap"
     },
     {
       "title": "",

@@ -36,7 +36,7 @@ Explore - Breath
   shows: WatercolourBloom,StepProgressBar,FadeTransition,_BreathingCircle
   icons: prev,pause,next,close
 > 7 breathing
-  words: Let each out-breath be a little longer than the in-breath. | Step 7 of 15
+  words: Breathe in as the bloom grows, and out a little longer as it fades. | Step 7 of 15
   shows: WatercolourBloom,StepProgressBar,FadeTransition,_BreathingCircle
   icons: prev,pause,next,close
 > 8 scanning
@@ -159,7 +159,7 @@ Explore - Breath
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
   Side{drawings 1 fresh - aspect 0.767 bg #fffffdf8 sheets [#fffffdf8]}
 < 7 breathing
-  words: Let each out-breath be a little longer than the in-breath. | Step 7 of 15
+  words: Breathe in as the bloom grows, and out a little longer as it fades. | Step 7 of 15
   shows: WatercolourBloom,StepProgressBar,FadeTransition,_BreathingCircle
   icons: prev,pause,next,close
 < 6 breathing
@@ -223,7 +223,7 @@ Explore - Breath
   shows: WatercolourBloom,StepProgressBar,FadeTransition,_BreathingCircle
   icons: prev,pause,next,close
 >> 7 breathing
-  words: Let each out-breath be a little longer than the in-breath. | Step 7 of 15
+  words: Breathe in as the bloom grows, and out a little longer as it fades. | Step 7 of 15
   shows: WatercolourBloom,StepProgressBar,FadeTransition,_BreathingCircle
   icons: prev,pause,next,close
 >> 8 scanning

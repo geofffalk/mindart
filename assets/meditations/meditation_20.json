@@ -80,7 +80,7 @@
     },
     {
       "title": "",
-      "description": "Let your breath find its own easy rhythm.",
+      "description": "Breathe with the light, or at your own easy pace.",
       "id": 1,
       "segmentName": "breathing",
       "drawingIndex": 0,
@@ -95,7 +95,9 @@
         "endStrokeBitmapIds": []
       },
       "audioLocation": "innerlands/m20_02",
-      "duration": 15
+      "duration": 15,
+      "paperDescription": "Breathe with the colour, or at your own easy pace.",
+      "paperAudioLocation": "innerlands/m20_02_paper"
     },
     {
       "title": "",
@@ -170,7 +172,8 @@
         ]
       },
       "audioLocation": "innerlands/m20_05",
-      "duration": 30
+      "duration": 30,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -193,7 +196,8 @@
         ]
       },
       "audioLocation": "innerlands/m20_06",
-      "duration": 25
+      "duration": 25,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -220,7 +224,7 @@
     },
     {
       "title": "",
-      "description": "Press and hold that place. Let go when the mist is the size of the weather; move your finger up or down to change its colour, left or right to darken or lighten it.",
+      "description": "Press and hold where you feel it. Let go when it feels the right size; slide to change its colour.",
       "id": 1,
       "segmentName": "locating",
       "drawingIndex": 0,
@@ -239,9 +243,7 @@
         ]
       },
       "audioLocation": "innerlands/m20_08",
-      "duration": 40,
-      "paperDescription": "Press and hold that place. Let go when the colour is the size of the weather; move your finger up or down to change its colour, left or right to darken or lighten it.",
-      "paperAudioLocation": "innerlands/m20_08_paper"
+      "duration": 40
     },
     {
       "title": "",
@@ -264,7 +266,8 @@
         ]
       },
       "audioLocation": "innerlands/m20_09",
-      "duration": 30
+      "duration": 30,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -356,7 +359,8 @@
         ]
       },
       "audioLocation": "innerlands/m20_13",
-      "duration": 35
+      "duration": 35,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -379,7 +383,8 @@
         ]
       },
       "audioLocation": "innerlands/m20_14",
-      "duration": 30
+      "duration": 30,
+      "advance": "tap"
     },
     {
       "title": "",

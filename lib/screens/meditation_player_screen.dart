@@ -231,7 +231,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
                   animation: Listenable.merge([_breathCtrl, _sootheHold]),
                   builder: (context, _) {
                     final p = _breathCtrl.value;
-                    final scale = p < 0.5 ? 0.6 + p * 1.6 : 1.4 - (p - 0.5) * 1.6;
+                    final scale = (_meditation?.look ?? const MeditationLook()).breathScale(p);
                     final c = _guideColour;
                     // Paper: a drop of wet colour, blooming with the breath
                     if (Look.paper) {
@@ -1950,6 +1950,25 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
           builder: (context, _) {
             final elapsed = _segmentElapsed.clamp(0.0, segment.duration.toDouble());
             final remaining = (_meditation!.timeRemaining - elapsed).ceil();
+            // a step the person paces, done: it waits for them (review #24),
+            // in the time's own place (the figure never moves)
+            if (_session?.waitingForTap ?? false) {
+              return GestureDetector(
+                key: const ValueKey('continue'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () => _session?.carryOn(),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Text(
+                    'Continue when you are ready  ›',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: AppTheme.getPrimaryColor(_visualTheme),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              );
+            }
             return Text(
               _formatTime(remaining < 0 ? 0 : remaining),
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -2478,7 +2497,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
         width: _canvasW,
         height: _canvasH,
         child: Center(
-          child: _BreathingCircle(visualTheme: _visualTheme),
+          child: _BreathingCircle(visualTheme: _visualTheme, look: _meditation?.look ?? const MeditationLook()),
         ),
       ),
     );
@@ -2651,7 +2670,9 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
 /// Self-contained breathing circle with its own animation controller
 class _BreathingCircle extends StatefulWidget {
   final AppVisualTheme visualTheme;
-  const _BreathingCircle({required this.visualTheme});
+  /// The breath's length and its in/out shares (the meditation's look).
+  final MeditationLook look;
+  const _BreathingCircle({required this.visualTheme, this.look = const MeditationLook()});
 
   @override
   State<_BreathingCircle> createState() => _BreathingCircleState();
@@ -2665,7 +2686,8 @@ class _BreathingCircleState extends State<_BreathingCircle>
   void initState() {
     super.initState();
     _controller = AnimationController(
-      duration: const Duration(seconds: 10), // 5s inhale + 5s exhale
+      // one breath (10 s: 5 in, 5 out, unless the meditation says otherwise)
+      duration: Duration(milliseconds: (widget.look.breathSeconds * 1000).round()),
       vsync: this,
     )..repeat(); // Loop forever
   }
@@ -2681,11 +2703,9 @@ class _BreathingCircleState extends State<_BreathingCircle>
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, child) {
-        // Create breathing effect: 0->0.5 = inhale (grow), 0.5->1 = exhale (shrink)
+        // in (grow) for the look's in-share of the breath, then out (shrink)
         final progress = _controller.value;
-        final breathScale = progress < 0.5
-            ? 0.6 + (progress * 1.6)  // 0.6 -> 1.4 (inhale)
-            : 1.4 - ((progress - 0.5) * 1.6);  // 1.4 -> 0.6 (exhale)
+        final breathScale = widget.look.breathScale(progress);
         
         if (Look.glass) {
           // a glass orb with mist swirling inside, swelling and shrinking
@@ -2700,7 +2720,8 @@ class _BreathingCircleState extends State<_BreathingCircle>
         if (Look.paper) {
           // a watercolour bloom spreading with the in-breath and drawing back
           // with the out-breath, a faint rim marking how far it reached
-          final out = progress >= 0.5;
+          final turn = widget.look.breathIn;
+          final out = progress >= turn;
           return SizedBox(
             width: 100 * 1.4 * 2.2,
             height: 100 * 1.4 * 2.2,
@@ -2709,7 +2730,7 @@ class _BreathingCircleState extends State<_BreathingCircle>
               // the rim where it reached: fading in at the top of the
               // breath, then away as it draws back
               mark: 140,
-              markAlpha: out ? math.min((progress - 0.5) / 0.08, 1.0) * (1 - (progress - 0.5) * 2) : 0,
+              markAlpha: out ? math.min((progress - turn) / 0.08, 1.0) * (1 - (progress - turn) / (1 - turn)) : 0,
             ),
           );
         }

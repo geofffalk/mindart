@@ -38,7 +38,7 @@
     "white"
   ],
   "look": {
-    "figure": "choose"
+    "figure": "horizon"
   },
   "story": {
     "intro": [
@@ -55,7 +55,7 @@
       ]
     },
     "outro": [
-      "What do the two have to say to each other?"
+      "Is there something kind the outside could say to the inside?"
     ]
   },
   "segments": [
@@ -80,7 +80,7 @@
     },
     {
       "title": "",
-      "description": "Let your breath find its own easy rhythm.",
+      "description": "Breathe with the light, or at your own easy pace.",
       "id": 1,
       "segmentName": "breathing",
       "drawingIndex": 0,
@@ -95,36 +95,9 @@
         "endStrokeBitmapIds": []
       },
       "audioLocation": "innerlands/m27_02",
-      "duration": 15
-    },
-    {
-      "title": "",
-      "description": "Bring your attention to your body, from your feet up to the top of your head.",
-      "id": 1,
-      "segmentName": "appearing",
-      "drawingIndex": 0,
-      "drawingName": "",
-      "graphic": {
-        "startStrokeBitmapIds": [
-          "body_full"
-        ],
-        "startFillBitmapIds": [],
-        "sequenceTiming": 0,
-        "animationSpeed": 50,
-        "animationPathIds": [],
-        "animationStyle": 1,
-        "endStrokeBitmapIds": [
-          "body_full"
-        ]
-      },
-      "audioLocation": "innerlands/m27_03",
-      "duration": 25,
-      "look": {
-        "rise": {
-          "seconds": 16,
-          "delay": 6
-        }
-      }
+      "duration": 15,
+      "paperDescription": "Breathe with the colour, or at your own easy pace.",
+      "paperAudioLocation": "innerlands/m27_02_paper"
     },
     {
       "title": "",
@@ -146,7 +119,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m27_04",
+      "audioLocation": "innerlands/m27_03",
       "duration": 12
     },
     {
@@ -169,8 +142,9 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m27_05",
-      "duration": 25
+      "audioLocation": "innerlands/m27_04",
+      "duration": 25,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -192,56 +166,9 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m27_06",
-      "duration": 25
-    },
-    {
-      "title": "",
-      "description": "Notice where in your body you feel the part that stays hidden.",
-      "id": 1,
-      "segmentName": "scanning",
-      "drawingIndex": 0,
-      "drawingName": "",
-      "graphic": {
-        "startStrokeBitmapIds": [
-          "body_full"
-        ],
-        "startFillBitmapIds": [],
-        "sequenceTiming": 0,
-        "animationSpeed": 100,
-        "animationPathIds": [],
-        "animationStyle": 1,
-        "endStrokeBitmapIds": [
-          "body_full"
-        ]
-      },
-      "audioLocation": "innerlands/m27_07",
-      "duration": 20
-    },
-    {
-      "title": "",
-      "description": "Press and hold that place. Let go when the mist is the size of the feeling; move your finger up or down to change its colour, left or right to darken or lighten it.",
-      "id": 1,
-      "segmentName": "locating",
-      "drawingIndex": 0,
-      "drawingName": "",
-      "graphic": {
-        "startStrokeBitmapIds": [
-          "body_full"
-        ],
-        "startFillBitmapIds": [],
-        "sequenceTiming": 5,
-        "animationSpeed": 600,
-        "animationPathIds": [],
-        "animationStyle": 2,
-        "endStrokeBitmapIds": [
-          "body_full"
-        ]
-      },
-      "audioLocation": "innerlands/m27_08",
-      "duration": 40,
-      "paperDescription": "Press and hold that place. Let go when the colour is the size of the feeling; move your finger up or down to change its colour, left or right to darken or lighten it.",
-      "paperAudioLocation": "innerlands/m27_08_paper"
+      "audioLocation": "innerlands/m27_05",
+      "duration": 25,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -263,7 +190,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m27_09",
+      "audioLocation": "innerlands/m27_06",
       "duration": 15
     },
     {
@@ -286,12 +213,12 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m27_10",
+      "audioLocation": "innerlands/m27_07",
       "duration": 120
     },
     {
       "title": "",
-      "description": "Now gently turn towards what is underneath. What does it look like? How does it feel?",
+      "description": "Now, only as far as feels OK today, gently turn towards what is underneath. What does it look like? How does it feel?",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -309,8 +236,9 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m27_11",
-      "duration": 30
+      "audioLocation": "innerlands/m27_08",
+      "duration": 30,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -332,8 +260,9 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m27_12",
-      "duration": 25
+      "audioLocation": "innerlands/m27_09",
+      "duration": 25,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -355,7 +284,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m27_13",
+      "audioLocation": "innerlands/m27_10",
       "duration": 15
     },
     {
@@ -378,12 +307,12 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m27_14",
+      "audioLocation": "innerlands/m27_11",
       "duration": 120
     },
     {
       "title": "",
-      "description": "Swipe between your drawings. What do the two have to say to each other?",
+      "description": "Tap your drawings to look at them closely. Is there something kind the outside could say to the inside?",
       "id": 17,
       "segmentName": "reviewing",
       "drawingIndex": 0,
@@ -401,7 +330,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m27_15",
+      "audioLocation": "innerlands/m27_12",
       "duration": 120
     }
   ]

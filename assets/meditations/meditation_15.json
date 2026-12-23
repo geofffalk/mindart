@@ -167,7 +167,8 @@
         ]
       },
       "audioLocation": "innerlands/m15_05",
-      "duration": 25
+      "duration": 25,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -213,7 +214,8 @@
         ]
       },
       "audioLocation": "innerlands/m15_07",
-      "duration": 30
+      "duration": 30,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -286,7 +288,7 @@
     },
     {
       "title": "",
-      "description": "Is it heavy or light? Tight, jumpy, warm, cold?",
+      "description": "Is it heavy or light? Tight, jumpy, warm, cold? If it had a colour, what would it be?",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -305,11 +307,12 @@
         ]
       },
       "audioLocation": "innerlands/m15_11",
-      "duration": 25
+      "duration": 30,
+      "advance": "tap"
     },
     {
       "title": "",
-      "description": "Let a word, a picture or a phrase come that describes it.",
+      "description": "Let a word, a picture or a phrase come that describes it. Take all the time you need.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -328,7 +331,8 @@
         ]
       },
       "audioLocation": "innerlands/m15_12",
-      "duration": 30
+      "duration": 40,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -351,7 +355,8 @@
         ]
       },
       "audioLocation": "innerlands/m15_13",
-      "duration": 30
+      "duration": 30,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -443,7 +448,8 @@
         ]
       },
       "audioLocation": "innerlands/m15_17",
-      "duration": 30
+      "duration": 30,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -466,7 +472,8 @@
         ]
       },
       "audioLocation": "innerlands/m15_18",
-      "duration": 30
+      "duration": 30,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -489,7 +496,8 @@
         ]
       },
       "audioLocation": "innerlands/m15_19",
-      "duration": 40
+      "duration": 40,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -512,7 +520,8 @@
         ]
       },
       "audioLocation": "innerlands/m15_20",
-      "duration": 30
+      "duration": 30,
+      "advance": "tap"
     },
     {
       "title": "",

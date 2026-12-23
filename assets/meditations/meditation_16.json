@@ -80,7 +80,7 @@
     },
     {
       "title": "",
-      "description": "Let your breath find its own easy rhythm.",
+      "description": "Breathe with the light, or at your own easy pace.",
       "id": 1,
       "segmentName": "breathing",
       "drawingIndex": 0,
@@ -95,7 +95,9 @@
         "endStrokeBitmapIds": []
       },
       "audioLocation": "innerlands/m16_02",
-      "duration": 15
+      "duration": 15,
+      "paperDescription": "Breathe with the colour, or at your own easy pace.",
+      "paperAudioLocation": "innerlands/m16_02_paper"
     },
     {
       "title": "",
@@ -170,7 +172,8 @@
         ]
       },
       "audioLocation": "innerlands/m16_05",
-      "duration": 25
+      "duration": 25,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -193,7 +196,8 @@
         ]
       },
       "audioLocation": "innerlands/m16_06",
-      "duration": 25
+      "duration": 25,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -239,7 +243,8 @@
         ]
       },
       "audioLocation": "innerlands/m16_08",
-      "duration": 25
+      "duration": 25,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -285,7 +290,8 @@
         ]
       },
       "audioLocation": "innerlands/m16_10",
-      "duration": 25
+      "duration": 25,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -377,7 +383,8 @@
         ]
       },
       "audioLocation": "innerlands/m16_14",
-      "duration": 30
+      "duration": 30,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -400,7 +407,8 @@
         ]
       },
       "audioLocation": "innerlands/m16_15",
-      "duration": 30
+      "duration": 30,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -423,7 +431,8 @@
         ]
       },
       "audioLocation": "innerlands/m16_16",
-      "duration": 30
+      "duration": 30,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -446,7 +455,8 @@
         ]
       },
       "audioLocation": "innerlands/m16_17",
-      "duration": 30
+      "duration": 30,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -469,7 +479,8 @@
         ]
       },
       "audioLocation": "innerlands/m16_18",
-      "duration": 25
+      "duration": 25,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -492,7 +503,32 @@
         ]
       },
       "audioLocation": "innerlands/m16_19",
-      "duration": 40
+      "duration": 40,
+      "advance": "tap"
+    },
+    {
+      "title": "",
+      "description": "Rest in the awareness that noticed all this.",
+      "id": 2,
+      "segmentName": "opening",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 5,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m16_20",
+      "duration": 25,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -514,7 +550,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m16_20",
+      "audioLocation": "innerlands/m16_21",
       "duration": 15
     },
     {
@@ -537,7 +573,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m16_21",
+      "audioLocation": "innerlands/m16_22",
       "duration": 120
     },
     {
@@ -560,7 +596,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m16_22",
+      "audioLocation": "innerlands/m16_23",
       "duration": 120
     }
   ]

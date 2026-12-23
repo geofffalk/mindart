@@ -72,4 +72,15 @@ void main() {
       expect(at(0.92, const BreathLook(outColour: 'none'), out: null).outside, isEmpty);
     });
   });
+
+  test('the breathing guide: as long in as out by default; a longer out-breath when the look says (Breath: 4 in, 6 out)', () {
+    const even = MeditationLook();
+    expect(even.breathScale(0), closeTo(0.6, 1e-9));
+    expect(even.breathScale(0.5), closeTo(1.4, 1e-9));
+    expect(even.breathScale(1), closeTo(0.6, 1e-9));
+    final longOut = MeditationLook.fromJson({'breathIn': 0.4});
+    expect(longOut.breathIn, 0.4);
+    expect(longOut.breathScale(0.4), closeTo(1.4, 1e-9), reason: 'full at 4 of 10 s');
+    expect(longOut.breathScale(0.7), closeTo(1.0, 1e-9), reason: 'half way out at 7 s');
+  });
 }

@@ -39,10 +39,13 @@ GRAPHIC_ID = {'breathing': 1, 'appearing': 1, 'scanning': 1, 'locating': 1, 'foc
 # shared openings
 SETTLE = [
     ('breathing', 'Take a deep breath.', 12),
-    ('breathing', 'Let your breath find its own easy rhythm.', 15),
+    # (a pacing light is on screen: review G1)
+    ('breathing', 'Breathe with the light, or at your own easy pace.', 15),
 ]
 SAFE = ('focusing', 'If at any point this feels like too much, open your eyes, feel your feet on the ground '
         'and look around the room.', 12)
+# (review G2: the gesture manual, 30 words inside a meditation, made short)
+LOCATE = 'Press and hold where you feel it. Let go when it feels the right size; slide to change its colour.'
 BEGIN = ('recording', 'Press the paintbrush button to begin.', 120)
 READY = ('recording', "Press the paintbrush button when you're ready.", 120)
 
@@ -229,20 +232,21 @@ MEDITATIONS = {
         ('opening', 'Whatever you choose is fine.', 10),
         ('reviewing', 'Take a moment with your drawing. You can come back to this place whenever you need.', 60),
     ]),
-    11: ('Safe Place', [
+    11: ('Calm Place', [  # (was Safe Place: some people have no place that feels safe)
         *SETTLE,
         ('appearing', 'Bring your attention to your body, from your feet up to the top of your head.', 25),
         SAFE,
-        ('scanning', 'Imagine a place where you feel completely safe and at ease. It can be real or imagined.', 25),
+        ('scanning', 'Imagine a place where you feel calm and at ease. It can be real or imagined. '
+                     'If no place comes, imagine one that would feel good.', 30),
         ('scanning', 'Look around it. What do you see? What can you hear? Is it warm or cool?', 30),
         ('scanning', 'Notice how your body feels as you rest there.', 25),
-        ('locating', 'Touch the place in your body where you feel that ease most.', 22),
-        ('focusing', 'What colour is the feeling?', 18),
+        ('focusing', 'If that ease had a colour, what would it be?', 18),
+        ('locating', 'Touch the place in your body where you feel that ease most. Slide your finger to give it that colour.', 30),
         ('focusing', 'Is it soft or firm, warm or cool, still or flowing?', 25),
         ('focusing', 'Breathe into it and let it grow a little, as far as feels comfortable.', 30),
         ('focusing', 'Is there a word or a small gesture that could bring this feeling back?', 25),
-        ('focusing', 'Now draw your safe place, or the feeling of it, as an image, colour or words.', 15),
-        (*BEGIN, 1, 'Safe place'),
+        ('focusing', 'Now draw your calm place, or the feeling of it, as an image, colour or words.', 15),
+        (*BEGIN, 1, 'Calm place'),
         ('opening', 'Look at your drawing and notice the feeling in your body again.', 25),
         ('opening', 'This place is yours. You can return to it whenever you need.', 20),
         ('reviewing', 'Take a moment with your drawing before you finish.', 60),
@@ -275,8 +279,8 @@ MEDITATIONS = {
         SAFE,
         ('focusing', 'Before you begin, draw how you feel right now, quickly, without thinking too much.', 15),
         (*BEGIN, 1, 'Before'),
-        ('breathing', 'Now breathe slowly in... and slowly out.', 20),
-        ('breathing', 'Let each out-breath be a little longer than the in-breath.', 30),
+        ('breathing', 'Now breathe slowly in... and slowly out.', 30),
+        ('breathing', 'Breathe in as the light grows, and out a little longer as it fades.', 30),
         ('scanning', 'Feel the breath moving in your body.', 25),
         ('locating', 'Touch the place where you feel your breath most clearly.', 22),
         ('focusing', 'Rest your attention there. Feel it rise and fall.', 30),
@@ -292,6 +296,7 @@ MEDITATIONS = {
         SAFE,
         ('scanning', 'Imagine a presence that is wise and kind towards you: a person, an animal, a light, or simply a feeling.', 30),
         ('scanning', "Let it come in its own way. If what comes doesn't feel kind, let it go and invite another.", 30),
+        ('scanning', "It's fine if nothing comes. You can imagine the kindest person you know instead.", 20),
         ('scanning', 'Notice how your body responds to its presence.', 25),
         ('locating', 'Touch the place in your body where you feel its support.', 22),
         ('focusing', 'What is that support like there? Warm, steady, light?', 25),
@@ -317,8 +322,8 @@ MEDITATIONS = {
         ('locating', 'Touch the place in your body where this one lives.', 22),
         ('focusing', 'Keep it company, as you would sit with a friend who is still finding their words.', 20),
         ('focusing', 'It may be hazy at first: a whole feeling about the matter, not yet clear.', 20),
-        ('focusing', 'Is it heavy or light? Tight, jumpy, warm, cold?', 25),
-        ('focusing', 'Let a word, a picture or a phrase come that describes it.', 30),
+        ('focusing', 'Is it heavy or light? Tight, jumpy, warm, cold? If it had a colour, what would it be?', 30),
+        ('focusing', 'Let a word, a picture or a phrase come that describes it. Take all the time you need.', 40),
         ('focusing', 'Offer that word back to the feeling. Does it match? If not, wait for a truer one.', 30),
         ('focusing', 'Now draw it, just as it is.', 15),
         (*BEGIN, 1, 'Before'),
@@ -353,6 +358,7 @@ MEDITATIONS = {
         ('opening', 'Offer it that, as warmly as you can. You might rest a hand over the place you touched.', 30),
         ('opening', 'If warmth is hard to find, imagine someone who cares about you offering it instead.', 25),
         ('opening', 'Rest here, and notice how your body feels as it receives this care.', 40),
+        ('opening', 'Rest in the awareness that noticed all this.', 25),
         ('focusing', 'Draw the feeling as it is now.', 15),
         (*READY, 2, 'After'),
         ('reviewing', 'Swipe between your drawings. What has changed, and what has stayed?', 120),
@@ -369,15 +375,15 @@ MEDITATIONS = {
         (*SAFE, {'guide': 'corner'}),
         ('scanning', 'Think of a feeling you would like to ease. Choose something that is not overwhelming.', 25, {'guide': 'corner'}),
         ('scanning', 'Notice where in your body you feel it.', 20, {'guide': 'corner'}),
-        ('locating', 'Press and hold that place. Let go when the mist is the size of the feeling; move your finger up or down to change its colour, left or right to darken or lighten it.', 40, {'guide': 'corner'}),
+        ('locating', LOCATE, 40, {'guide': 'corner'}),
         ('focusing', 'Notice its colour, its size, and how heavy or light it feels.', 20, {'guide': 'corner'}),
         ('focusing', 'Draw the feeling just as it is.', 15),
         (*BEGIN, 1, 'Before'),
-        ('breathing', 'Now imagine a colour that would soothe this feeling. Press and hold the light until it turns '
-                      'that colour, then let go.', 40, {'guide': 'centre', 'colourBreath': 'choose'}),
+        ('breathing', 'Now imagine a colour that feels kind to you, as if it cares about you. Press and hold the light '
+                      'until it turns that colour, then let go.', 40, {'guide': 'centre', 'colourBreath': 'choose'}),
         ('focusing', 'Breathe in slowly as the light grows. Imagine the soothing colour coming in with your breath, '
                      'down your throat and filling your lungs.', 30, {'guide': 'corner', 'colourBreath': 'flow'}),
-        ('focusing', 'As you breathe in, let it flow on from your lungs to the place you chose, and gather there.',
+        ('focusing', 'As you breathe in, let it flow on from your lungs to the place you chose, and gather round it like a warm hand.',
          30, {'guide': 'corner', 'colourBreath': 'flow'}),
         ('focusing', 'As you breathe out, let a little of the old colour rise and leave with your breath.', 30,
          {'guide': 'corner', 'colourBreath': 'flow'}),
@@ -403,21 +409,21 @@ MEDITATIONS = {
         ('scanning', 'We will move up through the body, gently tightening each part, then letting it go. '
                      'Use about half your strength, and skip any part that hurts.', 20),
         *[step for (area, tense, release) in [
-            ('feet', 'Your feet. Curl your toes and tighten your feet. Hold, and notice the tension.',
-             'And let go. Let your feet soften and spread. Notice the difference.'),
-            ('base', 'Your legs. Tighten your thighs and calves. Hold it there.',
-             'And release. Feel your legs grow heavy and warm as they let go.'),
-            ('solarplexus', 'Your belly. Draw it in and hold it firm.',
-             'And let it go. Let your belly be soft, and your breath move freely.'),
-            (('heart', 'arms'), 'Your hands and arms. Make fists and tighten your arms. Hold.',
-             'And release. Let your hands open and your arms rest.'),
-            (('heart', 'shoulders'), 'Your shoulders. Lift your shoulders up towards your ears, and hold them there.',
-             'And drop them. Let your shoulders fall, a little lower than before.'),
-            ('head', 'Your face. Squeeze your eyes, wrinkle your nose, tighten your jaw. Hold.',
-             'And let go. Let your forehead smooth, your jaw loosen, your eyes rest.'),
+            ('feet', 'Your feet. Breathe in, curl your toes and tighten your feet. Hold, and notice the tension.',
+             'And breathe out as you let go. Let your feet soften and spread. Notice the difference.'),
+            ('base', 'Your legs. Breathe in and tighten your thighs and calves. Hold it there.',
+             'And breathe out as you release. Feel your legs grow heavy and warm. Notice the difference.'),
+            ('solarplexus', 'Your belly. Breathe in, draw it in and hold it firm.',
+             'And let it go. Let your belly be soft, and your breath move freely. Notice the difference.'),
+            (('heart', 'arms'), 'Your hands and arms. Breathe in, make fists and tighten your arms. Hold.',
+             'And breathe out as you release. Let your hands open and your arms rest. Notice the difference.'),
+            (('heart', 'shoulders'), 'Your shoulders. Breathe in and lift your shoulders up towards your ears. Hold them there.',
+             'And breathe out as you drop them. Let your shoulders fall, a little lower than before. Notice the difference.'),
+            ('head', 'Your face. Breathe in, squeeze your eyes, wrinkle your nose, tighten your jaw. Hold.',
+             'And breathe out as you let go. Let your forehead smooth, your jaw loosen, your eyes rest. Notice the difference.'),
         ] for (fill, part) in [area if isinstance(area, tuple) else (area, None)] for step in [
             ('focusing', tense, 12, {'fill': fill, 'tension': 'tense', **({'part': part} if part else {})}),
-            ('focusing', release, 20, {'fill': fill, 'tension': 'release', **({'part': part} if part else {})}),
+            ('focusing', release, 28, {'fill': fill, 'tension': 'release', **({'part': part} if part else {})}),
         ]],
         ('scanning', 'Now rest, and feel your whole body. If any part is still holding on, breathe into it and let it soften.', 30),
         ('focusing', 'Draw how your body feels now.', 15),
@@ -431,7 +437,7 @@ MEDITATIONS = {
         SAFE,
         ('scanning', 'Bring to mind a worry that has been with you lately. Choose something that is not overwhelming.', 25),
         ('scanning', 'Notice where in your body you carry it.', 20),
-        ('locating', 'Press and hold that place. Let go when the mist is the size of the worry; move your finger up or down to change its colour, left or right to darken or lighten it.', 40),
+        ('locating', LOCATE, 40),
         ('focusing', 'Notice its size, its weight, its colour.', 20),
         ('focusing', 'Now draw the worry: as a picture, a shape, a colour or words.', 15),
         (*BEGIN, 1, 'Worry'),
@@ -453,7 +459,7 @@ MEDITATIONS = {
         ('scanning', 'If how you feel right now were weather, what would it be? Sunshine, mist, a storm, a still grey day...', 30),
         ('scanning', 'Or perhaps a landscape: wide or narrow, wild or frozen, bare or green. Let an image come.', 25),
         ('scanning', 'Where in your body do you feel this weather most?', 20),
-        ('locating', 'Press and hold that place. Let go when the mist is the size of the weather; move your finger up or down to change its colour, left or right to darken or lighten it.', 40),
+        ('locating', LOCATE, 40),
         ('focusing', 'Look around this inner landscape. What is the light like? Is there wind? What is underfoot?', 30),
         ('focusing', 'Draw your inner weather just as it is.', 15),
         (*BEGIN, 1, 'Now'),
@@ -520,7 +526,7 @@ MEDITATIONS = {
         ('scanning', 'Think about where you are in your life right now.', 25),
         ('scanning', 'And where you would like to be: a place, a feeling, a way of living.', 25),
         ('scanning', 'Notice where in your body you feel the distance between the two.', 20),
-        ('locating', 'Press and hold that place. Let go when the mist is the size of the feeling; move your finger up or down to change its colour, left or right to darken or lighten it.', 40),
+        ('locating', LOCATE, 40),
         ('focusing', 'Imagine a bridge from where you are to where you would like to be. What is it made of? '
                      'Is it long or short, steady or swaying?', 35),
         ('focusing', 'What is underneath it? Where are you on it?', 25),
@@ -542,13 +548,15 @@ MEDITATIONS = {
         ('scanning', 'Imagine your body as a tree.', 20, {'look': {'area': 'feet'}}),
         ('focusing', 'Your roots: where you come from. The people, places and things that have shaped you.', 35,
          {'look': {'area': 'feet', 'roots': {'growSeconds': 25, 'tendrils': TENDRILS}}}),
+        ('focusing', 'Your ground: where you live now, and what you do each day.', 30,
+         {'look': {'area': 'feet', 'roots': {'tendrils': TENDRILS}}}),
         ('focusing', 'Your trunk: what holds you up. Your strengths, your values, what you are good at.', 35,
          {'look': {'area': 'trunk', 'roots': {'tendrils': TENDRILS}}}),
         ('focusing', 'Your branches: where you are reaching. Your hopes and dreams.', 35,
          {'look': {'area': 'arms', 'roots': {'tendrils': TENDRILS}}}),
         ('focusing', 'Your leaves: the people who matter to you, and those you matter to.', 35,
          {'look': {'area': 'head', 'roots': {'tendrils': TENDRILS}}}),
-        ('focusing', 'Your fruit: the gifts you give to others, and what you have made.', 35,
+        ('focusing', 'Your fruit: what others have given you: kindness, help, things they taught you.', 35,
          {'look': {'roots': {'tendrils': TENDRILS}, 'orbs': fruit(0, 0.05, 6)}}),
         ('focusing', 'Now draw your tree of life: roots, trunk, branches, leaves and fruit.', 15,
          {'look': {'roots': {'tendrils': TENDRILS}, 'orbs': fruit(0.05)}}),
@@ -581,7 +589,6 @@ MEDITATIONS = {
     # out of it (over the scribble itself).
     26: ('Scribble', [
         *SETTLE,
-        ('appearing', 'Bring your attention to your body, from your feet up to the top of your head.', 25),
         SAFE,
         ('scanning', 'Notice how you feel right now, without needing to name it.', 25),
         ('focusing', 'In a moment the page will go dark. Let your hand move freely: loops, lines, scribbles. '
@@ -591,24 +598,21 @@ MEDITATIONS = {
         ('focusing', 'Can you find a shape in it: a creature, a face, a place? Let it find you.', 30),
         ('focusing', 'Draw over your scribble to bring out what you found.', 15),
         (*READY, 2, 'Found', {'paint': {'startFrom': 1}}),
-        ('reviewing', 'Swipe between your drawings. What did you find?', 120),
+        ('reviewing', 'Tap your drawings to look at them closely. What did you find?', 120),
     ]),
     # The mask: the face shown to the world, and what lies underneath.
     27: ('Mask', [
         *SETTLE,
-        ('appearing', 'Bring your attention to your body, from your feet up to the top of your head.', 25),
         SAFE,
         ('scanning', 'Think about the face you show the world: how you seem to others.', 25),
         ('scanning', 'And what lies underneath it, that others may not see.', 25),
-        ('scanning', 'Notice where in your body you feel the part that stays hidden.', 20),
-        ('locating', 'Press and hold that place. Let go when the mist is the size of the feeling; move your finger up or down to change its colour, left or right to darken or lighten it.', 40),
         ('focusing', 'Draw your mask: the face you show.', 15),
         (*BEGIN, 1, 'Mask'),
-        ('focusing', 'Now gently turn towards what is underneath. What does it look like? How does it feel?', 30),
+        ('focusing', 'Now, only as far as feels OK today, gently turn towards what is underneath. What does it look like? How does it feel?', 30),
         ('focusing', 'There is no need to share it with anyone. Just let it be seen, here, by you.', 25),
         ('focusing', 'Draw what is underneath.', 15),
         (*READY, 2, 'Underneath'),
-        ('reviewing', 'Swipe between your drawings. What do the two have to say to each other?', 120),
+        ('reviewing', 'Tap your drawings to look at them closely. Is there something kind the outside could say to the inside?', 120),
     ]),
     # ---- Envision (Inner Lands): picturing what you hope for, felt in the
     # body, always with a way towards it. From the research on goal-setting
@@ -655,7 +659,7 @@ MEDITATIONS = {
         (*BEGIN, 1, 'Future'),
         ('focusing', 'Look at your drawing. What does it tell you about what you value?', 30, scene(dawn())),
         ('focusing', 'Is there one small thing you could do this week that points that way?', 30, scene(dawn())),
-        ('reviewing', 'Take a moment with your drawing. Tap it to look closely.', 60, scene(dawn())),
+        ('reviewing', 'Take a moment with your drawing. Tap it to look closely. Try this again on the next few days, if you like.', 60, scene(dawn())),
         NEBULA(scene(dawn())),
     ]),
     30: ('Rehearsal', [
@@ -687,10 +691,11 @@ MEDITATIONS = {
         ('scanning', 'Imagine yourself some years from now: kind, steady, a little wiser. Picture them coming towards '
                      'you.', 30, scene(future_self(coming=True))),
         ('scanning', 'Notice how you feel in their presence.', 25, scene(future_self())),
+        ('focusing', 'First, tell them one thing about your life right now.', 20, scene(future_self())),
         ('focusing', 'Ask them: what do you want me to know? Listen for one sentence.', 35, scene(future_self())),
         ('focusing', 'Ask them: what would help me now?', 30, scene(future_self())),
         ('focusing', 'Thank them.', 15, scene(future_self())),
-        ('focusing', 'Draw or write what they told you.', 15, scene(future_self())),
+        ('focusing', 'Write their reply, or draw it.', 15, scene(future_self())),
         (*BEGIN, 1, 'Further on'),
         ('focusing', 'What is one small kindness you could do today for the person you are becoming?', 30,
          scene(future_self())),
@@ -702,13 +707,12 @@ MEDITATIONS = {
     32: ('Intention Seed', [
         *SETTLE,
         SAFE,
-        ('focusing', 'Feel your feet on the ground, and the ground holding you.', 25, scene()),
         ('scanning', 'Bring to mind something you are grateful for today, however small.', 30, scene(thanks(appear=True))),
         ('focusing', 'Let yourself feel it for a moment.', 25, scene(thanks())),
         ('scanning', 'Now choose a value you want to live by today: courage, patience, kindness, honesty, or another.', 30,
          scene(thanks())),
         ('focusing', 'Imagine it as a seed, planted in good ground.', 30, scene(thanks(), seed_light(appear=True))),
-        ('focusing', 'Set an intention: one way you will act on it today. Watch it begin to grow.', 30,
+        ('focusing', 'Set an intention in your own words: "When this happens today, I will do that." Watch it begin to grow.', 30,
          scene(thanks(), seed_light(), paths=shoot(grow=20))),
         ('focusing', 'Draw your seed, and what it might grow into.', 15, scene(thanks(), seed_light(), paths=shoot())),
         (*BEGIN, 1, 'Seed'),
@@ -724,7 +728,10 @@ LOOKS = {
     22: {'figure': 'regions'},
     24: {'figure': 'regions', 'mist': ['#7CFFB2', '#2EE6A0'], 'roomBelow': 0.05},
     25: {'figure': 'mandala'},
-    26: {'figure': 'regions'},
+    # (Scribble and Mask never use the body: the horizon only, no figure)
+    26: {'figure': 'horizon'},
+    27: {'figure': 'horizon'},
+    13: {'figure': 'choose', 'breathIn': 0.4},  # a longer out-breath: 4 in, 6 out
     **{mid: {'figure': 'horizon'} for mid in range(28, 33)},
 }
 
@@ -763,6 +770,8 @@ PAPER_WORDS = [
     ('follow the light', 'follow the colour'),
     ('hold the light', 'hold the bloom'),
     ('as the light grows', 'as the bloom grows'),
+    ('Breathe with the light', 'Breathe with the colour'),
+    ('Press and hold the light', 'Press and hold the bloom'),
     ('the mist is the size of', 'the colour is the size of'),
     ('a glass bubble', 'a bubble'),
     ('until it is one of the stars', 'until it is a tiny star'),
@@ -835,6 +844,8 @@ def segment(step):
         seg['look'] = look
     if 'paint' in opts:
         seg['paint'] = opts['paint']
+    if opts.get('advance'):
+        seg['advance'] = opts['advance']
     return seg
 
 
@@ -917,7 +928,7 @@ def main():
                                        else {'figure': 'regions'}),
             # link sentences for shared story videos (tool/story_lines.py)
             'story': STORY[mid],
-            'segments': with_audio(mid, [segment(s) for s in steps]),
+            'segments': with_audio(mid, [segment(paced(mid, s)) for s in steps]),
         }
         path = os.path.join(ROOT, 'assets', 'meditations', f'meditation_{mid}.json')
         with open(path, 'w') as f:
@@ -925,6 +936,29 @@ def main():
         mins = sum((s[4] if s[0] == 'feel' else s[2]) for s in steps if s[0] != 'recording') / 60
         print(f'{path}: {title}, {len(steps)} steps, ~{mins:.0f} min without drawing')
     write_index()
+
+
+# The person sets the pace of reflection (review #24): in these, a reflective
+# step (scanning, focusing, opening) of 25 s or more waits when done, with a
+# quiet Continue, and goes on by itself after a long grace (the player's
+# SessionController.grace). Breathing steps, timed protocols (Tension and
+# Release, Colour Breathing's flow, Roots), interaction steps and short
+# instructions stay as they are.
+PACED = {10, 11, 12, 14, 15, 16, 20, 24, 25, 26, 27, 28, 29, 30, 31, 32}
+TIMED_OPTS = ('tension', 'colourBreath', 'balloon', 'fill')
+
+
+def paced(mid, step):
+    """[step] with 'advance': 'tap' when the person paces it."""
+    opts = step[-1] if isinstance(step[-1], dict) else None
+    kind = step[0]
+    if mid not in PACED or kind not in ('scanning', 'focusing', 'opening') or step[2] < 25:
+        return step
+    if opts and any(k in opts for k in TIMED_OPTS):
+        return step
+    if opts is None:
+        return (*step, {'advance': 'tap'})
+    return (*step[:-1], {**opts, 'advance': 'tap'})
 
 
 # Merged into another and no longer offered (review, 23 Dec 2026: 24 -> 21):

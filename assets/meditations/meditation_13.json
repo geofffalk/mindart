@@ -38,7 +38,8 @@
     "white"
   ],
   "look": {
-    "figure": "choose"
+    "figure": "choose",
+    "breathIn": 0.4
   },
   "story": {
     "intro": [
@@ -187,11 +188,11 @@
         "endStrokeBitmapIds": []
       },
       "audioLocation": "innerlands/m13_06",
-      "duration": 20
+      "duration": 30
     },
     {
       "title": "",
-      "description": "Let each out-breath be a little longer than the in-breath.",
+      "description": "Breathe in as the light grows, and out a little longer as it fades.",
       "id": 1,
       "segmentName": "breathing",
       "drawingIndex": 0,
@@ -206,7 +207,9 @@
         "endStrokeBitmapIds": []
       },
       "audioLocation": "innerlands/m13_07",
-      "duration": 30
+      "duration": 30,
+      "paperDescription": "Breathe in as the bloom grows, and out a little longer as it fades.",
+      "paperAudioLocation": "innerlands/m13_07_paper"
     },
     {
       "title": "",

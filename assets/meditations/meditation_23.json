@@ -80,7 +80,7 @@
     },
     {
       "title": "",
-      "description": "Let your breath find its own easy rhythm.",
+      "description": "Breathe with the light, or at your own easy pace.",
       "id": 1,
       "segmentName": "breathing",
       "drawingIndex": 0,
@@ -95,7 +95,9 @@
         "endStrokeBitmapIds": []
       },
       "audioLocation": "innerlands/m23_02",
-      "duration": 15
+      "duration": 15,
+      "paperDescription": "Breathe with the colour, or at your own easy pace.",
+      "paperAudioLocation": "innerlands/m23_02_paper"
     },
     {
       "title": "",
@@ -220,7 +222,7 @@
     },
     {
       "title": "",
-      "description": "Press and hold that place. Let go when the mist is the size of the feeling; move your finger up or down to change its colour, left or right to darken or lighten it.",
+      "description": "Press and hold where you feel it. Let go when it feels the right size; slide to change its colour.",
       "id": 1,
       "segmentName": "locating",
       "drawingIndex": 0,
@@ -239,9 +241,7 @@
         ]
       },
       "audioLocation": "innerlands/m23_08",
-      "duration": 40,
-      "paperDescription": "Press and hold that place. Let go when the colour is the size of the feeling; move your finger up or down to change its colour, left or right to darken or lighten it.",
-      "paperAudioLocation": "innerlands/m23_08_paper"
+      "duration": 40
     },
     {
       "title": "",

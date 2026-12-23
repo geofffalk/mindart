@@ -81,7 +81,7 @@
     },
     {
       "title": "",
-      "description": "Let your breath find its own easy rhythm.",
+      "description": "Breathe with the light, or at your own easy pace.",
       "id": 1,
       "segmentName": "breathing",
       "drawingIndex": 0,
@@ -96,7 +96,9 @@
         "endStrokeBitmapIds": []
       },
       "audioLocation": "innerlands/m24_02",
-      "duration": 15
+      "duration": 15,
+      "paperDescription": "Breathe with the colour, or at your own easy pace.",
+      "paperAudioLocation": "innerlands/m24_02_paper"
     },
     {
       "title": "",
@@ -207,7 +209,41 @@
             "#3D7BFF"
           ]
         }
-      }
+      },
+      "advance": "tap"
+    },
+    {
+      "title": "",
+      "description": "Your ground: where you live now, and what you do each day.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m24_07",
+      "duration": 30,
+      "look": {
+        "area": "feet",
+        "roots": {
+          "tendrils": [
+            "#5CC8FF",
+            "#3D7BFF"
+          ]
+        }
+      },
+      "advance": "tap"
     },
     {
       "title": "",
@@ -229,7 +265,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m24_07",
+      "audioLocation": "innerlands/m24_08",
       "duration": 35,
       "look": {
         "area": "trunk",
@@ -239,7 +275,8 @@
             "#3D7BFF"
           ]
         }
-      }
+      },
+      "advance": "tap"
     },
     {
       "title": "",
@@ -261,7 +298,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m24_08",
+      "audioLocation": "innerlands/m24_09",
       "duration": 35,
       "look": {
         "area": "arms",
@@ -271,7 +308,8 @@
             "#3D7BFF"
           ]
         }
-      }
+      },
+      "advance": "tap"
     },
     {
       "title": "",
@@ -293,7 +331,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m24_09",
+      "audioLocation": "innerlands/m24_10",
       "duration": 35,
       "look": {
         "area": "head",
@@ -303,11 +341,12 @@
             "#3D7BFF"
           ]
         }
-      }
+      },
+      "advance": "tap"
     },
     {
       "title": "",
-      "description": "Your fruit: the gifts you give to others, and what you have made.",
+      "description": "Your fruit: what others have given you: kindness, help, things they taught you.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -325,7 +364,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m24_10",
+      "audioLocation": "innerlands/m24_11",
       "duration": 35,
       "look": {
         "roots": {
@@ -370,7 +409,8 @@
             ]
           }
         ]
-      }
+      },
+      "advance": "tap"
     },
     {
       "title": "",
@@ -392,7 +432,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m24_11",
+      "audioLocation": "innerlands/m24_12",
       "duration": 15,
       "look": {
         "roots": {
@@ -459,7 +499,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m24_12",
+      "audioLocation": "innerlands/m24_13",
       "duration": 120
     },
     {
@@ -482,7 +522,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m24_13",
+      "audioLocation": "innerlands/m24_14",
       "duration": 30,
       "look": {
         "roots": {
@@ -527,7 +567,8 @@
             ]
           }
         ]
-      }
+      },
+      "advance": "tap"
     },
     {
       "title": "",
@@ -549,7 +590,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m24_14",
+      "audioLocation": "innerlands/m24_15",
       "duration": 60,
       "look": {
         "roots": {

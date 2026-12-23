@@ -79,7 +79,7 @@
     },
     {
       "title": "",
-      "description": "Let your breath find its own easy rhythm.",
+      "description": "Breathe with the light, or at your own easy pace.",
       "id": 1,
       "segmentName": "breathing",
       "drawingIndex": 0,
@@ -94,7 +94,9 @@
         "endStrokeBitmapIds": []
       },
       "audioLocation": "innerlands/m18_02",
-      "duration": 15
+      "duration": 15,
+      "paperDescription": "Breathe with the colour, or at your own easy pace.",
+      "paperAudioLocation": "innerlands/m18_02_paper"
     },
     {
       "title": "",
@@ -219,7 +221,7 @@
     },
     {
       "title": "",
-      "description": "Your feet. Curl your toes and tighten your feet. Hold, and notice the tension.",
+      "description": "Your feet. Breathe in, curl your toes and tighten your feet. Hold, and notice the tension.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -259,7 +261,7 @@
     },
     {
       "title": "",
-      "description": "And let go. Let your feet soften and spread. Notice the difference.",
+      "description": "And breathe out as you let go. Let your feet soften and spread. Notice the difference.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -278,7 +280,7 @@
         ]
       },
       "audioLocation": "innerlands/m18_09",
-      "duration": 20,
+      "duration": 28,
       "look": {
         "area": "feet",
         "mist": {
@@ -304,7 +306,7 @@
     },
     {
       "title": "",
-      "description": "Your legs. Tighten your thighs and calves. Hold it there.",
+      "description": "Your legs. Breathe in and tighten your thighs and calves. Hold it there.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -344,7 +346,7 @@
     },
     {
       "title": "",
-      "description": "And release. Feel your legs grow heavy and warm as they let go.",
+      "description": "And breathe out as you release. Feel your legs grow heavy and warm. Notice the difference.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -363,7 +365,7 @@
         ]
       },
       "audioLocation": "innerlands/m18_11",
-      "duration": 20,
+      "duration": 28,
       "look": {
         "area": "base",
         "mist": {
@@ -389,7 +391,7 @@
     },
     {
       "title": "",
-      "description": "Your belly. Draw it in and hold it firm.",
+      "description": "Your belly. Breathe in, draw it in and hold it firm.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -429,7 +431,7 @@
     },
     {
       "title": "",
-      "description": "And let it go. Let your belly be soft, and your breath move freely.",
+      "description": "And let it go. Let your belly be soft, and your breath move freely. Notice the difference.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -448,7 +450,7 @@
         ]
       },
       "audioLocation": "innerlands/m18_13",
-      "duration": 20,
+      "duration": 28,
       "look": {
         "area": "solarplexus",
         "mist": {
@@ -474,7 +476,7 @@
     },
     {
       "title": "",
-      "description": "Your hands and arms. Make fists and tighten your arms. Hold.",
+      "description": "Your hands and arms. Breathe in, make fists and tighten your arms. Hold.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -514,7 +516,7 @@
     },
     {
       "title": "",
-      "description": "And release. Let your hands open and your arms rest.",
+      "description": "And breathe out as you release. Let your hands open and your arms rest. Notice the difference.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -533,7 +535,7 @@
         ]
       },
       "audioLocation": "innerlands/m18_15",
-      "duration": 20,
+      "duration": 28,
       "look": {
         "area": "arms",
         "mist": {
@@ -559,7 +561,7 @@
     },
     {
       "title": "",
-      "description": "Your shoulders. Lift your shoulders up towards your ears, and hold them there.",
+      "description": "Your shoulders. Breathe in and lift your shoulders up towards your ears. Hold them there.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -599,7 +601,7 @@
     },
     {
       "title": "",
-      "description": "And drop them. Let your shoulders fall, a little lower than before.",
+      "description": "And breathe out as you drop them. Let your shoulders fall, a little lower than before. Notice the difference.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -618,7 +620,7 @@
         ]
       },
       "audioLocation": "innerlands/m18_17",
-      "duration": 20,
+      "duration": 28,
       "look": {
         "area": "shoulders",
         "mist": {
@@ -644,7 +646,7 @@
     },
     {
       "title": "",
-      "description": "Your face. Squeeze your eyes, wrinkle your nose, tighten your jaw. Hold.",
+      "description": "Your face. Breathe in, squeeze your eyes, wrinkle your nose, tighten your jaw. Hold.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -684,7 +686,7 @@
     },
     {
       "title": "",
-      "description": "And let go. Let your forehead smooth, your jaw loosen, your eyes rest.",
+      "description": "And breathe out as you let go. Let your forehead smooth, your jaw loosen, your eyes rest. Notice the difference.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -703,7 +705,7 @@
         ]
       },
       "audioLocation": "innerlands/m18_19",
-      "duration": 20,
+      "duration": 28,
       "look": {
         "area": "head",
         "mist": {
