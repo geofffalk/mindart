@@ -699,35 +699,8 @@ class _ScenePainter extends CustomPainter {
   /// #15: a person, not a blob): a standing figure of a dozen stars, [r] its
   /// half height, centred at [c], each star twinkling; faint lines between
   /// them only as a breath of light.
-  void _person(Canvas canvas, Offset c, double r, List<Color> colours) {
-    const pts = [
-      Offset(0, -0.92), // head
-      Offset(0, -0.66), // neck
-      Offset(-0.26, -0.58), Offset(0.26, -0.58), // shoulders
-      Offset(-0.36, -0.2), Offset(0.36, -0.2), // elbows
-      Offset(-0.4, 0.15), Offset(0.4, 0.15), // hands
-      Offset(0, -0.1), // middle
-      Offset(-0.15, 0.2), Offset(0.15, 0.2), // hips
-      Offset(-0.18, 0.58), Offset(0.18, 0.58), // knees
-      Offset(-0.2, 0.95), Offset(0.2, 0.95), // feet
-    ];
-    const bones = [[0, 1], [1, 2], [1, 3], [2, 4], [3, 5], [4, 6], [5, 7], [1, 8], [8, 9], [8, 10], [9, 11], [10, 12], [11, 13], [12, 14]];
-    final at = [for (final p in pts) c + p * r];
-    final line = Paint()
-      ..strokeWidth = math.max(1, r * 0.012)
-      ..color = colours.last.withValues(alpha: 0.18);
-    for (final b in bones) {
-      canvas.drawLine(at[b[0]], at[b[1]], line);
-    }
-    for (final (i, p) in at.indexed) {
-      final big = i == 0 ? 1.8 : (i == 8 ? 1.3 : 1.0);
-      final s = r * 0.035 * big * (0.85 + 0.15 * math.sin(time * 2.3 + i * 1.7));
-      canvas.drawCircle(p, s * 5, Paint()
-        ..shader = RadialGradient(colors: [colours[1 % colours.length].withValues(alpha: 0.5), colours.last.withValues(alpha: 0)])
-            .createShader(Rect.fromCircle(center: p, radius: s * 5)));
-      canvas.drawCircle(p, s, Paint()..color = colours.first);
-    }
-  }
+  void _person(Canvas canvas, Offset c, double r, List<Color> colours) =>
+      paintStarPerson(canvas, c, r, colours, time);
 
   /// On paper: a sky of graded wash above a pen horizon, paths drawn in
   /// pencil, moons as round washes, stars as little pencil stars.
@@ -830,3 +803,43 @@ class _ScenePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _ScenePainter old) => true;
 }
+
+/// A person made of stars, with NO joining lines (user: constellation
+/// figures are stars only, "you can just make out the shape"): a couple of
+/// dozen stars along a standing figure, unevenly spaced, each with a glow and
+/// a core, the brighter ones with cross spikes, twinkling. [c] its middle,
+/// [r] its half height. Shared by Letter from Further On and Inner Helper.
+void paintStarPerson(Canvas canvas, Offset c, double r, List<Color> colours, double time, [double alpha = 1]) {
+  // (x, y in half heights; brightness 0..1)
+  const stars = [
+    (0.0, -0.9, 1.0), (0.07, -0.8, 0.4), (-0.06, -0.78, 0.35), // head
+    (0.0, -0.64, 0.5), // neck
+    (-0.25, -0.57, 0.8), (0.27, -0.56, 0.75), (-0.12, -0.6, 0.3), (0.13, -0.58, 0.3), // shoulders
+    (-0.34, -0.27, 0.45), (0.37, -0.22, 0.5), // elbows
+    (-0.41, 0.12, 0.7), (0.4, 0.16, 0.65), // hands
+    (0.0, -0.32, 0.6), (0.03, -0.05, 0.4), // body
+    (-0.16, 0.18, 0.55), (0.16, 0.2, 0.5), // hips
+    (-0.19, 0.55, 0.45), (0.17, 0.6, 0.5), // knees
+    (-0.21, 0.93, 0.7), (0.21, 0.94, 0.75), // feet
+  ];
+  for (final (i, (x, y, b)) in stars.indexed) {
+    // (a little uneven: a figure you can just make out)
+    final p = c + Offset(x + 0.03 * math.sin(i * 2.3), y + 0.025 * math.cos(i * 1.7)) * r;
+    final tw = 0.8 + 0.2 * math.sin(time * 2.1 + i * 1.9);
+    final s = r * (0.016 + 0.024 * b) * tw;
+    canvas.drawCircle(p, s * 6, Paint()
+      ..shader = RadialGradient(colors: [colours[1 % colours.length].withValues(alpha: 0.45 * alpha * b), colours.last.withValues(alpha: 0)])
+          .createShader(Rect.fromCircle(center: p, radius: s * 6)));
+    canvas.drawCircle(p, s, Paint()..color = colours.first.withValues(alpha: alpha));
+    if (b >= 0.65) {
+      // cross spikes on the brighter stars
+      final spike = Paint()
+        ..strokeWidth = math.max(0.8, s * 0.35)
+        ..strokeCap = StrokeCap.round
+        ..color = colours.first.withValues(alpha: 0.55 * alpha * tw);
+      canvas.drawLine(p - Offset(s * 4, 0), p + Offset(s * 4, 0), spike);
+      canvas.drawLine(p - Offset(0, s * 4), p + Offset(0, s * 4), spike);
+    }
+  }
+}
+
