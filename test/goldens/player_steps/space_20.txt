@@ -1,274 +1,204 @@
 Explore - Inner Weather
 > 1 breathing
-  words: Take a deep breath. | Step 1 of 17
+  words: Take a deep breath. | Step 1 of 14
   shows: MistOrb,BreathingSphere,SpaceBackdrop,StepProgressBar,FadeTransition,_BreathingCircle
   icons: prev,pause,next,close
 > 2 breathing
-  words: Breathe with the light, or at your own easy pace. | Step 2 of 17
+  words: Breathe with the light, or at your own easy pace. | Step 2 of 14
   shows: MistOrb,BreathingSphere,SpaceBackdrop,StepProgressBar,FadeTransition,_BreathingCircle
   icons: prev,pause,next,close
-> 3 appearing
-  words: Bring your attention to your body, from your feet up to the top of your head. | Step 3 of 17
-  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+> 3 focusing
+  words: If at any point this feels like too much, open your eyes, feel your feet on the ground and look around the room. | Step 3 of 14
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf fn turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground false groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
-> 4 focusing
-  words: If at any point this feels like too much, open your eyes, feel your feet on the ground and look around the room. | Step 4 of 17
-  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+> 4 scanning
+  words: Sun | Mist | Rain | Storm | Still grey | If how you feel right now were weather, what would it be? Sunshine, mist, rain, a storm, a still grey day... Choose it. | Step 4 of 14
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground false groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 > 5 scanning
-  words: If how you feel right now were weather, what would it be? Sunshine, mist, a storm, a still grey day... | Step 5 of 17
-  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  words: Or perhaps a landscape: wide or narrow, wild or frozen, bare or green. Let an image come. | Step 5 of 14
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground false groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
-> 6 scanning
-  words: Or perhaps a landscape: wide or narrow, wild or frozen, bare or green. Let an image come. | Step 6 of 17
-  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+> 6 focusing
+  words: Look around this inner landscape. What is the light like? Is there wind? What is underfoot? | Step 6 of 14
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground false groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
-> 7 scanning
-  words: Where in your body do you feel this weather most? | Step 7 of 17
-  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+> 7 focusing
+  words: Draw your inner weather just as it is. | Step 7 of 14
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground false groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
-> 8 locating
-  words: Hold: its size | Slide: its colour | Press and hold where you feel it. Let go when it feels the right size; slide to change its colour. | Step 8 of 17
-  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
-  icons: iconf453,iconf01fc,prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
-  (held on the figure) now 9
-  words: Look around this inner landscape. What is the light like? Is there wind? What is underfoot? | Step 9 of 17
-  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+> 8 recording
+  words: Press the paintbrush button to begin. | Step 8 of 14
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,brush,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+  (drew) now 9
+  words: Look at your weather with kindness. There is no right or wrong weather. | Step 9 of 14
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ff3d7bff #ff81a9ff #ffe2ebff] keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere true r 0.085 frame true focus true frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+  Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh 0 release false}
 > 9 focusing
-  words: Look around this inner landscape. What is the light like? Is there wind? What is underfoot? | Step 9 of 17
-  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  words: Look at your weather with kindness. There is no right or wrong weather. | Step 9 of 14
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ff3d7bff #ff81a9ff #ffe2ebff] keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere true r 0.085 frame true focus true frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+  Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh 0 release false}
 > 10 focusing
-  words: Draw your inner weather just as it is. | Step 10 of 17
-  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  words: Imagine it changing a little, only as far as feels right: a gap in the clouds, a softer wind, a little warmth. Slide it a little kinder. | Step 10 of 14
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ff3d7bff #ff81a9ff #ffe2ebff] keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere true r 0.085 frame true focus true frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
-> 11 recording
-  words: Press the paintbrush button to begin. | Step 11 of 17
-  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
-  icons: prev,brush,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ff3d7bff #ff81a9ff #ffe2ebff] keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere true r 0.085 frame true focus true frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
-  (drew) now 12
-  words: Look at your weather with kindness. There is no right or wrong weather. | Step 12 of 17
-  shows: GlassFigure,SideDrawings,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh - release false}
+> 11 opening
+  words: Notice how your body feels as the weather changes. | Step 11 of 14
+  shows: SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ff3d7bff #ff81a9ff #ffe2ebff] keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere true r 0.085 frame true focus true frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
-  Side{drawings 1 fresh 0 aspect 0.558 bg #fffffdf8 sheets [#fffffdf8]}
 > 12 focusing
-  words: Look at your weather with kindness. There is no right or wrong weather. | Step 12 of 17
-  shows: GlassFigure,SideDrawings,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  words: Draw the weather as it is now, a little kinder. | Step 12 of 14
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ff3d7bff #ff81a9ff #ffe2ebff] keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere true r 0.085 frame true focus true frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
-  Side{drawings 1 fresh 0 aspect 0.558 bg #fffffdf8 sheets [#fffffdf8]}
-> 13 focusing
-  words: Imagine it changing a little, only as far as feels right: a gap in the clouds, a softer wind, a little warmth. | Step 13 of 17
-  shows: GlassFigure,SideDrawings,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
-  icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ff3d7bff #ff81a9ff #ffe2ebff] keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere true r 0.085 frame true focus true frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
-  Side{drawings 1 fresh - aspect 0.558 bg #fffffdf8 sheets [#fffffdf8]}
-> 14 opening
-  words: Notice how your body feels as the weather changes. | Step 14 of 17
-  shows: GlassFigure,SideDrawings,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
-  icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ff3d7bff #ff81a9ff #ffe2ebff] keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere true r 0.085 frame true focus true frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
-  Side{drawings 1 fresh - aspect 0.558 bg #fffffdf8 sheets [#fffffdf8]}
-> 15 focusing
-  words: Draw the weather as it is now, a little kinder. | Step 15 of 17
-  shows: GlassFigure,SideDrawings,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
-  icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ff3d7bff #ff81a9ff #ffe2ebff] keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere true r 0.085 frame true focus true frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
-  Side{drawings 1 fresh - aspect 0.558 bg #fffffdf8 sheets [#fffffdf8]}
-> 16 recording
-  words: Press the paintbrush button when you're ready. | Step 16 of 17
-  shows: GlassFigure,SideDrawings,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh - release false}
+> 13 recording
+  words: Press the paintbrush button when you're ready. | Step 13 of 14
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,brush,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ff3d7bff #ff81a9ff #ffe2ebff] keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere true r 0.085 frame true focus true frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
-  Side{drawings 1 fresh - aspect 0.558 bg #fffffdf8 sheets [#fffffdf8]}
-  (drew) now 17
-  words: Swipe between your drawings. What has changed? | Step 17 of 17
-  shows: GlassFigure,SideDrawings,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh - release false}
+  (drew) now 14
+  words: Tap your drawings to look at them closely. What has changed? | Step 14 of 14
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ff3d7bff #ff81a9ff #ffe2ebff] keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere true r 0.085 frame true focus true frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
-  Side{drawings 2 fresh 1 aspect 0.558 bg #fffffdf8 sheets [#fffffdf8 #fffffdf8]}
-> 17 reviewing
-  words: Swipe between your drawings. What has changed? | Step 17 of 17
-  shows: GlassFigure,SideDrawings,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  Horizon{at 0.620 lights 0 paths 0 drawings 2 fresh 1 release false}
+> 14 reviewing
+  words: Tap your drawings to look at them closely. What has changed? | Step 14 of 14
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ff3d7bff #ff81a9ff #ffe2ebff] keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere true r 0.085 frame true focus true frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
-  Side{drawings 2 fresh 1 aspect 0.558 bg #fffffdf8 sheets [#fffffdf8 #fffffdf8]}
-< 16 recording
-  words: Press the paintbrush button when you're ready. | Step 16 of 17
-  shows: GlassFigure,SideDrawings,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  Horizon{at 0.620 lights 0 paths 0 drawings 2 fresh 1 release false}
+< 13 recording
+  words: Press the paintbrush button when you're ready. | Step 13 of 14
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,brush,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ff3d7bff #ff81a9ff #ffe2ebff] keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere true r 0.085 frame true focus true frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
-  Side{drawings 1 fresh - aspect 0.558 bg #fffffdf8 sheets [#fffffdf8]}
-< 15 focusing
-  words: Draw the weather as it is now, a little kinder. | Step 15 of 17
-  shows: GlassFigure,SideDrawings,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
-  icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ff3d7bff #ff81a9ff #ffe2ebff] keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere true r 0.085 frame true focus true frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
-  Side{drawings 1 fresh - aspect 0.558 bg #fffffdf8 sheets [#fffffdf8]}
-< 14 opening
-  words: Notice how your body feels as the weather changes. | Step 14 of 17
-  shows: GlassFigure,SideDrawings,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
-  icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ff3d7bff #ff81a9ff #ffe2ebff] keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere true r 0.085 frame true focus true frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
-  Side{drawings 1 fresh - aspect 0.558 bg #fffffdf8 sheets [#fffffdf8]}
-< 13 focusing
-  words: Imagine it changing a little, only as far as feels right: a gap in the clouds, a softer wind, a little warmth. | Step 13 of 17
-  shows: GlassFigure,SideDrawings,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
-  icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ff3d7bff #ff81a9ff #ffe2ebff] keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere true r 0.085 frame true focus true frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
-  Side{drawings 1 fresh - aspect 0.558 bg #fffffdf8 sheets [#fffffdf8]}
+  Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh - release false}
 < 12 focusing
-  words: Look at your weather with kindness. There is no right or wrong weather. | Step 12 of 17
-  shows: GlassFigure,SideDrawings,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  words: Draw the weather as it is now, a little kinder. | Step 12 of 14
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ff3d7bff #ff81a9ff #ffe2ebff] keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere true r 0.085 frame true focus true frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
-  Side{drawings 1 fresh 0 aspect 0.558 bg #fffffdf8 sheets [#fffffdf8]}
-< 11 recording
-  words: Press the paintbrush button to begin. | Step 11 of 17
-  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
-  icons: prev,brush,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ff3d7bff #ff81a9ff #ffe2ebff] keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere true r 0.085 frame true focus true frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+  Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh - release false}
+< 11 opening
+  words: Notice how your body feels as the weather changes. | Step 11 of 14
+  shows: SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
 < 10 focusing
-  words: Draw your inner weather just as it is. | Step 10 of 17
-  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  words: Imagine it changing a little, only as far as feels right: a gap in the clouds, a softer wind, a little warmth. Slide it a little kinder. | Step 10 of 14
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ff3d7bff #ff81a9ff #ffe2ebff] keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere true r 0.085 frame true focus true frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+  Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh - release false}
 < 9 focusing
-  words: Look around this inner landscape. What is the light like? Is there wind? What is underfoot? | Step 9 of 17
-  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  words: Look at your weather with kindness. There is no right or wrong weather. | Step 9 of 14
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours [#ff3d7bff #ff81a9ff #ffe2ebff] keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere true r 0.085 frame true focus true frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
-< 8 locating
-  words: Hold: its size | Slide: its colour | Press and hold where you feel it. Let go when it feels the right size; slide to change its colour. | Step 8 of 17
-  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
-  icons: iconf453,iconf01fc,prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
-< 7 scanning
-  words: Where in your body do you feel this weather most? | Step 7 of 17
-  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh 0 release false}
+< 8 recording
+  words: Press the paintbrush button to begin. | Step 8 of 14
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,brush,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+< 7 focusing
+  words: Draw your inner weather just as it is. | Step 7 of 14
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
-< 6 scanning
-  words: Or perhaps a landscape: wide or narrow, wild or frozen, bare or green. Let an image come. | Step 6 of 17
-  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+< 6 focusing
+  words: Look around this inner landscape. What is the light like? Is there wind? What is underfoot? | Step 6 of 14
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 < 5 scanning
-  words: If how you feel right now were weather, what would it be? Sunshine, mist, a storm, a still grey day... | Step 5 of 17
-  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  words: Or perhaps a landscape: wide or narrow, wild or frozen, bare or green. Let an image come. | Step 5 of 14
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
-< 4 focusing
-  words: If at any point this feels like too much, open your eyes, feel your feet on the ground and look around the room. | Step 4 of 17
-  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+< 4 scanning
+  words: Sun | Mist | Rain | Storm | Still grey | If how you feel right now were weather, what would it be? Sunshine, mist, rain, a storm, a still grey day... Choose it. | Step 4 of 14
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
-< 3 appearing
-  words: Bring your attention to your body, from your feet up to the top of your head. | Step 3 of 17
-  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+< 3 focusing
+  words: If at any point this feels like too much, open your eyes, feel your feet on the ground and look around the room. | Step 3 of 14
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf fn turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 < 2 breathing
-  words: Breathe with the light, or at your own easy pace. | Step 2 of 17
+  words: Breathe with the light, or at your own easy pace. | Step 2 of 14
   shows: MistOrb,BreathingSphere,SpaceBackdrop,StepProgressBar,FadeTransition,_BreathingCircle
   icons: prev,pause,next,close
 < 1 breathing
-  words: Take a deep breath. | Step 1 of 17
+  words: Take a deep breath. | Step 1 of 14
   shows: MistOrb,BreathingSphere,SpaceBackdrop,StepProgressBar,FadeTransition,_BreathingCircle
   icons: prev,pause,next,close
 >> 2 breathing
-  words: Breathe with the light, or at your own easy pace. | Step 2 of 17
+  words: Breathe with the light, or at your own easy pace. | Step 2 of 14
   shows: MistOrb,BreathingSphere,SpaceBackdrop,StepProgressBar,FadeTransition,_BreathingCircle
   icons: prev,pause,next,close
->> 3 appearing
-  words: Bring your attention to your body, from your feet up to the top of your head. | Step 3 of 17
-  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+>> 3 focusing
+  words: If at any point this feels like too much, open your eyes, feel your feet on the ground and look around the room. | Step 3 of 14
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf fn turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
->> 4 focusing
-  words: If at any point this feels like too much, open your eyes, feel your feet on the ground and look around the room. | Step 4 of 17
-  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+>> 4 scanning
+  words: Sun | Mist | Rain | Storm | Still grey | If how you feel right now were weather, what would it be? Sunshine, mist, rain, a storm, a still grey day... Choose it. | Step 4 of 14
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 >> 5 scanning
-  words: If how you feel right now were weather, what would it be? Sunshine, mist, a storm, a still grey day... | Step 5 of 17
-  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  words: Or perhaps a landscape: wide or narrow, wild or frozen, bare or green. Let an image come. | Step 5 of 14
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
->> 6 scanning
-  words: Or perhaps a landscape: wide or narrow, wild or frozen, bare or green. Let an image come. | Step 6 of 17
-  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+>> 6 focusing
+  words: Look around this inner landscape. What is the light like? Is there wind? What is underfoot? | Step 6 of 14
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
->> 7 scanning
-  words: Where in your body do you feel this weather most? | Step 7 of 17
-  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+>> 7 focusing
+  words: Draw your inner weather just as it is. | Step 7 of 14
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
->> 8 locating
-  words: Hold: its size | Slide: its colour | Press and hold where you feel it. Let go when it feels the right size; slide to change its colour. | Step 8 of 17
-  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
-  icons: iconf453,iconf01fc,prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere true sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
->> 9 focusing
-  words: Look around this inner landscape. What is the light like? Is there wind? What is underfoot? | Step 9 of 17
-  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
-  icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
->> 10 focusing
-  words: Draw your inner weather just as it is. | Step 10 of 17
-  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
-  icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
->> 11 recording
-  words: Press the paintbrush button to begin. | Step 11 of 17
-  shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+>> 8 recording
+  words: Press the paintbrush button to begin. | Step 8 of 14
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,brush,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
->> 12 focusing
-  words: Look at your weather with kindness. There is no right or wrong weather. | Step 12 of 17
-  shows: GlassFigure,SideDrawings,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+>> 9 focusing
+  words: Look at your weather with kindness. There is no right or wrong weather. | Step 9 of 14
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
-  Side{drawings 1 fresh 0 aspect 0.558 bg #fffffdf8 sheets [#fffffdf8]}
->> 13 focusing
-  words: Imagine it changing a little, only as far as feels right: a gap in the clouds, a softer wind, a little warmth. | Step 13 of 17
-  shows: GlassFigure,SideDrawings,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh 0 release false}
+>> 10 focusing
+  words: Imagine it changing a little, only as far as feels right: a gap in the clouds, a softer wind, a little warmth. Slide it a little kinder. | Step 10 of 14
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
-  Side{drawings 1 fresh - aspect 0.558 bg #fffffdf8 sheets [#fffffdf8]}
->> 14 opening
-  words: Notice how your body feels as the weather changes. | Step 14 of 17
+  Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh - release false}
+>> 11 opening
+  words: Notice how your body feels as the weather changes. | Step 11 of 14
   shows: SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
->> 15 focusing
-  words: Draw the weather as it is now, a little kinder. | Step 15 of 17
-  shows: GlassFigure,SideDrawings,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+>> 12 focusing
+  words: Draw the weather as it is now, a little kinder. | Step 12 of 14
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
-  Side{drawings 1 fresh - aspect 0.558 bg #fffffdf8 sheets [#fffffdf8]}
->> 16 recording
-  words: Press the paintbrush button when you're ready. | Step 16 of 17
-  shows: GlassFigure,SideDrawings,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh - release false}
+>> 13 recording
+  words: Press the paintbrush button when you're ready. | Step 13 of 14
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,brush,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
-  Side{drawings 1 fresh - aspect 0.558 bg #fffffdf8 sheets [#fffffdf8]}
->> 17 reviewing
-  words: Swipe between your drawings. What has changed? | Step 17 of 17
-  shows: GlassFigure,SideDrawings,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
+  Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh - release false}
+>> 14 reviewing
+  words: Tap your drawings to look at them closely. What has changed? | Step 14 of 14
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Glass{folder assets/innerlands/figures/woman frames 240 region - fill 0.000 band - fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight - drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
-  Side{drawings 2 fresh 1 aspect 0.558 bg #fffffdf8 sheets [#fffffdf8 #fffffdf8]}
+  Horizon{at 0.620 lights 0 paths 0 drawings 2 fresh 1 release false}
 end: 

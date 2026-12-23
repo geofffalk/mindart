@@ -14,37 +14,37 @@ Envision - Letter from Further On
   Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 > 4 scanning
   words: Imagine yourself some years from now: kind, steady, a little wiser. Picture them coming towards you. | Step 4 of 14
-  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
 > 5 scanning
   words: Notice how you feel in their presence. | Step 5 of 14
-  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
 > 6 focusing
   words: First, tell them one thing about your life right now. | Step 6 of 14
-  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
 > 7 focusing
   words: Ask them: what do you want me to know? Listen for one sentence. | Step 7 of 14
-  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
 > 8 focusing
   words: Ask them: what would help me now? | Step 8 of 14
-  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
 > 9 focusing
   words: Thank them. | Step 9 of 14
-  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
 > 10 focusing
   words: Write their reply, or draw it. | Step 10 of 14
-  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
 > 11 recording
@@ -54,32 +54,32 @@ Envision - Letter from Further On
   Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
   (drew) now 12
   words: What is one small kindness you could do today for the person you are becoming? | Step 12 of 14
-  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 1 fresh 0 release false}
 > 12 focusing
   words: What is one small kindness you could do today for the person you are becoming? | Step 12 of 14
-  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 1 fresh 0 release false}
 > 13 reviewing
   words: Take a moment with your drawing. Tap it to look closely. | Step 13 of 14
-  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 1 fresh - release false}
 > 14 reviewing
   words: Now let your drawings go out among the stars. They are kept safe in your journal. | Step 14 of 14
-  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 1 fresh - release true}
 < 13 reviewing
   words: Take a moment with your drawing. Tap it to look closely. | Step 13 of 14
-  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 1 fresh - release false}
 < 12 focusing
   words: What is one small kindness you could do today for the person you are becoming? | Step 12 of 14
-  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 1 fresh 0 release false}
 < 11 recording
@@ -89,37 +89,37 @@ Envision - Letter from Further On
   Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 < 10 focusing
   words: Write their reply, or draw it. | Step 10 of 14
-  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
 < 9 focusing
   words: Thank them. | Step 9 of 14
-  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
 < 8 focusing
   words: Ask them: what would help me now? | Step 8 of 14
-  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
 < 7 focusing
   words: Ask them: what do you want me to know? Listen for one sentence. | Step 7 of 14
-  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
 < 6 focusing
   words: First, tell them one thing about your life right now. | Step 6 of 14
-  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
 < 5 scanning
   words: Notice how you feel in their presence. | Step 5 of 14
-  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
 < 4 scanning
   words: Imagine yourself some years from now: kind, steady, a little wiser. Picture them coming towards you. | Step 4 of 14
-  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
 < 3 focusing
@@ -146,37 +146,37 @@ Envision - Letter from Further On
   Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 >> 4 scanning
   words: Imagine yourself some years from now: kind, steady, a little wiser. Picture them coming towards you. | Step 4 of 14
-  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
 >> 5 scanning
   words: Notice how you feel in their presence. | Step 5 of 14
-  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
 >> 6 focusing
   words: First, tell them one thing about your life right now. | Step 6 of 14
-  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
 >> 7 focusing
   words: Ask them: what do you want me to know? Listen for one sentence. | Step 7 of 14
-  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
 >> 8 focusing
   words: Ask them: what would help me now? | Step 8 of 14
-  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
 >> 9 focusing
   words: Thank them. | Step 9 of 14
-  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
 >> 10 focusing
   words: Write their reply, or draw it. | Step 10 of 14
-  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 0 fresh - release false}
 >> 11 recording
@@ -186,17 +186,17 @@ Envision - Letter from Further On
   Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 >> 12 focusing
   words: What is one small kindness you could do today for the person you are becoming? | Step 12 of 14
-  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 1 fresh 0 release false}
 >> 13 reviewing
   words: Take a moment with your drawing. Tap it to look closely. | Step 13 of 14
-  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 1 fresh - release false}
 >> 14 reviewing
   words: Now let your drawings go out among the stars. They are kept safe in your journal. | Step 14 of 14
-  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 1 paths 0 drawings 1 fresh - release true}
 end: 

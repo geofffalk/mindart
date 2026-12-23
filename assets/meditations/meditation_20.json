@@ -38,7 +38,7 @@
     "white"
   ],
   "look": {
-    "figure": "choose"
+    "figure": "horizon"
   },
   "story": {
     "intro": [
@@ -101,35 +101,6 @@
     },
     {
       "title": "",
-      "description": "Bring your attention to your body, from your feet up to the top of your head.",
-      "id": 1,
-      "segmentName": "appearing",
-      "drawingIndex": 0,
-      "drawingName": "",
-      "graphic": {
-        "startStrokeBitmapIds": [
-          "body_full"
-        ],
-        "startFillBitmapIds": [],
-        "sequenceTiming": 0,
-        "animationSpeed": 50,
-        "animationPathIds": [],
-        "animationStyle": 1,
-        "endStrokeBitmapIds": [
-          "body_full"
-        ]
-      },
-      "audioLocation": "innerlands/m20_03",
-      "duration": 25,
-      "look": {
-        "rise": {
-          "seconds": 16,
-          "delay": 6
-        }
-      }
-    },
-    {
-      "title": "",
       "description": "If at any point this feels like too much, open your eyes, feel your feet on the ground and look around the room.",
       "id": 8,
       "segmentName": "focusing",
@@ -148,12 +119,12 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m20_04",
+      "audioLocation": "innerlands/m20_03",
       "duration": 12
     },
     {
       "title": "",
-      "description": "If how you feel right now were weather, what would it be? Sunshine, mist, a storm, a still grey day...",
+      "description": "If how you feel right now were weather, what would it be? Sunshine, mist, rain, a storm, a still grey day... Choose it.",
       "id": 1,
       "segmentName": "scanning",
       "drawingIndex": 0,
@@ -171,8 +142,11 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m20_05",
-      "duration": 30,
+      "audioLocation": "innerlands/m20_04",
+      "duration": 35,
+      "look": {
+        "weather": "choose"
+      },
       "advance": "tap"
     },
     {
@@ -195,55 +169,12 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m20_06",
+      "audioLocation": "innerlands/m20_05",
       "duration": 25,
+      "look": {
+        "weather": "show"
+      },
       "advance": "tap"
-    },
-    {
-      "title": "",
-      "description": "Where in your body do you feel this weather most?",
-      "id": 1,
-      "segmentName": "scanning",
-      "drawingIndex": 0,
-      "drawingName": "",
-      "graphic": {
-        "startStrokeBitmapIds": [
-          "body_full"
-        ],
-        "startFillBitmapIds": [],
-        "sequenceTiming": 0,
-        "animationSpeed": 100,
-        "animationPathIds": [],
-        "animationStyle": 1,
-        "endStrokeBitmapIds": [
-          "body_full"
-        ]
-      },
-      "audioLocation": "innerlands/m20_07",
-      "duration": 20
-    },
-    {
-      "title": "",
-      "description": "Press and hold where you feel it. Let go when it feels the right size; slide to change its colour.",
-      "id": 1,
-      "segmentName": "locating",
-      "drawingIndex": 0,
-      "drawingName": "",
-      "graphic": {
-        "startStrokeBitmapIds": [
-          "body_full"
-        ],
-        "startFillBitmapIds": [],
-        "sequenceTiming": 5,
-        "animationSpeed": 600,
-        "animationPathIds": [],
-        "animationStyle": 2,
-        "endStrokeBitmapIds": [
-          "body_full"
-        ]
-      },
-      "audioLocation": "innerlands/m20_08",
-      "duration": 40
     },
     {
       "title": "",
@@ -265,8 +196,11 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m20_09",
+      "audioLocation": "innerlands/m20_06",
       "duration": 30,
+      "look": {
+        "weather": "show"
+      },
       "advance": "tap"
     },
     {
@@ -289,8 +223,11 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m20_10",
-      "duration": 15
+      "audioLocation": "innerlands/m20_07",
+      "duration": 15,
+      "look": {
+        "weather": "show"
+      }
     },
     {
       "title": "",
@@ -312,7 +249,7 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m20_11",
+      "audioLocation": "innerlands/m20_08",
       "duration": 120
     },
     {
@@ -335,12 +272,15 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m20_12",
-      "duration": 20
+      "audioLocation": "innerlands/m20_09",
+      "duration": 20,
+      "look": {
+        "weather": "show"
+      }
     },
     {
       "title": "",
-      "description": "Imagine it changing a little, only as far as feels right: a gap in the clouds, a softer wind, a little warmth.",
+      "description": "Imagine it changing a little, only as far as feels right: a gap in the clouds, a softer wind, a little warmth. Slide it a little kinder.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -358,8 +298,11 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m20_13",
-      "duration": 35,
+      "audioLocation": "innerlands/m20_10",
+      "duration": 40,
+      "look": {
+        "weather": "kinder"
+      },
       "advance": "tap"
     },
     {
@@ -382,8 +325,11 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m20_14",
+      "audioLocation": "innerlands/m20_11",
       "duration": 30,
+      "look": {
+        "weather": "show"
+      },
       "advance": "tap"
     },
     {
@@ -406,8 +352,11 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m20_15",
-      "duration": 15
+      "audioLocation": "innerlands/m20_12",
+      "duration": 15,
+      "look": {
+        "weather": "show"
+      }
     },
     {
       "title": "",
@@ -429,12 +378,12 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m20_16",
+      "audioLocation": "innerlands/m20_13",
       "duration": 120
     },
     {
       "title": "",
-      "description": "Swipe between your drawings. What has changed?",
+      "description": "Tap your drawings to look at them closely. What has changed?",
       "id": 17,
       "segmentName": "reviewing",
       "drawingIndex": 0,
@@ -452,8 +401,11 @@
           "body_full"
         ]
       },
-      "audioLocation": "innerlands/m20_17",
-      "duration": 120
+      "audioLocation": "innerlands/m20_14",
+      "duration": 120,
+      "look": {
+        "weather": "show"
+      }
     }
   ]
 }

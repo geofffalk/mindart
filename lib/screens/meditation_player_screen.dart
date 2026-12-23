@@ -981,6 +981,10 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   /// Kept for the session; going back doesn't lose them.
   final List<double> _stones = [];
 
+  /// Inner Weather: the weather the person picked, and how much kinder.
+  String? _weather;
+  double _kinder = 0;
+
   /// Wish and the Way: the way the person traced (shares of the area).
   final List<Offset> _trace = [];
 
@@ -1975,9 +1979,21 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
         final stones = _stepLook.stones;
         final tree = _stepLook.tree;
         final trace = _stepLook.trace;
-        if (!_hasBreathGuide && !hint && stones == null && tree == null && trace == null) return area;
+        final weather = _stepLook.weather;
+        if (!_hasBreathGuide && !hint && stones == null && tree == null && trace == null && weather == null) return area;
         return Stack(children: [
           Positioned.fill(child: area),
+          if (weather != null)
+            Positioned.fill(
+              child: WeatherLayer(
+                key: const ValueKey('weather'),
+                mode: weather,
+                weather: _weather,
+                kinder: _kinder,
+                onWeather: (w) => setState(() => _weather = w),
+                onKinder: (k) => setState(() => _kinder = k),
+              ),
+            ),
           if (trace != null)
             Positioned.fill(
               child: TraceLayer(key: const ValueKey('trace'), points: _trace, drawing: trace == 'draw', onChanged: () => setState(() {})),
@@ -3583,5 +3599,145 @@ class _TracePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_TracePainter old) => true;
+}
+
+/// Inner Weather (review #27): the weather that is like how the person
+/// feels, picked by them and playing softly over the scene (sun, mist, rain,
+/// storm, a still grey day); later a slider makes it a little kinder (the
+/// rain thins, the cloud parts, a little warmth), only as far as feels right.
+class WeatherLayer extends StatefulWidget {
+  final String mode;
+  final String? weather;
+  final double kinder;
+  final ValueChanged<String> onWeather;
+  final ValueChanged<double> onKinder;
+  const WeatherLayer({
+    super.key,
+    required this.mode,
+    required this.weather,
+    required this.kinder,
+    required this.onWeather,
+    required this.onKinder,
+  });
+
+  static const kinds = {'sun': 'Sun', 'mist': 'Mist', 'rain': 'Rain', 'storm': 'Storm', 'grey': 'Still grey'};
+
+  @override
+  State<WeatherLayer> createState() => _WeatherLayerState();
+}
+
+class _WeatherLayerState extends State<WeatherLayer> with SingleTickerProviderStateMixin {
+  late final AnimationController _t = AnimationController(vsync: this, duration: const Duration(seconds: 60))..repeat();
+
+  @override
+  void dispose() {
+    _t.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(children: [
+        Positioned.fill(
+          child: IgnorePointer(
+            child: AnimatedBuilder(
+              animation: _t,
+              builder: (context, _) => CustomPaint(painter: _WeatherPainter(widget.weather, widget.kinder, _t.value * 60)),
+            ),
+          ),
+        ),
+        if (widget.mode == 'choose')
+          Positioned(
+            left: 8,
+            right: 8,
+            top: 8,
+            child: Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: [
+              for (final MapEntry(:key, :value) in WeatherLayer.kinds.entries)
+                ChoiceChip(
+                  key: ValueKey('weather-$key'),
+                  label: Text(value),
+                  selected: widget.weather == key,
+                  onSelected: (_) => widget.onWeather(key),
+                ),
+            ]),
+          ),
+        if (widget.mode == 'kinder' && widget.weather != null)
+          Positioned(
+            left: 24,
+            right: 24,
+            top: 8,
+            child: Row(children: [
+              const Text('As it is', style: TextStyle(color: Colors.white70, fontSize: 13)),
+              Expanded(
+                child: Slider(key: const ValueKey('kinder'), value: widget.kinder, onChanged: widget.onKinder),
+              ),
+              const Text('Kinder', style: TextStyle(color: Colors.white70, fontSize: 13)),
+            ]),
+          ),
+      ]);
+}
+
+class _WeatherPainter extends CustomPainter {
+  final String? kind;
+  final double kinder, seconds;
+  _WeatherPainter(this.kind, this.kinder, this.seconds);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final k = kind;
+    if (k == null) return;
+    final strong = 1 - 0.7 * kinder;
+    final r = Offset.zero & size;
+    final rnd = math.Random(20);
+    switch (k) {
+      case 'sun':
+        final c = Offset(size.width * 0.72, size.height * 0.2);
+        canvas.drawCircle(c, size.width * (0.5 + 0.15 * kinder), Paint()
+          ..shader = RadialGradient(colors: [const Color(0xFFFFE6A0).withValues(alpha: 0.55), const Color(0x00FFE6A0)])
+              .createShader(Rect.fromCircle(center: c, radius: size.width * 0.6)));
+        canvas.drawCircle(c, size.width * 0.07, Paint()..color = const Color(0xFFFFF4D0).withValues(alpha: 0.9));
+      case 'mist':
+      case 'grey':
+        final grey = k == 'grey';
+        for (var i = 0; i < 5; i++) {
+          final y = size.height * (0.15 + 0.17 * i) + math.sin(seconds * 0.2 + i) * 8;
+          final x = (seconds * (6 + i * 2) + i * 140) % (size.width * 1.6) - size.width * 0.3;
+          final band = Rect.fromCenter(center: Offset(x, y), width: size.width * 1.2, height: size.height * 0.16);
+          canvas.drawOval(band, Paint()
+            ..color = (grey ? const Color(0xFF9AA3B5) : const Color(0xFFDCE6F2)).withValues(alpha: 0.16 * strong)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 30));
+        }
+        if (grey) canvas.drawRect(r, Paint()..color = const Color(0xFF5A6273).withValues(alpha: 0.25 * strong));
+      case 'rain':
+      case 'storm':
+        final storm = k == 'storm';
+        if (storm) canvas.drawRect(r, Paint()..color = const Color(0xFF151A2A).withValues(alpha: 0.35 * strong));
+        final n = ((storm ? 140 : 80) * strong).round();
+        final p = Paint()
+          ..strokeWidth = storm ? 1.6 : 1.2
+          ..strokeCap = StrokeCap.round
+          ..color = const Color(0xFFCFE2FF).withValues(alpha: storm ? 0.55 : 0.4);
+        for (var i = 0; i < n; i++) {
+          final x0 = rnd.nextDouble() * size.width;
+          final speed = 0.6 + rnd.nextDouble() * 0.5;
+          final y = ((rnd.nextDouble() + seconds * speed) % 1.0) * size.height;
+          final x = x0 + (storm ? -0.08 : -0.03) * y;
+          canvas.drawLine(Offset(x, y), Offset(x + (storm ? -6 : -3), y + (storm ? 22 : 16)), p);
+        }
+        // a far flash now and then, softer as it eases
+        if (storm && (seconds % 9) < 0.15) {
+          canvas.drawRect(r, Paint()..color = Colors.white.withValues(alpha: 0.18 * strong));
+        }
+    }
+    // kinder: a little warmth comes in from above
+    if (kinder > 0 && k != 'sun') {
+      final c = Offset(size.width * 0.5, 0);
+      canvas.drawCircle(c, size.width * 0.8, Paint()
+        ..shader = RadialGradient(colors: [const Color(0xFFFFE2B0).withValues(alpha: 0.3 * kinder), const Color(0x00FFE2B0)])
+            .createShader(Rect.fromCircle(center: c, radius: size.width * 0.8)));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_WeatherPainter old) => true;
 }
 

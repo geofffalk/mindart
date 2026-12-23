@@ -161,9 +161,12 @@ def setback(appear=False, leave=False):
 
 
 def future_self(coming=False):
+    # (review #15: a person made of stars, walking nearer and growing; it was
+    # the same gold puff as 28's wish, moving away)
     if coming:
-        return {'at': [0.5, 0.6], 'moveTo': [0.5, 0.42], 'size': [0.015, 0.07], 'seconds': 25, 'colours': WISH}
-    return {'at': [0.5, 0.42], 'size': 0.07, 'colours': WISH}
+        return {'at': [0.5, 0.56], 'moveTo': [0.5, 0.5], 'size': [0.06, 0.2], 'seconds': 25, 'colours': WALKER,
+                'style': 'person'}
+    return {'at': [0.5, 0.5], 'size': 0.2, 'colours': WALKER, 'style': 'person'}
 
 
 def thanks(appear=False):
@@ -476,23 +479,26 @@ MEDITATIONS = {
         ('reviewing', 'Take a moment with your drawing before you finish.', 60),
     ]),
     # An inner landscape or weather, drawn as it is, then a little kinder.
+    # (review #27: the weather in the scene, picked by the person, eased by
+    # them; no body and no locating: weather has no size)
     20: ('Inner Weather', [
         *SETTLE,
-        ('appearing', 'Bring your attention to your body, from your feet up to the top of your head.', 25),
         SAFE,
-        ('scanning', 'If how you feel right now were weather, what would it be? Sunshine, mist, a storm, a still grey day...', 30),
-        ('scanning', 'Or perhaps a landscape: wide or narrow, wild or frozen, bare or green. Let an image come.', 25),
-        ('scanning', 'Where in your body do you feel this weather most?', 20),
-        ('locating', LOCATE, 40),
-        ('focusing', 'Look around this inner landscape. What is the light like? Is there wind? What is underfoot?', 30),
-        ('focusing', 'Draw your inner weather just as it is.', 15),
+        ('scanning', 'If how you feel right now were weather, what would it be? Sunshine, mist, rain, a storm, a still grey '
+                     'day... Choose it.', 35, {'look': {'weather': 'choose'}}),
+        ('scanning', 'Or perhaps a landscape: wide or narrow, wild or frozen, bare or green. Let an image come.', 25,
+         {'look': {'weather': 'show'}}),
+        ('focusing', 'Look around this inner landscape. What is the light like? Is there wind? What is underfoot?', 30,
+         {'look': {'weather': 'show'}}),
+        ('focusing', 'Draw your inner weather just as it is.', 15, {'look': {'weather': 'show'}}),
         (*BEGIN, 1, 'Now'),
-        ('focusing', 'Look at your weather with kindness. There is no right or wrong weather.', 20),
-        ('focusing', 'Imagine it changing a little, only as far as feels right: a gap in the clouds, a softer wind, a little warmth.', 35),
-        ('opening', 'Notice how your body feels as the weather changes.', 30),
-        ('focusing', 'Draw the weather as it is now, a little kinder.', 15),
+        ('focusing', 'Look at your weather with kindness. There is no right or wrong weather.', 20, {'look': {'weather': 'show'}}),
+        ('focusing', 'Imagine it changing a little, only as far as feels right: a gap in the clouds, a softer wind, a '
+                     'little warmth. Slide it a little kinder.', 40, {'look': {'weather': 'kinder'}}),
+        ('opening', 'Notice how your body feels as the weather changes.', 30, {'look': {'weather': 'show'}}),
+        ('focusing', 'Draw the weather as it is now, a little kinder.', 15, {'look': {'weather': 'show'}}),
         (*READY, 2, 'Kinder'),
-        ('reviewing', 'Swipe between your drawings. What has changed?', 120),
+        ('reviewing', 'Tap your drawings to look at them closely. What has changed?', 120, {'look': {'weather': 'show'}}),
     ]),
 
     # Grounding: roots grow from the soles into the ground; strength is
@@ -763,6 +769,7 @@ LOOKS = {
     24: {'figure': 'regions', 'mist': ['#7CFFB2', '#2EE6A0'], 'roomBelow': 0.05},
     25: {'figure': 'mandala'},
     # (Scribble and Mask never use the body: the horizon only, no figure)
+    20: {'figure': 'horizon'},
     26: {'figure': 'horizon'},
     27: {'figure': 'horizon'},
     13: {'figure': 'choose', 'breathIn': 0.4},  # a longer out-breath: 4 in, 6 out

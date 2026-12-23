@@ -492,6 +492,10 @@ class StepLook {
   /// Wish and the Way (review #27): 'draw' (the person traces the way with a
   /// finger, through or round the obstacle), 'keep' (it stays).
   final String? trace;
+  /// Inner Weather (review #27): 'choose' (the person picks the weather that
+  /// is like how they feel: it plays softly over the scene), 'show', 'kinder'
+  /// (a slider eases it, only as far as feels right).
+  final String? weather;
 
   const StepLook({
     this.area,
@@ -513,6 +517,7 @@ class StepLook {
     this.stones,
     this.tree,
     this.trace,
+    this.weather,
   });
 
   static const none = StepLook();
@@ -539,6 +544,7 @@ class StepLook {
       stones: v['stones'] as String?,
       tree: v['tree'] as String?,
       trace: v['trace'] as String?,
+      weather: v['weather'] as String?,
     );
   }
 }

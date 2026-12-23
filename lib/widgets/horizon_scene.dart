@@ -599,6 +599,10 @@ class _ScenePainter extends CustomPainter {
     // moons and stars
     for (final (c, r, colours, style) in lights) {
       if (r < 0.5) continue;
+      if (style == 'person') {
+        _person(canvas, c, r, colours);
+        continue;
+      }
       final glowR = r * (style == 'star' ? 5 : 2.2);
       final glowC = colours[colours.length > 1 ? 1 : 0];
       canvas.drawCircle(
@@ -626,6 +630,40 @@ class _ScenePainter extends CustomPainter {
             stops: const [0, 0.45, 1],
           ).createShader(Rect.fromCircle(center: c, radius: r)),
       );
+    }
+  }
+
+  /// A presence made of stars (Letter from Further On's future self; review
+  /// #15: a person, not a blob): a standing figure of a dozen stars, [r] its
+  /// half height, centred at [c], each star twinkling; faint lines between
+  /// them only as a breath of light.
+  void _person(Canvas canvas, Offset c, double r, List<Color> colours) {
+    const pts = [
+      Offset(0, -0.92), // head
+      Offset(0, -0.66), // neck
+      Offset(-0.26, -0.58), Offset(0.26, -0.58), // shoulders
+      Offset(-0.36, -0.2), Offset(0.36, -0.2), // elbows
+      Offset(-0.4, 0.15), Offset(0.4, 0.15), // hands
+      Offset(0, -0.1), // middle
+      Offset(-0.15, 0.2), Offset(0.15, 0.2), // hips
+      Offset(-0.18, 0.58), Offset(0.18, 0.58), // knees
+      Offset(-0.2, 0.95), Offset(0.2, 0.95), // feet
+    ];
+    const bones = [[0, 1], [1, 2], [1, 3], [2, 4], [3, 5], [4, 6], [5, 7], [1, 8], [8, 9], [8, 10], [9, 11], [10, 12], [11, 13], [12, 14]];
+    final at = [for (final p in pts) c + p * r];
+    final line = Paint()
+      ..strokeWidth = math.max(1, r * 0.012)
+      ..color = colours.last.withValues(alpha: 0.18);
+    for (final b in bones) {
+      canvas.drawLine(at[b[0]], at[b[1]], line);
+    }
+    for (final (i, p) in at.indexed) {
+      final big = i == 0 ? 1.8 : (i == 8 ? 1.3 : 1.0);
+      final s = r * 0.035 * big * (0.85 + 0.15 * math.sin(time * 2.3 + i * 1.7));
+      canvas.drawCircle(p, s * 5, Paint()
+        ..shader = RadialGradient(colors: [colours[1 % colours.length].withValues(alpha: 0.5), colours.last.withValues(alpha: 0)])
+            .createShader(Rect.fromCircle(center: p, radius: s * 5)));
+      canvas.drawCircle(p, s, Paint()..color = colours.first);
     }
   }
 
@@ -684,6 +722,11 @@ class _ScenePainter extends CustomPainter {
     }
     for (final (c, r, colours, style) in lights) {
       if (r < 0.5) continue;
+      if (style == 'person') {
+        // (pencil-blue stars on paper)
+        _person(canvas, c, r, const [Color(0xFF2F5DA8), Color(0xFF7D9BD0), Color(0x002F5DA8)]);
+        continue;
+      }
       if (style == 'star') {
         final a = 0.75 + 0.25 * math.sin(time * 1.5);
         final star = Paint()
