@@ -40,6 +40,7 @@ SOURCES = [
     ('tree_feet_screen.dart', 'String get _words =>'),
     ('pizza_screen.dart', 'String get _words =>'),
     ('before_after_screen.dart', 'String get _words =>'),
+    ('pause_screen.dart', 'String get _words =>'),
 ]
 
 # a Dart string literal, single or double quoted (escapes kept simple)

@@ -21,6 +21,7 @@ import 'kids_widgets.dart';
 import 'kids_paper.dart';
 import 'beastie_figure.dart';
 import 'child_body.dart';
+import 'pause_screen.dart';
 import 'choose_beastie.dart';
 import 'head_screen.dart';
 import 'my_book_screen.dart';
@@ -238,6 +239,14 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
         colour: const Color(0xFFB9E4DE),
         onTap: () => _open(const CalmPlaceScreen()),
         picture: _beastie('bunny', Alignment.bottomCenter, act: MenuAct.sway),
+      ),
+      // Pause as a skill: the same thing the Pause button is (review #32)
+      _Card(
+        title: PauseSkillScreen.title,
+        minutes: 1,
+        colour: const Color(0xFFD9DEF7),
+        onTap: () => _open(const PauseSkillScreen()),
+        picture: _body((t) => {for (final p in ChildBody.parts) p: PartLight(0.15 + 0.2 * math.sin(math.pi * t))}),
       ),
       _Card(
         title: GlowScanScreen.title,

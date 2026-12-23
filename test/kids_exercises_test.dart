@@ -32,6 +32,7 @@ import 'package:mindart_flutter/kids/maker_screen.dart';
 import 'package:mindart_flutter/kids/beastie.dart';
 import 'package:mindart_flutter/kids/beastie_figure.dart';
 import 'package:mindart_flutter/kids/my_book_screen.dart';
+import 'package:mindart_flutter/kids/pause_screen.dart';
 import 'package:mindart_flutter/kids/where_screen.dart';
 import 'package:mindart_flutter/kids/worry_screen.dart';
 import 'package:mindart_flutter/screens/paint_screen.dart';
@@ -287,6 +288,7 @@ void main() {
       const PizzaScreen(),
       const BeforeAfterScreen(cast: [_grit]),
       BreakScreen(place: _png, lookUp: false),
+      const PauseSkillScreen(),
     ]) {
       await tester.pumpWidget(MaterialApp(home: screen));
       await tester.pump(const Duration(milliseconds: 100));
@@ -937,6 +939,20 @@ void main() {
     await _done(tester);
   });
 
+
+  testWidgets('Pause, the skill: stop, notice the body, one slow breath', (tester) async {
+    await _pumpScreen(tester, const PauseSkillScreen());
+    expect(find.text('When a feeling gets really big, you can pause.'), findsOneWidget);
+    for (final w in ['First, stop. Stay still for a moment.', 'Notice your body. What is it doing?',
+        'Now take one slow breath, in… and out.', "That's a pause. You can do it any time, anywhere."]) {
+      for (var i = 0; i < 24 && find.text(w).evaluate().isEmpty; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      expect(find.text(w), findsOneWidget);
+    }
+    expect(find.text('Back home'), findsOneWidget);
+    await _done(tester);
+  });
 
   testWidgets('Feelings pizza: feelings picked, coloured by the child, sized, then drawn', (tester) async {
     await _pumpScreen(tester, const PizzaScreen());
