@@ -38,6 +38,9 @@ class MeditationGroup {
   final bool plus;
   /// Each option's label (null: shown by its length) and meditation.
   final List<(String?, MeditationInfo)> options;
+  /// Meditations once offered here, merged into others and no longer offered
+  /// (index "merged"); still this group's for Plus (old Journal entries).
+  final List<int> merged;
 
   const MeditationGroup({
     required this.title,
@@ -46,6 +49,7 @@ class MeditationGroup {
     required this.apps,
     required this.options,
     this.plus = false,
+    this.merged = const [],
   });
 
   bool shownIn(String app) => apps.isEmpty || apps.contains(app);
@@ -78,6 +82,7 @@ class MeditationIndex {
           icon: (g['icon'] as String?) ?? '',
           apps: [for (final a in (g['apps'] as List<dynamic>?) ?? const []) a as String],
           plus: (g['plus'] as bool?) ?? false,
+          merged: [for (final m in (g['merged'] as List<dynamic>?) ?? const []) m as int],
           options: [
             for (final o in g['options'] as List<dynamic>)
               if (byId[o['meditation']] case final info?) (o['label'] as String?, info),
@@ -88,7 +93,7 @@ class MeditationIndex {
   }
 
   /// Whether meditation [id] is part of Inner Lands Plus (in a Plus group).
-  bool isPlus(int id) => groups.any((g) => g.plus && g.options.any((o) => o.$2.id == id));
+  bool isPlus(int id) => groups.any((g) => g.plus && (g.options.any((o) => o.$2.id == id) || g.merged.contains(id)));
 
   MeditationInfo? byId(int id) {
     for (final m in meditations) {

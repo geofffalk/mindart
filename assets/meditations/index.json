@@ -132,7 +132,12 @@
           "label": "Mask"
         }
       ],
-      "plus": true
+      "plus": true,
+      "merged": [
+        9,
+        22,
+        23
+      ]
     },
     {
       "title": "Envision",

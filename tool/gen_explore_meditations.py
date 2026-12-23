@@ -965,6 +965,12 @@ def write_index():
         group['options'] = [{'meditation': mid, 'label': title}
                             for mid, (title, _) in MEDITATIONS.items() if group_of(mid) == name and mid not in MERGED]
         group['plus'] = True  # part of Inner Lands Plus (lib/config/plus_access.dart)
+        # (no longer offered, still this group's for Plus: MeditationService)
+        merged = sorted(mid for mid in MERGED if group_of(mid) == name)
+        if merged:
+            group['merged'] = merged
+        else:
+            group.pop('merged', None)
     with open(path, 'w') as f:
         json.dump(index, f, indent=2, ensure_ascii=False)
         f.write('\n')
