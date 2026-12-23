@@ -68,25 +68,25 @@ RIGHT = head_points() + [
     ('neckLow', 31, 228),
     ('trap', 64, 241),
     ('shoulderTop', 96, 250),
-    ('shoulder', 116, 274),
-    ('capLow', 124, 310),        # shoulder / arm cut, outside
-    ('armOut', 136, 370),
-    ('elbowOut', 150, 420),
-    ('foreOut', 160, 470),
-    ('wristOut', 170, 516),      # arm / hand cut
+    ('shoulder', 118, 274),
+    ('capLow', 129, 310),        # shoulder / arm cut, outside
+    ('armOut', 143, 370),
+    ('elbowOut', 156, 420),
+    ('foreOut', 166, 470),
+    ('wristOut', 173, 516),      # arm / hand cut
     # the hand: an open mitten, fingers together, the thumb on the inside
-    ('handOut', 180, 548),
-    ('fingerOut', 182, 584),
-    ('fingerTip', 170, 610),
-    ('fingerIn', 154, 606),
+    ('handOut', 185, 548),
+    ('fingerOut', 187, 585),
+    ('fingerTip', 174, 613),
+    ('fingerIn', 155, 609),
     ('knuckleIn', 148, 576),     # the notch between fingers and thumb
     ('thumbTip', 129, 592),
     ('thumbOut', 122, 570),
     ('thumbBase', 131, 544),
-    ('wristIn', 140, 516),
-    ('foreIn', 130, 470),
-    ('elbowIn', 116, 420),
-    ('armIn', 100, 366),
+    ('wristIn', 138, 516),
+    ('foreIn', 124, 470),
+    ('elbowIn', 111, 420),
+    ('armIn', 96, 366),
     ('armpit', 84, 322),         # arm / shoulder / chest cut, inside
     ('ribs', 86, 352),
     ('chestLow', 83, 386),       # chest / tummy cut
@@ -162,15 +162,15 @@ def shoulders_down():
 # A fist: the fingers curled into a small round ball, the thumb across them
 # (the hand much shorter and rounder than the open mitten).
 FIST = {
-    'wristOut': (168, 514), 'handOut': (179, 530), 'fingerOut': (184, 550), 'fingerTip': (178, 568),
-    'fingerIn': (164, 576), 'knuckleIn': (152, 573), 'thumbTip': (145, 566), 'thumbOut': (140, 552),
-    'thumbBase': (139, 535), 'wristIn': (141, 516),
+    'wristOut': (171, 514), 'handOut': (183, 530), 'fingerOut': (188, 551), 'fingerTip': (182, 570),
+    'fingerIn': (167, 578), 'knuckleIn': (154, 575), 'thumbTip': (146, 567), 'thumbOut': (140, 552),
+    'thumbBase': (138, 535), 'wristIn': (139, 516),
 }
 # Inside the fist (drawn over it while it's closed): the thumb across the
 # front, and the creases of the curled fingers. Right hand; the left mirrors.
 FIST_LINES = [
-    [(146, 562), (152, 557), (162, 555), (172, 557)],   # the thumb across the front
-    [(160, 568), (167, 570), (174, 567)],               # the curled fingers' crease
+    [(148, 563), (155, 558), (165, 556), (176, 558)],   # the thumb across the front
+    [(163, 570), (171, 572), (178, 569)],               # the curled fingers' crease
 ]
 
 
@@ -185,9 +185,9 @@ def fists():
 def hands_open():
     """Let go: the hands open wide, fingers longer and spread, thumb out."""
     p = base()
-    for n, (x, y) in {'handOut': (186, 550), 'fingerOut': (194, 590), 'fingerTip': (178, 622),
-                      'fingerIn': (154, 614), 'knuckleIn': (147, 580), 'thumbTip': (116, 600),
-                      'thumbOut': (110, 574), 'thumbBase': (127, 544)}.items():
+    for n, (x, y) in {'handOut': (191, 550), 'fingerOut': (199, 591), 'fingerTip': (182, 625),
+                      'fingerIn': (155, 617), 'knuckleIn': (147, 580), 'thumbTip': (115, 600),
+                      'thumbOut': (109, 574), 'thumbBase': (126, 544)}.items():
         p[n] = np.array((x, y), float)
     return p
 
