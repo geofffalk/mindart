@@ -96,8 +96,12 @@ class _BalloonScreenState extends State<BalloonScreen> with TickerProviderStateM
   }
 
   // The words, all in one place (to be voiced).
-  String _words(bool inward) => switch (_step) {
-        _Step.breathing => inward ? 'Breathe in…' : 'And out…',
+  // (belly breathing taught: hand on the tummy, in through the nose, a
+  // long slow blow; hard blowing tips anxious children into over-breathing)
+  String _words(bool inward, int breath) => switch (_step) {
+        _Step.breathing => inward
+            ? (breath == 0 ? 'Put a hand on your tummy. Breathe in through your nose.' : 'Breathe in through your nose. Feel your tummy puff up.')
+            : 'Blow out slowly, like blowing bubbles. Feel it go down.',
         _Step.done => _ritual.stepOutWords ?? 'Five balloon breaths. Nice work.',
       };
 
@@ -112,7 +116,7 @@ class _BalloonScreenState extends State<BalloonScreen> with TickerProviderStateM
           wiggle: _ritual.wiggle,
           pauser: breathing ? pauser : null,
           title: BalloonScreen.title,
-          words: _words(now.inward),
+          words: _words(now.inward, now.breath),
           controlsKey: _step == _Step.done ? 'done ${_ritual.steppedOut}' : _step,
           // the beastie a little to the left: its breath toy stands to its
           // right

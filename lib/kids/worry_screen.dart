@@ -83,6 +83,7 @@ class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin
     _go.addStatusListener((s) {
       if (s != AnimationStatus.completed || !mounted) return;
       setState(() => _step = _Step.done);
+      after(const Duration(milliseconds: 4500), () => setState(() => _told = true));
     });
   }
 
@@ -147,11 +148,18 @@ class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin
   String get _words => switch (_step) {
         _Step.start => 'Is something worrying you? Draw it as its own monster.',
         _Step.size => 'How big is $_it? Drag up or down.',
-        _Step.breathe => _breathingIn ? 'Breathe in…' : 'Now blow it smaller…',
-        _Step.letGo => 'Ready to let $_it go?',
-        _Step.going => _way == _Way.pop ? 'Pop!' : 'Off it floats…',
-        _Step.done => 'Gone. Telling a grown-up you trust can really help.',
+        // (slow: hard blowing makes anxious children dizzy)
+        _Step.breathe => _breathingIn ? 'Breathe in…' : 'Blow out slowly, like cooling hot soup…',
+        _Step.letGo => 'Look how much smaller it is. You made it smaller.',
+        // never "gone": a worry may come back, and that is not failing
+        _Step.going => _way == _Way.pop ? 'Pop! Much smaller now.' : 'Off it floats, further away.',
+        _Step.done => _told
+            ? 'Telling a grown-up you trust can really help.'
+            : 'Worries can come back. Now you know how to make them smaller.',
       };
+
+  /// At the end, after a moment: the grown-up line.
+  bool _told = false;
 
   @override
   Widget build(BuildContext context) {
@@ -275,7 +283,12 @@ class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin
   Widget _controls() {
     switch (_step) {
       case _Step.start:
-        return Align(alignment: Alignment.bottomCenter, child: KidsButton(label: 'Draw it', onTap: _draw));
+        return Column(mainAxisAlignment: MainAxisAlignment.end, children: [
+          KidsButton(label: 'Draw it', onTap: _draw),
+          const SizedBox(height: 6),
+          // (no worry today: fine, and out without fuss)
+          KidsLink(key: const ValueKey('not-today'), label: 'Not today', onTap: () => Navigator.of(context).pop()),
+        ]);
       case _Step.size:
         // sizing it, and a name of their own if they like (never suggested)
         return Column(mainAxisSize: MainAxisSize.min, children: [
@@ -322,9 +335,10 @@ class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin
               child: Text('One more breath', style: kidsBody(17, colour: KidsColours.soft, weight: FontWeight.w700)),
             ),
           Row(children: [
-            Expanded(child: KidsButton(label: 'Pop it', onTap: () => _letGo(_Way.pop))),
-            const SizedBox(width: 12),
+            // floating away first (further away, not destroyed); popping second
             Expanded(child: KidsButton(label: 'Float it away', onTap: () => _letGo(_Way.float))),
+            const SizedBox(width: 12),
+            Expanded(child: KidsButton(label: 'Pop it', quiet: true, onTap: () => _letGo(_Way.pop))),
           ]),
         ]);
       case _Step.done:

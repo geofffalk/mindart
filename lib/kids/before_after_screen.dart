@@ -28,7 +28,8 @@ class BeforeAfterScreen extends StatefulWidget {
 
   static const title = 'Before and after';
   static const exerciseId = 1011;
-  static const breaths = 3;
+  // (five balloon breaths: three was too thin a change to compare across)
+  static const breaths = 5;
   static const inSecs = 4.0, outSecs = 5.0;
 
   @override
@@ -110,7 +111,13 @@ class _BeforeAfterScreenState extends State<BeforeAfterScreen> with TickerProvid
 
   void _end() {
     setState(() => _step = _Step.done);
-    after(const Duration(milliseconds: 1500), () => setState(() => _tell = 'Telling a grown-up you trust about it can really help.'));
+    // (only after the tender feelings, as everywhere else: not after happy)
+    final tell = grownUpWords([_feeling]);
+    if (tell == null) {
+      _ritual.finish();
+      return;
+    }
+    after(const Duration(milliseconds: 1500), () => setState(() => _tell = tell));
     _ritual.finish(after: const Duration(milliseconds: 6000));
   }
 
@@ -130,10 +137,11 @@ class _BeforeAfterScreenState extends State<BeforeAfterScreen> with TickerProvid
   String get _words => switch (_step) {
         _Step.feeling => 'What big feeling do you have right now?',
         _Step.shows => 'You feel ${_feeling!.name}.',
-        _Step.before => 'Draw it, just as it is.',
+        _Step.before => 'Draw your ${_feeling!.name} feeling.',
         _Step.breathe => _now.inward ? 'Breathe in…' : 'And out…',
         _Step.after => 'Now draw it again, just as it is now.',
-        _Step.compare => "Look at them together. What's different?",
+        // (no change is expected: asking what is different asks for one)
+        _Step.compare => 'Look at both. Is anything different, or the same? Both are OK.',
         _Step.done => _ritual.stepOutWords ?? _tell ?? 'All done. Nice work.',
       };
 

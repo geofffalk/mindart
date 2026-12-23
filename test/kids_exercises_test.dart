@@ -146,13 +146,13 @@ void main() {
     // (become already) the breaths begin by themselves
     expect(find.text('Start'), findsNothing);
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('Breathe in…'), findsOneWidget);
+    expect(find.text('Put a hand on your tummy. Breathe in through your nose.'), findsOneWidget);
     expect(find.text('1'), findsWidgets);
     // its breath toy, while it breathes
     expect(find.byKey(const ValueKey('breath-toys')), findsOneWidget);
     await tester.pump(const Duration(seconds: 4));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('And out…'), findsOneWidget);
+    expect(find.text('Blow out slowly, like blowing bubbles. Feel it go down.'), findsOneWidget);
     expect(find.text('1'), findsWidgets);
     for (var i = 0; i < 38; i++) {
       await tester.pump(const Duration(seconds: 1));
@@ -170,6 +170,7 @@ void main() {
     }))!;
     // asked to draw it, no monster is shown: that would suggest one
     await _pumpScreen(tester, const WorryScreen());
+    expect(find.byKey(const ValueKey('not-today')), findsOneWidget, reason: 'no worry today is fine');
     expect(find.byKey(const ValueKey('unknown-worry')), findsOneWidget);
     expect(find.byType(BeastieFigure), findsNothing);
     await tester.pumpWidget(const SizedBox());
@@ -199,14 +200,20 @@ void main() {
     // breathed small: straight on to letting it go, one more breath offered
     expect(find.text('One more breath'), findsOneWidget);
     expect(tester.getSize(find.byKey(const ValueKey('worry'))).width, lessThan(sized));
-    expect(find.text('Float it away'), findsOneWidget);
-    await tester.tap(find.text('Pop it'));
-    for (var i = 0; i < 25; i++) {
+    expect(find.text('Look how much smaller it is. You made it smaller.'), findsOneWidget);
+    expect(find.text('Pop it'), findsOneWidget);
+    // floating away is the first choice; never "gone"
+    expect(tester.getTopLeft(find.text('Float it away')).dx, lessThan(tester.getTopLeft(find.text('Pop it')).dx));
+    await tester.tap(find.text('Float it away'));
+    for (var i = 0; i < 40; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
     // they were themselves all along: no stepping out, straight to the end
-    expect(find.text('Gone. Telling a grown-up you trust can really help.'), findsOneWidget);
+    expect(find.text('Worries can come back. Now you know how to make them smaller.'), findsOneWidget);
+    expect(find.textContaining('Gone'), findsNothing);
     expect(find.text('Back home'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    expect(find.text('Telling a grown-up you trust can really help.'), findsOneWidget);
     await _done(tester);
   });
 
@@ -552,10 +559,12 @@ void main() {
     expect(find.text('Put your finger back to carry on.'), findsOneWidget);
     expect(size('worried'), closeTo(loud, 2));
     final again = await tester.startGesture(a.center);
-    await pump(50);
+    await pump(40);
+    expect(find.text('Is it trying to help you somehow?'), findsOneWidget, reason: 'the question parts work asks');
+    await pump(80);
     await again.up();
     await pump(30);
-    expect(find.text('You listened to the worried one. Draw what it told you.'), findsOneWidget);
+    expect(find.text('You listened to the worried one. Draw what it said, or what it wants.'), findsOneWidget);
     expect(find.text('Draw it'), findsOneWidget);
     expect(size('worried'), closeTo(loud, 2), reason: 'it stays the size the child gave it');
     await pump(60);
@@ -611,10 +620,10 @@ void main() {
       return rec.endRecording().toImage(60, 40);
     }))!;
     await _pumpScreen(tester, CalmPlaceScreen(beastie: _grit, draw: (_) async => img));
-    expect(find.text('Think of a calm, safe place. It can be real or made up.'), findsOneWidget);
+    expect(find.text('Think of a calm, cosy place. It can be real or made up.'), findsOneWidget);
     expect(find.byKey(const ValueKey('pause')), findsOneWidget);
     expect(find.text('Draw it'), findsNothing, reason: 'a moment to think first');
-    for (var i = 0; i < 10; i++) {
+    for (var i = 0; i < 13; i++) {
       await tester.pump(const Duration(seconds: 1));
     }
     expect(find.text('Draw your calm place.'), findsOneWidget);
@@ -638,9 +647,10 @@ void main() {
     expect(find.text('Now settle in.'), findsOneWidget);
     // the beastie's face stays its own: no feeling shown for the child
     expect(tester.widget<BeastieFigure>(find.byKey(const ValueKey('calm-beastie'))).feeling, isNull);
-    for (final words in ['What can you see there?', 'What can you hear?', 'What can you feel under your feet?',
-        'Your calm place is in My book. Come back any time.']) {
-      for (var i = 0; i < 13 && find.text(words).evaluate().isEmpty; i++) {
+    for (final words in ['Look around. What colours can you see?', 'What can you hear?', 'What can you smell?',
+        'Is it warm or cool there?', 'How does your body feel here? Where do you feel it most?',
+        'Pick a special word for this place. Say it in your head.', 'Your calm place is in My book. Come back any time.']) {
+      for (var i = 0; i < 34 && find.text(words).evaluate().isEmpty; i++) {
         await tester.pump(const Duration(milliseconds: 500));
       }
       expect(find.text(words), findsOneWidget);
@@ -653,7 +663,7 @@ void main() {
 
   testWidgets('Calm place: the drawing closed unsaved ends gently', (tester) async {
     await _pumpScreen(tester, CalmPlaceScreen(beastie: _grit, draw: (_) async => null));
-    for (var i = 0; i < 10; i++) {
+    for (var i = 0; i < 13; i++) {
       await tester.pump(const Duration(seconds: 1));
     }
     await tester.tap(find.text('Draw it'));
@@ -877,7 +887,7 @@ void main() {
     await tester.tap(find.text("That's all"));
     await tester.pump(const Duration(milliseconds: 400));
     // a colour of their own for each, asked one at a time (none suggested)
-    expect(find.text('What colour is happy for you?'), findsOneWidget);
+    expect(find.text('Pick a colour for happy, if you like.'), findsOneWidget);
     // just the picked ones now, up at the top; the pizza empty below
     expect((tester.widget<CustomPaint>(find.byKey(const ValueKey('pizza'))).painter! as PizzaPainter).slices, isEmpty);
     expect(tester.widget<PenRow>(find.byType(PenRow)).chosen, isNull);
@@ -885,8 +895,9 @@ void main() {
     for (var i = 0; i < 16; i++) {
       await tester.pump(const Duration(milliseconds: 100)); // flies down into the pizza, then on
     }
-    expect(find.text('What colour is worried for you?'), findsOneWidget);
-    await tester.tap(find.byType(PenButton).at(2));
+    expect(find.text('Pick a colour for worried, if you like.'), findsOneWidget);
+    // a colour is optional: skipped, a plain slice
+    await tester.tap(find.byKey(const ValueKey('pizza-skip-colour')).last);
     for (var i = 0; i < 16; i++) {
       await tester.pump(const Duration(milliseconds: 100)); // flies down into the pizza, then on
     }
@@ -907,7 +918,7 @@ void main() {
   });
 
 
-  testWidgets('Before and after: a feeling drawn, three breaths, drawn again, side by side', (tester) async {
+  testWidgets('Before and after: a feeling drawn, five breaths, drawn again, side by side', (tester) async {
     final drawn = <int>[];
     final img = (await tester.runAsync(() async {
       final rec = ui.PictureRecorder();
@@ -919,18 +930,18 @@ void main() {
       return img;
     }));
     expect(find.text('What big feeling do you have right now?'), findsOneWidget);
-    await tester.tap(find.text('cross'));
+    await tester.tap(find.text('scared'));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('You feel cross.'), findsOneWidget);
+    expect(find.text('You feel scared.'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 2100));
-    expect(find.text('Draw it, just as it is.'), findsOneWidget);
+    expect(find.text('Draw your scared feeling.'), findsOneWidget);
     await tester.tap(find.text('Draw it'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Breathe in…'), findsOneWidget);
     // the face keeps the feeling, breathing
-    expect(tester.widget<BeastieFigure>(find.byKey(const ValueKey('before-after-beastie'))).feeling, Feeling.cross);
-    for (var i = 0; i < 28; i++) {
+    expect(tester.widget<BeastieFigure>(find.byKey(const ValueKey('before-after-beastie'))).feeling, Feeling.scared);
+    for (var i = 0; i < 46; i++) {
       await tester.pump(const Duration(seconds: 1));
     }
     expect(find.text('Now draw it again, just as it is now.'), findsOneWidget);
@@ -938,13 +949,13 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(drawn, [1, 2]);
-    expect(find.text("Look at them together. What's different?"), findsOneWidget);
+    expect(find.text('Look at both. Is anything different, or the same? Both are OK.'), findsOneWidget);
     expect(find.byKey(const ValueKey('drawing-Before')), findsOneWidget);
     expect(find.byKey(const ValueKey('drawing-After')), findsOneWidget);
-    for (var i = 0; i < 20 && find.text('Telling a grown-up you trust about it can really help.').evaluate().isEmpty; i++) {
+    for (var i = 0; i < 20 && find.text('Feeling scared? Telling a grown-up you trust can really help.').evaluate().isEmpty; i++) {
       await tester.pump(const Duration(milliseconds: 500));
     }
-    expect(find.text('Telling a grown-up you trust about it can really help.'), findsOneWidget);
+    expect(find.text('Feeling scared? Telling a grown-up you trust can really help.'), findsOneWidget);
     // (then stepping out and on into My book: no database in widget tests)
     await _done(tester);
     await tester.pump(const Duration(seconds: 10));

@@ -79,7 +79,8 @@ class _HeadScreenState extends State<HeadScreen> with TickerProviderStateMixin, 
   /// one's print. It comes nearer while the others step back, and trembles
   /// less and less as it's heard. Lifting the finger pauses it.
   _Part? _near;
-  static const _listenMs = 6000;
+  // (6 s was too short to hear anything inside; a question part way)
+  static const _listenMs = 12000;
   late final AnimationController _listen = pausable(AnimationController(vsync: this, duration: const Duration(milliseconds: _listenMs))
     ..addListener(_feel)
     ..addStatusListener((s) {
@@ -207,7 +208,8 @@ class _HeadScreenState extends State<HeadScreen> with TickerProviderStateMixin, 
       return;
     }
     // each its own beastie, while there are enough
-    final who = _cast.where((b) => !_parts.any((p) => p.beastie == b)).firstOrNull ?? _cast[_parts.length % _cast.length];
+    final free = _cast.where((b) => !_parts.any((p) => p.beastie == b)).toList();
+    final who = free.where((b) => !lookAlike(b, f)).firstOrNull ?? free.firstOrNull ?? _cast[_parts.length % _cast.length];
     // tumbling in at the top of the head
     setState(() => _parts.add(_Part(f, who, Offset(0.1 * (_rnd.nextDouble() - 0.5), -0.5))
       ..speed = const Offset(0, 1.2)));
@@ -368,11 +370,16 @@ class _HeadScreenState extends State<HeadScreen> with TickerProviderStateMixin, 
           },
         _Step.loud => 'How loud is each one? Drag it bigger or smaller.',
         _Step.listen => _listen.isAnimating && _near != null
-            ? (_listen.value < 0.6 ? 'What does the ${_near!.feeling.name} one want you to know?' : 'Keep listening…')
+            ? (_listen.value < 0.4
+                ? 'What does the ${_near!.feeling.name} one want you to know?'
+                // (what parts work asks: what is it trying to do for you?)
+                : _listen.value < 0.8
+                    ? 'Is it trying to help you somehow?'
+                    : 'Keep listening…')
             : _listen.value > 0
                 ? 'Put your finger back to carry on.'
                 : "Who's loudest? Hold its fingerprint and listen.",
-        _Step.heard => 'You listened to the ${_heard!.feeling.name} one. Draw what it told you.',
+        _Step.heard => 'You listened to the ${_heard!.feeling.name} one. Draw what it said, or what it wants.',
         _Step.charge => "You're in charge. Put them where you like.",
         _Step.done => _tell ?? 'All of them belong. Kept in My book.',
       };
@@ -676,3 +683,7 @@ class HeadOutline extends StatelessWidget {
         );
       });
 }
+
+/// A beastie that would look like a famous film's character for [feeling]
+/// (user, IP care): the spiky orange one is never the worried one by itself.
+bool lookAlike(Beastie b, Feeling feeling) => b.id == 'spiky' && feeling == Feeling.worried;

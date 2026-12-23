@@ -12,7 +12,7 @@ import 'kids_widgets.dart';
 import 'my_book_screen.dart';
 
 /// Exercise 8, Calm place. The child (as their beastie) thinks of a place
-/// where they feel calm and safe, real or made up, and draws it; then they
+/// where they feel calm and cosy, real or made up, and draws it; then they
 /// go into it and settle there, noticing what they can see, hear and feel
 /// under their feet. Kept in My book: the break button (I need a break)
 /// takes them back to it. The beastie's face stays its own (no feeling is
@@ -34,7 +34,7 @@ class CalmPlaceScreen extends StatefulWidget {
   State<CalmPlaceScreen> createState() => _CalmPlaceScreenState();
 }
 
-enum _Step { think, draw, place, arrive, see, hear, feel, done }
+enum _Step { think, draw, place, arrive, see, hear, smell, warm, body, word, done }
 
 class _CalmPlaceScreenState extends State<CalmPlaceScreen> with TickerProviderStateMixin, KidsTimers {
   _Step _step = _Step.think;
@@ -53,8 +53,20 @@ class _CalmPlaceScreenState extends State<CalmPlaceScreen> with TickerProviderSt
   /// it goes further in.
   late final AnimationController _walk = pausable(AnimationController(vsync: this, duration: const Duration(milliseconds: 2600)));
 
-  static const _think = Duration(seconds: 9);
-  static const _notice = Duration(seconds: 6);
+  static const _think = Duration(seconds: 12);
+  /// Time with each thing to notice (6 s was over before a child could
+  /// look: the line alone takes 2): the senses, then the body, then a word.
+  static const _notice = {
+    _Step.see: Duration(seconds: 12),
+    _Step.hear: Duration(seconds: 12),
+    _Step.smell: Duration(seconds: 10),
+    _Step.warm: Duration(seconds: 10),
+    _Step.body: Duration(seconds: 15),
+    _Step.word: Duration(seconds: 12),
+  };
+
+  /// Thinking: a moment in, it's said a place can be changed.
+  bool _thinkMore = false;
 
   /// The steps to come (cancelled if the child leaves part way; frozen
   /// while paused).
@@ -63,6 +75,7 @@ class _CalmPlaceScreenState extends State<CalmPlaceScreen> with TickerProviderSt
   @override
   void initState() {
     super.initState();
+    _after(const Duration(seconds: 6), () => setState(() => _thinkMore = true));
     _after(_think, () {
       if (_step == _Step.think) setState(() => _step = _Step.draw);
     });
@@ -112,26 +125,34 @@ class _CalmPlaceScreenState extends State<CalmPlaceScreen> with TickerProviderSt
 
   void _settled() {
     setState(() => _step = _Step.arrive);
-    // a moment to settle, then each thing to notice, then out again
+    // a moment to settle, then each thing to notice (senses, the body, a
+    // word to come back with), then out again
     var at = const Duration(milliseconds: 3400);
-    for (final next in [_Step.see, _Step.hear, _Step.feel, _Step.done]) {
+    for (final next in [..._notice.keys, _Step.done]) {
       _after(at, () {
         setState(() => _step = next);
         if (next == _Step.done) _ritual.finish(after: const Duration(milliseconds: 3500));
       });
-      at += _notice;
+      at += _notice[next] ?? Duration.zero;
     }
   }
 
   // The words, all in one place (to be voiced). The child is the beastie: "you".
   String get _words => switch (_step) {
-        _Step.think => 'Think of a calm, safe place. It can be real or made up.',
+        // "calm" and "cosy", not "safe": some children have no safe place
+        _Step.think => _thinkMore
+            ? "If a place doesn't feel nice, you can choose another."
+            : 'Think of a calm, cosy place. It can be real or made up.',
         _Step.draw => 'Draw your calm place.',
         _Step.place => 'Drag yourself to your spot. Pinch to change your size.',
         _Step.arrive => 'Now settle in.',
-        _Step.see => 'What can you see there?',
+        _Step.see => 'Look around. What colours can you see?',
         _Step.hear => 'What can you hear?',
-        _Step.feel => 'What can you feel under your feet?',
+        _Step.smell => 'What can you smell?',
+        _Step.warm => 'Is it warm or cool there?',
+        _Step.body => 'How does your body feel here? Where do you feel it most?',
+        // (a cue word: the way back to it later)
+        _Step.word => 'Pick a special word for this place. Say it in your head.',
         _Step.done => _ritual.stepOutWords ??
             (_drawing == null ? "That's OK. You can come back any time." : 'Your calm place is in My book. Come back any time.'),
       };

@@ -62,6 +62,9 @@ class _PizzaScreenState extends State<PizzaScreen> with TickerProviderStateMixin
         if (!_picked.remove(f) && _picked.length < PizzaScreen.most) _picked.add(f);
       });
 
+  /// Plain slices, for feelings given no colour (pale, none like a pen).
+  static const _plain = [Color(0xFFEDE8F2), Color(0xFFE2DCE9), Color(0xFFF4F0F7), Color(0xFFD9D2E2)];
+
   void _colour(Color c) {
     if (_flying != null) return;
     final f = _picked[_colouring];
@@ -137,7 +140,8 @@ class _PizzaScreenState extends State<PizzaScreen> with TickerProviderStateMixin
   // The words, all in one place (to be voiced).
   String get _words => switch (_step) {
         _Step.pick => 'Which feelings are in you today? Pick up to four.',
-        _Step.colour => 'What colour is ${_picked[_colouring].name} for you?',
+        // (the colour is optional, and always the child pick)
+        _Step.colour => 'Pick a colour for ${_picked[_colouring].name}, if you like.',
         _Step.size => 'Drag a slice up to make it bigger, or down to make it smaller.',
         _Step.done => _tell ?? (_drew ? 'Your feelings pizza is in My book.' : 'All done. Nice work.'),
       };
@@ -164,7 +168,15 @@ class _PizzaScreenState extends State<PizzaScreen> with TickerProviderStateMixin
                       label: "That's all",
                       onTap: _picked.isEmpty ? null : () => setState(() => _step = _Step.colour)),
                 ),
-              _Step.colour => Center(child: PenRow(chosen: _colours[_picked[_colouring]], onPick: _colour)),
+              _Step.colour => Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  PenRow(chosen: _colours[_picked[_colouring]], onPick: _colour),
+                  const SizedBox(height: 8),
+                  // no colour: a plain slice, a shade of its own so slices stay apart
+                  KidsLink(
+                      key: const ValueKey('pizza-skip-colour'),
+                      label: 'Skip',
+                      onTap: () => _colour(_plain[_colouring % _plain.length])),
+                ]),
               _Step.size => Align(alignment: Alignment.bottomCenter, child: KidsButton(label: 'Draw it', onTap: _draw)),
               _Step.done => _drew
                   ? const SizedBox.shrink()

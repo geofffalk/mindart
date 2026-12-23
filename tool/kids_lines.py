@@ -27,7 +27,7 @@ SOURCES = [
     ('where_screen.dart', 'String get _words =>'),
     ('worry_screen.dart', 'String get _words =>'),
     ('head_screen.dart', 'String get _words =>'),
-    ('balloon_screen.dart', 'String _words(bool inward) =>'),
+    ('balloon_screen.dart', 'String _words(bool inward, int breath) =>'),
     ('kids_ritual.dart', 'String get becomeWords {'),
     ('kids_ritual.dart', 'String? get stepOutWords {'),
     ('kids_widgets.dart', 'String? grownUpWords('),
@@ -41,7 +41,6 @@ SOURCES = [
     ('tree_feet_screen.dart', 'String get _words =>'),
     ('pizza_screen.dart', 'String get _words =>'),
     ('before_after_screen.dart', 'String get _words =>'),
-    ('before_after_screen.dart', "_tell = '"),
 ]
 
 # a Dart string literal, single or double quoted (escapes kept simple)
