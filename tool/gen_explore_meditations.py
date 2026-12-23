@@ -653,10 +653,13 @@ MEDITATIONS = {
         ('focusing', 'Draw on your mask the face you show the world.', 15),
         # (a plain mask shape to draw on: the face you show; review #27)
         (*BEGIN, 1, 'Mask', {'paint': {'template': 'mask'}}),
-        ('focusing', 'Now, only as far as feels OK today, gently turn towards what is underneath. What does it look like? How does it feel?', 30),
-        ('focusing', 'There is no need to share it with anyone. Just let it be seen, here, by you.', 25),
-        ('focusing', 'Draw what is underneath.', 15),
-        (*READY, 2, 'Underneath'),
+        ('focusing', 'Now, only as far as feels OK today, gently turn towards what is underneath. What does it look like? How does it feel?', 30,
+         {'look': {'flip': 'lift'}}),
+        ('focusing', 'There is no need to share it with anyone. Just let it be seen, here, by you.', 25, {'look': {'flip': 'lift'}}),
+        ('focusing', 'Draw what is underneath.', 15, {'look': {'flip': 'lift'}}),
+        # (review #27: the outside page lifts like a mask; underneath, the
+        # outside shows faintly through)
+        (*READY, 2, 'Underneath', {'paint': {'showThrough': 1}}),
         ('reviewing', 'Tap your drawings to look at them closely. Is there something kind the outside could say to the inside?', 120),
     ]),
     # ---- Envision (Inner Lands): picturing what you hope for, felt in the

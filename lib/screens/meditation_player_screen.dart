@@ -389,6 +389,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     _holdCtrl.dispose();
     _breathCtrl.dispose();
     _driveTick?.cancel();
+    _flip.dispose();
     _sootheHold.dispose();
     _pathAnimationController.dispose();
     _fadeAnimationController.dispose();
@@ -977,6 +978,31 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
 
   /// The sphere was grown and let go: the figure turns on with the sphere
   /// in place inside it (no zoom), and the step moves on.
+  final Map<int, Uint8List> _faintCache = {};
+
+  /// [png] faint and mirrored, as a drawing seen through the back of its page.
+  Future<Uint8List?> _faint(Uint8List png) async {
+    try {
+      final codec = await ui.instantiateImageCodec(png);
+      final img = (await codec.getNextFrame()).image;
+      final rec = ui.PictureRecorder();
+      final c = Canvas(rec);
+      c.translate(img.width.toDouble(), 0);
+      c.scale(-1, 1);
+      c.drawImage(img, Offset.zero, Paint()..color = const Color(0x2EFFFFFF));
+      final out = await rec.endRecording().toImage(img.width, img.height);
+      return (await out.toByteData(format: ui.ImageByteFormat.png))?.buffer.asUint8List();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Mask: the outside page lifting and turning over (0 = flat, 1 = turned).
+  late final AnimationController _flip = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200))
+    ..addStatusListener((_) {
+      if (mounted) setState(() {});
+    });
+
   /// Clearing a Space: what's been set down, as stones beside the figure
   /// (distance from the middle, a share of the width: + right, - left).
   /// Kept for the session; going back doesn't lose them.
@@ -1598,6 +1624,14 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   /// A step begins: what it shows is reset and made ready.
   @override
   Future<void> enterStep(MeditationSegment segment) async {
+    // Mask: the outside page lifts and turns over (still under reduced motion)
+    if (segment.look.flip == 'lift' && _flip.value < 1) {
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _flip.value = 1;
+      } else {
+        _flip.forward();
+      }
+    }
     if (segment.look.bubble == 'away') {
       _balloonReleased = true; // let go now, if it wasn't
     } else if (segment.segmentType == SegmentType.locating ||
@@ -1766,6 +1800,18 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
 
   @override
   void leaveStep(StepExit how) {
+    // going back from the turned page: it turns back down
+    if (how == StepExit.previous && _stepLook.flip != null) {
+      final back = (_meditation?.cursorPosition ?? 0) - 1;
+      final prev = back >= 0 ? _meditation!.segments[back].look.flip : null;
+      if (prev == null) {
+        if (MediaQuery.disableAnimationsOf(context)) {
+          _flip.value = 0;
+        } else {
+          _flip.reverse();
+        }
+      }
+    }
     switch (how) {
       case StepExit.completed:
         // Remove the animation listener to avoid duplicate calls
@@ -1822,6 +1868,10 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
       } catch (_) {}
       if (!mounted) return;
     }
+    // (Mask: the outside faintly through the page underneath, mirrored as
+    // through paper)
+    final through = segment.paintShowThrough == null ? null : _faintCache[segment.paintShowThrough];
+    if (through != null && template == null && _drawingCanvas[segment.drawingIndex] == null) template = through;
 
     // reopens this step's drawing, if there is one, to carry on editing it
     final result = await Navigator.of(context).push<PaintResult>(
@@ -1851,6 +1901,14 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
         // already prepared by the paint screen (no sheet colour, cropped);
         // stored synchronously so the drawing replaces the body outline at once
         _savedDrawings[_currentDrawingIndex] = result.display!;
+        // (Mask: made ready now, in the background, to show through the
+        // page underneath later; never waited for)
+        final made = _currentDrawingIndex;
+        if (_meditation?.segments.any((s) => s.paintShowThrough == made) ?? false) {
+          _faint(result.display!).then((f) {
+            if (f != null) _faintCache[made] = f;
+          });
+        }
         if (Flavor.isInnerLands) {
           final k = _currentDrawingIndex;
           ui.decodeImageFromList(result.display!, (img) {
@@ -2013,11 +2071,14 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
         final weather = _stepLook.weather;
         final drive = _stepLook.drive;
         final presence = _stepLook.presence;
-        if (!_hasBreathGuide && !hint && stones == null && tree == null && trace == null && weather == null && drive == null && presence == null) {
+        final flipping = (_stepLook.flip != null || _flip.isAnimating) && _savedDrawings[1] != null;
+        if (!_hasBreathGuide && !hint && stones == null && tree == null && trace == null && weather == null && drive == null && presence == null && !flipping) {
           return area;
         }
         return Stack(children: [
           Positioned.fill(child: area),
+          if (flipping)
+            Positioned.fill(child: IgnorePointer(child: PageFlip(key: const ValueKey('page-flip'), png: _savedDrawings[1]!, turn: _flip))),
           if (presence != null)
             Positioned.fill(
               child: PresenceLayer(
@@ -3867,32 +3928,70 @@ class _PresencePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (t <= 0) return;
-    // beside the body, a little smaller, as if a step behind
-    final r = math.min(size.height * 0.2, size.width * 0.15);
-    final c = Offset(size.width - r * 0.9, size.height * 0.56);
-    const pts = [
-      Offset(0, -0.92), Offset(0, -0.66), Offset(-0.26, -0.58), Offset(0.26, -0.58), Offset(-0.36, -0.2),
-      Offset(0.36, -0.2), Offset(-0.4, 0.15), Offset(0.4, 0.15), Offset(0, -0.1), Offset(-0.15, 0.2),
-      Offset(0.15, 0.2), Offset(-0.18, 0.58), Offset(0.18, 0.58), Offset(-0.2, 0.95), Offset(0.2, 0.95),
-    ];
-    const bones = [[0, 1], [1, 2], [1, 3], [2, 4], [3, 5], [4, 6], [5, 7], [1, 8], [8, 9], [8, 10], [9, 11], [10, 12], [11, 13], [12, 14]];
-    final at = [for (final p in pts) c + p * r];
-    final line = Paint()
-      ..strokeWidth = 1.2
-      ..color = const Color(0xFFFFE9B8).withValues(alpha: 0.22 * t);
-    for (final b in bones) {
-      canvas.drawLine(at[b[0]], at[b[1]], line);
-    }
-    for (final (i, p) in at.indexed) {
-      final s = r * 0.03 * (i == 0 ? 1.8 : 1.0);
-      canvas.drawCircle(p, s * 5, Paint()
-        ..shader = RadialGradient(colors: [const Color(0xFFFFE9B8).withValues(alpha: 0.45 * t), const Color(0x00FFE9B8)])
-            .createShader(Rect.fromCircle(center: p, radius: s * 5)));
-      canvas.drawCircle(p, s, Paint()..color = Colors.white.withValues(alpha: t));
-    }
+    // beside the body, a little smaller, as if a step behind; stars only
+    final r = math.min(size.height * 0.3, size.width * 0.2);
+    final c = Offset(size.width - r * 0.75, size.height * 0.55);
+    paintStarPerson(canvas, c, r, const [Color(0xFFFFFFFF), Color(0xFFFFE9B8), Color(0x00FFE9B8)],
+        DateTime.now().millisecondsSinceEpoch / 1000, t);
   }
 
   @override
   bool shouldRepaint(_PresencePainter old) => old.t != t;
+}
+
+/// Mask (review #27): the outside page (the face shown) lifting and turning
+/// over like a mask being lifted, to the page underneath, where the outside
+/// shows faintly through, mirrored. [turn] 0 flat .. 1 turned.
+class PageFlip extends StatelessWidget {
+  final Uint8List png;
+  final Animation<double> turn;
+  const PageFlip({super.key, required this.png, required this.turn});
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: turn,
+        builder: (context, _) {
+          final t = Curves.easeInOut.transform(turn.value);
+          final a = t * math.pi;
+          final back = a > math.pi / 2;
+          final page = AspectRatio(
+            aspectRatio: 0.75,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: AppTheme.sheet,
+                borderRadius: BorderRadius.circular(14),
+                boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: 18 + 20 * math.sin(a), offset: Offset(0, 6 + 10 * math.sin(a)))],
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: back
+                    // the page underneath: the outside faintly through it
+                    ? Transform(
+                        alignment: Alignment.center,
+                        transform: Matrix4.identity()..scaleByDouble(-1, 1, 1, 1),
+                        child: Opacity(opacity: 0.18, child: Image.memory(png, fit: BoxFit.contain, gaplessPlayback: true)),
+                      )
+                    : Image.memory(png, fit: BoxFit.contain, gaplessPlayback: true),
+              ),
+            ),
+          );
+          return Center(
+            child: FractionallySizedBox(
+              widthFactor: 0.62,
+              child: Transform(
+                // turning about its left edge, lifting towards the viewer
+                alignment: Alignment.centerLeft,
+                transform: Matrix4.identity()
+                  ..setEntry(3, 2, 0.0012)
+                  ..rotateY(-a)
+                  ..translateByDouble(0, -12 * math.sin(a), 0, 1),
+                child: back
+                    ? Transform(alignment: Alignment.center, transform: Matrix4.identity()..rotateY(math.pi), child: page)
+                    : page,
+              ),
+            ),
+          );
+        },
+      );
 }
 

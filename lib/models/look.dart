@@ -503,6 +503,9 @@ class StepLook {
   /// Inner Helper: 'invite' (the helper, a presence of stars, comes beside
   /// the body when the person taps "It's here"), 'show'.
   final String? presence;
+  /// Mask: 'lift' = the outside page (drawing 1) lifts and turns over like a
+  /// mask, showing the page underneath with the outside faintly through it.
+  final String? flip;
 
   const StepLook({
     this.area,
@@ -527,6 +530,7 @@ class StepLook {
     this.weather,
     this.drive,
     this.presence,
+    this.flip,
   });
 
   static const none = StepLook();
@@ -556,6 +560,7 @@ class StepLook {
       weather: v['weather'] as String?,
       drive: v['drive'] as String?,
       presence: v['presence'] as String?,
+      flip: v['flip'] as String?,
     );
   }
 }

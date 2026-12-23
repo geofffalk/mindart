@@ -241,6 +241,9 @@
       },
       "audioLocation": "innerlands/m27_08",
       "duration": 30,
+      "look": {
+        "flip": "lift"
+      },
       "advance": "tap"
     },
     {
@@ -265,6 +268,9 @@
       },
       "audioLocation": "innerlands/m27_09",
       "duration": 25,
+      "look": {
+        "flip": "lift"
+      },
       "advance": "tap"
     },
     {
@@ -288,7 +294,10 @@
         ]
       },
       "audioLocation": "innerlands/m27_10",
-      "duration": 15
+      "duration": 15,
+      "look": {
+        "flip": "lift"
+      }
     },
     {
       "title": "",
@@ -311,7 +320,10 @@
         ]
       },
       "audioLocation": "innerlands/m27_11",
-      "duration": 120
+      "duration": 120,
+      "paint": {
+        "showThrough": 1
+      }
     },
     {
       "title": "",

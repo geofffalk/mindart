@@ -79,6 +79,9 @@ class MeditationSegment {
   /// A line picture the drawing starts from (paint "template": a name in
   /// assets/innerlands/templates/, e.g. the Feelings Mandala's mandala).
   final String? paintTemplate;
+  /// The drawing starts with an earlier one faintly showing through, as if
+  /// through the page (paint "showThrough": its drawing index; Mask).
+  final int? paintShowThrough;
   /// A locating step that places a feeling (Explore's Body Map): its name
   /// and colour (0xAARRGGBB). Each such step adds its own coloured orb;
   /// null on ordinary locating steps (one place, chosen once).
@@ -136,6 +139,7 @@ class MeditationSegment {
     this.paintStartFrom,
     this.waitsForTap = false,
     this.paintTemplate,
+    this.paintShowThrough,
   });
 
   factory MeditationSegment.fromJson(Map<String, dynamic> json) {
@@ -161,6 +165,7 @@ class MeditationSegment {
       paintStartFrom: (json['paint'] as Map?)?['startFrom'] as int?,
       waitsForTap: json['advance'] == 'tap',
       paintTemplate: (json['paint'] as Map?)?['template'] as String?,
+      paintShowThrough: (json['paint'] as Map?)?['showThrough'] as int?,
     );
   }
 

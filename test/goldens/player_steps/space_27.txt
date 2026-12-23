@@ -34,27 +34,27 @@ Explore - Mask
   Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
   (drew) now 8
   words: Now, only as far as feels OK today, gently turn towards what is underneath. What does it look like? How does it feel? | Step 8 of 12
-  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition,Image
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh 0 release false}
 > 8 focusing
   words: Now, only as far as feels OK today, gently turn towards what is underneath. What does it look like? How does it feel? | Step 8 of 12
-  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition,Image
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh 0 release false}
 > 9 focusing
   words: There is no need to share it with anyone. Just let it be seen, here, by you. | Step 9 of 12
-  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition,Image
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh - release false}
 > 10 focusing
   words: Draw what is underneath. | Step 10 of 12
-  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition,Image
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh - release false}
 > 11 recording
   words: Press the paintbrush button when you're ready. | Step 11 of 12
-  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition,Image
   icons: prev,brush,next,close
   Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh - release false}
   (drew) now 12
@@ -74,47 +74,47 @@ Explore - Mask
   Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh - release false}
 < 10 focusing
   words: Draw what is underneath. | Step 10 of 12
-  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition,Image
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh - release false}
 < 9 focusing
   words: There is no need to share it with anyone. Just let it be seen, here, by you. | Step 9 of 12
-  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition,Image
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh - release false}
 < 8 focusing
   words: Now, only as far as feels OK today, gently turn towards what is underneath. What does it look like? How does it feel? | Step 8 of 12
-  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition,Image
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh 0 release false}
 < 7 recording
   words: Press the paintbrush button to begin. | Step 7 of 12
-  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition,Image
   icons: prev,brush,next,close
   Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 < 6 focusing
   words: Draw on your mask the face you show the world. | Step 6 of 12
-  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition,Image
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 < 5 scanning
   words: And what lies underneath it, that others may not see. | Step 5 of 12
-  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition,Image
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 < 4 scanning
   words: Think about the face you show the world: how you seem to others. | Step 4 of 12
-  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition,Image
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 < 3 focusing
   words: If at any point this feels like too much, open your eyes, feel your feet on the ground and look around the room. | Step 3 of 12
-  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition,Image
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 < 2 breathing
   words: Breathe with the light, or at your own easy pace. | Step 2 of 12
-  shows: MistOrb,BreathingSphere,SpaceBackdrop,StepProgressBar,FadeTransition,_BreathingCircle
+  shows: MistOrb,BreathingSphere,SpaceBackdrop,StepProgressBar,FadeTransition,_BreathingCircle,Image
   icons: prev,pause,next,close
 < 1 breathing
   words: Take a deep breath. | Step 1 of 12
@@ -151,27 +151,27 @@ Explore - Mask
   Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 >> 8 focusing
   words: Now, only as far as feels OK today, gently turn towards what is underneath. What does it look like? How does it feel? | Step 8 of 12
-  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition,Image
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh 0 release false}
 >> 9 focusing
   words: There is no need to share it with anyone. Just let it be seen, here, by you. | Step 9 of 12
-  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition,Image
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh - release false}
 >> 10 focusing
   words: Draw what is underneath. | Step 10 of 12
-  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition,Image
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh - release false}
 >> 11 recording
   words: Press the paintbrush button when you're ready. | Step 11 of 12
-  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition,Image
   icons: prev,brush,next,close
   Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh - release false}
 >> 12 reviewing
   words: Tap your drawings to look at them closely. Is there something kind the outside could say to the inside? | Step 12 of 12
-  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition,Image
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 0 paths 0 drawings 2 fresh 1 release false}
 end: 
