@@ -33,15 +33,20 @@ class BalloonScreen extends StatefulWidget {
   State<BalloonScreen> createState() => _BalloonScreenState();
 }
 
-enum _Step { breathing, done }
+enum _Step { ready, breathing, done }
 
 class _BalloonScreenState extends State<BalloonScreen> with TickerProviderStateMixin, KidsTimers {
-  _Step _step = _Step.breathing;
+  _Step _step = _Step.ready;
 
   @override
   void initState() {
     super.initState();
-    _clock.forward(from: 0); // the breaths begin by themselves
+    // the how, said once, then the breaths begin by themselves (the long
+    // line in a 4 s breath was cut off)
+    after(const Duration(milliseconds: 6500), () {
+      setState(() => _step = _Step.breathing);
+      _clock.forward(from: 0);
+    });
   }
 
   /// This session's magic: its seed, and the order the kinds come in.
@@ -97,9 +102,10 @@ class _BalloonScreenState extends State<BalloonScreen> with TickerProviderStateM
   // (belly breathing taught: hand on the tummy, in through the nose, a
   // long slow blow; hard blowing tips anxious children into over-breathing)
   String _words(bool inward, int breath) => switch (_step) {
+        _Step.ready => 'Hand on your tummy. In through your nose, then out slowly.',
         _Step.breathing => inward
-            ? (breath == 0 ? 'Put a hand on your tummy. Breathe in through your nose.' : 'Breathe in through your nose. Feel your tummy puff up.')
-            : 'Blow out slowly, like blowing bubbles. Feel it go down.',
+            ? (breath == 0 ? 'In through your nose…' : 'Feel your tummy puff up…')
+            : (breath == 0 ? 'Out slowly, like bubbles…' : 'And down it goes…'),
         _Step.done => 'Five balloon breaths. Nice work.',
       };
 
@@ -111,7 +117,7 @@ class _BalloonScreenState extends State<BalloonScreen> with TickerProviderStateM
         final now = _now;
         final breathing = _step == _Step.breathing;
         return KidsStage(
-          pauser: breathing ? pauser : null,
+          pauser: _step == _Step.done ? null : pauser,
           title: BalloonScreen.title,
           words: _words(now.inward, now.breath),
           controlsKey: _step,
@@ -172,6 +178,7 @@ class _BalloonScreenState extends State<BalloonScreen> with TickerProviderStateM
             ]);
           }),
           controls: switch (_step) {
+            _Step.ready => const SizedBox.shrink(),
             // the count, big, and the breaths done
             _Step.breathing => Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                 AnimatedSwitcher(

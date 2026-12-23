@@ -48,7 +48,8 @@ class _PizzaScreenState extends State<PizzaScreen> with TickerProviderStateMixin
   final _shown = <Feeling, double>{};
 
   /// An emoji flying down from the row at the top into the pizza.
-  late final AnimationController _fly = pausable(AnimationController(vsync: this, duration: const Duration(milliseconds: 750)));
+  late final AnimationController _fly =
+      pausable(AnimationController(vsync: this, duration: const Duration(milliseconds: 750))..addStatusListener(_land));
   Feeling? _flying;
 
   @override
@@ -73,8 +74,14 @@ class _PizzaScreenState extends State<PizzaScreen> with TickerProviderStateMixin
       _flying = f;
     });
     // its emoji flies down into the pizza, where its slice grows in
-    _fly.forward(from: 0).then((_) {
-      if (!mounted) return;
+    _fly.forward(from: 0);
+  }
+
+  /// The emoji has landed: its slice grows in, then the next feeling.
+  void _land(AnimationStatus status) {
+    final f = _flying;
+    if (status != AnimationStatus.completed || f == null || !mounted) return;
+    {
       setState(() {
         _flying = null;
         _landed.add(f);
@@ -89,7 +96,7 @@ class _PizzaScreenState extends State<PizzaScreen> with TickerProviderStateMixin
           }
         });
       });
-    });
+    }
   }
 
   /// A slice dragged up grows, dragged down shrinks (the drag, not buttons:

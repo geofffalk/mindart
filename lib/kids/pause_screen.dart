@@ -27,12 +27,12 @@ class _PauseSkillScreenState extends State<PauseSkillScreen> with TickerProvider
   void initState() {
     super.initState();
     after(const Duration(seconds: 5), () => setState(() => _step = _Step.stop));
-    after(const Duration(seconds: 9), () => setState(() => _step = _Step.notice));
-    after(const Duration(seconds: 17), () {
+    after(const Duration(seconds: 10), () => setState(() => _step = _Step.notice));
+    after(const Duration(seconds: 18), () {
       setState(() => _step = _Step.breathe);
       _breath.forward(from: 0);
     });
-    after(const Duration(seconds: 28), () => setState(() => _step = _Step.done));
+    after(const Duration(seconds: 29), () => setState(() => _step = _Step.done));
   }
 
   @override
@@ -65,7 +65,7 @@ class _PauseSkillScreenState extends State<PauseSkillScreen> with TickerProvider
               key: const ValueKey('pause-body'),
               pose: {'tummyOut': _step == _Step.breathe ? full : 0},
               lit: switch (_step) {
-                _Step.notice => {for (final p in ChildBody.parts) p: const PartLight(0.35)},
+                _Step.notice => {'body': const PartLight(0.35)},
                 _Step.breathe => {'tummy': PartLight(0.3 + 0.5 * full), 'chest': PartLight(0.2 + 0.2 * math.min(1, full))},
                 _ => const {},
               },

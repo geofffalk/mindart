@@ -133,7 +133,7 @@ class _BeforeAfterScreenState extends State<BeforeAfterScreen> with TickerProvid
     setState(() => _step = _Step.done);
     // (only after the tender feelings, as everywhere else: not after happy)
     final tell = grownUpWords([_feeling]);
-    if (tell != null) after(const Duration(milliseconds: 1500), () => setState(() => _tell = tell));
+    if (tell != null) after(const Duration(milliseconds: 2600), () => setState(() => _tell = tell));
     // with drawings: on into My book by itself
     if (_before != null && widget.draw == null) {
       after(Duration(milliseconds: tell == null ? 3000 : 6500), () => openMyBookWith(context, _session));

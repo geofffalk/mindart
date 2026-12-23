@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'beastie.dart';
 import 'body_marks.dart';
-import 'checkin_screen.dart' show BodyAndFeelings;
+import 'checkin_screen.dart' show BodyAndFeelings, BodyChoices;
 import 'feeling_beastie.dart';
 import 'kids_app.dart';
 import 'kids_draw.dart';
@@ -39,6 +39,9 @@ enum _Step { pick, arrives, place, keep, done }
 class _WhereScreenState extends State<WhereScreen> with TickerProviderStateMixin, KidsTimers {
   _Step _step = _Step.pick;
   FeelingCast _cast = FeelingCast(const []);
+  /// The cast still loading (the child's own are made on the device: a
+  /// moment); a feeling picked before then waits for it.
+  Future<void>? _castLoading;
 
   /// The feelings in the order placed, each with the beastie playing it.
   final _feelings = <(Feeling, Beastie)>[];
@@ -51,7 +54,9 @@ class _WhereScreenState extends State<WhereScreen> with TickerProviderStateMixin
   /// holding still).
   int _hint = 0;
 
-  bool _justPicked = false;
+  bool _justPicked = false, _picking = false;
+  /// Which colouring the hints belong to (a drawing opened stops them).
+  int _hints = 0;
   final int _session = DateTime.now().millisecondsSinceEpoch;
   ui.Image? _drawing;
   String? _tell;
@@ -69,7 +74,7 @@ class _WhereScreenState extends State<WhereScreen> with TickerProviderStateMixin
     if (given != null) {
       _cast = FeelingCast(given);
     } else {
-      FeelingCast.load().then((all) {
+      _castLoading = FeelingCast.load().then((all) {
         if (mounted) setState(() => _cast = FeelingCast(all));
       });
     }
@@ -86,8 +91,12 @@ class _WhereScreenState extends State<WhereScreen> with TickerProviderStateMixin
     KidsPenMemory.save(c);
   }
 
-  void _pick(Feeling f) {
-    if (_justPicked) return;
+  Future<void> _pick(Feeling f) async {
+    if (_justPicked || _picking) return;
+    _picking = true;
+    await _castLoading;
+    _picking = false;
+    if (!mounted) return;
     final b = _cast.pick(f, taken: [for (final (_, b) in _feelings) b]);
     if (b == null) return;
     setState(() {
@@ -103,12 +112,12 @@ class _WhereScreenState extends State<WhereScreen> with TickerProviderStateMixin
           _step = _Step.place;
           _hint = 0;
         });
-        final at = _feelings.length;
-        after(const Duration(seconds: 5), () {
-          if (_step == _Step.place && _feelings.length == at) setState(() => _hint = 1);
+        final at = ++_hints;
+        after(const Duration(seconds: 6), () {
+          if (_step == _Step.place && _hints == at) setState(() => _hint = 1);
         });
-        after(const Duration(seconds: 10), () {
-          if (_step == _Step.place && _feelings.length == at) setState(() => _hint = 2);
+        after(const Duration(seconds: 12), () {
+          if (_step == _Step.place && _hints == at) setState(() => _hint = 2);
         });
       });
     });
@@ -135,6 +144,7 @@ class _WhereScreenState extends State<WhereScreen> with TickerProviderStateMixin
   bool get _canRubOut => _now != null && _marks.length > _from[_now]!;
 
   Future<void> _draw() async {
+    _hints++; // (no more hints said behind the drawing screen)
     final first = _feelings.firstOrNull;
     final img = await (widget.draw?.call(context) ??
         drawForExercise(
@@ -162,9 +172,9 @@ class _WhereScreenState extends State<WhereScreen> with TickerProviderStateMixin
   void _finish() {
     setState(() => _step = _Step.done);
     final tell = grownUpWords([for (final (f, _) in _feelings) f]);
-    if (tell != null) after(const Duration(milliseconds: 1800), () => setState(() => _tell = tell));
+    if (tell != null) after(const Duration(milliseconds: 2800), () => setState(() => _tell = tell));
     if (_drawing != null && widget.draw == null) {
-      after(Duration(milliseconds: tell == null ? 2600 : 6500), () => openMyBookWith(context, _session));
+      after(Duration(milliseconds: tell == null ? 3200 : 7800), () => openMyBookWith(context, _session));
     }
   }
 
@@ -211,8 +221,6 @@ class _WhereScreenState extends State<WhereScreen> with TickerProviderStateMixin
               drawing: _drawing,
               hold: _hold.value,
               onSwap: _step == _Step.arrives || placing ? _swap : null,
-              onEverywhere: placing && _pen != null ? () => setState(() => _marks.add(BodyMark(MarkKind.everywhere, _pen!))) : null,
-              onNotInBody: placing && _pen != null ? () => setState(() => _marks.add(BodyMark(MarkKind.outside, _pen!))) : null,
             ),
           ),
           // the child's own key, over the stage's foot (nothing moves for it)
@@ -248,7 +256,12 @@ class _WhereScreenState extends State<WhereScreen> with TickerProviderStateMixin
         final more = _feelings.length < WhereScreen.most;
         return Column(mainAxisSize: MainAxisSize.min, children: [
           PenRow(chosen: _pen, onPick: _choosePen),
-          const SizedBox(height: 16),
+          const SizedBox(height: 8),
+          BodyChoices(
+            onEverywhere: _pen == null ? null : () => setState(() => _marks.add(BodyMark(MarkKind.everywhere, _pen!))),
+            onNotInBody: _pen == null ? null : () => setState(() => _marks.add(BodyMark(MarkKind.outside, _pen!))),
+          ),
+          const SizedBox(height: 8),
           Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
             RubOutButton(onTap: _canRubOut ? () => setState(() => _marks.removeLast()) : null),
             const SizedBox(width: 10),
@@ -258,6 +271,7 @@ class _WhereScreenState extends State<WhereScreen> with TickerProviderStateMixin
                   label: 'Add a feeling',
                   quiet: true,
                   onTap: () => setState(() {
+                    _hints++;
                     _justPicked = false;
                     _step = _Step.pick;
                   }),

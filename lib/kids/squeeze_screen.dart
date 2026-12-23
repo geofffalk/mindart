@@ -61,9 +61,12 @@ class SqueezeScreen extends StatefulWidget {
     ),
   ];
 
-  /// The squeeze shown, then held quietly; letting go, then noticing.
-  static const show = Duration(milliseconds: 2500), hold = Duration(milliseconds: 3500);
-  static const letGo = Duration(seconds: 4), notice = Duration(seconds: 9);
+  /// The squeeze said and shown (the figure eases in over [ease], after the
+  /// line has begun), then held quietly; letting go, then noticing. Each
+  /// long enough for its line to be heard whole.
+  static const show = Duration(milliseconds: 5200), ease = Duration(milliseconds: 2500);
+  static const hold = Duration(milliseconds: 4600);
+  static const letGo = Duration(milliseconds: 5600), notice = Duration(seconds: 9);
 
   @override
   State<SqueezeScreen> createState() => _SqueezeScreenState();
@@ -77,15 +80,15 @@ class _SqueezeScreenState extends State<SqueezeScreen> with TickerProviderStateM
 
   /// How tight the part is shown (0..1, eased in and released).
   late final AnimationController _tight =
-      pausable(AnimationController(vsync: this, duration: SqueezeScreen.show, reverseDuration: const Duration(milliseconds: 1400)));
+      pausable(AnimationController(vsync: this, duration: SqueezeScreen.ease, reverseDuration: const Duration(milliseconds: 1400)));
   /// The light spreading out once it's let go.
   late final AnimationController _spread = pausable(AnimationController(vsync: this, duration: const Duration(seconds: 5)));
 
   @override
   void initState() {
     super.initState();
-    after(const Duration(milliseconds: 5000), () => setState(() => _phase = _Phase.safe));
-    after(const Duration(milliseconds: 10000), () => _next(0));
+    after(const Duration(milliseconds: 6000), () => setState(() => _phase = _Phase.safe));
+    after(const Duration(milliseconds: 11800), () => _next(0));
   }
 
   void _next(int i) {
@@ -98,7 +101,9 @@ class _SqueezeScreenState extends State<SqueezeScreen> with TickerProviderStateM
       _phase = _Phase.squeeze;
     });
     _spread.value = 0;
-    _tight.forward(from: 0);
+    _tight.value = 0;
+    // (the line first; the figure shows it as the line goes on)
+    after(const Duration(milliseconds: 1500), () => _tight.forward(from: 0));
     after(SqueezeScreen.show, () => setState(() => _phase = _Phase.hold));
     after(SqueezeScreen.show + SqueezeScreen.hold, () {
       setState(() => _phase = _Phase.letGo);

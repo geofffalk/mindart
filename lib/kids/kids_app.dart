@@ -246,7 +246,7 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
         minutes: 1,
         colour: const Color(0xFFD9DEF7),
         onTap: () => _open(const PauseSkillScreen()),
-        picture: _body((t) => {for (final p in ChildBody.parts) p: PartLight(0.15 + 0.2 * math.sin(math.pi * t))}),
+        picture: _body((t) => {'body': PartLight(0.15 + 0.2 * math.sin(math.pi * t))}),
       ),
       _Card(
         title: GlowScanScreen.title,
@@ -261,7 +261,7 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
       ),
       _Card(
         title: SqueezeScreen.title,
-        minutes: 2,
+        minutes: 3,
         colour: const Color(0xFFF7C1D9),
         onTap: () => _open(const SqueezeScreen()),
         picture: _body((t) => {'hands': PartLight(0.4 + 0.5 * math.sin(math.pi * t))},

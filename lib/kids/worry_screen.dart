@@ -83,7 +83,7 @@ class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin
     _go.addStatusListener((s) {
       if (s != AnimationStatus.completed || !mounted) return;
       setState(() => _step = _Step.done);
-      after(const Duration(milliseconds: 4500), () => setState(() => _told = true));
+      after(const Duration(milliseconds: 5600), () => setState(() => _told = true));
     });
   }
 
@@ -130,7 +130,7 @@ class _WorryScreenState extends State<WorryScreen> with TickerProviderStateMixin
   void _letGo(_Way way) {
     if (_step != _Step.letGo) return;
     HapticFeedback.mediumImpact();
-    _go.duration = Duration(milliseconds: way == _Way.pop ? 1600 : 3200);
+    _go.duration = Duration(milliseconds: way == _Way.pop ? 2600 : 3200);
     setState(() {
       _way = way;
       _step = _Step.going;

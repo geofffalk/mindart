@@ -40,6 +40,9 @@ class _CheckInScreenState extends State<CheckInScreen> with TickerProviderStateM
   Feeling? _feeling;
   Beastie? _beastie;
   FeelingCast _cast = FeelingCast(const []);
+  /// The cast still loading (the child's own are made on the device: a
+  /// moment); a feeling picked before then waits for it.
+  Future<void>? _castLoading;
   Color? _pen;
   final _marks = <BodyMark>[];
   final int _session = DateTime.now().millisecondsSinceEpoch;
@@ -59,7 +62,7 @@ class _CheckInScreenState extends State<CheckInScreen> with TickerProviderStateM
     if (given != null) {
       _cast = FeelingCast(given);
     } else {
-      FeelingCast.load().then((all) {
+      _castLoading = FeelingCast.load().then((all) {
         if (mounted) setState(() => _cast = FeelingCast(all));
       });
     }
@@ -76,9 +79,11 @@ class _CheckInScreenState extends State<CheckInScreen> with TickerProviderStateM
     KidsPenMemory.save(c);
   }
 
-  void _pickFeeling(Feeling f) {
-    if (_step != _Step.feeling) return;
+  Future<void> _pickFeeling(Feeling f) async {
+    if (_step != _Step.feeling || _feeling != null) return;
     setState(() => _feeling = f);
+    await _castLoading;
+    if (!mounted) return;
     after(const Duration(milliseconds: 450), () {
       // a beastie comes to be it, a moment to see it, then on to colouring
       setState(() {
@@ -126,10 +131,10 @@ class _CheckInScreenState extends State<CheckInScreen> with TickerProviderStateM
   void _finish() {
     setState(() => _step = _Step.done);
     final tell = grownUpWords([_feeling]);
-    if (tell != null) after(const Duration(milliseconds: 1800), () => setState(() => _tell = tell));
+    if (tell != null) after(const Duration(milliseconds: 2800), () => setState(() => _tell = tell));
     if (_drawing != null && widget.draw == null) {
       // the drawing goes on into its place in My book, by itself (user)
-      after(Duration(milliseconds: tell == null ? 2600 : 6500), () => openMyBookWith(context, _session));
+      after(Duration(milliseconds: tell == null ? 3200 : 7800), () => openMyBookWith(context, _session));
     }
   }
 
@@ -162,12 +167,6 @@ class _CheckInScreenState extends State<CheckInScreen> with TickerProviderStateM
             drawing: _drawing,
             hold: _hold.value,
             onSwap: _step == _Step.arrives || _step == _Step.canvas ? _swap : null,
-            onEverywhere: _step == _Step.canvas && _pen != null
-                ? () => setState(() => _marks.add(BodyMark(MarkKind.everywhere, _pen!)))
-                : null,
-            onNotInBody: _step == _Step.canvas && _pen != null
-                ? () => setState(() => _marks.add(BodyMark(MarkKind.outside, _pen!)))
-                : null,
           ),
         ),
       );
@@ -182,7 +181,12 @@ class _CheckInScreenState extends State<CheckInScreen> with TickerProviderStateM
       case _Step.canvas:
         return Column(mainAxisSize: MainAxisSize.min, children: [
           PenRow(chosen: _pen, onPick: _choosePen),
-          const SizedBox(height: 16),
+          const SizedBox(height: 8),
+          BodyChoices(
+            onEverywhere: _pen == null ? null : () => setState(() => _marks.add(BodyMark(MarkKind.everywhere, _pen!))),
+            onNotInBody: _pen == null ? null : () => setState(() => _marks.add(BodyMark(MarkKind.outside, _pen!))),
+          ),
+          const SizedBox(height: 8),
           Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
             RubOutButton(onTap: _marks.isEmpty ? null : () => setState(() => _marks.removeLast())),
             const SizedBox(width: 12),
@@ -203,12 +207,11 @@ class _CheckInScreenState extends State<CheckInScreen> with TickerProviderStateM
 
 /// The stage of the "where do you feel it?" exercises: the child's body to
 /// colour on, and beside it the beastie(s) playing their feelings, small;
-/// with [drawing], the newest holds it up. Two quiet choices over the top
-/// for a feeling that is everywhere, or not in the body at all.
+/// with [drawing], the newest holds it up.
 class BodyAndFeelings extends StatelessWidget {
   final List<BodyMark> marks;
   final Color? pen;
-  final VoidCallback? onMark, onSwap, onEverywhere, onNotInBody;
+  final VoidCallback? onMark, onSwap;
   final List<(Beastie, Feeling)> feelings;
   final ui.Image? drawing;
   final double hold;
@@ -219,21 +222,18 @@ class BodyAndFeelings extends StatelessWidget {
     this.pen,
     this.onMark,
     this.onSwap,
-    this.onEverywhere,
-    this.onNotInBody,
     this.drawing,
     this.hold = 0,
   });
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
-        // the body a little to the left; the feelings' beasties to its right
-        final bodyBox = Rect.fromLTWH(0, 0, c.maxWidth * (feelings.isEmpty ? 1 : 0.66), c.maxHeight);
-        final slots = [
-          Rect.fromLTWH(c.maxWidth * 0.6, c.maxHeight * 0.5, c.maxWidth * 0.4, c.maxHeight * 0.5),
-          Rect.fromLTWH(c.maxWidth * 0.62, c.maxHeight * 0.05, c.maxWidth * 0.36, c.maxHeight * 0.4),
-          Rect.fromLTWH(0, c.maxHeight * 0.6, c.maxWidth * 0.3, c.maxHeight * 0.4),
-        ];
+        // the body a little to the left; the feelings' beasties in a column
+        // to its right, newest at the foot (never over the body: it's for
+        // colouring on)
+        final bodyBox = Rect.fromLTWH(0, 0, c.maxWidth * (feelings.isEmpty ? 1 : 0.64), c.maxHeight);
+        final slotH = c.maxHeight / 3;
+        Rect slot(int i) => Rect.fromLTWH(c.maxWidth * 0.62, c.maxHeight - slotH * (i + 1), c.maxWidth * 0.38, slotH);
         return Stack(clipBehavior: Clip.none, children: [
           AnimatedPositioned(
             duration: const Duration(milliseconds: 420),
@@ -245,51 +245,61 @@ class BodyAndFeelings extends StatelessWidget {
             child: BodyMapCanvas(marks: marks, pen: pen, onMark: onMark),
           ),
           for (final (i, (b, f)) in feelings.indexed)
-            if (i < slots.length)
+            if (i < 3)
               Positioned.fromRect(
-                rect: slots[i],
-                child: TweenAnimationBuilder<double>(
-                  key: ValueKey('arrive-${b.id}-$i'),
-                  tween: Tween(begin: 0, end: 1),
-                  duration: const Duration(milliseconds: 520),
-                  curve: Curves.easeOutBack,
-                  builder: (context, t, child) => Transform.scale(scale: t, alignment: Alignment.bottomCenter, child: child),
-                  child: FeelingBeastie(
-                    beastie: b,
-                    feeling: f,
-                    drawing: i == feelings.length - 1 ? drawing : null,
-                    hold: hold,
+                rect: feelings.length == 1 ? Rect.fromLTWH(c.maxWidth * 0.6, c.maxHeight * 0.5, c.maxWidth * 0.4, c.maxHeight * 0.5) : slot(i),
+                child: IgnorePointer(
+                  child: TweenAnimationBuilder<double>(
+                    key: ValueKey('arrive-${b.id}-$i'),
+                    tween: Tween(begin: 0, end: 1),
+                    duration: const Duration(milliseconds: 520),
+                    curve: Curves.easeOutBack,
+                    builder: (context, t, child) => Transform.scale(scale: t, alignment: Alignment.bottomCenter, child: child),
+                    child: FeelingBeastie(
+                      beastie: b,
+                      feeling: f,
+                      drawing: i == feelings.length - 1 ? drawing : null,
+                      hold: hold,
+                    ),
                   ),
                 ),
               ),
           // swap the newest one for another (no beastie belongs to a feeling)
           if (onSwap != null && feelings.isNotEmpty)
-            Positioned(
-              right: 0,
-              top: slots[0].top - 4,
-              child: Semantics(
-                button: true,
-                label: 'Another beastie',
-                child: GestureDetector(
-                  key: const ValueKey('swap-beastie'),
-                  onTap: onSwap,
-                  child: const _RoundIcon(Icons.autorenew_rounded),
+            Builder(builder: (context) {
+              final r = feelings.length == 1
+                  ? Rect.fromLTWH(c.maxWidth * 0.6, c.maxHeight * 0.5, c.maxWidth * 0.4, c.maxHeight * 0.5)
+                  : slot(feelings.length - 1);
+              return Positioned(
+                right: 0,
+                top: r.top,
+                child: Semantics(
+                  button: true,
+                  label: 'Another beastie',
+                  child: GestureDetector(
+                    key: const ValueKey('swap-beastie'),
+                    onTap: onSwap,
+                    child: const _RoundIcon(Icons.autorenew_rounded),
+                  ),
                 ),
-              ),
-            ),
-          if (onEverywhere != null || onNotInBody != null)
-            // (top right: clear of the body and its head)
-            Positioned(
-              right: 0,
-              top: 0,
-              child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                _Chip(key: const ValueKey('everywhere'), label: 'Everywhere', onTap: onEverywhere),
-                const SizedBox(height: 8),
-                _Chip(key: const ValueKey('not-in-body'), label: 'Not in my body', onTap: onNotInBody),
-              ]),
-            ),
+              );
+            }),
         ]);
       });
+}
+
+/// The two quiet choices for a feeling that is everywhere, or not in the
+/// body at all (in the dock, under the pens).
+class BodyChoices extends StatelessWidget {
+  final VoidCallback? onEverywhere, onNotInBody;
+  const BodyChoices({super.key, this.onEverywhere, this.onNotInBody});
+
+  @override
+  Widget build(BuildContext context) => Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+        _Chip(key: const ValueKey('everywhere'), label: 'Everywhere', onTap: onEverywhere),
+        const SizedBox(width: 10),
+        _Chip(key: const ValueKey('not-in-body'), label: 'Not in my body', onTap: onNotInBody),
+      ]);
 }
 
 class _RoundIcon extends StatelessWidget {

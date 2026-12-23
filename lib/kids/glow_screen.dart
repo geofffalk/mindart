@@ -53,7 +53,7 @@ class _GlowScanScreenState extends State<GlowScanScreen> with TickerProviderStat
   @override
   void initState() {
     super.initState();
-    after(const Duration(milliseconds: 4500), () => _go(0));
+    after(const Duration(milliseconds: 5500), () => _go(0));
   }
 
   void _go(int i) {
@@ -101,7 +101,8 @@ class _GlowScanScreenState extends State<GlowScanScreen> with TickerProviderStat
     if (_at < 0) return out;
     if (_whole || _done) {
       final s = _done ? 0.55 : (0.55 + 0.1 * breathe) * come;
-      return {for (final p in ChildBody.parts) p: PartLight(s)};
+      // (all of it, the pelvis too: never a band left out)
+      return {'body': PartLight(s)};
     }
     for (var i = 0; i < _at; i++) {
       for (final p in GlowScanScreen.parts[i].$1) {
