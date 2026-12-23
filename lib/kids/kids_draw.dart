@@ -8,6 +8,8 @@ import '../models/drawing_level.dart';
 import '../screens/paint_screen.dart';
 import 'beastie.dart';
 import 'beastie_figure.dart';
+import 'body_marks.dart';
+import 'feeling_beastie.dart';
 
 /// Opens the drawing screen (Basic, with Shapes) for an exercise, with
 /// [corner] (the beastie, in a Hero tagged [heroTag]) flying into the
@@ -29,8 +31,10 @@ Future<ui.Image?> drawForExercise(
   /// the child gave it (shown in the page's corner).
   Beastie? beastie,
   Feeling? feeling,
-  /// Where the child felt it, kept with the page too.
+  /// Where the child felt it, kept with the page too: on the beastie (old
+  /// pages) or on their own body (now).
   List<Scribble> scribbles = const [],
+  List<BodyMark> bodyMarks = const [],
   /// Which drawing of the session (Before and after: 1 and 2).
   int drawingIndex = 1,
 }) async {
@@ -57,7 +61,7 @@ Future<ui.Image?> drawForExercise(
   final result = await pushed;
   final png = result != null && result.saved ? result.display : null;
   if (png == null) return null;
-  if (beastie != null) await KidsPageNote.save(session, KidsPageNote(beastie.id, feeling, scribbles));
+  if (beastie != null) await KidsPageNote.save(session, KidsPageNote(beastie.id, feeling, scribbles, bodyMarks));
   final codec = await ui.instantiateImageCodec(png);
   return (await codec.getNextFrame()).image;
 }
@@ -84,7 +88,10 @@ class KidsPageNote {
   final String beastieId;
   final Feeling? feeling;
   final List<Scribble> scribbles;
-  const KidsPageNote(this.beastieId, this.feeling, [this.scribbles = const []]);
+  /// Where it was felt on the child's own body (pages from 23 Dec 2026 on;
+  /// older pages have [scribbles] on the beastie instead).
+  final List<BodyMark> body;
+  const KidsPageNote(this.beastieId, this.feeling, [this.scribbles = const [], this.body = const []]);
 
   static const _key = 'kids_page_notes';
 
@@ -102,6 +109,7 @@ class KidsPageNote {
     final all = await _all();
     all['$session'] = {'beastie': note.beastieId, if (note.feeling != null) 'feeling': note.feeling!.name,
       if (note.scribbles.isNotEmpty) 'scribbles': [for (final s in note.scribbles) s.toJson()],
+      if (note.body.isNotEmpty) 'body': [for (final m in note.body) m.toJson()],
     };
     await (await SharedPreferences.getInstance()).setString(_key, jsonEncode(all));
   }
@@ -114,6 +122,22 @@ class KidsPageNote {
               (value as Map)['beastie'] as String,
               Feeling.values.asNameMap()[value['feeling']],
               [for (final s in (value['scribbles'] as List?) ?? const []) Scribble.fromJson(s as List)],
+              [for (final m in (value['body'] as List?) ?? const []) BodyMark.fromJson(m as List)],
             ),
       };
+}
+
+/// A page's corner in My book: the beastie that played its feeling with the
+/// child's body and the marks they made (new pages), or the beastie with its
+/// scribbles (older pages).
+class NoteCorner extends StatelessWidget {
+  final Beastie beastie;
+  final KidsPageNote note;
+  final bool still;
+  const NoteCorner({super.key, required this.beastie, required this.note, this.still = false});
+
+  @override
+  Widget build(BuildContext context) => note.body.isEmpty
+      ? CornerBeastie(beastie: beastie, feeling: note.feeling, scribbles: note.scribbles, still: still)
+      : BodyCorner(marks: note.body, feelings: [if (note.feeling != null) (beastie, note.feeling!)]);
 }

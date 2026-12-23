@@ -7,24 +7,27 @@ import 'beastie.dart';
 import 'beastie_figure.dart';
 import 'kids_app.dart';
 import 'kids_draw.dart';
-import 'kids_ritual.dart';
+import 'child_body.dart';
+import 'feeling_beastie.dart';
 import 'kids_widgets.dart';
 import 'my_book_screen.dart';
 
-/// Exercise 10, Before and after. As their beastie, the child gives it the
+/// Exercise 10, Before and after. A beastie arrives to play the feeling the
+/// child names (at random); the child gives it the
 /// big feeling they have now (asked once; its face shows it and keeps it),
 /// draws it just as it is, breathes three slow balloon breaths, then draws
 /// it again just as it is now; the two are shown side by side to look at
 /// together. It ends, as the worry monster does, with telling a grown-up
 /// they trust. Both drawings are kept in My book.
 class BeforeAfterScreen extends StatefulWidget {
-  final Beastie beastie;
+  /// Tests: the beasties (else the cast and the child's own).
+  final List<Beastie>? cast;
 
   /// Tests: the drawing steps (drawing 1, then 2), else the drawing screen.
   @visibleForTesting
   final Future<ui.Image?> Function(BuildContext context, int drawing)? draw;
 
-  const BeforeAfterScreen({super.key, required this.beastie, this.draw});
+  const BeforeAfterScreen({super.key, this.cast, this.draw});
 
   static const title = 'Before and after';
   static const exerciseId = 1011;
@@ -45,9 +48,23 @@ class _BeforeAfterScreenState extends State<BeforeAfterScreen> with TickerProvid
   String? _tell;
   final int _session = DateTime.now().millisecondsSinceEpoch;
 
-  late final KidsRitual _ritual = KidsRitual(this, pauser: pauser, onSteppedOut: () {
-    if (mounted && _before != null) openMyBookWith(context, _session);
-  });
+  /// The beastie playing the feeling (at random once it's named: review
+  /// §3·0; none belongs to a feeling).
+  Beastie? _beastie;
+  FeelingCast _cast = FeelingCast(const []);
+
+  @override
+  void initState() {
+    super.initState();
+    final given = widget.cast;
+    if (given != null) {
+      _cast = FeelingCast(given);
+    } else {
+      FeelingCast.load().then((all) {
+        if (mounted) setState(() => _cast = FeelingCast(all));
+      });
+    }
+  }
   late final AnimationController _breath = pausable(AnimationController(
       vsync: this,
       duration: Duration(
@@ -58,15 +75,18 @@ class _BeforeAfterScreenState extends State<BeforeAfterScreen> with TickerProvid
 
   @override
   void dispose() {
-    _ritual.dispose();
     _breath.dispose();
     super.dispose();
   }
 
   void _pick(Feeling f) {
+    if (_feeling != null) return;
     setState(() => _feeling = f);
     after(const Duration(milliseconds: 450), () {
-      setState(() => _step = _Step.shows);
+      setState(() {
+        _beastie = _cast.pick(f);
+        _step = _Step.shows;
+      });
       after(const Duration(milliseconds: 2000), () {
         if (_step == _Step.shows) setState(() => _step = _Step.before);
       });
@@ -77,14 +97,14 @@ class _BeforeAfterScreenState extends State<BeforeAfterScreen> with TickerProvid
       widget.draw?.call(context, which) ??
       drawForExercise(
         context,
-        beastie: widget.beastie,
+        beastie: _beastie,
         feeling: _feeling,
         exerciseId: BeforeAfterScreen.exerciseId,
         exerciseTitle: BeforeAfterScreen.title,
         session: _session,
         drawingIndex: which,
         drawingName: which == 1 ? 'Before' : 'After',
-        corner: CornerBeastie(beastie: widget.beastie, feeling: _feeling),
+        corner: _beastie == null ? null : CornerBeastie(beastie: _beastie!, feeling: _feeling),
       );
 
   Future<void> _drawBefore() async {
@@ -113,12 +133,11 @@ class _BeforeAfterScreenState extends State<BeforeAfterScreen> with TickerProvid
     setState(() => _step = _Step.done);
     // (only after the tender feelings, as everywhere else: not after happy)
     final tell = grownUpWords([_feeling]);
-    if (tell == null) {
-      _ritual.finish();
-      return;
+    if (tell != null) after(const Duration(milliseconds: 1500), () => setState(() => _tell = tell));
+    // with drawings: on into My book by itself
+    if (_before != null && widget.draw == null) {
+      after(Duration(milliseconds: tell == null ? 3000 : 6500), () => openMyBookWith(context, _session));
     }
-    after(const Duration(milliseconds: 1500), () => setState(() => _tell = tell));
-    _ritual.finish(after: const Duration(milliseconds: 6000));
   }
 
   ({bool inward, int count, double full}) get _now {
@@ -136,44 +155,46 @@ class _BeforeAfterScreenState extends State<BeforeAfterScreen> with TickerProvid
   // The words, all in one place (to be voiced). The child is the beastie: "you".
   String get _words => switch (_step) {
         _Step.feeling => 'What big feeling do you have right now?',
-        _Step.shows => 'You feel ${_feeling!.name}.',
+        _Step.shows => 'Here is your ${_feeling!.name} feeling.',
         _Step.before => 'Draw your ${_feeling!.name} feeling.',
         _Step.breathe => _now.inward ? 'Breathe in…' : 'And out…',
         _Step.after => 'Now draw it again, just as it is now.',
         // (no change is expected: asking what is different asks for one)
         _Step.compare => 'Look at both. Is anything different, or the same? Both are OK.',
-        _Step.done => _ritual.stepOutWords ?? _tell ?? 'All done. Nice work.',
+        _Step.done => _tell ?? 'All done. Nice work.',
       };
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-        animation: Listenable.merge([_ritual.changes, _breath]),
+        animation: _breath,
         builder: (context, _) => KidsStage(
-          wiggle: _ritual.wiggle,
-          pauser: _step == _Step.done && _ritual.steppedOut ? null : pauser,
+          pauser: _step == _Step.done ? null : pauser,
           title: BeforeAfterScreen.title,
           words: _words,
-          highlight: _feeling == null || _step != _Step.shows ? null : (_feeling!.name, widget.beastie.colour),
-          controlsKey: _step == _Step.done ? 'done ${_ritual.steppedOut}' : _step == _Step.breathe ? 'breathe ${_now.count}' : _step,
-          stage: _step == _Step.compare || (_step == _Step.done && _after != null) ? _together() : _beastie(),
+          highlight: _feeling == null || _step != _Step.shows || _beastie == null ? null : (_feeling!.name, _beastie!.colour),
+          controlsKey: _step == _Step.breathe ? 'breathe ${_now.count}' : _step,
+          stage: _step == _Step.compare || (_step == _Step.done && _after != null) ? _together() : _figure(),
           controls: switch (_step) {
             _Step.feeling => FeelingChips(selected: _feeling, onPick: _pick),
             _Step.before => KidsButton(label: 'Draw it', onTap: _drawBefore),
             _Step.breathe => Center(child: Text('${_now.count}', style: kidsHeading(56))),
             _Step.after => KidsButton(label: 'Draw it again', onTap: _drawAfter),
-            _Step.done when _ritual.steppedOut && _before == null =>
+            _Step.done when _before == null || widget.draw != null =>
               Align(alignment: Alignment.bottomCenter, child: KidsButton(label: 'Back home', onTap: () => Navigator.of(context).pop())),
             _ => const SizedBox.shrink(),
           },
         ),
       );
 
-  Widget _beastie() => FractionallySizedBox(
+  Widget _figure() => _beastie == null
+      // (before a feeling is named: no beastie yet; the child's own body)
+      ? const ChildBodyFigure()
+      : FractionallySizedBox(
         heightFactor: 0.9,
         alignment: Alignment.bottomCenter,
         child: BeastieFigure(
           key: const ValueKey('before-after-beastie'),
-          beastie: widget.beastie,
+          beastie: _beastie!,
           // its face keeps the feeling (never back to neutral)
           feeling: _feeling,
           belly: _step == _Step.breathe ? _now.full : 0,

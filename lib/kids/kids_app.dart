@@ -180,14 +180,14 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
         title: 'Beastie check-in',
         minutes: 2,
         colour: const Color(0xFFFFBF94),
-        onTap: () => _open(ChooseBeastie(title: 'Beastie check-in', exercise: (b) => CheckInScreen(beastie: b))),
+        onTap: () => _open(const CheckInScreen()),
         picture: _beastie('fuzz', Alignment.bottomCenter, act: MenuAct.wave),
       ),
       _Card(
         title: WhereScreen.title,
         minutes: 5,
         colour: const Color(0xFFA8E0C0),
-        onTap: () => _open(ChooseBeastie(title: WhereScreen.title, exercise: (b) => WhereScreen(beastie: b))),
+        onTap: () => _open(const WhereScreen()),
         // scribbled here, there and everywhere: no one place suggested
         picture: _beastie('yeti', Alignment.bottomCenter, scribbles: _scattered, act: MenuAct.pat),
       ),
@@ -224,7 +224,6 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
         colour: const Color(0xFFA6D1F6),
         onTap: () => _open(ChooseBeastie(
           title: BalloonScreen.title,
-          become: false,
           pickWords: 'Pick a breathing buddy.',
           exercise: (b) => BalloonScreen(beastie: b),
         )),
@@ -237,7 +236,7 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
         title: CalmPlaceScreen.title,
         minutes: 4,
         colour: const Color(0xFFB9E4DE),
-        onTap: () => _open(ChooseBeastie(title: CalmPlaceScreen.title, exercise: (b) => CalmPlaceScreen(beastie: b))),
+        onTap: () => _open(const CalmPlaceScreen()),
         picture: _beastie('bunny', Alignment.bottomCenter, act: MenuAct.sway),
       ),
       _Card(
@@ -278,7 +277,7 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
         title: BeforeAfterScreen.title,
         minutes: 6,
         colour: const Color(0xFFCFD8F7),
-        onTap: () => _open(ChooseBeastie(title: BeforeAfterScreen.title, exercise: (b) => BeforeAfterScreen(beastie: b))),
+        onTap: () => _open(const BeforeAfterScreen()),
         picture: _beastie('pigtails', Alignment.bottomCenter, act: MenuAct.present),
       ),
       _Card(

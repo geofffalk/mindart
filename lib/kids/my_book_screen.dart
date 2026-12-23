@@ -8,7 +8,6 @@ import '../services/database_service.dart';
 import '../widgets/puffy.dart';
 import '../widgets/swipe_away_corner.dart';
 import 'beastie.dart';
-import 'beastie_figure.dart';
 import 'head_screen.dart';
 import 'kids_app.dart';
 import 'kids_draw.dart';
@@ -373,8 +372,7 @@ class _PageCard extends StatelessWidget {
                       child: SizedBox(
                         width: 58,
                         height: 58,
-                        child: CornerBeastie(
-                            beastie: beastie, feeling: note.feeling, scribbles: note.scribbles, still: true),
+                        child: NoteCorner(beastie: beastie, note: note, still: true),
                       ),
                     ),
                   ),
@@ -448,7 +446,7 @@ class _PageView extends StatelessWidget {
                     Positioned.fill(
                       child: SwipeAwayCorner(
                         key: const ValueKey('page-beastie'),
-                        child: CornerBeastie(beastie: b, feeling: note.feeling, scribbles: note.scribbles),
+                        child: NoteCorner(beastie: b, note: note),
                       ),
                     ),
                 ]),

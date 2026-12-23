@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Every line Inner Beasties says, for its generated voice: read from the
-places the words live in lib/kids (each exercise's `_words`, the becoming
-and stepping-out words, the grown-up line, the chooser), with a feeling's
+places the words live in lib/kids (each exercise's `_words`, the grown-up
+line, the chooser), with a feeling's
 name filled in for each of the eight feelings, and a worry as "your worry
 monster" (a name the child gives can't be recorded ahead: the worry screen
 says that version instead). Writes assets/kids/voice/lines.json (each line
@@ -28,10 +28,9 @@ SOURCES = [
     ('worry_screen.dart', 'String get _words =>'),
     ('head_screen.dart', 'String get _words =>'),
     ('balloon_screen.dart', 'String _words(bool inward, int breath) =>'),
-    ('kids_ritual.dart', 'String get becomeWords {'),
-    ('kids_ritual.dart', 'String? get stepOutWords {'),
     ('kids_widgets.dart', 'String? grownUpWords('),
     ('choose_beastie.dart', "words: chosen == null"),
+    ('kids_app.dart', "pickWords: '"),
     ('calm_screen.dart', 'String get _words =>'),
     ('break_screen.dart', 'String get _words =>'),
     ('glow_screen.dart', 'static const parts ='),
@@ -55,7 +54,7 @@ def block(text, start):
     ends = [e for e in (text.find('\n      };', i), text.find('\n  }\n', i), text.find('\n        return KidsStage', i),
                         text.find('\n  ];', i)) if e > 0]
     j = min(ends) if ends else len(text)
-    if start.startswith(('words:', "_tell = '")):
+    if start.startswith(('words:', "_tell = '", 'pickWords:')):
         j = text.index('\n', i)
     return text[i:j]
 

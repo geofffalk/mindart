@@ -3,19 +3,21 @@
 // for them), the feeling asked only once, then drawing it.
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindart_flutter/kids/kids_voice.dart';
 import 'package:mindart_flutter/config/flavor.dart';
 import 'package:mindart_flutter/kids/beastie.dart';
 import 'package:mindart_flutter/kids/checkin_screen.dart';
-import 'package:mindart_flutter/kids/choose_beastie.dart';
+import 'package:mindart_flutter/kids/body_marks.dart';
+import 'package:mindart_flutter/kids/feeling_beastie.dart';
+import 'package:mindart_flutter/kids/kids_draw.dart';
 import 'package:mindart_flutter/kids/kids_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fonts.dart';
 
-Widget _checkIn(Beastie b) => CheckInScreen(beastie: b);
 
 void main() {
   // every line said has its spoken clip (tool/kids_lines.py lists them)
@@ -39,78 +41,104 @@ void main() {
     expect(Flavor.isKids, isFalse);
   });
 
-  testWidgets('feeling, face, empty canvas, scribble, feel now', (tester) async {
+  testWidgets('feeling first, a beastie arrives to be it, coloured on the child body, then drawn and held up', (tester) async {
     Flavor.debugOverride = AppFlavor.kids;
     SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(1080, 2220);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
     const grit = Beastie('grit', 'Grit', Color(0xFF2E2B3A), Size(800, 1040));
-    await tester.pumpWidget(const MaterialApp(home: ChooseBeastie(title: 'Beastie check-in', cast: const [grit], exercise: _checkIn)));
+    const sly = Beastie('sly', 'Sly', Color(0xFF3F8C7A), Size(800, 1040), mouth: Offset(400, 300));
+    final img = (await tester.runAsync(() async {
+      final rec = ui.PictureRecorder();
+      Canvas(rec).drawRect(const Rect.fromLTWH(0, 0, 60, 40), Paint()..color = const Color(0xFF8FD3A7));
+      return rec.endRecording().toImage(60, 40);
+    }))!;
+    await tester.pumpWidget(MaterialApp(home: CheckInScreen(cast: const [grit, sly], draw: (_) async => img)));
     await tester.pump();
-    // the child becomes the beastie first: a finger held on the print
-    const ask = 'Who are you today? Swipe, then hold the fingerprint.';
-    expect(find.text(ask), findsOneWidget);
-    Future<void> pump(int tenths, [Set<String>? seen]) async {
+    await settleFonts(tester);
+    Future<void> pump(int tenths) async {
       for (var i = 0; i < tenths; i++) {
         await tester.pump(const Duration(milliseconds: 100));
-        seen?.addAll([for (final t in tester.widgetList<Text>(find.byType(Text))) t.data ?? t.textSpan?.toPlainText() ?? '']);
       }
     }
 
-    // untouched, it waits
-    await pump(150);
-    expect(find.text(ask), findsOneWidget);
-    // lifted early it only pauses: no failing, no starting over
-    final print = tester.getCenter(find.byKey(const ValueKey('become-print')));
-    final first = await tester.startGesture(print);
-    await pump(30);
-    await first.up();
-    await pump(60);
-    expect(find.text('Put your finger back to carry on.'), findsOneWidget);
-    final seen = <String>{};
-    final second = await tester.startGesture(print);
-    await pump(100, seen);
-    await second.up();
-    await pump(12, seen);
-    expect(seen, containsAll(['Breathe in together…', 'And out…', 'Now you are your beastie.']));
-    // then, by itself, it asks the child about themselves
+    // no becoming: straight to the feeling, asked of the child; no beastie yet
     expect(find.text('How are you feeling right now?'), findsOneWidget);
+    expect(find.byType(FeelingBeastie), findsNothing);
     expect(find.textContaining('Grit'), findsNothing, reason: 'beasties have no names');
-    // the feelings are words only: no pen or colour is offered yet
     expect(find.bySemanticsLabel('Pen'), findsNothing);
-
-    // picked: the face changes and it goes straight on to scribbling (no Next)
     await tester.tap(find.text('worried'));
-    for (var i = 0; i < 8; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    // a moment to notice the feeling, then the pens come by themselves
-    expect(find.text('You feel worried.'), findsOneWidget);
-    for (var i = 0; i < 25; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    expect(find.text('Next'), findsNothing);
-    expect(find.textContaining('Scribble there, or anywhere'), findsOneWidget);
-    // eight pens; one is already in hand (the last one chosen, else any), so
-    // the first scribble always works; the canvas itself starts empty
+    await pump(8);
+    // a beastie arrives to be the feeling, wearing it
+    expect(find.text('Here is your worried feeling.'), findsOneWidget);
+    final arrived = tester.widget<FeelingBeastie>(find.byType(FeelingBeastie));
+    expect(arrived.feeling, Feeling.worried);
+    // it can be swapped for another (none belongs to a feeling)
+    await tester.tap(find.byKey(const ValueKey('swap-beastie')));
+    await tester.pump();
+    expect(tester.widget<FeelingBeastie>(find.byType(FeelingBeastie)).beastie, isNot(arrived.beastie));
+    await pump(28);
+    // colouring on the child's own body
+    expect(find.text('Where do you feel it in your body? Colour there.'), findsOneWidget);
     expect(find.bySemanticsLabel('Pen'), findsNWidgets(8));
     GestureDetector rubOut() => tester.widget<GestureDetector>(find.byKey(const ValueKey('rub-out')));
     expect(rubOut().onTap, isNull, reason: 'nothing placed for the child');
-
-    final figure = tester.getCenter(find.byType(CustomPaint).first);
-    await tester.dragFrom(figure, const Offset(40, 30));
+    List<BodyMark> marks() => tester.widget<BodyMapCanvas>(find.byType(BodyMapCanvas)).marks;
+    final body = tester.getRect(find.byType(BodyMapCanvas));
+    // a felt-tip line
+    await tester.dragFrom(body.center, const Offset(30, 20));
     await tester.pump();
-    expect(rubOut().onTap, isNotNull, reason: 'a scribble to rub out');
-
+    expect(marks().single.kind, MarkKind.line);
+    // a finger resting still: a stain that grows stronger
+    final rest = await tester.startGesture(body.center + const Offset(0, -60));
+    await pump(10);
+    final small = marks().last.radius;
+    await pump(15);
+    expect(marks().last.kind, MarkKind.stain);
+    expect(marks().last.radius, greaterThan(small));
+    await rest.up();
+    // everywhere, and not in my body
+    await tester.tap(find.byKey(const ValueKey('everywhere')));
+    await tester.tap(find.byKey(const ValueKey('not-in-body')));
+    await tester.pump();
+    expect(marks().map((m) => m.kind).toList(), [MarkKind.line, MarkKind.stain, MarkKind.everywhere, MarkKind.outside]);
+    expect(rubOut().onTap, isNotNull);
+    await tester.tap(find.byKey(const ValueKey('rub-out')));
+    await tester.pump();
+    expect(marks().length, 3);
     // a new pen chosen is remembered for next time
     await tester.tap(find.bySemanticsLabel('Pen').at(3));
     await tester.pump(const Duration(milliseconds: 400));
     expect((await SharedPreferences.getInstance()).getInt('kids_pen'), kidsPens[3].toARGB32());
-
-    // the feeling was asked once, and drawing it is the next step (no
-    // "want to draw it?")
-    expect(find.text('Draw it'), findsOneWidget);
-    expect(find.textContaining('Want to draw'), findsNothing);
-    expect(find.textContaining('Grit'), findsNothing);
+    // drawn: the beastie holds it up (no feeding), kept
+    await tester.tap(find.text('Draw it'));
+    await pump(10);
+    expect(find.byKey(const ValueKey('held-drawing')), findsOneWidget);
+    expect(find.text('Kept safe in My book.'), findsOneWidget);
+    await pump(60);
+    // worried isn't one of the tender feelings: no grown-up line
+    expect(find.text('Back home'), findsOneWidget);
+    expect(find.textContaining('Feed'), findsNothing);
     await tester.pumpWidget(const SizedBox());
     await settleFonts(tester);
+  });
+
+  test('a page note keeps the body marks; an old one (scribbles on the beastie) still reads', () async {
+    SharedPreferences.setMockInitialValues({
+      'kids_page_notes': jsonEncode({
+        '1': {'beastie': 'grit', 'feeling': 'sad', 'scribbles': [[4294901760, 10, 20, 30, 40]]},
+      }),
+    });
+    await KidsPageNote.save(2, KidsPageNote('sly', Feeling.happy, const [], [
+      BodyMark(MarkKind.stain, const Color(0xFF00FF00), [const Offset(300, 400)], 50),
+      BodyMark(MarkKind.everywhere, const Color(0xFF0000FF)),
+    ]));
+    final notes = await KidsPageNote.load();
+    expect(notes[1]!.scribbles.single.points, [const Offset(10, 20), const Offset(30, 40)]);
+    expect(notes[1]!.body, isEmpty);
+    expect(notes[2]!.body.map((m) => m.kind), [MarkKind.stain, MarkKind.everywhere]);
+    expect(notes[2]!.body.first.radius, 50);
+    expect(notes[2]!.body.first.points.single, const Offset(300, 400));
   });
 }

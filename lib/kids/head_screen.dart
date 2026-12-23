@@ -12,7 +12,8 @@ import 'beastie.dart';
 import 'beastie_figure.dart';
 import 'kids_app.dart';
 import 'kids_draw.dart';
-import 'kids_ritual.dart';
+import 'feeling_beastie.dart' show lookAlike;
+import 'kids_touch.dart';
 import 'kids_widgets.dart';
 import 'my_book_screen.dart';
 
@@ -683,7 +684,3 @@ class HeadOutline extends StatelessWidget {
         );
       });
 }
-
-/// A beastie that would look like a famous film's character for [feeling]
-/// (user, IP care): the spiky orange one is never the worried one by itself.
-bool lookAlike(Beastie b, Feeling feeling) => b.id == 'spiky' && feeling == Feeling.worried;

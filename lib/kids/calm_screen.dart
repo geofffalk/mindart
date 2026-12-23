@@ -4,27 +4,24 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
-import 'beastie.dart';
-import 'beastie_figure.dart';
 import 'kids_draw.dart';
-import 'kids_ritual.dart';
+import 'child_body.dart';
 import 'kids_widgets.dart';
 import 'my_book_screen.dart';
 
-/// Exercise 8, Calm place. The child (as their beastie) thinks of a place
+/// Exercise 8, Calm place. The child thinks of a place
 /// where they feel calm and cosy, real or made up, and draws it; then they
 /// go into it and settle there, noticing what they can see, hear and feel
 /// under their feet. Kept in My book: the break button (I need a break)
 /// takes them back to it. The beastie's face stays its own (no feeling is
 /// shown for the child), and nothing about the place is suggested.
 class CalmPlaceScreen extends StatefulWidget {
-  final Beastie beastie;
 
   /// Tests: the drawing step (else the drawing screen).
   @visibleForTesting
   final Future<ui.Image?> Function(BuildContext context)? draw;
 
-  const CalmPlaceScreen({super.key, required this.beastie, this.draw});
+  const CalmPlaceScreen({super.key, this.draw});
 
   static const title = 'Calm place';
   /// The id its drawings are kept under in My book.
@@ -41,9 +38,6 @@ class _CalmPlaceScreenState extends State<CalmPlaceScreen> with TickerProviderSt
   final int _session = DateTime.now().millisecondsSinceEpoch;
   ui.Image? _drawing;
 
-  late final KidsRitual _ritual = KidsRitual(this, pauser: pauser, onSteppedOut: () {
-    if (mounted && _drawing != null) openMyBookWith(context, _session);
-  });
 
   /// Slow breaths throughout (the tummy rising and falling).
   late final AnimationController _breath = AnimationController(vsync: this, duration: const Duration(seconds: 8))
@@ -83,7 +77,6 @@ class _CalmPlaceScreenState extends State<CalmPlaceScreen> with TickerProviderSt
 
   @override
   void dispose() {
-    _ritual.dispose();
     _breath.dispose();
     _walk.dispose();
     super.dispose();
@@ -92,17 +85,15 @@ class _CalmPlaceScreenState extends State<CalmPlaceScreen> with TickerProviderSt
   Future<void> _draw() async {
     final img = await (widget.draw?.call(context) ?? drawForExercise(
       context,
-      beastie: widget.beastie,
       exerciseId: CalmPlaceScreen.exerciseId,
       exerciseTitle: CalmPlaceScreen.title,
       session: _session,
       drawingName: 'My calm place',
-      corner: CornerBeastie(beastie: widget.beastie),
+      corner: const ChildBodyFigure(alignment: Alignment.topRight),
     ));
     if (!mounted) return;
     if (img == null) {
       setState(() => _step = _Step.done);
-      _ritual.finish();
       return;
     }
     // in the place: the child puts themselves where they'd be (user)
@@ -131,7 +122,8 @@ class _CalmPlaceScreenState extends State<CalmPlaceScreen> with TickerProviderSt
     for (final next in [..._notice.keys, _Step.done]) {
       _after(at, () {
         setState(() => _step = next);
-        if (next == _Step.done) _ritual.finish(after: const Duration(milliseconds: 3500));
+        // kept: on into My book by itself, a moment after the last words
+        if (next == _Step.done && widget.draw == null) after(const Duration(milliseconds: 3500), () => openMyBookWith(context, _session));
       });
       at += _notice[next] ?? Duration.zero;
     }
@@ -153,26 +145,24 @@ class _CalmPlaceScreenState extends State<CalmPlaceScreen> with TickerProviderSt
         _Step.body => 'How does your body feel here? Where do you feel it most?',
         // (a cue word: the way back to it later)
         _Step.word => 'Pick a special word for this place. Say it in your head.',
-        _Step.done => _ritual.stepOutWords ??
-            (_drawing == null ? "That's OK. You can come back any time." : 'Your calm place is in My book. Come back any time.'),
+        _Step.done => (_drawing == null ? "That's OK. You can come back any time." : 'Your calm place is in My book. Come back any time.'),
       };
 
   double get _belly => 0.5 - 0.5 * math.cos(_breath.value * 2 * math.pi);
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-        animation: Listenable.merge([_ritual.changes, _breath, _walk]),
+        animation: Listenable.merge([_breath, _walk]),
         builder: (context, _) => KidsStage(
-          wiggle: _ritual.wiggle,
           title: CalmPlaceScreen.title,
           pauser: _step == _Step.done ? null : pauser,
           words: _words,
-          controlsKey: _step == _Step.done ? 'done ${_ritual.steppedOut}' : _step,
+          controlsKey: _step,
           stage: _drawing == null ? _alone() : _inThePlace(_drawing!),
           controls: switch (_step) {
             _Step.draw => KidsButton(label: 'Draw it', onTap: _draw),
             _Step.place => Align(alignment: Alignment.bottomCenter, child: KidsButton(label: 'Here!', onTap: _settled)),
-            _Step.done when _ritual.steppedOut && _drawing == null => Align(
+            _Step.done when _drawing == null || widget.draw != null => Align(
                 alignment: Alignment.bottomCenter,
                 child: KidsButton(label: 'Back home', onTap: () => Navigator.of(context).pop()),
               ),
@@ -181,11 +171,11 @@ class _CalmPlaceScreenState extends State<CalmPlaceScreen> with TickerProviderSt
         ),
       );
 
-  /// Before the place is drawn: the beastie breathing slowly.
+  /// Before the place is drawn: the child's body, breathing slowly.
   Widget _alone() => FractionallySizedBox(
         heightFactor: 0.9,
         alignment: Alignment.bottomCenter,
-        child: BeastieFigure(beastie: widget.beastie, belly: _step == _Step.done ? 0 : _belly * 0.5),
+        child: ChildBodyFigure(pose: {'tummyOut': _step == _Step.done ? 0 : _belly * 0.3}),
       );
 
   /// In the place: the drawing filling the stage, and the beastie where the
@@ -193,10 +183,9 @@ class _CalmPlaceScreenState extends State<CalmPlaceScreen> with TickerProviderSt
   /// dragged, to size), arriving from the near edge the first time.
   Widget _inThePlace(ui.Image drawing) => LayoutBuilder(builder: (context, box) {
         final size = box.biggest;
-        final b = widget.beastie;
         final w = Curves.easeOutBack.transform(_walk.value);
         final h = size.height * _tall;
-        final bw = h * b.size.width / b.size.height;
+        final bw = h * ChildBody.size.width / ChildBody.size.height;
         // from the left edge to where it is, the first time
         final feet = Offset.lerp(Offset(-bw, size.height * 0.92), Offset(_spot.dx * size.width, _spot.dy * size.height), w)!;
         final rect = Rect.fromLTWH(feet.dx - bw / 2, feet.dy - h, bw, h);
@@ -235,10 +224,10 @@ class _CalmPlaceScreenState extends State<CalmPlaceScreen> with TickerProviderSt
             ),
             Positioned.fromRect(
               rect: rect,
-              child: BeastieFigure(
-                key: const ValueKey('calm-beastie'),
-                beastie: b,
-                belly: _step == _Step.done ? 0 : _belly * 0.5,
+              // the child themselves, in their place (no beastie: it's them)
+              child: ChildBodyFigure(
+                key: const ValueKey('calm-me'),
+                pose: {'tummyOut': _step == _Step.done ? 0 : _belly * 0.3},
               ),
             ),
             // the size handle on its top corner (pinching is hard for small hands)
