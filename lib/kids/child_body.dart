@@ -20,7 +20,7 @@ class ChildBody {
   ChildBody._();
 
   static const parts = ['feet', 'legs', 'tummy', 'chest', 'shoulders', 'arms', 'hands', 'face', 'head'];
-  static const poses = ['shouldersUp', 'fists', 'tummyTight', 'toesCurled', 'tummyOut', 'branches'];
+  static const poses = ['shouldersUp', 'shouldersDown', 'fists', 'handsOpen', 'tummyTight', 'toesCurled', 'tummyOut', 'branches'];
   static const size = Size(600, 1000);
 
   /// The warm light the body exercises use (one colour for every part: no
@@ -258,6 +258,7 @@ class ChildBodyPainter extends CustomPainter {
     }
     paintBodyMarks(canvas, body, marks);
     if (scrunch > 0.01) _face(canvas);
+    _fists(canvas, pose['fists'] ?? 0);
     // the line
     canvas.drawPath(
         body,
@@ -267,6 +268,30 @@ class ChildBodyPainter extends CustomPainter {
           ..strokeJoin = StrokeJoin.round
           ..color = KidsColours.soft);
     canvas.restore();
+  }
+
+  /// Inside closed fists: the thumb across, the fingers' crease (both hands),
+  /// coming in as they close.
+  void _fists(Canvas canvas, double closed) {
+    final a = ((closed - 0.35) / 0.4).clamp(0.0, 1.0);
+    if (a <= 0) return;
+    final ink = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 5
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..color = KidsColours.soft.withValues(alpha: a);
+    const cx = 300.0;
+    for (final line in childBodyFistLines) {
+      for (final side in [1.0, -1.0]) {
+        final path = Path();
+        for (final (i, (x, y)) in line.indexed) {
+          final px = cx + side * (x - cx);
+          i == 0 ? path.moveTo(px, y) : path.lineTo(px, y);
+        }
+        canvas.drawPath(path, ink);
+      }
+    }
   }
 
   /// A scrunched face: eyes squeezed shut (chevrons), the mouth pulled into

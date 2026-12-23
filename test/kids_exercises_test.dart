@@ -821,7 +821,21 @@ void main() {
     expect(ChildBody.at('shoulder', up).dy, lessThan(ChildBody.at('shoulder', relaxed).dy - 25));
     expect(ChildBody.at('shoulder', up, left: true).dy, lessThan(ChildBody.at('shoulder', relaxed, left: true).dy - 25));
     final fist = ChildBody.part('hands', ChildBody.points({'fists': 1})).getBounds();
-    expect(fist.height, lessThan(ChildBody.part('hands', relaxed).getBounds().height * 0.85));
+    // shown at the demo's half strength, still plainly a fist: much shorter, rounder
+    final demo = ChildBody.part('hands', ChildBody.points({'fists': 0.9})).getBounds();
+    final open = ChildBody.part('hands', relaxed).getBounds();
+    expect(fist.height, lessThan(open.height * 0.7));
+    expect(demo.height / demo.width, lessThan(open.height / open.width * 0.8), reason: 'rounder');
+    // the shoulders clearly up at the demo (the neck shorter); let go, they drop
+    final shown = ChildBody.points({'shouldersUp': 0.75});
+    expect(ChildBody.at('shoulderTop', relaxed).dy - ChildBody.at('shoulderTop', shown).dy, greaterThan(40));
+    expect(ChildBody.at('shoulderTop', ChildBody.points({'shouldersDown': 1})).dy, greaterThan(ChildBody.at('shoulderTop', relaxed).dy + 8));
+    // the hands open wide on letting go; the tummy pulls in; the toes curl up
+    expect(ChildBody.part('hands', ChildBody.points({'handsOpen': 1})).getBounds().width, greaterThan(open.width + 10));
+    expect(ChildBody.part('tummy', ChildBody.points({'tummyTight': 0.7})).getBounds().width,
+        lessThan(ChildBody.part('tummy', relaxed).getBounds().width - 10));
+    expect(ChildBody.part('feet', ChildBody.points({'toesCurled': 0.8})).getBounds().bottom,
+        lessThan(ChildBody.part('feet', relaxed).getBounds().bottom - 12));
     final full = ChildBody.part('tummy', ChildBody.points({'tummyOut': 1})).getBounds();
     expect(full.width, greaterThan(ChildBody.part('tummy', relaxed).getBounds().width + 20));
   });

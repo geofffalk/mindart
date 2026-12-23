@@ -132,38 +132,74 @@ def move(p, names, dy, dx=0.0):
 
 
 def shoulders_up():
-    """Shoulders right up towards the ears; the arms ride up with them."""
+    """Shoulders right up to the ears: the neck looks much shorter, the
+    shoulders round up, the arms ride up with them. (Strong enough that the
+    half-strength demonstration reads without the highlight.)"""
     p = base()
-    move(p, ['neckLow'], -12, -2)
-    move(p, ['trap'], -30, -4)
-    move(p, ['shoulderTop'], -40, -4)
-    move(p, ['shoulder'], -38, -2)
-    move(p, ARM, -34)  # (the whole arm and hand, outside and in)
-    move(p, ['armpit'], -26)
-    move(p, ['ribs'], -8)
+    move(p, ['neckLow'], -26, -3)
+    move(p, ['trap'], -50, -6)
+    move(p, ['shoulderTop'], -58, -8)
+    move(p, ['shoulder'], -54, -4)
+    move(p, ARM, -50)  # (the whole arm and hand, outside and in)
+    move(p, ['armpit'], -40, -2)
+    move(p, ['ribs'], -14)
+    move(p, ['chestLow'], -4)
     return p
 
 
-def fists():
-    """Hands squeezed into fists: the fingers curl into a ball, the thumb
-    folds over them."""
+def shoulders_down():
+    """Let go: the shoulders drop a little lower than at rest, the neck long."""
     p = base()
-    fist = {
-        'handOut': (178, 540), 'fingerOut': (181, 566), 'fingerTip': (171, 586),
-        'fingerIn': (156, 590), 'knuckleIn': (150, 580), 'thumbTip': (144, 578),
-        'thumbOut': (137, 562), 'thumbBase': (138, 542),
-    }
-    for n, xy in fist.items():
+    move(p, ['neckLow'], 6)
+    move(p, ['trap'], 10, 2)
+    move(p, ['shoulderTop'], 12, 2)
+    move(p, ['shoulder'], 12, 2)
+    move(p, ARM, 10)
+    move(p, ['armpit'], 8)
+    return p
+
+
+# A fist: the fingers curled into a small round ball, the thumb across them
+# (the hand much shorter and rounder than the open mitten).
+FIST = {
+    'wristOut': (168, 514), 'handOut': (179, 530), 'fingerOut': (184, 550), 'fingerTip': (178, 568),
+    'fingerIn': (164, 576), 'knuckleIn': (152, 573), 'thumbTip': (145, 566), 'thumbOut': (140, 552),
+    'thumbBase': (139, 535), 'wristIn': (141, 516),
+}
+# Inside the fist (drawn over it while it's closed): the thumb across the
+# front, and the creases of the curled fingers. Right hand; the left mirrors.
+FIST_LINES = [
+    [(146, 562), (152, 557), (162, 555), (172, 557)],   # the thumb across the front
+    [(160, 568), (167, 570), (174, 567)],               # the curled fingers' crease
+]
+
+
+def fists():
+    """Hands squeezed into fists."""
+    p = base()
+    for n, xy in FIST.items():
         p[n] = np.array(xy, float)
     return p
 
 
-def tummy_tight():
-    """Tummy pulled in tight, like a drum."""
+def hands_open():
+    """Let go: the hands open wide, fingers longer and spread, thumb out."""
     p = base()
-    move(p, ['chestLow'], 0, -4)
-    move(p, ['belly'], 0, -9)
-    move(p, ['waist'], 0, -6)
+    for n, (x, y) in {'handOut': (186, 550), 'fingerOut': (194, 590), 'fingerTip': (178, 622),
+                      'fingerIn': (154, 614), 'knuckleIn': (147, 580), 'thumbTip': (116, 600),
+                      'thumbOut': (110, 574), 'thumbBase': (127, 544)}.items():
+        p[n] = np.array((x, y), float)
+    return p
+
+
+def tummy_tight():
+    """Tummy pulled in tight, like a drum: a clear waist."""
+    p = base()
+    move(p, ['ribs'], 0, -2)
+    move(p, ['chestLow'], 0, -9)
+    move(p, ['belly'], 0, -17)
+    move(p, ['waist'], 0, -12)
+    move(p, ['hip'], 0, -3)
     return p
 
 
@@ -179,12 +215,12 @@ def tummy_out():
 
 
 def toes_curled():
-    """Toes squished down into the mud: the front of the foot pulls back."""
+    """Toes squished down into the mud: they curl under, so from the front the
+    toe edge rises and bunches into knuckles, and the foot is shorter."""
     p = base()
-    # the toes tuck under: the toe edge rises and pulls in, the bumps flatten
-    for n, (x, y) in {'toe5': (94, 944), 'dip4': (89, 950), 'toe4': (85, 954), 'dip3': (79, 955),
-                      'toe3': (74, 959), 'dip2': (67, 959), 'toe2': (62, 962), 'dip1': (55, 961),
-                      'toe1': (46, 964), 'footOut': (88, 918)}.items():
+    for n, (x, y) in {'footOut': (86, 914), 'toe5': (90, 936), 'dip4': (86, 941), 'toe4': (82, 944),
+                      'dip3': (77, 944), 'toe3': (72, 947), 'dip2': (66, 946), 'toe2': (60, 948),
+                      'dip1': (54, 947), 'toe1': (45, 950), 'footIn': (37, 942)}.items():
         p[n] = np.array((x, y), float)
     return p
 
@@ -208,7 +244,9 @@ def branches():
 POSES = {
     'relaxed': base,
     'shouldersUp': shoulders_up,
+    'shouldersDown': shoulders_down,
     'fists': fists,
+    'handsOpen': hands_open,
     'tummyTight': tummy_tight,
     'toesCurled': toes_curled,
     'tummyOut': tummy_out,
@@ -326,8 +364,13 @@ def write_dart(path):
           '/// (childBodyPoints - i) % childBodyPoints.',
           'const childBodyAnchors = <String, int>{']
     L.append('  ' + ', '.join(f"'{k}': {at(k)}" for k in NAMES) + ',')
+    L += ['};', '', '/// Inside a closed fist (right hand; the left is mirrored about x = %d):' % CX,
+          '/// the thumb across and the finger creases, drawn while it is closed.',
+          'const childBodyFistLines = <List<(double, double)>>[']
+    for line in FIST_LINES:
+        L.append('  [' + ', '.join(f'({CX + x:.1f}, {y:.1f})' for x, y in line) + '],')
     f = FACE
-    L += ['};', '', '/// The face (only drawn when it scrunches), in body pixels.',
+    L += ['];', '', '/// The face (only drawn when it scrunches), in body pixels.',
           f'const childBodyFace = (centre: ({f["centre"][0]:.1f}, {f["centre"][1]:.1f}), rx: {f["rx"]:.1f}, ry: {f["ry"]:.1f}, '
           f'eyes: [({f["eyes"][0][0]:.1f}, {f["eyes"][0][1]:.1f}), ({f["eyes"][1][0]:.1f}, {f["eyes"][1][1]:.1f})], '
           f'mouth: ({f["mouth"][0]:.1f}, {f["mouth"][1]:.1f}), eyeWidth: {f["eyeW"]:.1f}, mouthWidth: {f["mouthW"]:.1f});']
@@ -335,56 +378,51 @@ def write_dart(path):
         fh.write('\n'.join(L) + '\n')
 
 
+def blend(weights):
+    """The outline with poses mixed in, as the app does it."""
+    base_pts = np.array(outline('relaxed'))
+    out = base_pts.copy()
+    for name, w in weights.items():
+        out += w * (np.array(outline(name)) - base_pts)
+    return [tuple(p) for p in out]
+
+
 def check(folder):
-    """Side by side: relaxed, shoulders up, fists, feet lit, and the rest."""
-    from PIL import Image, ImageChops, ImageDraw, ImageFilter
+    """Each tensing, side by side and close up: relaxed | shown at the
+    half-strength demonstration (as Squeeze and flop shows it) | let go."""
+    from PIL import Image, ImageDraw
     S = 3
-    tiles = [('relaxed', 'relaxed', None), ('shoulders up', 'shouldersUp', 'shoulders'),
-             ('fists', 'fists', 'hands'), ('feet lit', 'relaxed', 'feet'),
-             ('toes curled', 'toesCurled', 'feet'), ('tummy tight', 'tummyTight', 'tummy'),
-             ('tummy out', 'tummyOut', 'tummy'), ('arms up (tree)', 'branches', 'arms'),
-             ('chest', 'relaxed', 'chest'), ('head', 'relaxed', 'head'), ('legs', 'relaxed', 'legs'),
-             ('face scrunch', 'relaxed', 'face')]
-    tw, th = 300, 520
-    cols = 6
-    sheet = Image.new('RGB', (tw * cols, th * math.ceil(len(tiles) / cols)), (226, 236, 248))
+    rows = [
+        # (label, part, crop box (body px), tensed weights, released weights)
+        ('hands', 'hands', (380, 470, 520, 640), {'fists': 0.9}, {'handsOpen': 0.7}),
+        ('shoulders', 'shoulders', (150, 120, 450, 360), {'shouldersUp': 0.75}, {'shouldersDown': 0.8}),
+        ('tummy', 'tummy', (180, 320, 420, 520), {'tummyTight': 0.7}, {'tummyOut': 0.25}),
+        ('toes', 'feet', (320, 860, 420, 990), {'toesCurled': 0.8}, {}),
+    ]
+    cw, ch = 240, 240
+    sheet = Image.new('RGB', (cw * 3 + 140, ch * len(rows)), (226, 236, 248))
     pr = parts()
-    for k, (label, pose, part) in enumerate(tiles):
-        pts = outline(pose)
-        sc = tw / W * S
-        tile = Image.new('RGB', (tw * S, th * S), (226, 236, 248))
-        poly = [(x * sc, y * sc) for x, y in pts]
-        ImageDraw.Draw(tile).polygon(poly, fill=(255, 255, 255))
-        if part:
-            mask = Image.new('L', tile.size, 0)
-            md = ImageDraw.Draw(mask)
-            if part == 'face':
-                c = FACE['centre']
-                md.ellipse([(c[0] - FACE['rx']) * sc, (c[1] - FACE['ry']) * sc,
-                            (c[0] + FACE['rx']) * sc, (c[1] + FACE['ry']) * sc], fill=255)
-            else:
-                for ring in pr[part]:
-                    md.polygon([(pts[i][0] * sc, pts[i][1] * sc) for i in ring], fill=255)
-            mask = mask.filter(ImageFilter.GaussianBlur(5 * S))
-            body = Image.new('L', tile.size, 0)
-            ImageDraw.Draw(body).polygon(poly, fill=255)
-            mask = ImageChops.multiply(mask, body).point(lambda v: int(v * 0.8))
-            tile.paste(Image.new('RGB', tile.size, (240, 168, 64)), (0, 0), mask)
-        d = ImageDraw.Draw(tile)
-        d.line(poly + [poly[0]], fill=(120, 106, 160), width=2 * S, joint='curve')
-        if part == 'face':
-            ink = (90, 76, 120)
-            for ex, ey in FACE['eyes']:
-                w = FACE['eyeW']
-                sgn = -1 if ex < CX else 1
-                d.line([((ex - sgn * w / 2) * sc, (ey - 7) * sc), ((ex + sgn * w / 2) * sc, ey * sc),
-                        ((ex - sgn * w / 2) * sc, (ey + 7) * sc)], fill=ink, width=2 * S, joint='curve')
-            mx, my = FACE['mouth']
-            d.line([((mx - FACE['mouthW'] / 2) * sc, my * sc), ((mx + FACE['mouthW'] / 2) * sc, my * sc)],
-                   fill=ink, width=2 * S)
-        tile = tile.resize((tw, th), Image.LANCZOS)
-        ImageDraw.Draw(tile).text((8, th - 18), label, fill=(40, 30, 60))
-        sheet.paste(tile, ((k % cols) * tw, (k // cols) * th))
+    for r, (label, part, (x0, y0, x1, y1), tense, release) in enumerate(rows):
+        ImageDraw.Draw(sheet).text((10, r * ch + ch // 2), label, fill=(40, 30, 60))
+        for c, (title, weights) in enumerate([('relaxed', {}), ('tensed (demo)', tense), ('let go', release)]):
+            pts = blend(weights)
+            k = min(cw / (x1 - x0), ch / (y1 - y0)) * S
+            img = Image.new('RGB', (cw * S, ch * S), (226, 236, 248))
+            d = ImageDraw.Draw(img)
+            tr = lambda q: ((q[0] - x0) * k, (q[1] - y0) * k)
+            poly = [tr(q) for q in pts]
+            d.polygon(poly, fill=(255, 255, 255))
+            for ring in pr[part]:
+                d.polygon([tr(pts[i]) for i in ring], fill=(250, 214, 160))
+            d.line(poly + [poly[0]], fill=(120, 106, 160), width=2 * S, joint='curve')
+            if weights.get('fists', 0) > 0.3:
+                for line in FIST_LINES:
+                    for side in (1, -1):
+                        q = [tr((CX + side * x, y)) for x, y in line]
+                        d.line(q, fill=(120, 106, 160), width=2 * S, joint='curve')
+            img = img.resize((cw, ch), Image.LANCZOS)
+            ImageDraw.Draw(img).text((6, 4), title, fill=(40, 30, 60))
+            sheet.paste(img, (140 + c * cw, r * ch))
     os.makedirs(folder, exist_ok=True)
     path = os.path.join(folder, 'child_outline_check.png')
     sheet.save(path)

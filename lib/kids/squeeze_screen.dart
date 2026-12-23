@@ -36,7 +36,7 @@ class SqueezeScreen extends StatefulWidget {
       notice: 'Notice how different they feel.',
     ),
     (
-      part: 'shoulders', pose: 'shouldersUp', show: 0.65,
+      part: 'shoulders', pose: 'shouldersUp', show: 0.75,
       squeeze: 'Be a turtle: pull your shoulders up towards your ears.',
       letGo: 'And pop back out. Let your shoulders sink down.',
       notice: 'Notice how your shoulders feel now.',
@@ -135,6 +135,9 @@ class _SqueezeScreenState extends State<SqueezeScreen> with TickerProviderStateM
     };
   }
 
+  /// How each tensing is let go of, shown: the opposite shape.
+  static const _release = {'fists': 'handsOpen', 'shouldersUp': 'shouldersDown', 'tummyTight': 'tummyOut'};
+
   bool get _going => _phase.index >= _Phase.squeeze.index && _phase != _Phase.done;
 
   @override
@@ -160,7 +163,12 @@ class _SqueezeScreenState extends State<SqueezeScreen> with TickerProviderStateM
             controlsKey: _phase == _Phase.done ? 'done' : 'squeeze',
             stage: ChildBodyFigure(
               key: const ValueKey('squeeze-body'),
-              pose: p.pose == 'scrunch' || !_going ? const {} : {p.pose: w},
+              pose: {
+                if (p.pose != 'scrunch' && _going) p.pose: w,
+                // let go: the part goes the other way a little (hands open
+                // wide, shoulders drop low), then settles
+                if (letting && _release[p.pose] != null) _release[p.pose]!: 0.8 * math.sin(math.pi * 0.75 * spread),
+              },
               scrunch: p.pose == 'scrunch' && _going ? w.clamp(0.0, 1.0) : 0,
               lit: light == null ? const {} : {p.part: light},
             ),
