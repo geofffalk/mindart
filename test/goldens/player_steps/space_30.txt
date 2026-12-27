@@ -1,4 +1,4 @@
-Envision - Rehearsal
+Rehearsal
 > 1 breathing
   words: Take a deep breath. | Step 1 of 14
   shows: MistOrb,BreathingSphere,SpaceBackdrop,StepProgressBar,FadeTransition,_BreathingCircle

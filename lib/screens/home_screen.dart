@@ -456,57 +456,21 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   /// Inner Lands' Meditate screen: the logo and title, then every
-  /// meditation under its group's heading, all in one scrolling list (in
-  /// landscape, the title on the left and the list beside it).
+  /// meditation as its own row (title, a line about it, its length) in one
+  /// flat list, in the index's group order, with no headings (in landscape,
+  /// the title on the left and the list beside it).
   Widget _inlineList(List<(String, String, MeditationIcon, List<(String?, MeditationInfo)>)> groups) {
+    final rows = [for (final g in groups) ...g.$4];
     // one label size for every card in the list
-    final allLabels = [for (final g in groups) for (final (l, _) in g.$4) if (l != null) l];
-    final baseHeading = Theme.of(context).textTheme.titleLarge?.copyWith(
-          fontWeight: FontWeight.bold,
-          color: AppTheme.inkText,
-        );
-    // One heading size for every section: shrink them all together so the
-    // longest word fits on one line (never break a word, never per-heading).
-    TextStyle? headingStyle(double listWidth) {
-      final room = listWidth - 8 - 28 - 12;
-      final scaler = MediaQuery.textScalerOf(context);
-      var widest = 0.0;
-      for (final g in groups) {
-        for (final word in g.$2.split(RegExp(r'\s+'))) {
-          final tp = TextPainter(
-            text: TextSpan(text: word, style: baseHeading),
-            textDirection: TextDirection.ltr,
-            textScaler: scaler,
-          )..layout();
-          if (tp.width > widest) widest = tp.width;
-          tp.dispose();
-        }
-      }
-      if (widest <= room || baseHeading?.fontSize == null) return baseHeading;
-      return baseHeading!.copyWith(fontSize: baseHeading.fontSize! * room / widest * 0.98);
-    }
+    final allLabels = [for (final (l, _) in rows) if (l != null) l];
 
-    List<Widget> sections(double listWidth) {
-      final heading = headingStyle(listWidth);
-      return [
-          for (final (i, (_, title, icon, options)) in groups.indexed) ...[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(4, 20, 4, 12),
-              child: Row(
-                children: [
-                  icon(28, AppTheme.isNeon ? _neonTile[i % _neonTile.length] : AppTheme.inkText),
-                  const SizedBox(width: 12),
-                  Expanded(child: Text(title, style: heading)),
-                ],
-              ),
-            ),
-            for (final (label, info) in options) ...[
-              MeditationOptionCard(label: label, info: info, allLabels: allLabels),
-              const SizedBox(height: 12),
-            ],
+    List<Widget> sections(double listWidth) => [
+          const SizedBox(height: 12),
+          for (final (label, info) in rows) ...[
+            MeditationOptionCard(label: label, info: info, allLabels: allLabels, showDescription: true),
+            const SizedBox(height: 12),
           ],
         ];
-    }
 
     Widget header({double logo = 88}) => Column(
           mainAxisSize: MainAxisSize.min,

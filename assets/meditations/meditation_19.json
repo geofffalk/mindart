@@ -1,7 +1,7 @@
 {
   "title": "Balloon",
   "id": 19,
-  "description": "Explore: Balloon",
+  "description": "Balloon",
   "author": "Mind Art (draft for review)",
   "touchRegionElement": "body_outer",
   "coordinateBounds": [

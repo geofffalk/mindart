@@ -113,9 +113,7 @@ void main() {
 
   final screens = <String, Widget Function()>{
     'home': () => const HomeScreen(),
-    // Inner Lands' home: five tiles (Explore across the bottom)
-    'home inner lands': () => const HomeScreen(showExplore: true),
-    // Inner Lands' Meditate: every meditation in one list
+    // Inner Lands' Meditate: every meditation in one flat list
     'home list': () => const HomeScreen(showExplore: true, inlineList: true),
     'plus': () => PlusScreen(
         purchases: FakePurchasesService(delay: Duration.zero),
@@ -133,10 +131,7 @@ void main() {
     'choice explore': () => MeditationChoiceScreen(
           title: 'Explore',
           icon: quickScanIcon,
-          options: [
-            for (final m in infos.where((m) => m.title.startsWith('Explore - ')))
-              (m.title.substring('Explore - '.length), m),
-          ],
+          options: MeditationService.loaded!.groups.firstWhere((g) => g.title == 'Explore').options,
         ),
     'paint': () => const PaintScreen(meditationId: 1, meditationTitle: 't', sessionTime: 1, drawingIndex: 0),
     'paint basic': () => const PaintScreen(meditationId: 1, meditationTitle: 't', sessionTime: 1, drawingIndex: 0, level: DrawingLevel.basic),
@@ -190,12 +185,16 @@ void main() {
           expect(tester.takeException(), isNull);
           expectNoBrokenWords(tester);
           if (name == 'home') expect(find.text('Explore'), findsNothing); // Mind Art: four tiles
-          if (name == 'home inner lands') {
-            // the wide Explore tile's label is drawn the same size as the others
-            final explore = tester.getRect(find.text('Explore')).height;
-            final bodyScan = tester.getRect(find.text('Body Scan')).height;
-            expect(explore, moreOrLessEquals(bodyScan / 2, epsilon: 1.5),
-                reason: 'Body Scan has room for two lines; Explore one');
+          if (name == 'home list') {
+            // no group headings; every row's title drawn at one size
+            expect(find.text('Explore'), findsNothing);
+            expect(find.text('Envision'), findsNothing);
+            final sizes = {
+              for (final e in tester.widgetList<Text>(find.descendant(
+                  of: find.byType(MeditationOptionCard), matching: find.byType(Text))))
+                if (e.style?.fontWeight == FontWeight.w600 && e.maxLines == 1) e.style?.fontSize,
+            };
+            expect(sizes, hasLength(1), reason: 'sibling labels share one size');
           }
         }, variant: TargetPlatformVariant.only(platform));
       }

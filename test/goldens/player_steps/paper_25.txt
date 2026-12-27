@@ -1,4 +1,4 @@
-Explore - Feelings Mandala
+Feelings Mandala
 > 1 breathing
   words: Take a deep breath. | Step 1 of 16
   shows: WatercolourBloom,StepProgressBar,FadeTransition,_BreathingCircle

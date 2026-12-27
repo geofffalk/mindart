@@ -1,7 +1,7 @@
 {
   "title": "Body Map",
   "id": 12,
-  "description": "Explore: Body Map",
+  "description": "Body Map",
   "author": "Mind Art (draft for review)",
   "touchRegionElement": "body_outer",
   "coordinateBounds": [

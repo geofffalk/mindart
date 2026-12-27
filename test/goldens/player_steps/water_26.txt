@@ -1,4 +1,4 @@
-Explore - Scribble
+Scribble
 > 1 breathing
   words: Take a deep breath. | Step 1 of 11
   shows: MistOrb,BreathingSphere,SpaceBackdrop,StepProgressBar,FadeTransition,_BreathingCircle

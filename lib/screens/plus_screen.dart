@@ -166,7 +166,7 @@ class _PlusScreenState extends State<PlusScreen> {
                       Icon(Icons.auto_awesome, size: 44, color: AppTheme.primary),
                       const SizedBox(height: 12),
                       for (final line in const [
-                        'Every Explore and Envision meditation, and new ones as they come',
+                        'Every meditation marked Plus, and new ones as they come',
                         'The Paper and Deep Blue looks',
                         'Advanced drawing tools',
                         'Plus 40 AI images every month, and top-ups that never expire',

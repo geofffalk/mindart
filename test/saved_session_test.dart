@@ -17,7 +17,14 @@ void main() {
     expect(s('Transformation - Short').displayTitle, 'Transformation');
     expect(s('Transformation - Long').displayTitle, 'Transformation');
     expect(s('Situational Processing - Emotions').displayTitle, 'Situational Processing');
-    expect(s('Explore - Balloon').displayTitle, 'Explore');
+  });
+
+  test('Inner Lands: a session is called by its meditation\'s own title, old ones too', () {
+    // saved before the titles lost their "Explore - " prefix: the id finds it
+    const old = SavedSession(meditationId: 19, meditationTitle: 'Explore - Balloon', sessionTime: 1);
+    expect(old.displayTitle, 'Balloon');
+    expect(s('Inner Weather').displayTitle, 'Inner Weather');
+    expect(s('Wish and the Way').displayTitle, 'Wish and the Way');
   });
 
   test('not in the index: the title without its version', () {

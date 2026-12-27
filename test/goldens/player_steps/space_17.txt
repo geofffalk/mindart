@@ -1,4 +1,4 @@
-Explore - Colour Breathing
+Colour Breathing
 > 1 breathing
   words: Take a deep breath. | Step 1 of 20
   shows: MistOrb,BreathingSphere,SpaceBackdrop,StepProgressBar,FadeTransition

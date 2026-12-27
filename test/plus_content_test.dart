@@ -32,10 +32,10 @@ void main() {
     PurchasesService.instance = null;
   });
 
-  test('Explore and Envision are Plus; the original meditations are free', () {
+  test('Explore and Envision (9-32) are Plus; the originals and Inner Lands\' own three (33-35) are free', () {
     final index = MeditationService.loaded!;
     for (final m in index.meditations) {
-      expect(index.isPlus(m.id), m.id >= 9, reason: m.title);
+      expect(index.isPlus(m.id), m.id >= 9 && m.id <= 32, reason: m.title);
     }
   });
 

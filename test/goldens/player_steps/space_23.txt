@@ -1,4 +1,4 @@
-Explore - The Bridge
+The Bridge
 > 1 breathing
   words: Take a deep breath. | Step 1 of 17
   shows: MistOrb,BreathingSphere,SpaceBackdrop,StepProgressBar,FadeTransition,_BreathingCircle

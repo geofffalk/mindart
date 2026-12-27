@@ -1,4 +1,4 @@
-Explore - Balloon
+Balloon
 > 1 breathing
   words: Take a deep breath. | Step 1 of 18
   shows: WatercolourBloom,StepProgressBar,FadeTransition,_BreathingCircle

@@ -105,7 +105,10 @@ class MeditationOptionCard extends StatelessWidget {
   /// Every card's label: all are drawn at the size that fits the widest,
   /// so they always match.
   final List<String> allLabels;
-  const MeditationOptionCard({super.key, required this.label, required this.info, required this.allLabels});
+  /// A line about the meditation under its label (Inner Lands' list).
+  final bool showDescription;
+  const MeditationOptionCard(
+      {super.key, required this.label, required this.info, required this.allLabels, this.showDescription = false});
 
   Future<int> _minutes() async {
     final meditation = await MeditationService().loadMeditation(info);
@@ -177,6 +180,13 @@ class MeditationOptionCard extends StatelessWidget {
                           style: base.copyWith(fontSize: base.fontSize! * scale),
                         );
                       }),
+                      const SizedBox(height: 4),
+                    ],
+                    if (showDescription && info.description.isNotEmpty) ...[
+                      Text(
+                        info.description,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppTheme.inkText.withValues(alpha: 0.85)),
+                      ),
                       const SizedBox(height: 4),
                     ],
                     FutureBuilder<int>(

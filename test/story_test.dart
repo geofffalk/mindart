@@ -334,4 +334,13 @@ void main() {
     expect(story.isAiImage, isFalse, reason: 'not folded into another entry');
     expect(story.displayTitle, 'Explore · Inner Weather');
   });
+
+  testWidgets("the opening card's title is the meditation's own title (no group name)", (tester) async {
+    final (_, title) = (await tester.runAsync(() => StoryEditorScreen.linesFor(
+        const SavedSession(meditationId: 20, meditationTitle: 'Explore - Inner Weather', sessionTime: 1))))!;
+    expect(title, 'Inner Weather');
+    final (_, original) = (await tester.runAsync(() => StoryEditorScreen.linesFor(
+        const SavedSession(meditationId: 3, meditationTitle: 'Body Scan - Long', sessionTime: 1))))!;
+    expect(original, isNull, reason: 'the originals keep the default');
+  });
 }

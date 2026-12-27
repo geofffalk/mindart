@@ -1,4 +1,4 @@
-Envision - Intention Seed
+Intention Seed
 > 1 breathing
   words: Take a deep breath. | Step 1 of 12
   shows: MistOrb,BreathingSphere,SpaceBackdrop,StepProgressBar,FadeTransition,_BreathingCircle

@@ -1,4 +1,4 @@
-Explore - Inner Weather
+Inner Weather
 > 1 breathing
   words: Take a deep breath. | Step 1 of 14
   shows: WatercolourBloom,StepProgressBar,FadeTransition,_BreathingCircle

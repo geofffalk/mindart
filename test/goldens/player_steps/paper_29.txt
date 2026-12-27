@@ -1,4 +1,4 @@
-Envision - Best Possible Self
+Best Possible Self
 > 1 breathing
   words: Take a deep breath. | Step 1 of 13
   shows: WatercolourBloom,StepProgressBar,FadeTransition,_BreathingCircle

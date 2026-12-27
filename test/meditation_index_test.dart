@@ -38,11 +38,31 @@ void main() {
     expect(options, hasLength(offered.length), reason: 'no option names a missing meditation');
   });
 
-  test('Mind Art offers the four groups; Inner Lands adds Explore and Envision', () {
+  test('Mind Art offers the four original groups; Inner Lands its own, without them', () {
     expect([for (final g in index.groups) if (g.shownIn('mindart')) g.title],
         ['Body Scan', 'Transformation', 'Quick Scan', 'Situational Processing']);
-    expect([for (final g in index.groups) if (g.shownIn('innerlands')) g.title],
-        ['Body Scan', 'Transformation', 'Quick Scan', 'Situational Processing', 'Explore', 'Envision']);
+    expect([for (final g in index.groups) if (g.shownIn('mindart')) for (final (_, m) in g.options) m.id]..sort(),
+        [0, 1, 2, 3, 4, 5, 6, 7, 8]);
+    expect([for (final g in index.groups) if (g.shownIn('innerlands')) g.title], ['Explore', 'Envision']);
+  });
+
+  test('Inner Lands lists none of the original meditations (0-8), but they still load for old Journal entries', () {
+    final listed = [for (final g in index.groups) if (g.shownIn('innerlands')) for (final (_, m) in g.options) m.id];
+    expect(listed.where((id) => id <= 8), isEmpty);
+    for (var id = 0; id <= 8; id++) {
+      final info = index.byId(id);
+      expect(info, isNotNull, reason: '$id');
+      final med = Meditation.fromJson(jsonDecode(File(info!.assetPath).readAsStringSync()) as Map<String, dynamic>);
+      expect(med.segments, isNotEmpty, reason: '$id');
+    }
+  });
+
+  test('Inner Lands titles have no group prefix, and the Journal calls each by its title', () {
+    for (final m in index.meditations.where((m) => m.id >= 9)) {
+      expect(m.title, isNot(startsWith('Explore')), reason: '${m.id}');
+      expect(m.title, isNot(startsWith('Envision')), reason: '${m.id}');
+      expect(m.name, m.title, reason: '${m.id}');
+    }
   });
 
   test('Quick Scan is flagged in its configs, not recognised by title', () {

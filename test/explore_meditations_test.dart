@@ -12,10 +12,10 @@ import 'package:mindart_flutter/models/meditation_segment.dart';
 import 'package:mindart_flutter/services/meditation_service.dart';
 
 void main() {
-  final explore = MeditationService().availableMeditations.where((m) => m.title.startsWith('Explore - ')).toList();
+  final explore = MeditationService().availableMeditations.where((m) => m.id >= 9 && m.id <= 27).toList();
 
   test('nineteen Explore meditations, each with its own config', () {
-    expect(explore.map((m) => m.title.substring(10)), [
+    expect(explore.map((m) => m.title), [
       'Felt Sense', 'Clearing a Space', 'Calm Place', 'Body Map', 'Breath', 'Inner Helper',
       'Inner Listening', 'Turning Toward', 'Colour Breathing', 'Tension and Release', 'Balloon', 'Inner Weather',
       'Roots', 'Moons', 'The Bridge', 'Tree of Life', 'Feelings Mandala', 'Scribble', 'Mask',
@@ -24,7 +24,7 @@ void main() {
   });
 
   test('Tension and Release: each area tensed (tight red), then released (melting to blue)', () {
-    final info = explore.firstWhere((m) => m.title == 'Explore - Tension and Release');
+    final info = explore.firstWhere((m) => m.title == 'Tension and Release');
     final m = Meditation.fromJson(jsonDecode(File(info.assetPath).readAsStringSync()) as Map<String, dynamic>);
     expect(m.look.figure, 'regions');
     final steps = m.segments.where((s) => s.look.mist != null).toList();
@@ -45,7 +45,7 @@ void main() {
   });
 
   test('Balloon: the worry is drawn, held in the bubble, then let go', () {
-    final info = explore.firstWhere((m) => m.title == 'Explore - Balloon');
+    final info = explore.firstWhere((m) => m.title == 'Balloon');
     final m = Meditation.fromJson(jsonDecode(File(info.assetPath).readAsStringSync()) as Map<String, dynamic>);
     final s = m.segments;
     final firstBubble = s.indexWhere((x) => x.look.bubble != null);
@@ -54,7 +54,7 @@ void main() {
   });
 
   test('Colour Breathing: guide in the middle, then the corner; choose, then breathe in', () {
-    final info = explore.firstWhere((m) => m.title == 'Explore - Colour Breathing');
+    final info = explore.firstWhere((m) => m.title == 'Colour Breathing');
     final m = Meditation.fromJson(jsonDecode(File(info.assetPath).readAsStringSync()) as Map<String, dynamic>);
     final s = m.segments;
     expect(s.first.look.guide, 'centre');
@@ -101,21 +101,21 @@ void main() {
   }
 
   test('Body Map places five feelings, each in its own colour', () {
-    final info = explore.firstWhere((m) => m.title == 'Explore - Body Map');
+    final info = explore.firstWhere((m) => m.title == 'Body Map');
     final m = Meditation.fromJson(jsonDecode(File(info.assetPath).readAsStringSync()) as Map<String, dynamic>);
     final feelings = m.segments.where((s) => s.placesFeeling).toList();
     expect(feelings.map((s) => s.feelingName), ['Calm', 'Discomfort', 'Excitement', 'Sadness', 'Tension']);
     expect(feelings.map((s) => s.feelingColour).toSet(), hasLength(5));
     expect(feelings.first.feelingColour, 0xFF6FB7FF);
     // the others (but the Feelings Mandala) keep one ordinary locating step
-    for (final other in explore.where((i) => i != info && i.title != 'Explore - Feelings Mandala')) {
+    for (final other in explore.where((i) => i != info && i.title != 'Feelings Mandala')) {
       final o = Meditation.fromJson(jsonDecode(File(other.assetPath).readAsStringSync()) as Map<String, dynamic>);
       expect(o.segments.where((s) => s.placesFeeling), isEmpty);
     }
   });
 
   test('Feelings Mandala places six feelings on a circle (no body)', () {
-    final info = explore.firstWhere((m) => m.title == 'Explore - Feelings Mandala');
+    final info = explore.firstWhere((m) => m.title == 'Feelings Mandala');
     final m = Meditation.fromJson(jsonDecode(File(info.assetPath).readAsStringSync()) as Map<String, dynamic>);
     expect(m.look.figure, 'mandala');
     expect(m.segments.where((s) => s.placesFeeling).map((s) => s.feelingName),
@@ -123,7 +123,7 @@ void main() {
   });
 
   test('Scribble: drawn with eyes closed, then carried on', () {
-    final info = explore.firstWhere((m) => m.title == 'Explore - Scribble');
+    final info = explore.firstWhere((m) => m.title == 'Scribble');
     final m = Meditation.fromJson(jsonDecode(File(info.assetPath).readAsStringSync()) as Map<String, dynamic>);
     final drawings = m.segments.where((s) => s.segmentType == SegmentType.recording).toList();
     expect(drawings.first.paintEyesClosed, isTrue);
@@ -132,7 +132,7 @@ void main() {
 
   test('Roots and Tree of Life grow roots; Moons drift out to a wider orbit', () {
     Meditation load(String t) => Meditation.fromJson(
-        jsonDecode(File(explore.firstWhere((m) => m.title == 'Explore - $t').assetPath).readAsStringSync())
+        jsonDecode(File(explore.firstWhere((m) => m.title == '$t').assetPath).readAsStringSync())
             as Map<String, dynamic>);
     for (final t in ['Roots', 'Tree of Life']) {
       final steps = load(t).segments.where((s) => s.look.roots != null).toList();
@@ -155,8 +155,8 @@ void main() {
   });
 
   test('Envision: five practices on a horizon of light (no body), each with a way towards it', () {
-    final envision = MeditationService().availableMeditations.where((m) => m.title.startsWith('Envision - ')).toList();
-    expect(envision.map((m) => m.title.substring('Envision - '.length)),
+    final envision = MeditationService().availableMeditations.where((m) => m.id >= 28 && m.id <= 32).toList();
+    expect(envision.map((m) => m.title),
         ['Wish and the Way', 'Best Possible Self', 'Rehearsal', 'Letter from Further On', 'Intention Seed']);
     for (final info in envision) {
       final m = Meditation.fromJson(jsonDecode(File(info.assetPath).readAsStringSync()) as Map<String, dynamic>);
@@ -180,19 +180,21 @@ void main() {
     expect(words, contains('When this happens, I will do that.'));
   });
 
-  testWidgets("Inner Lands' Meditate lists every meditation under its group", (tester) async {
+  testWidgets("Inner Lands' Meditate lists every meditation as its own row, with no headings", (tester) async {
     tester.view.physicalSize = const Size(1080, 2220);
     tester.view.devicePixelRatio = 2.75;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const MaterialApp(home: HomeScreen(showExplore: true, inlineList: true)));
     await tester.pump(const Duration(milliseconds: 500));
-    for (final heading in ['Body Scan', 'Transformation', 'Quick Scan', 'Situational Processing', 'Explore']) {
-      await tester.scrollUntilVisible(find.text(heading), 300, scrollable: find.byType(Scrollable).first);
-      expect(find.text(heading), findsOneWidget);
-    }
-    for (final label in ['Situations', 'Emotions', 'Discomfort', 'Inner Listening', 'Turning Toward']) {
-      await tester.scrollUntilVisible(find.text(label), 300, scrollable: find.byType(Scrollable).first);
+    final index = MeditationService.loaded!;
+    final rows = [for (final g in index.groups) if (g.shownIn('innerlands')) ...g.options];
+    for (final (label, info) in rows) {
+      await tester.scrollUntilVisible(find.text(label!), 120, scrollable: find.byType(Scrollable).first);
       expect(find.text(label), findsOneWidget);
+      expect(find.text(info.description), findsOneWidget, reason: '${info.title}: its line');
+    }
+    for (final heading in ['Body Scan', 'Transformation', 'Quick Scan', 'Situational Processing', 'Explore', 'Envision']) {
+      expect(find.text(heading), findsNothing);
     }
   });
 }

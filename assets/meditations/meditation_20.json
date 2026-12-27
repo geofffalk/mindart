@@ -1,7 +1,7 @@
 {
   "title": "Inner Weather",
   "id": 20,
-  "description": "Explore: Inner Weather",
+  "description": "Inner Weather",
   "author": "Mind Art (draft for review)",
   "touchRegionElement": "body_outer",
   "coordinateBounds": [

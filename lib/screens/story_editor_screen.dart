@@ -49,15 +49,15 @@ class StoryEditorScreen extends StatefulWidget {
   });
 
   /// The meditation's story lines for [session] (none for a free drawing),
-  /// and its title for the opening card: "Explore · Inner Weather", where
-  /// the Journal just says "Explore".
+  /// and its title for the opening card: an Inner Lands meditation's own
+  /// title ("Inner Weather"); the originals keep the card's default.
   static Future<(StoryLines, String?)> linesFor(SavedSession session) async {
     final info = MeditationService.loaded?.byId(session.meditationId);
     if (info == null) return (const StoryLines(), null);
     try {
       final m = await MeditationService().loadMeditation(info);
-      final own = info.title.startsWith('Explore - ') || info.title.startsWith('Envision - ');
-      return (m.story, own ? '${info.name} · ${m.title}' : null);
+      final own = info.id >= 9;
+      return (m.story, own ? info.title : null);
     } catch (_) {
       return (const StoryLines(), null);
     }

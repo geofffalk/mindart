@@ -1,5 +1,5 @@
 {
-  "about": "Every meditation in the app and how the Meditate screen groups them. A group is a tile (Mind Art) or a heading (Inner Lands); its options open the meditations listed, by id. \"apps\" limits a group to some apps (mindart, innerlands); an option without a label shows its length. \"name\" is what the Journal calls a session. Ids are stored with saved sessions: never reuse or renumber one. The Explore group and meditations 9 on are written by tool/gen_explore_meditations.py.",
+  "about": "Every meditation in the app and how the Meditate screen offers them. Mind Art: a group is a tile and its options open the meditations listed, by id. Inner Lands: every option of its groups in one flat list (no headings), in group order; a group marked \"plus\" is part of Inner Lands Plus. \"apps\" limits a group to some apps (mindart, innerlands); an option without a label shows its length. \"name\" is what the Journal calls a session. Ids are stored with saved sessions: never reuse or renumber one (meditations no longer offered stay listed here so old Journal entries still open). The Inner Lands, Explore and Envision groups and meditations 9 on are written by tool/gen_explore_meditations.py.",
   "groups": [
     {
       "title": "Body Scan",
@@ -13,6 +13,9 @@
           "meditation": 2,
           "label": "Advanced"
         }
+      ],
+      "apps": [
+        "mindart"
       ]
     },
     {
@@ -27,6 +30,9 @@
           "meditation": 7,
           "label": "Advanced"
         }
+      ],
+      "apps": [
+        "mindart"
       ]
     },
     {
@@ -39,6 +45,9 @@
         {
           "meditation": 1
         }
+      ],
+      "apps": [
+        "mindart"
       ]
     },
     {
@@ -58,6 +67,9 @@
           "meditation": 8,
           "label": "Discomfort"
         }
+      ],
+      "apps": [
+        "mindart"
       ]
     },
     {
@@ -236,169 +248,169 @@
     },
     {
       "id": 9,
-      "title": "Explore - Felt Sense",
-      "name": "Explore",
+      "title": "Felt Sense",
+      "name": "Felt Sense",
       "description": "Sensing a feeling in the body, drawing it, and noticing it shift",
       "file": "meditation_9.json"
     },
     {
       "id": 10,
-      "title": "Explore - Clearing a Space",
-      "name": "Explore",
+      "title": "Clearing a Space",
+      "name": "Clearing a Space",
       "description": "Setting concerns down and drawing the place that feels all right",
       "file": "meditation_10.json"
     },
     {
       "id": 11,
-      "title": "Explore - Calm Place",
-      "name": "Explore",
+      "title": "Calm Place",
+      "name": "Calm Place",
       "description": "A calm inner place, felt in the body and drawn",
       "file": "meditation_11.json"
     },
     {
       "id": 12,
-      "title": "Explore - Body Map",
-      "name": "Explore",
+      "title": "Body Map",
+      "name": "Body Map",
       "description": "Mapping a feeling onto the body in colour, shape and line",
       "file": "meditation_12.json"
     },
     {
       "id": 13,
-      "title": "Explore - Breath",
-      "name": "Explore",
+      "title": "Breath",
+      "name": "Breath",
       "description": "Drawing before and after a short breath practice",
       "file": "meditation_13.json"
     },
     {
       "id": 14,
-      "title": "Explore - Inner Helper",
-      "name": "Explore",
+      "title": "Inner Helper",
+      "name": "Inner Helper",
       "description": "A wise, kind presence, felt in the body and drawn",
       "file": "meditation_14.json"
     },
     {
       "id": 15,
-      "title": "Explore - Inner Listening",
-      "name": "Explore",
-      "description": "Listening to a feeling in the body until it shifts (Focusing)",
+      "title": "Inner Listening",
+      "name": "Inner Listening",
+      "description": "Listening to a feeling in the body until it shifts",
       "file": "meditation_15.json"
     },
     {
       "id": 16,
-      "title": "Explore - Turning Toward",
-      "name": "Explore",
-      "description": "Meeting a difficult feeling with kindness (RAIN)",
+      "title": "Turning Toward",
+      "name": "Turning Toward",
+      "description": "Meeting a difficult feeling with kindness",
       "file": "meditation_16.json"
     },
     {
       "id": 17,
-      "title": "Explore - Colour Breathing",
-      "name": "Explore",
+      "title": "Colour Breathing",
+      "name": "Colour Breathing",
       "description": "Breathing a soothing colour in to where a feeling sits",
       "file": "meditation_17.json"
     },
     {
       "id": 18,
-      "title": "Explore - Tension and Release",
-      "name": "Explore",
+      "title": "Tension and Release",
+      "name": "Tension and Release",
       "description": "Gently tightening and letting go, part by part",
       "file": "meditation_18.json"
     },
     {
       "id": 19,
-      "title": "Explore - Balloon",
-      "name": "Explore",
+      "title": "Balloon",
+      "name": "Balloon",
       "description": "Letting a worry float away",
       "file": "meditation_19.json"
     },
     {
       "id": 20,
-      "title": "Explore - Inner Weather",
-      "name": "Explore",
+      "title": "Inner Weather",
+      "name": "Inner Weather",
       "description": "Your feelings as weather, drawn as they are, then a little kinder",
       "file": "meditation_20.json"
     },
     {
       "id": 21,
-      "title": "Explore - Roots",
-      "name": "Explore",
+      "title": "Roots",
+      "name": "Roots",
       "description": "Roots from your feet into the ground, and strength drawn up through them",
       "file": "meditation_21.json"
     },
     {
       "id": 22,
-      "title": "Explore - Moons",
-      "name": "Explore",
+      "title": "Moons",
+      "name": "Moons",
       "description": "What you carry as moons, let drift out to a wider orbit",
       "file": "meditation_22.json"
     },
     {
       "id": 23,
-      "title": "Explore - The Bridge",
-      "name": "Explore",
+      "title": "The Bridge",
+      "name": "The Bridge",
       "description": "Where you are, where you want to be, and the bridge between",
       "file": "meditation_23.json"
     },
     {
       "id": 24,
-      "title": "Explore - Tree of Life",
-      "name": "Explore",
+      "title": "Tree of Life",
+      "name": "Tree of Life",
       "description": "Your body as a tree: roots, trunk, branches, leaves and fruit",
       "file": "meditation_24.json"
     },
     {
       "id": 25,
-      "title": "Explore - Feelings Mandala",
-      "name": "Explore",
+      "title": "Feelings Mandala",
+      "name": "Feelings Mandala",
       "description": "Placing today's feelings on a circle, each as large as it is",
       "file": "meditation_25.json"
     },
     {
       "id": 26,
-      "title": "Explore - Scribble",
-      "name": "Explore",
+      "title": "Scribble",
+      "name": "Scribble",
       "description": "A scribble made with eyes closed, and an image found in it",
       "file": "meditation_26.json"
     },
     {
       "id": 27,
-      "title": "Explore - Mask",
-      "name": "Explore",
+      "title": "Mask",
+      "name": "Mask",
       "description": "The face you show, and what lies underneath",
       "file": "meditation_27.json"
     },
     {
       "id": 28,
-      "title": "Envision - Wish and the Way",
-      "name": "Envision",
+      "title": "Wish and the Way",
+      "name": "Wish and the Way",
       "description": "Picture a wish, then the inner obstacle, then a plan for meeting it",
       "file": "meditation_28.json"
     },
     {
       "id": 29,
-      "title": "Envision - Best Possible Self",
-      "name": "Envision",
+      "title": "Best Possible Self",
+      "name": "Best Possible Self",
       "description": "Imagining your life going well, felt in the body, and what it says you value",
       "file": "meditation_29.json"
     },
     {
       "id": 30,
-      "title": "Envision - Rehearsal",
-      "name": "Envision",
+      "title": "Rehearsal",
+      "name": "Rehearsal",
       "description": "Walking through something ahead, step by step, and meeting a setback calmly",
       "file": "meditation_30.json"
     },
     {
       "id": 31,
-      "title": "Envision - Letter from Further On",
-      "name": "Envision",
+      "title": "Letter from Further On",
+      "name": "Letter from Further On",
       "description": "Meeting your future self, and hearing what they want you to know",
       "file": "meditation_31.json"
     },
     {
       "id": 32,
-      "title": "Envision - Intention Seed",
-      "name": "Envision",
+      "title": "Intention Seed",
+      "name": "Intention Seed",
       "description": "Grounding, gratitude, and a value planted as a seed for the day",
       "file": "meditation_32.json"
     }

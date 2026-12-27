@@ -79,6 +79,9 @@ def moons(away=(), going=None, appear=False):
 
 # Envision's meditations (their own group on the Meditate screen).
 ENVISION_IDS = range(28, 33)
+# Inner Lands' own free meditations, first in its list (in this order).
+FREE_IDS = (33, 34, 35)
+ORDER = [*FREE_IDS]
 
 # ---- Envision's horizon scene (no body): positions are fractions of the
 # area (x across, y down; the horizon at 0.62, drawings float at 0.78),
@@ -799,8 +802,8 @@ DESCRIPTIONS = {
     12: "Mapping a feeling onto the body in colour, shape and line",
     13: "Drawing before and after a short breath practice",
     14: "A wise, kind presence, felt in the body and drawn",
-    15: "Listening to a feeling in the body until it shifts (Focusing)",
-    16: "Meeting a difficult feeling with kindness (RAIN)",
+    15: "Listening to a feeling in the body until it shifts",
+    16: "Meeting a difficult feeling with kindness",
     17: "Breathing a soothing colour in to where a feeling sits",
     18: "Gently tightening and letting go, part by part",
     19: "Letting a worry float away",
@@ -966,7 +969,7 @@ def main():
         doc = {
             'title': title,
             'id': mid,
-            'description': f'{group_of(mid)}: {title}',
+            'description': title,
             'author': 'Mind Art (draft for review)',
             'touchRegionElement': 'body_outer',
             'coordinateBounds': [580, 756],
@@ -1027,39 +1030,54 @@ MERGED = {9: 15, 22: 10, 23: 28}
 
 
 def group_of(mid):
-    """The Meditate group a meditation is offered in."""
+    """The index group a meditation belongs to (Inner Lands lists them all in
+    one flat list, with no headings: the group only decides Plus)."""
+    if mid in FREE_IDS:
+        return 'Inner Lands'
     return 'Envision' if mid in ENVISION_IDS else 'Explore'
 
 
 # Each group's icon (home_screen's _icons), for a group not yet in the index.
-GROUP_ICONS = {'Explore': 'explore', 'Envision': 'envision'}
+GROUP_ICONS = {'Inner Lands': 'bodyScan', 'Explore': 'explore', 'Envision': 'envision'}
+# The groups written here, in the order Inner Lands lists them; Explore and
+# Envision are part of Inner Lands Plus, the first is free.
+GROUPS = ('Inner Lands', 'Explore', 'Envision')
 
 
 def write_index():
-    """These meditations in the index, and the groups listing them (Explore,
-    Envision: Inner Lands only); the rest of the index is edited by hand."""
+    """These meditations in the index, and the groups listing them (Inner
+    Lands only); the rest of the index is edited by hand. Each meditation's
+    title is its own name, and the Journal calls it by that name too."""
     path = os.path.join(ROOT, 'assets', 'meditations', 'index.json')
     with open(path) as f:
         index = json.load(f)
-    ours = [{'id': mid, 'title': f'{group_of(mid)} - {title}', 'name': group_of(mid),
+    ours = [{'id': mid, 'title': title, 'name': title,
              'description': DESCRIPTIONS[mid], 'file': f'meditation_{mid}.json'}
             for mid, (title, _) in MEDITATIONS.items()]
     index['meditations'] = [m for m in index['meditations'] if m['id'] not in MEDITATIONS] + ours
     index['meditations'].sort(key=lambda m: m['id'])
-    for name in ('Explore', 'Envision'):
-        group = next((g for g in index['groups'] if g['title'] == name), None)
-        if group is None:
-            group = {'title': name, 'icon': GROUP_ICONS[name], 'apps': ['innerlands'], 'options': []}
-            index['groups'].append(group)
-        group['options'] = [{'meditation': mid, 'label': title}
-                            for mid, (title, _) in MEDITATIONS.items() if group_of(mid) == name and mid not in MERGED]
-        group['plus'] = True  # part of Inner Lands Plus (lib/config/plus_access.dart)
+    others = [g for g in index['groups'] if g['title'] not in GROUPS]
+    old = {g['title']: g for g in index['groups'] if g['title'] in GROUPS}
+    ordered = sorted(MEDITATIONS, key=lambda mid: (GROUPS.index(group_of(mid)), ORDER.index(mid) if mid in ORDER else mid))
+    groups = []
+    for name in GROUPS:
+        group = old.get(name) or {'title': name, 'icon': GROUP_ICONS[name], 'apps': ['innerlands'], 'options': []}
+        group['options'] = [{'meditation': mid, 'label': MEDITATIONS[mid][0]}
+                            for mid in ordered if group_of(mid) == name and mid not in MERGED]
+        if not group['options']:
+            continue
+        if name == 'Inner Lands':
+            group.pop('plus', None)  # free
+        else:
+            group['plus'] = True  # part of Inner Lands Plus (lib/config/plus_access.dart)
         # (no longer offered, still this group's for Plus: MeditationService)
         merged = sorted(mid for mid in MERGED if group_of(mid) == name)
         if merged:
             group['merged'] = merged
         else:
             group.pop('merged', None)
+        groups.append(group)
+    index['groups'] = others + groups
     with open(path, 'w') as f:
         json.dump(index, f, indent=2, ensure_ascii=False)
         f.write('\n')
