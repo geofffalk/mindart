@@ -535,7 +535,7 @@
     },
     {
       "title": "",
-      "description": "Notice how it feels right now. Settled or fluttery, full or empty, warm or cool?",
+      "description": "Notice how it feels right now. Settled or fluttery, full or empty, warm or cool? Comfortable, or not?",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -561,7 +561,7 @@
     },
     {
       "title": "",
-      "description": "Maybe a colour or an image comes, maybe not. Whatever you notice, or don't, is fine.",
+      "description": "Maybe a colour, a shape or an image comes, maybe not. Whatever you notice, or don't, is fine.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -855,7 +855,7 @@
     },
     {
       "title": "",
-      "description": "Is your jaw clenched or loose? Does your throat feel open or tight? Notice any warmth, coolness or movement.",
+      "description": "Is your jaw clenched or loose? Does your throat feel open or tight? Notice any warmth, coolness or movement, and whether it is comfortable or not.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -881,7 +881,7 @@
     },
     {
       "title": "",
-      "description": "If something comes to mind, a picture or a colour, notice it. If not, that's fine.",
+      "description": "If something comes to mind, a picture, a colour or a shape, notice it. If not, that's fine.",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,
@@ -1015,7 +1015,7 @@
     },
     {
       "title": "",
-      "description": "Notice what is here. Busy or quiet, tense or soft, warm or cool? How does it feel?",
+      "description": "Notice what is here. Busy or quiet, tense or soft, warm or cool, still or moving? Is it comfortable, or not?",
       "id": 8,
       "segmentName": "focusing",
       "drawingIndex": 0,

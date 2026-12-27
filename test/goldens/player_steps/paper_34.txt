@@ -116,13 +116,13 @@ Full Body Scan
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.385,0.455) area tummy fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.530 drawingArea hips drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 > 19 focusing
-  words: Notice how it feels right now. Settled or fluttery, full or empty, warm or cool? | Step 19 of 43
+  words: Notice how it feels right now. Settled or fluttery, full or empty, warm or cool? Comfortable, or not? | Step 19 of 43
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.385,0.455) area tummy fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.530 drawingArea hips drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 > 20 focusing
-  words: Maybe a colour or an image comes, maybe not. Whatever you notice, or don't, is fine. | Step 20 of 43
+  words: Maybe a colour, a shape or an image comes, maybe not. Whatever you notice, or don't, is fine. | Step 20 of 43
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.385,0.455) area tummy fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.530 drawingArea hips drawingSecondsOf fn orbsOf -}
@@ -200,13 +200,13 @@ Full Body Scan
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.930,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.760 drawingArea chestarms drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 > 31 focusing
-  words: Is your jaw clenched or loose? Does your throat feel open or tight? Notice any warmth, coolness or movement. | Step 31 of 43
+  words: Is your jaw clenched or loose? Does your throat feel open or tight? Notice any warmth, coolness or movement, and whether it is comfortable or not. | Step 31 of 43
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.930,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.760 drawingArea chestarms drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 > 32 focusing
-  words: If something comes to mind, a picture or a colour, notice it. If not, that's fine. | Step 32 of 43
+  words: If something comes to mind, a picture, a colour or a shape, notice it. If not, that's fine. | Step 32 of 43
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.930,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.760 drawingArea chestarms drawingSecondsOf fn orbsOf -}
@@ -242,7 +242,7 @@ Full Body Scan
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (1.055,1.160) area facehead fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.860 drawingArea neckjaw drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 > 37 focusing
-  words: Notice what is here. Busy or quiet, tense or soft, warm or cool? How does it feel? | Step 37 of 43
+  words: Notice what is here. Busy or quiet, tense or soft, warm or cool, still or moving? Is it comfortable, or not? | Step 37 of 43
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (1.055,1.160) area facehead fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.860 drawingArea neckjaw drawingSecondsOf fn orbsOf -}
@@ -314,7 +314,7 @@ Full Body Scan
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (1.055,1.160) area facehead fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.940 drawingArea facehead drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 < 37 focusing
-  words: Notice what is here. Busy or quiet, tense or soft, warm or cool? How does it feel? | Step 37 of 43
+  words: Notice what is here. Busy or quiet, tense or soft, warm or cool, still or moving? Is it comfortable, or not? | Step 37 of 43
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (1.055,1.160) area facehead fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.940 drawingArea facehead drawingSecondsOf fn orbsOf -}
@@ -344,13 +344,13 @@ Full Body Scan
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.930,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.860 drawingArea neckjaw drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 < 32 focusing
-  words: If something comes to mind, a picture or a colour, notice it. If not, that's fine. | Step 32 of 43
+  words: If something comes to mind, a picture, a colour or a shape, notice it. If not, that's fine. | Step 32 of 43
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.930,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.860 drawingArea neckjaw drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 < 31 focusing
-  words: Is your jaw clenched or loose? Does your throat feel open or tight? Notice any warmth, coolness or movement. | Step 31 of 43
+  words: Is your jaw clenched or loose? Does your throat feel open or tight? Notice any warmth, coolness or movement, and whether it is comfortable or not. | Step 31 of 43
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.930,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.860 drawingArea neckjaw drawingSecondsOf fn orbsOf -}
@@ -416,13 +416,13 @@ Full Body Scan
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.385,0.455) area tummy fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.630 drawingArea tummy drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 < 20 focusing
-  words: Maybe a colour or an image comes, maybe not. Whatever you notice, or don't, is fine. | Step 20 of 43
+  words: Maybe a colour, a shape or an image comes, maybe not. Whatever you notice, or don't, is fine. | Step 20 of 43
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.385,0.455) area tummy fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.630 drawingArea tummy drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 < 19 focusing
-  words: Notice how it feels right now. Settled or fluttery, full or empty, warm or cool? | Step 19 of 43
+  words: Notice how it feels right now. Settled or fluttery, full or empty, warm or cool? Comfortable, or not? | Step 19 of 43
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.385,0.455) area tummy fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.630 drawingArea tummy drawingSecondsOf fn orbsOf -}
@@ -632,13 +632,13 @@ Full Body Scan
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.385,0.455) area tummy fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.530 drawingArea hips drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 >> 19 focusing
-  words: Notice how it feels right now. Settled or fluttery, full or empty, warm or cool? | Step 19 of 43
+  words: Notice how it feels right now. Settled or fluttery, full or empty, warm or cool? Comfortable, or not? | Step 19 of 43
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.385,0.455) area tummy fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.530 drawingArea hips drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 >> 20 focusing
-  words: Maybe a colour or an image comes, maybe not. Whatever you notice, or don't, is fine. | Step 20 of 43
+  words: Maybe a colour, a shape or an image comes, maybe not. Whatever you notice, or don't, is fine. | Step 20 of 43
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.385,0.455) area tummy fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.530 drawingArea hips drawingSecondsOf fn orbsOf -}
@@ -704,13 +704,13 @@ Full Body Scan
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.930,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.760 drawingArea chestarms drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 >> 31 focusing
-  words: Is your jaw clenched or loose? Does your throat feel open or tight? Notice any warmth, coolness or movement. | Step 31 of 43
+  words: Is your jaw clenched or loose? Does your throat feel open or tight? Notice any warmth, coolness or movement, and whether it is comfortable or not. | Step 31 of 43
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.930,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.760 drawingArea chestarms drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 >> 32 focusing
-  words: If something comes to mind, a picture or a colour, notice it. If not, that's fine. | Step 32 of 43
+  words: If something comes to mind, a picture, a colour or a shape, notice it. If not, that's fine. | Step 32 of 43
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.930,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.760 drawingArea chestarms drawingSecondsOf fn orbsOf -}
@@ -740,7 +740,7 @@ Full Body Scan
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (1.055,1.160) area facehead fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.860 drawingArea neckjaw drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 >> 37 focusing
-  words: Notice what is here. Busy or quiet, tense or soft, warm or cool? How does it feel? | Step 37 of 43
+  words: Notice what is here. Busy or quiet, tense or soft, warm or cool, still or moving? Is it comfortable, or not? | Step 37 of 43
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (1.055,1.160) area facehead fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.860 drawingArea neckjaw drawingSecondsOf fn orbsOf -}

@@ -114,7 +114,7 @@
     },
     {
       "title": "",
-      "description": "In a moment a soft light will travel up through your body. Your attention can travel with it, and notice whatever you find.",
+      "description": "In a moment a soft light will travel up through your body. Follow it with your attention, and notice whatever you find.",
       "id": 1,
       "segmentName": "scanning",
       "drawingIndex": 0,
@@ -134,7 +134,7 @@
       },
       "audioLocation": "innerlands/m33_04",
       "duration": 20,
-      "paperDescription": "In a moment a soft wash of colour will travel up through your body. Your attention can travel with it, and notice whatever you find.",
+      "paperDescription": "In a moment a soft wash of colour will travel up through your body. Follow it with your attention, and notice whatever you find.",
       "paperAudioLocation": "innerlands/m33_04_paper"
     },
     {
@@ -159,6 +159,7 @@
       },
       "audioLocation": "innerlands/m33_05",
       "duration": 18,
+      "paperDescription": "The colour is at your feet. Notice your soles, your toes, your heels.",
       "look": {
         "rise": {
           "seconds": 16,
@@ -166,7 +167,8 @@
           "from": 0.0,
           "to": 0.05
         }
-      }
+      },
+      "paperAudioLocation": "innerlands/m33_05_paper"
     },
     {
       "title": "",

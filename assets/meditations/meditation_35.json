@@ -96,7 +96,9 @@
         "endStrokeBitmapIds": []
       },
       "audioLocation": "innerlands/m35_02",
-      "duration": 20
+      "duration": 20,
+      "paperDescription": "Breathe slowly with the colour, or at whatever pace is easy.",
+      "paperAudioLocation": "innerlands/m35_02_paper"
     },
     {
       "title": "",

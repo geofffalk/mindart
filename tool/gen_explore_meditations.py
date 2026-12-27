@@ -799,7 +799,8 @@ DRAW_HERE = 'Tap the brush below to draw, at your own pace.'
 def lit(text):
     """Paper's words for a step that speaks of the light travelling (on
     paper it is a wash of colour)."""
-    return text.replace('a soft light', 'a soft wash of colour').replace('the light', 'the colour')
+    return (text.replace('a soft light', 'a soft wash of colour').replace('the light', 'the colour')
+            .replace('The light', 'The colour'))
 
 
 def travel(text, seconds, frm, to, paper=None, water=None):
@@ -821,9 +822,9 @@ QUICK_BODY_SCAN = [
     ('breathing', 'Settle into a position that feels easy, sitting or lying down.', 14),
     ('breathing', 'Let your breath slow a little. Breathe in gently, and let each breath out take its time.', 22),
     ('appearing', 'Picture your body resting here, just as it is today.', 16),
-    ('scanning', 'In a moment a soft light will travel up through your body. Your attention can travel with it, '
+    ('scanning', 'In a moment a soft light will travel up through your body. Follow it with your attention, '
                  'and notice whatever you find.', 20,
-     {'paper': 'In a moment a soft wash of colour will travel up through your body. Your attention can travel with it, '
+     {'paper': 'In a moment a soft wash of colour will travel up through your body. Follow it with your attention, '
                'and notice whatever you find.'}),
     travel('The light is at your feet. Notice your soles, your toes, your heels.', 18, 0.0, 0.05),
     travel('Now it moves up your legs: your ankles, your shins, your knees and thighs.', 30, 0.05, 0.2),
@@ -860,8 +861,8 @@ SCAN_AREAS = [
      'Draw what you found here, in any way you like.'),
     ('tummy', 'Tummy',
      'Now your tummy, the soft part of you that moves as you breathe.',
-     'Notice how it feels right now. Settled or fluttery, full or empty, warm or cool?',
-     "Maybe a colour or an image comes, maybe not. Whatever you notice, or don't, is fine.",
+     'Notice how it feels right now. Settled or fluttery, full or empty, warm or cool? Comfortable, or not?',
+     "Maybe a colour, a shape or an image comes, maybe not. Whatever you notice, or don't, is fine.",
      "When you're ready, draw what you noticed. Take all the time you need."),
     ('chestarms', 'Chest, shoulders and arms',
      'Now your chest, your shoulders, and down your arms to your hands.',
@@ -871,13 +872,14 @@ SCAN_AREAS = [
      'Draw what you found here, in any way you like.'),
     ('neckjaw', 'Neck, throat and jaw',
      'Now your neck, your throat and your jaw.',
-     'Is your jaw clenched or loose? Does your throat feel open or tight? Notice any warmth, coolness or movement.',
-     "If something comes to mind, a picture or a colour, notice it. If not, that's fine.",
+     'Is your jaw clenched or loose? Does your throat feel open or tight? Notice any warmth, coolness or movement, '
+     'and whether it is comfortable or not.',
+     "If something comes to mind, a picture, a colour or a shape, notice it. If not, that's fine.",
      "When you're ready, draw what you noticed. There's no hurry."),
     ('facehead', 'Face and head',
      'Now your face and all around your head: your forehead, your eyes, your cheeks, the back and the top of '
      'your head.',
-     'Notice what is here. Busy or quiet, tense or soft, warm or cool? How does it feel?',
+     'Notice what is here. Busy or quiet, tense or soft, warm or cool, still or moving? Is it comfortable, or not?',
      'An image, a colour or a shape may come. Or nothing at all, and that is fine too.',
      'Draw what you found here, in any way you like. Take all the time you need.'),
 ]
@@ -914,7 +916,8 @@ FULL_BODY_SCAN = [
 
 TRANSFORM_FEELINGS = [
     ('breathing', 'Let yourself settle. Feel the support beneath you, and let your shoulders soften.', 15),
-    ('breathing', 'Breathe slowly with the light, or at whatever pace is easy.', 20),
+    ('breathing', 'Breathe slowly with the light, or at whatever pace is easy.', 20,
+     {'paper': 'Breathe slowly with the colour, or at whatever pace is easy.'}),
     ('appearing', 'Picture your body resting here, just as it is today.', 16),
     SAFE,
     ('scanning', "Notice something you're feeling right now. It could be an emotion, a worry, or a sensation in your "

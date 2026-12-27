@@ -98,12 +98,12 @@ Full Body Scan
   icons: prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.385,0.455) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.630 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
 > 19 focusing
-  words: Notice how it feels right now. Settled or fluttery, full or empty, warm or cool? | Step 19 of 43
+  words: Notice how it feels right now. Settled or fluttery, full or empty, warm or cool? Comfortable, or not? | Step 19 of 43
   shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
   icons: prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.385,0.455) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.630 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
 > 20 focusing
-  words: Maybe a colour or an image comes, maybe not. Whatever you notice, or don't, is fine. | Step 20 of 43
+  words: Maybe a colour, a shape or an image comes, maybe not. Whatever you notice, or don't, is fine. | Step 20 of 43
   shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
   icons: prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.385,0.455) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.630 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
@@ -168,12 +168,12 @@ Full Body Scan
   icons: prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.930,1.055) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.860 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
 > 31 focusing
-  words: Is your jaw clenched or loose? Does your throat feel open or tight? Notice any warmth, coolness or movement. | Step 31 of 43
+  words: Is your jaw clenched or loose? Does your throat feel open or tight? Notice any warmth, coolness or movement, and whether it is comfortable or not. | Step 31 of 43
   shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
   icons: prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.930,1.055) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.860 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
 > 32 focusing
-  words: If something comes to mind, a picture or a colour, notice it. If not, that's fine. | Step 32 of 43
+  words: If something comes to mind, a picture, a colour or a shape, notice it. If not, that's fine. | Step 32 of 43
   shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
   icons: prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.930,1.055) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.860 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
@@ -203,7 +203,7 @@ Full Body Scan
   icons: prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.055,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.940 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
 > 37 focusing
-  words: Notice what is here. Busy or quiet, tense or soft, warm or cool? How does it feel? | Step 37 of 43
+  words: Notice what is here. Busy or quiet, tense or soft, warm or cool, still or moving? Is it comfortable, or not? | Step 37 of 43
   shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
   icons: prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.055,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.940 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
@@ -265,7 +265,7 @@ Full Body Scan
   icons: prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.055,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.940 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
 < 37 focusing
-  words: Notice what is here. Busy or quiet, tense or soft, warm or cool? How does it feel? | Step 37 of 43
+  words: Notice what is here. Busy or quiet, tense or soft, warm or cool, still or moving? Is it comfortable, or not? | Step 37 of 43
   shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
   icons: prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.055,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.940 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
@@ -290,12 +290,12 @@ Full Body Scan
   icons: prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.930,1.055) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.860 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
 < 32 focusing
-  words: If something comes to mind, a picture or a colour, notice it. If not, that's fine. | Step 32 of 43
+  words: If something comes to mind, a picture, a colour or a shape, notice it. If not, that's fine. | Step 32 of 43
   shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
   icons: prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.930,1.055) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.860 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
 < 31 focusing
-  words: Is your jaw clenched or loose? Does your throat feel open or tight? Notice any warmth, coolness or movement. | Step 31 of 43
+  words: Is your jaw clenched or loose? Does your throat feel open or tight? Notice any warmth, coolness or movement, and whether it is comfortable or not. | Step 31 of 43
   shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
   icons: prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.930,1.055) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.860 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
@@ -350,12 +350,12 @@ Full Body Scan
   icons: prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.385,0.455) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.630 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
 < 20 focusing
-  words: Maybe a colour or an image comes, maybe not. Whatever you notice, or don't, is fine. | Step 20 of 43
+  words: Maybe a colour, a shape or an image comes, maybe not. Whatever you notice, or don't, is fine. | Step 20 of 43
   shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
   icons: prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.385,0.455) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.630 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
 < 19 focusing
-  words: Notice how it feels right now. Settled or fluttery, full or empty, warm or cool? | Step 19 of 43
+  words: Notice how it feels right now. Settled or fluttery, full or empty, warm or cool? Comfortable, or not? | Step 19 of 43
   shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
   icons: prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.385,0.455) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.630 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
@@ -532,12 +532,12 @@ Full Body Scan
   icons: prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.385,0.455) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.630 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
 >> 19 focusing
-  words: Notice how it feels right now. Settled or fluttery, full or empty, warm or cool? | Step 19 of 43
+  words: Notice how it feels right now. Settled or fluttery, full or empty, warm or cool? Comfortable, or not? | Step 19 of 43
   shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
   icons: prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.385,0.455) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.630 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
 >> 20 focusing
-  words: Maybe a colour or an image comes, maybe not. Whatever you notice, or don't, is fine. | Step 20 of 43
+  words: Maybe a colour, a shape or an image comes, maybe not. Whatever you notice, or don't, is fine. | Step 20 of 43
   shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
   icons: prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.385,0.455) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.630 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
@@ -592,12 +592,12 @@ Full Body Scan
   icons: prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.930,1.055) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.860 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
 >> 31 focusing
-  words: Is your jaw clenched or loose? Does your throat feel open or tight? Notice any warmth, coolness or movement. | Step 31 of 43
+  words: Is your jaw clenched or loose? Does your throat feel open or tight? Notice any warmth, coolness or movement, and whether it is comfortable or not. | Step 31 of 43
   shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
   icons: prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.930,1.055) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.860 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
 >> 32 focusing
-  words: If something comes to mind, a picture or a colour, notice it. If not, that's fine. | Step 32 of 43
+  words: If something comes to mind, a picture, a colour or a shape, notice it. If not, that's fine. | Step 32 of 43
   shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
   icons: prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (0.930,1.055) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.860 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
@@ -622,7 +622,7 @@ Full Body Scan
   icons: prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.055,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.940 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}
 >> 37 focusing
-  words: Notice what is here. Busy or quiet, tense or soft, warm or cool? How does it feel? | Step 37 of 43
+  words: Notice what is here. Busy or quiet, tense or soft, warm or cool, still or moving? Is it comfortable, or not? | Step 37 of 43
   shows: GlassFigure,SpaceBackdrop,StepProgressBar,FadeTransition,_GlassArrival,ShaderMask
   icons: prev,pause,next,close
   Glass{folder assets/innerlands/figures/woman frames 240 region - fill 1.000 band (1.055,1.160) fadeIn false progress - progressOf - turn 36000 mist #ff2ee6ff/#ff3d7bff placeSphere false sphereColor #ff5ab4ff sphereColours - keepsSphere true marks 0 onSphere fn cyclesColour true turning true mistOf - sphereVisible 1.000 rootsOf - roots [#ffffb45a #ffc8783a] tendrils - orbsOf - breath false sphere false r - frame false focus false frameSize S(600.000,1100.000) drawing false atHeight 0.940 drawingProgressOf fn drawingOpacityOf fn drawingBg #fffffdf8 ground true groundLevel 0.915 groundGlow 0.400 sphereLevel true crop R(60.000,125.000,540.000,985.000)}

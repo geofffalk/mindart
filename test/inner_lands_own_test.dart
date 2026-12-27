@@ -162,4 +162,15 @@ void main() {
     expect(questions.length, greaterThanOrEqualTo(8));
     expect(questions.where((s) => s.duration >= 25).every((s) => s.waitsForTap), isTrue);
   });
+
+  test("33-35 on Paper never speak of light, mist, stars or glass (a wash of colour on paper)", () {
+    for (final id in [33, 34, 35]) {
+      for (final s in (_json(id)['segments'] as List).cast<Map<String, dynamic>>()) {
+        final paper = (s['paperDescription'] ?? s['description']) as String;
+        expect(RegExp(r'\b(the light|a soft light|mist|stars?|glass)\b', caseSensitive: false).hasMatch(paper), isFalse,
+            reason: '$id: "$paper"');
+        if (s['paperDescription'] != null) expect(s['paperAudioLocation'], isNotNull, reason: '$id: its own Paper voice');
+      }
+    }
+  });
 }
