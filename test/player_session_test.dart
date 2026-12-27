@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mindart_flutter/config/flavor.dart';
 import 'package:mindart_flutter/models/meditation_segment.dart';
 import 'package:mindart_flutter/services/meditation_service.dart';
+import 'package:mindart_flutter/session/session_controller.dart';
 
 import 'support/player_harness.dart';
 
@@ -66,26 +67,35 @@ void main() {
     ('Inner Lands Space', AppFlavor.innerlands, InnerLandsLook.space),
   ]) {
     testWidgets('$name: each step plays its own recording', (tester) async {
-      for (final id in [0, 2, 7]) {
+      // (Inner Lands ships none of the originals' recordings: their steps
+      // play nothing there; its own meditations play theirs)
+      final il = flavor == AppFlavor.innerlands;
+      for (final id in [0, 2, 7, if (il) 33]) {
         final info = MeditationService.loaded!.byId(id)!;
         final m = (await tester.runAsync(() => MeditationService().loadMeditation(info)))!;
         await openPlayer(tester, id, flavor: flavor, look: look);
         final audio = FakeAudio.last!;
-        await settleUntil(tester, () => audio.played.isNotEmpty, step: const Duration(milliseconds: 16));
+        final paper = look == InnerLandsLook.paper && il;
+        String voice(MeditationSegment s) => playableAudio(s.audioFor(paper: paper));
+        if (voice(m.segments.first).isNotEmpty) {
+          await settleUntil(tester, () => audio.played.isNotEmpty, step: const Duration(milliseconds: 16));
+        }
         for (var i = 1; i < m.segments.length; i++) {
           final before = audio.played.length;
           await tapIcon(tester, Icons.skip_next);
           // its recording starts once the step is ready (drawing steps: none)
-          if (m.segments[i].segmentType != SegmentType.recording) {
+          if (m.segments[i].segmentType != SegmentType.recording && voice(m.segments[i]).isNotEmpty) {
             await settleUntil(tester, () => audio.played.length > before, step: const Duration(milliseconds: 16));
+          } else {
+            await settle(tester);
           }
         }
-        final paper = look == InnerLandsLook.paper && flavor == AppFlavor.innerlands;
         // drawing steps wait for the brush: no recording is started there
         final want = [
           for (final s in m.segments)
-            if (s.segmentType != SegmentType.recording && s.audioFor(paper: paper).isNotEmpty) s.audioFor(paper: paper),
+            if (s.segmentType != SegmentType.recording && voice(s).isNotEmpty) voice(s),
         ];
+        if (il && id < 9) expect(want, isEmpty);
         expect(audio.played, want);
         await tester.pumpWidget(const SizedBox());
       }

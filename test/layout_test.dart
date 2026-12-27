@@ -193,7 +193,7 @@ void main() {
             final sizes = {
               for (final e in tester.widgetList<Text>(find.descendant(
                   of: find.byType(MeditationGridCard), matching: find.byType(Text))))
-                if (e.maxLines == 2) e.style?.fontSize,
+                if ((e.maxLines ?? 0) >= 2) e.style?.fontSize,
             };
             expect(sizes, hasLength(1), reason: 'sibling titles share one size');
             // two across on a phone, three or four on a tablet (fewer only when
@@ -204,6 +204,10 @@ void main() {
             final w = tester.getSize(grid).width;
             expect(across, w >= 900 ? 4 : (w >= 560 ? inInclusiveRange(2, 3) : inInclusiveRange(1, 2)));
             if (sizeName == 'iPad landscape' && textScale == 1.0) expect(across, greaterThanOrEqualTo(3));
+            // (Android's run: iOS's system font isn't in the test, its stand-in is wider)
+            if (sizeName.contains('portrait') && platform == TargetPlatform.android) {
+              expect(across, 2, reason: 'two across on a phone');
+            }
           }
         }, variant: TargetPlatformVariant.only(platform));
       }

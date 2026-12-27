@@ -242,7 +242,9 @@ class MeditationGridCard extends StatelessWidget {
   final MeditationInfo info;
   final TextStyle titleStyle;
   final double iconSize;
-  const MeditationGridCard({super.key, required this.info, required this.titleStyle, this.iconSize = 34});
+  final int titleLines;
+  const MeditationGridCard(
+      {super.key, required this.info, required this.titleStyle, this.iconSize = 34, this.titleLines = 2});
 
   Future<int> _minutes() async {
     final meditation = await MeditationService().loadMeditation(info);
@@ -323,7 +325,7 @@ class MeditationGridCard extends StatelessWidget {
                   ],
                 ),
                 const Spacer(),
-                Text(info.title, style: titleStyle, maxLines: 2, softWrap: true),
+                Text(info.title, style: titleStyle, maxLines: titleLines, softWrap: true),
                 const SizedBox(height: 4),
                 FutureBuilder<int>(
                   future: _minutes(),

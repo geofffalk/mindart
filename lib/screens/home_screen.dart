@@ -471,7 +471,9 @@ class _HomeScreenState extends State<HomeScreen> {
             height: 1.2,
           );
       // One title size for every card: the largest at which every title fits
-      // in two lines and no word is wider than the card (never broken).
+      // in two lines (three with larger text) and no word is wider than the
+      // card (never broken).
+      final lines = scaler.scale(10) > 11 ? 3 : 2;
       bool fits(double fs, double room) {
         final style = base.copyWith(fontSize: fs);
         for (final m in rows) {
@@ -486,7 +488,7 @@ class _HomeScreenState extends State<HomeScreen> {
               text: TextSpan(text: m.title, style: style),
               textDirection: TextDirection.ltr,
               textScaler: scaler,
-              maxLines: 2)
+              maxLines: lines)
             ..layout(maxWidth: room);
           final over = t.didExceedMaxLines;
           t.dispose();
@@ -515,7 +517,7 @@ class _HomeScreenState extends State<HomeScreen> {
       final iconSize = (cardWidth * 0.2).clamp(28.0, 40.0);
       final lineH = scaler.scale(size) * 1.2;
       final small = scaler.scale(Theme.of(context).textTheme.bodySmall?.fontSize ?? 12) * 1.4;
-      final cardHeight = MeditationGridCard.padding.vertical + iconSize + 14 + lineH * 2 + 4 + small + 4;
+      final cardHeight = MeditationGridCard.padding.vertical + iconSize + 14 + lineH * lines + 4 + small + 4;
       return [
         const SizedBox(height: 12),
         GridView.count(
@@ -526,7 +528,7 @@ class _HomeScreenState extends State<HomeScreen> {
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           children: [
-            for (final info in rows) MeditationGridCard(info: info, titleStyle: titleStyle, iconSize: iconSize),
+            for (final info in rows) MeditationGridCard(info: info, titleStyle: titleStyle, iconSize: iconSize, titleLines: lines),
           ],
         ),
       ];

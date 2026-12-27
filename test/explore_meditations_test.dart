@@ -197,8 +197,6 @@ void main() {
     final rows = [for (final g in index.groups) if (g.shownIn('innerlands')) ...g.options];
     expect(rows.take(3).map((o) => o.$2.id), [33, 34, 35], reason: 'its own three first');
     expect(find.byType(GridView), findsOneWidget);
-    expect((tester.widget<GridView>(find.byType(GridView)).gridDelegate as SliverGridDelegateWithFixedCrossAxisCount)
-        .crossAxisCount, 2, reason: 'two across on a phone');
     for (final (_, info) in rows) {
       await tester.scrollUntilVisible(find.text(info.title), 120, scrollable: find.byType(Scrollable).first);
       expect(find.text(info.title), findsOneWidget);
