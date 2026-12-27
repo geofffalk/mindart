@@ -91,4 +91,15 @@ void main() {
     expect(StepLook.fromJson({}).orbGrow, 1);
     expect(StepLook.fromJson({}).orbPulse, isFalse);
   });
+
+  test('rising mist: a part of the way per step (from, to), all of it by default', () {
+    final whole = StepLook.fromJson({'rise': {'seconds': 10, 'delay': 2}});
+    expect(whole.riseAt(0), 0);
+    expect(whole.riseAt(7), closeTo(0.5, 1e-9));
+    expect(whole.riseAt(30), 1);
+    final part = StepLook.fromJson({'rise': {'seconds': 10, 'from': 0.2, 'to': 0.3}});
+    expect(part.riseAt(0), closeTo(0.2, 1e-9));
+    expect(part.riseAt(5), closeTo(0.25, 1e-9));
+    expect(part.riseAt(10), closeTo(0.3, 1e-9));
+  });
 }

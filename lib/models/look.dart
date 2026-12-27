@@ -466,6 +466,14 @@ class StepLook {
   final double? riseSeconds;
   /// Seconds into the step before it starts rising (the body arriving).
   final double riseDelay;
+  /// The part of the way it travels in this step (0 = entering at the feet,
+  /// 1 = gone out through the crown), so a journey can be split over several
+  /// steps, each with its own words (Quick Body Scan).
+  final double riseFrom, riseTo;
+
+  /// How far along the way the rising mist is [elapsed] seconds into the step.
+  double riseAt(double elapsed) =>
+      riseFrom + (riseTo - riseFrom) * ((elapsed - riseDelay) / riseSeconds!).clamp(0.0, 1.0);
   final List<PlacedOrb> orbs;
   /// The chosen place, answering the step's words (review G4): growing to
   /// [orbGrow] times its size over the step ("let it grow"), and with
@@ -518,6 +526,8 @@ class StepLook {
     this.roots,
     this.riseSeconds,
     this.riseDelay = 0,
+    this.riseFrom = 0,
+    this.riseTo = 1,
     this.orbs = const [],
     this.orbGrow = 1,
     this.orbPulse = false,
@@ -548,6 +558,8 @@ class StepLook {
       roots: RootsLook.fromJson(v['roots']),
       riseSeconds: _num((v['rise'] as Map?)?['seconds']),
       riseDelay: _num((v['rise'] as Map?)?['delay']) ?? 0,
+      riseFrom: _num((v['rise'] as Map?)?['from']) ?? 0,
+      riseTo: _num((v['rise'] as Map?)?['to']) ?? 1,
       orbs: [for (final o in (v['orbs'] as List?) ?? const []) PlacedOrb.fromJson(o as Map)],
       orbGrow: v['orb'] is Map ? _num((v['orb'] as Map)['grow']) ?? 1 : 1,
       orbPulse: v['orb'] is Map && (v['orb'] as Map)['pulse'] == 'breath',

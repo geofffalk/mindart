@@ -867,7 +867,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
             ? _routeProgress
             // a step's mist rising from the feet to the crown
             : _stepLook.riseSeconds != null
-                ? () => ((_segmentElapsed - _stepLook.riseDelay) / _stepLook.riseSeconds!).clamp(0.0, 1.0)
+                ? () => _stepLook.riseAt(_segmentElapsed)
                 : null,
         mistOf: _stepLook.mist != null ? _stepMist : null,
         // the first choice in the choosing step; later long presses on the

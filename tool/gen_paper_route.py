@@ -97,7 +97,7 @@ def build(who):
     _, (iy, ix) = ndimage.distance_transform_edt(~assigned, return_indices=True)
     stray = inside & ~assigned
     route[stray] = route[iy[stray], ix[stray]]
-    write_areas(who, inside, arm, neck, armpit, shoulder_y, h, w)
+    write_areas(who, inside, arm, neck, armpit, shoulder_y, h, w, route)
     grey = (np.clip(route, 0, 1) * 255).round().astype(np.uint8)
     # a soft edge (the wash bleeds to the line, not as a hard cut)
     alpha = Image.fromarray((inside * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8))
@@ -108,9 +108,13 @@ def build(who):
 
 
 BODY_SCAN = ['feet', 'base', 'sacral', 'solarplexus', 'heart', 'throat', 'head', 'crown']
+# Full Body Scan's six plain areas: cut from the route itself by their
+# windows in areas.json (as the glass figure's mist is), neck and head
+# shifted on by the mist's band length as the shader does.
+ROUTE_AREAS = ['feetlegs', 'hips', 'tummy', 'chestarms', 'neckjaw', 'facehead']
 
 
-def write_areas(who, inside, arm, neck, armpit, shoulder_y, h, w):
+def write_areas(who, inside, arm, neck, armpit, shoulder_y, h, w, route):
     """Soft masks of the named areas (assets/meditations/areas.json) on the
     flat figure: Body Scan's eight from Mind Art's own outlines
     (assets/body_paths/<who>_<area>.csv, kept to the body except the crown,
@@ -152,6 +156,22 @@ def write_areas(who, inside, arm, neck, armpit, shoulder_y, h, w):
         elif crotch < h:
             break
     masks['core'] = torso & (yy >= armpit) & (yy < crotch)
+    import json
+    windows = json.load(open(os.path.join(ROOT, 'assets', 'meditations', 'areas.json')))['areas']
+    on_route = np.where(route > 0.802, route + 0.16, route)
+    for name in ROUTE_AREAS:
+        lo, hi = windows[name]['route']
+        masks[name] = inside & (on_route >= lo) & (on_route < hi)
+    # (the flat figure's neck row is just under the chin, so its neck has the
+    # chest's values: neck and head go by the outline's landmarks instead,
+    # as on the glass body - the jaw about a quarter of the head up from the
+    # chin, the base of the neck a little over half-way to the shoulders)
+    top = int(np.nonzero(inside.any(axis=1))[0].min())
+    jaw = neck - 0.25 * (neck - top)
+    neck_base = neck + 0.55 * (shoulder_y - neck)
+    masks['facehead'] = inside & (yy < jaw)
+    masks['neckjaw'] = inside & ~arm & (yy >= jaw) & (yy < neck_base)
+    masks['chestarms'] = masks['chestarms'] & (yy >= neck_base)
     for name, m in masks.items():
         soft = nd.gaussian_filter(m.astype(np.float32), 1.5)
         Image.fromarray((np.clip(soft, 0, 1) * 255).round().astype(np.uint8)).save(

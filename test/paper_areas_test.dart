@@ -30,9 +30,15 @@ void main() {
         return sy / sw / m.height; // 0 top .. 1 bottom
       }
 
-      final order = ['feet', 'base', 'sacral', 'solarplexus', 'heart', 'throat', 'head', 'crown'];
-      for (var i = 1; i < order.length; i++) {
-        expect(middle(order[i]), lessThan(middle(order[i - 1])), reason: '$who: ${order[i]} above ${order[i - 1]}');
+      for (final order in [
+        ['feet', 'base', 'sacral', 'solarplexus', 'heart', 'throat', 'head', 'crown'],
+        // Full Body Scan's plain areas (chestarms left out: its hanging arms
+        // pull its middle down beside the tummy)
+        ['feetlegs', 'hips', 'tummy', 'neckjaw', 'facehead'],
+      ]) {
+        for (var i = 1; i < order.length; i++) {
+          expect(middle(order[i]), lessThan(middle(order[i - 1])), reason: '$who: ${order[i]} above ${order[i - 1]}');
+        }
       }
     }
   });

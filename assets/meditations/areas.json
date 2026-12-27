@@ -1,5 +1,5 @@
 {
-  "about": "Named areas of Inner Lands' glass body, for steps' looks ('area'). route: a window on the figure's route maps (legs and torso 0..0.55 by height up to the neck, arms 0.55 at the shoulder joint to 0.8 at the fingertips, neck to crown 0.96..1.16; the mist's soft edges reach ~0.03 past each end; fingertips and the base of the neck share 0.8). centre: the middle of the area as a fraction of the body's height (where a finished Body Scan drawing goes into it). heart takes in the arms; arms and shoulders are the narrower parts for Tension and Release. trunk: the legs and torso (Tree of Life). core: the chest and belly (the middle of the body).",
+  "about": "Named areas of Inner Lands' glass body, for steps' looks ('area'). route: a window on the figure's route maps (legs and torso 0..0.55 by height up to the neck, arms 0.55 at the shoulder joint to 0.8 at the fingertips, neck to crown 0.96..1.16; the mist's soft edges reach ~0.03 past each end; fingertips and the base of the neck share 0.8). centre: the middle of the area as a fraction of the body's height (where a finished Body Scan drawing goes into it). heart takes in the arms; arms and shoulders are the narrower parts for Tension and Release. trunk: the legs and torso (Tree of Life). core: the chest and belly (the middle of the body). Full Body Scan's six plain areas, in order: feetlegs (feet and legs), hips (hips and lower belly), tummy, chestarms (chest, shoulders and arms), neckjaw (neck, throat and jaw), facehead (face and head).",
   "areas": {
     "feet": {
       "route": [
@@ -80,6 +80,48 @@
         0.33,
         0.55
       ]
+    },
+    "feetlegs": {
+      "route": [
+        0.0,
+        0.3
+      ],
+      "centre": 0.25
+    },
+    "hips": {
+      "route": [
+        0.3,
+        0.385
+      ],
+      "centre": 0.53
+    },
+    "tummy": {
+      "route": [
+        0.385,
+        0.455
+      ],
+      "centre": 0.63
+    },
+    "chestarms": {
+      "route": [
+        0.455,
+        0.8
+      ],
+      "centre": 0.76
+    },
+    "neckjaw": {
+      "route": [
+        0.96,
+        1.055
+      ],
+      "centre": 0.86
+    },
+    "facehead": {
+      "route": [
+        1.055,
+        1.16
+      ],
+      "centre": 0.94
     }
   }
 }
