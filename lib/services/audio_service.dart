@@ -1,3 +1,4 @@
+import '../config/flavor.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
@@ -105,13 +106,18 @@ class AudioService {
   /// keeps ringing after the meditation screen closes.
   static AudioPlayer? _bellPlayer;
 
+  /// The closing bell: Mind Art's recorded one; Inner Lands' own, made by
+  /// tool/gen_bell.py (it ships none of Mind Art's recordings).
+  static String get bellAsset =>
+      Flavor.isInnerLands ? 'assets/audio/innerlands/bell.mp3' : 'assets/audio/relax_bell.mp3';
+
   /// Rings the end-of-meditation bell.
   static Future<void> playBell() async {
     if (debugNoBell) return;
     try {
       final bell = _bellPlayer ??= AudioPlayer();
       await bell.setVolume(1.0);
-      await bell.setAsset('assets/audio/relax_bell.mp3');
+      await bell.setAsset(bellAsset);
       bell.play();
     } on Exception catch (e) {
       debugPrint('🎵 AudioService: bell failed: $e');
