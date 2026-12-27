@@ -804,7 +804,9 @@ def travel(text, seconds, frm, to, paper=None, water=None):
     [to] of the way (0 entering at the feet, 1 gone out through the crown)
     over the step, so each part's words come as the mist reaches it.
     (The mist's leading edge is at 1.32 x the way; legs and torso 0..0.55,
-    arms to 0.8, neck and head 0.96..1.16 along the route maps.)"""
+    arms to 0.8, neck and head 0.96..1.16 along the route maps: a step
+    starts where its part begins, so the words and the mist arrive
+    together.)"""
     opts = {'look': {'rise': {'seconds': seconds - 2, 'delay': 0, 'from': frm, 'to': to}},
             'paper': paper or lit(text)}
     if water:
@@ -827,9 +829,9 @@ QUICK_BODY_SCAN = [
     travel('Your belly, rising and falling as you breathe.', 20, 0.3, 0.345),
     travel('Your chest, and your back behind it.', 20, 0.345, 0.42),
     travel('Across your shoulders, down your arms, into your hands and fingers.', 34, 0.42, 0.61),
-    travel('Thoughts may come and go. Each time, gently return to the light.', 22, 0.61, 0.725),
-    travel('Your neck and throat.', 16, 0.725, 0.77),
-    travel('Your face, your jaw, the back and the top of your head.', 24, 0.77, 0.9),
+    travel('Thoughts may come and go. Each time, gently return to the light.', 22, 0.61, 0.73),
+    travel('Your neck and throat.', 16, 0.73, 0.765),
+    travel('Your face, your jaw, the back and the top of your head.', 24, 0.765, 0.9),
     travel('The light rises out through the top of your head, and drifts off among the stars.', 16, 0.9, 1.0,
            paper='The colour rises out through the top of your head, and fades away.',
            water='The light rises out through the top of your head, and drifts up towards the surface.'),

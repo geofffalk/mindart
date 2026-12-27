@@ -384,7 +384,7 @@
           "seconds": 20,
           "delay": 0,
           "from": 0.61,
-          "to": 0.725
+          "to": 0.73
         }
       },
       "paperAudioLocation": "innerlands/m33_12_paper"
@@ -415,8 +415,8 @@
         "rise": {
           "seconds": 14,
           "delay": 0,
-          "from": 0.725,
-          "to": 0.77
+          "from": 0.73,
+          "to": 0.765
         }
       }
     },
@@ -446,7 +446,7 @@
         "rise": {
           "seconds": 22,
           "delay": 0,
-          "from": 0.77,
+          "from": 0.765,
           "to": 0.9
         }
       }
