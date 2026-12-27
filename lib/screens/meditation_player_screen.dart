@@ -876,7 +876,11 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
             ? _routeProgress
             // a step's mist rising from the feet to the crown
             : _stepLook.riseSeconds != null
-                ? () => _stepLook.riseAt(_segmentElapsed)
+                ? () {
+                    final v = _stepLook.riseAt(_segmentElapsed);
+                    // (Paper's wash meets each part with its words too)
+                    return Look.paper && _stepLook.risesInParts ? StepLook.onPaper(v) : v;
+                  }
                 : null,
         mistOf: _stepLook.mist != null ? _stepMist : null,
         // the first choice in the choosing step; later long presses on the
@@ -2160,11 +2164,13 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
             ),
           if (_hasBreathGuide) Positioned.fill(child: _breathGuide(segment)),
           if (hint)
-            const Positioned(
+            Positioned(
               left: 16,
               right: 16,
               bottom: 8,
-              child: IgnorePointer(child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: _LocateHint()))),
+              // (a feeling keeps its colour: no sliding to tell of)
+              child: IgnorePointer(
+                  child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: _LocateHint(colour: !_placingFeeling)))),
             ),
         ]);
       });
@@ -3434,9 +3440,11 @@ class _FeelingsPainter extends CustomPainter {
 
 /// How to place a feeling on the glass body, shown as a quiet picture under
 /// it (review G2: the gesture manual came out of the words): a finger held
-/// still = how big; sliding = its colour. It fades in, stays a while, fades.
+/// still = how big; sliding = its colour (not for a feeling, whose colour is
+/// fixed). It fades in, stays a while, fades.
 class _LocateHint extends StatefulWidget {
-  const _LocateHint();
+  const _LocateHint({this.colour = true});
+  final bool colour;
 
   @override
   State<_LocateHint> createState() => _LocateHintState();
@@ -3468,10 +3476,12 @@ class _LocateHintState extends State<_LocateHint> with SingleTickerProviderState
                 const Icon(Icons.touch_app_outlined, color: Colors.white70, size: 20),
                 const SizedBox(width: 6),
                 Text('Hold: its size', style: style),
-                const SizedBox(width: 14),
-                const Icon(Icons.swap_vert_rounded, color: Colors.white70, size: 20),
-                const SizedBox(width: 4),
-                Text('Slide: its colour', style: style),
+                if (widget.colour) ...[
+                  const SizedBox(width: 14),
+                  const Icon(Icons.swap_vert_rounded, color: Colors.white70, size: 20),
+                  const SizedBox(width: 4),
+                  Text('Slide: its colour', style: style),
+                ],
               ]),
             ),
           );

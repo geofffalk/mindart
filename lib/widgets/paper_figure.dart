@@ -540,7 +540,7 @@ class _PaperFigureState extends State<PaperFigure> with TickerProviderStateMixin
   }
 }
 
-/// The feelings' words beside their marks (frame units: the 580 x 756 frame).
+/// The feelings' words beside their marks (centres in the 580 x 756 frame, radii in metres).
 class _MarkLabelsPainter extends CustomPainter {
   final List<GlassMark> marks;
   _MarkLabelsPainter(this.marks);
@@ -553,7 +553,7 @@ class _MarkLabelsPainter extends CustomPainter {
         size,
         [
           for (final m in marks)
-            if (m.label case final label?) (Offset(m.at.x, m.at.y) * k, m.radius * k, label),
+            if (m.label case final label?) (Offset(m.at.x, m.at.y) * k, m.radius * PaperFigure.unitsPerMetre * k, label),
         ],
         text: const Color(0xFF3B3632),
         background: const Color(0xD9F6F0E4));

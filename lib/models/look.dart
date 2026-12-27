@@ -474,6 +474,23 @@ class StepLook {
   /// word beside them (Body Map's whole map).
   final bool namesMarks;
 
+  /// A journey split over steps (from/to given): Paper's wash should reach
+  /// each part with the words too (see [onPaper]).
+  bool get risesInParts => riseFrom != 0 || riseTo != 1;
+
+  /// The glass mist's place on the way, [p], as Paper's wash takes it: the
+  /// glass mist's leading edge is at 1.32 p along route maps whose neck and
+  /// head are shifted on by its 0.16 length (it leaves the hands before it
+  /// jumps to the neck); Paper's wash leads at its progress on the plain
+  /// route. So the wash waits in the arms while the mist leaves the hands,
+  /// then carries on up the neck.
+  static double onPaper(double p) {
+    final head = p * 1.32;
+    if (head <= 0.8) return head;
+    if (head < 0.96) return 0.8;
+    return head - 0.16;
+  }
+
   /// How far along the way the rising mist is [elapsed] seconds into the step.
   double riseAt(double elapsed) =>
       riseFrom + (riseTo - riseFrom) * ((elapsed - riseDelay) / riseSeconds!).clamp(0.0, 1.0);

@@ -102,4 +102,12 @@ void main() {
     expect(part.riseAt(5), closeTo(0.25, 1e-9));
     expect(part.riseAt(10), closeTo(0.3, 1e-9));
   });
+
+  test("Paper's wash follows a journey in parts where the glass mist is (neck after the hands)", () {
+    expect(StepLook.onPaper(0.3), closeTo(0.396, 1e-9));
+    expect(StepLook.onPaper(0.65), 0.8, reason: 'the mist leaving the hands: the wash waits');
+    expect(StepLook.onPaper(0.75), closeTo(0.83, 1e-9));
+    expect(StepLook.fromJson({'rise': {'seconds': 5, 'from': 0.2, 'to': 0.3}}).risesInParts, isTrue);
+    expect(StepLook.fromJson({'rise': {'seconds': 5}}).risesInParts, isFalse);
+  });
 }

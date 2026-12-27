@@ -5,7 +5,8 @@ does (tool/blender path maps): each body pixel's place on a route, grey 0 =
 feet .. 1 = crown, alpha = inside the outline. Legs and torso by height up
 to the shoulders (0..0.55); the arms (beyond the armpits, and the shoulder
 caps) by distance from the shoulder joint (0.55..0.8, fingertips last);
-neck and head by height (0.8..1).
+neck (from its base, a little over half-way down to the shoulders) and
+head by height (0.8..1).
 
     venv/bin/python tool/gen_paper_route.py   (needs numpy, pillow, scipy)
 Writes assets/innerlands/paper/route_{woman,man}.png at half the 580x756 frame.
@@ -55,6 +56,10 @@ def build(who):
     neck_half = inside[neck].sum() / 2
     # shoulders: half-way from the neck down to the armpits
     shoulder_y = (neck + armpit) / 2
+    # the narrowest row is just under the chin: the base of the neck, where
+    # the torso's part of the route ends (as on the glass body, whose 0.55
+    # is the base of the neck), a little over half-way to the shoulders
+    neck_base = neck + 0.55 * (shoulder_y - neck)
 
     route = np.zeros((h, w), np.float32)
     arm = np.zeros((h, w), bool)
@@ -79,8 +84,8 @@ def build(who):
                 arm[y, x] = True
     # legs and torso: by height, feet 0 .. shoulders 0.55
     yy = np.arange(h)[:, None].repeat(w, 1).astype(np.float32)
-    body = inside & ~arm & (yy >= neck)
-    route[body] = 0.55 * np.clip((bottom - yy[body]) / (bottom - neck), 0, 1)
+    body = inside & ~arm & (yy >= neck_base)
+    route[body] = 0.55 * np.clip((bottom - yy[body]) / (bottom - neck_base), 0, 1)
     # arms: by distance from each shoulder joint, 0.55 .. 0.8 at the fingertips
     for side in (-1, 1):
         joint = np.array([cx + side * torso_half * 0.8, shoulder_y])
@@ -89,8 +94,8 @@ def build(who):
         d = np.hypot(px - joint[0], py - joint[1])
         route[py, px] = 0.55 + 0.25 * d / d.max()
     # neck and head: by height, 0.8 .. 1 at the crown
-    head = inside & (yy < neck) & ~arm
-    route[head] = 0.8 + 0.2 * np.clip((neck - yy[head]) / (neck - top), 0, 1)
+    head = inside & (yy < neck_base) & ~arm
+    route[head] = 0.8 + 0.2 * np.clip((neck_base - yy[head]) / (neck_base - top), 0, 1)
 
     # any stray pixel left out (fingertip slivers): its nearest neighbour's value
     assigned = body | arm | head
@@ -162,10 +167,9 @@ def write_areas(who, inside, arm, neck, armpit, shoulder_y, h, w, route):
     for name in ROUTE_AREAS:
         lo, hi = windows[name]['route']
         masks[name] = inside & (on_route >= lo) & (on_route < hi)
-    # (the flat figure's neck row is just under the chin, so its neck has the
-    # chest's values: neck and head go by the outline's landmarks instead,
-    # as on the glass body - the jaw about a quarter of the head up from the
-    # chin, the base of the neck a little over half-way to the shoulders)
+    # (neck and head by the outline's landmarks, as on the glass body: the
+    # jaw about a quarter of the head up from the chin, the base of the neck
+    # a little over half-way to the shoulders, as the route has it)
     top = int(np.nonzero(inside.any(axis=1))[0].min())
     jaw = neck - 0.25 * (neck - top)
     neck_base = neck + 0.55 * (shoulder_y - neck)
