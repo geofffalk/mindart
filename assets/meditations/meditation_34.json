@@ -1,0 +1,1197 @@
+{
+  "title": "Full Body Scan",
+  "id": 34,
+  "description": "Full Body Scan",
+  "author": "Mind Art (draft for review)",
+  "touchRegionElement": "body_outer",
+  "coordinateBounds": [
+    580,
+    756
+  ],
+  "pathOnlyInventory": [],
+  "fillBitmapInventory": [
+    "body_full",
+    "feet",
+    "base",
+    "sacral",
+    "solarplexus",
+    "heart",
+    "throat",
+    "head",
+    "crown"
+  ],
+  "fillBitmapColors": [
+    "brown",
+    "red",
+    "orange",
+    "yellow",
+    "green",
+    "aqua",
+    "blue",
+    "purple"
+  ],
+  "strokeBitmapInventory": [
+    "body_outer"
+  ],
+  "strokeBitmapColors": [
+    "white",
+    "white"
+  ],
+  "look": {
+    "figure": "regions",
+    "horizon": {
+      "at": "feetlegs"
+    }
+  },
+  "story": {
+    "intro": [
+      "Six parts of my body, one at a time.",
+      "Notice what is there, draw it, then let it go."
+    ],
+    "drawings": {
+      "1": [
+        "Feet and legs",
+        "Warm or cool, heavy or light, still or tingling?"
+      ],
+      "2": [
+        "Hips and lower belly",
+        "Tight or loose, warm or cool, moving or still?"
+      ],
+      "3": [
+        "Tummy",
+        "Settled or fluttery, full or empty?"
+      ],
+      "4": [
+        "Chest, shoulders and arms",
+        "Any tightness, any ease, any warmth?"
+      ],
+      "5": [
+        "Neck, throat and jaw",
+        "Open or tight, clenched or loose?"
+      ],
+      "6": [
+        "Face and head",
+        "Busy or quiet, tense or soft?"
+      ]
+    },
+    "outro": [
+      "One for each part of my body.",
+      "Is there one that asks for more attention?"
+    ]
+  },
+  "segments": [
+    {
+      "title": "",
+      "description": "Find a position that feels easy, and let whatever is beneath you take your weight.",
+      "id": 1,
+      "segmentName": "breathing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 1,
+        "endStrokeBitmapIds": []
+      },
+      "audioLocation": "innerlands/m34_01",
+      "duration": 16
+    },
+    {
+      "title": "",
+      "description": "Take three easy breaths, in your own time. Let each one leave a little more slowly than it came.",
+      "id": 1,
+      "segmentName": "breathing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 1,
+        "endStrokeBitmapIds": []
+      },
+      "audioLocation": "innerlands/m34_02",
+      "duration": 30
+    },
+    {
+      "title": "",
+      "description": "Picture your body resting here, just as it is today.",
+      "id": 1,
+      "segmentName": "appearing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 50,
+        "animationPathIds": [],
+        "animationStyle": 1,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_03",
+      "duration": 18
+    },
+    {
+      "title": "",
+      "description": "If at any point this feels like too much, open your eyes, feel your feet on the ground and look around the room.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_04",
+      "duration": 12
+    },
+    {
+      "title": "",
+      "description": "We'll visit six parts of your body, one at a time. In each, notice what is there, draw it, then let it go with one slow breath.",
+      "id": 1,
+      "segmentName": "scanning",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 1,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_05",
+      "duration": 22
+    },
+    {
+      "title": "",
+      "description": "Let your attention settle on your feet and legs: the soles and toes, the ankles, the knees, all the way up to the tops of your thighs.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_06",
+      "duration": 22,
+      "look": {
+        "area": "feetlegs"
+      }
+    },
+    {
+      "title": "",
+      "description": "Notice what is there. Warm or cool, heavy or light, still or tingling? Is it comfortable, or not? Describe it to yourself, silently.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_07",
+      "duration": 30,
+      "look": {
+        "area": "feetlegs"
+      }
+    },
+    {
+      "title": "",
+      "description": "An image, a colour or a shape may come to mind. Noticing nothing at all is fine too.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_08",
+      "duration": 25,
+      "look": {
+        "area": "feetlegs"
+      }
+    },
+    {
+      "title": "",
+      "description": "When you're ready, draw what you noticed. There's no hurry.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_09",
+      "duration": 10,
+      "look": {
+        "area": "feetlegs"
+      }
+    },
+    {
+      "title": "",
+      "description": "Tap the brush below to draw, at your own pace.",
+      "id": 8,
+      "segmentName": "recording",
+      "drawingIndex": 1,
+      "drawingName": "Feet and legs",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_10",
+      "duration": 90,
+      "look": {
+        "area": "feetlegs"
+      }
+    },
+    {
+      "title": "",
+      "description": "Let the drawing drift away into the stars, and take one slow breath.",
+      "id": 4,
+      "segmentName": "fading",
+      "drawingIndex": 1,
+      "drawingName": "Feet and legs",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_11",
+      "duration": 12,
+      "paperDescription": "Let the drawing soften and fade away, and take one slow breath.",
+      "waterDescription": "Let the drawing drift away into the deep blue, and take one slow breath.",
+      "look": {
+        "area": "feetlegs"
+      },
+      "paperAudioLocation": "innerlands/m34_11_paper",
+      "waterAudioLocation": "innerlands/m34_11_water"
+    },
+    {
+      "title": "",
+      "description": "Now let your attention rise to your hips and lower belly, and the places where you sit or rest.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_12",
+      "duration": 22,
+      "look": {
+        "area": "hips"
+      }
+    },
+    {
+      "title": "",
+      "description": "What do you find here? Tight or loose, warm or cool, moving or still? Comfortable, or not quite?",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_13",
+      "duration": 30,
+      "look": {
+        "area": "hips"
+      }
+    },
+    {
+      "title": "",
+      "description": "If a picture, a colour or a shape appears, let it come. If nothing does, that's fine.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_14",
+      "duration": 25,
+      "look": {
+        "area": "hips"
+      }
+    },
+    {
+      "title": "",
+      "description": "Draw what you found here, in any way you like.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_15",
+      "duration": 10,
+      "look": {
+        "area": "hips"
+      }
+    },
+    {
+      "title": "",
+      "description": "Tap the brush below to draw, at your own pace.",
+      "id": 8,
+      "segmentName": "recording",
+      "drawingIndex": 2,
+      "drawingName": "Hips and lower belly",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_16",
+      "duration": 90,
+      "look": {
+        "area": "hips"
+      }
+    },
+    {
+      "title": "",
+      "description": "Let the drawing drift away into the stars, and take one slow breath.",
+      "id": 4,
+      "segmentName": "fading",
+      "drawingIndex": 2,
+      "drawingName": "Hips and lower belly",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_17",
+      "duration": 12,
+      "paperDescription": "Let the drawing soften and fade away, and take one slow breath.",
+      "waterDescription": "Let the drawing drift away into the deep blue, and take one slow breath.",
+      "look": {
+        "area": "hips"
+      },
+      "paperAudioLocation": "innerlands/m34_17_paper",
+      "waterAudioLocation": "innerlands/m34_17_water"
+    },
+    {
+      "title": "",
+      "description": "Now your tummy, the soft part of you that moves as you breathe.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_18",
+      "duration": 18,
+      "look": {
+        "area": "tummy"
+      }
+    },
+    {
+      "title": "",
+      "description": "Notice how it feels right now. Settled or fluttery, full or empty, warm or cool?",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_19",
+      "duration": 30,
+      "look": {
+        "area": "tummy"
+      }
+    },
+    {
+      "title": "",
+      "description": "Maybe a colour or an image comes, maybe not. Whatever you notice, or don't, is fine.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_20",
+      "duration": 25,
+      "look": {
+        "area": "tummy"
+      }
+    },
+    {
+      "title": "",
+      "description": "When you're ready, draw what you noticed. Take all the time you need.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_21",
+      "duration": 10,
+      "look": {
+        "area": "tummy"
+      }
+    },
+    {
+      "title": "",
+      "description": "Tap the brush below to draw, at your own pace.",
+      "id": 8,
+      "segmentName": "recording",
+      "drawingIndex": 3,
+      "drawingName": "Tummy",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_22",
+      "duration": 90,
+      "look": {
+        "area": "tummy"
+      }
+    },
+    {
+      "title": "",
+      "description": "Let the drawing drift away into the stars, and take one slow breath.",
+      "id": 4,
+      "segmentName": "fading",
+      "drawingIndex": 3,
+      "drawingName": "Tummy",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_23",
+      "duration": 12,
+      "paperDescription": "Let the drawing soften and fade away, and take one slow breath.",
+      "waterDescription": "Let the drawing drift away into the deep blue, and take one slow breath.",
+      "look": {
+        "area": "tummy"
+      },
+      "paperAudioLocation": "innerlands/m34_23_paper",
+      "waterAudioLocation": "innerlands/m34_23_water"
+    },
+    {
+      "title": "",
+      "description": "Now your chest, your shoulders, and down your arms to your hands.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_24",
+      "duration": 18,
+      "look": {
+        "area": "chestarms"
+      }
+    },
+    {
+      "title": "",
+      "description": "Notice your breath moving here. Is there any tightness, any ease, any warmth? Is it comfortable, or not? Describe it to yourself, silently.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_25",
+      "duration": 30,
+      "look": {
+        "area": "chestarms"
+      }
+    },
+    {
+      "title": "",
+      "description": "Let an image, a colour or a shape come if it wants to. Nothing at all is fine too.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_26",
+      "duration": 25,
+      "look": {
+        "area": "chestarms"
+      }
+    },
+    {
+      "title": "",
+      "description": "Draw what you found here, in any way you like.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_27",
+      "duration": 10,
+      "look": {
+        "area": "chestarms"
+      }
+    },
+    {
+      "title": "",
+      "description": "Tap the brush below to draw, at your own pace.",
+      "id": 8,
+      "segmentName": "recording",
+      "drawingIndex": 4,
+      "drawingName": "Chest, shoulders and arms",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_28",
+      "duration": 90,
+      "look": {
+        "area": "chestarms"
+      }
+    },
+    {
+      "title": "",
+      "description": "Let the drawing drift away into the stars, and take one slow breath.",
+      "id": 4,
+      "segmentName": "fading",
+      "drawingIndex": 4,
+      "drawingName": "Chest, shoulders and arms",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_29",
+      "duration": 12,
+      "paperDescription": "Let the drawing soften and fade away, and take one slow breath.",
+      "waterDescription": "Let the drawing drift away into the deep blue, and take one slow breath.",
+      "look": {
+        "area": "chestarms"
+      },
+      "paperAudioLocation": "innerlands/m34_29_paper",
+      "waterAudioLocation": "innerlands/m34_29_water"
+    },
+    {
+      "title": "",
+      "description": "Now your neck, your throat and your jaw.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_30",
+      "duration": 18,
+      "look": {
+        "area": "neckjaw"
+      }
+    },
+    {
+      "title": "",
+      "description": "Is your jaw clenched or loose? Does your throat feel open or tight? Notice any warmth, coolness or movement.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_31",
+      "duration": 30,
+      "look": {
+        "area": "neckjaw"
+      }
+    },
+    {
+      "title": "",
+      "description": "If something comes to mind, a picture or a colour, notice it. If not, that's fine.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_32",
+      "duration": 25,
+      "look": {
+        "area": "neckjaw"
+      }
+    },
+    {
+      "title": "",
+      "description": "When you're ready, draw what you noticed. There's no hurry.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_33",
+      "duration": 10,
+      "look": {
+        "area": "neckjaw"
+      }
+    },
+    {
+      "title": "",
+      "description": "Tap the brush below to draw, at your own pace.",
+      "id": 8,
+      "segmentName": "recording",
+      "drawingIndex": 5,
+      "drawingName": "Neck, throat and jaw",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_34",
+      "duration": 90,
+      "look": {
+        "area": "neckjaw"
+      }
+    },
+    {
+      "title": "",
+      "description": "Let the drawing drift away into the stars, and take one slow breath.",
+      "id": 4,
+      "segmentName": "fading",
+      "drawingIndex": 5,
+      "drawingName": "Neck, throat and jaw",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_35",
+      "duration": 12,
+      "paperDescription": "Let the drawing soften and fade away, and take one slow breath.",
+      "waterDescription": "Let the drawing drift away into the deep blue, and take one slow breath.",
+      "look": {
+        "area": "neckjaw"
+      },
+      "paperAudioLocation": "innerlands/m34_35_paper",
+      "waterAudioLocation": "innerlands/m34_35_water"
+    },
+    {
+      "title": "",
+      "description": "Now your face and all around your head: your forehead, your eyes, your cheeks, the back and the top of your head.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_36",
+      "duration": 22,
+      "look": {
+        "area": "facehead"
+      }
+    },
+    {
+      "title": "",
+      "description": "Notice what is here. Busy or quiet, tense or soft, warm or cool? How does it feel?",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_37",
+      "duration": 30,
+      "look": {
+        "area": "facehead"
+      }
+    },
+    {
+      "title": "",
+      "description": "An image, a colour or a shape may come. Or nothing at all, and that is fine too.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_38",
+      "duration": 25,
+      "look": {
+        "area": "facehead"
+      }
+    },
+    {
+      "title": "",
+      "description": "Draw what you found here, in any way you like. Take all the time you need.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_39",
+      "duration": 10,
+      "look": {
+        "area": "facehead"
+      }
+    },
+    {
+      "title": "",
+      "description": "Tap the brush below to draw, at your own pace.",
+      "id": 8,
+      "segmentName": "recording",
+      "drawingIndex": 6,
+      "drawingName": "Face and head",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_40",
+      "duration": 90,
+      "look": {
+        "area": "facehead"
+      }
+    },
+    {
+      "title": "",
+      "description": "Let the drawing drift away into the stars, and take one slow breath.",
+      "id": 4,
+      "segmentName": "fading",
+      "drawingIndex": 6,
+      "drawingName": "Face and head",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_41",
+      "duration": 12,
+      "paperDescription": "Let the drawing soften and fade away, and take one slow breath.",
+      "waterDescription": "Let the drawing drift away into the deep blue, and take one slow breath.",
+      "look": {
+        "area": "facehead"
+      },
+      "paperAudioLocation": "innerlands/m34_41_paper",
+      "waterAudioLocation": "innerlands/m34_41_water"
+    },
+    {
+      "title": "",
+      "description": "Here are your drawings, one for each part of your body. Swipe between them, and take your time.",
+      "id": 17,
+      "segmentName": "reviewing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_42",
+      "duration": 40
+    },
+    {
+      "title": "",
+      "description": "Is there one that asks for more attention? You could explore it later with Transform Feelings.",
+      "id": 17,
+      "segmentName": "reviewing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m34_43",
+      "duration": 25
+    }
+  ]
+}

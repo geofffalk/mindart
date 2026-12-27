@@ -73,6 +73,27 @@
       ]
     },
     {
+      "title": "Inner Lands",
+      "icon": "bodyScan",
+      "apps": [
+        "innerlands"
+      ],
+      "options": [
+        {
+          "meditation": 33,
+          "label": "Quick Body Scan"
+        },
+        {
+          "meditation": 34,
+          "label": "Full Body Scan"
+        },
+        {
+          "meditation": 35,
+          "label": "Transform Feelings"
+        }
+      ]
+    },
+    {
       "title": "Explore",
       "icon": "explore",
       "apps": [
@@ -413,6 +434,27 @@
       "name": "Intention Seed",
       "description": "Grounding, gratitude, and a value planted as a seed for the day",
       "file": "meditation_32.json"
+    },
+    {
+      "id": 33,
+      "title": "Quick Body Scan",
+      "name": "Quick Body Scan",
+      "description": "A soft light travels up through your body, from your feet to your head",
+      "file": "meditation_33.json"
+    },
+    {
+      "id": 34,
+      "title": "Full Body Scan",
+      "name": "Full Body Scan",
+      "description": "Six parts of the body in turn, each noticed, drawn and let go",
+      "file": "meditation_34.json"
+    },
+    {
+      "id": 35,
+      "title": "Transform Feelings",
+      "name": "Transform Feelings",
+      "description": "Meeting one feeling with kindness, drawn before and after",
+      "file": "meditation_35.json"
     }
   ]
 }

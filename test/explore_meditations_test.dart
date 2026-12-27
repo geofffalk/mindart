@@ -188,6 +188,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     final index = MeditationService.loaded!;
     final rows = [for (final g in index.groups) if (g.shownIn('innerlands')) ...g.options];
+    expect(rows.take(3).map((o) => o.$2.id), [33, 34, 35], reason: 'its own three first');
     for (final (label, info) in rows) {
       await tester.scrollUntilVisible(find.text(label!), 120, scrollable: find.byType(Scrollable).first);
       expect(find.text(label), findsOneWidget);

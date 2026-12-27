@@ -1,0 +1,536 @@
+{
+  "title": "Quick Body Scan",
+  "id": 33,
+  "description": "Quick Body Scan",
+  "author": "Mind Art (draft for review)",
+  "touchRegionElement": "body_outer",
+  "coordinateBounds": [
+    580,
+    756
+  ],
+  "pathOnlyInventory": [],
+  "fillBitmapInventory": [
+    "body_full",
+    "feet",
+    "base",
+    "sacral",
+    "solarplexus",
+    "heart",
+    "throat",
+    "head",
+    "crown"
+  ],
+  "fillBitmapColors": [
+    "brown",
+    "red",
+    "orange",
+    "yellow",
+    "green",
+    "aqua",
+    "blue",
+    "purple"
+  ],
+  "strokeBitmapInventory": [
+    "body_outer"
+  ],
+  "strokeBitmapColors": [
+    "white",
+    "white"
+  ],
+  "look": {
+    "figure": "regions"
+  },
+  "story": {
+    "intro": [
+      "A soft light travelling up through my body.",
+      "Notice whatever you find."
+    ],
+    "drawings": {},
+    "outro": [
+      "Feel your whole body now, all of it at once."
+    ]
+  },
+  "segments": [
+    {
+      "title": "",
+      "description": "Settle into a position that feels easy, sitting or lying down.",
+      "id": 1,
+      "segmentName": "breathing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 1,
+        "endStrokeBitmapIds": []
+      },
+      "audioLocation": "innerlands/m33_01",
+      "duration": 14
+    },
+    {
+      "title": "",
+      "description": "Let your breath slow a little. Breathe in gently, and let each breath out take its time.",
+      "id": 1,
+      "segmentName": "breathing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 1,
+        "endStrokeBitmapIds": []
+      },
+      "audioLocation": "innerlands/m33_02",
+      "duration": 22
+    },
+    {
+      "title": "",
+      "description": "Picture your body resting here, just as it is today.",
+      "id": 1,
+      "segmentName": "appearing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 50,
+        "animationPathIds": [],
+        "animationStyle": 1,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m33_03",
+      "duration": 16
+    },
+    {
+      "title": "",
+      "description": "In a moment a soft light will travel up through your body. Your attention can travel with it, and notice whatever you find.",
+      "id": 1,
+      "segmentName": "scanning",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 1,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m33_04",
+      "duration": 20,
+      "paperDescription": "In a moment a soft wash of colour will travel up through your body. Your attention can travel with it, and notice whatever you find.",
+      "paperAudioLocation": "innerlands/m33_04_paper"
+    },
+    {
+      "title": "",
+      "description": "The light is at your feet. Notice your soles, your toes, your heels.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m33_05",
+      "duration": 18,
+      "look": {
+        "rise": {
+          "seconds": 16,
+          "delay": 0,
+          "from": 0.0,
+          "to": 0.05
+        }
+      }
+    },
+    {
+      "title": "",
+      "description": "Now it moves up your legs: your ankles, your shins, your knees and thighs.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m33_06",
+      "duration": 30,
+      "look": {
+        "rise": {
+          "seconds": 28,
+          "delay": 0,
+          "from": 0.05,
+          "to": 0.2
+        }
+      }
+    },
+    {
+      "title": "",
+      "description": "If your mind wanders, that's all right. Come back to where the light is.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m33_07",
+      "duration": 22,
+      "paperDescription": "If your mind wanders, that's all right. Come back to where the colour is.",
+      "look": {
+        "rise": {
+          "seconds": 20,
+          "delay": 0,
+          "from": 0.2,
+          "to": 0.245
+        }
+      },
+      "paperAudioLocation": "innerlands/m33_07_paper"
+    },
+    {
+      "title": "",
+      "description": "Your hips, and your lower belly.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m33_08",
+      "duration": 20,
+      "look": {
+        "rise": {
+          "seconds": 18,
+          "delay": 0,
+          "from": 0.245,
+          "to": 0.3
+        }
+      }
+    },
+    {
+      "title": "",
+      "description": "Your belly, rising and falling as you breathe.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m33_09",
+      "duration": 20,
+      "look": {
+        "rise": {
+          "seconds": 18,
+          "delay": 0,
+          "from": 0.3,
+          "to": 0.345
+        }
+      }
+    },
+    {
+      "title": "",
+      "description": "Your chest, and your back behind it.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m33_10",
+      "duration": 20,
+      "look": {
+        "rise": {
+          "seconds": 18,
+          "delay": 0,
+          "from": 0.345,
+          "to": 0.42
+        }
+      }
+    },
+    {
+      "title": "",
+      "description": "Across your shoulders, down your arms, into your hands and fingers.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m33_11",
+      "duration": 34,
+      "look": {
+        "rise": {
+          "seconds": 32,
+          "delay": 0,
+          "from": 0.42,
+          "to": 0.61
+        }
+      }
+    },
+    {
+      "title": "",
+      "description": "Thoughts may come and go. Each time, gently return to the light.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m33_12",
+      "duration": 22,
+      "paperDescription": "Thoughts may come and go. Each time, gently return to the colour.",
+      "look": {
+        "rise": {
+          "seconds": 20,
+          "delay": 0,
+          "from": 0.61,
+          "to": 0.725
+        }
+      },
+      "paperAudioLocation": "innerlands/m33_12_paper"
+    },
+    {
+      "title": "",
+      "description": "Your neck and throat.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m33_13",
+      "duration": 16,
+      "look": {
+        "rise": {
+          "seconds": 14,
+          "delay": 0,
+          "from": 0.725,
+          "to": 0.77
+        }
+      }
+    },
+    {
+      "title": "",
+      "description": "Your face, your jaw, the back and the top of your head.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m33_14",
+      "duration": 24,
+      "look": {
+        "rise": {
+          "seconds": 22,
+          "delay": 0,
+          "from": 0.77,
+          "to": 0.9
+        }
+      }
+    },
+    {
+      "title": "",
+      "description": "The light rises out through the top of your head, and drifts off among the stars.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m33_15",
+      "duration": 16,
+      "paperDescription": "The colour rises out through the top of your head, and fades away.",
+      "waterDescription": "The light rises out through the top of your head, and drifts up towards the surface.",
+      "look": {
+        "rise": {
+          "seconds": 14,
+          "delay": 0,
+          "from": 0.9,
+          "to": 1.0
+        }
+      },
+      "paperAudioLocation": "innerlands/m33_15_paper",
+      "waterAudioLocation": "innerlands/m33_15_water"
+    },
+    {
+      "title": "",
+      "description": "Feel your whole body now, all of it at once, resting here.",
+      "id": 1,
+      "segmentName": "scanning",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 1,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m33_16",
+      "duration": 25
+    },
+    {
+      "title": "",
+      "description": "Take one more slow breath. When you're ready, open your eyes and come back to the room.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m33_17",
+      "duration": 15
+    }
+  ]
+}

@@ -32,9 +32,10 @@ GRAPHIC = {
     'recording': dict(start=BODY, style=2, speed=100),
     'opening': dict(start=BODY, style=2, speed=100, seq=5),
     'reviewing': dict(start=BODY, style=2, speed=100),
+    'fading': dict(start=BODY, style=2, speed=100),
 }
 GRAPHIC_ID = {'breathing': 1, 'appearing': 1, 'scanning': 1, 'locating': 1, 'focusing': 8,
-              'recording': 8, 'opening': 2, 'reviewing': 17}
+              'recording': 8, 'opening': 2, 'reviewing': 17, 'fading': 4}
 
 # shared openings
 SETTLE = [
@@ -779,6 +780,175 @@ MEDITATIONS = {
     ]),
 }
 
+# ---- Inner Lands' own three (33-35, free; user, 27 Dec 2026). Written
+# fresh for Inner Lands in its calm voice: only the outline of each practice
+# (a short scan, a full scan area by area, working with one feeling) is
+# shared with older meditations; no wording is. No numbers or ratings, no
+# writing words on drawings (a voice note is there if wanted), no body-part
+# lists beyond the plain areas, nothing spiritual, no claims.
+
+# A drawing step waits for the drawing, with no clock and no voice: these
+# words are only on screen (the spoken invitation is the step before). The
+# seconds only count towards the length shown on the menu.
+DRAW_HERE = 'Tap the brush below to draw, at your own pace.'
+
+
+def lit(text):
+    """Paper's words for a step that speaks of the light travelling (on
+    paper it is a wash of colour)."""
+    return text.replace('a soft light', 'a soft wash of colour').replace('the light', 'the colour')
+
+
+def travel(text, seconds, frm, to, paper=None, water=None):
+    """A step of Quick Body Scan's journey: the mist travels from [frm] to
+    [to] of the way (0 entering at the feet, 1 gone out through the crown)
+    over the step, so each part's words come as the mist reaches it.
+    (The mist's leading edge is at 1.32 x the way; legs and torso 0..0.55,
+    arms to 0.8, neck and head 0.96..1.16 along the route maps.)"""
+    opts = {'look': {'rise': {'seconds': seconds - 2, 'delay': 0, 'from': frm, 'to': to}},
+            'paper': paper or lit(text)}
+    if water:
+        opts['water'] = water
+    return ('focusing', text, seconds, opts)
+
+
+QUICK_BODY_SCAN = [
+    ('breathing', 'Settle into a position that feels easy, sitting or lying down.', 14),
+    ('breathing', 'Let your breath slow a little. Breathe in gently, and let each breath out take its time.', 22),
+    ('appearing', 'Picture your body resting here, just as it is today.', 16),
+    ('scanning', 'In a moment a soft light will travel up through your body. Your attention can travel with it, '
+                 'and notice whatever you find.', 20,
+     {'paper': 'In a moment a soft wash of colour will travel up through your body. Your attention can travel with it, '
+               'and notice whatever you find.'}),
+    travel('The light is at your feet. Notice your soles, your toes, your heels.', 18, 0.0, 0.05),
+    travel('Now it moves up your legs: your ankles, your shins, your knees and thighs.', 30, 0.05, 0.2),
+    travel("If your mind wanders, that's all right. Come back to where the light is.", 22, 0.2, 0.245),
+    travel('Your hips, and your lower belly.', 20, 0.245, 0.3),
+    travel('Your belly, rising and falling as you breathe.', 20, 0.3, 0.345),
+    travel('Your chest, and your back behind it.', 20, 0.345, 0.42),
+    travel('Across your shoulders, down your arms, into your hands and fingers.', 34, 0.42, 0.61),
+    travel('Thoughts may come and go. Each time, gently return to the light.', 22, 0.61, 0.725),
+    travel('Your neck and throat.', 16, 0.725, 0.77),
+    travel('Your face, your jaw, the back and the top of your head.', 24, 0.77, 0.9),
+    travel('The light rises out through the top of your head, and drifts off among the stars.', 16, 0.9, 1.0,
+           paper='The colour rises out through the top of your head, and fades away.',
+           water='The light rises out through the top of your head, and drifts up towards the surface.'),
+    ('scanning', 'Feel your whole body now, all of it at once, resting here.', 25),
+    # (about ten seconds of quiet after the words, then the bell)
+    ('focusing', "Take one more slow breath. When you're ready, open your eyes and come back to the room.", 15),
+]
+
+# Full Body Scan's six plain areas: (area in areas.json, drawing name,
+# arriving, noticing, an image or nothing, the invitation to draw).
+SCAN_AREAS = [
+    ('feetlegs', 'Feet and legs',
+     'Let your attention settle on your feet and legs: the soles and toes, the ankles, the knees, all the way up to '
+     'the tops of your thighs.',
+     'Notice what is there. Warm or cool, heavy or light, still or tingling? Is it comfortable, or not? '
+     'Describe it to yourself, silently.',
+     'An image, a colour or a shape may come to mind. Noticing nothing at all is fine too.',
+     "When you're ready, draw what you noticed. There's no hurry."),
+    ('hips', 'Hips and lower belly',
+     'Now let your attention rise to your hips and lower belly, and the places where you sit or rest.',
+     'What do you find here? Tight or loose, warm or cool, moving or still? Comfortable, or not quite?',
+     "If a picture, a colour or a shape appears, let it come. If nothing does, that's fine.",
+     'Draw what you found here, in any way you like.'),
+    ('tummy', 'Tummy',
+     'Now your tummy, the soft part of you that moves as you breathe.',
+     'Notice how it feels right now. Settled or fluttery, full or empty, warm or cool?',
+     "Maybe a colour or an image comes, maybe not. Whatever you notice, or don't, is fine.",
+     "When you're ready, draw what you noticed. Take all the time you need."),
+    ('chestarms', 'Chest, shoulders and arms',
+     'Now your chest, your shoulders, and down your arms to your hands.',
+     'Notice your breath moving here. Is there any tightness, any ease, any warmth? '
+     'Is it comfortable, or not? Describe it to yourself, silently.',
+     'Let an image, a colour or a shape come if it wants to. Nothing at all is fine too.',
+     'Draw what you found here, in any way you like.'),
+    ('neckjaw', 'Neck, throat and jaw',
+     'Now your neck, your throat and your jaw.',
+     'Is your jaw clenched or loose? Does your throat feel open or tight? Notice any warmth, coolness or movement.',
+     "If something comes to mind, a picture or a colour, notice it. If not, that's fine.",
+     "When you're ready, draw what you noticed. There's no hurry."),
+    ('facehead', 'Face and head',
+     'Now your face and all around your head: your forehead, your eyes, your cheeks, the back and the top of '
+     'your head.',
+     'Notice what is here. Busy or quiet, tense or soft, warm or cool? How does it feel?',
+     'An image, a colour or a shape may come. Or nothing at all, and that is fine too.',
+     'Draw what you found here, in any way you like. Take all the time you need.'),
+]
+LET_GO = 'Let the drawing drift away into the stars, and take one slow breath.'
+
+
+def scan_area(n, area, name, arrive, notice, image, draw):
+    here = {'look': {'area': area}}
+    return [
+        ('focusing', arrive, 22 if len(arrive) > 90 else 18, here),
+        ('focusing', notice, 30, here),
+        ('focusing', image, 25, here),
+        ('focusing', draw, 10, here),
+        ('recording', DRAW_HERE, 90, n, name, here),
+        # the finished drawing lets go into the stars (the letting-go look),
+        # then one slow breath
+        ('fading', LET_GO, 12, n, name,
+         {**here, 'paper': 'Let the drawing soften and fade away, and take one slow breath.',
+          'water': 'Let the drawing drift away into the deep blue, and take one slow breath.'}),
+    ]
+
+
+FULL_BODY_SCAN = [
+    ('breathing', 'Find a position that feels easy, and let whatever is beneath you take your weight.', 16),
+    ('breathing', 'Take three easy breaths, in your own time. Let each one leave a little more slowly than it came.', 30),
+    ('appearing', 'Picture your body resting here, just as it is today.', 18),
+    SAFE,
+    ('scanning', "We'll visit six parts of your body, one at a time. In each, notice what is there, draw it, "
+                 'then let it go with one slow breath.', 22),
+    *[step for n, a in enumerate(SCAN_AREAS, 1) for step in scan_area(n, *a)],
+    ('reviewing', 'Here are your drawings, one for each part of your body. Swipe between them, and take your time.', 40),
+    ('reviewing', 'Is there one that asks for more attention? You could explore it later with Transform Feelings.', 25),
+]
+
+TRANSFORM_FEELINGS = [
+    ('breathing', 'Let yourself settle. Feel the support beneath you, and let your shoulders soften.', 15),
+    ('breathing', 'Breathe slowly with the light, or at whatever pace is easy.', 20),
+    ('appearing', 'Picture your body resting here, just as it is today.', 16),
+    SAFE,
+    ('scanning', "Notice something you're feeling right now. It could be an emotion, a worry, or a sensation in your "
+                 "body. Choose something that isn't overwhelming.", 25),
+    ('scanning', 'Where does it sit in your body? Let your attention find its way there.', 22),
+    ('locating', LOCATE, 40),
+    ('focusing', 'Where exactly is it? Close to your skin, or further in?', 25),
+    ('focusing', 'How big is it? Does it fill a small space, or a large one?', 22),
+    ('focusing', 'Does it have a shape? Round or flat, sharp-edged or spread out?', 22),
+    ('focusing', 'Imagine it had a colour. Which colour comes?', 22),
+    ('focusing', 'And its texture: smooth or rough? Solid, soft, or liquid?', 25),
+    ('focusing', 'Imagine it could feel something itself. What might that be?', 25),
+    ('focusing', 'Has it been with you for a while, or did it arrive recently?', 25),
+    ('focusing', 'Perhaps, at some point, it tried to help you or to protect you. Wonder about that gently, without '
+                 'needing an answer.', 30),
+    ('focusing', 'Is there anything it wants you to know? Listen quietly for a while.', 30),
+    ('focusing', 'Does it still need to be this way for you?', 25),
+    ('focusing', 'Now draw it, just as you sense it. Take as long as you like.', 12),
+    ('recording', DRAW_HERE, 120, 1, 'Before'),
+    ('focusing', 'Bring your attention back to the place where it sits.', 15),
+    ('focusing', 'Would you be open to it changing a little, in a way that is good for you?', 25),
+    ('focusing', "Only a little open is enough. And if not today, that's fine too.", 20),
+    # the help: the person's own kindness and good sense (nothing spiritual)
+    ('opening', 'Turn toward it with kindness, the way you would toward a friend who is having a hard time.', 30),
+    ('opening', 'Let your own calm and good sense be near it, keeping it company.', 30),
+    ('opening', 'Now simply watch it. Nothing in particular needs to happen.', 30),
+    ('opening', 'Stay with it a few minutes more, noticing any change, or none.', 60),
+    ('opening', 'If you find yourself stuck, go easy on yourself, and return to simply watching.', 60),
+    ('focusing', 'Now draw it as it is now.', 12),
+    ('recording', DRAW_HERE, 120, 2, 'After'),
+    ('reviewing', 'Here are your two drawings, side by side. Notice any difference, or none. Both are fine. '
+                  'You can come back to this any time.', 45),
+]
+
+MEDITATIONS[33] = ('Quick Body Scan', QUICK_BODY_SCAN)
+MEDITATIONS[34] = ('Full Body Scan', FULL_BODY_SCAN)
+MEDITATIONS[35] = ('Transform Feelings', TRANSFORM_FEELINGS)
+
+
 # Meditations whose look isn't the usual (see main()).
 LOOKS = {
     21: {'figure': 'regions', 'roomBelow': 0.05},
@@ -791,6 +961,12 @@ LOOKS = {
     27: {'figure': 'horizon'},
     13: {'figure': 'choose', 'breathIn': 0.4},  # a longer out-breath: 4 in, 6 out
     **{mid: {'figure': 'horizon'} for mid in range(28, 33)},
+    # (the mist travelling the body, step by step; the bell at the end is
+    # the app's own, not in the recordings)
+    33: {'figure': 'regions'},
+    # (Body Scan's look: the horizon opens at the first area, the feet)
+    34: {'figure': 'regions', 'horizon': {'at': 'feetlegs'}},
+    35: {'figure': 'choose'},
 }
 
 
@@ -820,6 +996,9 @@ DESCRIPTIONS = {
     30: "Walking through something ahead, step by step, and meeting a setback calmly",
     31: "Meeting your future self, and hearing what they want you to know",
     32: "Grounding, gratitude, and a value planted as a seed for the day",
+    33: "A soft light travels up through your body, from your feet to your head",
+    34: "Six parts of the body in turn, each noticed, drawn and let go",
+    35: "Meeting one feeling with kindness, drawn before and after",
 }
 
 
@@ -896,6 +1075,11 @@ def segment(step):
         seg['paperDescription'] = paper_words(text)
     if water_words(text):
         seg['waterDescription'] = water_words(text)
+    # (a step's own words for Paper / Deep Blue)
+    if opts.get('paper') and opts['paper'] != text:
+        seg['paperDescription'] = opts['paper']
+    if opts.get('water') and opts['water'] != text:
+        seg['waterDescription'] = opts['water']
     look = step_look(opts)
     look = {**words_look(text, duration), **look}
     if look:
@@ -1002,7 +1186,7 @@ def main():
 # SessionController.grace). Breathing steps, timed protocols (Tension and
 # Release, Colour Breathing's flow, Roots), interaction steps and short
 # instructions stay as they are.
-PACED = {10, 11, 12, 14, 15, 16, 20, 24, 25, 26, 27, 28, 29, 30, 31, 32}
+PACED = {10, 11, 12, 14, 15, 16, 20, 24, 25, 26, 27, 28, 29, 30, 31, 32, 35}
 TIMED_OPTS = ('tension', 'colourBreath', 'balloon', 'fill')
 
 

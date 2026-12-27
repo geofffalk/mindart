@@ -43,6 +43,32 @@
       "ids": [0, 1],
       "therapeutic": true,
       "context": "It was drawn during a short relaxation body scan meditation."
+    },
+    {
+      "name": "Quick Body Scan",
+      "ids": [33],
+      "therapeutic": true,
+      "context": "It was drawn after a short body scan meditation, in which a soft light travels up through the body from the feet to the head while the person notices how each part feels."
+    },
+    {
+      "name": "Full Body Scan",
+      "ids": [34],
+      "therapeutic": true,
+      "context": "It was drawn during a Full Body Scan meditation. The person rests their attention on six parts of the body in turn (feet and legs; hips and lower belly; tummy; chest, shoulders and arms; neck, throat and jaw; face and head), notices whatever sensation, temperature, movement, image, colour or shape is there, and draws it. This drawing is for the area: {label}. It shows how that area felt to them, not what it looks like, so don't draw anatomy unless they did."
+    },
+    {
+      "name": "Transform Feelings",
+      "ids": [35],
+      "therapeutic": true,
+      "context": "It was drawn during a Transform Feelings meditation. The person notices a feeling, finds where it sits in the body, explores its place, size, shape, colour and texture and draws it ('Before'), then turns toward it with kindness and watches it for a few minutes before drawing it again ('After'). This is the '{label}' drawing.",
+      "previous": {
+        "enabled": true,
+        "forLabels": ["After"],
+        "fromLabel": "Before",
+        "sendDrawing": true,
+        "sendAiImage": true,
+        "instruction": "Their earlier 'Before' drawing is included, and the image made from it if there is one. The 'After' drawing may or may not differ from it: keep visual continuity with the earlier image (style, palette, setting, recurring shapes) where that fits, and show only the changes they drew, without suggesting an improvement they didn't draw."
+      }
     }
   ],
 

@@ -6,7 +6,7 @@ words (lightly shortened). Each meditation's "story" block:
             that drawing (the first is the default)
   outro:    lines for the closing card
 
-Meditations 9-32 get theirs from tool/gen_explore_meditations.py (which
+Meditations 9-35 get theirs from tool/gen_explore_meditations.py (which
 imports STORY); run this file to write 0-8 (hand-made JSON, patched in place
 so nothing else in them changes).
 
@@ -161,6 +161,24 @@ STORY = {
     32: one(['Something I am grateful for today, however small.'],
             ['A seed, planted in good ground.', 'Watch it begin to grow.'],
             ['Come back another day, to see how it has grown.']),
+    # Inner Lands' own three (their own words)
+    33: {'intro': ['A soft light travelling up through my body.', 'Notice whatever you find.'],
+         'drawings': {},
+         'outro': ['Feel your whole body now, all of it at once.']},
+    34: {'intro': ['Six parts of my body, one at a time.', 'Notice what is there, draw it, then let it go.'],
+         'drawings': {
+             '1': ['Feet and legs', 'Warm or cool, heavy or light, still or tingling?'],
+             '2': ['Hips and lower belly', 'Tight or loose, warm or cool, moving or still?'],
+             '3': ['Tummy', 'Settled or fluttery, full or empty?'],
+             '4': ['Chest, shoulders and arms', 'Any tightness, any ease, any warmth?'],
+             '5': ['Neck, throat and jaw', 'Open or tight, clenched or loose?'],
+             '6': ['Face and head', 'Busy or quiet, tense or soft?'],
+         },
+         'outro': ['One for each part of my body.', 'Is there one that asks for more attention?']},
+    35: two(['Something I am feeling right now.', 'Where does it sit in your body?'],
+            ['Just as I sense it.', 'Close to the skin, or further in?'],
+            ['Turn toward it with kindness.', 'Only a little open is enough.'],
+            ['Notice any difference, or none. Both are fine.']),
 }
 
 
