@@ -259,7 +259,8 @@
         ]
       },
       "audioLocation": "innerlands/m35_09",
-      "duration": 22
+      "duration": 25,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -282,7 +283,8 @@
         ]
       },
       "audioLocation": "innerlands/m35_10",
-      "duration": 22
+      "duration": 25,
+      "advance": "tap"
     },
     {
       "title": "",
@@ -305,7 +307,8 @@
         ]
       },
       "audioLocation": "innerlands/m35_11",
-      "duration": 22
+      "duration": 25,
+      "advance": "tap"
     },
     {
       "title": "",

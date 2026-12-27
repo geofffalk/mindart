@@ -197,43 +197,43 @@ Full Body Scan
   words: Now your neck, your throat and your jaw. | Step 30 of 43
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.960,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.760 drawingArea chestarms drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.930,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.760 drawingArea chestarms drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 > 31 focusing
   words: Is your jaw clenched or loose? Does your throat feel open or tight? Notice any warmth, coolness or movement. | Step 31 of 43
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.960,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.760 drawingArea chestarms drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.930,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.760 drawingArea chestarms drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 > 32 focusing
   words: If something comes to mind, a picture or a colour, notice it. If not, that's fine. | Step 32 of 43
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.960,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.760 drawingArea chestarms drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.930,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.760 drawingArea chestarms drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 > 33 focusing
   words: When you're ready, draw what you noticed. There's no hurry. | Step 33 of 43
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.960,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.760 drawingArea chestarms drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.930,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.760 drawingArea chestarms drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 > 34 recording
   words: Tap the brush below to draw, at your own pace. | Step 34 of 43
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,brush,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.960,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.760 drawingArea chestarms drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.930,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.760 drawingArea chestarms drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
   (drew) now 35
   words: Let the drawing soften and fade away, and take one slow breath. | Step 35 of 43
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.960,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.860 drawingArea neckjaw drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.930,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.860 drawingArea neckjaw drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 > 35 fading
   words: Let the drawing soften and fade away, and take one slow breath. | Step 35 of 43
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.960,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.860 drawingArea neckjaw drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.930,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.860 drawingArea neckjaw drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 > 36 focusing
   words: Now your face and all around your head: your forehead, your eyes, your cheeks, the back and the top of your head. | Step 36 of 43
@@ -329,37 +329,37 @@ Full Body Scan
   words: Let the drawing soften and fade away, and take one slow breath. | Step 35 of 43
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.960,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.860 drawingArea neckjaw drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.930,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.860 drawingArea neckjaw drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 < 34 recording
   words: Tap the brush below to draw, at your own pace. | Step 34 of 43
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,brush,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.960,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.860 drawingArea neckjaw drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.930,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.860 drawingArea neckjaw drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 < 33 focusing
   words: When you're ready, draw what you noticed. There's no hurry. | Step 33 of 43
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.960,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.860 drawingArea neckjaw drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.930,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.860 drawingArea neckjaw drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 < 32 focusing
   words: If something comes to mind, a picture or a colour, notice it. If not, that's fine. | Step 32 of 43
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.960,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.860 drawingArea neckjaw drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.930,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.860 drawingArea neckjaw drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 < 31 focusing
   words: Is your jaw clenched or loose? Does your throat feel open or tight? Notice any warmth, coolness or movement. | Step 31 of 43
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.960,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.860 drawingArea neckjaw drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.930,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.860 drawingArea neckjaw drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 < 30 focusing
   words: Now your neck, your throat and your jaw. | Step 30 of 43
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.960,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.860 drawingArea neckjaw drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.930,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.860 drawingArea neckjaw drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 < 29 fading
   words: Let the drawing soften and fade away, and take one slow breath. | Step 29 of 43
@@ -701,37 +701,37 @@ Full Body Scan
   words: Now your neck, your throat and your jaw. | Step 30 of 43
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.960,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.760 drawingArea chestarms drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.930,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.760 drawingArea chestarms drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 >> 31 focusing
   words: Is your jaw clenched or loose? Does your throat feel open or tight? Notice any warmth, coolness or movement. | Step 31 of 43
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.960,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.760 drawingArea chestarms drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.930,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.760 drawingArea chestarms drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 >> 32 focusing
   words: If something comes to mind, a picture or a colour, notice it. If not, that's fine. | Step 32 of 43
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.960,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.760 drawingArea chestarms drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.930,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.760 drawingArea chestarms drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 >> 33 focusing
   words: When you're ready, draw what you noticed. There's no hurry. | Step 33 of 43
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.960,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.760 drawingArea chestarms drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.930,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.760 drawingArea chestarms drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 >> 34 recording
   words: Tap the brush below to draw, at your own pace. | Step 34 of 43
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,brush,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.960,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.760 drawingArea chestarms drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.930,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.760 drawingArea chestarms drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 >> 35 fading
   words: Let the drawing soften and fade away, and take one slow breath. | Step 35 of 43
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.960,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.860 drawingArea neckjaw drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 1.000 band (0.930,1.055) area neckjaw fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing true atHeight 0.860 drawingArea neckjaw drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 >> 36 focusing
   words: Now your face and all around your head: your forehead, your eyes, your cheeks, the back and the top of your head. | Step 36 of 43
