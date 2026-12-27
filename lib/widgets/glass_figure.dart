@@ -1,3 +1,4 @@
+import 'mark_labels.dart';
 import 'figure_scene.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -22,7 +23,9 @@ class GlassMark {
   final Vec3 at;
   final double radius;
   final Color colour;
-  const GlassMark(this.at, this.radius, this.colour);
+  /// Its feeling's word, shown beside it (Body Map's whole map); null: none.
+  final String? label;
+  const GlassMark(this.at, this.radius, this.colour, {this.label});
 
   /// The orb's three colours for a feeling's [c]: deep, lighter, near-white.
   static List<Color> orbColours(Color c) =>
@@ -806,6 +809,11 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
                     (body.project(m.at, body.angleAt(_shown)), m.radius, GlassMark.orbColours(m.colour),
                         !(m.at.z > body.top * 0.93), partOf(m.at, m.radius)),
               ],
+              markLabels: [
+                if (body != null)
+                  for (final m in widget.marks)
+                    if (m.label case final label?) (body.project(m.at, body.angleAt(_shown)), m.radius, label),
+              ],
               drawing: dp == null ? null : widget.drawing,
               drawingAt: dp,
               drawingVanishes: widget.drawingAtHeight != null,
@@ -854,6 +862,8 @@ class _GlassFigurePainter extends CustomPainter {
   final List<Color> sphereColours;
   /// Feelings' orbs: where, how big, their colours, kept inside the body.
   final List<(Projected, double, List<Color>, bool, PartMask?)> marks;
+  /// The words beside the feelings' orbs that carry one (mark_labels.dart).
+  final List<(Projected, double, String)> markLabels;
   /// The chosen place's part of the body on this frame: the orb stays
   /// inside it.
   final PartMask? spherePart;
@@ -904,6 +914,7 @@ class _GlassFigurePainter extends CustomPainter {
     required this.sphereColor,
     required this.sphereColours,
     required this.marks,
+    this.markLabels = const [],
     this.breath,
     this.roots,
     this.spherePart,
@@ -1118,6 +1129,11 @@ class _GlassFigurePainter extends CustomPainter {
     _paintFigure(canvas, size);
     for (final (at, radius, colours, clipped, part) in marks) {
       _inPart(canvas, size, clipped ? part : null, () => _orbAt(canvas, size, at, radius, colours, colours.first, 1, clipped));
+    }
+    if (markLabels.isNotEmpty) {
+      final k = size.width / frameWidth;
+      paintMarkLabels(canvas, size, [for (final (at, r, label) in markLabels) (at.at * k, r * at.scale * k, label)],
+          text: const Color(0xE6FFFFFF), background: const Color(0x99101530));
     }
     if (sp != null && sphereOpacity > 0.001) _sphere(canvas, size, sp);
     for (final (at, radius, colours) in moons) {

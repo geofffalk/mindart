@@ -15,6 +15,7 @@ import 'watercolour_release.dart';
 import '../models/look.dart';
 import '../services/meditation_service.dart';
 import 'glass_figure.dart' show GlassMark;
+import 'mark_labels.dart';
 import 'path_animation.dart';
 
 /// Inner Lands' Paper look: Mind Art's dotted figure on the paper, with a
@@ -531,9 +532,35 @@ class _PaperFigureState extends State<PaperFigure> with TickerProviderStateMixin
                           Offset(FlatBody.cx, FlatBody.of(widget.who, _outline).yOf(widget.drawingAtHeight ?? 0.5)),
                       FlatBody.of(widget.who, _outline)),
                 ),
+              // Body Map's whole map: each feeling's word beside its mark
+              if (widget.marks.any((m) => m.label != null))
+                CustomPaint(painter: _MarkLabelsPainter(widget.marks)),
             ],
     );
   }
+}
+
+/// The feelings' words beside their marks (frame units: the 580 x 756 frame).
+class _MarkLabelsPainter extends CustomPainter {
+  final List<GlassMark> marks;
+  _MarkLabelsPainter(this.marks);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final k = size.width / PaperFigure.frame.width;
+    paintMarkLabels(
+        canvas,
+        size,
+        [
+          for (final m in marks)
+            if (m.label case final label?) (Offset(m.at.x, m.at.y) * k, m.radius * k, label),
+        ],
+        text: const Color(0xFF3B3632),
+        background: const Color(0xD9F6F0E4));
+  }
+
+  @override
+  bool shouldRepaint(_MarkLabelsPainter old) => old.marks != marks;
 }
 
 /// One root: its centre line (frame units), its width at each point, and

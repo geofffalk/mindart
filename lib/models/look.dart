@@ -470,6 +470,9 @@ class StepLook {
   /// 1 = gone out through the crown), so a journey can be split over several
   /// steps, each with its own words (Quick Body Scan).
   final double riseFrom, riseTo;
+  /// 'named' (step look `marks`): the feelings placed so far each show their
+  /// word beside them (Body Map's whole map).
+  final bool namesMarks;
 
   /// How far along the way the rising mist is [elapsed] seconds into the step.
   double riseAt(double elapsed) =>
@@ -528,6 +531,7 @@ class StepLook {
     this.riseDelay = 0,
     this.riseFrom = 0,
     this.riseTo = 1,
+    this.namesMarks = false,
     this.orbs = const [],
     this.orbGrow = 1,
     this.orbPulse = false,
@@ -560,6 +564,7 @@ class StepLook {
       riseDelay: _num((v['rise'] as Map?)?['delay']) ?? 0,
       riseFrom: _num((v['rise'] as Map?)?['from']) ?? 0,
       riseTo: _num((v['rise'] as Map?)?['to']) ?? 1,
+      namesMarks: v['marks'] == 'named',
       orbs: [for (final o in (v['orbs'] as List?) ?? const []) PlacedOrb.fromJson(o as Map)],
       orbGrow: v['orb'] is Map ? _num((v['orb'] as Map)['grow']) ?? 1 : 1,
       orbPulse: v['orb'] is Map && (v['orb'] as Map)['pulse'] == 'breath',

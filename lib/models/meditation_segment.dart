@@ -177,7 +177,7 @@ class MeditationSegment {
   }
 
   /// Places a feeling's coloured orb (see [feelingName]).
-  bool get placesFeeling => segmentType == SegmentType.locating && feelingColour != null;
+  bool get placesFeeling => segmentType == SegmentType.locating && (feelingName != null || feelingColour != null);
 
   /// Whether this segment requires user to draw
   bool get isRecordingSegment => segmentType == SegmentType.recording;

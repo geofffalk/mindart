@@ -33,13 +33,18 @@ String v(Object? o) => switch (o) {
       _ => o.toString(),
     };
 
+// the feelings' marks: how many, and (when there are any) each one's colour
+// and the word shown beside it
+String _marks(List<GlassMark> marks) =>
+    marks.isEmpty ? '0' : '${marks.length} [${marks.map((m) => '${v(m.colour)}${m.label == null ? '' : ' "${m.label}"'}').join(', ')}]';
+
 // (the glass figure turns on a real-time clock, so where an orb lands depends
 // on the turn at the moment of the hold: only whether there is one)
 String _glass(GlassFigure g) => 'Glass{folder ${g.folder} frames ${g.frames} region ${v(g.region)} '
     'fill ${v(g.fill)} band ${v(g.band)} fadeIn ${g.fadeIn} progress ${v(g.progress)} '
     'progressOf ${v(g.progressOf)} turn ${g.turn.inMilliseconds} mist ${v(g.mistA)}/${v(g.mistB)} '
     'placeSphere ${g.placeSphere} sphereColor ${v(g.sphereColor)} sphereColours ${v(g.sphereColours)} '
-    'keepsSphere ${g.keepsSphere} marks ${g.marks.length} onSphere ${v(g.onSphere)} '
+    'keepsSphere ${g.keepsSphere} marks ${_marks(g.marks)} onSphere ${v(g.onSphere)} '
     'cyclesColour ${g.cyclesColour} turning ${g.turning} mistOf ${v(g.mistOf)} '
     'sphereVisible ${v(g.sphereVisible)} rootsOf ${v(g.rootsOf)} roots ${v(g.rootsColours)} '
     'tendrils ${v(g.tendrilColours)} orbsOf ${v(g.orbsOf)} breath ${g.breath != null} '
@@ -53,7 +58,7 @@ String _paper(PaperFigure p) => 'Paper{who ${p.who} wash ${v(p.washA)}/${v(p.was
     'band ${v(p.band)} area ${v(p.area)} fadeIn ${p.fadeIn} progressOf ${v(p.progressOf)} '
     'mistOf ${v(p.mistOf)} placeSphere ${p.placeSphere} cyclesColour ${p.cyclesColour} '
     'keepsSphere ${p.keepsSphere} sphereColours ${v(p.sphereColours)} onSphere ${v(p.onSphere)} '
-    'sphere ${p.sphere} r ${v(p.sphereRadius)} marks ${p.marks.length} sphereLevel ${p.sphereLevel != null} '
+    'sphere ${p.sphere} r ${v(p.sphereRadius)} marks ${_marks(p.marks)} sphereLevel ${p.sphereLevel != null} '
     'sphereVisible ${v(p.sphereVisible)} ground ${p.ground} groundLevel ${v(p.groundLevel)} '
     'breath ${p.breath != null} rootsOf ${v(p.rootsOf)} roots ${v(p.rootsColours)} '
     'tendrils ${v(p.tendrilColours)} roomBelow ${v(p.roomBelow)} drawing ${p.drawing != null} '

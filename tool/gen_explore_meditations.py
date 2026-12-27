@@ -283,9 +283,11 @@ MEDITATIONS = {
         ('opening', 'This place is yours. You can return to it whenever you need.', 20),
         ('reviewing', 'Take a moment with your drawing before you finish.', 60),
     ]),
-    # several feelings in turn, each placed in the body in its own colour
-    # (a 'feel' step: locating, with the feeling's name and colour); any can
-    # be skipped; then the whole map is shown before drawing
+    # several feelings in turn, each placed in the body (a 'feel' step:
+    # locating, with the feeling's name); any can be skipped; then the whole
+    # map is shown before drawing. ONE neutral colour for every feeling (user,
+    # 27 Dec 2026: no colour stands for a feeling; the app picks it per look),
+    # so the whole map names each mark with its word.
     12: ('Body Map', [
         *SETTLE,
         ('appearing', 'Bring your attention to your body, from your feet up to the top of your head.', 25),
@@ -293,12 +295,13 @@ MEDITATIONS = {
         ('scanning', 'Bring to mind how you feel today. Several feelings may be here at once.', 25),
         ('scanning', "We'll look for a few of them in turn. Hold your finger where you feel each one. "
                      "If one isn't there today, skip ahead.", 20),
-        ('feel', 'Calm', '#6FB7FF', 'Calm. Where do you feel calm, if anywhere?', 30),
-        ('feel', 'Discomfort', '#D7263D', 'Discomfort. Where do you feel any discomfort?', 30),
-        ('feel', 'Excitement', '#FFB627', 'Excitement. Where do you feel excitement or energy?', 30),
-        ('feel', 'Sadness', '#8E6CFF', 'Sadness. Where do you feel any sadness?', 30),
-        ('feel', 'Tension', '#FF7A1A', 'Tension. Where do you feel tension or holding?', 30),
-        ('focusing', 'Look at the map of your feelings. Notice where they are, and where there is space.', 30),
+        ('feel', 'Calm', None, 'Calm. Where do you feel calm, if anywhere?', 30),
+        ('feel', 'Discomfort', None, 'Discomfort. Where do you feel any discomfort?', 30),
+        ('feel', 'Excitement', None, 'Excitement. Where do you feel excitement or energy?', 30),
+        ('feel', 'Sadness', None, 'Sadness. Where do you feel any sadness?', 30),
+        ('feel', 'Tension', None, 'Tension. Where do you feel tension or holding?', 30),
+        ('focusing', 'Look at the map of your feelings. Notice where they are, and where there is space.', 30,
+         {'look': {'marks': 'named'}}),
         ('focusing', 'Which one is asking for your attention most? Notice its colour, its shape, its texture.', 30),
         ('focusing', 'Now draw your body map: the feelings, their colours, and where they live.', 15),
         (*BEGIN, 1, 'Body map'),
@@ -1047,7 +1050,7 @@ def segment(step):
     if step[0] == 'feel':
         _, fname, colour, text, duration = step
         kind, index, name = 'locating', 0, ''
-        feeling = {'name': fname, 'colour': colour}
+        feeling = {'name': fname, **({'colour': colour} if colour else {})}
     else:
         kind, text, duration = step[:3]
         index, name = (step[3], step[4]) if len(step) > 3 else (0, '')

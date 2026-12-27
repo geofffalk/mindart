@@ -114,7 +114,16 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   /// Mind Art: a feeling's circle at most this big (the figure's frame is
   /// 580 x 756): about the size of the glass body's orbs.
   static const _feelingMaxRadius = 60.0;
-  Color get _feelingColour => Color(_meditation?.currentSegment.feelingColour ?? 0xFF5AB4FF);
+  /// A feeling's colour: its own where the meditation gives one (Feelings
+  /// Mandala); otherwise one neutral colour for every feeling, standing for
+  /// none of them (Body Map; user): a pearly glow in space and under water,
+  /// a warm graphite wash on paper.
+  Color get _feelingColour {
+    final own = _meditation?.currentSegment.feelingColour;
+    if (own != null) return Color(own);
+    return Look.paper ? const Color(0xFF6F6A64) : const Color(0xFFDCE4EE);
+  }
+  String? get _feelingName => _meditation?.currentSegment.feelingName;
 
   Vec3? _glassSphere;
   double? _glassSphereRadius;
@@ -819,7 +828,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     HapticFeedback.lightImpact();
     final step = _meditation!.cursorPosition;
     setState(() {
-      _feelings[step] = _Feeling(colour: _feelingColour, at: centre, radius: radius);
+      _feelings[step] = _Feeling(colour: _feelingColour, name: _feelingName, at: centre, radius: radius);
       _userLocation = Offset.zero; // marks the step as done
     });
     Future.delayed(const Duration(milliseconds: 1800), () {
@@ -884,7 +893,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
         keepsSphere: !_placingFeeling,
         marks: [
           for (final f in _feelings.values)
-            if (f.at != null) GlassMark(f.at!, f.radius!, f.colour),
+            // (the whole map names each one)
+            if (f.at != null) GlassMark(f.at!, f.radius!, f.colour, label: _stepLook.namesMarks ? f.name : null),
         ],
         sphere: _glassSphere,
         sphereRadius: _glassSphereRadius,
@@ -1452,7 +1462,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
       // a feeling: it stays where it was placed (no zoom), and on to the next
       final step = _meditation!.cursorPosition;
       setState(() {
-        _feelings[step] = _Feeling(colour: _feelingColour, src: _holdSrc, srcRadius: math.min(radius, _feelingMaxRadius));
+        _feelings[step] = _Feeling(
+            colour: _feelingColour, name: _feelingName, src: _holdSrc, srcRadius: math.min(radius, _feelingMaxRadius));
         _holdSrc = null;
         _userLocation = Offset.zero;
       });
@@ -3389,11 +3400,13 @@ class _OutsideBody extends CustomClipper<Path> {
 /// outline ([src], [srcRadius] in the figure's frame).
 class _Feeling {
   final Color colour;
+  /// Its word (Body Map's whole map shows it beside the mark).
+  final String? name;
   final Vec3? at;
   final double? radius;
   final Offset? src;
   final double? srcRadius;
-  const _Feeling({required this.colour, this.at, this.radius, this.src, this.srcRadius});
+  const _Feeling({required this.colour, this.name, this.at, this.radius, this.src, this.srcRadius});
 }
 
 /// Mind Art: the feelings placed so far, soft glowing circles in their colours.

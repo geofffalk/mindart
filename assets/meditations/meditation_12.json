@@ -218,8 +218,7 @@
       "audioLocation": "innerlands/m12_07",
       "duration": 30,
       "feeling": {
-        "name": "Calm",
-        "colour": "#6FB7FF"
+        "name": "Calm"
       }
     },
     {
@@ -245,8 +244,7 @@
       "audioLocation": "innerlands/m12_08",
       "duration": 30,
       "feeling": {
-        "name": "Discomfort",
-        "colour": "#D7263D"
+        "name": "Discomfort"
       }
     },
     {
@@ -272,8 +270,7 @@
       "audioLocation": "innerlands/m12_09",
       "duration": 30,
       "feeling": {
-        "name": "Excitement",
-        "colour": "#FFB627"
+        "name": "Excitement"
       }
     },
     {
@@ -299,8 +296,7 @@
       "audioLocation": "innerlands/m12_10",
       "duration": 30,
       "feeling": {
-        "name": "Sadness",
-        "colour": "#8E6CFF"
+        "name": "Sadness"
       }
     },
     {
@@ -326,8 +322,7 @@
       "audioLocation": "innerlands/m12_11",
       "duration": 30,
       "feeling": {
-        "name": "Tension",
-        "colour": "#FF7A1A"
+        "name": "Tension"
       }
     },
     {
@@ -352,6 +347,9 @@
       },
       "audioLocation": "innerlands/m12_12",
       "duration": 30,
+      "look": {
+        "marks": "named"
+      },
       "advance": "tap"
     },
     {
