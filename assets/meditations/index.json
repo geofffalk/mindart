@@ -272,6 +272,7 @@
       "title": "Felt Sense",
       "name": "Felt Sense",
       "description": "Sensing a feeling in the body, drawing it, and noticing it shift",
+      "icon": "touch_app",
       "file": "meditation_9.json"
     },
     {
@@ -279,6 +280,7 @@
       "title": "Clearing a Space",
       "name": "Clearing a Space",
       "description": "Setting concerns down and drawing the place that feels all right",
+      "icon": "landscape",
       "file": "meditation_10.json"
     },
     {
@@ -286,6 +288,7 @@
       "title": "Calm Place",
       "name": "Calm Place",
       "description": "A calm inner place, felt in the body and drawn",
+      "icon": "spa",
       "file": "meditation_11.json"
     },
     {
@@ -293,6 +296,7 @@
       "title": "Body Map",
       "name": "Body Map",
       "description": "Mapping a feeling onto the body in colour, shape and line",
+      "icon": "person_pin_circle",
       "file": "meditation_12.json"
     },
     {
@@ -300,6 +304,7 @@
       "title": "Breath",
       "name": "Breath",
       "description": "Drawing before and after a short breath practice",
+      "icon": "air",
       "file": "meditation_13.json"
     },
     {
@@ -307,6 +312,7 @@
       "title": "Inner Helper",
       "name": "Inner Helper",
       "description": "A wise, kind presence, felt in the body and drawn",
+      "icon": "volunteer_activism",
       "file": "meditation_14.json"
     },
     {
@@ -314,6 +320,7 @@
       "title": "Inner Listening",
       "name": "Inner Listening",
       "description": "Listening to a feeling in the body until it shifts",
+      "icon": "hearing",
       "file": "meditation_15.json"
     },
     {
@@ -321,6 +328,7 @@
       "title": "Turning Toward",
       "name": "Turning Toward",
       "description": "Meeting a difficult feeling with kindness",
+      "icon": "favorite",
       "file": "meditation_16.json"
     },
     {
@@ -328,6 +336,7 @@
       "title": "Colour Breathing",
       "name": "Colour Breathing",
       "description": "Breathing a soothing colour in to where a feeling sits",
+      "icon": "palette",
       "file": "meditation_17.json"
     },
     {
@@ -335,6 +344,7 @@
       "title": "Tension and Release",
       "name": "Tension and Release",
       "description": "Gently tightening and letting go, part by part",
+      "icon": "compress",
       "file": "meditation_18.json"
     },
     {
@@ -342,6 +352,7 @@
       "title": "Balloon",
       "name": "Balloon",
       "description": "Letting a worry float away",
+      "icon": "bubble_chart",
       "file": "meditation_19.json"
     },
     {
@@ -349,6 +360,7 @@
       "title": "Inner Weather",
       "name": "Inner Weather",
       "description": "Your feelings as weather, drawn as they are, then a little kinder",
+      "icon": "cloud",
       "file": "meditation_20.json"
     },
     {
@@ -356,6 +368,7 @@
       "title": "Roots",
       "name": "Roots",
       "description": "Roots from your feet into the ground, and strength drawn up through them",
+      "icon": "grass",
       "file": "meditation_21.json"
     },
     {
@@ -363,6 +376,7 @@
       "title": "Moons",
       "name": "Moons",
       "description": "What you carry as moons, let drift out to a wider orbit",
+      "icon": "nightlight",
       "file": "meditation_22.json"
     },
     {
@@ -370,6 +384,7 @@
       "title": "The Bridge",
       "name": "The Bridge",
       "description": "Where you are, where you want to be, and the bridge between",
+      "icon": "route",
       "file": "meditation_23.json"
     },
     {
@@ -377,6 +392,7 @@
       "title": "Tree of Life",
       "name": "Tree of Life",
       "description": "Your body as a tree: roots, trunk, branches, leaves and fruit",
+      "icon": "park",
       "file": "meditation_24.json"
     },
     {
@@ -384,6 +400,7 @@
       "title": "Feelings Mandala",
       "name": "Feelings Mandala",
       "description": "Placing today's feelings on a circle, each as large as it is",
+      "icon": "donut_large",
       "file": "meditation_25.json"
     },
     {
@@ -391,6 +408,7 @@
       "title": "Scribble",
       "name": "Scribble",
       "description": "A scribble made with eyes closed, and an image found in it",
+      "icon": "gesture",
       "file": "meditation_26.json"
     },
     {
@@ -398,6 +416,7 @@
       "title": "Mask",
       "name": "Mask",
       "description": "The face you show, and what lies underneath",
+      "icon": "theater_comedy",
       "file": "meditation_27.json"
     },
     {
@@ -405,6 +424,7 @@
       "title": "Wish and the Way",
       "name": "Wish and the Way",
       "description": "Picture a wish, then the inner obstacle, then a plan for meeting it",
+      "icon": "flag",
       "file": "meditation_28.json"
     },
     {
@@ -412,6 +432,7 @@
       "title": "Best Possible Self",
       "name": "Best Possible Self",
       "description": "Imagining your life going well, felt in the body, and what it says you value",
+      "icon": "wb_twilight",
       "file": "meditation_29.json"
     },
     {
@@ -419,6 +440,7 @@
       "title": "Rehearsal",
       "name": "Rehearsal",
       "description": "Walking through something ahead, step by step, and meeting a setback calmly",
+      "icon": "directions_walk",
       "file": "meditation_30.json"
     },
     {
@@ -426,6 +448,7 @@
       "title": "Letter from Further On",
       "name": "Letter from Further On",
       "description": "Meeting your future self, and hearing what they want you to know",
+      "icon": "mail",
       "file": "meditation_31.json"
     },
     {
@@ -433,6 +456,7 @@
       "title": "Intention Seed",
       "name": "Intention Seed",
       "description": "Grounding, gratitude, and a value planted as a seed for the day",
+      "icon": "eco",
       "file": "meditation_32.json"
     },
     {
@@ -440,6 +464,7 @@
       "title": "Quick Body Scan",
       "name": "Quick Body Scan",
       "description": "A soft light travels up through your body, from your feet to your head",
+      "icon": "accessibility_new",
       "file": "meditation_33.json"
     },
     {
@@ -447,6 +472,7 @@
       "title": "Full Body Scan",
       "name": "Full Body Scan",
       "description": "Six parts of the body in turn, each noticed, drawn and let go",
+      "icon": "self_improvement",
       "file": "meditation_34.json"
     },
     {
@@ -454,6 +480,7 @@
       "title": "Transform Feelings",
       "name": "Transform Feelings",
       "description": "Meeting one feeling with kindness, drawn before and after",
+      "icon": "auto_awesome",
       "file": "meditation_35.json"
     }
   ]

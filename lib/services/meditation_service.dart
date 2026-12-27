@@ -14,6 +14,8 @@ class MeditationInfo {
   final String name;
   final String description;
   final String assetPath;
+  /// Its icon on Inner Lands' Meditate grid (a name in meditation_icons.dart).
+  final String? icon;
 
   const MeditationInfo({
     required this.id,
@@ -21,6 +23,7 @@ class MeditationInfo {
     required this.description,
     required this.assetPath,
     String? name,
+    this.icon,
   }) : name = name ?? title;
 }
 
@@ -69,6 +72,7 @@ class MeditationIndex {
           id: m['id'] as int,
           title: m['title'] as String,
           name: m['name'] as String?,
+          icon: m['icon'] as String?,
           description: (m['description'] as String?) ?? '',
           assetPath: 'assets/meditations/${m['file']}',
         ),

@@ -1010,6 +1010,17 @@ DESCRIPTIONS = {
 }
 
 
+# Each one's icon on Inner Lands' Meditate grid (a name in
+# lib/widgets/meditation_icons.dart), chosen for its meaning.
+ICONS = {
+    9: 'touch_app', 10: 'landscape', 11: 'spa', 12: 'person_pin_circle', 13: 'air', 14: 'volunteer_activism',
+    15: 'hearing', 16: 'favorite', 17: 'palette', 18: 'compress', 19: 'bubble_chart', 20: 'cloud', 21: 'grass',
+    22: 'nightlight', 23: 'route', 24: 'park', 25: 'donut_large', 26: 'gesture', 27: 'theater_comedy',
+    28: 'flag', 29: 'wb_twilight', 30: 'directions_walk', 31: 'mail', 32: 'eco',
+    33: 'accessibility_new', 34: 'self_improvement', 35: 'auto_awesome',
+}
+
+
 # Paper look: words that speak of light, mist or glass, said for paper
 PAPER_WORDS = [
     ('follow the light', 'follow the colour'),
@@ -1244,7 +1255,7 @@ def write_index():
     with open(path) as f:
         index = json.load(f)
     ours = [{'id': mid, 'title': title, 'name': title,
-             'description': DESCRIPTIONS[mid], 'file': f'meditation_{mid}.json'}
+             'description': DESCRIPTIONS[mid], 'icon': ICONS[mid], 'file': f'meditation_{mid}.json'}
             for mid, (title, _) in MEDITATIONS.items()]
     index['meditations'] = [m for m in index['meditations'] if m['id'] not in MEDITATIONS] + ours
     index['meditations'].sort(key=lambda m: m['id'])

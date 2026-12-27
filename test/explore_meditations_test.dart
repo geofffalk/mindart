@@ -7,6 +7,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindart_flutter/screens/home_screen.dart';
+import 'package:mindart_flutter/widgets/meditation_icons.dart';
 import 'package:mindart_flutter/models/meditation.dart';
 import 'package:mindart_flutter/models/meditation_segment.dart';
 import 'package:mindart_flutter/services/meditation_service.dart';
@@ -186,7 +187,7 @@ void main() {
     expect(words, contains('When this happens, I will do that.'));
   });
 
-  testWidgets("Inner Lands' Meditate lists every meditation as its own row, with no headings", (tester) async {
+  testWidgets("Inner Lands' Meditate shows every meditation as a card in a grid, with no headings", (tester) async {
     tester.view.physicalSize = const Size(1080, 2220);
     tester.view.devicePixelRatio = 2.75;
     addTearDown(tester.view.reset);
@@ -195,11 +196,16 @@ void main() {
     final index = MeditationService.loaded!;
     final rows = [for (final g in index.groups) if (g.shownIn('innerlands')) ...g.options];
     expect(rows.take(3).map((o) => o.$2.id), [33, 34, 35], reason: 'its own three first');
-    for (final (label, info) in rows) {
-      await tester.scrollUntilVisible(find.text(label!), 120, scrollable: find.byType(Scrollable).first);
-      expect(find.text(label), findsOneWidget);
-      expect(find.text(info.description), findsOneWidget, reason: '${info.title}: its line');
+    expect(find.byType(GridView), findsOneWidget);
+    expect((tester.widget<GridView>(find.byType(GridView)).gridDelegate as SliverGridDelegateWithFixedCrossAxisCount)
+        .crossAxisCount, 2, reason: 'two across on a phone');
+    for (final (_, info) in rows) {
+      await tester.scrollUntilVisible(find.text(info.title), 120, scrollable: find.byType(Scrollable).first);
+      expect(find.text(info.title), findsOneWidget);
+      // its own icon, chosen for it
+      expect(meditationIcons.containsKey(info.icon), isTrue, reason: '${info.title}: icon ${info.icon}');
     }
+    expect({for (final (_, i) in rows) i.icon}, hasLength(rows.length), reason: 'one icon each');
     for (final heading in ['Body Scan', 'Transformation', 'Quick Scan', 'Situational Processing', 'Explore', 'Envision']) {
       expect(find.text(heading), findsNothing);
     }

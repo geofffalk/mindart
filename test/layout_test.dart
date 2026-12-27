@@ -186,15 +186,24 @@ void main() {
           expectNoBrokenWords(tester);
           if (name == 'home') expect(find.text('Explore'), findsNothing); // Mind Art: four tiles
           if (name == 'home list') {
-            // no group headings; every row's title drawn at one size
+            // a grid of cards, no group headings; every card's title drawn at one size
             expect(find.text('Explore'), findsNothing);
             expect(find.text('Envision'), findsNothing);
+            expect(find.byType(MeditationGridCard), findsWidgets);
             final sizes = {
               for (final e in tester.widgetList<Text>(find.descendant(
-                  of: find.byType(MeditationOptionCard), matching: find.byType(Text))))
-                if (e.style?.fontWeight == FontWeight.w600 && e.maxLines == 1) e.style?.fontSize,
+                  of: find.byType(MeditationGridCard), matching: find.byType(Text))))
+                if (e.maxLines == 2) e.style?.fontSize,
             };
-            expect(sizes, hasLength(1), reason: 'sibling labels share one size');
+            expect(sizes, hasLength(1), reason: 'sibling titles share one size');
+            // two across on a phone, three or four on a tablet (fewer only when
+            // the titles couldn't fit: very narrow with very large text)
+            final grid = find.byType(GridView);
+            final across = (tester.widget<GridView>(grid).gridDelegate as SliverGridDelegateWithFixedCrossAxisCount)
+                .crossAxisCount;
+            final w = tester.getSize(grid).width;
+            expect(across, w >= 900 ? 4 : (w >= 560 ? inInclusiveRange(2, 3) : inInclusiveRange(1, 2)));
+            if (sizeName == 'iPad landscape' && textScale == 1.0) expect(across, greaterThanOrEqualTo(3));
           }
         }, variant: TargetPlatformVariant.only(platform));
       }

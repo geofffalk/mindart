@@ -456,21 +456,81 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   /// Inner Lands' Meditate screen: the logo and title, then every
-  /// meditation as its own row (title, a line about it, its length) in one
-  /// flat list, in the index's group order, with no headings (in landscape,
-  /// the title on the left and the list beside it).
+  /// meditation as a card in a grid (two across on a phone, three or four on
+  /// wider screens), in the index's group order, with no headings (in
+  /// landscape, the title on the left and the grid beside it).
   Widget _inlineList(List<(String, String, MeditationIcon, List<(String?, MeditationInfo)>)> groups) {
-    final rows = [for (final g in groups) ...g.$4];
-    // one label size for every card in the list
-    final allLabels = [for (final (l, _) in rows) if (l != null) l];
+    final rows = [for (final g in groups) for (final (_, info) in g.$4) info];
+    final scaler = MediaQuery.textScalerOf(context);
 
-    List<Widget> sections(double listWidth) => [
-          const SizedBox(height: 12),
-          for (final (label, info) in rows) ...[
-            MeditationOptionCard(label: label, info: info, allLabels: allLabels, showDescription: true),
-            const SizedBox(height: 12),
+    List<Widget> sections(double listWidth) {
+      const gap = 12.0;
+      final base = Theme.of(context).textTheme.titleMedium!.copyWith(
+            fontWeight: FontWeight.w600,
+            color: AppTheme.inkText,
+            height: 1.2,
+          );
+      // One title size for every card: the largest at which every title fits
+      // in two lines and no word is wider than the card (never broken).
+      bool fits(double fs, double room) {
+        final style = base.copyWith(fontSize: fs);
+        for (final m in rows) {
+          for (final word in m.title.split(RegExp(r'\s+'))) {
+            final w = TextPainter(text: TextSpan(text: word, style: style), textDirection: TextDirection.ltr, textScaler: scaler)
+              ..layout();
+            final wide = w.width > room;
+            w.dispose();
+            if (wide) return false;
+          }
+          final t = TextPainter(
+              text: TextSpan(text: m.title, style: style),
+              textDirection: TextDirection.ltr,
+              textScaler: scaler,
+              maxLines: 2)
+            ..layout(maxWidth: room);
+          final over = t.didExceedMaxLines;
+          t.dispose();
+          if (over) return false;
+        }
+        return true;
+      }
+
+      // two across on a phone, three or four on wider screens; fewer if the
+      // titles couldn't fit (very narrow, very large text)
+      var columns = listWidth >= 900 ? 4 : (listWidth >= 560 ? 3 : 2);
+      late double cardWidth, size;
+      while (true) {
+        cardWidth = (listWidth - gap * (columns - 1)) / columns;
+        // (less the glowing edge, and a little to spare)
+        final room = cardWidth - MeditationGridCard.padding.horizontal - 6;
+        size = base.fontSize!;
+        while (size > 11 && !fits(size, room)) {
+          size -= 0.5;
+        }
+        if (fits(size, room) || columns == 1) break;
+        columns--;
+      }
+      final titleStyle = base.copyWith(fontSize: size);
+      // tall enough for the icon, two lines of title and the length
+      final iconSize = (cardWidth * 0.2).clamp(28.0, 40.0);
+      final lineH = scaler.scale(size) * 1.2;
+      final small = scaler.scale(Theme.of(context).textTheme.bodySmall?.fontSize ?? 12) * 1.4;
+      final cardHeight = MeditationGridCard.padding.vertical + iconSize + 14 + lineH * 2 + 4 + small + 4;
+      return [
+        const SizedBox(height: 12),
+        GridView.count(
+          crossAxisCount: columns,
+          mainAxisSpacing: gap,
+          crossAxisSpacing: gap,
+          childAspectRatio: cardWidth / cardHeight,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          children: [
+            for (final info in rows) MeditationGridCard(info: info, titleStyle: titleStyle, iconSize: iconSize),
           ],
-        ];
+        ),
+      ];
+    }
 
     Widget header({double logo = 88}) => Column(
           mainAxisSize: MainAxisSize.min,
