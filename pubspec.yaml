@@ -55,7 +55,11 @@ flutter:
     - shaders/deep_water.frag
   
   assets:
-    - assets/audio/
+    # Mind Art's recordings (Dekyi-Lee Oldershaw's, incl. relax_bell): Mind
+    # Art only. Inner Lands has its own voices and bell (assets/audio/innerlands/)
+    - path: assets/audio/
+      flavors:
+        - mindart
     - assets/meditations/
     - assets/body_paths/
     - assets/images/

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../config/flavor.dart';
 import '../models/meditation.dart';
 import '../models/meditation_segment.dart';
 import '../services/audio_service.dart';
@@ -63,6 +64,13 @@ class SessionDrawings {
     return shown..sort();
   }
 }
+
+/// The recording to play for a step's [name], or '' for none: Inner Lands
+/// ships only its own recordings (assets/audio/innerlands/), so the original
+/// meditations' (an old Journal entry's 0-8) are not asked for there - their
+/// steps keep their words on screen and run their time.
+String playableAudio(String name) =>
+    Flavor.isInnerLands && name.isNotEmpty && !name.startsWith('innerlands/') ? '' : name;
 
 /// One run through a meditation, with no UI: the step clock, the voice,
 /// moving on when both the voice and the step's time are done, going back
@@ -140,7 +148,7 @@ class SessionController extends ChangeNotifier {
     if (drawing || _disposed) return;
 
     _startClock();
-    final name = segment.audioFor(paper: paperAudio, water: waterAudio);
+    final name = playableAudio(segment.audioFor(paper: paperAudio, water: waterAudio));
     if (name.isEmpty) {
       _audioDone();
       return;
@@ -242,7 +250,8 @@ class SessionController extends ChangeNotifier {
       // Quick Scan's recording carries its own bell (left to play out if the
       // last step was skipped); every other meditation ends with the bell,
       // after the voice is stopped
-      if (!meditation.audioEndsWithBell) {
+      // (Inner Lands has none of those recordings: it always rings its own)
+      if (!meditation.audioEndsWithBell || Flavor.isInnerLands) {
         audio.stop();
         AudioService.playBell();
       }
