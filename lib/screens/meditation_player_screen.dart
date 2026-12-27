@@ -116,12 +116,12 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   static const _feelingMaxRadius = 60.0;
   /// A feeling's colour: its own where the meditation gives one (Feelings
   /// Mandala); otherwise one neutral colour for every feeling, standing for
-  /// none of them (Body Map; user): a pearly glow in space and under water,
-  /// a warm graphite wash on paper.
+  /// none of them (Body Map; user): a luminous warm gold in space and under
+  /// water (apart from the body's own blue mist), a deep ink-teal on paper.
   Color get _feelingColour {
     final own = _meditation?.currentSegment.feelingColour;
     if (own != null) return Color(own);
-    return Look.paper ? const Color(0xFF6F6A64) : const Color(0xFFDCE4EE);
+    return Look.paper ? const Color(0xFF2F5D7A) : const Color(0xFFFFC24A);
   }
   String? get _feelingName => _meditation?.currentSegment.feelingName;
 

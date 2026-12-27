@@ -805,9 +805,16 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
               marks: [
                 for (final (at, r, colours, clip) in placed) (at, r, colours, clip, null),
                 if (body != null)
+                  // (a feeling's haze kept tighter: its solid core is drawn over it)
                   for (final m in widget.marks)
-                    (body.project(m.at, body.angleAt(_shown)), m.radius, GlassMark.orbColours(m.colour),
+                    (body.project(m.at, body.angleAt(_shown)), m.radius * 0.8, GlassMark.orbColours(m.colour),
                         !(m.at.z > body.top * 0.93), partOf(m.at, m.radius)),
+              ],
+              markCores: [
+                if (body != null)
+                  for (final m in widget.marks)
+                    (body.project(m.at, body.angleAt(_shown)), m.radius, m.colour, !(m.at.z > body.top * 0.93),
+                        partOf(m.at, m.radius)),
               ],
               markLabels: [
                 if (body != null)
@@ -862,6 +869,9 @@ class _GlassFigurePainter extends CustomPainter {
   final List<Color> sphereColours;
   /// Feelings' orbs: where, how big, their colours, kept inside the body.
   final List<(Projected, double, List<Color>, bool, PartMask?)> marks;
+  /// The feelings' solid cores (Body Map): a bright middle and a firm edge,
+  /// so neighbouring feelings stay apart instead of melting into one haze.
+  final List<(Projected, double, Color, bool, PartMask?)> markCores;
   /// The words beside the feelings' orbs that carry one (mark_labels.dart).
   final List<(Projected, double, String)> markLabels;
   /// The chosen place's part of the body on this frame: the orb stays
@@ -915,6 +925,7 @@ class _GlassFigurePainter extends CustomPainter {
     required this.sphereColours,
     required this.marks,
     this.markLabels = const [],
+    this.markCores = const [],
     this.breath,
     this.roots,
     this.spherePart,
@@ -1130,6 +1141,9 @@ class _GlassFigurePainter extends CustomPainter {
     for (final (at, radius, colours, clipped, part) in marks) {
       _inPart(canvas, size, clipped ? part : null, () => _orbAt(canvas, size, at, radius, colours, colours.first, 1, clipped));
     }
+    for (final (at, radius, colour, clipped, part) in markCores) {
+      _inPart(canvas, size, clipped ? part : null, () => _markCore(canvas, size, at, radius, colour));
+    }
     if (markLabels.isNotEmpty) {
       final k = size.width / frameWidth;
       paintMarkLabels(canvas, size, [for (final (at, r, label) in markLabels) (at.at * k, r * at.scale * k, label)],
@@ -1142,6 +1156,26 @@ class _GlassFigurePainter extends CustomPainter {
     final br = breath;
     if (br != null) _paintBreath(canvas, size, br);
     if (zoomed) canvas.restore();
+  }
+
+  /// A feeling's core: solid in its colour with a white-hot middle and a
+  /// firm (not hazy) edge; dimmer seen through the glass from behind.
+  void _markCore(Canvas canvas, Size size, Projected at, double radius, Color colour) {
+    final k = size.width / frameWidth;
+    final c = at.at * k;
+    final r = radius * at.scale * k * 0.62;
+    if (r <= 0.5) return;
+    final light = 1 - 0.4 * ((at.back + 0.2) / 0.8).clamp(0.0, 1.0);
+    canvas.drawCircle(
+        c,
+        r,
+        Paint()
+          ..shader = RadialGradient(colors: [
+            Color.lerp(colour, const Color(0xFFFFFFFF), 0.55)!.withValues(alpha: light),
+            colour.withValues(alpha: 0.95 * light),
+            colour.withValues(alpha: 0.85 * light),
+            colour.withValues(alpha: 0),
+          ], stops: const [0, 0.35, 0.82, 1]).createShader(Rect.fromCircle(center: c, radius: r)));
   }
 
   /// A moon: a softly lit sphere (light from the upper left) with a faint

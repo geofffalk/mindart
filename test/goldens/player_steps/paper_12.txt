@@ -35,167 +35,167 @@ Body Map
   words: Hold: its size | Calm. Where do you feel calm, if anywhere? | Step 7 of 17
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: iconf453,prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff6f6a64 #ffa19e9a #ffe9e9e8] onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff2f5d7a #ff7896a9 #ffe0e7eb] onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
   (held on the figure) now 8
   words: Hold: its size | Discomfort. Where do you feel any discomfort? | Step 8 of 17
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: iconf453,prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff6f6a64 #ffa19e9a #ffe9e9e8] onSphere fn sphere null r - marks 1 [#ff6f6a64] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff2f5d7a #ff7896a9 #ffe0e7eb] onSphere fn sphere null r - marks 1 [#ff2f5d7a] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 > 8 locating
   words: Hold: its size | Discomfort. Where do you feel any discomfort? | Step 8 of 17
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: iconf453,prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff6f6a64 #ffa19e9a #ffe9e9e8] onSphere fn sphere null r - marks 1 [#ff6f6a64] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff2f5d7a #ff7896a9 #ffe0e7eb] onSphere fn sphere null r - marks 1 [#ff2f5d7a] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
   (held on the figure) now 9
   words: Hold: its size | Excitement. Where do you feel excitement or energy? | Step 9 of 17
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: iconf453,prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff6f6a64 #ffa19e9a #ffe9e9e8] onSphere fn sphere null r - marks 2 [#ff6f6a64, #ff6f6a64] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff2f5d7a #ff7896a9 #ffe0e7eb] onSphere fn sphere null r - marks 2 [#ff2f5d7a, #ff2f5d7a] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 > 9 locating
   words: Hold: its size | Excitement. Where do you feel excitement or energy? | Step 9 of 17
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: iconf453,prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff6f6a64 #ffa19e9a #ffe9e9e8] onSphere fn sphere null r - marks 2 [#ff6f6a64, #ff6f6a64] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff2f5d7a #ff7896a9 #ffe0e7eb] onSphere fn sphere null r - marks 2 [#ff2f5d7a, #ff2f5d7a] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
   (held on the figure) now 10
   words: Hold: its size | Sadness. Where do you feel any sadness? | Step 10 of 17
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: iconf453,prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff6f6a64 #ffa19e9a #ffe9e9e8] onSphere fn sphere null r - marks 3 [#ff6f6a64, #ff6f6a64, #ff6f6a64] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff2f5d7a #ff7896a9 #ffe0e7eb] onSphere fn sphere null r - marks 3 [#ff2f5d7a, #ff2f5d7a, #ff2f5d7a] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 > 10 locating
   words: Hold: its size | Sadness. Where do you feel any sadness? | Step 10 of 17
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: iconf453,prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff6f6a64 #ffa19e9a #ffe9e9e8] onSphere fn sphere null r - marks 3 [#ff6f6a64, #ff6f6a64, #ff6f6a64] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff2f5d7a #ff7896a9 #ffe0e7eb] onSphere fn sphere null r - marks 3 [#ff2f5d7a, #ff2f5d7a, #ff2f5d7a] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
   (held on the figure) now 11
   words: Hold: its size | Tension. Where do you feel tension or holding? | Step 11 of 17
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: iconf453,prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff6f6a64 #ffa19e9a #ffe9e9e8] onSphere fn sphere null r - marks 4 [#ff6f6a64, #ff6f6a64, #ff6f6a64, #ff6f6a64] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff2f5d7a #ff7896a9 #ffe0e7eb] onSphere fn sphere null r - marks 4 [#ff2f5d7a, #ff2f5d7a, #ff2f5d7a, #ff2f5d7a] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 > 11 locating
   words: Hold: its size | Tension. Where do you feel tension or holding? | Step 11 of 17
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: iconf453,prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff6f6a64 #ffa19e9a #ffe9e9e8] onSphere fn sphere null r - marks 4 [#ff6f6a64, #ff6f6a64, #ff6f6a64, #ff6f6a64] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff2f5d7a #ff7896a9 #ffe0e7eb] onSphere fn sphere null r - marks 4 [#ff2f5d7a, #ff2f5d7a, #ff2f5d7a, #ff2f5d7a] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
   (held on the figure) now 12
   words: Look at the map of your feelings. Notice where they are, and where there is space. | Step 12 of 17
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 5 [#ff6f6a64 "Calm", #ff6f6a64 "Discomfort", #ff6f6a64 "Excitement", #ff6f6a64 "Sadness", #ff6f6a64 "Tension"] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 5 [#ff2f5d7a "Calm", #ff2f5d7a "Discomfort", #ff2f5d7a "Excitement", #ff2f5d7a "Sadness", #ff2f5d7a "Tension"] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 > 12 focusing
   words: Look at the map of your feelings. Notice where they are, and where there is space. | Step 12 of 17
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 5 [#ff6f6a64 "Calm", #ff6f6a64 "Discomfort", #ff6f6a64 "Excitement", #ff6f6a64 "Sadness", #ff6f6a64 "Tension"] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 5 [#ff2f5d7a "Calm", #ff2f5d7a "Discomfort", #ff2f5d7a "Excitement", #ff2f5d7a "Sadness", #ff2f5d7a "Tension"] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 > 13 focusing
   words: Which one is asking for your attention most? Notice its colour, its shape, its texture. | Step 13 of 17
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 5 [#ff6f6a64, #ff6f6a64, #ff6f6a64, #ff6f6a64, #ff6f6a64] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 5 [#ff2f5d7a, #ff2f5d7a, #ff2f5d7a, #ff2f5d7a, #ff2f5d7a] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 > 14 focusing
   words: Now draw your body map: the feelings, their colours, and where they live. | Step 14 of 17
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 5 [#ff6f6a64, #ff6f6a64, #ff6f6a64, #ff6f6a64, #ff6f6a64] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 5 [#ff2f5d7a, #ff2f5d7a, #ff2f5d7a, #ff2f5d7a, #ff2f5d7a] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 > 15 recording
   words: Press the paintbrush button to begin. | Step 15 of 17
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,brush,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 5 [#ff6f6a64, #ff6f6a64, #ff6f6a64, #ff6f6a64, #ff6f6a64] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 5 [#ff2f5d7a, #ff2f5d7a, #ff2f5d7a, #ff2f5d7a, #ff2f5d7a] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
   (drew) now 16
   words: Look at your map. Is there a place that feels calm or neutral? Rest your attention there for a moment. | Step 16 of 17
   shows: PaperFigure,SideDrawings,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 5 [#ff6f6a64, #ff6f6a64, #ff6f6a64, #ff6f6a64, #ff6f6a64] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 5 [#ff2f5d7a, #ff2f5d7a, #ff2f5d7a, #ff2f5d7a, #ff2f5d7a] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
   Side{drawings 1 fresh 0 aspect 0.767 bg #fffffdf8 sheets [#fffffdf8]}
 > 16 opening
   words: Look at your map. Is there a place that feels calm or neutral? Rest your attention there for a moment. | Step 16 of 17
   shows: PaperFigure,SideDrawings,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 5 [#ff6f6a64, #ff6f6a64, #ff6f6a64, #ff6f6a64, #ff6f6a64] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 5 [#ff2f5d7a, #ff2f5d7a, #ff2f5d7a, #ff2f5d7a, #ff2f5d7a] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
   Side{drawings 1 fresh 0 aspect 0.767 bg #fffffdf8 sheets [#fffffdf8]}
 > 17 reviewing
   words: Take a moment with your map before you finish. | Step 17 of 17
   shows: PaperFigure,SideDrawings,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 5 [#ff6f6a64, #ff6f6a64, #ff6f6a64, #ff6f6a64, #ff6f6a64] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 5 [#ff2f5d7a, #ff2f5d7a, #ff2f5d7a, #ff2f5d7a, #ff2f5d7a] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
   Side{drawings 1 fresh - aspect 0.767 bg #fffffdf8 sheets [#fffffdf8]}
 < 16 opening
   words: Look at your map. Is there a place that feels calm or neutral? Rest your attention there for a moment. | Step 16 of 17
   shows: PaperFigure,SideDrawings,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 5 [#ff6f6a64, #ff6f6a64, #ff6f6a64, #ff6f6a64, #ff6f6a64] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 5 [#ff2f5d7a, #ff2f5d7a, #ff2f5d7a, #ff2f5d7a, #ff2f5d7a] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
   Side{drawings 1 fresh 0 aspect 0.767 bg #fffffdf8 sheets [#fffffdf8]}
 < 15 recording
   words: Press the paintbrush button to begin. | Step 15 of 17
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,brush,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 5 [#ff6f6a64, #ff6f6a64, #ff6f6a64, #ff6f6a64, #ff6f6a64] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 5 [#ff2f5d7a, #ff2f5d7a, #ff2f5d7a, #ff2f5d7a, #ff2f5d7a] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 < 14 focusing
   words: Now draw your body map: the feelings, their colours, and where they live. | Step 14 of 17
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 5 [#ff6f6a64, #ff6f6a64, #ff6f6a64, #ff6f6a64, #ff6f6a64] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 5 [#ff2f5d7a, #ff2f5d7a, #ff2f5d7a, #ff2f5d7a, #ff2f5d7a] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 < 13 focusing
   words: Which one is asking for your attention most? Notice its colour, its shape, its texture. | Step 13 of 17
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 5 [#ff6f6a64, #ff6f6a64, #ff6f6a64, #ff6f6a64, #ff6f6a64] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 5 [#ff2f5d7a, #ff2f5d7a, #ff2f5d7a, #ff2f5d7a, #ff2f5d7a] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 < 12 focusing
   words: Look at the map of your feelings. Notice where they are, and where there is space. | Step 12 of 17
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 5 [#ff6f6a64 "Calm", #ff6f6a64 "Discomfort", #ff6f6a64 "Excitement", #ff6f6a64 "Sadness", #ff6f6a64 "Tension"] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere false cyclesColour true keepsSphere true sphereColours - onSphere fn sphere null r - marks 5 [#ff2f5d7a "Calm", #ff2f5d7a "Discomfort", #ff2f5d7a "Excitement", #ff2f5d7a "Sadness", #ff2f5d7a "Tension"] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 < 11 locating
   words: Hold: its size | Tension. Where do you feel tension or holding? | Step 11 of 17
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: iconf453,prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff6f6a64 #ffa19e9a #ffe9e9e8] onSphere fn sphere null r - marks 4 [#ff6f6a64, #ff6f6a64, #ff6f6a64, #ff6f6a64] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff2f5d7a #ff7896a9 #ffe0e7eb] onSphere fn sphere null r - marks 4 [#ff2f5d7a, #ff2f5d7a, #ff2f5d7a, #ff2f5d7a] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 < 10 locating
   words: Hold: its size | Sadness. Where do you feel any sadness? | Step 10 of 17
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: iconf453,prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff6f6a64 #ffa19e9a #ffe9e9e8] onSphere fn sphere null r - marks 3 [#ff6f6a64, #ff6f6a64, #ff6f6a64] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff2f5d7a #ff7896a9 #ffe0e7eb] onSphere fn sphere null r - marks 3 [#ff2f5d7a, #ff2f5d7a, #ff2f5d7a] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 < 9 locating
   words: Hold: its size | Excitement. Where do you feel excitement or energy? | Step 9 of 17
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: iconf453,prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff6f6a64 #ffa19e9a #ffe9e9e8] onSphere fn sphere null r - marks 2 [#ff6f6a64, #ff6f6a64] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff2f5d7a #ff7896a9 #ffe0e7eb] onSphere fn sphere null r - marks 2 [#ff2f5d7a, #ff2f5d7a] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 < 8 locating
   words: Hold: its size | Discomfort. Where do you feel any discomfort? | Step 8 of 17
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: iconf453,prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff6f6a64 #ffa19e9a #ffe9e9e8] onSphere fn sphere null r - marks 1 [#ff6f6a64] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff2f5d7a #ff7896a9 #ffe0e7eb] onSphere fn sphere null r - marks 1 [#ff2f5d7a] sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 < 7 locating
   words: Hold: its size | Calm. Where do you feel calm, if anywhere? | Step 7 of 17
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: iconf453,prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff6f6a64 #ffa19e9a #ffe9e9e8] onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff2f5d7a #ff7896a9 #ffe0e7eb] onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 < 6 scanning
   words: We'll look for a few of them in turn. Hold your finger where you feel each one. If one isn't there today, skip ahead. | Step 6 of 17
@@ -261,31 +261,31 @@ Body Map
   words: Hold: its size | Calm. Where do you feel calm, if anywhere? | Step 7 of 17
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: iconf453,prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff6f6a64 #ffa19e9a #ffe9e9e8] onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff2f5d7a #ff7896a9 #ffe0e7eb] onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 >> 8 locating
   words: Hold: its size | Discomfort. Where do you feel any discomfort? | Step 8 of 17
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: iconf453,prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff6f6a64 #ffa19e9a #ffe9e9e8] onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff2f5d7a #ff7896a9 #ffe0e7eb] onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 >> 9 locating
   words: Hold: its size | Excitement. Where do you feel excitement or energy? | Step 9 of 17
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: iconf453,prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff6f6a64 #ffa19e9a #ffe9e9e8] onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff2f5d7a #ff7896a9 #ffe0e7eb] onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 >> 10 locating
   words: Hold: its size | Sadness. Where do you feel any sadness? | Step 10 of 17
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: iconf453,prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff6f6a64 #ffa19e9a #ffe9e9e8] onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff2f5d7a #ff7896a9 #ffe0e7eb] onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 >> 11 locating
   words: Hold: its size | Tension. Where do you feel tension or holding? | Step 11 of 17
   shows: PaperFigure,PathAnimation,StepProgressBar,FadeTransition
   icons: iconf453,prev,pause,next,close
-  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff6f6a64 #ffa19e9a #ffe9e9e8] onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
+  Paper{who woman wash #ff2ee6ff/#ff3d7bff fill 0.000 band - area - fadeIn false progressOf - mistOf - placeSphere true cyclesColour false keepsSphere false sphereColours [#ff2f5d7a #ff7896a9 #ffe0e7eb] onSphere fn sphere null r - marks 0 sphereLevel true sphereVisible 1.000 ground true groundLevel 0.915 breath false rootsOf - roots [#ffffb45a #ffc8783a] tendrils - roomBelow 0.000 drawing false atHeight - drawingArea - drawingSecondsOf fn orbsOf -}
   Path{pts 2528 progress 1.000 stroke #ff243b58 w 2.600 fill false/- dotted true pencil true style 1 viewport -}
 >> 12 focusing
   words: Look at the map of your feelings. Notice where they are, and where there is space. | Step 12 of 17

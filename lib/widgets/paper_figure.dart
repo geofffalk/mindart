@@ -532,12 +532,48 @@ class _PaperFigureState extends State<PaperFigure> with TickerProviderStateMixin
                           Offset(FlatBody.cx, FlatBody.of(widget.who, _outline).yOf(widget.drawingAtHeight ?? 0.5)),
                       FlatBody.of(widget.who, _outline)),
                 ),
+              // Body Map: each feeling's mark given a firmer middle, so
+              // neighbouring washes don't run into one
+              if (widget.marks.isNotEmpty) CustomPaint(painter: _MarkCoresPainter(widget.marks, _outline)),
               // Body Map's whole map: each feeling's word beside its mark
               if (widget.marks.any((m) => m.label != null))
                 CustomPaint(painter: _MarkLabelsPainter(widget.marks)),
             ],
     );
   }
+}
+
+/// The feelings' marks' firmer middles: a dense patch of their ink, soft at
+/// its edge, laid over the wash (multiplied, as pigment).
+class _MarkCoresPainter extends CustomPainter {
+  final List<GlassMark> marks;
+  /// The body's outline (frame coordinates): the ink stays inside it.
+  final List<Offset> outline;
+  _MarkCoresPainter(this.marks, this.outline);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final k = size.width / PaperFigure.frame.width;
+    if (outline.length > 2) canvas.clipPath(Path()..addPolygon([for (final p in outline) p * k], true));
+    for (final m in marks) {
+      final c = Offset(m.at.x, m.at.y) * k;
+      final r = m.radius * PaperFigure.unitsPerMetre * k * 0.6;
+      if (r <= 0.5) continue;
+      canvas.drawCircle(
+          c,
+          r,
+          Paint()
+            ..blendMode = BlendMode.multiply
+            ..shader = RadialGradient(colors: [
+              m.colour.withValues(alpha: 0.85),
+              m.colour.withValues(alpha: 0.7),
+              m.colour.withValues(alpha: 0),
+            ], stops: const [0, 0.7, 1]).createShader(Rect.fromCircle(center: c, radius: r)));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_MarkCoresPainter old) => old.marks != marks || old.outline != outline;
 }
 
 /// The feelings' words beside their marks (centres in the 580 x 756 frame, radii in metres).
