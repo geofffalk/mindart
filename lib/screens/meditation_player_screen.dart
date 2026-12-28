@@ -22,6 +22,7 @@ import '../widgets/space_backdrop.dart';
 import '../widgets/constellation_figure.dart';
 import '../widgets/figure_scene.dart';
 import '../widgets/glass_figure.dart';
+import '../widgets/turn_hint.dart';
 import '../widgets/paper_figure.dart';
 import '../widgets/watercolour_bloom.dart';
 import '../widgets/side_drawings.dart';
@@ -864,6 +865,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   /// step whichever kind of step shows them, so nothing restarts or jumps:
   /// a GlobalKey carries each across to wherever the next step builds it.
   final _glassKey = GlobalKey(debugLabel: 'glass figure');
+  final _turnHintKey = GlobalKey<TurnHintState>();
   final _horizonKey = GlobalKey(debugLabel: 'horizon scene');
   final _mandalaKey = GlobalKey(debugLabel: 'mandala');
   final _balloonKey = GlobalKey(debugLabel: 'balloon');
@@ -1426,8 +1428,11 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
                 crop: _glassCrop,
                 turn: Duration(milliseconds: (_look.turnSeconds * 1000).round()),
                 turning: _stepLook.turning ?? _look.turning,
-                // (a touch stops it; only a step that says so sets it off again)
-                turnAgain: _stepLook.turning == true ? _meditation!.cursorPosition : null,
+                // (once round, then still, facing south-east; choosing a place
+                // sets it turning again, until it's touched: user, 28 Dec 2026)
+                turnAgain: choosing || _stepLook.turning == true ? _meditation!.cursorPosition : null,
+                sitting: _glassKey,
+                onTurned: () => _turnHintKey.currentState?.done(),
                 // (only once the body has settled from its arrival)
                 fill: region == null || !_glassSettled ? 0 : 1,
                 drawing: _glassDrawing == null ? null : _drawingImages[_glassDrawing],
@@ -1469,6 +1474,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
             ),
           ),
         ),
+        if (_glassSettled)
+          Positioned(left: 0, right: 0, bottom: 10, child: IgnorePointer(child: TurnHint(key: _turnHintKey, ink: Colors.white))),
         if (_sideDrawings() case final side?) Positioned.fill(child: side),
         if (_stepLook.bubble != null &&
             _balloonDrawing != null &&

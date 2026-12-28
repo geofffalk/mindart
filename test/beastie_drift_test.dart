@@ -309,6 +309,27 @@ void main() {
         expect(g.tick(f, true, stroke: 1).contains(FlightEvent.shot), isFalse);
       }
     });
+    test('the ship swells with the breath in and always empties with the light, even if the breath out is cut short', () {
+      for (final (out, held) in const [(6.0, 0.0), (2.0, 2.0)]) {
+        final b = boss();
+        var last = 0.0;
+        void go(bool way, double s, {bool moving = true}) {
+          for (var t = 0.0; t < s; t += f) {
+            b.tick(f, way, moving);
+            expect((b.full - last).abs(), lessThan(0.08), reason: 'no jump');
+            last = b.full;
+          }
+        }
+
+        go(true, 4);
+        expect(b.full, greaterThan(0.9));
+        go(false, out);
+        go(false, held, moving: false);
+        expect(b.full, lessThan(0.12), reason: 'out for $out s: back to its usual size');
+        go(true, 4);
+        expect(b.full, greaterThan(0.9), reason: 'and fills again');
+      }
+    });
     test('one between each way of breathing and one at the end, each harder; the flight goes on', () {
       final g = BeastieDrift(seed: 2);
       final met = <GlowBoss>[], at = <double>[];

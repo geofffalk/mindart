@@ -91,8 +91,8 @@ void serveProjectAssets(WidgetTester tester) {
 
 /// Opens meditation [id] in the player, as [flavor] (and Inner Lands' [look]).
 Future<void> openPlayer(WidgetTester tester, int id,
-    {AppFlavor flavor = AppFlavor.mindart, InnerLandsLook look = InnerLandsLook.space}) async {
-  SharedPreferences.setMockInitialValues({});
+    {AppFlavor flavor = AppFlavor.mindart, InnerLandsLook look = InnerLandsLook.space, bool hinted = true}) async {
+  SharedPreferences.setMockInitialValues({if (hinted) 'body_turn_hint_shown': true});
   await SettingsService().init();
   tester.binding.defaultBinaryMessenger.setMockMessageHandler(
       'dev.flutter.pigeon.wakelock_plus_platform_interface.WakelockPlusApi.toggle',

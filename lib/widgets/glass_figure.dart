@@ -101,9 +101,18 @@ class GlassFigure extends StatefulWidget {
   /// leaves it, until [turnAgain] asks.
   final bool turning;
 
-  /// A step whose sense needs the body turning again: a new value (not null)
-  /// sets it turning after a touch had stopped it.
+  /// A step whose sense needs the body turning again (choosing a place on it):
+  /// a new value (not null) sets it turning, until it is touched.
   final Object? turnAgain;
+
+  /// Not null: it turns once all the way round and then on to stand a little
+  /// aside, facing south-east, and stays so (user, 28 Dec 2026: it needn't go
+  /// on for ever). One sitting is one value: a figure rebuilt between its steps
+  /// is as it was.
+  final Object? sitting;
+
+  /// Turned by hand.
+  final VoidCallback? onTurned;
 
   /// Asked each frame: the mist's two colours and a strength (0..1, times
   /// [fill]), overriding [mistA]/[mistB] (Tension and Release's area going
@@ -195,6 +204,8 @@ class GlassFigure extends StatefulWidget {
     this.sphereColor = const Color(0xFF5AB4FF),
     this.turning = true,
     this.turnAgain,
+    this.sitting,
+    this.onTurned,
     this.orbsOf,
     this.sphereFrame,
     this.focus = false,
@@ -254,6 +265,8 @@ class GlassFigure extends StatefulWidget {
     this.orb = const OrbLook(),
     this.turning = true,
     this.turnAgain,
+    this.sitting,
+    this.onTurned,
     this.rootsOf,
     this.treeOf,
     this.faceFront = false,
@@ -294,12 +307,27 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
 
   /// The turn, in frames: advanced each tick at [_speed] (0 = paused,
   /// 1 = a full turn per [GlassFigure.turn]), plus any dragging.
-  late double _spin = _clock.elapsedMicroseconds / widget.turn.inMicroseconds * widget.frames;
+  late double _spin = widget.sitting == null
+      ? _clock.elapsedMicroseconds / widget.turn.inMicroseconds * widget.frames
+      : _kept.$1 == widget.sitting
+          ? _kept.$2
+          : 0;
+
+  /// Where it comes to rest, in frames: once round and an eighth (its front
+  /// moves right as it turns: south-east). Null: wherever it was left.
+  late double? _rest = widget.sitting == null ? null : (_kept.$1 == widget.sitting ? _kept.$3 : widget.frames * 1.125);
+
+  /// The last sitting's figure: which, its turn, and where it was going.
+  static (Object?, double, double?) _kept = (null, 0, null);
+
+  /// Turning freely, for a place to be chosen.
+  late bool _free = widget.turnAgain != null;
 
   /// One clock for every glass figure, so a figure rebuilt between steps
   /// carries on turning from where it was.
   static final Stopwatch _clock = Stopwatch()..start();
-  double _speed = 1;
+  // (one built again in the same sitting begins still, and picks up)
+  late double _speed = widget.sitting != null && _kept.$1 == widget.sitting ? 0 : 1;
   late final AnimationController _fill =
       AnimationController(vsync: this, duration: const Duration(seconds: 4), value: widget.fadeIn ? 0 : widget.fill);
 
@@ -413,6 +441,10 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
     ui.FragmentProgram.fromAsset('shaders/dissolve.frag').then((p) {
       if (mounted) setState(() => _dissolve = p.fragmentShader());
     });
+    // (read from the last figure before this one takes its place)
+    _speed;
+    _spin;
+    _rest;
     if (_needsBody) _loadBody();
     if (widget.fadeIn && widget.fill > 0) _fill.animateTo(widget.fill, curve: Curves.easeInOut);
   }
@@ -421,7 +453,15 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
     final dt = (e - _lastTick).inMicroseconds / 1e6;
     _lastTick = e;
     // ease the turning to a stop while pressed, and gently back after
-    final target = _pressing || _touched || !widget.turning || widget.faceFront ? 0.0 : 1.0;
+    var target = _pressing || _touched || !widget.turning || widget.faceFront ? 0.0 : 1.0;
+    if (widget.sitting != null) {
+      final rest = _rest;
+      if (!_free && target > 0) {
+        // (easing in over the last tenth of a turn)
+        target = rest == null ? 0 : math.pow(((rest - _spin) / (widget.frames * 0.1)).clamp(0.0, 1.0), 0.6).toDouble();
+      }
+      _kept = (widget.sitting, _spin, rest);
+    }
     _speed += (target - _speed) * (1 - math.exp(-dt * (_pressing ? 12 : 1.5)));
     _spin += dt * _speed * widget.frames / (widget.turn.inMicroseconds / 1e6);
     if (widget.faceFront && !_pressing) {
@@ -449,7 +489,15 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
   @override
   void didUpdateWidget(GlassFigure old) {
     super.didUpdateWidget(old);
-    if (widget.turnAgain != null && widget.turnAgain != old.turnAgain) _touched = false;
+    if (widget.turnAgain != null && widget.turnAgain != old.turnAgain) {
+      _touched = false;
+      _free = true;
+    } else if (widget.turnAgain == null && old.turnAgain != null && _free) {
+      // (nothing was chosen: back to its place, the short way on)
+      _free = false;
+      final eighth = widget.frames * 0.125;
+      _rest = ((_spin - eighth) / widget.frames).ceilToDouble() * widget.frames + eighth;
+    }
     if (widget.band != null && widget.band != _band) {
       if (_band != null && _lastFill > 0.01) {
         _prevBand = _band;
@@ -620,6 +668,8 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
   // sphere (with placeSphere) where the finger is
   void _down(PointerDownEvent e) {
     _touched = true;
+    _free = false;
+    _rest = null; // (it stays where they leave it)
     _downAt = e.localPosition;
     _fingerAt = e.localPosition;
     _pressing = true;
@@ -666,6 +716,7 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
     if (!_dragging && !_grow.isAnimating && (e.localPosition - _downAt!).distance > 10) {
       _dragging = true;
       _holdTimer?.cancel();
+      widget.onTurned?.call();
     }
     if (_dragging) {
       final w = context.size?.width ?? 1;

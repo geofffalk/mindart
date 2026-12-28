@@ -76,6 +76,11 @@ class GlowBoss {
   /// How far back to life it is shown, 0 to 1: following [softened] smoothly.
   double life = 0;
 
+  /// How full of light the ship is shown, 0 to 1: it swells as the breath comes
+  /// in and empties as the light goes out of it, always all the way back, so it
+  /// asks for the next breath (user, 28 Dec 2026).
+  double full = 0;
+
   /// Seconds since a full beam reached it: it swells a moment, past its size.
   double sinceBeam = 9;
 
@@ -94,6 +99,9 @@ class GlowBoss {
   bool tick(double dt, bool? breathingIn, bool moving) {
     age += dt;
     sinceBeam += dt;
+    // (a breath out cut short, or held: what is left of the light goes too)
+    final fills = happy || _was == null ? 0.0 : (_was! || beam > 0.01 ? charge : (_shone > 0.02 ? 0.0 : charge));
+    this.full += (fills - this.full) * (1 - math.exp(-dt / 0.22));
     life += ((happy ? 1.0 : softened) - life) * (1 - math.exp(-dt / 0.3));
     if (happy) {
       happyFor += dt;

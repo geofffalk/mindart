@@ -147,7 +147,7 @@ class BeastiePainter extends CustomPainter {
       canvas.drawCircle(ship, g, Paint()..shader = ui.Gradient.radial(ship, g, [warm.withValues(alpha: 0.5 * f.warmth), warm.withValues(alpha: 0)]));
     }
     // (with a boss it fills with the light of the breath in, and swells)
-    paintShip(canvas, size, f, const [], flash, x, y, paper: paper, shipAt: DriftPainter.shipAt, full: f.boss?.charge ?? 0);
+    paintShip(canvas, size, f, const [], flash, x, y, paper: paper, shipAt: DriftPainter.shipAt, full: f.boss?.full ?? 0);
   }
 
   /// A star's colours as it comes back to life: ash, ember, orange, gold,
@@ -172,7 +172,7 @@ class BeastiePainter extends CustomPainter {
 
     // the beam: as wide as the light that was gathered
     if (b.beam > 0.01 && !b.happy) {
-      final to = Offset(at.dx - r * 0.55, at.dy), from = ship + Offset(h * (0.08 + 0.05 * b.charge), 0);
+      final to = Offset(at.dx - r * 0.55, at.dy), from = ship + Offset(h * (0.08 + 0.05 * b.full), 0);
       final wide = h * (0.02 + 0.075 * b.beam) * (1 + 0.06 * math.sin(t * 17));
       for (final (k, a) in const [(2.4, 0.16), (1.3, 0.35), (0.5, 0.95)]) {
         final p = Path()
