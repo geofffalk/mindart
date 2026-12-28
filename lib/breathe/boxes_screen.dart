@@ -24,6 +24,8 @@ class BoxesScreen extends StatefulWidget {
 
 class _BoxesScreenState extends State<BoxesScreen> with SingleTickerProviderStateMixin, BreathLed {
   BoxDrawing _boxes = BoxDrawing();
+  @override
+  double get holdSensitivity => 0.5;
   double _since = 9; // since the last box closed
   int? _said;
   int? _part;

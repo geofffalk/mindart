@@ -10,5 +10,5 @@ AirNow airOf(FineBreath e, {bool turned = false}) {
   // (air the other way that hasn't opened its gate yet isn't a breath)
   final flow = going && e.flow * e.breathing > 0 ? e.flow : 0.0;
   return AirNow(flow, e.breathing,
-      turned: turned, clear: e.clear && e.gate != 0, going: going, since: e.gateFor, rate: e.rate, usualIn: e.usualIn, usualOut: e.usualOut);
+      turned: turned, clear: e.clear && e.gate != 0, going: going, since: e.held ? e.stoppedFor : e.gateFor, rate: e.rate, usualIn: e.usualIn, usualOut: e.usualOut);
 }

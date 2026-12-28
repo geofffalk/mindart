@@ -5,8 +5,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mindart_flutter/games/beastie_drift.dart';
+import 'package:mindart_flutter/games/breath_way.dart';
 import 'package:mindart_flutter/games/cave_flight.dart';
 import 'package:mindart_flutter/games/cave_screen.dart';
+import 'package:mindart_flutter/games/star_drift.dart';
 
 const f = 1 / 60;
 
@@ -125,6 +127,92 @@ void main() {
       }
       expect(met, isTrue, reason: 'half $half');
     }
+  });
+
+  test('with holds: beasties along the top held in, along the bottom held out; rocks only across the middle, only in holds', () {
+    for (final a in breathApproaches) {
+      for (final level in a.levels) {
+        final g = BeastieDrift(seed: 3, level: level), rocks = <DriftRock>{}, met = <FeelingBeastie, double>{}, firstly = <FeelingBeastie, bool>{};
+        final spans = <(double, double, int)>{};
+        for (var i = 0; i < 60 * 500 && !g.over; i++) {
+          g.height = g.boss == null ? g.wayAt(g.time) : g.height;
+          final sides = level.from, all = sides.reduce((a, b) => a + b), into = (i * f) % all;
+          g.tick(f, into < sides[0] + sides[1], stroke: g.boss != null ? 1 : 0);
+          rocks.addAll(g.rocks);
+          for (final b in g.beasties) {
+            met.putIfAbsent(b, () => b.base);
+            firstly.putIfAbsent(b, () => b.good);
+          }
+          final l = g.way.legAt(g.time);
+          if (l != null && g.boss == null) spans.add((l.start, l.end, l.part));
+        }
+        // on the way up or down: nothing in Level 1, only to collect in Level 2, to shoot as well in Level 3
+        final onTheWay = [
+          for (final b in met.keys)
+            if (spans.any((s) => s.$3.isEven && b.at > s.$1 + (s.$2 - s.$1) * 0.25 && b.at < s.$2 - (s.$2 - s.$1) * 0.25)) (b, firstly[b]!),
+        ];
+        if (level.number == 1) expect(onTheWay, isEmpty, reason: level.name);
+        if (level.number > 1) expect(onTheWay.where((b) => b.$2).length, greaterThan(5), reason: level.name);
+        if (level.number == 2) expect(onTheWay.where((b) => !b.$2), isEmpty, reason: level.name);
+        if (level.number == 3) expect(onTheWay.where((b) => !b.$2).length, greaterThan(3), reason: level.name);
+        if (level.from[1] == 0) {
+          expect(rocks, isEmpty, reason: '${level.name}: no hold, no rocks');
+          continue;
+        }
+        expect(rocks.length, greaterThan(8), reason: level.name);
+        for (final r in rocks) {
+          expect(r.height, inInclusiveRange(0.3, 0.7));
+          final inside = spans.where((s) => r.at > s.$1 && r.at < s.$2);
+          if (inside.isNotEmpty) expect(inside.any((s) => s.$3.isOdd), isTrue, reason: '${level.name}: a rock while breathing');
+        }
+        for (final MapEntry(key: b, value: base) in met.entries.where((e) => e.key.radius < 0.15)) {
+          final inside = spans.where((s) => b.at > s.$1 && b.at < s.$2);
+          if (inside.isEmpty || !inside.every((s) => s.$3.isOdd)) continue;
+          expect(inside.every((s) => s.$3 == 1) ? base : 1 - base, greaterThan(0.65), reason: level.name);
+        }
+      }
+    }
+  });
+
+  test('hard ones: well clear of the way, seen from far off, and in reach of the light for a good second or more', () {
+    for (final a in breathApproaches) {
+      for (final level in a.levels) {
+        for (var seed = 1; seed <= 3; seed++) {
+          final g = BeastieDrift(seed: seed, level: level), left = <FeelingBeastie, double>{}, seen = <FeelingBeastie>{}, cut = <FeelingBeastie>{};
+          final sides = level.from, all = sides.reduce((a, b) => a + b);
+          for (var i = 0; i < 60 * 500 && !g.over; i++) {
+            g.height = g.boss == null ? g.wayAt(g.time) : g.height;
+            g.tick(f, (i * f) % all < sides[0] + sides[1], stroke: g.boss != null ? 1 : 0);
+            if (g.boss != null) {
+              left.removeWhere((b, _) => b.at > g.time); // (it came first: those just drift by)
+              cut.addAll(g.beasties);
+              continue;
+            }
+            for (final b in g.beasties.where((b) => !b.good && !cut.contains(b))) {
+              if (seen.add(b)) expect(b.at - g.time, greaterThan(9));
+              final ahead = b.at - g.time;
+              if (ahead > 0.4 && ahead < 5 && (b.height - g.height).abs() < b.radius + 0.4) left[b] = (left[b] ?? 0) + f;
+              if (ahead.abs() < 0.02) expect((b.height - g.height).abs(), greaterThan(b.radius * 0.75 + 0.05), reason: '${level.name}: not in the way');
+            }
+          }
+          for (final b in left.keys) {
+            expect(left[b], greaterThan(1.0), reason: '${level.name}, seed $seed: time to shoot it');
+          }
+        }
+      }
+    }
+  });
+
+  test('a rock takes a shield, and light does nothing to it', () {
+    final g = only([])..height = 0.5;
+    g.rocks.add(DriftRock(3, 0.5, 0.1, 1));
+    g.press();
+    var bumps = 0;
+    for (var i = 0; i < 60 * 4; i++) {
+      bumps += g.tick(f, true, stroke: 0).where((e) => e == FlightEvent.bump).length;
+    }
+    expect(bumps, 1);
+    expect(g.turned, 0);
   });
 
   test('beasties only ever come in from the edge, after a boss too', () {

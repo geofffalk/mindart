@@ -34,8 +34,8 @@ class FeelingSheet {
 class BeastiePainter extends CustomPainter {
   final BeastieDrift f;
   final double flash;
-  final bool paper;
-  BeastiePainter(this.f, this.flash, {required this.paper});
+  final bool paper, water;
+  BeastiePainter(this.f, this.flash, {required this.paper, this.water = false});
 
   static const _glow = {
     FeelingKind.happy: Color(0xFFFFC24D),
@@ -59,6 +59,9 @@ class BeastiePainter extends CustomPainter {
     }
 
     if (f.boss case final boss?) _boss(canvas, size, boss, y(f.height), y(boss.height));
+    for (final r in f.rocks) {
+      paintRock(canvas, Offset(x(r.at), y(r.height)), r.radius * h * DriftPainter.tall, r.seed, w, time: f.time, paper: paper, water: water);
+    }
     for (final b in f.beasties) {
       // (a little leap as it turns)
       final leap = 1 + 0.35 * math.sin(math.pi * ((f.time - b.turned) / 0.5).clamp(0.0, 1.0));

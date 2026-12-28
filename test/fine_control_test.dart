@@ -331,7 +331,7 @@ void main() {
   // read as a breath out.
   for (final (file, rounds, least) in [('raw_cued', 3, 2), ('raw_holds', 4, 3)]) {
     test('real box breathing, $file: every side drawn, good boxes', () {
-      final e = FineBreath(), f = FineFollower(), d = BoxDrawing();
+      final e = FineBreath()..holdSensitivity = 0.5, f = FineFollower(), d = BoxDrawing(); // (as Breath Boxes asks)
       var part = '';
       double? last;
       final sides = <int>[];

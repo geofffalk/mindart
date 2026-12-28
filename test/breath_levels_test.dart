@@ -94,7 +94,7 @@ void main() {
             expect(g.won, isTrue, reason: 'seed $seed at $strong: ${g.time.round()} of ${g.way.end.round()} s, ${done.bumps} bumps');
             expect(done.bumps, lessThanOrEqualTo(g is StarDrift ? 1 : 2), reason: 'seed $seed at $strong');
             if (g is StarDrift) {
-              final all = [for (final leg in g.way.legs) for (var t = leg.start + 0.5; t < leg.end; t += 1.3) t].length;
+              final all = g.laid;
               expect(done.lights / all, greaterThan(0.85), reason: 'seed $seed: ${done.lights} of $all lights');
             } else {
               expect(done.lights / g.way.legs.length, greaterThan(0.85), reason: 'seed $seed: happy ones picked up');
@@ -114,6 +114,22 @@ void main() {
       expect(won, lessThanOrEqualTo(2), reason: 'of 12');
     });
   }
+
+  test('Beastie Drift with holds: a hold told a second and a half late costs nothing, the ship is at the edge already', () {
+    for (final l in every.where((l) => l.from[1] > 0)) {
+      for (var seed = 1; seed <= 4; seed++) {
+        // (the air seems to go on 1.5 s into each hold)
+        List<double> late(int r) {
+          final s = l.at(r);
+          return [s[0] + 1.5, s[1] - 1.5, s[2] + (s[3] > 0 ? 1.5 : 0), s[3] > 0 ? s[3] - 1.5 : 0];
+        }
+
+        final done = fly(BeastieDrift(seed: seed, level: l), late, seed: seed);
+        expect(done.g.won, isTrue, reason: '${l.name}, seed $seed');
+        expect(done.bumps, lessThanOrEqualTo(1), reason: '${l.name}, seed $seed');
+      }
+    }
+  });
 
   test('it waits for a slow breather at each turn', () {
     final done = fly(StarDrift(seed: 2, level: box), (r) => [for (final s in box.at(r)) s * 1.25]);

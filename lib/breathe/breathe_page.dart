@@ -33,6 +33,10 @@ mixin BreathLed<T extends StatefulWidget> on State<T>, SingleTickerProviderState
   /// A heartbeat, [ms] after the one before.
   void onHeartbeat(double ms) {}
 
+  /// How soon a hold is told (0 to 1): only an activity made of holds asks for
+  /// it sooner, as it is then a little less sure.
+  double get holdSensitivity => 0;
+
   /// What the glasses' lights do while this is open.
   GlassesLights get glassesLights => GlassesLights.breath;
 
@@ -63,6 +67,7 @@ mixin BreathLed<T extends StatefulWidget> on State<T>, SingleTickerProviderState
     Glasses.instance?.beginActivity(45).then((_) {
       if (mounted && glassesLights != GlassesLights.breath) Glasses.instance?.lights(glassesLights);
     });
+    if (holdSensitivity > 0) Glasses.instance?.holdSensitivity = holdSensitivity;
     _ticker = createTicker((e) {
       final dt = math.min(0.1, (e - _last).inMicroseconds / 1e6);
       _last = e;

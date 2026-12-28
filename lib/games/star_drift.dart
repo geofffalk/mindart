@@ -98,6 +98,9 @@ class StarDrift extends LevelFlight {
   static const ahead = 16.0;
 
   final List<DriftRock> rocks = [];
+
+  /// Lights there have been.
+  int laid = 0;
   int _leg = 0, _seeds = 0;
 
   /// How near the way through a rock may come.
@@ -106,8 +109,25 @@ class StarDrift extends LevelFlight {
   void _grow() {
     while (_leg < way.legs.length && way.legs[_leg].start < time + ahead) {
       final l = way.legs[_leg++], k = way.along(l.start);
-      for (var t = l.start + 0.5; t < l.end; t += 1.3) {
+      // the lights: along the top and the foot, where a hold is (told a little
+      // late, it costs nothing there: the ship can go no further), and where
+      // the breath turns; on the way up and down only from Level 2 (user, 28
+      // Dec 2026)
+      void light(double t) {
         lights.add(CaveLight(t, wayAt(t)));
+        laid++;
+      }
+
+      final first = way.level.number == 1, next = _leg < way.legs.length ? way.legs[_leg] : null;
+      final turns = !l.hold && !(next?.hold ?? false);
+      if (l.hold || !first) {
+        for (var t = l.start + 0.5; t < l.end; t += l.hold ? 1.0 : 1.5) {
+          light(t);
+        }
+      }
+      if (turns && first && next != null) {
+        light(l.end - 0.35);
+        light(l.end + 0.35);
       }
       if (l.round == 0 && l.part < 1) continue; // the first breath is clear
       if (l.hold && l.round > 1 && _rnd.nextDouble() < 0.4) {
@@ -119,7 +139,9 @@ class StarDrift extends LevelFlight {
       for (var i = 0; i < count; i++) {
         final radius = (0.045 + 0.075 * k) * (0.8 + 0.4 * _rnd.nextDouble());
         for (var tries = 0; tries < 12; tries++) {
-          final t = l.start + l.seconds * (i + _rnd.nextDouble()) / count, h = _rnd.nextDouble();
+          final t = l.start + l.seconds * (i + _rnd.nextDouble()) / count;
+          // (in a hold, across the middle: nobody holding is there)
+          final h = l.hold ? 0.32 + 0.36 * _rnd.nextDouble() : _rnd.nextDouble();
           if (!_clear(t - radius * heightInSeconds, t + radius * heightInSeconds, h, radius)) continue;
           rocks.add(DriftRock(t, h, radius, _seeds++));
           break;

@@ -204,6 +204,8 @@ class PauseRounds {
 }
 
 class _PauseScreenState extends State<PauseScreen> with SingleTickerProviderStateMixin, BreathLed {
+  @override
+  double get holdSensitivity => 0.5;
   final _r = PauseRounds();
   bool _told = false;
 

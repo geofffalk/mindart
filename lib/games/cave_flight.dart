@@ -199,7 +199,9 @@ class CaveFlight extends BreathFlight {
       final gap = math.max(0.3, 0.42 - 0.012 * _made);
       void part(double seconds, double to) {
         if (seconds <= 0) return;
-        _parts.add(CavePart(t, t + seconds, at, to, lift, sink, gap, _made));
+        // (steady caves are wider on the way up and down: the rock is for
+        // the middle while the breath is held, not for passing through)
+        _parts.add(CavePart(t, t + seconds, at, to, lift, sink, gap + (varied || at == to ? 0 : 0.1), _made));
         t += seconds;
         at = to;
       }
@@ -210,8 +212,22 @@ class CaveFlight extends BreathFlight {
       part(out, 0);
       // (a breath needs a moment at its foot, or the turn is a point)
       part(math.max(0.35, hold(pattern.empty)), 0);
-      for (var s = begins + 0.8; s < t - 0.2; s += 1.1) {
-        lights.add(CaveLight(s, middleAt(s)));
+      // the lights: along the top and the foot, where the holds and turns are
+      // and a hold told late costs nothing; on the way between only in the
+      // varied caves, the harder ones (user, 28 Dec 2026)
+      void light(double s) => lights.add(CaveLight(s, middleAt(s)));
+      final full = begins + inFor, sinks = _parts.lastWhere((p) => p.from == 1 && p.to == 0).start;
+      if (varied) {
+        light(begins + inFor * 0.5);
+        light(sinks + out * 0.5);
+      }
+      light(full - 0.25);
+      for (var s = full + 0.65; s < sinks; s += 0.9) {
+        light(s);
+      }
+      light(sinks + 0.25);
+      for (var s = sinks + out - 0.1; s < t; s += 0.9) {
+        light(s);
       }
       _made++;
     }

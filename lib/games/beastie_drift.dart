@@ -159,6 +159,9 @@ class BeastieDrift extends LevelFlight {
   final List<LightBolt> bolts = [];
   final List<Puff> puffs = [];
 
+  /// Across the middle while the breath is held: light does nothing to them.
+  final List<DriftRock> rocks = [];
+
   /// The button is down.
   bool firing = false;
   bool _asked = false; // a tap, however short, is one shot
@@ -266,27 +269,84 @@ class BeastieDrift extends LevelFlight {
         beasties.add(FeelingBeastie(t, h, radius, f, _rnd.nextInt(9), _made++, hits: hits));
       }
 
-      // good ones, loosely, where the breath would take the ship
-      final goods = math.max(1, (l.seconds / 2.1).round());
-      for (var i = 0; i < goods; i++) {
-        final t = l.start + l.seconds * (i + 0.3 + 0.4 * _rnd.nextDouble()) / goods;
-        add(t, (wayAt(t) + 0.1 * (_rnd.nextDouble() - 0.5)).clamp(0.02, 0.98), _good());
-      }
-      // hard ones beside it: within the light's reach from the way, and
-      // where a shallow or a hurried breath would be
-      final big = l.part == (l.round.isEven ? 0 : 2) && l.round % 4 == 2;
-      final count = big ? 1 : (l.seconds / 4 * (1.1 + 1.0 * k) + _rnd.nextDouble() * 0.6).floor();
-      for (var i = 0; i < count; i++) {
-        final radius = big ? 0.19 : 0.1;
-        for (var tries = 0; tries < 20; tries++) {
-          final t = l.start + l.seconds * (i + _rnd.nextDouble()) / count;
-          // (mostly in the lower middle, where short breaths hover)
-          final h = 0.12 + (_rnd.nextDouble() < 0.6 ? 0.4 : 0.76) * _rnd.nextDouble(), off = (h - wayAt(t)).abs();
-          if (off > (big ? 0.62 : 0.5) || !_clear(t, h, radius)) continue;
-          add(t, h, _hard(), radius: radius, hits: big ? 4 + (3 * k).round() : (_rnd.nextDouble() < 0.5 * k ? 2 : 1));
-          break;
-        }
-      }
+      l.hold ? _along(l, k, add) : _through(l, k, add);
+    }
+  }
+
+  /// A breath in or out: the way up or down. In Level 1 it is left clear, and
+  /// everything is where the breath turns, at the top and the foot. Level 2
+  /// has one to collect on the way; Level 3 hard ones too, to be shot from
+  /// well before and never in the ship's own way, so that missing them is no
+  /// harm (user, 28 Dec 2026).
+  void _through(BreathLeg l, double k, void Function(double, double, FeelingKind, {double radius, int hits}) add) {
+    final number = way.level.number;
+    if (number > 1) {
+      final t = l.start + l.seconds * (0.45 + 0.15 * _rnd.nextDouble());
+      add(t, wayAt(t), _good());
+    }
+    if (number > 2) _beside(l.start + l.seconds * 0.5, l.seconds * 0.2, 0.1, _rnd.nextDouble() < 0.5 * k ? 2 : 1, add, from: l.part == 0 ? -1 : 1);
+    // the turn, where no hold follows
+    final next = _leg < way.legs.length ? way.legs[_leg] : null;
+    if (next != null && next.hold) return;
+    for (final off in const [-0.5, 0.5]) {
+      add(l.end + off, wayAt(l.end + off), _good());
+    }
+    if (l.round == 0 && l.part == 0) return;
+    // (at the foot, one high up: for whoever breathes short and stays there)
+    if (l.part == 2) add(l.end, 0.76 + 0.1 * _rnd.nextDouble(), _hard());
+    final big = l.round % 4 == 2 && l.part == (l.round % 8 == 2 ? 0 : 2);
+    if (big) return _beside(l.end, 0.3, 0.19, 4 + (3 * k).round(), add);
+    for (final off in const [-0.45, 0.45]) {
+      _beside(l.end + off, 0.15, 0.1, _rnd.nextDouble() < 0.5 * k ? 2 : 1, add);
+    }
+  }
+
+  /// A hard one near [t], as near the way as it can be without ever being in
+  /// it, and within the light's reach. [from]: the side the ship comes from
+  /// (-1 below, 1 above), so it is in reach for long enough; 0: the middle's.
+  void _beside(double t, double give, double radius, int hits, void Function(double, double, FeelingKind, {double radius, int hits}) add, {int from = 0}) {
+    for (var off = 0.25; off < 0.6; off += 0.04) {
+      final at = t + give * (2 * _rnd.nextDouble() - 1), h = wayAt(at);
+      // (towards the middle, where a short breath would be)
+      final to = from != 0 ? h + from * off : (h > 0.5 ? h - off : h + off);
+      if (to < 0.02 || to > 0.98 || !_clear(at, to, radius)) continue;
+      add(at, to, _hard(), radius: radius, hits: hits);
+      return;
+    }
+  }
+
+  /// A hold (user, 28 Dec 2026): all there is to collect and to
+  /// shoot is along the top while the breath is held in and along the bottom
+  /// while it is held out, with rocks across the middle meanwhile, where
+  /// nobody holding should be. In between, the middle is open to pass through.
+  /// So a hold told a little late costs nothing: the ship is there already.
+  void _along(BreathLeg l, double k, void Function(double, double, FeelingKind, {double radius, int hits}) add) {
+    final top = l.part < 2;
+    double from(double off) => top ? 1 - off : off;
+    final goods = math.max(1, (l.seconds / 1.6).round());
+    for (var i = 0; i < goods; i++) {
+      add(l.start + l.seconds * (i + 0.35 + 0.3 * _rnd.nextDouble()) / goods, from(0.08 * _rnd.nextDouble()), _good());
+    }
+    if (l.round == 0 && top) return; // the first hold is easy
+    // hard ones just inside the lane: in reach of the light, not of the ship
+    final hards = math.max(1, (l.seconds / 4 * (1 + 1.1 * k)).round());
+    for (var i = 0; i < hards; i++) {
+      add(l.start + 0.8 + (l.seconds - 1.8) * (i + 0.3 + 0.4 * _rnd.nextDouble()) / hards, from(0.25 + 0.06 * _rnd.nextDouble()), _hard(),
+          hits: _rnd.nextDouble() < 0.5 * k ? 2 : 1);
+    }
+    // the middle: a huge one now and then, else rocks. (It opens in time for
+    // whoever breathes on a little early, or comes a little late)
+    final a = l.start + 0.8, b = l.end - 0.8;
+    if (l.round % 4 == 2 && top == (l.round % 8 == 2)) {
+      add((a + b) / 2, 0.45 + (top ? -0.05 : 0.15), _hard(), radius: 0.19, hits: 4 + (3 * k).round());
+      return;
+    }
+    final many = math.max(2, ((b - a) / (1.5 - 0.4 * k)).round());
+    for (var i = 0; i < many; i++) {
+      final at = a + (b - a) * (i + 0.25 + 0.5 * _rnd.nextDouble()) / many;
+      if (at < time + inView) continue;
+      final radius = (0.065 + 0.035 * k) * (0.85 + 0.3 * _rnd.nextDouble());
+      rocks.add(DriftRock(at, 0.5 + (top ? -0.05 : 0.05) + 0.16 * (_rnd.nextDouble() - 0.5), radius, _made++));
     }
   }
 
@@ -340,7 +400,9 @@ class BeastieDrift extends LevelFlight {
         if ((b.height - s.height).abs() > b.radius + 0.03) continue;
         if (hit == null || b.at < hit.at) hit = b;
       }
-      if (hit != null) {
+      if (rocks.any((r) => r.at > from && r.at <= s.at && (r.height - s.height).abs() < r.radius && (hit == null || r.at < hit.at))) {
+        bolts.remove(s); // (a rock is only a rock)
+      } else if (hit != null) {
         bolts.remove(s);
         _strike(hit, events);
       } else if (boss != null && s.at > time + 5) {
@@ -372,6 +434,14 @@ class BeastieDrift extends LevelFlight {
         }
       }
     }
+    for (final r in rocks) {
+      final dx = (r.at - time) / StarDrift.heightInSeconds, dy = r.height - height, reach = r.radius + 0.02;
+      if (!shaken && breathingIn != null && dx * dx + dy * dy < reach * reach) {
+        streak = 0;
+        if (knocked(events, 3)) return events;
+      }
+    }
+    rocks.removeWhere((r) => r.at < time - 4);
     beasties.removeWhere((b) => b.at < time - 3);
     puffs.removeWhere((p) => p.since < time - 1.2);
     _grow();

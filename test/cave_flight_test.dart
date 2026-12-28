@@ -50,6 +50,22 @@ void main() {
     });
   }
 
+  test('lights lie along the top and the foot; on the way between only in the varied caves', () {
+    for (final p in caveCourses) {
+      for (final varied in [false, true]) {
+        final g = CaveFlight(p, varied: varied), seen = <CaveLight>{};
+        for (var i = 0; i < 60 * 120 && !g.over; i++) {
+          g.height = g.middleAt(g.time);
+          g.tick(1 / 60, g.hovering ? (i ~/ 120).isEven : g.middleAt(g.time + 0.05) >= g.middleAt(g.time - 0.05), stroke: 0);
+          seen.addAll(g.lights);
+        }
+        final between = seen.where((l) => l.height > 0.25 && l.height < 0.75).length;
+        expect(seen.length, greaterThan(30), reason: p.name);
+        varied ? expect(between, greaterThan(10), reason: p.name) : expect(between, 0, reason: p.name);
+      }
+    }
+  });
+
   test('ignoring the caves ends it: quick shallow breaths, or none', () {
     final quick = CaveFlight(caveCourses.first);
     for (var i = 0; i < 60 * 240 && !quick.over; i++) {

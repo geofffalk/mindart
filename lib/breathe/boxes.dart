@@ -90,9 +90,11 @@ class BoxDrawing {
   double _sofar = 0;
   final _len = [0.0, 0.0, 0.0, 0.0];
 
-  /// How much of each breath's side was drawn before its hold could be told:
-  /// taken off when the box is finished.
+  /// A hold is told a little after the breath stopped, and the line has run on
+  /// meanwhile: it is put right, corner and all, gliding there ([_gliding] 1 to
+  /// 0) rather than jumping.
   final _late = [0.0, 0.0, 0.0, 0.0];
+  double _gliding = 0;
 
   /// How far ahead of the pen the guide may get while the breath falters.
   static const lead = 0.2;
@@ -125,6 +127,7 @@ class BoxDrawing {
       return null;
     }
     _sofar += dt;
+    _gliding *= math.exp(-dt / 0.15);
     final seg = _seg!;
     // (0 and 1 are the breath in and its hold; 2 and 3 the breath out and its)
     if (breathingIn != (seg < 2)) {
@@ -140,7 +143,7 @@ class BoxDrawing {
         to(2, from: from, seconds: since);
         return null;
       }
-      final box = BreathBox.drawn(_side, _len[0] - _late[0], _len[1], _len[2] - _late[2], _len[3]);
+      final box = BreathBox.drawn(_side, _len[0], _len[1], _len[2], _len[3]);
       done.add(box);
       begin();
       return box;
@@ -151,14 +154,16 @@ class BoxDrawing {
       // challenge, for user to paint over outline accurately")
       if (heldFor == 0) _len[seg] = math.min(over, _len[seg] + _speed * dt);
       if (heldFor > 0 && _len[seg] >= 0.35) {
-        _late[seg] = math.min(heldFor * _speed, _len[seg] * 0.4);
+        _late[seg] = math.min(heldFor * _speed, _len[seg] * 0.5);
+        _len[seg] -= _late[seg];
+        _gliding = 1;
         to(seg + 1, seconds: heldFor);
         _hold(seg + 1);
       }
     } else if (heldFor == 0 && _sofar < _side * 0.4) {
       // it only paused: the same side goes on
       _seg = seg - 1;
-      _len[seg] = _late[seg - 1] = 0;
+      _len[seg] = _late[seg - 1] = _gliding = 0;
       _len[seg - 1] = math.min(over, _len[seg - 1] + _sofar / _side);
       _sofar = _len[seg - 1] * _side;
     } else {
@@ -183,7 +188,7 @@ class BoxDrawing {
   /// the same direction").
   Offset? get guide {
     if (_seg == null) return null;
-    final at = _len[_seg!];
+    final at = _shown(_seg!);
     final k = math.max(at + 0.03, math.min(_sofar / _side + 0.06, at + lead));
     final from = pen!.$1[pen!.$1.length - 2];
     return switch (_seg!) {
@@ -249,6 +254,16 @@ class BoxDrawing {
     _t = 0;
   }
 
+  // A side as it is shown: the breath just ended drawn back to where it really
+  // stopped, and its hold brought up to now, both gliding.
+  double _shown(int i) => _seg == null || !_seg!.isOdd
+      ? _len[i]
+      : i == _seg! - 1
+          ? _len[i] + _late[i] * _gliding
+          : i == _seg!
+              ? _len[i] * (1 - _gliding)
+              : _len[i];
+
   /// The box being drawn as a line, in a square of side 1 (y up), and where
   /// its pen is.
   (List<Offset>, Offset)? get pen {
@@ -258,10 +273,10 @@ class BoxDrawing {
       var at = Offset.zero;
       for (var i = 0; i <= seg; i++) {
         at += switch (i) {
-          0 => Offset(0, math.min(over, _len[0])),
-          1 => Offset(math.min(over, _len[1]), 0),
-          2 => Offset(0, -math.min(over, _len[2])),
-          _ => Offset(-math.min(over, _len[3]), 0),
+          0 => Offset(0, math.min(over, _shown(0))),
+          1 => Offset(math.min(over, _shown(1)), 0),
+          2 => Offset(0, -math.min(over, _shown(2))),
+          _ => Offset(-math.min(over, _shown(3)), 0),
         };
         pts.add(at);
       }

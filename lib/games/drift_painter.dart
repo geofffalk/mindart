@@ -105,10 +105,18 @@ class DriftPainter extends CustomPainter {
     paintShip(canvas, size, f, trail, flash, x, y, paper: paper, shipAt: shipAt);
   }
 
-  void _rock(Canvas canvas, Offset at, double radius, int seed, double w) {
+  void _rock(Canvas canvas, Offset at, double radius, int seed, double w) =>
+      paintRock(canvas, at, radius, seed, w, time: f.time, paper: paper, water: water);
+
+  @override
+  bool shouldRepaint(DriftPainter old) => true;
+}
+
+/// A rock, turning slowly.
+void paintRock(Canvas canvas, Offset at, double radius, int seed, double w, {required double time, required bool paper, required bool water}) {
     if (at.dx < -radius * 2 || at.dx > w + radius * 2) return;
     final rnd = math.Random(seed);
-    final spin = f.time * (rnd.nextDouble() - 0.5) * 0.5;
+    final spin = time * (rnd.nextDouble() - 0.5) * 0.5;
     const n = 11;
     final pts = [
       for (var i = 0; i < n; i++)
@@ -140,8 +148,4 @@ class DriftPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.4
           ..color = (paper ? const Color(0xFF243B58) : lit).withValues(alpha: 0.7));
-  }
-
-  @override
-  bool shouldRepaint(DriftPainter old) => true;
 }

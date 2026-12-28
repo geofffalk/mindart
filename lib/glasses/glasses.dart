@@ -97,6 +97,11 @@ abstract class Glasses extends ChangeNotifier {
   /// last if the phone goes away.
   Future<void> beginActivity(int minutes);
 
+  /// How soon a hold is told, 0 (as everywhere) to 1, for an activity made of
+  /// holds; back to 0 when it ends. The engine's own setting, and what it
+  /// costs: FineBreath.holdSensitivity.
+  set holdSensitivity(double v) {}
+
   /// What the lights do for now.
   Future<void> lights(GlassesLights mode, {int seconds = 60});
 

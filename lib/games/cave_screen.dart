@@ -160,7 +160,7 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
                 onTap: f.over || (f is BeastieDrift && !_paused) ? null : () => setState(() => _paused = !_paused),
                 child: CustomPaint(
                     painter: f is BeastieDrift
-                        ? BeastiePainter(f, _flash, paper: Look.paper)
+                        ? BeastiePainter(f, _flash, paper: Look.paper, water: Look.water)
                         : f is CaveFlight
                         ? CavePainter(f, _trail, _flash, paper: Look.paper, water: Look.water)
                         : DriftPainter(f as StarDrift, _trail, _flash, paper: Look.paper, water: Look.water)),
@@ -239,7 +239,7 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
   Widget _driftStart() => Column(children: [
         Text(
           widget.beasties
-              ? 'Breathe in to rise, out to sink. Fly into the happy ones; hold the button to turn the hard ones happy. When a huge one comes, your breath is the light: gather it in, let it shine out'
+              ? 'Breathe in to rise, out to sink. Fly into the happy ones, and miss the rocks; hold the button to turn the hard ones happy. When a huge one comes, your breath is the light: gather it in, let it shine out'
               : 'Each level is a way of breathing. The lights show the way, and it waits for you at every turn',
           textAlign: TextAlign.center,
           maxLines: 3,
