@@ -114,6 +114,9 @@ class GlassFigure extends StatefulWidget {
   /// Turned by hand.
   final VoidCallback? onTurned;
 
+  /// Come to rest, its turn done (once).
+  final VoidCallback? onRest;
+
   /// Asked each frame: the mist's two colours and a strength (0..1, times
   /// [fill]), overriding [mistA]/[mistB] (Tension and Release's area going
   /// from tight red to soft blue). Null = the fixed colours.
@@ -206,6 +209,7 @@ class GlassFigure extends StatefulWidget {
     this.turnAgain,
     this.sitting,
     this.onTurned,
+    this.onRest,
     this.orbsOf,
     this.sphereFrame,
     this.focus = false,
@@ -267,6 +271,7 @@ class GlassFigure extends StatefulWidget {
     this.turnAgain,
     this.sitting,
     this.onTurned,
+    this.onRest,
     this.rootsOf,
     this.treeOf,
     this.faceFront = false,
@@ -319,6 +324,8 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
 
   /// The last sitting's figure: which, its turn, and where it was going.
   static (Object?, double, double?) _kept = (null, 0, null);
+
+  bool _rested = false;
 
   /// Turning freely, for a place to be chosen.
   late bool _free = widget.turnAgain != null;
@@ -461,6 +468,10 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
         target = rest == null ? 0 : math.pow(((rest - _spin) / (widget.frames * 0.1)).clamp(0.0, 1.0), 0.6).toDouble();
       }
       _kept = (widget.sitting, _spin, rest);
+      if (!_rested && !_free && rest != null && (rest - _spin).abs() < widget.frames * 0.006) {
+        _rested = true;
+        widget.onRest?.call();
+      }
     }
     _speed += (target - _speed) * (1 - math.exp(-dt * (_pressing ? 12 : 1.5)));
     _spin += dt * _speed * widget.frames / (widget.turn.inMicroseconds / 1e6);

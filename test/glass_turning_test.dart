@@ -91,24 +91,47 @@ void main() {
     });
   }
 
-  testWidgets('the hint: the very first time only, gone after a swipe', (tester) async {
+  testWidgets('the tip: the very first time only, once the body has come to rest; gone after a swipe', (tester) async {
     await openPlayer(tester, 33, flavor: AppFlavor.innerlands, hinted: false);
     while (find.byType(GlassFigure).evaluate().isEmpty) {
       await tapIcon(tester, Icons.skip_next);
     }
-    await turnedIn(tester, 9);
-    expect(find.text('Swipe to turn the body'), findsOneWidget);
-    double seen() => tester.widget<AnimatedOpacity>(find.descendant(of: find.byType(TurnHint), matching: find.byType(AnimatedOpacity))).opacity;
-    expect(seen(), 1);
+    final tip = find.text('Swipe to turn the body');
+    bool showing() => tester.state<TurnHintState>(find.byType(TurnHint)).showing;
+    await turnedIn(tester, 20);
+    expect(tip, findsNothing, reason: 'not while it turns');
+    for (var i = 0; i < 40 && tip.evaluate().isEmpty; i++) {
+      await turnedIn(tester, 1);
+    }
+    expect(tip, findsOneWidget);
+    expect(facing(tester), closeTo(0.125, 0.02), reason: 'at rest');
+    expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_forward_rounded), findsOneWidget);
+    expect(showing(), isTrue);
     await tester.dragFrom(tester.getCenter(find.byType(GlassFigure)), const Offset(80, 0));
     await tester.pump(const Duration(milliseconds: 100));
-    expect(seen(), 0);
+    expect(showing(), isFalse);
     // never again
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 5));
-    await tester.pumpWidget(const MaterialApp(home: TurnHint(ink: Colors.white)));
+    final key = GlobalKey<TurnHintState>();
+    await tester.pumpWidget(MaterialApp(home: Center(child: TurnHint(key: key))));
+    await key.currentState!.show();
     await tester.pump(const Duration(seconds: 1));
+    expect(tip, findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the tip never comes for someone who has already turned it', (tester) async {
+    await openPlayer(tester, 33, flavor: AppFlavor.innerlands, hinted: false);
+    while (find.byType(GlassFigure).evaluate().isEmpty) {
+      await tapIcon(tester, Icons.skip_next);
+    }
+    await turnedIn(tester, 8);
+    await tester.dragFrom(tester.getCenter(find.byType(GlassFigure)), const Offset(80, 0));
+    await turnedIn(tester, 55);
     expect(find.text('Swipe to turn the body'), findsNothing);
     await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
   });
 }

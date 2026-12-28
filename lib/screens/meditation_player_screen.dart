@@ -1432,7 +1432,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
                 // sets it turning again, until it's touched: user, 28 Dec 2026)
                 turnAgain: choosing || _stepLook.turning == true ? _meditation!.cursorPosition : null,
                 sitting: _glassKey,
-                onTurned: () => _turnHintKey.currentState?.done(),
+                onTurned: () => _turnHintKey.currentState?.known(),
+                onRest: () => _turnHintKey.currentState?.show(),
                 // (only once the body has settled from its arrival)
                 fill: region == null || !_glassSettled ? 0 : 1,
                 drawing: _glassDrawing == null ? null : _drawingImages[_glassDrawing],
@@ -1475,7 +1476,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
           ),
         ),
         if (_glassSettled)
-          Positioned(left: 0, right: 0, bottom: 10, child: IgnorePointer(child: TurnHint(key: _turnHintKey, ink: Colors.white))),
+          Positioned(left: 0, right: 0, bottom: 8, child: IgnorePointer(child: Center(child: TurnHint(key: _turnHintKey)))),
         if (_sideDrawings() case final side?) Positioned.fill(child: side),
         if (_stepLook.bubble != null &&
             _balloonDrawing != null &&
