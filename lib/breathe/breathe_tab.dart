@@ -11,6 +11,7 @@ import 'boxes_screen.dart';
 import 'canvas_screen.dart';
 import 'exercise_screen.dart';
 import 'exercises.dart';
+import 'fine_control_screen.dart';
 import 'flame_screen.dart';
 import 'heart_exercises.dart';
 import 'heart_screen.dart';
@@ -54,7 +55,14 @@ class BreatheTab extends StatelessWidget {
             Text('Breathe',
                 style: Theme.of(context).textTheme.displaySmall?.copyWith(fontWeight: FontWeight.bold, color: AppTheme.inkText)),
             const SizedBox(height: 14),
-            if (Glasses.instance != null) const GlassesCard(),
+            if (Glasses.instance != null) gap(const GlassesCard()),
+            if (Glasses.instance != null)
+              WideCard(
+                  key: const ValueKey('fine-control'),
+                  icon: Icons.tune,
+                  title: 'Fine control',
+                  words: 'How closely the games and drawings follow your breath, and tuning it to you',
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const FineControlScreen()))),
             heading('Breath Art', 'Your breath draws the lines. You complete the picture'),
             gap(WideCard(
                 icon: Icons.blur_circular,

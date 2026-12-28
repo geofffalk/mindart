@@ -52,7 +52,12 @@ class _ExerciseScreenState extends State<ExerciseScreen> with SingleTickerProvid
     // together: going the way the guide went at any moment of the last
     // second or so (the glasses tell of a turn about half a second late; a
     // hold can't be told from going on, so holds aren't counted)
-    if (way != null && breathingIn != null) {
+    if (breath.fine) {
+      // (followed as it happens, and a hold is seen: half a second is allowed)
+      _asked += dt;
+      final lately = _guide.where((g) => g.$1 > _t - 0.5);
+      if (way == null ? !breath.moving || lately.isNotEmpty : lately.any((g) => g.$2 == breathingIn)) _together += dt;
+    } else if (way != null && breathingIn != null) {
       _asked += dt;
       if (_guide.any((g) => g.$2 == breathingIn)) _together += dt;
     }
@@ -161,11 +166,17 @@ class PauseRounds {
   /// Easy breaths still to take before the next round.
   int get easyLeft => math.max(0, between - _easy);
 
-  /// How long this pause has gone on (0 while still breathing out).
-  double get pausing => !armed || _was != false || usualOut == null ? 0 : math.max(0, _half - usualOut!);
+  double? _still;
 
-  void tick(double dt, bool? breathingIn) {
+  /// How long this pause has gone on (0 while still breathing out).
+  double get pausing => _still != null && armed && _was == false ? _still! : !armed || _was != false || usualOut == null ? 0 : math.max(0, _half - usualOut!);
+
+  /// [stillFor]: how long the air has been still (fine control): the pause
+  /// itself, rather than what is left after a usual breath out.
+  void tick(double dt, bool? breathingIn, {double? stillFor}) {
     if (done || breathingIn == null) return;
+    final rested = _still;
+    _still = stillFor;
     final was = _was;
     _was = breathingIn;
     if (was == breathingIn) {
@@ -175,7 +186,7 @@ class PauseRounds {
     if (was == false) {
       // a breath in: the end of an ordinary breath out, or of a pause
       if (armed) {
-        final p = _half - (usualOut ?? _half);
+        final p = rested ?? _half - (usualOut ?? _half);
         if (p > 1) {
           pauses.add(p);
           armed = false;
@@ -198,7 +209,7 @@ class _PauseScreenState extends State<PauseScreen> with SingleTickerProviderStat
 
   @override
   void onBreath(double dt, bool? breathingIn) {
-    _r.tick(dt, breathingIn);
+    _r.tick(dt, breathingIn, stillFor: breath.fine ? breath.stillFor : null);
     final enough = _r.pausing >= PauseRounds.enough;
     if (enough && !_told) HapticFeedback.mediumImpact();
     _told = enough;

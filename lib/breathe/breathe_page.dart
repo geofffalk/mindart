@@ -6,7 +6,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../config/flavor.dart';
 import '../config/theme.dart';
-import '../glasses/breath_follower.dart';
+import '../glasses/fine_follower.dart';
 import '../glasses/glasses.dart';
 import '../models/visual_theme.dart';
 import '../widgets/space_backdrop.dart';
@@ -18,7 +18,7 @@ Color get onAccent => Look.paper ? Colors.white : const Color(0xFF06202B);
 /// breath tracking, and back to their own mode after), keeps the phone awake, and tells the page the breath's
 /// direction each frame.
 mixin BreathLed<T extends StatefulWidget> on State<T>, SingleTickerProviderStateMixin<T> {
-  final breath = BreathFollower();
+  final breath = FineFollower();
   VoidCallback? _unfollow;
   Ticker? _ticker;
   Duration _last = Duration.zero;

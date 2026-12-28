@@ -9,7 +9,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../config/flavor.dart';
 import '../config/theme.dart';
-import '../glasses/breath_follower.dart';
+import '../glasses/fine_follower.dart';
 import '../glasses/glasses.dart';
 import '../models/visual_theme.dart';
 import '../widgets/space_backdrop.dart';
@@ -32,7 +32,7 @@ class CaveScreen extends StatefulWidget {
 
 class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateMixin {
   static const _toldKey = 'cave_flight_told';
-  final _breath = BreathFollower();
+  final _breath = FineFollower();
   VoidCallback? _unfollow;
   late final Ticker _ticker = createTicker(_tick)..start();
   Duration _last = Duration.zero;
@@ -90,7 +90,7 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
         if (mounted) setState(() {});
         return;
       }
-      for (final ev in f.tick(dt, _breath.breathingIn)) {
+      for (final ev in f.tick(dt, _breath.breathingIn, climb: _breath.climb)) {
         switch (ev) {
           case FlightEvent.bump:
             _flash = 1;

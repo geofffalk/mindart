@@ -36,7 +36,7 @@ class Tidemarks {
   Stain? water;
   double clear = 0;
   bool? _was;
-  double _in = 0, _out = 0;
+  double _in = 0, _out = 0, _outFor = 0;
   double _heading = -0.7;
 
   bool get full => breaths >= most;
@@ -73,7 +73,9 @@ class Tidemarks {
   }
 
   /// Moves on; true when a breath is finished.
-  bool tick(double dt, bool? breathingIn) {
+  /// [pace]: how fast the air is moving beside a usual breath (fine
+  /// control); null: only its direction is known.
+  bool tick(double dt, bool? breathingIn, {double? pace}) {
     time += dt;
     for (final s in stains) {
       if (s != (_was == false ? stains.last : null)) s.dry = math.min(1, s.dry + dt / 14);
@@ -91,21 +93,22 @@ class Tidemarks {
         water = Stain(_next(), reach(0));
         clear = 0;
       } else if (water != null) {
-        _out = 0;
+        _out = _outFor = 0;
         stains.add(water!);
       }
       _was = breathingIn;
     }
     final w = water;
     if (breathingIn) {
-      _in += dt;
+      _in += dt * (pace ?? 1);
       clear = math.min(1, clear + dt / 0.5);
       if (w != null) w.radius = reach(_in);
     } else {
-      _out += dt;
+      _out += dt * (pace ?? 1);
+      if ((pace ?? 1) > 0.08) _outFor += dt; // (its colour: how long the air really went out)
       clear = math.max(0, clear - dt / 0.9);
       if (w != null && stains.isNotEmpty && identical(stains.last, w)) {
-        w.outFor = _out;
+        w.outFor = _outFor;
         w.spread = 1 - math.exp(-_out / 1.5);
       }
     }

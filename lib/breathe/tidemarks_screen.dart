@@ -47,7 +47,7 @@ class _TidemarksScreenState extends State<TidemarksScreen> with SingleTickerProv
 
   @override
   void onBreath(double dt, bool? breathingIn) {
-    if (_t.tick(dt, breathingIn)) HapticFeedback.selectionClick();
+    if (_t.tick(dt, breathingIn, pace: breath.pace)) HapticFeedback.selectionClick();
     // the oldest wet drops, once dry, become part of the sheet
     final p = _program;
     if (p == null) return;

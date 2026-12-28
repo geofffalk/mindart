@@ -11,6 +11,7 @@ import 'package:mindart_flutter/breathe/canvas_art.dart';
 import 'package:mindart_flutter/breathe/canvas_screen.dart';
 import 'package:mindart_flutter/breathe/exercise_screen.dart';
 import 'package:mindart_flutter/breathe/exercises.dart';
+import 'package:mindart_flutter/breathe/fine_control_screen.dart';
 import 'package:mindart_flutter/breathe/flame.dart';
 import 'package:mindart_flutter/breathe/flame_screen.dart';
 import 'package:mindart_flutter/breathe/heart_art.dart';
@@ -290,6 +291,7 @@ void main() {
   for (final (name, page) in <(String, Widget)>[
     ('Breath Fractal', const FlameScreen()),
     ('Tidemarks', const TidemarksScreen()),
+    ('Fine control', const FineControlScreen()),
     ('Heart Art', const HeartScreen()),
     ('Breathing by Heart', const ByHeartScreen()),
     ('Feeling the Beat', const FeelBeatScreen()),

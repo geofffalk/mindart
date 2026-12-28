@@ -6,6 +6,7 @@ import 'package:flutter/scheduler.dart';
 
 import '../config/flavor.dart';
 import '../glasses/breath_follower.dart';
+import '../glasses/fine_follower.dart';
 import '../glasses/glasses.dart';
 
 /// What the glasses' scenes remember through one session (kept by the
@@ -106,7 +107,13 @@ class _SignalSceneState extends State<SignalScene> with SingleTickerProviderStat
         // rising for as long as the breath comes in, running down as it goes
         // out: long breaths make high, wide hills
         final goal = b.breathingIn ? 1.0 : 0.1;
-        _height += (goal - _height) * (1 - math.exp(-dt / (b.breathingIn ? 3.4 : 2.8)));
+        final climb = b is FineFollower ? b.climb : null;
+        if (climb != null) {
+          // (fine control: the line is the breath, moment by moment)
+          _height = (_height + climb * 0.75 * dt).clamp(0.08, 1.0);
+        } else {
+          _height += (goal - _height) * (1 - math.exp(-dt / (b.breathingIn ? 3.4 : 2.8)));
+        }
         final line = m.ranges.putIfAbsent(widget.layer, () => []);
         final want = (widget.progress().clamp(0.0, 1.0) * SignalScene.rangeSteps).floor() + 1;
         while (line.length < want && line.length <= SignalScene.rangeSteps) {

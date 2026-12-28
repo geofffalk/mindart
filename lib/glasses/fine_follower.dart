@@ -1,0 +1,123 @@
+import 'dart:math' as math;
+
+import 'breath_follower.dart';
+
+/// The air in the nose just now, as the glasses' raw sensor shows it.
+class AirNow {
+  /// Above 0 in, below 0 out, 0 still; 1 = the wearer's usual breath at its
+  /// strongest.
+  final double flow;
+
+  /// The breath under way, held through a pause: 1 in, -1 out, 0 not known.
+  final int way;
+  final bool turned;
+
+  /// Good enough to steer by.
+  final bool clear;
+
+  /// How much [flow] x seconds a usual breath in, and out, comes to.
+  final double usualIn, usualOut;
+  const AirNow(this.flow, this.way,
+      {this.turned = false, this.clear = true, this.usualIn = 1.4, this.usualOut = 1.6});
+}
+
+/// Fine control, for games and drawing: things move when the air moves, as
+/// fast as it moves, and stop when it stops. Nothing is guessed from earlier
+/// breaths (as [BreathFollower] does, for scenes that should flow on).
+///
+/// Without the raw sensor (fine control off, older glasses, a room too warm
+/// to read it) it is the plain follower, and [climb] and [pace] are null.
+class FineFollower extends BreathFollower {
+  FineFollower();
+
+  AirNow? _air;
+  double _at = 0, _airAt = -1e9;
+  double _flow = 0, _level = 0, _cycle = 0, _from = 0;
+  double _amount = 0, _raw = 0, _movingFor = 0, _stillFor = 0;
+  double _mean = 0.55;
+  int _way = 0;
+
+  /// What the person set: how much a breath moves things (1 = as measured).
+  double gain = 1;
+
+  /// A reading (25 a second).
+  void air(AirNow a) {
+    _air = a;
+    _airAt = _at;
+    if (a.way != 0 && a.way != _way) _turn(a.way);
+  }
+
+  void _turn(int way) {
+    if (_way != 0 && fine) {
+      halves.add((_way > 0, _movingFor + _stillFor, clock));
+      if (halves.length > 400) halves.removeRange(0, 100);
+      if (_movingFor > 0.6) _mean += ((_raw / _movingFor).clamp(0.2, 1.2) - _mean) * 0.25;
+    }
+    _way = way;
+    _amount = _raw = _movingFor = _stillFor = 0;
+    // the next whole (in) or half (out) on from what is shown
+    _from = way > 0 ? _cycle.ceilToDouble() : (_cycle - 0.5).ceilToDouble() + 0.5;
+  }
+
+  /// Steering by the air itself. (The glasses now and then say nothing for a
+  /// second or two: that is a pause, not a loss.)
+  bool get fine => (_air?.clear ?? false) && _way != 0 && _at - _airAt < 2.5;
+
+  double get _size => _way > 0 ? _air!.usualIn : _air!.usualOut;
+
+  /// Breaths a second just now, in (+) or out (-): over a usual breath in it
+  /// adds up to 1. What lifts a ship or draws a line.
+  double? get climb => fine ? _flow * gain / math.max(0.2, _size) : null;
+
+  /// How fast this moment is beside the wearer's usual breathing (1): for
+  /// what used to grow by the clock.
+  double? get pace => fine ? _flow.abs() * gain / _mean : null;
+
+  bool get moving => !fine || _flow.abs() > 0.05;
+
+  /// Seconds the air has been still.
+  double get stillFor => _stillFor;
+
+  @override
+  bool get live => fine || super.live;
+  @override
+  bool get breathingIn => fine ? _way > 0 : super.breathingIn;
+  @override
+  double get flow => fine ? _flow : super.flow;
+  @override
+  double get fullness => _level;
+  @override
+  double get cycle => _cycle;
+  @override
+  double get phase => _cycle % 1.0;
+
+  @override
+  void tick(double dt) {
+    super.tick(dt);
+    if (dt <= 0) return;
+    _at += dt;
+    if (!fine) {
+      _flow = 0;
+      _level += (super.fullness - _level) * (1 - math.exp(-dt / 0.2));
+      // on to where the plain breath is, never back
+      final on = (super.cycle - _cycle) % 1.0;
+      if (on < 0.85) _cycle += on * (1 - math.exp(-dt / 0.2));
+      return;
+    }
+    // (readings are 40 ms apart: the least smoothing that hides the steps)
+    final want = _at - _airAt < 0.25 ? _air!.flow : 0.0;
+    _flow += (want - _flow) * (1 - math.exp(-dt / 0.03));
+    if (want == 0 && _flow.abs() < 0.02) _flow = 0;
+    if (moving) {
+      _movingFor += _stillFor + dt;
+      _stillFor = 0;
+    } else {
+      _stillFor += dt;
+    }
+    _raw += _flow.abs() * dt;
+    final step = climb! * dt;
+    _level = (_level + step).clamp(0.0, 1.0);
+    _amount += step.abs();
+    _cycle = math.max(_cycle, _from + 0.5 * math.min(0.98, _amount));
+  }
+}

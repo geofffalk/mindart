@@ -26,7 +26,7 @@ class _CanvasScreenState extends State<CanvasScreen> with SingleTickerProviderSt
   @override
   void onBreath(double dt, bool? breathingIn) {
     _time += dt;
-    if (_c.tick(dt, breathingIn)) HapticFeedback.selectionClick();
+    if (_c.tick(dt, breathingIn, pace: breath.pace)) HapticFeedback.selectionClick();
   }
 
   /// Another style or shape: a picture under way isn't thrown out unasked.

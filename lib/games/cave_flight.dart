@@ -79,12 +79,24 @@ abstract class BreathFlight {
   /// Nothing to avoid just now.
   bool get resting;
 
-  List<FlightEvent> tick(double dt, bool? breathingIn);
+  /// Moves on [dt] seconds. [climb]: heights a second, up or down, straight
+  /// from the air (fine control); null: only the breath's direction is known.
+  List<FlightEvent> tick(double dt, bool? breathingIn, {double? climb});
 
   double _catchUp = 0, _undo = 2;
   bool? _wasIn;
 
-  void steer(double dt, bool breathingIn, double lift, double sink) {
+  /// A little over a usual breath's height, so one always reaches the top.
+  static const reach = 1.12;
+
+  void steer(double dt, bool breathingIn, double lift, double sink, [double? climb]) {
+    if (climb != null) {
+      // the ship goes as the air goes: harder is faster, still is still
+      _wasIn = breathingIn;
+      _catchUp = 0;
+      height = (height + climb * reach * dt).clamp(0.0, 1.0);
+      return;
+    }
     if (_wasIn != null && _wasIn != breathingIn) {
       _catchUp = lateness;
       // (resting on the floor or roof there was no wrong way to undo)
@@ -223,7 +235,7 @@ class CaveFlight extends BreathFlight {
   /// Moves on [dt] seconds with the breath going [breathingIn] (null: no
   /// breath sensed; the ship drifts level and nothing can be hit).
   @override
-  List<FlightEvent> tick(double dt, bool? breathingIn) {
+  List<FlightEvent> tick(double dt, bool? breathingIn, {double? climb}) {
     if (over || dt <= 0) return const [];
     final events = <FlightEvent>[];
     // out of a chamber only on a breath in, so every run of caves begins in
@@ -240,7 +252,7 @@ class CaveFlight extends BreathFlight {
     }
     final here = partAt(time);
     if (breathingIn != null) {
-      steer(dt, breathingIn, here.lift, here.sink);
+      steer(dt, breathingIn, here.lift, here.sink, climb);
     }
 
     // breaths begun and ended

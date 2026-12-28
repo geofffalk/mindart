@@ -15,7 +15,13 @@ class BreathMark {
   final double inFor, outFor;
   /// About as long as the last breath, both ways.
   final bool even;
-  const BreathMark(this.inFor, this.outFor, {this.even = false});
+  final double? _long;
+  const BreathMark(this.inFor, this.outFor, {this.even = false, double? long}) : _long = long;
+
+  /// How long the breath out really was, for its colour. (With fine control
+  /// [inFor] and [outFor] are how much air moved, in seconds of a usual
+  /// breath: a strong breath draws faster and further.)
+  double get long => _long ?? outFor;
 
   double get size => (inFor / 6).clamp(0.15, 1.0);
 }
@@ -115,6 +121,10 @@ class BreathCanvas {
   bool? _was;
   double _t = 0;
   double? _in; // the breath in just finished (null: none yet)
+  double _long = 0;
+
+  /// Seconds the breath out under way has really gone on.
+  double get long => _long;
 
   bool get breathing => _was != null;
 
@@ -132,11 +142,14 @@ class BreathCanvas {
       };
 
   /// Moves on; true when a breath has just been finished.
-  bool tick(double dt, bool? breathingIn) {
+  /// [pace]: how fast the air moves beside a usual breath (fine control):
+  /// the mark grows as fast, and waits when it's still. Null: by the clock.
+  bool tick(double dt, bool? breathingIn, {double? pace}) {
     if (breathingIn == null || full) return false;
     final was = _was;
     if (was == breathingIn) {
-      _t += dt;
+      _t += dt * (pace ?? 1);
+      if ((pace ?? 1) > 0.08) _long += dt;
       return false;
     }
     var finished = false;
@@ -147,12 +160,13 @@ class BreathCanvas {
         final last = marks.isEmpty ? null : marks.last;
         marks.add(BreathMark(_in!, _t,
             // (within what the glasses can tell apart, and a little)
-            even: last != null && (last.inFor - _in!).abs() < 0.6 && (last.outFor - _t).abs() < 0.6));
+            even: last != null && (last.inFor - _in!).abs() < 0.6 && (last.outFor - _t).abs() < 0.6,
+            long: pace == null ? null : _long));
         finished = true;
       }
     }
     _was = breathingIn;
-    _t = 0;
+    _t = _long = 0;
     return finished;
   }
 
@@ -188,7 +202,7 @@ class CanvasPainter extends CustomPainter {
     final all = [
       for (final m in c.marks) (m, 1.0),
       // the breath under way: grown by the breath in, coloured by the out
-      if (live != null) (BreathMark(live.$1, math.max(live.$2, 0.01)), live.$2 <= 0 ? 0.0 : (live.$2 / 2.5).clamp(0.0, 1.0)),
+      if (live != null) (BreathMark(live.$1, math.max(live.$2, 0.01), long: live.$2 <= 0 ? null : math.max(c.long, 0.01)), live.$2 <= 0 ? 0.0 : (live.$2 / 2.5).clamp(0.0, 1.0)),
     ];
     switch (c.style) {
       case CanvasStyle.bloom:
@@ -224,7 +238,7 @@ class CanvasPainter extends CustomPainter {
       final ring = i ~/ turn, step = i % turn;
       final from = 0.02 + ring * 0.055, long = 0.08 + 0.13 * m.size + ring * 0.012;
       final wide = (0.022 + 0.05 * (m.outFor / 8).clamp(0.1, 1.0)) * (1 + ring * 0.14);
-      final colour = _colour(m.outFor);
+      final colour = _colour(m.long);
       for (var a = 0; a < around; a++) {
         canvas.save();
         canvas.rotate(2 * math.pi * (a / around + step / (around * turn) + ring * 0.5 / (around * turn)) + ring * 0.2);
@@ -256,7 +270,7 @@ class CanvasPainter extends CustomPainter {
     var at = const Offset(0.5, 0.5), way = -0.6;
     const step = 0.0052;
     for (final (i, (m, k)) in all.indexed) {
-      final colour = _colour(m.outFor);
+      final colour = _colour(m.long);
       void run(double seconds, double bend, double width, Color colour) {
         final n = (seconds * 7).round();
         final pts = <Offset>[at];
@@ -318,7 +332,7 @@ class CanvasPainter extends CustomPainter {
         canvas.drawCircle(top, 0.008, Paint()..color = green);
         continue;
       }
-      final colour = _colour(m.outFor);
+      final colour = _colour(m.long);
       final open = (0.02 + 0.055 * (m.outFor / 8).clamp(0.1, 1.0)) * k;
       final petals = 5 + i % 4;
       for (var a = 0; a < petals; a++) {
@@ -340,7 +354,7 @@ class CanvasPainter extends CustomPainter {
       final a = i * 2.399963, d = 0.052 * math.sqrt(i + 0.4);
       final at = Offset(0.5 + d * math.cos(a), 0.5 + d * math.sin(a));
       final wide = 0.05 + 0.15 * m.size;
-      final colour = _colour(m.outFor);
+      final colour = _colour(m.long);
       if (k > 0) {
         canvas.drawCircle(
             at,
@@ -417,7 +431,7 @@ class CanvasPainter extends CustomPainter {
       final (BreathMark, double)? here = i < all.length ? all[i] : null;
       if (here != null) {
         final (m, k) = here;
-        final colour = _colour(m.outFor);
+        final colour = _colour(m.long);
         final b = pane.getBounds();
         // lit from within: brighter the longer the breath in
         final r = math.max(b.width, b.height) * (0.55 + 0.35 * m.size);

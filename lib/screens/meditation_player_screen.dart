@@ -16,6 +16,7 @@ import '../widgets/breath_flow.dart';
 import '../widgets/breath_descent.dart';
 import '../widgets/signal_scene.dart';
 import '../glasses/breath_follower.dart';
+import '../glasses/fine_follower.dart';
 import '../glasses/glasses.dart';
 import '../widgets/space_backdrop.dart';
 import '../widgets/constellation_figure.dart';
@@ -144,7 +145,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   // With the glasses (lib/glasses/): the wearer's own breath in place of the
   // timed one, in the meditations whose look says so
   bool get _withGlasses => _look.glasses;
-  final BreathFollower _breath = BreathFollower();
+  // (Ridge Line is drawn by the breath itself: fine control)
+  late final BreathFollower _breath = widget.meditationInfo.id == 39 ? FineFollower() : BreathFollower();
   final SignalMemory _signals = SignalMemory();
   VoidCallback? _unfollow;
   Ticker? _breathTicker;

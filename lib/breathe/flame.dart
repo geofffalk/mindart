@@ -31,7 +31,7 @@ class FlameRule {
     double at(double centre, double wide) => math.exp(-math.pow((bent - centre) / wide, 2).toDouble());
     final raw = [0.35 + 0.3 * i, at(0.08, 0.14), 0.55 * at(0.3, 0.13), at(0.52, 0.14), 0.8 * at(0.72, 0.12), at(0.95, 0.14)];
     final sum = raw.reduce((x, y) => x + y);
-    final colour = breathColour(m.outFor, paper: paper);
+    final colour = breathColour(m.long, paper: paper);
     return FlameRule(cosT, -sinT + shear, sinT, cosT * (1 - 0.25 * i), far * math.cos(way), far * math.sin(way),
         [for (final r in raw) r / sum], colour.r, colour.g, colour.b);
   }
@@ -86,8 +86,8 @@ class BreathFlame {
   double change = 0;
 
   /// The breath under way: [inFor] seconds in, [outFor] seconds out so far.
-  void live(double inFor, double outFor) => _want[marks.length % rules] =
-      FlameRule.of(BreathMark(math.max(1, inFor), math.max(1.2, outFor)), paper: paper, place: marks.length % rules);
+  void live(double inFor, double outFor, {double? long}) => _want[marks.length % rules] =
+      FlameRule.of(BreathMark(math.max(1, inFor), math.max(1.2, outFor), long: long), paper: paper, place: marks.length % rules);
 
   /// A breath finished: it stays as it is, until five more have come.
   void add(BreathMark m) {

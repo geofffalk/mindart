@@ -36,19 +36,21 @@ class _FlameScreenState extends State<FlameScreen> with SingleTickerProviderStat
   @override
   void onBreath(double dt, bool? breathingIn) {
     if (_c.marks.length > 8) _c.marks.removeRange(0, 4);
-    final done = _c.tick(dt, breathingIn);
+    final done = _c.tick(dt, breathingIn, pace: breath.pace);
     if (done) {
       _flame.add(_c.marks.last);
       _breaths++;
       HapticFeedback.selectionClick();
     } else if (_c.now case (final i, final o)) {
-      _flame.live(i, o);
+      _flame.live(i, o, long: breath.fine ? math.max(1.2, _c.long) : null);
     }
     // it turns one way on the breath in and back on the breath out, at once
-    final way = breathingIn == null ? 0.0 : (breathingIn ? 1.0 : -0.8);
-    _way += (way - _way) * (1 - math.exp(-dt / 0.35));
+    // (with fine control, as fast as the air, and still when it is)
+    final fine = breath.fine;
+    final way = fine ? breath.flow.clamp(-2.0, 2.0) * 1.5 : (breathingIn == null ? 0.0 : (breathingIn ? 1.0 : -0.8));
+    _way += (way - _way) * (1 - math.exp(-dt / (fine ? 0.08 : 0.35)));
     _turn += _way * dt * 0.16;
-    _swell += (breath.fullness - _swell) * (1 - math.exp(-dt / 0.15));
+    _swell += (breath.fullness - _swell) * (1 - math.exp(-dt / (fine ? 0.05 : 0.15)));
 
     // as many points as this phone can place in its share of a frame
     final clock = Stopwatch()..start();

@@ -130,12 +130,12 @@ class StarDrift extends BreathFlight {
   double _clean = 0;
 
   @override
-  List<FlightEvent> tick(double dt, bool? breathingIn) {
+  List<FlightEvent> tick(double dt, bool? breathingIn, {double? climb}) {
     if (over || dt <= 0) return const [];
     final events = <FlightEvent>[];
     time += dt;
     final was = _wasInNow;
-    if (breathingIn != null) steer(dt, breathingIn, 1 / riseFor, 1 / sinkFor);
+    if (breathingIn != null) steer(dt, breathingIn, 1 / riseFor, 1 / sinkFor, climb);
     if (breathingIn == true && was == false) cleanBreaths++; // (every breath flown)
     _wasInNow = breathingIn ?? _wasInNow;
     takeLights(events);

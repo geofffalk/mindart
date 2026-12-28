@@ -70,6 +70,24 @@ abstract class Glasses extends ChangeNotifier {
   /// called.
   VoidCallback follow(BreathFollower follower);
 
+  /// Fine control: games and drawing steered by the raw sensor, moment by
+  /// moment (a FineFollower given to [follow]). The person can turn it off.
+  bool get fineControl => false;
+  Future<void> setFineControl(bool on) async {}
+
+  /// How much a breath moves things, 0.5 to 2 (1 = a usual breath goes all
+  /// the way).
+  double get fineGain => 1;
+  Future<void> setFineGain(double v) async {}
+
+  /// Tuning it to the wearer: learn their usual breath afresh, then keep it
+  /// (or [forgetBreath], and it goes on learning by itself).
+  void learnBreath() {}
+  void stopLearning() {}
+  Future<bool> keepBreath() async => false;
+  Future<void> forgetBreath() async {}
+  bool get breathKept => false;
+
   /// Real heartbeats lately, oldest first: when, and the interval before (ms).
   List<(DateTime, int)> get beats;
 

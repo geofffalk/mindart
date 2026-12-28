@@ -1,0 +1,172 @@
+// Fine control: things move when the air moves, as fast as it moves, and stop
+// when it stops.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mindart_flutter/breathe/boxes.dart';
+import 'package:mindart_flutter/breathe/canvas_art.dart';
+import 'package:mindart_flutter/breathe/tidemarks.dart';
+import 'package:mindart_flutter/games/star_drift.dart';
+import 'package:mindart_flutter/glasses/fine_follower.dart';
+
+const frame = 1 / 60;
+
+/// Air at [flow] for [seconds]: a reading every 40 ms, a frame every 1/60 s.
+void blow(FineFollower f, double flow, double seconds, {int? way, void Function(double)? each}) {
+  var next = 0.0;
+  final w = way ?? (flow > 0 ? 1 : -1);
+  for (var t = 0.0; t < seconds; t += frame) {
+    if (t >= next) {
+      next += 0.04;
+      f.air(AirNow(flow, w, usualIn: 1.5, usualOut: 1.5));
+    }
+    f.tick(frame);
+    each?.call(frame);
+  }
+}
+
+void main() {
+  test('a turn shows within a twentieth of a second, whatever the breaths before were like', () {
+    final f = FineFollower();
+    for (var i = 0; i < 4; i++) {
+      blow(f, 0.6, 2.5);
+      blow(f, -0.6, 2.5);
+    }
+    blow(f, 0.6, 0.7); // much sooner than usual
+    blow(f, -0.6, 0.05);
+    expect(f.breathingIn, isFalse);
+    expect(f.climb!, lessThan(-0.1));
+  });
+
+  test('twice as strong is twice as fast; still is still, for as long as it lasts', () {
+    double moved(double flow) {
+      final f = FineFollower();
+      blow(f, flow, 1);
+      return f.fullness;
+    }
+
+    expect(moved(0.8) / moved(0.4), closeTo(2, 0.1));
+    final f = FineFollower();
+    blow(f, 0.6, 1);
+    final at = f.fullness, phase = f.phase;
+    blow(f, 0, 12, way: 1);
+    expect(f.fullness, closeTo(at, 0.03));
+    expect(f.phase, closeTo(phase, 0.02));
+    expect(f.stillFor, closeTo(12, 0.3));
+    expect(f.live, isTrue, reason: 'a hold is not a lost breath');
+  });
+
+  test('a gap in the readings is a pause, not movement; a long one hands over to the plain breath', () {
+    final f = FineFollower();
+    blow(f, 0.6, 1);
+    final at = f.fullness;
+    for (var t = 0.0; t < 1.6; t += frame) {
+      f.tick(frame);
+    }
+    expect(f.fullness - at, lessThan(0.13));
+    for (var t = 0.0; t < 2; t += frame) {
+      f.tick(frame);
+    }
+    expect(f.fine, isFalse);
+    expect(f.climb, isNull);
+  });
+
+  test('the cycle only goes forward, one for each breath', () {
+    final f = FineFollower();
+    var last = 0.0;
+    void look(double _) {
+      expect(f.cycle, greaterThanOrEqualTo(last));
+      last = f.cycle;
+    }
+
+    for (var i = 0; i < 5; i++) {
+      blow(f, 0.7, 2, each: look);
+      blow(f, 0, 1, way: 1, each: look);
+      blow(f, -0.7, 2, each: look);
+    }
+    expect(f.cycle, inInclusiveRange(4, 6));
+  });
+
+  test('the ship: harder is faster, still holds its height anywhere, and gain counts', () {
+    double after(double flow, {double gain = 1}) {
+      final f = FineFollower()..gain = gain, g = StarDrift();
+      blow(f, flow, 0.6, each: (dt) => g.tick(dt, f.breathingIn, climb: f.climb));
+      return g.height;
+    }
+
+    expect(after(1.2), greaterThan(after(0.6) * 1.8));
+    expect(after(0.6, gain: 1.5), greaterThan(after(0.6) * 1.4));
+    final f = FineFollower(), g = StarDrift();
+    blow(f, 0.6, 1, each: (dt) => g.tick(dt, f.breathingIn, climb: f.climb));
+    final mid = g.height;
+    expect(mid, inInclusiveRange(0.2, 0.8));
+    blow(f, 0, 3, way: 1, each: (dt) => g.tick(dt, f.breathingIn, climb: f.climb));
+    expect(g.height, closeTo(mid, 0.05));
+  });
+
+  group('boxes, all four sides the wearer\'s own', () {
+    BoxDrawing draw(List<(double, double)> halves, {double side = 4}) {
+      final f = FineFollower(), d = BoxDrawing(side: side);
+      void go(double dt) => d.tick(dt, f.breathingIn, climb: f.climb, stillFor: f.stillFor);
+      blow(f, -0.4, 1, each: go);
+      var way = 1;
+      for (final (move, hold) in halves) {
+        // (one usual breath's worth, over [move] seconds)
+        blow(f, way * 1.5 / move, move, each: go);
+        blow(f, 0, hold, way: way, each: go);
+        way = -way;
+      }
+      blow(f, way * 0.4, 0.2, each: go);
+      return d;
+    }
+
+    test('box breathing makes a square', () {
+      final d = draw([(4, 4), (4, 4), (4, 4), (4, 4)]);
+      expect(d.done, hasLength(2));
+      expect(d.done.map((b) => b.square), everyElement(greaterThan(94)));
+    });
+    test('a hold cut short is a short side, and costs', () {
+      final b = draw([(4, 1.5), (4, 4)]).done.single;
+      expect(b.top, lessThan(0.5));
+      expect(b.square, lessThan(90));
+    });
+    test('no hold at all: a side of nothing', () {
+      expect(draw([(4, 0), (4, 0)]).done.single.top, lessThan(0.1));
+    });
+    test('the pen stops dead with the breath, and a gulp is marked down', () {
+      final f = FineFollower(), d = BoxDrawing();
+      void go(double dt) => d.tick(dt, f.breathingIn, climb: f.climb, stillFor: f.stillFor);
+      blow(f, -0.4, 1, each: go);
+      blow(f, 0.5, 0.6, each: go);
+      final at = d.pen!.$2;
+      blow(f, 0, 0.6, way: 1, each: go);
+      expect((d.pen!.$2 - at).distance, lessThan(0.03));
+      expect(draw([(0.8, 4), (0.8, 4)]).done.single.square, lessThan(60));
+    });
+  });
+
+  test('a mark in Breath Canvas grows with the air, and keeps its colour by the seconds', () {
+    BreathMark mark(double flow) {
+      final f = FineFollower(), c = BreathCanvas();
+      void go(double dt) => c.tick(dt, f.breathingIn, pace: f.pace);
+      blow(f, -0.4, 1, each: go);
+      blow(f, flow, 2, each: go);
+      blow(f, -flow, 3, each: go);
+      blow(f, 0.4, 0.2, each: go);
+      return c.marks.single;
+    }
+
+    final soft = mark(0.35), strong = mark(0.9);
+    expect(strong.inFor, greaterThan(soft.inFor * 1.8));
+    expect(strong.long, closeTo(soft.long, 0.2));
+    expect(strong.long, closeTo(3, 0.3));
+  });
+
+  test('Tidemarks: the water spreads as fast as the breath, and waits with it', () {
+    final f = FineFollower(), t = Tidemarks();
+    void go(double dt) => t.tick(dt, f.breathingIn, pace: f.pace);
+    blow(f, -0.4, 1, each: go);
+    blow(f, 0.8, 1, each: go);
+    final wide = t.water!.radius;
+    blow(f, 0, 3, way: 1, each: go);
+    expect(t.water!.radius - wide, lessThan(0.01));
+  });
+}

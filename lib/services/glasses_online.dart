@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../glasses/breath_follower.dart';
+import '../glasses/fine_follower.dart';
 import '../config/flavor.dart';
 import '../config/theme.dart';
 import '../glasses/glasses.dart';
@@ -47,7 +48,15 @@ class KitGlasses extends Glasses {
   bool get enabled => _enabled;
 
   Future<void> _load() async {
-    _enabled = (await SharedPreferences.getInstance()).getBool(_key) ?? false;
+    final p = await SharedPreferences.getInstance();
+    _enabled = p.getBool(_key) ?? false;
+    _fineOn = p.getBool(_fineKey) ?? true;
+    _gain = p.getDouble(_gainKey) ?? 1;
+    final kept = p.getStringList(_breathKey)?.map(double.tryParse).toList();
+    if (kept != null && kept.length == 4 && !kept.contains(null)) {
+      _fine.use(FineProfile(kept[0]!, kept[1]!, kept[2]!, kept[3]!));
+      _breathKept = true;
+    }
     if (_enabled) await _start();
   }
 
@@ -108,12 +117,15 @@ class KitGlasses extends Glasses {
   final _followers = <BreathFollower>{};
   @override
   VoidCallback follow(BreathFollower follower) {
+    if (follower is FineFollower) follower.gain = _gain;
     _followers.add(follower);
     return () => _followers.remove(follower);
   }
 
   void _line(String line) {
-    if (_followers.isEmpty || !line.startsWith('B,')) return;
+    if (_followers.isEmpty) return;
+    if (line.startsWith('X,')) return _raw(line);
+    if (!line.startsWith('B,')) return;
     final p = line.split(',');
     if (p.length < 4) return;
     final phase = int.tryParse(p[2]), flow = double.tryParse(p[3]);
@@ -121,6 +133,90 @@ class KitGlasses extends Glasses {
     for (final f in _followers) {
       f.line(phase: phase, flow: flow, unworn: p.length > 12 && p[12] == '1');
     }
+  }
+
+  // ---- fine control: the raw bead, 25 a second, only while a game or a
+  // drawing is open (the glasses' own detection goes on beside it, untouched)
+  static const _fineKey = 'fine_control', _gainKey = 'fine_gain', _breathKey = 'fine_breath';
+  final _fine = FineBreath();
+  bool _fineOn = true, _breathKept = false, _streaming = false;
+  double _gain = 1;
+
+  void _raw(String line) {
+    final p = line.split(',');
+    final ms = p.length > 2 ? int.tryParse(p[1]) : null, c = p.length > 2 ? int.tryParse(p[2]) : null;
+    if (ms == null || c == null) return;
+    if (c < 0) return _fine.reset(); // the nose piece is out
+    final turned = _fine.add(ms / 1000, c / 100);
+    final now = AirNow(_fine.flow, _fine.way,
+        turned: turned, clear: _fine.clear, usualIn: _fine.usualIn, usualOut: _fine.usualOut);
+    for (final f in _followers) {
+      if (f is FineFollower) f.air(now);
+    }
+  }
+
+  Future<void> _stream(bool on) async {
+    if (_ble == null || !connected) return;
+    if (on == _streaming) return;
+    _streaming = on;
+    await _ble!.send('S,X,${on ? 1 : 0}');
+  }
+
+  @override
+  bool get fineControl => _fineOn;
+  @override
+  Future<void> setFineControl(bool on) async {
+    _fineOn = on;
+    await (await SharedPreferences.getInstance()).setBool(_fineKey, on);
+    if (_busy) await _stream(on && _followers.any((f) => f is FineFollower));
+    notifyListeners();
+  }
+
+  @override
+  double get fineGain => _gain;
+  @override
+  Future<void> setFineGain(double v) async {
+    _gain = v.clamp(0.5, 2.0);
+    for (final f in _followers) {
+      if (f is FineFollower) f.gain = _gain;
+    }
+    notifyListeners();
+    await (await SharedPreferences.getInstance()).setDouble(_gainKey, _gain);
+  }
+
+  @override
+  bool get breathKept => _breathKept;
+  @override
+  void learnBreath() {
+    _was = _breathKept ? _fine.profile : null;
+    _fine.learn();
+  }
+
+  FineProfile? _was;
+  /// Left before it was done: as it was.
+  @override
+  void stopLearning() {
+    if (_was case final p?) _fine.use(p);
+    _was = null;
+  }
+  @override
+  Future<bool> keepBreath() async {
+    if (!_fine.clear) return false;
+    final p = _fine.profile;
+    _fine.use(p);
+    _breathKept = true;
+    await (await SharedPreferences.getInstance())
+        .setStringList(_breathKey, ['${p.strongIn}', '${p.strongOut}', '${p.sizeIn}', '${p.sizeOut}']);
+    notifyListeners();
+    return true;
+  }
+
+  @override
+  Future<void> forgetBreath() async {
+    _breathKept = false;
+    _fine.learn();
+    await (await SharedPreferences.getInstance()).remove(_breathKey);
+    notifyListeners();
   }
 
   @override
@@ -172,6 +268,7 @@ class KitGlasses extends Glasses {
       await (await SharedPreferences.getInstance()).setString(_beforeKey, _before!.name);
     }
     if (!_busy) return;
+    await _stream(_fineOn && _followers.any((f) => f is FineFollower));
     if (t.calmActive) await t.stopSession(); // (a calming session under way gives way)
     if (_guiding && _light != GlassesLights.guide) {
       _guiding = false;
@@ -219,13 +316,16 @@ class KitGlasses extends Glasses {
     final ble = _ble;
     // (not here now: when they next connect)
     if (ble == null || !connected || !ble.modeKnown) {
-      _quieted = _guiding = false;
+      _quieted = _guiding = _streaming = false;
       return;
     }
     if (_guiding) {
       _guiding = false;
       await ble.send('C,0');
     }
+    // (always said, in case an earlier run left it on)
+    _streaming = false;
+    await ble.send('S,X,0');
     await _wake(ble);
     final p = await SharedPreferences.getInstance();
     final kept = _before?.name ?? p.getString(_beforeKey);
@@ -245,7 +345,7 @@ class KitGlasses extends Glasses {
     _wasReady = ready;
     if (!ready) return;
     if (_busy) {
-      _quieted = _guiding = false;
+      _quieted = _guiding = _streaming = false;
       _apply();
     } else {
       SharedPreferences.getInstance().then((p) {

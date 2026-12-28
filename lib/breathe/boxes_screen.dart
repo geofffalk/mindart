@@ -39,7 +39,7 @@ class _BoxesScreenState extends State<BoxesScreen> with SingleTickerProviderStat
   @override
   void onBreath(double dt, bool? breathingIn) {
     _since += dt;
-    final box = _boxes.tick(dt, breathingIn);
+    final box = _boxes.tick(dt, breathingIn, climb: breath.climb, stillFor: breath.stillFor);
     if (box != null) {
       _since = 0;
       _said = box.square;
@@ -113,7 +113,7 @@ class _BoxesScreenState extends State<BoxesScreen> with SingleTickerProviderStat
                   : p == null
                       ? 'Breathe in to begin a box'
                       : turn
-                          ? (p == 1 ? 'And out' : 'And in')
+                          ? const ['Hold', 'And out', 'Hold', 'And in'][p]
                           : '${_words[p]}  ${_boxes.left.ceil()}',
               style: TextStyle(color: ink, fontSize: 24, fontWeight: FontWeight.w600),
             ),
@@ -261,6 +261,16 @@ class BoxesPainter extends CustomPainter {
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round
           ..color = light);
+    if (d.guide case final g?) {
+      // where a pen in perfect time would be
+      canvas.drawCircle(
+          c + Offset(g.dx - 0.5, 0.5 - g.dy) * w,
+          thin * 3.4,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = thin
+            ..color = ink.withValues(alpha: 0.6));
+    }
     final tip = c + Offset(pen.$2.dx - 0.5, 0.5 - pen.$2.dy) * w;
     final r = thin * 7;
     canvas.drawCircle(tip, r, Paint()..shader = ui.Gradient.radial(tip, r, [light.withValues(alpha: 0.8), light.withValues(alpha: 0)]));
