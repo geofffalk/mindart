@@ -140,7 +140,7 @@ class BoxDrawing {
       }
       if (seg == 2) _hurry();
       final box = BreathBox.drawn(_side, _len[0], _len[1], _len[2], _len[3], _slowest);
-      _tall = (_tall * (1 + 0.35 * ((_len[0] + _len[2]) / 2 - 1))).clamp(0.6, 2.5);
+      _tall = (_tall * (1 + 0.7 * ((_len[0] + _len[2]) / 2 - 1))).clamp(0.45, 2.5);
       done.add(box);
       begin();
       return box;
@@ -236,7 +236,7 @@ class BoxDrawing {
     if (_seg case final seg?) {
       var at = Offset.zero;
       for (var i = 0; i <= seg; i++) {
-        at += const [Offset(0, 1), Offset(1, 0), Offset(0, -1), Offset(-1, 0)][i] * _len[i];
+        at += const [Offset(0, 1), Offset(1, 0), Offset(0, -1), Offset(-1, 0)][i] * (i.isOdd ? math.min(over, _len[i]) : _len[i]);
         pts.add(at);
       }
       return (pts, at);
@@ -255,9 +255,17 @@ class BoxDrawing {
     return (pts, pts.last);
   }
 
+  /// A hold kept too long runs on past the corner, but only so far.
+  static const over = 1.15;
+
   /// A finished box as drawn, in the same square.
-  static List<Offset> outline(BreathBox b) =>
+  static List<Offset> outline(BreathBox b) => b._across != null
+      ? _drawn(b, math.min(over, b.top), math.min(over, b.bottom))
+      :
       [Offset.zero, Offset(0, b.rise), Offset(b.top, b.rise), Offset(b.top, b.rise - b.drop), Offset(b.top - b.bottom, b.rise - b.drop)];
+
+  static List<Offset> _drawn(BreathBox b, double top, double bottom) =>
+      [Offset.zero, Offset(0, b.rise), Offset(top, b.rise), Offset(top, b.rise - b.drop), Offset(top - bottom, b.rise - b.drop)];
 
   int get average => done.isEmpty ? 0 : (done.fold<int>(0, (a, b) => a + b.square) / done.length).round();
 

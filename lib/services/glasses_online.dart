@@ -53,8 +53,8 @@ class KitGlasses extends Glasses {
     _fineOn = p.getBool(_fineKey) ?? true;
     _gain = p.getDouble(_gainKey) ?? 1;
     final kept = p.getStringList(_breathKey)?.map(double.tryParse).toList();
-    if (kept != null && kept.length == 4 && !kept.contains(null)) {
-      _fine.use(FineProfile(kept[0]!, kept[1]!, kept[2]!, kept[3]!));
+    if (kept != null && kept.length >= 4 && !kept.contains(null)) {
+      _fine.use(FineProfile(kept[0]!, kept[1]!, kept[2]!, kept[3]!, kept.length > 4 ? kept[4]! : 0));
       _breathKept = true;
     }
     if (_enabled) await _start();
@@ -206,7 +206,7 @@ class KitGlasses extends Glasses {
     _fine.use(p);
     _breathKept = true;
     await (await SharedPreferences.getInstance())
-        .setStringList(_breathKey, ['${p.strongIn}', '${p.strongOut}', '${p.sizeIn}', '${p.sizeOut}']);
+        .setStringList(_breathKey, ['${p.strongIn}', '${p.strongOut}', '${p.sizeIn}', '${p.sizeOut}', '${p.swing}']);
     notifyListeners();
     return true;
   }

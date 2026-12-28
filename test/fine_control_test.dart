@@ -205,4 +205,32 @@ void main() {
     expect(tops[tops.length ~/ 2], greaterThan(0.9));
     expect(lows[lows.length ~/ 2], lessThan(0.1));
   });
+
+  test('real box breathing (28 Dec 2026, three rounds): every side drawn, three good boxes', () {
+    final e = FineBreath(), f = FineFollower(), d = BoxDrawing();
+    var part = '';
+    double? last;
+    final sides = <int>[];
+    for (final l in File('test/fixtures/raw_cued.txt').readAsLinesSync()) {
+      if (l.startsWith('#')) {
+        if (part == 'usual') e.use(e.profile); // tuned, as the Fine control page does
+        part = l.substring(1);
+        continue;
+      }
+      final p = l.split(','), t = int.parse(p[0]) / 1000;
+      e.add(t, int.parse(p[1]) / 100);
+      f.air(AirNow(e.flow, e.way, clear: e.clear, going: e.going, usualIn: e.usualIn, usualOut: e.usualOut));
+      final n = last == null ? 2 : ((t - last) * 60).round();
+      last = t;
+      for (var i = 0; i < n; i++) {
+        f.tick(frame);
+        if (part != 'box' && part != 'end') continue;
+        d.tick(frame, f.breathingIn, climb: f.climb, stillFor: f.stillFor);
+        if (d.part case final s? when sides.isEmpty || sides.last != s) sides.add(s);
+      }
+    }
+    expect(sides.take(12), [0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3]);
+    expect(d.done, hasLength(3));
+    expect(d.done.map((b) => b.square), everyElement(greaterThan(70)));
+  });
 }
