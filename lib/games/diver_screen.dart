@@ -4,38 +4,44 @@ import 'package:flutter/services.dart';
 import '../breathe/breathe_page.dart';
 import '../config/flavor.dart';
 import '../config/theme.dart';
+import 'beastie_painter.dart' show FeelingSheet;
 import 'diver.dart';
 import 'diver_painter.dart';
 import 'high_scores.dart';
 
-/// Treasure Dive: one long breath out is one dive.
+/// Treasure Dive and Beastie Rescue: one long breath out is one dive.
 class DiverScreen extends StatefulWidget {
-  const DiverScreen({super.key});
+  final bool rescue;
+  const DiverScreen({super.key, this.rescue = false});
 
   @override
   State<DiverScreen> createState() => _DiverScreenState();
 }
 
 class _DiverScreenState extends State<DiverScreen> with SingleTickerProviderStateMixin, BreathLed {
-  Diver _d = Diver();
+  late BreathDive _d = widget.rescue ? BeastieRescue() : Diver();
+  String get _id => widget.rescue ? 'rescue' : 'diver';
   bool _started = false;
   List<HighScore> _best = const [];
   int? _place;
   final _bubbles = <DiverBubble>[];
   double _shine = 0, _nextBubble = 0, _since = 9;
   int _made = 0;
+  double _safe = 99; // since a whole sea was cleared
   bool? _got; // the last dive: a treasure, or not quite
 
   @override
   void initState() {
     super.initState();
-    HighScores.of('diver').then((b) => mounted ? setState(() => _best = b) : null);
+    if (widget.rescue) FeelingSheet.load();
+    HighScores.of(_id).then((b) => mounted ? setState(() => _best = b) : null);
   }
 
   @override
   void onBreath(double dt, bool? breathingIn) {
     _shine = (_shine - dt / 1.2).clamp(0.0, 1.0);
     _since += dt;
+    _safe += dt;
     for (final b in _bubbles) {
       b.age += dt;
       b.metres -= dt * (1.6 + b.size * 0.12);
@@ -51,6 +57,14 @@ class _DiverScreenState extends State<DiverScreen> with SingleTickerProviderStat
           _got = true;
           _since = 0;
           HapticFeedback.mediumImpact();
+        case DiverEvent.freed:
+        case DiverEvent.cracked:
+          _shine = 1;
+          _got = true;
+          _since = 0;
+          HapticFeedback.mediumImpact();
+        case DiverEvent.safe:
+          _safe = 0;
         case DiverEvent.missed:
           _got = false;
           _since = 0;
@@ -70,9 +84,9 @@ class _DiverScreenState extends State<DiverScreen> with SingleTickerProviderStat
   }
 
   Future<void> _finish() async {
-    if (_d.treasures.isEmpty) return;
-    final place = await HighScores.add('diver', HighScore(_d.score, _d.breaths, DateTime.now()));
-    final best = await HighScores.of('diver');
+    if (_d.score == 0) return;
+    final place = await HighScores.add(_id, HighScore(_d.score, _d.breaths, DateTime.now()));
+    final best = await HighScores.of(_id);
     if (mounted) {
       setState(() {
         _place = place;
@@ -82,7 +96,8 @@ class _DiverScreenState extends State<DiverScreen> with SingleTickerProviderStat
   }
 
   void _begin() => setState(() {
-        _d = Diver(seed: DateTime.now().millisecondsSinceEpoch & 0xffff);
+        final seed = DateTime.now().millisecondsSinceEpoch & 0xffff;
+        _d = widget.rescue ? BeastieRescue(seed: seed) : Diver(seed: seed);
         _started = true;
         _place = null;
         _got = null;
@@ -91,22 +106,52 @@ class _DiverScreenState extends State<DiverScreen> with SingleTickerProviderStat
 
   (String, String) get _words {
     if (!sensed) return ('Waiting for your breath', 'Check the nose piece is in place');
-    final lately = _since < 4;
-    return switch (_d.part) {
+    return switch (_d) { final Diver d => _treasureWords(d), final BeastieRescue d => _rescueWords(d), _ => ('', '') };
+  }
+
+  (String, String) _rescueWords(BeastieRescue d) {
+    final easy = '${d.easyLeft} easy ${d.easyLeft == 1 ? 'breath' : 'breaths'} before the next dive';
+    return switch (d.part) {
       DiverPart.resting => (
-          lately && _got == true
-              ? 'Brought up: a treasure from ${_d.treasures.isEmpty ? '' : '${_d.treasures.last.$2.round()} m'}'
-              : lately && _got == false
-                  ? 'Not quite. It is still there'
-                  : 'Breathe as you like',
-          '${_d.easyLeft} easy ${_d.easyLeft == 1 ? 'breath' : 'breaths'} before the next dive'
+          _safe < 6
+              ? 'All safe! Now a deeper sea'
+              : _since < 4 && _got == false
+                  ? 'It is coming up to meet you'
+                  : d.beasties.isEmpty
+                      ? 'Breathe as you like'
+                      : '${d.trapped.length} still to free',
+          easy
         ),
       DiverPart.ready => ('Breathe in, and dive', 'Then one long, gentle breath out'),
-      DiverPart.diving => _d.carrying ? ('You have it!', 'Breathe in when you like') : ('${_d.depth.round()} m', 'Out, slow and easy'),
-      DiverPart.rising => (_d.carrying ? 'Up with it' : 'Back up', 'Breathe as you like'),
+      DiverPart.diving => (_since < 1.6 ? 'Free!' : '${d.depth.round()} m', 'Out, slow and easy'),
+      DiverPart.rising => ('Back up', 'Breathe as you like'),
       DiverPart.over => ('', ''),
     };
   }
+
+  (String, String) _treasureWords(Diver d) {
+    final lately = _since < 4;
+    return switch (d.part) {
+      DiverPart.resting => (
+          lately && _got == true
+              ? 'Brought up: a treasure from ${d.treasures.isEmpty ? '' : '${d.treasures.last.$2.round()} m'}'
+              : lately && _got == false
+                  ? 'Not quite. It is still there'
+                  : 'Breathe as you like',
+          '${d.easyLeft} easy ${d.easyLeft == 1 ? 'breath' : 'breaths'} before the next dive'
+        ),
+      DiverPart.ready => ('Breathe in, and dive', 'Then one long, gentle breath out'),
+      DiverPart.diving => d.carrying ? ('You have it!', 'Breathe in when you like') : ('${d.depth.round()} m', 'Out, slow and easy'),
+      DiverPart.rising => (d.carrying ? 'Up with it' : 'Back up', 'Breathe as you like'),
+      DiverPart.over => ('', ''),
+    };
+  }
+
+  static const _care =
+      'Slow and gentle goes further than hard. Never force out the last of it, and there is no need to hold. '
+                  'If you feel light-headed or short of air, stop and breathe as you like.\n\n'
+                  'Sitting down, never in water or while driving. If you are pregnant, have fainted before, or have a heart, '
+                  'lung or seizure condition, ask your doctor first.';
 
   Widget _panel(List<Widget> children) => Center(
         child: SingleChildScrollView(
@@ -141,9 +186,9 @@ class _DiverScreenState extends State<DiverScreen> with SingleTickerProviderStat
                 right: 16,
                 top: 12,
                 child: Row(children: [
-                  for (var i = 0; i < 3; i++)
-                    Icon(i < _d.air ? Icons.bubble_chart : Icons.bubble_chart_outlined,
-                        size: 22, color: Colors.white.withValues(alpha: i < _d.air ? 0.95 : 0.35), shadows: shade),
+                  if (_d case final Diver d) for (var i = 0; i < 3; i++)
+                    Icon(i < d.air ? Icons.bubble_chart : Icons.bubble_chart_outlined,
+                        size: 22, color: Colors.white.withValues(alpha: i < d.air ? 0.95 : 0.35), shadows: shade),
                   const SizedBox(width: 12),
                   Text('${_d.score}',
                       key: const ValueKey('diver-score'),
@@ -165,15 +210,14 @@ class _DiverScreenState extends State<DiverScreen> with SingleTickerProviderStat
             ],
             if (!_started)
               _panel([
-                Text('Treasure Dive', style: words(24, weight: FontWeight.w700)),
+                Text(widget.rescue ? 'Beastie Rescue' : 'Treasure Dive', style: words(24, weight: FontWeight.w700)),
                 const SizedBox(height: 10),
                 Text(
-                  'One long breath out, through your nose, takes you down. Each treasure lies a little deeper than the last. '
-                  'Breathe in, and you swim up.\n\n'
-                  'Slow and gentle goes further than hard. Never force out the last of it, and there is no need to hold. '
-                  'If you feel light-headed or short of air, stop and breathe as you like.\n\n'
-                  'Sitting down, never in water or while driving. If you are pregnant, have fainted before, or have a heart, '
-                  'lung or seizure condition, ask your doctor first.',
+                  widget.rescue
+                      ? 'Worried beasties are shut in bubbles under the sea. One long breath out, through your nose, takes you '
+                          'down, and every bubble you reach opens. The big one at the bottom takes a few dives.\n\n$_care'
+                      : 'One long breath out, through your nose, takes you down. Each treasure lies a little deeper than the '
+                          'last. Breathe in, and you swim up.\n\n$_care',
                   textAlign: TextAlign.center,
                   style: words(15, fade: 0.85),
                 ),
@@ -186,21 +230,24 @@ class _DiverScreenState extends State<DiverScreen> with SingleTickerProviderStat
               ])
             else if (_d.part == DiverPart.over)
               _panel([
-                Text(_place == 0 ? 'Your best dive yet' : 'Back on the boat', style: words(18, fade: 0.85)),
+                Text(_d is BeastieRescue ? 'Everyone is safe' : (_place == 0 ? 'Your best dive yet' : 'Back on the boat'), style: words(18, fade: 0.85)),
                 Text('${_d.score}', style: words(44, weight: FontWeight.w800)),
                 Text(
-                  _d.treasures.isEmpty
-                      ? 'No treasure this time'
-                      : '${_d.treasures.length} ${_d.treasures.length == 1 ? 'treasure' : 'treasures'}, the deepest from ${_d.deepest.round()} m',
+                  switch (_d) {
+                    final BeastieRescue d => '${d.rescued} beasties freed in ${d.dives} dives',
+                    final Diver d when d.treasures.isNotEmpty =>
+                      '${d.treasures.length} ${d.treasures.length == 1 ? 'treasure' : 'treasures'}, the deepest from ${d.deepest.round()} m',
+                    _ => 'No treasure this time',
+                  },
                   textAlign: TextAlign.center,
                   style: words(15, fade: 0.75),
                 ),
-                if (_d.treasures.isNotEmpty) ...[
+                if (_d case final Diver d when d.treasures.isNotEmpty) ...[
                   const SizedBox(height: 14),
                   SizedBox(
                     height: 46,
                     width: double.infinity,
-                    child: CustomPaint(painter: _HaulPainter([for (final (k, _) in _d.treasures) k])),
+                    child: CustomPaint(painter: _HaulPainter([for (final (k, _) in d.treasures) k])),
                   ),
                 ],
                 const SizedBox(height: 16),

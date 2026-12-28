@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import 'beastie_drift.dart' show FeelingKind;
+import 'beastie_painter.dart' show FeelingSheet;
 import 'diver.dart';
 
 class DiverBubble {
@@ -13,12 +15,12 @@ class DiverBubble {
 
 /// Treasure Dive: the sea getting darker, the treasure waiting, the diver.
 class DiverPainter extends CustomPainter {
-  final Diver d;
+  final BreathDive dive;
   final List<DiverBubble> bubbles;
   /// How full the breath is, 0 to 1; 1 just after a treasure is taken up.
   final double fullness, shine;
   final bool paper;
-  DiverPainter(this.d, this.bubbles, {required this.fullness, required this.shine, required this.paper});
+  DiverPainter(this.dive, this.bubbles, {required this.fullness, required this.shine, required this.paper});
 
   /// Metres of sea from top to bottom of the screen.
   static const inView = 18.0;
@@ -41,7 +43,7 @@ class DiverPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final w = size.width, h = size.height, per = h / inView, t = d.time;
+    final d = dive, w = size.width, h = size.height, per = h / inView, t = d.time;
     final diving = d.part == DiverPart.diving || d.part == DiverPart.rising;
     final under = (d.depth / 6).clamp(0.0, 1.0);
     final diverY = h * (0.3 + 0.1 * under);
@@ -115,25 +117,14 @@ class DiverPainter extends CustomPainter {
       _words(canvas, '$m', Offset(w - 22, py), 12, Colors.white.withValues(alpha: 0.65), right: true);
     }
 
-    if (d.targetKnown && d.part != DiverPart.over && !d.carrying) {
+    if (d is BeastieRescue) _trapped(canvas, d, size, y, per, line);
+    if (d is Diver && d.targetKnown && d.part != DiverPart.over && !d.carrying) {
       final at = Offset(w * 0.5, y(d.target) + per * 0.9);
       if (at.dy < h + per) {
         _ledge(canvas, at, w, per);
         paintTreasure(canvas, at - Offset(0, per * 0.7), per * 0.95, d.kind, t);
       } else {
-        // it lies below what can be seen
-        final p = Offset(w * 0.5, h - 26 + 3 * math.sin(t * 2));
-        canvas.drawPath(
-            Path()
-              ..moveTo(p.dx - 9, p.dy)
-              ..lineTo(p.dx, p.dy + 9)
-              ..lineTo(p.dx + 9, p.dy),
-            Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 2.5
-              ..strokeCap = StrokeCap.round
-              ..color = const Color(0xFFFFE0A3));
-        _words(canvas, '${d.target.round()} m', p - const Offset(0, 14), 15, const Color(0xFFFFE0A3));
+        _below(canvas, size, d.target, t);
       }
     }
 
@@ -165,7 +156,7 @@ class DiverPainter extends CustomPainter {
     canvas.translate(at.dx, at.dy);
     canvas.rotate(tilt);
     _diver(canvas, per * 1.15, t, diving ? 7 : 2, 0.9 + 0.2 * fullness);
-    if (d.carrying) paintTreasure(canvas, Offset(per * 1.7, per * 0.5), per * 0.6, d.kind, t);
+    if (d is Diver && d.carrying) paintTreasure(canvas, Offset(per * 1.7, per * 0.5), per * 0.6, d.kind, t);
     canvas.restore();
     if (shine > 0) {
       for (var i = 0; i < 14; i++) {
@@ -173,6 +164,90 @@ class DiverPainter extends CustomPainter {
         canvas.drawCircle(p, 2.6 * shine + 0.4, Paint()..color = const Color(0xFFFFE0A3).withValues(alpha: shine));
       }
     }
+  }
+
+  /// Something lies below what can be seen, [metres] down.
+  void _below(Canvas canvas, Size size, double metres, double t) {
+    final p = Offset(size.width * 0.5, size.height - 26 + 3 * math.sin(t * 2));
+    canvas.drawPath(
+        Path()
+          ..moveTo(p.dx - 9, p.dy)
+          ..lineTo(p.dx, p.dy + 9)
+          ..lineTo(p.dx + 9, p.dy),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5
+          ..strokeCap = StrokeCap.round
+          ..color = const Color(0xFFFFE0A3));
+    _words(canvas, '${metres.round()} m', p - const Offset(0, 14), 15, const Color(0xFFFFE0A3));
+  }
+
+  void _trapped(Canvas canvas, BeastieRescue d, Size size, double Function(double) y, double per, double line) {
+    final w = size.width, t = d.time;
+    final sheet = FeelingSheet.image;
+    void beastie(Offset at, double tall, FeelingKind f, int cast) {
+      if (sheet != null) {
+        canvas.drawImageRect(sheet, FeelingSheet.at(f, cast), Rect.fromCenter(center: at, width: tall * 200 / 260, height: tall),
+            Paint()..filterQuality = FilterQuality.medium);
+      } else {
+        canvas.drawCircle(at, tall * 0.35, Paint()..color = f.index < 5 ? const Color(0xFF7A6BA8) : const Color(0xFFFFC24D));
+      }
+    }
+
+    for (final (i, b) in d.beasties.indexed) {
+      final r = per * (b.big ? 2.0 : 1.05);
+      final sway = Offset(r * 0.12 * math.sin(t * 0.9 + i * 2), r * 0.1 * math.sin(t * 1.3 + i));
+      final home = Offset(b.x * w, y(b.depth)) + sway;
+      if (b.freeAt case final at?) {
+        // up to the light, happy, and there it bobs
+        final since = t - at, up = (1 - math.pow(1 - (since / 5).clamp(0.0, 1.0), 2)).toDouble();
+        final here = Offset(w * (b.x + (0.12 + 0.76 * ((i * 0.618) % 1) - b.x) * up), y(b.depth * (1 - up)) - r * 0.35 * up) + sway * 0.6;
+        final happy = FeelingKind.values[5 + (b.cast + i) % 3];
+        if (since < 0.7) {
+          final k = since / 0.7;
+          canvas.drawCircle(home, r * (1 + 0.6 * k), Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 3 * (1 - k) + 0.3
+            ..color = Colors.white.withValues(alpha: 0.8 * (1 - k)));
+        }
+        canvas.drawCircle(here, r * 1.2, Paint()..shader = ui.Gradient.radial(here, r * 1.2, const [Color(0x88FFD98A), Color(0x00FFD98A)]));
+        beastie(here, r * (b.big ? 1.5 : 1.7), happy, b.cast);
+        continue;
+      }
+      if (home.dy > size.height + r * 1.5 || home.dy < line - r) continue;
+      beastie(home, r * 1.45, FeelingKind.values[b.feeling], b.cast);
+      // the bubble, and the cracks in it
+      canvas.drawCircle(home, r, Paint()..shader = ui.Gradient.radial(home - Offset(r * 0.35, r * 0.4), r * 1.5, const [Color(0x55FFFFFF), Color(0x14BFE6FF), Color(0x33BFE6FF)], const [0, 0.55, 1]));
+      canvas.drawCircle(home, r, Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = b.big ? 2.4 : 1.6
+        ..color = Colors.white.withValues(alpha: 0.65));
+      canvas.drawArc(Rect.fromCircle(center: home, radius: r * 0.8), -2.6, 0.7, false, Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = r * 0.07
+        ..strokeCap = StrokeCap.round
+        ..color = Colors.white.withValues(alpha: 0.6));
+      for (var c = 0; c < b.cracks; c++) {
+        final a = -0.6 + c * 2.1;
+        final p = Path()..moveTo(home.dx + r * math.cos(a), home.dy + r * math.sin(a));
+        for (var k = 1; k <= 4; k++) {
+          final q = Offset.fromDirection(a + (k.isOdd ? 0.16 : -0.1), r * (1 - 0.17 * k));
+          p.lineTo(home.dx + q.dx, home.dy + q.dy);
+        }
+        canvas.drawPath(p, Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = Colors.white.withValues(alpha: 0.9));
+      }
+      if (b.big) {
+        for (var c = 0; c < b.needs; c++) {
+          canvas.drawCircle(home + Offset((c - (b.needs - 1) / 2) * 13, r + 13), 4,
+              Paint()..color = c < b.cracks ? const Color(0xFFFFE0A3) : Colors.white.withValues(alpha: 0.3));
+        }
+      }
+    }
+    final next = d.nearest;
+    if (next != null && y(next.depth) > size.height + 10) _below(canvas, size, next.depth, t);
   }
 
   void _words(Canvas canvas, String s, Offset at, double size, Color colour, {bool right = false}) {

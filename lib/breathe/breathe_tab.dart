@@ -106,6 +106,11 @@ class BreatheTab extends StatelessWidget {
                 title: 'Treasure Dive',
                 words: 'One long breath out takes you down. Each treasure lies a little deeper',
                 onTap: () => openBreathing(context, holds: false, page: const DiverScreen()))),
+            gap(WideCard(
+                icon: Icons.bubble_chart_outlined,
+                title: 'Beastie Rescue',
+                words: 'Worried beasties in bubbles under the sea. Long breaths out reach the deep ones',
+                onTap: () => openBreathing(context, holds: false, page: const DiverScreen(rescue: true)))),
             gap(const CaveCard()),
             heading('Exercises', 'The well-known ones, with your own breath shown beside them'),
             for (final e in breathExercises)

@@ -1,4 +1,6 @@
 // Treasure Dive's rules: a long breath out goes deep; a hold or a hard breath doesn't.
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,8 +10,8 @@ import 'package:mindart_flutter/games/diver_screen.dart';
 
 const f = 1 / 60;
 
-class Person {
-  final Diver d;
+class Person<T extends BreathDive> {
+  final T d;
   Person(this.d) {
     d.tick(f, false, breathingOut: false);
   }
@@ -104,8 +106,52 @@ void main() {
     expect(p.events.last, DiverEvent.over);
   });
 
-  for (final size in const [Size(360, 640), Size(640, 360)]) {
-    testWidgets('fits ${size.width.round()} x ${size.height.round()}, with larger text', (tester) async {
+  group('Beastie Rescue', () {
+    test('all three seas are cleared by breaths no longer than about twice the usual', () {
+      for (final usual in [2.4, 3.2, 4.5]) {
+        final p = Person(BeastieRescue(seed: usual.round()));
+        var n = 0;
+        while (p.d.part != DiverPart.over && n++ < 60) {
+          p.dive(math.min(12.4, usual * 2.6), usual: usual);
+        }
+        expect(p.d.won, isTrue, reason: 'usual $usual');
+        expect(p.d.rescued, 4 + 1 + 5 + 1 + 6 + 1);
+        expect(n, lessThanOrEqualTo(3 * BeastieRescue.bigNeeds));
+      }
+    });
+    test('the big one takes three dives; every bubble on the way opens at once', () {
+      final p = Person(BeastieRescue())..dive(9);
+      expect(p.d.trapped.single.big, isTrue);
+      expect(p.d.trapped.single.cracks, 1);
+      p.dive(9);
+      expect(p.d.sea, 1);
+      p.dive(9);
+      expect(p.d.sea, 2);
+    });
+    test('with ordinary breaths only, what is out of reach comes up, and nobody is left', () {
+      final p = Person(BeastieRescue());
+      var n = 0;
+      while (p.d.part != DiverPart.over && n++ < 120) {
+        p.dive(3.2, usual: 3.2);
+      }
+      expect(p.d.won, isTrue);
+      expect(n, greaterThan(15), reason: 'long breaths do it far sooner');
+    });
+    test('longer breaths, fewer dives, better score', () {
+      int of(double out) {
+        final p = Person(BeastieRescue());
+        while (p.d.part != DiverPart.over) {
+          p.dive(out);
+        }
+        return p.d.score;
+      }
+
+      expect(of(9), greaterThan(of(3.2)));
+    });
+  });
+
+  for (final rescue in [false, true]) for (final size in const [Size(360, 640), Size(640, 360)]) {
+    testWidgets('${rescue ? 'rescue ' : ''}fits ${size.width.round()} x ${size.height.round()}, with larger text', (tester) async {
       SharedPreferences.setMockInitialValues({});
       tester.binding.defaultBinaryMessenger.setMockMessageHandler(
           'dev.flutter.pigeon.wakelock_plus_platform_interface.WakelockPlusApi.toggle',
@@ -115,7 +161,7 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(MaterialApp(
           home: MediaQuery(
-              data: MediaQueryData(size: size, textScaler: const TextScaler.linear(1.4)), child: const DiverScreen())));
+              data: MediaQueryData(size: size, textScaler: const TextScaler.linear(1.4)), child: DiverScreen(rescue: rescue))));
       await tester.pump(const Duration(milliseconds: 100));
       await tester.ensureVisible(find.byKey(const ValueKey('diver-start')));
       await tester.pump();

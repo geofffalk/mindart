@@ -139,7 +139,7 @@ class KitGlasses extends Glasses {
   // drawing is open (the glasses' own detection goes on beside it, untouched)
   static const _fineKey = 'fine_control', _gainKey = 'fine_gain', _breathKey = 'fine_breath';
   final _fine = FineBreath();
-  bool _fineOn = true, _breathKept = false, _streaming = false;
+  bool _fineOn = true, _breathKept = false;
   double _gain = 1;
 
   void _raw(String line) {
@@ -155,12 +155,8 @@ class KitGlasses extends Glasses {
     }
   }
 
-  Future<void> _stream(bool on) async {
-    if (_ble == null || !connected) return;
-    if (on == _streaming) return;
-    _streaming = on;
-    await _ble!.send('S,X,${on ? 1 : 0}');
-  }
+  // (the service says so to the glasses, and again when they reconnect; the live graph may want it too)
+  Future<void> _stream(bool on) async => on ? await _ble?.wantRaw(this) : await _ble?.releaseRaw(this);
 
   @override
   bool get fineControl => _fineOn;
@@ -316,16 +312,14 @@ class KitGlasses extends Glasses {
     final ble = _ble;
     // (not here now: when they next connect)
     if (ble == null || !connected || !ble.modeKnown) {
-      _quieted = _guiding = _streaming = false;
+      _quieted = _guiding = false;
       return;
     }
     if (_guiding) {
       _guiding = false;
       await ble.send('C,0');
     }
-    // (always said, in case an earlier run left it on)
-    _streaming = false;
-    await ble.send('S,X,0');
+    await _stream(false);
     await _wake(ble);
     final p = await SharedPreferences.getInstance();
     final kept = _before?.name ?? p.getString(_beforeKey);
@@ -345,7 +339,7 @@ class KitGlasses extends Glasses {
     _wasReady = ready;
     if (!ready) return;
     if (_busy) {
-      _quieted = _guiding = _streaming = false;
+      _quieted = _guiding = false;
       _apply();
     } else {
       SharedPreferences.getInstance().then((p) {

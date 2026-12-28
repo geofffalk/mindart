@@ -126,11 +126,9 @@ class Breeze {
         // (a longer one is worth more than its share: long is what's asked)
         final l = long.clamp(shortest, 14.0);
         score += (l * l / 4 * (1 + 0.05 * math.min(streak, 10))).round();
-        // it settles: a seed finds its way back
-        for (final s in seeds) {
-          if (!s.off) continue;
+        // it settles: a few seeds find their way back
+        for (final s in seeds.where((s) => s.off).take(4)) {
           s.off = false;
-          break;
         }
         events.add(BreezeEvent.calm);
       } else {
@@ -156,7 +154,7 @@ class Breeze {
     drift = (drift + _drifts * dt).clamp(-1.0, 1.0);
     if (gust > 0) {
       for (final s in seeds) {
-        if (!s.off && _rnd.nextDouble() < gust * 3.2 * dt) {
+        if (!s.off && _rnd.nextDouble() < gust * 1.1 * dt) {
           s
             ..off = true
             ..away = 0
