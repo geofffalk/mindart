@@ -20,7 +20,7 @@ class TidemarksScreen extends StatefulWidget {
 }
 
 class _TidemarksScreenState extends State<TidemarksScreen> with SingleTickerProviderStateMixin, BreathLed {
-  static const _side = 1000;
+  static const _side = 900;
   Rect _sheetAt = const Rect.fromLTWH(0, 0, 1, 1);
   var _t = Tidemarks();
   ui.FragmentProgram? _program;
@@ -42,7 +42,8 @@ class _TidemarksScreenState extends State<TidemarksScreen> with SingleTickerProv
 
   void _dry(Stain s, ui.FragmentProgram p) {
     s.dry = 1;
-    if (_sheet == null) _sheetAt = _t.sheet;
+    // (with room all round for water that runs past the page)
+    if (_sheet == null) _sheetAt = _t.sheet.inflate(0.42);
     final next = TidemarksPainter.dryInto(_sheet, s, p, _side, _t.time, onPaper: Look.paper, at: _sheetAt);
     _sheet?.dispose();
     _sheet = next;
@@ -67,8 +68,8 @@ class _TidemarksScreenState extends State<TidemarksScreen> with SingleTickerProv
       if (s.baked < 1) _dry(s, p);
     }
     // (with its paper, in that look: those stains only live on it)
-    final rec = ui.PictureRecorder(), size = _sheetAt.size * _side.toDouble();
-    TidemarksPainter(_t, null, _sheet, paper: Look.paper ? ThemePaper.colour : null, onPaper: Look.paper, sheetAt: _sheetAt).paint(Canvas(rec), size);
+    final rec = ui.PictureRecorder(), all = _t.sheet.expandToInclude(_t.reachOf), size = all.size * _side.toDouble();
+    TidemarksPainter(_t, null, _sheet, paper: Look.paper ? ThemePaper.colour : null, onPaper: Look.paper, sheetAt: _sheetAt, view: all).paint(Canvas(rec), size);
     final pic = rec.endRecording();
     final img = await pic.toImage(size.width.round(), size.height.round());
     pic.dispose();
@@ -102,7 +103,7 @@ class _TidemarksScreenState extends State<TidemarksScreen> with SingleTickerProv
           child: LayoutBuilder(builder: (context, box) {
             // (the whole of the space there is)
             final s = box.biggest.shortestSide;
-            if (s > 0 && box.biggest.isFinite) _t.page = box.biggest / s;
+            if (s > 0 && box.biggest.isFinite) _t.page = box.biggest / s; // (only its shape, once it's begun)
             return RepaintBoundary(
                 child: CustomPaint(
                     size: Size.infinite,

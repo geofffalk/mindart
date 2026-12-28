@@ -12,7 +12,8 @@ uniform float uTime;
 uniform float uDark;      // 1 on a dark look, 0 on paper
 uniform vec4 uDrop[6];    // x, y, radius (px), how dry (0 wet .. 1 dry)
 uniform vec4 uInk[6];     // colour, how much pigment (0..1)
-uniform vec4 uMark[6];    // the furthest the water reached (px), and how clear its mark is
+uniform vec4 uMark[6];    // the furthest the water reached (px), how far its edge has dried (0..1),
+                          // and how far the water has drawn back (0..1)
 
 out vec4 fragColor;
 
@@ -42,6 +43,11 @@ float fbm(vec2 p) {
   return v;
 }
 
+// How far an edge strays: with a drop's size, but no further than this on a
+// wide one, or it would fold over itself into knots.
+float wander(float r) { return min(r * 0.75, uSize.x * 0.13); }
+float ragged(float r) { return min(0.16, uSize.x * 0.022 / max(r, 1.0)); }
+
 void main() {
   vec2 frag = FlutterFragCoord().xy;
   vec2 p = frag / max(uSize.x, 1.0) * 7.0;
@@ -64,8 +70,10 @@ void main() {
     vec4 d = uDrop[i];
     if (d.z <= 1.0 || uInk[i].a <= 0.0) continue;
     vec2 warp = mix(slow, held, 0.55 + 0.4 * d.w);
-    float e = length(frag - d.xy + warp * d.z * 0.75) / d.z + (fine - 0.5) * 0.16;
-    float in1 = 1.0 - smoothstep(0.72, 1.0, e);
+    float e = length(frag - d.xy + warp * wander(d.z)) / d.z + (fine - 0.5) * ragged(d.z);
+    // (as it draws back its edge thins away: it is drying, not a smaller drop)
+    float back = uMark[i].z;
+    float in1 = 1.0 - smoothstep(mix(0.72, 0.1, back), mix(1.0, 1.3, back), e);
     // fuller towards its edge as it dries, thin where the water stood
     float body = in1 * mix(0.75, 0.42 + 0.38 * smoothstep(0.3, 0.95, e), d.w) * uInk[i].a;
     // strands of stronger pigment moving through the wet
@@ -79,13 +87,22 @@ void main() {
     float rim = smoothstep(1.03, 0.985, e) * smoothstep(0.86, 0.985, e);
     rim *= d.w * 0.45 * (0.45 + 0.75 * fine) * uInk[i].a;
     // the watermark: where the breath in ended, with a pale wash inside it
-    if (uMark[i].y > 0.0) {
+    if (back > 0.0 || uMark[i].y > 0.0) {
       float r = max(uMark[i].x, 1.0);
-      float m = length(frag - d.xy + held * r * 0.75) / r + (fineHeld - 0.5) * 0.16;
-      float wide = max(0.035, 2.2 / r);
-      float mark = smoothstep(1.0 + 0.012, 1.0 - 0.006, m) * smoothstep(1.0 - wide * 2.6, 1.0 - wide * 0.4, m);
-      rim = max(rim, mark * (0.7 + 0.45 * fineHeld) * uMark[i].y);
-      float wash = (1.0 - smoothstep(0.93, 1.0, m)) * 0.2 * uMark[i].y;
+      float m = length(frag - d.xy + held * wander(r)) / r + (fineHeld - 0.5) * ragged(r);
+      float dried = uMark[i].y;
+      // pigment is carried to the edge as it dries: it comes up here and there
+      // first, where the paper takes it, then all round, darker in some places
+      // than others, and never a drawn line
+      float where = noise(frag / max(uSize.x, 1.0) * 9.0 + float(i) * 5.3);
+      float much = noise(frag / max(uSize.x, 1.0) * 4.0 + float(i) * 11.7);
+      float here = smoothstep(where * 0.75, where * 0.75 + 0.35, dried);
+      float thin = max(0.006 + 0.007 * much, 0.9 / r);
+      float core = smoothstep(1.0 + thin * 0.5, 1.0, m) * smoothstep(1.0 - thin * 1.8, 1.0 - thin * 0.3, m);
+      float soft = smoothstep(1.0, 0.985, m) * smoothstep(0.86, 1.0, m);
+      rim = max(rim, (core * (0.35 + 0.65 * much) + soft * 0.16) * here * (0.75 + 0.35 * fineHeld));
+      // the stain the water leaves behind it as it goes, uneven too
+      float wash = (1.0 - smoothstep(0.9, 1.01, m)) * (0.13 + 0.16 * fineHeld) * smoothstep(0.0, 0.3, back);
       open *= 1.0 - wash;
       float ww = wash * wash + 0.0001;
       sum += ww;

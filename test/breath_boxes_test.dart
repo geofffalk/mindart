@@ -297,7 +297,45 @@ void main() {
     });
     expect(last, lessThan(wide * 0.45), reason: 'well back');
     expect(t.stains.last.radius, closeTo(wide, 1e-9), reason: 'the mark stays where the breath in ended');
-    expect(t.stains.last.mark, 1);
+    expect(t.stains.last.mark, inInclusiveRange(0.6, 1), reason: 'its line has come up');
+  });
+
+  test('Tidemarks: the line comes up slowly as the edge dries; and no water is ever cut off, however the phone is turned', () {
+    final t = Tidemarks()..page = const Size(1, 1.6);
+    void go(bool way, double s, [void Function(double)? each]) {
+      for (var i = 0; i < s * 60; i++) {
+        t.tick(1 / 60, way);
+        each?.call(i / 60);
+      }
+    }
+
+    go(false, 1);
+    for (var n = 0; n < 12; n++) {
+      go(true, 3 + (n * 1.7) % 5);
+      var last = 0.0;
+      go(false, 4, (s) {
+        final now = t.stains.last.mark;
+        expect(now - last, inInclusiveRange(-1e-9, 0.02), reason: 'never sudden');
+        if (s < 0.6) expect(now, lessThan(0.15), reason: 'still wet at first');
+        last = now;
+      });
+      expect(last, greaterThan(0.45));
+      void seen(String how) {
+        final v = t.view.inflate(0.03);
+        for (final s in t.stains) {
+          final all = Rect.fromCircle(center: s.at, radius: s.radius * 1.25);
+          expect(v.contains(all.topLeft) && v.contains(all.bottomRight), isTrue, reason: '$how, breath $n: $all in $v');
+        }
+      }
+
+      seen('upright');
+      t.page = const Size(1.9, 1);
+      go(false, 0.1);
+      expect(t.view.width / t.view.height, closeTo(1.9, 0.01));
+      seen('on its side');
+      t.page = const Size(1, 1.6);
+      go(false, 0.1);
+    }
   });
 
   test('the shortest breaths a faint rose, never blood; no other red or orange', () {

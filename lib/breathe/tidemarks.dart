@@ -21,7 +21,8 @@ class Stain {
   double baked = 0;
   Stain(this.at, this.radius, {this.long = 3});
 
-  /// How clear the mark is that the breath in left where it ended.
+  /// How far the edge has dried where the breath in ended (0 wet, 1 dry): the
+  /// line there comes up slowly, all through the breath out and on after it.
   double mark = 0;
 
   Color colourOn({required bool paper}) => breathColour(long, paper: paper);
@@ -44,7 +45,54 @@ class Tidemarks {
 
   /// The page, in sides of its shorter one: 1 by 1 is square, and it lies
   /// evenly round (0.5, 0.5).
-  Size page = const Size(1, 1);
+  /// (Drops are placed on it; the water may well run on past its edge.)
+  Size get page => _page;
+  Size _page = const Size(1, 1);
+  set page(Size v) {
+    _shape = v;
+    if (stains.isEmpty) {
+      _page = v;
+      view = Rect.fromCenter(center: const Offset(0.5, 0.5), width: v.width, height: v.height);
+    }
+  }
+
+  // The shape of the space it is shown in (it changes as the phone is turned).
+  Size _shape = const Size(1, 1);
+
+  /// The part of the picture on show. It draws back, gently, so that all the
+  /// water is always seen, whatever the shape of the screen (user, 28 Dec 2026:
+  /// "the mark should not be cropped").
+  Rect view = const Rect.fromLTWH(0, 0, 1, 1);
+
+  /// All the water there is or has been, and a little room round it.
+  Rect get reachOf {
+    var all = Rect.fromCenter(center: const Offset(0.5, 0.5), width: 0.1, height: 0.1);
+    for (final s in stains) {
+      // (its edge wanders out past its radius)
+      all = all.expandToInclude(Rect.fromCircle(center: s.at, radius: s.radius * 1.32 + 0.02));
+    }
+    return all;
+  }
+
+  /// What must be shown: the page as it is shaped now, or more.
+  Rect get wanted {
+    final all = stains.isEmpty ? Rect.fromCenter(center: const Offset(0.5, 0.5), width: 0.1, height: 0.1) : reachOf;
+    // (the page itself at the least, so it never closes in on one drop)
+    var w = math.max(_shape.width, all.width), h = math.max(_shape.height, all.height);
+    w = math.max(w, h * _shape.width / _shape.height);
+    h = w * _shape.height / _shape.width;
+    double middle(double lo, double hi, double size) => (0.5).clamp(math.min(hi - size / 2, lo + size / 2), math.max(hi - size / 2, lo + size / 2)).toDouble();
+    return Rect.fromCenter(center: Offset(middle(all.left, all.right, w), middle(all.top, all.bottom, h)), width: w, height: h);
+  }
+
+  void _look(double dt) {
+    final to = wanted;
+    if ((view.width / view.height - to.width / to.height).abs() > 0.01) {
+      view = to; // (the phone was turned)
+      return;
+    }
+    view = Rect.lerp(view, to, 1 - math.exp(-dt / 0.6))!;
+  }
   Rect get sheet => Rect.fromCenter(center: const Offset(0.5, 0.5), width: page.width, height: page.height);
   int breaths = 0;
   double time = 0;
@@ -97,7 +145,10 @@ class Tidemarks {
   /// control); null: only its direction is known.
   bool tick(double dt, bool? breathingIn, {double? pace}) {
     time += dt;
+    _look(dt);
     for (final s in stains) {
+      // (it goes on drying after its own breath)
+      if (s.drawn > 0) s.mark = math.min(1, s.mark + dt / (s == stains.last ? 14 : 5));
       if (_was == null || s != stains.last) s.dry = math.min(1, s.dry + dt / 14);
     }
     if (breathingIn == null || full) return false;
@@ -134,10 +185,10 @@ class Tidemarks {
       if (p > 0.08) _outFor += dt; // (its colour: how long the air really went out)
       if (w != null && stains.isNotEmpty && identical(stains.last, w)) {
         w.outFor = _outFor;
-        w.mark = math.min(1, w.mark + dt / 0.35);
         // seen all through the breath: evenly to its usual end, then more slowly
         final k = _out / _usualOut.clamp(2.5, 9.0);
         w.drawn = k < 0.8 ? k : 0.8 + 0.2 * (1 - math.exp(-(k - 0.8) / 0.2));
+        w.mark = math.max(w.mark, 0.8 * w.drawn * w.drawn);
         w.pigment = math.max(w.pigment, 0.8) + (1 - math.max(w.pigment, 0.8)) * w.drawn;
       }
     }
@@ -160,14 +211,18 @@ class TidemarksPainter extends CustomPainter {
 
   /// Colours that sink into paper; else light, on a dark look.
   final bool onPaper;
-  const TidemarksPainter(this.t, this.program, this.sheet, {this.paper, this.grain, required this.onPaper, this.sheetAt = const Rect.fromLTWH(0, 0, 1, 1)});
+
+  /// The part of the picture to paint (null: what is on show).
+  final Rect? view;
+  const TidemarksPainter(this.t, this.program, this.sheet, {this.paper, this.grain, required this.onPaper, this.sheetAt = const Rect.fromLTWH(0, 0, 1, 1), this.view});
 
   @override
   void paint(Canvas canvas, Size size) {
-    final s = size.shortestSide;
+    // (as many pixels to a side of the page as the part on show allows)
+    final look = view ?? t.view, s = size.width / look.width;
     final page = Offset.zero & size;
     canvas.save();
-    canvas.clipRRect(RRect.fromRectAndRadius(page, Radius.circular(paper == null ? 0 : s * 0.02)));
+    canvas.clipRRect(RRect.fromRectAndRadius(page, Radius.circular(paper == null ? 0 : size.shortestSide * 0.02)));
     if (paper != null) canvas.drawRect(page, Paint()..color = paper!);
     final g = grain;
     if (g != null) {
@@ -176,8 +231,8 @@ class TidemarksPainter extends CustomPainter {
           Paint()
             ..shader = ui.ImageShader(g, TileMode.repeated, TileMode.repeated, Matrix4.identity().storage));
     }
-    canvas.translate((size.width - s) / 2, (size.height - s) / 2);
-    final whole = Rect.fromCenter(center: Offset(s / 2, s / 2), width: size.width, height: size.height);
+    canvas.translate(-look.left * s, -look.top * s);
+    final whole = Rect.fromLTWH(look.left * s, look.top * s, size.width, size.height);
     final img = sheet;
     if (img != null) {
       canvas.drawImageRect(img, Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()), Rect.fromLTWH(sheetAt.left * s, sheetAt.top * s, sheetAt.width * s, sheetAt.height * s),
@@ -220,8 +275,8 @@ class TidemarksPainter extends CustomPainter {
     for (var k = 0; k < Tidemarks.wet; k++) {
       final d = k < list.length ? list[k] : null;
       f((d?.radius ?? 0) * s);
-      f(d == null ? 0 : d.mark * (whole ? 1 : 1 - d.baked));
-      f(0);
+      f(d == null ? 0 : d.mark);
+      f(d?.drawn ?? 0);
       f(0);
     }
     canvas.drawRect(over ?? Rect.fromLTWH(0, 0, s, s), Paint()
