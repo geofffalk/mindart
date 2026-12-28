@@ -1,30 +1,80 @@
 import 'dart:math' as math;
 
 /// A level of Star Drift or Beastie Drift: a breathing approach, named as
-/// such. Its flight is that breath, from an easy length to a long, deep one
-/// (user, 28 Dec 2026: breathing the pattern is how you win).
+/// such, and how far on in it. Its flight is that breath, growing a little
+/// longer and deeper; the next level begins where this one ends (user, 28 Dec
+/// 2026: breathing the pattern is how you win).
 class BreathLevel {
-  final String id, name, words;
+  final BreathApproach approach;
+
+  /// 1, 2 or 3.
+  final int number;
 
   /// Seconds in, held full, out, held empty: in the first round, and in the
   /// last few.
   final List<double> from, to;
-  final int rounds;
-  const BreathLevel(this.id, this.name, this.words, this.from, this.to, this.rounds);
+  const BreathLevel(this.approach, this.number, this.from, this.to);
+
+  String get id => '${approach.id}_$number';
+  String get name => '${approach.name}, Level $number';
+
+  static double _sum(List<double> v) => v.fold(0, (a, b) => a + b);
+
+  /// About three minutes of it.
+  int get rounds => (180 / ((_sum(from) + 3 * _sum(to)) / 4)).round();
 
   List<double> at(int round) {
-    // (at its longest for the last quarter)
-    final k = math.min(1.0, round / (rounds * 0.75));
+    // (at its longest for the last half)
+    final k = math.min(1.0, round / math.max(1, rounds * 0.5));
     return [for (var i = 0; i < 4; i++) from[i] + (to[i] - from[i]) * k];
   }
+
+  static String _s(double v) => v == v.roundToDouble() ? '${v.round()}' : '$v';
+
+  /// "4, 4, 4, 4 growing to 5, 5, 5, 5" (the holds there are).
+  String get words {
+    String say(List<double> v) => [for (var i = 0; i < 4; i++) if (from[i] > 0) _s(v[i])].join('-');
+    return '${say(from)}, growing to ${say(to)} seconds';
+  }
+
+  BreathLevel? get next => number < approach.levels.length ? approach.levels[number] : null;
 }
 
-/// Easiest first. No hold is longer than 4-7-8's own seven seconds.
-const breathLevels = [
-  BreathLevel('even', 'Even Breathing', 'In 4 and out 4, growing to 6 and 6. Smooth and round', [4, 0, 4, 0], [6, 0, 6, 0], 17),
-  BreathLevel('long', 'Longer Out-breath', 'In 4 and out 6, growing to 5 and 8. For settling', [4, 0, 6, 0], [5, 0, 8, 0], 15),
-  BreathLevel('box', 'Box Breathing', 'In, hold, out, hold: 4 each, growing to 6', [4, 4, 4, 4], [6, 6, 6, 6], 10),
-  BreathLevel('478', '4-7-8', 'In 3, hold 5, out 6, growing to 4, 7 and 8. The deepest', [3, 5, 6, 0], [4, 7, 8, 0], 10),
+class BreathApproach {
+  final String id, name, words;
+  final List<List<double>> _steps;
+  const BreathApproach(this.id, this.name, this.words, this._steps);
+
+  /// Each level from one step to the next.
+  List<BreathLevel> get levels => [for (var i = 0; i + 1 < _steps.length; i++) BreathLevel(this, i + 1, _steps[i], _steps[i + 1])];
+}
+
+/// Easiest first. No hold is ever longer than 4-7-8's own seven seconds.
+const breathApproaches = [
+  BreathApproach('even', 'Even Breathing', 'In and out alike, smooth and round', [
+    [4, 0, 4, 0],
+    [5, 0, 5, 0],
+    [6, 0, 6, 0],
+    [7, 0, 7, 0],
+  ]),
+  BreathApproach('long', 'Longer Out-breath', 'Out for longer than in. For settling', [
+    [4, 0, 6, 0],
+    [4.5, 0, 7, 0],
+    [5, 0, 8, 0],
+    [6, 0, 10, 0],
+  ]),
+  BreathApproach('box', 'Box Breathing', 'In, hold, out, hold, all the same', [
+    [4, 4, 4, 4],
+    [5, 5, 5, 5],
+    [6, 6, 6, 6],
+    [7, 7, 7, 7],
+  ]),
+  BreathApproach('478', '4-7-8', 'In, a long hold, and out slowly. The deepest', [
+    [3, 5, 6, 0],
+    [3.5, 6, 7, 0],
+    [4, 7, 8, 0],
+    [5, 7, 10, 0],
+  ]),
 ];
 
 /// One stretch of a level: up with the breath in (part 0), held at the top

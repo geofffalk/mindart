@@ -42,6 +42,91 @@ class Puff {
   const Puff(this.at, this.height, this.radius, this.since, this.kind, this.feeling);
 }
 
+/// Charge and Glow: a boss, met half-way and at the end. All else stops, and
+/// the breath itself does the work: the breath in gathers light, a hold (if
+/// the level has one, and never needed) keeps it, and a long breath out is
+/// the beam. How long it shines is what counts, never how hard. Each beam
+/// softens the boss a little; after enough of them it is happy, and bursts
+/// into happy little ones.
+class GlowBoss {
+  GlowBoss(this.feeling, this.cast, {required this.beams, required this.inFor, required this.outFor, required this.hold});
+  FeelingKind feeling;
+  final int cast;
+
+  /// Full beams it takes; and the breath that makes a full one (seconds).
+  final int beams;
+  final double inFor, outFor, hold;
+
+  /// It gives way in the end, whatever: nobody is stuck here.
+  static const patience = 12;
+
+  double warmed = 0; // in full beams
+  double charge = 0, beam = 0; // the light held now; the beam's strength now
+  double age = 0, happyFor = 0;
+  int breaths = 0;
+  double _held = 0, _shone = 0, _in = 0, _out = 0, _this = 0;
+  bool? _was;
+
+  // (a little short of full is full enough)
+  bool get happy => warmed >= beams - 0.15;
+  double get softened => (warmed / beams).clamp(0.0, 1.0);
+
+  /// Moves on; true when a full beam has just been given.
+  bool tick(double dt, bool? breathingIn, bool moving) {
+    age += dt;
+    if (happy) {
+      happyFor += dt;
+      beam = math.max(0, beam - dt * 3);
+      return false;
+    }
+    if (breathingIn == null) {
+      beam = 0;
+      return false;
+    }
+    var full = false;
+    if (_was != breathingIn) {
+      if (breathingIn) {
+        full = _was == false && _this >= 0.75;
+        if (_was == false && _this > 0) breaths++;
+        if (breaths >= patience) warmed = beams.toDouble();
+        charge = _held = _in = _this = 0;
+      } else {
+        _held = charge;
+        _shone = _out = 0;
+      }
+      _was = breathingIn;
+    }
+    if (breathingIn) {
+      beam = 0;
+      if (moving) {
+        _in += dt;
+        charge = math.min(1, _in / inFor);
+      }
+    } else if (moving && _held > 0 && _shone < 1) {
+      // (a little to spare, so a full breath is a full beam)
+      _out += dt;
+      final now = math.min(1.0, _out / outFor * 1.06), more = (now - _shone) * _held;
+      _shone = now;
+      _this += more;
+      warmed += more;
+      charge = _held * (1 - _shone);
+      beam = _held;
+    } else {
+      beam = math.max(0, beam - dt * 4);
+    }
+    return full;
+  }
+
+  String get cue {
+    if (happy) return 'It is happy again';
+    if (_was != false) {
+      if (charge < 1) return 'Breathe in: gather light';
+      return hold > 0 ? 'Hold it, if you like' : 'And out: let it shine';
+    }
+    return _shone < 1 ? 'Out, long and easy: let it shine' : 'And in';
+  }
+}
+
 /// Beastie Drift: the shooter. The way through is the level's breath, just as
 /// in Star Drift, with the good feelings along it and the hard ones beside it:
 /// breathing that way alone gets home; the light makes it a good score. A
@@ -54,7 +139,7 @@ class Puff {
 class BeastieDrift extends LevelFlight {
   BeastieDrift({int seed = 1, BreathLevel? level})
       : _rnd = math.Random(seed),
-        super(level ?? breathLevels.first) {
+        super(level ?? breathApproaches.first.levels.first) {
     _grow();
   }
 
@@ -82,6 +167,50 @@ class BeastieDrift extends LevelFlight {
   double _ready = 0, _clock = 0;
   int _leg = 0, _made = 0;
   int turned = 0, takenIn = 0, streak = 0;
+
+  /// The boss, while there is one; and the rounds after which one comes.
+  GlowBoss? boss;
+  int bossesMet = 0;
+  late final List<double> _bossAt = [
+    way.legs.firstWhere((l) => l.round == way.level.rounds ~/ 2).start,
+    way.end,
+  ];
+  static const bossHappy = 2.6;
+
+  @override
+  String get cue => boss?.cue ?? super.cue;
+
+  void _meet() {
+    final sides = way.level.at(way.legAt(time)?.round ?? way.level.rounds - 1);
+    boss = GlowBoss(_hard(), _rnd.nextInt(9),
+        beams: 2 + way.level.number + bossesMet, inFor: sides[0], outFor: sides[2], hold: sides[1]);
+    bossesMet++;
+    bolts.clear();
+  }
+
+  /// With a boss: everything waits but the breath, the light and it.
+  void _bossRound(double dt, bool? breathingIn, double? stroke, List<FlightEvent> events) {
+    final b = boss!, was = b.happy;
+    height += (0.5 - height) * (1 - math.exp(-dt / 0.8));
+    if (b.tick(dt, breathingIn, stroke == null || stroke != 0)) {
+      score += 30;
+      cleanBreaths++;
+      events.add(FlightEvent.cleanBreath);
+    }
+    if (b.happy && !was) {
+      b.feeling = _good();
+      score += 100;
+      warmth = 1;
+      if (shields < 3) shields++;
+      turned++;
+      events.add(FlightEvent.light);
+    }
+    if (b.happyFor > bossHappy) {
+      takenIn += 5;
+      boss = null;
+      _bossAt.removeAt(0);
+    }
+  }
 
   /// How warm the ship glows, 0 to 1: good feelings taken in, fading slowly.
   double warmth = 0;
@@ -115,7 +244,7 @@ class BeastieDrift extends LevelFlight {
       if (l.round == 0 && l.part == 0) continue; // the first breath is clear
       // hard ones beside it: within the light's reach from the way, and
       // where a shallow or a hurried breath would be
-      final big = l.part == (l.round.isEven ? 0 : 2) && l.round % 4 == 3;
+      final big = l.part == (l.round.isEven ? 0 : 2) && l.round % 4 == 2;
       final count = big ? 1 : (l.seconds / 4 * (1.1 + 1.0 * k) + _rnd.nextDouble() * 0.6).floor();
       for (var i = 0; i < count; i++) {
         final radius = big ? 0.19 : 0.1;
@@ -135,6 +264,14 @@ class BeastieDrift extends LevelFlight {
   List<FlightEvent> tick(double dt, bool? breathingIn, {double? stroke}) {
     if (over || dt <= 0) return const [];
     final events = <FlightEvent>[];
+    if (boss != null || (_bossAt.isNotEmpty && time >= _bossAt.first - 0.05)) {
+      if (boss == null) _meet();
+      _clock += dt;
+      _bossRound(dt, breathingIn, stroke, events);
+      puffs.removeWhere((p) => p.since < time - 1.2);
+      if (boss != null) return events;
+      height = math.min(height, 0.5);
+    }
     if (!fly(dt, breathingIn, stroke, events)) return events;
     warmth = math.max(0, warmth - dt / 40);
 

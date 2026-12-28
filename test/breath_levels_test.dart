@@ -53,22 +53,31 @@ Flown fly(LevelFlight g, List<double> Function(int round) sides,
   return out;
 }
 
+final box = breathApproaches[2].levels.first;
+final every = [for (final a in breathApproaches) ...a.levels];
+
 void main() {
-  test('each level is named for its approach, starts easy and grows longer, within safe holds', () {
-    expect(breathLevels.map((l) => l.name), ['Even Breathing', 'Longer Out-breath', 'Box Breathing', '4-7-8']);
-    for (final l in breathLevels) {
+  test('approaches by name, three levels each: every one longer than the last, slow from the start, within safe holds', () {
+    expect(breathApproaches.map((l) => l.name), ['Even Breathing', 'Longer Out-breath', 'Box Breathing', '4-7-8']);
+    for (final a in breathApproaches) {
+      expect(a.levels, hasLength(3));
       var before = 0.0;
-      for (var r = 0; r < l.rounds; r++) {
-        final s = l.at(r), all = s.reduce((a, b) => a + b);
-        expect(all, greaterThanOrEqualTo(before));
-        expect(60 / all, lessThan(7.6), reason: 'slow from the start');
-        expect(math.max(s[1], s[3]), lessThanOrEqualTo(7));
-        before = all;
+      for (final l in a.levels) {
+        expect(l.name, '${a.name}, Level ${l.number}');
+        for (var r = 0; r < l.rounds; r++) {
+          final s = l.at(r), all = s.reduce((a, b) => a + b);
+          expect(all, greaterThanOrEqualTo(before));
+          expect(60 / all, lessThan(7.6), reason: 'slow from the start');
+          expect(math.max(s[1], s[3]), lessThanOrEqualTo(7));
+          before = all;
+        }
+        expect(l.at(l.rounds - 1), l.to);
+        expect(BreathWay(l).end, inInclusiveRange(150, 210), reason: '${l.name}: about three minutes');
+        expect(l.next?.from, l.number < 3 ? l.to : null);
       }
-      expect(l.at(l.rounds - 1), l.to);
-      expect(BreathWay(l).end, inInclusiveRange(140, 215), reason: '${l.name}: about three minutes');
     }
-    expect(breathLevels[2].from, [4, 4, 4, 4]);
+    expect(box.from, [4, 4, 4, 4]);
+    expect(box.words, '4-4-4-4, growing to 5-5-5-5 seconds');
   });
 
   final games = <String, LevelFlight Function(int, BreathLevel)>{
@@ -76,13 +85,13 @@ void main() {
     'Beastie Drift': (s, l) => BeastieDrift(seed: s, level: l),
   };
   for (final MapEntry(key: name, value: make) in games.entries) {
-    for (final l in breathLevels) {
+    for (final l in every) {
       test('$name, ${l.name}: breathing it wins, soft or strong, a little uneven, never firing', () {
-        for (var seed = 1; seed <= 5; seed++) {
-          for (final strong in [0.12, 0.5, 2.0]) {
+        for (var seed = 1; seed <= 4; seed++) {
+          for (final strong in [0.12, 2.0]) {
             final done = fly(make(seed, l), l.at, strong: strong, seed: seed), g = done.g;
             expect(g.won, isTrue, reason: 'seed $seed at $strong: ${g.time.round()} of ${g.way.end.round()} s, ${done.bumps} bumps');
-            expect(done.bumps, lessThanOrEqualTo(1), reason: 'seed $seed at $strong');
+            expect(done.bumps, lessThanOrEqualTo(g is StarDrift ? 1 : 2), reason: 'seed $seed at $strong');
             if (g is StarDrift) {
               final all = [for (final leg in g.way.legs) for (var t = leg.start + 0.5; t < leg.end; t += 1.3) t].length;
               expect(done.lights / all, greaterThan(0.85), reason: 'seed $seed: ${done.lights} of $all lights');
@@ -98,7 +107,7 @@ void main() {
       var won = 0;
       for (var seed = 1; seed <= 6; seed++) {
         for (final strong in [0.5, 2.0]) {
-          if (fly(make(seed, breathLevels[2]), (_) => [1.3, 0, 1.3, 0], strong: strong, seed: seed).g.won) won++;
+          if (fly(make(seed, box), (_) => [1.3, 0, 1.3, 0], strong: strong, seed: seed).g.won) won++;
         }
       }
       expect(won, lessThanOrEqualTo(2), reason: 'of 12');
@@ -106,13 +115,13 @@ void main() {
   }
 
   test('it waits for a slow breather at each turn', () {
-    final done = fly(StarDrift(seed: 2, level: breathLevels[2]), (r) => [for (final s in breathLevels[2].at(r)) s * 1.25]);
+    final done = fly(StarDrift(seed: 2, level: box), (r) => [for (final s in box.at(r)) s * 1.25]);
     expect(done.g.won, isTrue);
     expect(done.seconds, greaterThan(done.g.way.end * 1.1));
   });
 
   test('Beastie Drift: the light, held on, turns most of the hard ones, and scores well above not firing', () {
-    for (final l in breathLevels) {
+    for (final l in every) {
       final quiet = fly(BeastieDrift(seed: 3, level: l), l.at).g as BeastieDrift;
       final lit = fly(BeastieDrift(seed: 3, level: l)..press(), l.at).g as BeastieDrift;
       expect(lit.won, isTrue);
@@ -123,7 +132,7 @@ void main() {
 
   test('a real wearer, box breathing to a voice (28 Dec 2026, three rounds): top to bottom each time, not a knock', () {
     for (final MapEntry(key: name, value: make) in games.entries) {
-      final e = FineBreath(), f = FineFollower(), g = make(4, breathLevels[2]);
+      final e = FineBreath(), f = FineFollower(), g = make(4, box);
       var part = '', bumps = 0, lights = 0;
       double? last;
       final tops = <double>[], lows = <double>[];

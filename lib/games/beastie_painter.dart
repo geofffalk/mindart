@@ -23,9 +23,10 @@ class FeelingSheet {
     }
   }
 
-  static Rect cell(FeelingBeastie b) {
+  static Rect cell(FeelingBeastie b) => at(b.feeling, b.cast);
+  static Rect at(FeelingKind feeling, int cast) {
     final w = image!.width / FeelingKind.values.length, h = image!.height / 9;
-    return Rect.fromLTWH(b.feeling.index * w, b.cast * h, w, h);
+    return Rect.fromLTWH(feeling.index * w, cast * h, w, h);
   }
 }
 
@@ -58,6 +59,9 @@ class BeastiePainter extends CustomPainter {
           Paint()..color = ink.withValues(alpha: (paper ? 0.16 : 0.5) * depth * 1.6));
     }
 
+    if (f.boss case final boss?) {
+      _boss(canvas, size, boss, y(f.height));
+    } else {
     paintWay(canvas, f, x, y, ink);
     for (final b in f.beasties) {
       // (a little leap as it turns)
@@ -124,12 +128,104 @@ class BeastiePainter extends CustomPainter {
       }
     }
 
+    }
+
     if (f.warmth > 0.01) {
       final ship = Offset(w * DriftPainter.shipAt, y(f.height)), g = h * (0.14 + 0.13 * f.warmth);
       const warm = Color(0xFFFFB45A);
       canvas.drawCircle(ship, g, Paint()..shader = ui.Gradient.radial(ship, g, [warm.withValues(alpha: 0.5 * f.warmth), warm.withValues(alpha: 0)]));
     }
     paintShip(canvas, size, f, trail, flash, x, y, paper: paper, shipAt: DriftPainter.shipAt);
+  }
+
+  void _boss(Canvas canvas, Size size, GlowBoss b, double shipY) {
+    final w = size.width, h = size.height, t = b.age;
+    final ship = Offset(w * DriftPainter.shipAt, shipY);
+    final come = 1 - math.pow(1 - (t / 1.4).clamp(0.0, 1.0), 3).toDouble();
+    final gone = (b.happyFor / BeastieDrift.bossHappy).clamp(0.0, 1.0);
+    // smaller and lighter with every beam
+    final r = h * (0.27 - 0.1 * b.softened) * (1 + 0.02 * math.sin(t * 2));
+    final at = Offset(w * (1.15 - 0.42 * come), h * 0.52 + h * 0.02 * math.sin(t * 1.1));
+    const gold = Color(0xFFFFE3A0), white = Color(0xFFFFFBEF);
+
+    // the beam: as wide as the light that was gathered
+    if (b.beam > 0.01 && !b.happy) {
+      final to = Offset(at.dx - r * 0.55, at.dy), from = ship + Offset(h * 0.08, 0);
+      final wide = h * (0.02 + 0.075 * b.beam) * (1 + 0.06 * math.sin(t * 17));
+      for (final (k, a) in const [(2.4, 0.16), (1.3, 0.35), (0.5, 0.95)]) {
+        final p = Path()
+          ..moveTo(from.dx, from.dy - wide * k * 0.35)
+          ..lineTo(to.dx, to.dy - wide * k)
+          ..quadraticBezierTo(to.dx + wide * k, to.dy, to.dx, to.dy + wide * k)
+          ..lineTo(from.dx, from.dy + wide * k * 0.35)
+          ..close();
+        canvas.drawPath(p, Paint()..color = (k < 1 ? white : gold).withValues(alpha: a * math.min(1, b.beam * 1.5)));
+      }
+      canvas.drawCircle(to, wide * 3.4,
+          Paint()..shader = ui.Gradient.radial(to, wide * 3.4, [white.withValues(alpha: 0.7), gold.withValues(alpha: 0)]));
+    }
+    // light gathering in the ship as the breath comes in
+    if (b.charge > 0.01) {
+      final glow = h * (0.08 + 0.17 * b.charge);
+      canvas.drawCircle(ship, glow, Paint()..shader = ui.Gradient.radial(ship, glow, [white.withValues(alpha: 0.75 * b.charge), gold.withValues(alpha: 0)]));
+      canvas.drawArc(Rect.fromCircle(center: ship, radius: h * 0.12), -math.pi / 2, 2 * math.pi * b.charge, false,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = h * 0.009
+            ..strokeCap = StrokeCap.round
+            ..color = gold);
+      if (b.beam < 0.01) {
+        for (var i = 0; i < 14; i++) {
+          final k = (t * 0.7 + i * 0.618) % 1;
+          canvas.drawCircle(ship + Offset.fromDirection(i * 2.399, h * 0.3 * (1 - k)), h * 0.006 * k + 0.5,
+              Paint()..color = gold.withValues(alpha: 0.8 * k * (1 - b.charge * 0.6)));
+        }
+      }
+    }
+
+    if (b.happy) {
+      // it bursts into happy little ones, who come to the ship
+      final sheet = FeelingSheet.image;
+      for (var i = 0; i < 5; i++) {
+        final out = at + Offset.fromDirection(-1.2 + i * 1.25, r * 1.1 * math.min(1, gone * 3));
+        final k = ((gone - 0.45 - i * 0.05) / 0.35).clamp(0.0, 1.0);
+        final here = Offset.lerp(out, ship, k * k)!, tall = r * 0.75 * (1 - 0.6 * k);
+        if (k >= 1) continue;
+        final c = _glow[FeelingKind.values[5 + i % 3]]!;
+        canvas.drawCircle(here, tall * 0.7, Paint()..shader = ui.Gradient.radial(here, tall * 0.7, [c.withValues(alpha: 0.5), c.withValues(alpha: 0)]));
+        if (sheet != null) {
+          canvas.drawImageRect(sheet, FeelingSheet.at(FeelingKind.values[5 + i % 3], (b.cast + i + 1) % 9),
+              Rect.fromCenter(center: here, width: tall * 200 / 260, height: tall), Paint()..filterQuality = FilterQuality.medium);
+        } else {
+          canvas.drawCircle(here, tall * 0.4, Paint()..color = c);
+        }
+      }
+    }
+    final seen = b.happy ? (1 - gone * 2.2).clamp(0.0, 1.0) : 1.0;
+    if (seen > 0) {
+      // (the gloom round it, thinning)
+      final gloom = r * 1.9, c = b.happy ? _glow[b.feeling]! : _dusk;
+      canvas.drawCircle(at, gloom, Paint()..shader = ui.Gradient.radial(at, gloom, [c.withValues(alpha: (b.happy ? 0.6 : 0.55 * (1 - b.softened)) * seen), c.withValues(alpha: 0)]));
+      final sheet = FeelingSheet.image;
+      if (sheet != null) {
+        final tall = r * 2.7, place = Rect.fromCenter(center: at, width: tall * 200 / 260, height: tall);
+        canvas.drawImageRect(sheet, FeelingSheet.at(b.feeling, b.cast), place,
+            Paint()
+              ..filterQuality = FilterQuality.medium
+              ..color = Colors.white.withValues(alpha: seen)
+              ..colorFilter = ColorFilter.mode(gold.withValues(alpha: b.happy ? 0 : 0.35 * b.softened), BlendMode.srcATop));
+      } else {
+        canvas.drawCircle(at, r, Paint()..color = c.withValues(alpha: seen));
+      }
+      // how much light it still needs
+      if (!b.happy) {
+        for (var i = 0; i < b.beams; i++) {
+          final p = at + Offset((i - (b.beams - 1) / 2) * h * 0.055, -r * 1.55), k = (b.warmed - i).clamp(0.0, 1.0);
+          canvas.drawCircle(p, h * 0.017, Paint()..color = (paper ? const Color(0xFF243B58) : Colors.white).withValues(alpha: 0.25));
+          canvas.drawCircle(p, h * 0.017 * k, Paint()..color = gold);
+        }
+      }
+    }
   }
 
   @override

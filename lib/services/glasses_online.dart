@@ -149,7 +149,7 @@ class KitGlasses extends Glasses {
     if (c < 0) return _fine.reset(); // the nose piece is out
     final turned = _fine.add(ms / 1000, c / 100);
     final now = AirNow(_fine.flow, _fine.way,
-        turned: turned, clear: _fine.clear, going: _fine.going, usualIn: _fine.usualIn, usualOut: _fine.usualOut);
+        turned: turned, clear: _fine.clear, going: _fine.going, rate: _fine.rate, usualIn: _fine.usualIn, usualOut: _fine.usualOut);
     for (final f in _followers) {
       if (f is FineFollower) f.air(now);
     }

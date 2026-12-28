@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config/theme.dart';
+import '../games/breeze_screen.dart';
 import '../games/diver_screen.dart';
 import '../glasses/glasses.dart';
 import '../screens/meditation_player_screen.dart';
@@ -95,6 +96,11 @@ class BreatheTab extends StatelessWidget {
             heading('Breath games', 'Steered by breathing, with your best scores'),
             gap(const CaveCard(drift: true)),
             gap(const CaveCard(beasties: true)),
+            gap(WideCard(
+                icon: Icons.air,
+                title: 'Barely a Breeze',
+                words: 'Breathe so softly that a feather hardly stirs',
+                onTap: () => openBreathing(context, holds: false, page: const BreezeScreen()))),
             gap(WideCard(
                 icon: Icons.scuba_diving,
                 title: 'Treasure Dive',

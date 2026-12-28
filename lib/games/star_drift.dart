@@ -79,7 +79,7 @@ abstract class LevelFlight extends BreathFlight {
 class StarDrift extends LevelFlight {
   StarDrift({int seed = 1, BreathLevel? level})
       : _rnd = math.Random(seed),
-        super(level ?? breathLevels.first) {
+        super(level ?? breathApproaches.first.levels.first) {
     _grow();
   }
 

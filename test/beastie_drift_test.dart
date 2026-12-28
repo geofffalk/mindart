@@ -85,7 +85,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const MaterialApp(home: CaveScreen(beasties: true)));
     await tester.pump(const Duration(milliseconds: 200));
-    await tester.tap(find.byKey(const ValueKey('level-box')));
+    await tester.tap(find.byKey(const ValueKey('fly-box')));
     await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.byKey(const ValueKey('beastie-fire')));
     await tester.pump(const Duration(milliseconds: 400));
@@ -96,5 +96,58 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const ValueKey('beastie-fire')), findsNothing, reason: 'paused');
     await tester.pumpWidget(const SizedBox());
+  });
+
+  group('Charge and Glow', () {
+    GlowBoss boss() => GlowBoss(FeelingKind.cross, 0, beams: 3, inFor: 4, outFor: 6, hold: 0);
+    int go(GlowBoss b, double a, double c, {double hold = 0, int most = 40}) {
+      var n = 0;
+      while (!b.happy && n < most) {
+        for (var t = 0.0; t < a; t += f) {
+          b.tick(f, true, true);
+        }
+        for (var t = 0.0; t < hold; t += f) {
+          b.tick(f, true, false);
+        }
+        for (var t = 0.0; t < c; t += f) {
+          b.tick(f, false, true);
+        }
+        n++;
+      }
+      return n;
+    }
+
+    test('a full breath in and a long one out is a full beam: three beams, three breaths', () {
+      expect(go(boss(), 4, 6), 3);
+      expect(go(boss(), 4, 9), 3, reason: 'longer still is no worse');
+    });
+    test('a hold is never needed, and loses nothing', () {
+      expect(go(boss(), 4, 6, hold: 5), 3);
+    });
+    test('quick breaths hardly light it; but nobody is ever stuck', () {
+      final b = boss();
+      go(b, 1, 1, most: 5);
+      expect(b.warmed, lessThan(0.4));
+      expect(go(boss(), 1, 1), lessThanOrEqualTo(GlowBoss.patience + 1));
+    });
+    test('one comes half-way and one at the end, the second harder; each leaves the flight as it was', () {
+      final g = BeastieDrift(seed: 2);
+      final met = <GlowBoss>[], at = <double>[];
+      for (var i = 0; i < 60 * 600 && !g.over; i++) {
+        final leg = g.way.legAt(g.time);
+        g.height = g.boss == null ? g.wayAt(g.time) : g.height;
+        final t = i / 60, into = t % 8;
+        g.tick(f, g.boss != null ? into < 4 : (g.way.waiting ? (leg == null || leg.part >= 2) : (leg == null ? false : leg.part < 2)), stroke: g.boss != null ? 1 : 0);
+        if (g.boss case final b? when met.isEmpty || !identical(met.last, b)) {
+          met.add(b);
+          at.add(g.time);
+        }
+      }
+      expect(g.won, isTrue);
+      expect(met, hasLength(2));
+      expect(met.map((b) => b.happy), everyElement(isTrue));
+      expect(met.last.beams, met.first.beams + 1);
+      expect(at.first / g.way.end, inInclusiveRange(0.35, 0.6));
+    });
   });
 }

@@ -19,6 +19,7 @@ import 'package:mindart_flutter/breathe/heart_exercises.dart';
 import 'package:mindart_flutter/breathe/heart_screen.dart';
 import 'package:mindart_flutter/breathe/tidemarks.dart';
 import 'package:mindart_flutter/breathe/tidemarks_screen.dart';
+import 'package:mindart_flutter/games/breeze_screen.dart';
 import 'package:mindart_flutter/glasses/breath_follower.dart';
 
 /// Breathes: [halves] are seconds in-and-held, out-and-held, in turn.
@@ -327,6 +328,7 @@ void main() {
     ('Breath Fractal', const FlameScreen()),
     ('Tidemarks', const TidemarksScreen()),
     ('Fine control', const FineControlScreen()),
+    ('Barely a Breeze', const BreezeScreen()),
     ('Heart Art', const HeartScreen()),
     ('Breathing by Heart', const ByHeartScreen()),
     ('Feeling the Beat', const FeelBeatScreen()),

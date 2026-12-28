@@ -19,10 +19,14 @@ class AirNow {
   /// long one [flow] can no longer tell).
   final bool going;
 
+  /// How fast the bead warms or cools (degrees a second): how soft a breath
+  /// is, beside the wearer's own others.
+  final double rate;
+
   /// How much [flow] x seconds a usual breath in, and out, comes to.
   final double usualIn, usualOut;
   const AirNow(this.flow, this.way,
-      {this.turned = false, this.clear = true, this.going = true, this.usualIn = 1.4, this.usualOut = 1.6});
+      {this.turned = false, this.clear = true, this.going = true, this.rate = 0, this.usualIn = 1.4, this.usualOut = 1.6});
 }
 
 /// Fine control, for games and drawing: things move when the air moves, as
@@ -87,6 +91,9 @@ class FineFollower extends BreathFollower {
   double? get pace => fine ? _flow.abs() * gain / _mean : null;
 
   bool get moving => !fine || _flow.abs() > 0.05;
+
+  /// How softly the air moves, for comparing one breath with another.
+  double get rate => fine && _at - _airAt < 0.25 ? _air!.rate.abs() : 0;
 
   /// The breath under way isn't over, in or out, however faint.
   bool get going => fine && _at - _airAt < 0.4 && _air!.going;

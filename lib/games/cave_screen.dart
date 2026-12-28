@@ -51,6 +51,7 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
   bool _told = true;
   bool _paused = false;
   bool _varied = false;
+  int _level = 1;
   int? _place;
   double _flash = 0;
   double _lost = 0;
@@ -72,7 +73,7 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
   }
 
   Future<void> _load() async {
-    for (final id in [for (final l in breathLevels) ...['drift_${l.id}', 'beasties_${l.id}'], for (final c in caveCourses) ...[CaveFlight.idOf(c, false), CaveFlight.idOf(c, true)]]) {
+    for (final id in [for (final a in breathApproaches) for (final l in a.levels) '${widget.beasties ? 'beasties' : 'drift'}_${l.id}', for (final c in caveCourses) ...[CaveFlight.idOf(c, false), CaveFlight.idOf(c, true)]]) {
       _best[id] = await HighScores.of(id);
     }
     if (mounted) setState(() {});
@@ -115,7 +116,7 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
           case FlightEvent.shot:
         }
       }
-      _trail.add(Offset(f.time, f.height));
+      if (f is! BeastieDrift || f.boss == null) _trail.add(Offset(f.time, f.height));
       _trail.removeWhere((p) => p.dx < f.time - 4);
     }
     _flash = math.max(0, _flash - dt * 1.6);
@@ -182,28 +183,29 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
             Row(children: [
               _close(() => Navigator.of(context).pop()),
               const SizedBox(width: 6),
-              Text(_name, style: _style(24, weight: FontWeight.w700)),
+              Flexible(flex: 2, child: Text(_name, maxLines: 1, softWrap: false, overflow: TextOverflow.fade, style: _style(24, weight: FontWeight.w700))),
               const SizedBox(width: 16),
               Expanded(
-                child: Text(_varied && !_open ? 'No two breaths alike, with holds' : 'Breathe in to rise, out to sink',
+                child: Text(_open ? '' : (_varied ? 'No two breaths alike, with holds' : 'Breathe in to rise, out to sink'),
                     style: _style(15, fade: 0.75), overflow: TextOverflow.ellipsis),
               ),
-              if (!_open && _told)
-                for (final (v, name) in const [(false, 'Steady'), (true, 'Varied')])
-                  Padding(
-                    padding: const EdgeInsets.only(left: 8),
-                    child: ChoiceChip(
-                      key: ValueKey('cave-$name'),
-                      label: Text(name),
-                      selected: _varied == v,
-                      onSelected: (_) => setState(() => _varied = v),
-                      labelStyle: TextStyle(color: _varied == v ? (Look.paper ? Colors.white : const Color(0xFF06202B)) : _ink),
-                      selectedColor: AppTheme.primary,
-                      backgroundColor: _ink.withValues(alpha: 0.08),
-                      side: BorderSide.none,
-                      showCheckmark: false,
-                    ),
+              if (_told)
+                Flexible(
+                  flex: 3,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Row(children: [
+                      if (_open)
+                        for (var n = 1; n <= 3; n++) ...[const SizedBox(width: 8), _chip('level-$n', 'Level $n', _level == n, () => _level = n)]
+                      else
+                        for (final (v, name) in const [(false, 'Steady'), (true, 'Varied')]) ...[
+                          const SizedBox(width: 8),
+                          _chip('cave-$name', name, _varied == v, () => _varied = v),
+                        ],
+                    ]),
                   ),
+                ),
             ]),
             const SizedBox(height: 6),
             if (!_told)
@@ -221,6 +223,18 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
         );
       });
 
+  Widget _chip(String key, String name, bool chosen, VoidCallback choose) => ChoiceChip(
+        key: ValueKey(key),
+        label: Text(name),
+        selected: chosen,
+        onSelected: (_) => setState(choose),
+        labelStyle: TextStyle(color: chosen ? (Look.paper ? Colors.white : const Color(0xFF06202B)) : _ink),
+        selectedColor: AppTheme.primary,
+        backgroundColor: _ink.withValues(alpha: 0.08),
+        side: BorderSide.none,
+        showCheckmark: false,
+      );
+
   Widget _driftStart() => Column(children: [
         Text(
           widget.beasties
@@ -233,11 +247,11 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
         const SizedBox(height: 8),
         Expanded(
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            for (final (i, l) in breathLevels.indexed) ...[
+            for (final (i, l) in [for (final a in breathApproaches) a.levels[_level - 1]].indexed) ...[
               if (i > 0) const SizedBox(width: 12),
               Expanded(
-                child: _tile('level-${l.id}', l.name, l.words, _best['${widget.beasties ? 'beasties' : 'drift'}_${l.id}'],
-                    BreathPattern(l.id, l.name, l.words, l.from[0], l.from[1], l.from[2], l.from[3]), () => _fly(null, l)),
+                child: _tile('fly-${l.approach.id}', l.approach.name, '${l.approach.words}. ${l.words}', _best['${widget.beasties ? 'beasties' : 'drift'}_${l.id}'],
+                    BreathPattern(l.id, l.name, '', l.from[0], l.from[1], l.from[2], l.from[3]), () => _fly(null, l)),
               ),
             ],
           ]),
@@ -342,7 +356,7 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
           Text('${f.score}', key: const ValueKey('cave-score'), style: _style(24, weight: FontWeight.w700)),
         ]),
       ),
-      if (f is BeastieDrift && !f.over && !_paused)
+      if (f is BeastieDrift && f.boss == null && !f.over && !_paused)
         Positioned(
           right: 28,
           bottom: 20,
@@ -385,6 +399,7 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
             padding: const EdgeInsets.fromLTRB(28, 18, 28, 18),
             decoration: BoxDecoration(color: AppTheme.surface.withValues(alpha: 0.94), borderRadius: BorderRadius.circular(24)),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
+              if (f is LevelFlight) Text(f.way.level.name, style: _style(15, fade: 0.75)),
               if (f.won) Text('You made it all the way home', style: _style(20, weight: FontWeight.w700)),
               Text(_place == 0 ? 'Your best flight yet' : (_place != null ? 'One of your best five' : 'Home again'),
                   style: _style(18, fade: 0.85)),
@@ -398,6 +413,18 @@ Text(
               Row(mainAxisSize: MainAxisSize.min, children: [
                 TextButton(onPressed: () => setState(() => _flight = null), child: Text(drift ? 'Levels' : 'Courses', style: _style(15))),
                 const SizedBox(width: 10),
+                if (f is LevelFlight && f.won && f.way.level.next != null) ...[
+                  FilledButton(
+                      key: const ValueKey('next-level'),
+                      style: FilledButton.styleFrom(
+                          backgroundColor: AppTheme.primary, foregroundColor: Look.paper ? Colors.white : const Color(0xFF06202B)),
+                      onPressed: () {
+                        _level = f.way.level.next!.number;
+                        _fly(null, f.way.level.next);
+                      },
+                      child: Text('Level ${f.way.level.next!.number}')),
+                  const SizedBox(width: 10),
+                ],
                 FilledButton(
                     key: const ValueKey('cave-again'),
                     style: FilledButton.styleFrom(backgroundColor: AppTheme.primary, foregroundColor: Look.paper ? Colors.white : const Color(0xFF06202B)),
