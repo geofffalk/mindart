@@ -118,11 +118,11 @@ class BeastieDrift extends BreathFlight {
   }
 
   @override
-  List<FlightEvent> tick(double dt, bool? breathingIn, {double? climb}) {
+  List<FlightEvent> tick(double dt, bool? breathingIn, {double? stroke}) {
     if (over || dt <= 0) return const [];
     final events = <FlightEvent>[];
     time += dt;
-    if (breathingIn != null) steer(dt, breathingIn, 1 / StarDrift.riseFor, 1 / StarDrift.sinkFor, climb);
+    if (breathingIn != null) steer(dt, breathingIn, 1 / StarDrift.riseFor(time), 1 / StarDrift.sinkFor(time), stroke);
     if (breathingIn == true && _wasInNow == false) cleanBreaths++;
     _wasInNow = breathingIn ?? _wasInNow;
     warmth = math.max(0, warmth - dt / 40);

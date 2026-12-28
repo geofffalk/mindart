@@ -99,7 +99,7 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
         if (mounted) setState(() {});
         return;
       }
-      for (final ev in f.tick(dt, _breath.breathingIn, climb: _breath.climb)) {
+      for (final ev in f.tick(dt, _breath.breathingIn, stroke: _breath.stroke)) {
         switch (ev) {
           case FlightEvent.bump:
             _flash = 1;
@@ -231,8 +231,8 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
               widget.beasties
                   ? 'Breathe in to rise, out to sink. Hold the button to send light at the cross, sad and worried ones: '
                       'it turns them happy. Fly into the happy ones to pick them up. Six of them mend a shield.'
-                  : 'Open space, and a few rocks to drift round. Breathe as you like. More come, and larger ones, as you go; '
-              'pause at the top or the bottom to stay clear of a belt.',
+                  : 'Long, deep, easy breaths fly best. In to rise, out to sink: one slow breath takes you all the way, and '
+              'the lights lie along it. Each long breath earns extra. Pause whenever you like, and mind the rocks.',
               textAlign: TextAlign.center,
               style: _style(16, fade: 0.85).copyWith(height: 1.4),
             ),
@@ -397,7 +397,7 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
 Text(
                   f is BeastieDrift
                       ? '${f.turned} turned happy, ${f.takenIn} picked up'
-                      : '${f.cleanBreaths}${drift ? '' : ' clean'} ${f.cleanBreaths == 1 ? 'breath' : 'breaths'}',
+                      : '${f.cleanBreaths} ${drift ? 'long' : 'clean'} ${f.cleanBreaths == 1 ? 'breath' : 'breaths'}',
                   style: _style(15, fade: 0.75)),
               const SizedBox(height: 14),
               Row(mainAxisSize: MainAxisSize.min, children: [

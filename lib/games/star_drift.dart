@@ -32,8 +32,11 @@ class StarDrift extends BreathFlight {
   @override
   String get id => 'drift';
 
-  /// From floor to roof and back: about an ordinary breath.
-  static const riseFor = 3.0, sinkFor = 3.6;
+  /// Seconds from floor to roof, and back: a slow, easy breath from the
+  /// start, and slower as it goes on (user, 28 Dec 2026: an ordinary breath's
+  /// length was far too quick to breathe slowly by).
+  static double riseFor(double t) => 4.2 + 1.3 * hard(t);
+  static double sinkFor(double t) => 5.0 + 1.5 * hard(t);
 
   /// Seconds across the space the rules measure a rock's radius in: one
   /// height is this many seconds long, so a rock is round on the screen.
@@ -75,7 +78,7 @@ class StarDrift extends BreathFlight {
         continue;
       }
       final far = up ? 1 - 0.2 * _rnd.nextDouble() : 0.2 * _rnd.nextDouble();
-      final usual = (far - h).abs() * (up ? riseFor : sinkFor);
+      final usual = (far - h).abs() * (up ? riseFor(t) : sinkFor(t));
       _way.add((t + usual * (1.05 + 0.5 * _rnd.nextDouble()), far));
     }
     while (_nextRock < time + ahead) {
@@ -130,13 +133,24 @@ class StarDrift extends BreathFlight {
   double _clean = 0;
 
   @override
-  List<FlightEvent> tick(double dt, bool? breathingIn, {double? climb}) {
+  List<FlightEvent> tick(double dt, bool? breathingIn, {double? stroke}) {
     if (over || dt <= 0) return const [];
     final events = <FlightEvent>[];
     time += dt;
     final was = _wasInNow;
-    if (breathingIn != null) steer(dt, breathingIn, 1 / riseFor, 1 / sinkFor, climb);
-    if (breathingIn == true && was == false) cleanBreaths++; // (every breath flown)
+    if (breathingIn != null) steer(dt, breathingIn, 1 / riseFor(time), 1 / sinkFor(time), stroke);
+    // a long, full breath, in or out, is what this game is for: a sweep of
+    // most of the height earns more than any light or rock
+    if (breathingIn != null) {
+      if (was != null && was != breathingIn) {
+        if ((height - _from).abs() >= longSweep) {
+          cleanBreaths++;
+          score += 25;
+          events.add(FlightEvent.cleanBreath);
+        }
+        _from = height;
+      }
+    }
     _wasInNow = breathingIn ?? _wasInNow;
     takeLights(events);
     for (final r in rocks) {
@@ -157,7 +171,6 @@ class StarDrift extends BreathFlight {
       }
       r.passed = true;
       score += 5 + (100 * r.radius).round();
-      events.add(FlightEvent.cleanBreath);
     }
     // three quarters of a minute untouched mends a shield
     _clean += dt;
@@ -170,4 +183,8 @@ class StarDrift extends BreathFlight {
   }
 
   bool? _wasInNow;
+  double _from = 0;
+
+  /// This share of the height in one breath, in or out, is a long one.
+  static const longSweep = 0.7;
 }

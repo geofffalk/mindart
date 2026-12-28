@@ -73,11 +73,25 @@ class FineFollower extends BreathFollower {
   /// adds up to 1. What lifts a ship or draws a line.
   double? get climb => fine ? _flow * gain / math.max(0.2, _size) : null;
 
+  /// The breath as steering, in (+) or out (-): about 1 all through the
+  /// wearer's own breathing just now, slow or quick, more in a stronger moment
+  /// and less in a gentle one; 0 when the air stops. A thing moved by this
+  /// goes far on a LONG breath, not a big one (which [climb] measures), so it
+  /// is what the games use: they are for slow breathing.
+  double? get stroke {
+    if (!fine) return null;
+    if (_flow == 0 && !going) return 0;
+    return _way * (0.35 + 0.65 * _flow.abs() / _mean).clamp(0.35, 1.6) * gain;
+  }
+
   /// How fast this moment is beside the wearer's usual breathing (1): for
   /// what used to grow by the clock.
   double? get pace => fine ? _flow.abs() * gain / _mean : null;
 
   bool get moving => !fine || _flow.abs() > 0.05;
+
+  /// The breath under way isn't over, in or out, however faint.
+  bool get going => fine && _at - _airAt < 0.4 && _air!.going;
 
   /// Air is still leaving, to the very end of a long breath out. (Without fine
   /// control a pause can't be told from one: only the breath in ends it.)

@@ -90,7 +90,7 @@ void main() {
           air.air(AirNow(v, way, usualIn: 1.65, usualOut: 2.16));
         }
         air.tick(f);
-        g.tick(f, air.breathingIn, climb: air.climb);
+        g.tick(f, air.breathingIn, stroke: air.stroke);
       }
       expect(g.time, greaterThan(60), reason: 'seed $seed');
       expect(g.takenIn, greaterThan(5), reason: 'seed $seed');
