@@ -23,6 +23,20 @@ class FeelingSheet {
     }
   }
 
+  /// The bosses, large, body and faces apart (gen_boss_beasties.py): each read
+  /// when it is met.
+  static final Map<int, ui.Image> bosses = {};
+  static final Set<int> _asked = {};
+  static Future<void> loadBoss(int cast) async {
+    if (!_asked.add(cast)) return;
+    try {
+      final data = await rootBundle.load('assets/innerlands/beasties/boss_$cast.png');
+      bosses[cast] = (await (await ui.instantiateImageCodec(data.buffer.asUint8List())).getNextFrame()).image;
+    } catch (_) {
+      // (as above: a plain round one)
+    }
+  }
+
   static Rect cell(FeelingBeastie b) => at(b.feeling, b.cast);
   static Rect at(FeelingKind feeling, int cast) {
     final w = image!.width / FeelingKind.values.length, h = image!.height / 9;
@@ -132,22 +146,33 @@ class BeastiePainter extends CustomPainter {
       const warm = Color(0xFFFFB45A);
       canvas.drawCircle(ship, g, Paint()..shader = ui.Gradient.radial(ship, g, [warm.withValues(alpha: 0.5 * f.warmth), warm.withValues(alpha: 0)]));
     }
-    paintShip(canvas, size, f, const [], flash, x, y, paper: paper, shipAt: DriftPainter.shipAt);
+    // (with a boss it fills with the light of the breath in, and swells)
+    paintShip(canvas, size, f, const [], flash, x, y, paper: paper, shipAt: DriftPainter.shipAt, full: f.boss?.charge ?? 0);
+  }
+
+  /// A star's colours as it comes back to life: ash, ember, orange, gold,
+  /// white gold.
+  static const _star = [Color(0xFF50505C), Color(0xFF8C4A44), Color(0xFFF0864A), Color(0xFFFFC64A), Color(0xFFFFE08A)];
+  static Color starColour(double life) {
+    final at = (life.clamp(0.0, 1.0)) * (_star.length - 1), i = math.min(at.floor(), _star.length - 2);
+    return Color.lerp(_star[i], _star[i + 1], at - i)!;
   }
 
   void _boss(Canvas canvas, Size size, GlowBoss b, double shipY, double bossY) {
-    final w = size.width, h = size.height, t = b.age;
+    final w = size.width, h = size.height, t = b.age, life = b.life;
     final ship = Offset(w * DriftPainter.shipAt, shipY);
     final come = 1 - math.pow(1 - (t / 1.4).clamp(0.0, 1.0), 3).toDouble();
     final gone = (b.happyFor / BeastieDrift.bossHappy).clamp(0.0, 1.0);
-    // smaller and lighter with every beam
-    final r = h * (0.27 - 0.1 * b.softened) * (1 + 0.02 * math.sin(t * 2));
+    // small and shrunken at first; larger with every beam, with a swell as each
+    // one takes; and it breathes, more the more alive it is
+    final swell = 1 + 0.16 * math.sin(math.pi * (b.sinceBeam / 0.7).clamp(0.0, 1.0));
+    final r = h * (0.075 + 0.2 * life) * swell * (1 + (0.008 + 0.022 * life) * math.sin(t * (1.2 + 1.6 * life)));
     final at = Offset(w * (1.15 - 0.42 * come), bossY + h * 0.02 * math.sin(t * 1.1));
     const gold = Color(0xFFFFE3A0), white = Color(0xFFFFFBEF);
 
     // the beam: as wide as the light that was gathered
     if (b.beam > 0.01 && !b.happy) {
-      final to = Offset(at.dx - r * 0.55, at.dy), from = ship + Offset(h * 0.08, 0);
+      final to = Offset(at.dx - r * 0.55, at.dy), from = ship + Offset(h * (0.08 + 0.05 * b.charge), 0);
       final wide = h * (0.02 + 0.075 * b.beam) * (1 + 0.06 * math.sin(t * 17));
       for (final (k, a) in const [(2.4, 0.16), (1.3, 0.35), (0.5, 0.95)]) {
         final p = Path()
@@ -161,22 +186,12 @@ class BeastiePainter extends CustomPainter {
       canvas.drawCircle(to, wide * 3.4,
           Paint()..shader = ui.Gradient.radial(to, wide * 3.4, [white.withValues(alpha: 0.7), gold.withValues(alpha: 0)]));
     }
-    // light gathering in the ship as the breath comes in
-    if (b.charge > 0.01) {
-      final glow = h * (0.08 + 0.17 * b.charge);
-      canvas.drawCircle(ship, glow, Paint()..shader = ui.Gradient.radial(ship, glow, [white.withValues(alpha: 0.75 * b.charge), gold.withValues(alpha: 0)]));
-      canvas.drawArc(Rect.fromCircle(center: ship, radius: h * 0.12), -math.pi / 2, 2 * math.pi * b.charge, false,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = h * 0.009
-            ..strokeCap = StrokeCap.round
-            ..color = gold);
-      if (b.beam < 0.01) {
-        for (var i = 0; i < 14; i++) {
-          final k = (t * 0.7 + i * 0.618) % 1;
-          canvas.drawCircle(ship + Offset.fromDirection(i * 2.399, h * 0.3 * (1 - k)), h * 0.006 * k + 0.5,
-              Paint()..color = gold.withValues(alpha: 0.8 * k * (1 - b.charge * 0.6)));
-        }
+    // light gathering to the ship as the breath comes in
+    if (b.charge > 0.01 && b.beam < 0.01) {
+      for (var i = 0; i < 18; i++) {
+        final k = (t * 0.7 + i * 0.618) % 1;
+        canvas.drawCircle(ship + Offset.fromDirection(i * 2.399, h * (0.34 + 0.08 * b.charge) * (1 - k)), h * 0.007 * k + 0.5,
+            Paint()..color = gold.withValues(alpha: 0.85 * k * (1 - b.charge * 0.4)));
       }
     }
 
@@ -198,21 +213,52 @@ class BeastiePainter extends CustomPainter {
         }
       }
     }
-    final seen = b.happy ? (1 - gone * 2.2).clamp(0.0, 1.0) : 1.0;
+    final seen = b.happy ? (1 - math.max(0, gone - 0.3) * 2.2).clamp(0.0, 1.0) : 1.0;
     if (seen > 0) {
-      // (the gloom round it, thinning)
-      final gloom = r * 1.9, c = b.happy ? _glow[b.feeling]! : _dusk;
-      canvas.drawCircle(at, gloom, Paint()..shader = ui.Gradient.radial(at, gloom, [c.withValues(alpha: (b.happy ? 0.6 : 0.55 * (1 - b.softened)) * seen), c.withValues(alpha: 0)]));
-      final sheet = FeelingSheet.image;
-      if (sheet != null) {
-        final tall = r * 2.7, place = Rect.fromCenter(center: at, width: tall * 200 / 260, height: tall);
-        canvas.drawImageRect(sheet, FeelingSheet.at(b.feeling, b.cast), place,
+      final c = starColour(life);
+      // its light: next to none at first (a cold gloom), then more and further
+      if (life < 0.35) {
+        final gloom = r * 2.2;
+        canvas.drawCircle(at, gloom, Paint()..shader = ui.Gradient.radial(at, gloom, [_dusk.withValues(alpha: 0.4 * (1 - life / 0.35) * seen), _dusk.withValues(alpha: 0)]));
+      }
+      for (final (reach, a) in [(1.5 + 0.5 * life, 0.75), (2.1 + 1.6 * life, 0.4), (3.0 + 3.0 * life, 0.2)]) {
+        final far = r * reach;
+        canvas.drawCircle(at, far, Paint()
+          ..blendMode = paper ? BlendMode.srcOver : BlendMode.plus
+          ..shader = ui.Gradient.radial(at, far, [c.withValues(alpha: a * life * seen), c.withValues(alpha: 0)]));
+      }
+      // and rays, once it is well alive
+      final rays = ((life - 0.45) / 0.55).clamp(0.0, 1.0);
+      if (rays > 0) {
+        for (var i = 0; i < 12; i++) {
+          final way = i * math.pi / 6 + t * 0.12, long = r * (1.9 + 1.3 * rays * (0.7 + 0.3 * math.sin(t * 1.7 + i * 2.1)));
+          final side = Offset.fromDirection(way + math.pi / 2, r * 0.16);
+          canvas.drawPath(
+              Path()..addPolygon([at + side, at + Offset.fromDirection(way, long), at - side], true),
+              Paint()..shader = ui.Gradient.radial(at, long, [c.withValues(alpha: 0.5 * rays * seen), c.withValues(alpha: 0)], const [0.3, 1]));
+        }
+      }
+      final art = FeelingSheet.bosses[b.cast];
+      if (art == null) {
+        FeelingSheet.loadBoss(b.cast);
+        canvas.drawCircle(at, r, Paint()..color = c.withValues(alpha: seen));
+      } else {
+        final cw = art.width / 6, ch = art.height.toDouble(), tall = r * 2.7;
+        final place = Rect.fromCenter(center: at, width: tall * 200 / 260, height: tall);
+        void cell(int i, {Color? tint, double alpha = 1}) => canvas.drawImageRect(
+            art,
+            Rect.fromLTWH(cw * i, 0, cw, ch),
+            place,
             Paint()
               ..filterQuality = FilterQuality.medium
-              ..color = Colors.white.withValues(alpha: seen)
-              ..colorFilter = ColorFilter.mode(gold.withValues(alpha: b.happy ? 0 : 0.35 * b.softened), BlendMode.srcATop));
-      } else {
-        canvas.drawCircle(at, r, Paint()..color = c.withValues(alpha: seen));
+              ..color = Colors.white.withValues(alpha: alpha * seen)
+              ..colorFilter = tint == null ? null : ColorFilter.mode(tint, BlendMode.srcIn));
+        cell(0, tint: c);
+        // the face melting into the next, never none
+        final mood = b.mood, face = math.min(mood.floor(), 3), next = math.min(face + 1, 3), k = mood - face;
+        int at0(int m) => m == 0 ? (b.feeling == FeelingKind.scared ? 2 : 1) : m + 2;
+        cell(at0(face), alpha: k > 0.5 ? 2 * (1 - k) : 1);
+        if (k > 0) cell(at0(next), alpha: k < 0.5 ? 2 * k : 1);
       }
       // how much light it still needs
       if (!b.happy) {

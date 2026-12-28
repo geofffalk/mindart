@@ -343,7 +343,8 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
           Text('${f.score}', key: const ValueKey('cave-score'), style: _style(24, weight: FontWeight.w700)),
         ]),
       ),
-      if (f is BeastieDrift && !f.over && !_paused)
+      // (gone while there's a boss: only the breath is needed then)
+      if (f is BeastieDrift && f.boss == null && !f.over && !_paused)
         Positioned(
           right: 28,
           bottom: 20,

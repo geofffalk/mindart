@@ -45,9 +45,12 @@ class Puff {
 /// Charge and Glow: a boss, met half-way and at the end. It drifts along
 /// with the ship and the flight goes on; the breath itself does the work: the
 /// breath in gathers light, a hold keeps it, and a long breath out is the
-/// beam. How long it shines is what counts, never how hard. Each beam softens
-/// the boss a little; after enough of them it is happy, and bursts into happy
-/// little ones.
+/// beam. How long it shines is what counts, never how hard.
+///
+/// It comes as a dead star, small, shrunken and ashen, and every beam brings it
+/// further back to life: larger, warmer, brighter, its face from sad or scared
+/// to neutral to happy to excited (user, 28 Dec 2026). Then it bursts into
+/// happy little ones.
 class GlowBoss {
   GlowBoss(this.feeling, this.cast, {required this.beams, required this.inFor, required this.outFor, required this.hold});
   FeelingKind feeling;
@@ -70,6 +73,19 @@ class GlowBoss {
   double _held = 0, _shone = 0, _in = 0, _out = 0, _this = 0;
   bool? _was;
 
+  /// How far back to life it is shown, 0 to 1: following [softened] smoothly.
+  double life = 0;
+
+  /// Seconds since a full beam reached it: it swells a moment, past its size.
+  double sinceBeam = 9;
+
+  /// Its face: 0 sad or scared, 1 neutral, 2 happy, 3 excited, melting from
+  /// one to the next.
+  double get mood {
+    double step(double at) => ((life - at) / 0.08 + 0.5).clamp(0.0, 1.0);
+    return step(0.3) + step(0.58) + step(0.86);
+  }
+
   // (a little short of full is full enough)
   bool get happy => warmed >= beams - 0.15;
   double get softened => (warmed / beams).clamp(0.0, 1.0);
@@ -77,6 +93,8 @@ class GlowBoss {
   /// Moves on; true when a full beam has just been given.
   bool tick(double dt, bool? breathingIn, bool moving) {
     age += dt;
+    sinceBeam += dt;
+    life += ((happy ? 1.0 : softened) - life) * (1 - math.exp(-dt / 0.3));
     if (happy) {
       happyFor += dt;
       beam = math.max(0, beam - dt * 3);
@@ -99,6 +117,7 @@ class GlowBoss {
       }
       _was = breathingIn;
     }
+    if (full) sinceBeam = 0;
     if (breathingIn) {
       beam = 0;
       if (moving) {
@@ -204,7 +223,9 @@ class BeastieDrift extends LevelFlight {
 
   void _meet() {
     final sides = way.level.at(way.legs[math.min(_bossBefore.first, way.legs.length - 1)].round);
-    boss = GlowBoss(_hard(), _rnd.nextInt(9),
+    release(); // (its button goes: the breath is all that's needed)
+    _asked = false;
+    boss = GlowBoss(_rnd.nextBool() ? FeelingKind.sad : FeelingKind.scared, _rnd.nextInt(9),
         beams: math.min(6, 2 + (way.level.number + 1) ~/ 2 + bossesMet), inFor: sides[0], outFor: sides[2], hold: sides[1])
       ..height = height;
     bossesMet++;
@@ -383,8 +404,8 @@ class BeastieDrift extends LevelFlight {
     final went = height - _heightWas;
     _heightWas = height;
     if (went != 0) light = math.min(most, light + went.abs() * (went > 0 ? perIn : perOut) * 3 * math.pow(_sweep(went), 2));
-    if (_asked && light < 1) _asked = false;
-    if ((firing || _asked) && _ready <= 0 && light >= 1) {
+    if (_asked && (light < 1 || boss != null)) _asked = false;
+    if ((firing || _asked) && boss == null && _ready <= 0 && light >= 1) {
       _asked = false;
       _ready = reload;
       light -= 1;
@@ -423,10 +444,6 @@ class BeastieDrift extends LevelFlight {
       } else if (hit != null) {
         bolts.remove(s);
         _strike(hit, events);
-      } else if (boss != null && s.at > time + 5) {
-        // (light is light; but the breath is what it needs)
-        bolts.remove(s);
-        if (!boss!.happy) boss!.warmed += 0.01;
       } else if (s.at > time + boltReach) {
         bolts.remove(s);
       }

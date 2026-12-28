@@ -282,6 +282,33 @@ void main() {
       expect(b.warmed, lessThan(0.4));
       expect(go(boss(), 1, 1), lessThanOrEqualTo(GlowBoss.patience + 1));
     });
+    test('a dead star brought back to life: larger life and a happier face with every beam, never back again; the button does nothing', () {
+      final b = boss();
+      var life = 0.0, mood = 0.0;
+      final faces = <int>{0};
+      expect((b.life, b.mood), (0, 0));
+      for (var n = 0; n < 4; n++) {
+        for (final way in [true, false]) {
+          for (var t = 0.0; t < (way ? 4 : 6); t += f) {
+            b.tick(f, way, true);
+            expect(b.life, greaterThanOrEqualTo(life - 1e-9));
+            expect(b.life - life, lessThan(0.03), reason: 'gradually');
+            expect(b.mood, greaterThanOrEqualTo(mood - 1e-9));
+            life = b.life;
+            mood = b.mood;
+            if (mood == mood.roundToDouble()) faces.add(mood.round());
+          }
+        }
+      }
+      expect(faces, {0, 1, 2, 3}, reason: 'sad or scared, neutral, happy, excited');
+      expect(life, closeTo(1, 0.02));
+
+      final g = only([])..boss = boss();
+      g.press();
+      for (var i = 0; i < 120; i++) {
+        expect(g.tick(f, true, stroke: 1).contains(FlightEvent.shot), isFalse);
+      }
+    });
     test('one between each way of breathing and one at the end, each harder; the flight goes on', () {
       final g = BeastieDrift(seed: 2);
       final met = <GlowBoss>[], at = <double>[];

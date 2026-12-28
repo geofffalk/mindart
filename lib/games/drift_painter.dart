@@ -9,7 +9,7 @@ import 'star_drift.dart';
 /// The ship, a small lantern with a glowing wake, and the flash of a bump.
 void paintShip(Canvas canvas, Size size, BreathFlight f, List<Offset> trail, double flash, double Function(double) x,
     double Function(double) y,
-    {required bool paper, required double shipAt}) {
+    {required bool paper, required double shipAt, double full = 0}) {
   final w = size.width, h = size.height;
   final ship = Offset(w * shipAt, y(f.height));
   final lit = paper ? const Color(0xFFB3233B) : const Color(0xFFFFF3D6);
@@ -27,12 +27,18 @@ void paintShip(Canvas canvas, Size size, BreathFlight f, List<Offset> trail, dou
   }
   // shaken: it flickers, and can't be bumped again yet
   final seen = f.shaken && (f.time * 6).floor().isOdd ? 0.35 : 1.0;
-  final glow = h * 0.13;
+  // ([full]: filled with light by a breath in, 0 to 1)
+  final glow = h * (0.13 + 0.2 * full);
   canvas.drawCircle(ship, glow,
-      Paint()..shader = ui.Gradient.radial(ship, glow, [lit.withValues(alpha: 0.45 * seen), lit.withValues(alpha: 0)]));
+      Paint()..shader = ui.Gradient.radial(ship, glow, [lit.withValues(alpha: (0.45 + 0.5 * full) * seen), lit.withValues(alpha: 0)]));
+  if (full > 0.01) {
+    // brightest close about it, and brighter still the fuller it is
+    canvas.drawCircle(ship, glow * 0.6,
+        Paint()..shader = ui.Gradient.radial(ship, glow * 0.6, [const Color(0xFFFFFBEF).withValues(alpha: 0.85 * full), const Color(0x00FFE3A0)]));
+  }
   canvas.save();
   canvas.translate(ship.dx, ship.dy);
-  final s = h * 0.045;
+  final s = h * 0.045 * (1 + 0.8 * full);
   final hull = Path()
     ..moveTo(s * 1.7, 0)
     ..quadraticBezierTo(s * 0.7, -s * 0.95, -s * 0.9, -s * 0.55)
