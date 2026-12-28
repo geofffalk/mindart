@@ -481,85 +481,17 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   /// Inner Lands' Meditate screen: the logo and title, then every
-  /// meditation as a card in a grid (two across on a phone, three or four on
-  /// wider screens), in the index's group order, with no headings (in
-  /// landscape, the title on the left and the grid beside it).
+  /// meditation as a card across the page with a line about it, as on the
+  /// Breathe tab (user, 28 Dec 2026: not tiles), in the index's group order,
+  /// with no headings (in landscape, the title on the left and the list
+  /// beside it).
   Widget _inlineList(List<(String, String, MeditationIcon, List<(String?, MeditationInfo)>)> groups) {
-    final others = [for (final g in groups) for (final (_, info) in g.$4) info];
-    final scaler = MediaQuery.textScalerOf(context);
-
-    List<Widget> sections(double listWidth) {
-      const gap = 12.0;
-      final base = Theme.of(context).textTheme.titleMedium!.copyWith(
-            fontWeight: FontWeight.w600,
-            color: AppTheme.inkText,
-            height: 1.2,
-          );
-      // One title size for every card: the largest at which every title fits
-      // in two lines (three with larger text) and no word is wider than the
-      // card (never broken).
-      final lines = scaler.scale(10) > 11 ? 3 : 2;
-      bool fits(double fs, double room) {
-        final style = base.copyWith(fontSize: fs);
-        for (final m in others) {
-          for (final word in m.title.split(RegExp(r'\s+'))) {
-            final w = TextPainter(text: TextSpan(text: word, style: style), textDirection: TextDirection.ltr, textScaler: scaler)
-              ..layout();
-            final wide = w.width > room;
-            w.dispose();
-            if (wide) return false;
-          }
-          final t = TextPainter(
-              text: TextSpan(text: m.title, style: style),
-              textDirection: TextDirection.ltr,
-              textScaler: scaler,
-              maxLines: lines)
-            ..layout(maxWidth: room);
-          final over = t.didExceedMaxLines;
-          t.dispose();
-          if (over) return false;
-        }
-        return true;
-      }
-
-      // two across on a phone, three or four on wider screens; fewer if the
-      // titles couldn't fit (very narrow, very large text)
-      var columns = listWidth >= 900 ? 4 : (listWidth >= 560 ? 3 : 2);
-      late double cardWidth, size;
-      while (true) {
-        cardWidth = (listWidth - gap * (columns - 1)) / columns;
-        // (less the glowing edge, and a little to spare)
-        final room = cardWidth - MeditationGridCard.padding.horizontal - 6;
-        size = base.fontSize!;
-        while (size > 11 && !fits(size, room)) {
-          size -= 0.5;
-        }
-        if (fits(size, room) || columns == 1) break;
-        columns--;
-      }
-      final titleStyle = base.copyWith(fontSize: size);
-      // tall enough for the icon, two lines of title and the length
-      final iconSize = (cardWidth * 0.2).clamp(28.0, 40.0);
-      final lineH = scaler.scale(size) * 1.2;
-      final small = scaler.scale(Theme.of(context).textTheme.bodySmall?.fontSize ?? 12) * 1.4;
-      final cardHeight = MeditationGridCard.padding.vertical + iconSize + 14 + lineH * lines + 4 + small + 4;
-      Widget grid(List<MeditationInfo> rows) => GridView.count(
-            crossAxisCount: columns,
-            mainAxisSpacing: gap,
-            crossAxisSpacing: gap,
-            childAspectRatio: cardWidth / cardHeight,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            children: [
-              for (final info in rows)
-                MeditationGridCard(info: info, titleStyle: titleStyle, iconSize: iconSize, titleLines: lines),
-            ],
-          );
-      return [
-        const SizedBox(height: 12),
-        grid(others),
-      ];
-    }
+    final cards = [
+      const SizedBox(height: 12),
+      for (final g in groups)
+        for (final (_, info) in g.$4)
+          Padding(padding: const EdgeInsets.only(bottom: 10), child: MeditationListCard(info: info)),
+    ];
 
     Widget header({double logo = 88}) => Column(
           mainAxisSize: MainAxisSize.min,
@@ -589,20 +521,20 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(width: 24),
               Expanded(
                 flex: 2,
-                child: LayoutBuilder(
-                  builder: (context, col) => ListView(
-                    padding: const EdgeInsets.only(bottom: 24),
-                    children: sections(col.maxWidth),
-                  ),
-                ),
+                child: ListView(padding: const EdgeInsets.only(bottom: 24), children: cards),
               ),
             ],
           ),
         );
       }
-      return ListView(
-        padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
-        children: [header(), const SizedBox(height: 8), ...sections(box.maxWidth - 48)],
+      return Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 680),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+            children: [header(), const SizedBox(height: 8), ...cards],
+          ),
+        ),
       );
     });
   }

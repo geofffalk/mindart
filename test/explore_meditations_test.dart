@@ -187,7 +187,7 @@ void main() {
     expect(words, contains('When this happens, I will do that.'));
   });
 
-  testWidgets("Inner Lands' Meditate shows every meditation as a card in a grid, with no headings", (tester) async {
+  testWidgets("Inner Lands' Meditate lists every meditation with a line about it, with no headings", (tester) async {
     tester.view.physicalSize = const Size(1080, 2220);
     tester.view.devicePixelRatio = 2.75;
     addTearDown(tester.view.reset);
@@ -197,11 +197,13 @@ void main() {
     // (the glasses' section has its own test: glasses_test.dart)
     final rows = [for (final g in index.groups) if (g.shownIn('innerlands') && !g.needsGlasses) ...g.options];
     expect(rows.take(3).map((o) => o.$2.id), [33, 34, 35], reason: 'its own three first');
-    expect(find.byType(GridView), findsOneWidget);
+    expect(find.byType(GridView), findsNothing);
     for (final (_, info) in rows) {
       await tester.scrollUntilVisible(find.text(info.title), 120, scrollable: find.byType(Scrollable).first);
       expect(find.text(info.title), findsOneWidget);
-      // its own icon, chosen for it
+      expect(info.description, isNotEmpty);
+      expect(find.text(info.description), findsOneWidget);
+      // its own icon (the Breathe tab's cards show them), chosen for it
       expect(meditationIcons.containsKey(info.icon), isTrue, reason: '${info.title}: icon ${info.icon}');
     }
     expect({for (final (_, i) in rows) i.icon}, hasLength(rows.length), reason: 'one icon each');

@@ -3,10 +3,8 @@ import 'package:flutter/services.dart';
 
 import '../config/plus_access.dart';
 import '../config/theme.dart';
-import '../models/visual_theme.dart';
 import '../services/meditation_service.dart';
 import '../widgets/meditation_icon.dart';
-import '../widgets/meditation_icons.dart';
 import 'meditation_player_screen.dart';
 import 'plus_screen.dart';
 
@@ -232,19 +230,14 @@ class MeditationOptionCard extends StatelessWidget {
   }
 }
 
-/// Inner Lands' Meditate grid: one meditation as a card of glass in space
-/// (translucent, a soft glowing edge; on Paper, the paper card): its icon in
-/// the app's cyan-to-violet glow, its title at the size every card shares
-/// ([titleStyle], measured by the grid so no word breaks), and its length.
-/// A Plus meditation, while Plus isn't open, shows the Plus tag and opens
-/// Plus.
-class MeditationGridCard extends StatelessWidget {
+/// Inner Lands' Meditate list: one meditation as a card across the page, like
+/// the Breathe tab's: its name, what it is in a line, and its length (no
+/// icon: the words say more). A card of glass in space, the paper card on
+/// Paper. A Plus meditation, while Plus isn't open, shows the Plus tag and
+/// opens Plus.
+class MeditationListCard extends StatelessWidget {
   final MeditationInfo info;
-  final TextStyle titleStyle;
-  final double iconSize;
-  final int titleLines;
-  const MeditationGridCard(
-      {super.key, required this.info, required this.titleStyle, this.iconSize = 34, this.titleLines = 2});
+  const MeditationListCard({super.key, required this.info});
 
   Future<int> _minutes() async {
     final meditation = await MeditationService().loadMeditation(info);
@@ -254,9 +247,6 @@ class MeditationGridCard extends StatelessWidget {
 
   bool get _locked => !PlusAccess.open && (MeditationService.loaded?.isPlus(info.id) ?? false);
 
-  /// The card's own padding, for the grid's measuring.
-  static const padding = EdgeInsets.fromLTRB(14, 14, 14, 12);
-
   @override
   Widget build(BuildContext context) =>
       ValueListenableBuilder<bool>(valueListenable: PlusAccess.subscribed, builder: (context, open, child) => _card(context));
@@ -265,27 +255,9 @@ class MeditationGridCard extends StatelessWidget {
     final locked = _locked;
     final neon = AppTheme.isNeon;
     final radius = BorderRadius.circular(22);
-    Widget icon = Icon(meditationIcon(info.icon), size: iconSize, color: Colors.white);
-    icon = neon
-        ? DecoratedBox(
-            decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [
-              BoxShadow(color: const Color(0xFF5CE8F7).withValues(alpha: 0.35), blurRadius: 18),
-            ]),
-            child: ShaderMask(
-              blendMode: BlendMode.srcIn,
-              shaderCallback: (r) => const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFF7CF3FF), Color(0xFFB59BFF)],
-              ).createShader(r),
-              child: icon,
-            ),
-          )
-        : Icon(meditationIcon(info.icon), size: iconSize, color: AppTheme.inkText);
+    final small = Theme.of(context).textTheme.bodySmall?.copyWith(color: AppTheme.inkTextSoft);
     return Semantics(
       button: true,
-      label: '${info.title}. ${info.description}',
-      excludeSemantics: false,
       child: Material(
         color: neon ? const Color(0x5C0B1426) : AppTheme.surface,
         borderRadius: radius,
@@ -295,48 +267,44 @@ class MeditationGridCard extends StatelessWidget {
               ? openPlus(context)
               : Navigator.of(context).push(MaterialPageRoute(builder: (_) => MeditationPlayerScreen(meditationInfo: info))),
           child: Container(
-            padding: padding,
+            padding: const EdgeInsets.fromLTRB(18, 14, 10, 14),
             decoration: BoxDecoration(
               borderRadius: radius,
-              border: neon
-                  ? Border.all(color: AppTheme.primary.withValues(alpha: 0.45), width: 1.2)
-                  : Border.all(color: AppTheme.inkText.withValues(alpha: 0.18)),
-              boxShadow: neon ? [BoxShadow(color: AppTheme.primary.withValues(alpha: 0.16), blurRadius: 14)] : null,
+              border: Border.all(
+                  color: neon ? AppTheme.primary.withValues(alpha: 0.45) : AppTheme.inkText.withValues(alpha: 0.18)),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    icon,
-                    const Spacer(),
-                    if (locked)
-                      Container(
-                        key: const ValueKey('plus-tag'),
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppTheme.accent.withValues(alpha: 0.8)),
-                        ),
-                        child: Text('Plus',
-                            style: TextStyle(color: AppTheme.accent, fontWeight: FontWeight.w600, fontSize: 12)),
-                      ),
-                  ],
-                ),
-                const Spacer(),
-                Text(info.title, style: titleStyle, maxLines: titleLines, softWrap: true),
-                const SizedBox(height: 4),
+            child: Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(info.title,
+                      style: Theme.of(context)
+                          .textTheme
+                          .titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w600, color: AppTheme.inkText)),
+                  const SizedBox(height: 2),
+                  Text(info.description, style: small),
+                ]),
+              ),
+              const SizedBox(width: 12),
+              Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                if (locked)
+                  Container(
+                    key: const ValueKey('plus-tag'),
+                    margin: const EdgeInsets.only(bottom: 4),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppTheme.accent.withValues(alpha: 0.8)),
+                    ),
+                    child: Text('Plus', style: TextStyle(color: AppTheme.accent, fontWeight: FontWeight.w600, fontSize: 12)),
+                  ),
                 FutureBuilder<int>(
                   future: _minutes(),
-                  builder: (context, snap) => Text(
-                    snap.hasData ? '${snap.data} min' : ' ',
-                    maxLines: 1,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppTheme.inkTextSoft),
-                  ),
+                  builder: (context, snap) => Text(snap.hasData ? '${snap.data} min' : ' ', maxLines: 1, style: small),
                 ),
-              ],
-            ),
+              ]),
+              Icon(Icons.chevron_right, color: AppTheme.inkTextSoft),
+            ]),
           ),
         ),
       ),
