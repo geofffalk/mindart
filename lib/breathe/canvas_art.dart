@@ -23,17 +23,21 @@ class BreathMark {
   /// breath: a strong breath draws faster and further.)
   double get long => _long ?? outFor;
 
-  double get size => (inFor / 6).clamp(0.15, 1.0);
+  /// 0..1: most of the way for a usual breath, and all of it only for a long
+  /// one.
+  double get size => 1 - math.exp(-math.max(0.4, inFor) / 3.1);
 }
 
-/// The colour of a breath out [seconds] long.
-Color breathColour(double seconds, {required bool paper}) {
-  const at = [1.5, 2.2, 2.9, 3.7, 4.8, 7.0];
-  // (no red or orange: a breath out that began red was alarming, user,
-  // 28 Dec 2026)
-  const dark = [Color(0xFFF7DE9A), Color(0xFFD3E48E), Color(0xFF8FE0A0), Color(0xFF5ED6C4), Color(0xFF4FB4FF), Color(0xFF9B7BFF)];
-  const light = [Color(0xFFA98A2C), Color(0xFF7F9433), Color(0xFF47915A), Color(0xFF26858A), Color(0xFF2B6FAE), Color(0xFF5B45A8)];
-  final c = paper ? light : dark;
+/// The colour of a breath out [seconds] long: a short one a faint rose. (Never
+/// a strong red, which read as blood; and a breath begins in the colour of the
+/// one before, so none flares up as it turns: user, 28 Dec 2026.)
+/// [glass]: a truer red, for a pane with light behind it.
+Color breathColour(double seconds, {required bool paper, bool glass = false}) {
+  const at = [1.6, 2.2, 2.7, 3.2, 3.9, 5.0, 7.0];
+  const dark = [Color(0xFFE9A79C), Color(0xFFF7DE9A), Color(0xFFD3E48E), Color(0xFF8FE0A0), Color(0xFF5ED6C4), Color(0xFF4FB4FF), Color(0xFF9B7BFF)];
+  const light = [Color(0xFFC79085), Color(0xFFA98A2C), Color(0xFF7F9433), Color(0xFF47915A), Color(0xFF26858A), Color(0xFF2B6FAE), Color(0xFF5B45A8)];
+  final c = [...(paper ? light : dark)];
+  if (glass) c[0] = paper ? const Color(0xFFC4675B) : const Color(0xFFE2776A);
   if (seconds <= at.first) return c.first;
   for (var i = 1; i < at.length; i++) {
     if (seconds <= at[i]) return Color.lerp(c[i - 1], c[i], (seconds - at[i - 1]) / (at[i] - at[i - 1]))!;
@@ -136,7 +140,7 @@ class BreathCanvas {
   /// far; null before the first breath in.
   (double, double)? get now => _was == null ? null : (_was! ? (_t, 0) : (_in == null ? null : (_in!, _t)));
 
-  static const glassPanes = 42;
+  static const glassPanes = 24;
   bool get full => switch (style) {
         CanvasStyle.glass => marks.length >= glassPanes,
         CanvasStyle.bloom => marks.length >= 72,
@@ -240,8 +244,9 @@ class CanvasPainter extends CustomPainter {
     for (var i = all.length - 1; i >= 0; i--) {
       final (m, k) = all[i];
       final ring = i ~/ turn, step = i % turn;
-      final from = 0.02 + ring * 0.055, long = 0.08 + 0.13 * m.size + ring * 0.012;
-      final wide = (0.022 + 0.05 * (m.outFor / 8).clamp(0.1, 1.0)) * (1 + ring * 0.14);
+      // (a long breath in reaches the edge of the page)
+      final from = 0.02 + ring * 0.05, long = 0.03 + (0.5 - from) * m.size;
+      final wide = (0.035 + 0.08 * (m.outFor / 8).clamp(0.1, 1.0)) * (0.5 + 0.8 * m.size);
       final colour = _colour(m.long);
       for (var a = 0; a < around; a++) {
         canvas.save();
@@ -272,7 +277,7 @@ class CanvasPainter extends CustomPainter {
   // edges of the page. Its colour is each breath out's; its width swells.
   void _river(Canvas canvas, List<(BreathMark, double)> all) {
     var at = const Offset(0.5, 0.5), way = -0.6;
-    const step = 0.0052;
+    const step = 0.0095;
     for (final (i, (m, k)) in all.indexed) {
       final colour = _colour(m.long);
       void run(double seconds, double bend, double width, Color colour) {
@@ -298,8 +303,8 @@ class CanvasPainter extends CustomPainter {
         if (m.even) canvas.drawPath(path, _stroke(_gold.withValues(alpha: 0.9), 0.0016));
       }
 
-      run(m.inFor, 0.055, 0.005, Color.lerp(_line, colour, 0.55)!);
-      if (k > 0) run(m.outFor, -0.075, 0.009, colour);
+      run(m.inFor, 0.05, 0.004 + 0.009 * m.size, Color.lerp(_line, colour, 0.55)!);
+      if (k > 0) run(m.outFor, -0.065, 0.015, colour);
     }
     if (!art && all.isNotEmpty) canvas.drawCircle(at, 0.009, Paint()..color = _line);
   }
@@ -315,7 +320,7 @@ class CanvasPainter extends CustomPainter {
       final row = (i ~/ 12) * 0.045;
       final lean = (rnd.nextDouble() - 0.5) * 0.14, sway = art ? 0.0 : 0.004 * math.sin(time * 0.8 + i);
       final foot = Offset(x, 0.98 - row);
-      final high = 0.12 + 0.52 * m.size;
+      final high = 0.08 + 0.95 * m.size * (1 - row);
       final top = foot + Offset(lean + sway, -high);
       final mid = foot + Offset(-lean * 0.4, -high * 0.55);
       canvas.drawPath(
@@ -325,7 +330,7 @@ class CanvasPainter extends CustomPainter {
           _stroke(green.withValues(alpha: 0.85), 0.0042));
       for (final (h, side) in const [(0.35, 1.0), (0.55, -1.0)]) {
         final at = Offset.lerp(Offset.lerp(foot, mid, h)!, Offset.lerp(mid, top, h)!, h)!;
-        final leaf = 0.03 + 0.03 * m.size;
+        final leaf = 0.03 + 0.09 * m.size;
         final p = Path()
           ..moveTo(at.dx, at.dy)
           ..quadraticBezierTo(at.dx + side * leaf * 0.5, at.dy - leaf * 0.9, at.dx + side * leaf * 1.3, at.dy - leaf * 0.7)
@@ -337,7 +342,7 @@ class CanvasPainter extends CustomPainter {
         continue;
       }
       final colour = _colour(m.long);
-      final open = (0.02 + 0.055 * (m.outFor / 8).clamp(0.1, 1.0)) * k;
+      final open = (0.04 + 0.12 * (m.outFor / 8).clamp(0.1, 1.0)) * k;
       final petals = 5 + i % 4;
       for (var a = 0; a < petals; a++) {
         final w = 2 * math.pi * a / petals + i;
@@ -355,9 +360,9 @@ class CanvasPainter extends CustomPainter {
   void _rings(Canvas canvas, List<(BreathMark, double)> all) {
     for (final (i, (m, k)) in all.indexed) {
       // a sunflower's spacing fills the page evenly from the middle out
-      final a = i * 2.399963, d = 0.052 * math.sqrt(i + 0.4);
+      final a = i * 2.399963, d = 0.045 * math.sqrt(i + 0.4);
       final at = Offset(0.5 + d * math.cos(a), 0.5 + d * math.sin(a));
-      final wide = 0.05 + 0.15 * m.size;
+      final wide = 0.04 + 0.48 * m.size;
       final colour = _colour(m.long);
       if (k > 0) {
         canvas.drawCircle(
@@ -435,12 +440,17 @@ class CanvasPainter extends CustomPainter {
       final (BreathMark, double)? here = i < all.length ? all[i] : null;
       if (here != null) {
         final (m, k) = here;
-        final colour = _colour(m.long);
+        final colour = breathColour(m.long, paper: paper, glass: true);
         final b = pane.getBounds();
         // lit from within: brighter the longer the breath in
         final r = math.max(b.width, b.height) * (0.55 + 0.35 * m.size);
         canvas.save();
         canvas.clipPath(pane);
+        // (it fills out from the middle for as long as the breath comes in)
+        if (k < 1) {
+          final grown = b.longestSide * 0.75 * (0.08 + 1.1 * m.size);
+          canvas.clipPath(Path()..addOval(Rect.fromCircle(center: b.center, radius: grown + b.longestSide * k)));
+        }
         // (the pane fills in its own colour, faint on the way in, deeper out)
         final faint = 0.12 + 0.2 * m.size, fill = colour.withValues(alpha: faint + (1 - faint) * k);
         canvas.drawRect(

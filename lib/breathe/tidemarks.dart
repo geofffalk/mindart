@@ -39,8 +39,13 @@ class Stain {
 /// falls beside the last, turned aside by how long the last breath out was,
 /// so the wearer steers the painting as they breathe.
 class Tidemarks {
-  static const wet = 6, most = 26;
+  static const wet = 6, most = 16;
   final List<Stain> stains = [];
+
+  /// The page, in sides of its shorter one: 1 by 1 is square, and it lies
+  /// evenly round (0.5, 0.5).
+  Size page = const Size(1, 1);
+  Rect get sheet => Rect.fromCenter(center: const Offset(0.5, 0.5), width: page.width, height: page.height);
   int breaths = 0;
   double time = 0;
 
@@ -53,10 +58,10 @@ class Tidemarks {
   bool get full => breaths >= most;
 
   /// How far a breath in of [seconds] spreads.
-  static double reach(double seconds) => 0.055 + 0.165 * (1 - math.exp(-math.max(0, seconds - 0.4) / 2.6));
+  static double reach(double seconds) => 0.05 + 0.44 * (1 - math.exp(-math.max(0, seconds - 0.2) / 4.0));
 
   Offset _next() {
-    if (stains.isEmpty) return const Offset(0.42, 0.45);
+    if (stains.isEmpty) return const Offset(0.5, 0.5);
     final last = stains.last;
     // on from the last, just touching; aside by the length of its breath out
     _heading += 0.5 + 0.42 * (last.outFor - 3.5);
@@ -66,8 +71,8 @@ class Tidemarks {
     var most = -1e9;
     for (var i = 0; i < 24; i++) {
       final aside = (i.isEven ? 1 : -1) * (i ~/ 2 + (i.isOdd ? 1 : 0)) * math.pi / 12;
-      final to = last.at + Offset.fromDirection(_heading + aside, last.radius * 0.75 + 0.07);
-      if (to.dx < 0.19 || to.dx > 0.81 || to.dy < 0.19 || to.dy > 0.81) continue;
+      final to = last.at + Offset.fromDirection(_heading + aside, last.radius * 0.7 + 0.08);
+      if (!sheet.deflate(0.28).contains(to)) continue;
       var near = 0.0;
       for (final s in stains) {
         near += math.max(0, 1 - (s.at - to).distance / 0.24);
@@ -78,7 +83,11 @@ class Tidemarks {
         best = to;
       }
     }
-    if (best == null) return const Offset(0.5, 0.5);
+    if (best == null) {
+      // (nowhere near: across the page, where there's most room)
+      final r = sheet.deflate(0.28), i = stains.length * 0.6180339;
+      return Offset(r.left + r.width * (i % 1), r.top + r.height * ((i * 1.7) % 1));
+    }
     _heading = (best - last.at).direction;
     return best;
   }
@@ -116,7 +125,7 @@ class Tidemarks {
       _in += dt * (pace ?? 1);
       if (w != null) {
         w.radius = reach(_in);
-        w.pigment = 0.8 * (1 - math.exp(-_in / 0.9));
+        w.pigment = 0.8 * (1 - math.exp(-_in / 1.4));
       }
     } else {
       final p = pace ?? 1;
@@ -142,18 +151,21 @@ class TidemarksPainter extends CustomPainter {
   final Tidemarks t;
   final ui.FragmentProgram? program;
   final ui.Image? sheet;
+
+  /// Where on the page [sheet] lies (as it was when it was begun).
+  final Rect sheetAt;
   /// The paper under it (null: clear, for the drawing tools' own sheet).
   final Color? paper;
   final ui.Image? grain;
 
   /// Colours that sink into paper; else light, on a dark look.
   final bool onPaper;
-  const TidemarksPainter(this.t, this.program, this.sheet, {this.paper, this.grain, required this.onPaper});
+  const TidemarksPainter(this.t, this.program, this.sheet, {this.paper, this.grain, required this.onPaper, this.sheetAt = const Rect.fromLTWH(0, 0, 1, 1)});
 
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.shortestSide;
-    final page = Rect.fromCenter(center: size.center(Offset.zero), width: s, height: s);
+    final page = Offset.zero & size;
     canvas.save();
     canvas.clipRRect(RRect.fromRectAndRadius(page, Radius.circular(paper == null ? 0 : s * 0.02)));
     if (paper != null) canvas.drawRect(page, Paint()..color = paper!);
@@ -164,22 +176,23 @@ class TidemarksPainter extends CustomPainter {
           Paint()
             ..shader = ui.ImageShader(g, TileMode.repeated, TileMode.repeated, Matrix4.identity().storage));
     }
-    canvas.translate(page.left, page.top);
+    canvas.translate((size.width - s) / 2, (size.height - s) / 2);
+    final whole = Rect.fromCenter(center: Offset(s / 2, s / 2), width: size.width, height: size.height);
     final img = sheet;
     if (img != null) {
-      canvas.drawImageRect(img, Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()), Offset.zero & Size(s, s),
+      canvas.drawImageRect(img, Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()), Rect.fromLTWH(sheetAt.left * s, sheetAt.top * s, sheetAt.width * s, sheetAt.height * s),
           Paint()
             ..blendMode = onPaper ? BlendMode.multiply : BlendMode.screen
             ..filterQuality = FilterQuality.medium);
     }
     final p = program;
-    if (p != null) wash(canvas, s, p, [for (final d in t.stains) if (d.baked < 1) d], time: t.time, onPaper: onPaper);
+    if (p != null) wash(canvas, s, p, [for (final d in t.stains) if (d.baked < 1) d], time: t.time, onPaper: onPaper, over: whole);
     canvas.restore();
   }
 
   /// [drops] (the last six at most), wet, on a sheet of side [s].
   static void wash(Canvas canvas, double s, ui.FragmentProgram program, List<Stain> drops,
-      {required double time, required bool onPaper, bool whole = false}) {
+      {required double time, required bool onPaper, bool whole = false, Rect? over}) {
     final list = drops.length > Tidemarks.wet ? drops.sublist(drops.length - Tidemarks.wet) : drops;
     final sh = program.fragmentShader();
     var i = 0;
@@ -211,22 +224,25 @@ class TidemarksPainter extends CustomPainter {
       f(0);
       f(0);
     }
-    canvas.drawRect(Rect.fromLTWH(0, 0, s, s), Paint()
+    canvas.drawRect(over ?? Rect.fromLTWH(0, 0, s, s), Paint()
       ..shader = sh
       ..blendMode = onPaper ? BlendMode.multiply : BlendMode.screen);
   }
 
-  /// [stain] dried into [sheet] (or a new one) of [side] pixels.
-  static ui.Image dryInto(ui.Image? sheet, Stain stain, ui.FragmentProgram program, int side, double time, {required bool onPaper}) {
+  /// [stain] dried into [sheet] (or a new one), [side] pixels to the page's
+  /// shorter side, lying at [at].
+  static ui.Image dryInto(ui.Image? sheet, Stain stain, ui.FragmentProgram program, int side, double time,
+      {required bool onPaper, Rect at = const Rect.fromLTWH(0, 0, 1, 1)}) {
     final rec = ui.PictureRecorder();
     final canvas = Canvas(rec);
-    final page = Rect.fromLTWH(0, 0, side.toDouble(), side.toDouble());
+    final page = Rect.fromLTWH(0, 0, side * at.width, side * at.height);
     // (multiplied stain on stain: on white, taken clear again by the caller)
     if (onPaper) canvas.drawRect(page, Paint()..color = const Color(0xFFFFFFFF));
     if (sheet != null) canvas.drawImageRect(sheet, Rect.fromLTWH(0, 0, sheet.width.toDouble(), sheet.height.toDouble()), page, Paint());
-    wash(canvas, side.toDouble(), program, [stain], time: time, onPaper: onPaper, whole: true);
+    canvas.translate(-at.left * side, -at.top * side);
+    wash(canvas, side.toDouble(), program, [stain], time: time, onPaper: onPaper, whole: true, over: page.shift(at.topLeft * side.toDouble()));
     final pic = rec.endRecording();
-    final img = pic.toImageSync(side, side);
+    final img = pic.toImageSync(page.width.round(), page.height.round());
     pic.dispose();
     return img;
   }

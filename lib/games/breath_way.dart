@@ -77,6 +77,53 @@ const breathApproaches = [
   ]),
 ];
 
+/// A level of Beastie Drift: not one way of breathing but a run of them, each
+/// for about a minute, a boss between (user, 28 Dec 2026: "a mixture with
+/// levels, cycling through the breathing styles - starting with box
+/// breathing"). Each level asks a little longer of all three.
+class JourneyLevel extends BreathLevel {
+  JourneyLevel._(int number, this.stages) : super(_journey, number, stages.first.$2, stages.last.$2);
+
+  /// Each stage: its name, its breath (seconds in, held, out, held), and how
+  /// many of them.
+  final List<(String, List<double>, int)> stages;
+
+  static const _journey = BreathApproach('journey', 'Journey', '', []);
+  static const levels = 6;
+
+  static JourneyLevel of(int number) {
+    final n = (number.clamp(1, levels) - 1).toDouble(), side = 4 + 0.5 * n;
+    (String, List<double>, int) stage(String name, List<double> sides) =>
+        (name, sides, math.max(3, (58 / sides.reduce((a, b) => a + b)).round()));
+    return JourneyLevel._(number.clamp(1, levels), [
+      stage('Box Breathing', [side, side, side, side]),
+      stage('Longer Out-breath', [4 + 0.35 * n, 0, 6 + 0.7 * n, 0]),
+      // (no hold is ever longer than 4-7-8's own seven seconds)
+      stage('4-7-8', [3 + 0.35 * n, math.min(7, 5 + 0.5 * n), 6 + 0.7 * n, 0]),
+    ]);
+  }
+
+  @override
+  String get name => 'Level $number';
+  @override
+  int get rounds => stages.fold(0, (a, s) => a + s.$3);
+  @override
+  BreathLevel? get next => number < levels ? of(number + 1) : null;
+
+  /// The stage [round] is in.
+  int stageOf(int round) {
+    var r = round;
+    for (final (i, s) in stages.indexed) {
+      if (r < s.$3) return i;
+      r -= s.$3;
+    }
+    return stages.length - 1;
+  }
+
+  @override
+  List<double> at(int round) => stages[stageOf(round)].$2;
+}
+
 /// One stretch of a level: up with the breath in (part 0), held at the top
 /// (1), down with the breath out (2), held at the foot (3).
 class BreathLeg {

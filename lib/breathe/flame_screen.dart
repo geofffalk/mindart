@@ -47,8 +47,8 @@ class _FlameScreenState extends State<FlameScreen> with SingleTickerProviderStat
     // it turns one way on the breath in and back on the breath out, at once
     // (with fine control, as fast as the air, and still when it is)
     final fine = breath.fine;
-    final way = fine ? breath.flow.clamp(-2.0, 2.0) * 1.5 : (breathingIn == null ? 0.0 : (breathingIn ? 1.0 : -0.8));
-    _way += (way - _way) * (1 - math.exp(-dt / (fine ? 0.08 : 0.35)));
+    final way = fine ? (breathingIn == true ? 1.0 : -0.8) * breath.pace! : (breathingIn == null ? 0.0 : (breathingIn ? 1.0 : -0.8));
+    _way += (way - _way) * (1 - math.exp(-dt / (fine ? 0.2 : 0.35)));
     _turn += _way * dt * 0.16;
     _swell += (breath.fullness - _swell) * (1 - math.exp(-dt / (fine ? 0.05 : 0.15)));
 
@@ -100,7 +100,7 @@ class _FlameScreenState extends State<FlameScreen> with SingleTickerProviderStat
       title: 'Breath Fractal',
       child: PictureAndControls(
         picture: Padding(
-          padding: const EdgeInsets.all(10),
+          padding: EdgeInsets.zero,
           child: CustomPaint(
             size: Size.infinite,
             painter: _FlamePainter(_image, _turn, _swell, now, _c.long, paper: Look.paper),
@@ -162,7 +162,8 @@ class _FlamePainter extends CustomPainter {
       canvas.save();
       canvas.translate(c.dx, c.dy);
       canvas.rotate(turn);
-      final k = s * (0.8 + 0.17 * swell);
+      // (small at the foot of a breath, and past the edges at the top of a long one)
+      final k = s * (0.62 + 1.05 * swell);
       final to = Rect.fromCenter(center: Offset.zero, width: k, height: k);
       final from = Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble());
       canvas.drawImageRect(img, from, to, Paint()
@@ -181,7 +182,7 @@ class _FlamePainter extends CustomPainter {
     // comes in, and back the same way as it goes, in one colour
     if (now == null) return;
     canvas.drawArc(
-        Rect.fromCircle(center: c, radius: s * 0.49),
+        Rect.fromCircle(center: c, radius: s * 0.47),
         -math.pi / 2,
         2 * math.pi * 0.9 * swell,
         false,

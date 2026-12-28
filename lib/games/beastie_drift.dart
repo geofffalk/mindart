@@ -136,7 +136,7 @@ class GlowBoss {
 class BeastieDrift extends LevelFlight {
   BeastieDrift({int seed = 1, BreathLevel? level})
       : _rnd = math.Random(seed),
-        super(level ?? breathApproaches.first.levels.first);
+        super(level ?? JourneyLevel.of(1));
 
   final math.Random _rnd;
 
@@ -150,7 +150,7 @@ class BeastieDrift extends LevelFlight {
   static const reload = 0.3, boltSpeed = 7.0, boltReach = 11.0;
 
   /// So many good ones taken in mend a shield.
-  static const mending = 12;
+  static const mending = 10;
 
   /// Seconds of flight in view ahead, and a little: nothing appears nearer.
   static const inView = 11.0;
@@ -161,6 +161,14 @@ class BeastieDrift extends LevelFlight {
 
   /// Across the middle while the breath is held: light does nothing to them.
   final List<DriftRock> rocks = [];
+
+  /// The light there is to send, in shots. The breath fills it: a full breath
+  /// in gives [perIn], a full one out [perOut], a shallow one hardly any (it
+  /// goes with how far the ship is carried). So holding the button down soon
+  /// runs it dry, and long breaths are what give enough (28 Dec 2026).
+  static const most = 12.0, perIn = 7.0, perOut = 5.0;
+  double light = most;
+  double _heightWas = 0;
 
   /// The button is down.
   bool firing = false;
@@ -173,8 +181,27 @@ class BeastieDrift extends LevelFlight {
   GlowBoss? boss;
   int bossesMet = 0;
 
-  /// The leg the next boss comes before; the last comes after them all.
-  late final List<int> _bossBefore = [way.legs.indexWhere((l) => l.round == way.level.rounds ~/ 2), way.legs.length];
+  /// The leg the next boss comes before: where each way of breathing gives
+  /// over to the next, and after them all.
+  late final List<int> _bossBefore = [
+    for (final (i, l) in way.legs.indexed)
+      if (i > 0 && l.part == 0 && _stage(l.round) != _stage(way.legs[i - 1].round)) i,
+    way.legs.length,
+  ];
+  int _stage(int round) => switch (way.level) {
+        final JourneyLevel j => j.stageOf(round),
+        final l => round < l.rounds ~/ 2 ? 0 : 1,
+      };
+
+  /// The way of breathing now, by name.
+  String? get stage => switch (way.level) {
+        final JourneyLevel j => j.stages[_stage(way.legs[(_leg - 1).clamp(0, way.legs.length - 1)].round)].$1,
+        _ => null,
+      };
+
+  /// Most start off sad (user, 28 Dec 2026: "more challenging"): this share of
+  /// those in the ship's own way, to be turned happy before it reaches them.
+  double get gloom => math.min(0.88, 0.6 + 0.05 * way.level.number);
 
   /// When the wearer last began to breathe in; and whether the way has been
   /// laid from there yet (at the start, and again after a boss).
@@ -194,7 +221,7 @@ class BeastieDrift extends LevelFlight {
   void _meet() {
     final sides = way.level.at(way.legs[math.min(_bossBefore.first, way.legs.length - 1)].round);
     boss = GlowBoss(_hard(), _rnd.nextInt(9),
-        beams: 2 + way.level.number + bossesMet, inFor: sides[0], outFor: sides[2], hold: sides[1])
+        beams: math.min(6, 2 + (way.level.number + 1) ~/ 2 + bossesMet), inFor: sides[0], outFor: sides[2], hold: sides[1])
       ..height = height;
     bossesMet++;
   }
@@ -232,6 +259,14 @@ class BeastieDrift extends LevelFlight {
     if (from == null && time < 6) return; // (no breath in yet: a moment more)
     way.lay(_leg, from ?? time);
     _laid = true;
+  }
+
+  // How much of a whole sweep this one has been so far, 0 to 1.
+  double _swept = 0;
+  double _sweep(double went) {
+    if (went.sign != _swept.sign && _swept != 0) _swept = 0;
+    _swept += went;
+    return _swept.abs().clamp(0.0, 1.0);
   }
 
   /// How warm the ship glows, 0 to 1: good feelings taken in, fading slowly.
@@ -288,8 +323,10 @@ class BeastieDrift extends LevelFlight {
     // the turn, where no hold follows
     final next = _leg < way.legs.length ? way.legs[_leg] : null;
     if (next != null && next.hold) return;
-    for (final off in const [-0.5, 0.5]) {
-      add(l.end + off, wayAt(l.end + off), _good());
+    for (final (i, off) in const [-0.7, 0.7].indexed) {
+      // (the second in the ship's own way, and most often sad)
+      final sad = i == 1 && l.round > 0 && _rnd.nextDouble() < gloom;
+      add(l.end + off, wayAt(l.end + off), sad ? _hard() : _good());
     }
     if (l.round == 0 && l.part == 0) return;
     // (at the foot, one high up: for whoever breathes short and stays there)
@@ -323,15 +360,19 @@ class BeastieDrift extends LevelFlight {
   void _along(BreathLeg l, double k, void Function(double, double, FeelingKind, {double radius, int hits}) add) {
     final top = l.part < 2;
     double from(double off) => top ? 1 - off : off;
-    final goods = math.max(1, (l.seconds / 1.6).round());
-    for (var i = 0; i < goods; i++) {
-      add(l.start + l.seconds * (i + 0.35 + 0.3 * _rnd.nextDouble()) / goods, from(0.08 * _rnd.nextDouble()), _good());
+    // in the ship's own way: a happy one to begin with, then mostly sad ones,
+    // to be turned before it meets them. They're a good second and a half
+    // apart, and the first sad one is well after the ship has got there
+    final lane = math.max(2, (l.seconds / (1.3 + 0.05 * way.level.number)).round());
+    for (var i = 0; i < lane; i++) {
+      final t = l.start + l.seconds * (i + 0.5) / lane, sad = _rnd.nextDouble() < (i > 0 ? gloom : (l.round == 0 ? 0 : gloom * 0.6));
+      add(t, from(0.07 * _rnd.nextDouble()), sad ? _hard() : _good(), hits: sad && _rnd.nextDouble() < 0.075 * way.level.number + 0.2 * k ? 2 : 1);
     }
     if (l.round == 0 && top) return; // the first hold is easy
-    // hard ones just inside the lane: in reach of the light, not of the ship
-    final hards = math.max(1, (l.seconds / 4 * (1 + 1.1 * k)).round());
+    // and more beside it, as it goes on
+    final hards = ((l.seconds / 4) * (0.4 + 0.08 * way.level.number + 0.6 * k) + 0.5 * _rnd.nextDouble()).round();
     for (var i = 0; i < hards; i++) {
-      add(l.start + 0.8 + (l.seconds - 1.8) * (i + 0.3 + 0.4 * _rnd.nextDouble()) / hards, from(0.25 + 0.06 * _rnd.nextDouble()), _hard(),
+      add(l.start + 0.8 + (l.seconds - 1.8) * (i + 0.3 + 0.4 * _rnd.nextDouble()) / hards, from(0.27 + 0.06 * _rnd.nextDouble()), _hard(),
           hits: _rnd.nextDouble() < 0.5 * k ? 2 : 1);
     }
     // the middle: a huge one now and then, else rocks. (It opens in time for
@@ -367,9 +408,16 @@ class BeastieDrift extends LevelFlight {
 
     _clock += dt;
     _ready = math.max(0, _ready - dt);
-    if ((firing || _asked) && _ready <= 0) {
+    // (the last of a long breath gives the most: half a sweep is worth an
+    // eighth of a whole one)
+    final went = height - _heightWas;
+    _heightWas = height;
+    if (went != 0) light = math.min(most, light + went.abs() * (went > 0 ? perIn : perOut) * 3 * math.pow(_sweep(went), 2));
+    if (_asked && light < 1) _asked = false;
+    if ((firing || _asked) && _ready <= 0 && light >= 1) {
       _asked = false;
       _ready = reload;
+      light -= 1;
       bolts.add(LightBolt(time + 0.35, height));
       events.add(FlightEvent.shot);
     }

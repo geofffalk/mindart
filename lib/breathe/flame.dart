@@ -17,7 +17,7 @@ class FlameRule {
   /// make nothing but a point.
   factory FlameRule.of(BreathMark m, {required bool paper, int place = 0}) {
     // 0..1 across the lengths people breathe
-    final i = ((m.inFor - 1) / 5).clamp(0.0, 1.0), o = ((m.outFor - 1.2) / 6.8).clamp(0.0, 1.0);
+    final i = 1 - math.exp(-math.max(0.0, m.inFor - 1) / 3.3), o = ((m.outFor - 1.2) / 6.8).clamp(0.0, 1.0);
     // the breath in turns it; the breath out says how far it is drawn in, and
     // the two together where it goes
     final turn = 2 * math.pi * (0.13 + 1.1 * i) + place * 2.399963, shear = 0.35 * (i - o);

@@ -48,6 +48,10 @@ class FineFollower extends BreathFollower {
   double _mean = 0.55;
   int _way = 0;
 
+  // The wearer's usual breath in and out (seconds, without its holds), and how
+  // full it was as this one set out.
+  double _inUsual = 3.5, _outUsual = 4, _set = 0;
+
   /// What the person set: how much a breath moves things (1 = as measured).
   double gain = 1;
 
@@ -62,10 +66,14 @@ class FineFollower extends BreathFollower {
     if (_way != 0 && fine) {
       halves.add((_way > 0, _movingFor + _stillFor, clock));
       if (halves.length > 400) halves.removeRange(0, 100);
+      if (_movingFor > 0.8 && _movingFor < 15) {
+        _way > 0 ? _inUsual += (_movingFor - _inUsual) * 0.3 : _outUsual += (_movingFor - _outUsual) * 0.3;
+      }
       if (_movingFor > 0.6) _mean += ((_raw / _movingFor).clamp(0.2, 1.2) - _mean) * 0.25;
     }
     _way = way;
     _amount = _raw = _movingFor = _stillFor = 0;
+    _set = _level;
     _glide = 0;
     // the next whole (in) or half (out) on from what is shown
     _from = way > 0 ? _cycle.ceilToDouble() : (_cycle - 0.5).ceilToDouble() + 0.5;
@@ -128,9 +136,12 @@ class FineFollower extends BreathFollower {
     _gateAt = _at;
   }
 
-  /// How fast this moment is beside the wearer's usual breathing (1): for
-  /// what used to grow by the clock.
-  double? get pace => fine ? _flow.abs() * gain / _mean : null;
+  /// For what grows with the breath: about 1 all through it, somewhat more in
+  /// a strong moment, 0 while it is held. It goes on for as long as the breath
+  /// does. (It was the measured air, which fades to nothing half-way through a
+  /// long, even breath: user, 28 Dec 2026, "the drawing seems to stop growing
+  /// half way through inhale".)
+  double? get pace => fine ? (going ? (0.75 + 0.3 * math.min(2.0, _flow.abs() / _mean)) * gain : 0) : null;
 
   bool get moving => !fine || going;
 
@@ -197,9 +208,10 @@ class FineFollower extends BreathFollower {
       _stillFor += dt;
     }
     _raw += _flow.abs() * dt;
-    final step = climb! * dt;
-    _level = (_level + step).clamp(0.0, 1.0);
-    _amount += step.abs();
-    _cycle = math.max(_cycle, _from + 0.5 * math.min(0.98, _amount));
+    // how full: a usual breath in comes to three quarters, and a longer one
+    // still goes on, more and more slowly; the breath out goes back from there
+    _amount += pace! * dt / (_way > 0 ? _inUsual : _outUsual);
+    _level = _way > 0 ? 1 - (1 - _set) * math.exp(-1.4 * _amount) : _set * math.exp(-1.7 * _amount);
+    _cycle = math.max(_cycle, _from + 0.49 * (1 - math.exp(-1.7 * _amount)));
   }
 }

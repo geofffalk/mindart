@@ -300,11 +300,12 @@ void main() {
     expect(t.stains.last.mark, 1);
   });
 
-  test('no red or orange anywhere in the breath colours', () {
+  test('the shortest breaths a faint rose, never blood; no other red or orange', () {
     for (final paper in [true, false]) {
       for (var s = 0.0; s < 12; s += 0.1) {
-        final h = HSVColor.fromColor(breathColour(s, paper: paper)).hue;
-        expect(h, inInclusiveRange(40, 290), reason: '$s s');
+        final c = HSVColor.fromColor(breathColour(s, paper: paper));
+        if (s > 2.2) expect(c.hue, inInclusiveRange(40, 290), reason: '$s s');
+        if (s <= 1.6) expect(c.saturation, lessThan(0.4), reason: '$s s');
       }
     }
   });

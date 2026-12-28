@@ -56,6 +56,8 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
   double _flash = 0;
   double _lost = 0;
   final _trail = <Offset>[]; // (time, height)
+  String? _stage; // Beastie Drift's way of breathing, and seconds since it began
+  double _stageFor = 0;
 
   @override
   void initState() {
@@ -73,7 +75,7 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
   }
 
   Future<void> _load() async {
-    for (final id in [for (final a in breathApproaches) for (final l in a.levels) '${widget.beasties ? 'beasties' : 'drift'}_${l.id}', for (final c in caveCourses) ...[CaveFlight.idOf(c, false), CaveFlight.idOf(c, true)]]) {
+    for (final id in [if (widget.beasties) for (var n = 1; n <= JourneyLevel.levels; n++) 'beasties_${JourneyLevel.of(n).id}' else for (final a in breathApproaches) for (final l in a.levels) 'drift_${l.id}', for (final c in caveCourses) ...[CaveFlight.idOf(c, false), CaveFlight.idOf(c, true)]]) {
       _best[id] = await HighScores.of(id);
     }
     if (mounted) setState(() {});
@@ -117,6 +119,13 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
           case FlightEvent.shot:
         }
       }
+      if (f is BeastieDrift) {
+        _stageFor += dt;
+        if (f.boss == null && f.stage != _stage) {
+          _stage = f.stage;
+          _stageFor = 0;
+        }
+      }
       if (f is! BeastieDrift) _trail.add(Offset(f.time, f.height));
       _trail.removeWhere((p) => p.dx < f.time - 4);
     }
@@ -136,6 +145,7 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
         _flight = p == null ? (widget.beasties ? BeastieDrift(seed: seed, level: level) : StarDrift(seed: seed, level: level)) : CaveFlight(p, seed: seed, varied: _varied);
         _place = null;
         _paused = false;
+        _stage = null;
         _trail.clear();
       });
 
@@ -197,7 +207,9 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerRight,
                     child: Row(children: [
-                      if (_open)
+                      if (widget.beasties)
+                        const SizedBox()
+                      else if (_open)
                         for (var n = 1; n <= 3; n++) ...[const SizedBox(width: 8), _chip('level-$n', 'Level $n', _level == n, () => _level = n)]
                       else
                         for (final (v, name) in const [(false, 'Steady'), (true, 'Varied')]) ...[
@@ -239,25 +251,69 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
   Widget _driftStart() => Column(children: [
         Text(
           widget.beasties
-              ? 'Breathe in to rise, out to sink. Fly into the happy ones, and miss the rocks; hold the button to turn the hard ones happy. When a huge one comes, your breath is the light: gather it in, let it shine out'
+              ? 'Breathe in to rise, out to sink. Full breaths fill your light: send it to the sad ones before you reach them, and miss the rocks. A huge one needs your breath alone. Every level goes from Box Breathing to Longer Out-breath to 4-7-8'
               : 'Each level is a way of breathing. The lights show the way, and it waits for you at every turn',
           textAlign: TextAlign.center,
           maxLines: 3,
           style: _style(14, fade: 0.85),
         ),
         const SizedBox(height: 8),
+        if (widget.beasties)
+          Expanded(
+            child: Column(children: [
+              for (final row in const [[1, 2, 3], [4, 5, 6]]) ...[
+                if (row.first > 1) const SizedBox(height: 10),
+                Expanded(
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    for (final n in row) ...[
+                      if (n > row.first) const SizedBox(width: 10),
+                      Expanded(child: _levelTile(JourneyLevel.of(n))),
+                    ],
+                  ]),
+                ),
+              ],
+            ]),
+          )
+        else
         Expanded(
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             for (final (i, l) in [for (final a in breathApproaches) a.levels[_level - 1]].indexed) ...[
               if (i > 0) const SizedBox(width: 12),
               Expanded(
-                child: _tile('fly-${l.approach.id}', l.approach.name, '${l.approach.words}. ${l.words}', _best['${widget.beasties ? 'beasties' : 'drift'}_${l.id}'],
+                child: _tile('fly-${l.approach.id}', l.approach.name, '${l.approach.words}. ${l.words}', _best['drift_${l.id}'],
                     BreathPattern(l.id, l.name, '', l.from[0], l.from[1], l.from[2], l.from[3]), () => _fly(null, l)),
               ),
             ],
           ]),
         ),
       ]);
+
+  Widget _levelTile(JourneyLevel l) {
+    final best = _best['beasties_${l.id}'] ?? const <HighScore>[], box = l.stages.first.$2.first;
+    return Material(
+      color: Look.paper ? AppTheme.surface : const Color(0x5C0B1426),
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        key: ValueKey('fly-level-${l.number}'),
+        borderRadius: BorderRadius.circular(20),
+        onTap: () => _fly(null, l),
+        child: Container(
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          decoration:
+              BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: AppTheme.primary.withValues(alpha: 0.4))),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text('Level ${l.number}', style: _style(20, weight: FontWeight.w700)),
+              Text('${box == box.roundToDouble() ? box.round() : box} seconds a side', style: _style(13, fade: 0.75)),
+              Text(best.isEmpty ? 'Not flown yet' : 'Best ${best.first.score}', style: _style(13, fade: best.isEmpty ? 0.55 : 0.95)),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget _before() => Center(
         child: SingleChildScrollView(
@@ -390,17 +446,45 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
               // (so a tap here isn't also the tap that pauses)
               child: GestureDetector(
                 onTap: () {},
-                child: Container(
-                  width: 92,
-                  height: 92,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppTheme.primary.withValues(alpha: f.firing ? 0.65 : 0.3),
-                    border: Border.all(color: _ink.withValues(alpha: 0.7), width: 2),
-                  ),
-                  child: Icon(Icons.wb_sunny_outlined, size: 38, color: _ink),
+                // (the ring is the light there is: the breath fills it)
+                child: SizedBox(
+                  width: 96,
+                  height: 96,
+                  child: Stack(fit: StackFit.expand, children: [
+                    Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: AppTheme.primary.withValues(alpha: f.light < 1 ? 0.1 : (f.firing ? 0.6 : 0.28)),
+                        ),
+                        child: Icon(Icons.wb_sunny_outlined, size: 38, color: _ink.withValues(alpha: f.light < 1 ? 0.35 : 1)),
+                      ),
+                    ),
+                    CircularProgressIndicator(
+                      value: f.light / BeastieDrift.most,
+                      strokeWidth: 5,
+                      strokeCap: StrokeCap.round,
+                      color: Look.paper ? AppTheme.primary : const Color(0xFFFFE3A0),
+                      backgroundColor: _ink.withValues(alpha: 0.18),
+                    ),
+                  ]),
                 ),
               ),
+            ),
+          ),
+        ),
+      if (f is BeastieDrift && !f.over && !_paused && words == null)
+        Positioned(
+          left: 110,
+          right: 220,
+          top: 16,
+          // (its name, as each way of breathing begins, and then gone)
+          child: IgnorePointer(
+            child: AnimatedOpacity(
+              opacity: _stageFor < 4 ? 0.85 : 0,
+              duration: const Duration(milliseconds: 700),
+              child: Text(_stage ?? '', textAlign: TextAlign.center, style: _style(18, weight: FontWeight.w600)),
             ),
           ),
         ),
@@ -433,7 +517,7 @@ Text(
                       style: FilledButton.styleFrom(
                           backgroundColor: AppTheme.primary, foregroundColor: Look.paper ? Colors.white : const Color(0xFF06202B)),
                       onPressed: () {
-                        _level = f.way.level.next!.number;
+                        if (f is StarDrift) _level = f.way.level.next!.number;
                         _fly(null, f.way.level.next);
                       },
                       child: Text('Level ${f.way.level.next!.number}')),

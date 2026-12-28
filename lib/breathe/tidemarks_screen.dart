@@ -20,7 +20,8 @@ class TidemarksScreen extends StatefulWidget {
 }
 
 class _TidemarksScreenState extends State<TidemarksScreen> with SingleTickerProviderStateMixin, BreathLed {
-  static const _side = 1200;
+  static const _side = 1000;
+  Rect _sheetAt = const Rect.fromLTWH(0, 0, 1, 1);
   var _t = Tidemarks();
   ui.FragmentProgram? _program;
   ui.Image? _sheet;
@@ -41,7 +42,8 @@ class _TidemarksScreenState extends State<TidemarksScreen> with SingleTickerProv
 
   void _dry(Stain s, ui.FragmentProgram p) {
     s.dry = 1;
-    final next = TidemarksPainter.dryInto(_sheet, s, p, _side, _t.time, onPaper: Look.paper);
+    if (_sheet == null) _sheetAt = _t.sheet;
+    final next = TidemarksPainter.dryInto(_sheet, s, p, _side, _t.time, onPaper: Look.paper, at: _sheetAt);
     _sheet?.dispose();
     _sheet = next;
     s.baked = 1;
@@ -65,10 +67,10 @@ class _TidemarksScreenState extends State<TidemarksScreen> with SingleTickerProv
       if (s.baked < 1) _dry(s, p);
     }
     // (with its paper, in that look: those stains only live on it)
-    final rec = ui.PictureRecorder();
-    TidemarksPainter(_t, null, _sheet, paper: Look.paper ? ThemePaper.colour : null, onPaper: Look.paper).paint(Canvas(rec), Size(_side.toDouble(), _side.toDouble()));
+    final rec = ui.PictureRecorder(), size = _sheetAt.size * _side.toDouble();
+    TidemarksPainter(_t, null, _sheet, paper: Look.paper ? ThemePaper.colour : null, onPaper: Look.paper, sheetAt: _sheetAt).paint(Canvas(rec), size);
     final pic = rec.endRecording();
-    final img = await pic.toImage(_side, _side);
+    final img = await pic.toImage(size.width.round(), size.height.round());
     pic.dispose();
     if (!mounted) return img.dispose();
     final kept = await completeDrawing(context, img, 'Tidemarks');
@@ -95,9 +97,18 @@ class _TidemarksScreenState extends State<TidemarksScreen> with SingleTickerProv
       trailing: IconButton(tooltip: 'New sheet', onPressed: _t.breaths == 0 ? null : _new, icon: Icon(Icons.note_add_outlined, color: ink)),
       child: PictureAndControls(
         picture: Padding(
-          padding: const EdgeInsets.all(12),
-          child: RepaintBoundary(
-              child: CustomPaint(size: Size.infinite, painter: TidemarksPainter(_t, _program, _sheet, paper: Look.paper ? ThemePaper.colour : null, onPaper: Look.paper))),
+          // (paper has its margin; on a dark look the water runs to the edge)
+          padding: EdgeInsets.all(Look.paper ? 12 : 0),
+          child: LayoutBuilder(builder: (context, box) {
+            // (the whole of the space there is)
+            final s = box.biggest.shortestSide;
+            if (s > 0 && box.biggest.isFinite) _t.page = box.biggest / s;
+            return RepaintBoundary(
+                child: CustomPaint(
+                    size: Size.infinite,
+                    painter: TidemarksPainter(_t, _program, _sheet,
+                        paper: Look.paper ? ThemePaper.colour : null, onPaper: Look.paper, sheetAt: _sheetAt)));
+          }),
         ),
         controls: [
           breathColourKey(paper: Look.paper),

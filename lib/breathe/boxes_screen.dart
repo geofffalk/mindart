@@ -45,7 +45,7 @@ class _BoxesScreenState extends State<BoxesScreen> with SingleTickerProviderStat
     if (box != null) {
       _since = 0;
       _said = box.square;
-      HapticFeedback.lightImpact();
+      box.square >= 85 ? HapticFeedback.heavyImpact() : HapticFeedback.lightImpact();
     }
     if (_boxes.part != _part) {
       _part = _boxes.part;
@@ -121,7 +121,7 @@ class _BoxesScreenState extends State<BoxesScreen> with SingleTickerProviderStat
             ),
             const SizedBox(height: 4),
             Text(
-              _said != null && _since < 4 ? '$_said% square' : (_boxes.done.isEmpty ? 'Trace the box: your breath draws the line, and turns it' : '${_boxes.done.length} drawn · ${_boxes.score}'),
+              _said != null && _since < 4 ? (_said! >= 95 ? 'Perfect. $_said% square' : _said! >= 85 ? 'Beautiful. $_said% square' : '$_said% square') : (_boxes.done.isEmpty ? 'A good box fills with colour' : '${_boxes.done.length} drawn · ${_boxes.score}'),
               style: TextStyle(color: ink.withValues(alpha: 0.7), fontSize: 15),
             ),
           ]),
@@ -211,6 +211,16 @@ class BoxesPainter extends CustomPainter {
     return w;
   }
 
+  /// How richly a box is filled: not at all below 70% square, wholly at 95%.
+  static double _fills(BreathBox b) => b.square < 70 ? 0 : 0.35 + 0.65 * ((b.square - 70) / 25).clamp(0.0, 1.0);
+
+  /// Its colour: each a step on from the last, so a run of good ones makes a
+  /// patchwork.
+  static Color paintOf(int i, BreathBox b, {required bool paper}) {
+    final h = (200 + i * 47 + (b.side - 4) * 25) % 360.0;
+    return paper ? HSLColor.fromAHSL(1, h, 0.5, 0.52).toColor() : HSLColor.fromAHSL(1, h, 0.7, 0.62).toColor();
+  }
+
   Path _path(List<Offset> pts, Offset middle, double size) {
     // (a perfect box is centred; a narrow or wide one keeps its left side)
     Offset at(Offset p) => middle + Offset(p.dx - 0.5, 0.5 - p.dy) * size;
@@ -232,6 +242,31 @@ class BoxesPainter extends CustomPainter {
       if (w < 3) continue;
       final colour = boxColour(b.square, b.side, paper: paper);
       final path = _path(line, c, w);
+      final glow = _fills(b);
+      if (glow > 0) {
+        // the reward: a well-formed box fills with colour as it closes,
+        // richer the squarer it is; the best shine (user, 28 Dec 2026)
+        final up = art || i < d.done.length - 1 ? 1.0 : easeOut((since / 1.6).clamp(0.0, 1.0));
+        final box = path.getBounds(), hue = paintOf(i, b, paper: paper);
+        canvas.save();
+        canvas.clipPath(path);
+        final to = Rect.fromLTRB(box.left, box.bottom - box.height * up, box.right, box.bottom);
+        canvas.drawRect(
+            to,
+            Paint()
+              ..blendMode = paper ? BlendMode.multiply : BlendMode.srcOver
+              ..shader = ui.Gradient.linear(box.bottomLeft, box.topRight, [
+                hue.withValues(alpha: (paper ? 0.85 : 0.9) * glow),
+                Color.lerp(hue, Colors.white, 0.35)!.withValues(alpha: (paper ? 0.6 : 0.65) * glow),
+              ]));
+        if (!art && i == d.done.length - 1 && since < 1.8) {
+          // a sweep of light across it
+          final at = Offset.lerp(box.topLeft, box.bottomRight, since / 1.2)!;
+          canvas.drawCircle(at, box.width * 0.6,
+              Paint()..shader = ui.Gradient.radial(at, box.width * 0.6, [Colors.white.withValues(alpha: 0.55 * glow * (1 - since / 1.8)), Colors.white.withValues(alpha: 0)]));
+        }
+        canvas.restore();
+      }
       final fresh = !art && i == d.done.length - 1 ? 1 - (since / 1.5).clamp(0.0, 1.0) : 0.0;
       if (!paper) {
         canvas.drawPath(

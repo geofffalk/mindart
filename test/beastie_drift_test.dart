@@ -87,7 +87,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const MaterialApp(home: CaveScreen(beasties: true)));
     await tester.pump(const Duration(milliseconds: 200));
-    await tester.tap(find.byKey(const ValueKey('fly-box')));
+    await tester.tap(find.byKey(const ValueKey('fly-level-1')));
     await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.byKey(const ValueKey('beastie-fire')));
     await tester.pump(const Duration(milliseconds: 400));
@@ -113,7 +113,8 @@ void main() {
     for (final half in [1.2, 3.0, 4.0, 7.0, 15.0]) {
       final g = BeastieDrift(seed: 4);
       var before = 0.0, pace = 1.0, met = false;
-      for (var i = 0; i < 60 * 400 && !g.over; i++) {
+      for (var i = 0; i < 60 * 700 && !g.over; i++) {
+        g.shields = 3; // (only looking)
         g.height = g.boss == null ? g.wayAt(g.time) : g.height;
         g.tick(f, (i * f / half).floor().isOdd, stroke: 0);
         if (g.over) break;
@@ -130,12 +131,13 @@ void main() {
   });
 
   test('with holds: beasties along the top held in, along the bottom held out; rocks only across the middle, only in holds', () {
-    for (final a in breathApproaches) {
+    for (final a in breathApproaches.skip(1)) {
       for (final level in a.levels) {
         final g = BeastieDrift(seed: 3, level: level), rocks = <DriftRock>{}, met = <FeelingBeastie, double>{}, firstly = <FeelingBeastie, bool>{};
         final spans = <(double, double, int)>{};
         for (var i = 0; i < 60 * 500 && !g.over; i++) {
-          g.height = g.boss == null ? g.wayAt(g.time) : g.height;
+          g.shields = 3; // (only looking)
+        g.height = g.boss == null ? g.wayAt(g.time) : g.height;
           final sides = level.from, all = sides.reduce((a, b) => a + b), into = (i * f) % all;
           g.tick(f, into < sides[0] + sides[1], stroke: g.boss != null ? 1 : 0);
           rocks.addAll(g.rocks);
@@ -174,33 +176,57 @@ void main() {
     }
   });
 
-  test('hard ones: well clear of the way, seen from far off, and in reach of the light for a good second or more', () {
-    for (final a in breathApproaches) {
-      for (final level in a.levels) {
-        for (var seed = 1; seed <= 3; seed++) {
-          final g = BeastieDrift(seed: seed, level: level), left = <FeelingBeastie, double>{}, seen = <FeelingBeastie>{}, cut = <FeelingBeastie>{};
-          final sides = level.from, all = sides.reduce((a, b) => a + b);
-          for (var i = 0; i < 60 * 500 && !g.over; i++) {
-            g.height = g.boss == null ? g.wayAt(g.time) : g.height;
-            g.tick(f, (i * f) % all < sides[0] + sides[1], stroke: g.boss != null ? 1 : 0);
-            if (g.boss != null) {
-              left.removeWhere((b, _) => b.at > g.time); // (it came first: those just drift by)
-              cut.addAll(g.beasties);
-              continue;
-            }
-            for (final b in g.beasties.where((b) => !b.good && !cut.contains(b))) {
-              if (seen.add(b)) expect(b.at - g.time, greaterThan(9));
-              final ahead = b.at - g.time;
-              if (ahead > 0.4 && ahead < 5 && (b.height - g.height).abs() < b.radius + 0.4) left[b] = (left[b] ?? 0) + f;
-              if (ahead.abs() < 0.02) expect((b.height - g.height).abs(), greaterThan(b.radius * 0.75 + 0.05), reason: '${level.name}: not in the way');
-            }
+  test('sad ones in the ship\'s way are seen from far off, with time to turn them; most start off sad', () {
+    for (var n = 1; n <= JourneyLevel.levels; n++) {
+      final g = BeastieDrift(seed: n, level: JourneyLevel.of(n)), time = <FeelingBeastie, double>{}, seen = <FeelingBeastie, bool>{}, met = <FeelingBeastie>{};
+      for (var i = 0; i < 60 * 300 && g.boss == null; i++) {
+        g.shields = 3;
+        g.safeUntil = 1e9; // (only looking)
+        g.height = g.wayAt(g.time);
+        final sides = g.way.level.at(0);
+        g.tick(f, (i * f) % sides.reduce((a, b) => a + b) < sides[0] + sides[1], stroke: 0);
+        for (final b in g.beasties) {
+          if (!seen.containsKey(b)) {
+            seen[b] = b.good;
+            expect(b.at - g.time, greaterThan(9));
           }
-          for (final b in left.keys) {
-            expect(left[b], greaterThan(1.0), reason: '${level.name}, seed $seed: time to shoot it');
+          final ahead = b.at - g.time;
+          if (!b.good && ahead > 0.4 && ahead < 5 && (b.height - g.height).abs() < b.radius + 0.4) time[b] = (time[b] ?? 0) + f;
+          if (!b.good && ahead.abs() < 0.02 && (b.height - g.height).abs() < b.radius) met.add(b);
+        }
+      }
+      expect(met, isNotEmpty);
+      for (final b in met) {
+        expect(time[b], greaterThan(2), reason: 'level $n: time to turn it');
+      }
+      final sad = seen.values.where((good) => !good).length / seen.length;
+      expect(sad, inInclusiveRange(0.52, 0.92), reason: 'level $n');
+    }
+  });
+
+  test('the breath fills the light: a full one gives plenty, short ones hardly any, and held down it runs dry', () {
+    BeastieDrift dry() => only([])
+      ..light = 0
+      ..height = 0;
+    double breathe(BeastieDrift g, double secs, int times) {
+      for (var n = 0; n < times; n++) {
+        for (final way in [true, false]) {
+          for (var t = 0.0; t < secs; t += f) {
+            g.tick(f, way, stroke: way ? 1 : -1);
           }
         }
       }
+      return g.light;
     }
+
+    expect(breathe(dry(), 4.2, 1), greaterThan(8));
+    expect(breathe(dry(), 1.4, 3), lessThan(3));
+    final g = only([])..press();
+    var shots = 0;
+    for (var i = 0; i < 60 * 12; i++) {
+      shots += g.tick(f, true, stroke: 0).where((e) => e == FlightEvent.shot).length;
+    }
+    expect(shots, BeastieDrift.most.round());
   });
 
   test('a rock takes a shield, and light does nothing to it', () {
@@ -217,8 +243,9 @@ void main() {
 
   test('beasties only ever come in from the edge, after a boss too', () {
     final g = BeastieDrift(seed: 6), seen = <FeelingBeastie>{};
-    for (var i = 0; i < 60 * 300 && !g.over; i++) {
-      g.height = g.boss == null ? g.wayAt(g.time) : g.height;
+    for (var i = 0; i < 60 * 500 && !g.over; i++) {
+      g.shields = 3; // (only looking)
+        g.height = g.boss == null ? g.wayAt(g.time) : g.height;
       g.tick(f, (i * f / 4).floor().isEven, stroke: i % 3 == 0 ? 0 : 1);
       for (final b in g.beasties) {
         if (seen.add(b)) expect(b.at - g.time, greaterThan(9), reason: 'at ${g.time}');
@@ -259,10 +286,11 @@ void main() {
       expect(b.warmed, lessThan(0.4));
       expect(go(boss(), 1, 1), lessThanOrEqualTo(GlowBoss.patience + 1));
     });
-    test('one comes half-way and one at the end, the second harder; each leaves the flight as it was', () {
+    test('one between each way of breathing and one at the end, each harder; the flight goes on', () {
       final g = BeastieDrift(seed: 2);
       final met = <GlowBoss>[], at = <double>[];
       for (var i = 0; i < 60 * 600 && !g.over; i++) {
+        g.shields = 3; // (only looking)
         g.height = g.boss == null ? g.wayAt(g.time) : g.height;
         final t = i / 60, into = t % 8;
         g.tick(f, into < 4, stroke: g.boss != null ? 1 : 0);
@@ -272,10 +300,10 @@ void main() {
         }
       }
       expect(g.won, isTrue);
-      expect(met, hasLength(2));
+      expect(met, hasLength(3));
       expect(met.map((b) => b.happy), everyElement(isTrue));
-      expect(met.last.beams, met.first.beams + 1);
-      expect(at.first / g.way.end, inInclusiveRange(0.3, 0.65));
+      expect(met.last.beams, met.first.beams + 2);
+      expect(at.first / g.way.end, inInclusiveRange(0.15, 0.6));
     });
   });
 }
