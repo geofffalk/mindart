@@ -51,10 +51,14 @@ class KitGlasses extends Glasses {
     if (_enabled) await _start();
   }
 
-  Future<void> _start() async {
+  /// Tests: the real thing over a stand-in link.
+  @visibleForTesting
+  Future<void> debugStart(BleService ble) => _start(ble);
+
+  Future<void> _start([BleService? link]) async {
     if (_ble != null) return;
     await Profiles.instance.load();
-    final ble = _pretend ? BleService.pretend() : BleService();
+    final ble = link ?? (_pretend ? BleService.pretend() : BleService());
     _ble = ble;
     _therapy = TherapyService(ble);
     ble.addListener(_changed);
@@ -82,6 +86,7 @@ class KitGlasses extends Glasses {
   // told only when something the app shows has changed (not at every beat)
   Object? _last;
   void _changed() {
+    _readyChanged();
     final now = (connected, status, heartSensed, breathSensed);
     if (now == _last) return;
     _last = now;
@@ -121,60 +126,88 @@ class KitGlasses extends Glasses {
   @override
   List<(DateTime, int)> get beats => [for (final b in _ble?.beats ?? const <BeatEvent>[]) (b.at, b.ibiMs)];
 
-  // ---- a meditation: the glasses' own signals wait, the sensing doesn't
+  // ---- an activity: the glasses follow the breath (or do as its step asks),
+  // and go back to the mode they were in when it closes
+  static const _beforeKey = 'glasses_mode_before';
+  bool _busy = false;
   bool _quieted = false;
   bool _guiding = false;
-  int _minutes = 0;
-  BreathingMode? _modeBefore;
+  int _minutes = 45;
+  int _seconds = 60;
+  GlassesLights _light = GlassesLights.breath;
+
+  /// The mode to go back to. Kept on the phone too, so it's put back even if
+  /// the link drops or the app is closed part-way.
+  BreathingMode? _before;
 
   @override
-  Future<void> beginMeditation(int minutes) async {
-    final t = _therapy, ble = _ble;
-    if (t == null || ble == null || !connected) return;
+  Future<void> beginActivity(int minutes) async {
+    _busy = true;
     _minutes = minutes.clamp(1, 120);
-    if (t.sessionActive) await t.stopSession();
-    // sensing itself was off: on again (put back at the end)
-    if (ble.currentMode == BreathingMode.off) {
-      _modeBefore = BreathingMode.off;
-      await ble.setMode(BreathingMode.nudge);
-    }
-    await _quiet(t, ble);
-  }
-
-  /// Dark, with the glasses' own timer: if the phone goes, they come back by
-  /// themselves. A pause the person set is theirs, and left alone.
-  Future<void> _quiet(TherapyService t, BleService ble) async {
-    if (_quieted || t.paused) return;
-    _quieted = true;
-    await ble.send('S,P,$_minutes');
+    _light = GlassesLights.breath;
+    await _apply();
   }
 
   @override
   Future<void> lights(GlassesLights mode, {int seconds = 60}) async {
+    if (!_busy) return;
+    if (mode == _light && mode != GlassesLights.guide) return;
+    _light = mode;
+    _seconds = seconds;
+    await _apply();
+  }
+
+  @override
+  Future<void> endActivity() async {
+    if (!_busy) return;
+    _busy = false;
+    await _goBack();
+  }
+
+  Future<void> _apply() async {
     final t = _therapy, ble = _ble;
-    if (t == null || ble == null || !connected || (t.paused && !_quieted)) return;
-    if (_guiding && mode != GlassesLights.guide) {
+    if (t == null || ble == null || !connected || !ble.modeKnown) return;
+    if (_before == null) {
+      _before = ble.currentMode;
+      await (await SharedPreferences.getInstance()).setString(_beforeKey, _before!.name);
+    }
+    if (!_busy) return;
+    if (t.calmActive) await t.stopSession(); // (a calming session under way gives way)
+    if (_guiding && _light != GlassesLights.guide) {
       _guiding = false;
       await ble.send('C,0');
     }
-    switch (mode) {
-      case GlassesLights.dark:
-        if (_modeBefore != null && ble.currentMode != _modeBefore && _modeBefore != BreathingMode.off) {
-          await ble.setMode(_modeBefore!);
-        }
-        await _quiet(t, ble);
-      case GlassesLights.heart:
-        _modeBefore ??= ble.currentMode;
-        await ble.setMode(BreathingMode.heart);
+    Future<void> mode(BreathingMode m) async {
+      if (ble.currentMode != m) await ble.setMode(m);
+    }
+
+    switch (_light) {
+      case GlassesLights.breath:
         await _wake(ble);
+        await mode(BreathingMode.open);
+      case GlassesLights.heart:
+        await _wake(ble);
+        await mode(BreathingMode.heart);
       case GlassesLights.guide:
         await _wake(ble);
+        await mode(BreathingMode.open); // (sensing, and none of their own signals over the guide)
         _guiding = true;
         // the wearer's own slow rate where the glasses know it, else six
         final rate = t.diag?.resonance ?? 0;
-        await ble.send('C,G,${((rate >= 3 && rate <= 12 ? rate : 6.0) * 10).round()},$seconds');
+        await ble.send('C,G,${((rate >= 3 && rate <= 12 ? rate : 6.0) * 10).round()},$_seconds');
+      case GlassesLights.dark:
+        await mode(BreathingMode.open);
+        // dark by the glasses' own timer, sensing on; a pause the person set
+        // themselves is left alone
+        if (!_quieted && !t.paused) {
+          _quieted = true;
+          await ble.send('S,P,$_minutes');
+        }
     }
   }
+
+  @visibleForTesting
+  bool get therapyPaused => _therapy?.paused ?? false;
 
   Future<void> _wake(BleService ble) async {
     if (!_quieted) return;
@@ -182,12 +215,10 @@ class KitGlasses extends Glasses {
     await ble.send('S,P,0');
   }
 
-  @override
-  Future<void> endMeditation() async {
+  Future<void> _goBack() async {
     final ble = _ble;
-    final before = _modeBefore;
-    _modeBefore = null;
-    if (ble == null || !connected) {
+    // (not here now: when they next connect)
+    if (ble == null || !connected || !ble.modeKnown) {
       _quieted = _guiding = false;
       return;
     }
@@ -195,8 +226,32 @@ class KitGlasses extends Glasses {
       _guiding = false;
       await ble.send('C,0');
     }
-    if (before != null && ble.currentMode != before) await ble.setMode(before);
     await _wake(ble);
+    final p = await SharedPreferences.getInstance();
+    final kept = _before?.name ?? p.getString(_beforeKey);
+    _before = null;
+    await p.remove(_beforeKey);
+    for (final m in BreathingMode.values) {
+      if (m.name == kept && ble.currentMode != m) await ble.setMode(m);
+    }
+  }
+
+  // The glasses have (re)connected and said what mode they're in: carry on
+  // with the activity, or put back what an unfinished one left.
+  bool _wasReady = false;
+  void _readyChanged() {
+    final ready = connected && (_ble?.modeKnown ?? false);
+    if (ready == _wasReady) return;
+    _wasReady = ready;
+    if (!ready) return;
+    if (_busy) {
+      _quieted = _guiding = false;
+      _apply();
+    } else {
+      SharedPreferences.getInstance().then((p) {
+        if (!_busy && p.getString(_beforeKey) != null) _goBack();
+      });
+    }
   }
 
   // ---- the day

@@ -168,7 +168,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     // (twice its length: people draw for as long as they like; the glasses'
     // own timer brings their signals back if the phone goes)
     final minutes = m.segments.fold<int>(0, (a, s) => a + s.duration) / 60;
-    g?.beginMeditation((minutes * 2 + 5).ceil());
+    g?.beginActivity((minutes * 2 + 5).ceil());
     g?.stirredToday().then((t) {
       if (mounted) setState(() => _signals.stirred = t);
     });
@@ -187,7 +187,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
         : switch (segment.look.glassesLights) {
             'heart' => GlassesLights.heart,
             'guide' => GlassesLights.guide,
-            _ => GlassesLights.dark,
+            'dark' => GlassesLights.dark,
+            _ => GlassesLights.breath,
           };
     Glasses.instance?.lights(to, seconds: segment.duration + 5);
   }
@@ -586,7 +587,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     WakelockPlus.disable();
     _unfollow?.call();
     _breathTicker?.dispose();
-    if (_unfollow != null) Glasses.instance?.endMeditation();
+    if (_unfollow != null) Glasses.instance?.endActivity();
     _session?.dispose();
     _sequenceTimer?.cancel();
     _clockTicker.dispose();
@@ -1423,6 +1424,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
                 crop: _glassCrop,
                 turn: Duration(milliseconds: (_look.turnSeconds * 1000).round()),
                 turning: _stepLook.turning ?? _look.turning,
+                // (a touch stops it; only a step that says so sets it off again)
+                turnAgain: _stepLook.turning == true ? _meditation!.cursorPosition : null,
                 // (only once the body has settled from its arrival)
                 fill: region == null || !_glassSettled ? 0 : 1,
                 drawing: _glassDrawing == null ? null : _drawingImages[_glassDrawing],

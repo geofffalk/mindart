@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import '../models/saved_session.dart';
 import '../screens/paint_screen.dart';
 import '../services/drawing_store.dart';
+import '../config/theme.dart';
+import 'breathe_page.dart';
 import 'canvas_art.dart';
 
 /// Breath Art's last stage: what the breath drew, opened in the drawing tools
@@ -40,3 +42,51 @@ Color boxColour(int square, double side, {required bool paper}) => breathColour(
     .withValues(alpha: 0.45 + 0.55 * square / 100);
 
 double easeOut(double t) => 1 - math.pow(1 - t.clamp(0.0, 1.0), 3).toDouble();
+
+/// Asks before a picture under way is given up.
+Future<bool> startNew(BuildContext context) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        backgroundColor: AppTheme.surface,
+        title: Text('Start a new picture?', style: TextStyle(color: AppTheme.inkText)),
+        content: Text('This one has not been kept.', style: TextStyle(color: AppTheme.inkTextSoft)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text('Stay', style: TextStyle(color: AppTheme.inkText))),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: Text('Start new', style: TextStyle(color: AppTheme.primary))),
+        ],
+      ),
+    ) ??
+    false;
+
+Widget completeButton(VoidCallback? tap) => FilledButton.icon(
+      key: const ValueKey('complete-drawing'),
+      style: FilledButton.styleFrom(backgroundColor: AppTheme.primary, foregroundColor: onAccent),
+      onPressed: tap,
+      icon: const Icon(Icons.brush_outlined, size: 18),
+      label: const Text('Complete the drawing'),
+    );
+
+/// The colours a breath out can be, short to long.
+Widget breathColourKey({required bool paper}) {
+  final style = TextStyle(color: pageInk.withValues(alpha: 0.65), fontSize: 12);
+  return Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 20),
+    child: Row(children: [
+      Flexible(child: Text('short', overflow: TextOverflow.ellipsis, style: style)),
+      const SizedBox(width: 8),
+      Expanded(
+        flex: 3,
+        child: Container(
+          height: 8,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(4),
+            gradient: LinearGradient(colors: [for (final s in const [1.5, 2.5, 3.5, 4.5, 6.0, 8.0]) breathColour(s, paper: paper)]),
+          ),
+        ),
+      ),
+      const SizedBox(width: 8),
+      Flexible(child: Text('long', overflow: TextOverflow.ellipsis, style: style)),
+    ]),
+  );
+}

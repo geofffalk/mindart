@@ -97,7 +97,13 @@ class GlassFigure extends StatefulWidget {
   final OrbLook orb;
 
   /// Turning by itself (eases to a stop when false; dragging still turns it).
+  /// The first touch stops it for good (user): it stays where the person
+  /// leaves it, until [turnAgain] asks.
   final bool turning;
+
+  /// A step whose sense needs the body turning again: a new value (not null)
+  /// sets it turning after a touch had stopped it.
+  final Object? turnAgain;
 
   /// Asked each frame: the mist's two colours and a strength (0..1, times
   /// [fill]), overriding [mistA]/[mistB] (Tension and Release's area going
@@ -188,6 +194,7 @@ class GlassFigure extends StatefulWidget {
     this.turn = const Duration(seconds: 36),
     this.sphereColor = const Color(0xFF5AB4FF),
     this.turning = true,
+    this.turnAgain,
     this.orbsOf,
     this.sphereFrame,
     this.focus = false,
@@ -246,6 +253,7 @@ class GlassFigure extends StatefulWidget {
     this.cyclesColour = false,
     this.orb = const OrbLook(),
     this.turning = true,
+    this.turnAgain,
     this.rootsOf,
     this.treeOf,
     this.faceFront = false,
@@ -326,6 +334,9 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
   late final AnimationController _grow =
       AnimationController(vsync: this, duration: const Duration(minutes: 10));
   Offset? _downAt;
+  bool _touched = false;
+  @visibleForTesting
+  double get debugTurn => _spin;
   bool _pressing = false;
   bool _dragging = false;
   Timer? _holdTimer;
@@ -410,7 +421,7 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
     final dt = (e - _lastTick).inMicroseconds / 1e6;
     _lastTick = e;
     // ease the turning to a stop while pressed, and gently back after
-    final target = _pressing || !widget.turning || widget.faceFront ? 0.0 : 1.0;
+    final target = _pressing || _touched || !widget.turning || widget.faceFront ? 0.0 : 1.0;
     _speed += (target - _speed) * (1 - math.exp(-dt * (_pressing ? 12 : 1.5)));
     _spin += dt * _speed * widget.frames / (widget.turn.inMicroseconds / 1e6);
     if (widget.faceFront && !_pressing) {
@@ -438,6 +449,7 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
   @override
   void didUpdateWidget(GlassFigure old) {
     super.didUpdateWidget(old);
+    if (widget.turnAgain != null && widget.turnAgain != old.turnAgain) _touched = false;
     if (widget.band != null && widget.band != _band) {
       if (_band != null && _lastFill > 0.01) {
         _prevBand = _band;
@@ -607,6 +619,7 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
   // touch: a quick sideways move turns the figure; holding still grows a
   // sphere (with placeSphere) where the finger is
   void _down(PointerDownEvent e) {
+    _touched = true;
     _downAt = e.localPosition;
     _fingerAt = e.localPosition;
     _pressing = true;

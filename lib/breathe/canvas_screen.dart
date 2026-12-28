@@ -127,7 +127,7 @@ class _CanvasScreenState extends State<CanvasScreen> with SingleTickerProviderSt
               ),
             ),
             const SizedBox(width: 8),
-            Flexible(child: Text('long out-breath', overflow: TextOverflow.ellipsis, style: TextStyle(color: ink.withValues(alpha: 0.65), fontSize: 12))),
+            Flexible(child: Text('long', overflow: TextOverflow.ellipsis, style: TextStyle(color: ink.withValues(alpha: 0.65), fontSize: 12))),
           ]),
         ),
         const SizedBox(height: 10),

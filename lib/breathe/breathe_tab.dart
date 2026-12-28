@@ -11,6 +11,10 @@ import 'boxes_screen.dart';
 import 'canvas_screen.dart';
 import 'exercise_screen.dart';
 import 'exercises.dart';
+import 'flame_screen.dart';
+import 'heart_exercises.dart';
+import 'heart_screen.dart';
+import 'tidemarks_screen.dart';
 
 /// The Breathe tab: there while the glasses are. Everything led by the
 /// breath: readings, exercises, Breath Art, games, and the meditations.
@@ -53,6 +57,21 @@ class BreatheTab extends StatelessWidget {
             if (Glasses.instance != null) const GlassesCard(),
             heading('Breath Art', 'Your breath draws the lines. You complete the picture'),
             gap(WideCard(
+                icon: Icons.blur_circular,
+                title: 'Breath Fractal',
+                words: 'A figure of endless detail that moves with every moment of your breath',
+                onTap: () => openBreathing(context, holds: false, page: const FlameScreen()))),
+            gap(WideCard(
+                icon: Icons.water_drop_outlined,
+                title: 'Tidemarks',
+                words: 'Wet watercolour: your breath in spreads the water, your breath out the colour',
+                onTap: () => openBreathing(context, holds: false, page: const TidemarksScreen()))),
+            gap(WideCard(
+                icon: Icons.favorite_border,
+                title: 'Heart Art',
+                words: 'Slow pictures from your heartbeat: tree rings, knitting and string',
+                onTap: () => openBreathing(context, holds: false, page: const HeartScreen()))),
+            gap(WideCard(
                 icon: Icons.local_florist_outlined,
                 title: 'Breath Canvas',
                 words: 'Mandalas, rivers, gardens and stained glass, made only by breathing',
@@ -74,6 +93,16 @@ class BreatheTab extends StatelessWidget {
                   title: e.name,
                   words: '${e.words} · ${e.minutes} min',
                   onTap: () => openBreathing(context, holds: e.holds, page: ExerciseScreen(exercise: e)))),
+            gap(WideCard(
+                icon: Icons.monitor_heart_outlined,
+                title: 'Breathing by Heart',
+                words: 'In for four of your own heartbeats, out for six',
+                onTap: () => openBreathing(context, holds: false, page: const ByHeartScreen()))),
+            gap(WideCard(
+                icon: Icons.hearing,
+                title: 'Feeling the Beat',
+                words: 'Count your heartbeats by feeling alone, then see',
+                onTap: () => openBreathing(context, holds: false, page: const FeelBeatScreen()))),
             gap(WideCard(
                 icon: Icons.pause_circle_outline,
                 title: 'Comfortable Pause',

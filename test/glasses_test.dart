@@ -4,8 +4,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glasses_kit/glasses_kit.dart' show MinuteRow;
+import 'package:glasses_kit/glasses_kit.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:mindart_flutter/config/flavor.dart';
 import 'package:mindart_flutter/glasses/breath_follower.dart';
 import 'package:mindart_flutter/glasses/glasses.dart';
@@ -54,11 +57,11 @@ class TestGlasses extends Glasses {
   @override
   List<(DateTime, int)> get beats => [(DateTime.now(), 900)];
   @override
-  Future<void> beginMeditation(int minutes) async => did.add('begin');
+  Future<void> beginActivity(int minutes) async => did.add('begin');
   @override
   Future<void> lights(GlassesLights mode, {int seconds = 60}) async => did.add(mode.name);
   @override
-  Future<void> endMeditation() async => did.add('end');
+  Future<void> endActivity() async => did.add('end');
   @override
   Future<List<DayMoment>> today() async => [for (var i = 0; i < 300; i++) DayMoment(500 + i, (i % 60) / 60)];
   @override
@@ -215,4 +218,61 @@ void main() {
       });
     }
   }
+
+  group('the glasses go to breath tracking for an activity, and back after', () {
+    late Directory dir;
+    setUp(() {
+      SharedPreferences.setMockInitialValues({});
+      sqfliteFfiInit();
+      databaseFactory = databaseFactoryFfiNoIsolate;
+      dir = Directory.systemTemp.createTempSync('glasses_mode');
+      TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger.setMockMethodCallHandler(
+          const MethodChannel('plugins.flutter.io/path_provider'), (_) async => dir.path);
+    });
+
+    Future<(KitGlasses, BleService)> connected(String mode) async {
+      final ble = BleService.pretend();
+      final g = KitGlasses();
+      await g.debugStart(ble);
+      await Future<void>.delayed(const Duration(milliseconds: 900));
+      await ble.send('M,$mode');
+      return (g, ble);
+    }
+
+    for (final (letter, before) in const [('N', BreathingMode.nudge), ('H', BreathingMode.heart), ('F', BreathingMode.open)]) {
+      test('from ${before.name}', () async {
+        final (g, ble) = await connected(letter);
+        expect(ble.currentMode, before);
+        await g.beginActivity(20);
+        expect(ble.currentMode, BreathingMode.open);
+        expect(g.therapyPaused, isFalse, reason: 'its lights show the breath');
+        // a step that wants the heart, one in the dark, and the breath again
+        await g.lights(GlassesLights.heart);
+        expect(ble.currentMode, BreathingMode.heart);
+        await g.lights(GlassesLights.dark);
+        expect(g.therapyPaused, isTrue);
+        await g.lights(GlassesLights.breath);
+        expect(g.therapyPaused, isFalse);
+        expect(ble.currentMode, BreathingMode.open);
+        await g.endActivity();
+        expect(ble.currentMode, before);
+        ble.dispose();
+      });
+    }
+
+    test('left unfinished (the app closed): put back when the glasses next connect', () async {
+      final (g, ble) = await connected('H');
+      await g.beginActivity(20);
+      expect(ble.currentMode, BreathingMode.open);
+      ble.dispose();
+      // a new start of the app; the glasses still in breath tracking
+      final again = BleService.pretend();
+      final g2 = KitGlasses();
+      await again.send('M,F');
+      await g2.debugStart(again);
+      await Future<void>.delayed(const Duration(milliseconds: 1200));
+      expect(again.currentMode, BreathingMode.heart);
+      again.dispose();
+    });
+  });
 }

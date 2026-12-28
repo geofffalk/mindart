@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'breath_follower.dart';
 
 /// What the glasses' lights do during a step.
-enum GlassesLights { dark, heart, guide }
+enum GlassesLights { breath, dark, heart, guide }
 
 /// A stretch of the day as the glasses saw it (The Day's Sky): [at], minutes
 /// since midnight; [stir], 0 quiet .. 1 stirred up (null: worn, not known).
@@ -73,11 +73,17 @@ abstract class Glasses extends ChangeNotifier {
   /// Real heartbeats lately, oldest first: when, and the interval before (ms).
   List<(DateTime, int)> get beats;
 
-  /// A meditation begins: the glasses' own signals (stress, held breath,
-  /// prompts) keep quiet for at most [minutes], while they go on sensing.
-  Future<void> beginMeditation(int minutes);
+  /// A breath activity opens (a meditation, an exercise, art, a game): the
+  /// glasses go to breath tracking, their lights following the breath, with
+  /// none of their own signals. [minutes]: the longest any dark stretch may
+  /// last if the phone goes away.
+  Future<void> beginActivity(int minutes);
+
+  /// What the lights do for now.
   Future<void> lights(GlassesLights mode, {int seconds = 60});
-  Future<void> endMeditation();
+
+  /// It closes: the glasses go back to the mode they were in before it.
+  Future<void> endActivity();
 
   /// The day so far, and the times it was most stirred up (newest last).
   Future<List<DayMoment>> today();

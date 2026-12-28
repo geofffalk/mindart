@@ -53,7 +53,7 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
     SystemChrome.setPreferredOrientations(const [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
     WakelockPlus.enable();
     _unfollow = Glasses.instance?.follow(_breath);
-    Glasses.instance?.beginMeditation(45); // the glasses' own signals keep quiet
+    Glasses.instance?.beginActivity(45); // breath tracking, until this closes
     _ticker;
     _load();
     SharedPreferences.getInstance().then((p) {
@@ -72,7 +72,7 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
   void dispose() {
     _ticker.dispose();
     _unfollow?.call();
-    if (_unfollow != null) Glasses.instance?.endMeditation();
+    if (_unfollow != null) Glasses.instance?.endActivity();
     WakelockPlus.disable();
     SystemChrome.setPreferredOrientations(const []); // back to however the phone is held
     super.dispose();

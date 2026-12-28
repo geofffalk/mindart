@@ -14,8 +14,8 @@ import '../widgets/space_backdrop.dart';
 Color get pageInk => Look.paper ? AppTheme.inkText : Colors.white;
 Color get onAccent => Look.paper ? Colors.white : const Color(0xFF06202B);
 
-/// A page led by the breath: follows the glasses while it's open (their own
-/// signals quiet), keeps the phone awake, and tells the page the breath's
+/// A page led by the breath: follows the glasses while it's open (they go to
+/// breath tracking, and back to their own mode after), keeps the phone awake, and tells the page the breath's
 /// direction each frame.
 mixin BreathLed<T extends StatefulWidget> on State<T>, SingleTickerProviderStateMixin<T> {
   final breath = BreathFollower();
@@ -30,16 +30,44 @@ mixin BreathLed<T extends StatefulWidget> on State<T>, SingleTickerProviderState
   /// [breathingIn]: null when no breath is sensed.
   void onBreath(double dt, bool? breathingIn);
 
+  /// A heartbeat, [ms] after the one before.
+  void onHeartbeat(double ms) {}
+
+  /// What the glasses' lights do while this is open.
+  GlassesLights get glassesLights => GlassesLights.breath;
+
+  /// 1 at a heartbeat, falling away after it.
+  double beatGlow = 0;
+  bool get heartSensed => Glasses.instance?.heartSensed ?? false;
+  DateTime? _lastBeat;
+
+  void _hearts(double dt) {
+    beatGlow *= math.exp(-dt / 0.22);
+    final beats = Glasses.instance?.beats ?? const [];
+    if (beats.isEmpty) return;
+    final last = _lastBeat;
+    _lastBeat = beats.last.$1;
+    if (last == null) return; // (those from before it opened aren't its own)
+    for (final (at, ms) in beats) {
+      if (!at.isAfter(last)) continue;
+      beatGlow = 1;
+      if (!paused) onHeartbeat(ms.toDouble());
+    }
+  }
+
   @override
   void initState() {
     super.initState();
     WakelockPlus.enable();
     _unfollow = Glasses.instance?.follow(breath);
-    Glasses.instance?.beginMeditation(45);
+    Glasses.instance?.beginActivity(45).then((_) {
+      if (mounted && glassesLights != GlassesLights.breath) Glasses.instance?.lights(glassesLights);
+    });
     _ticker = createTicker((e) {
       final dt = math.min(0.1, (e - _last).inMicroseconds / 1e6);
       _last = e;
       breath.tick(dt);
+      _hearts(dt);
       if (!paused) onBreath(dt, breath.live ? breath.breathingIn : null);
       if (mounted) setState(() {});
     })
@@ -50,7 +78,7 @@ mixin BreathLed<T extends StatefulWidget> on State<T>, SingleTickerProviderState
   void dispose() {
     _ticker?.dispose();
     _unfollow?.call();
-    if (_unfollow != null) Glasses.instance?.endMeditation();
+    if (_unfollow != null) Glasses.instance?.endActivity();
     WakelockPlus.disable();
     super.dispose();
   }

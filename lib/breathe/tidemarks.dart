@@ -1,0 +1,207 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
+
+import 'canvas_art.dart' show breathColour;
+
+/// One breath's stain, on a sheet of side 1.
+class Stain {
+  final Offset at;
+  double radius; // where the water has spread to (the breath in)
+  double spread = 0; // how much of that the pigment fills (the breath out)
+  double outFor = 0;
+  double dry = 0;
+  /// Being painted into the sheet for good: 0 not yet .. 1 done.
+  double baked = 0;
+  Stain(this.at, this.radius);
+
+  Color get colour => breathColour(math.max(1.5, outFor), paper: true);
+  double get shown => radius * (0.35 + 0.65 * spread);
+}
+
+/// Tidemarks: painting wet in wet with the breath. The breath in spreads a
+/// drop of clear water, wider the longer it is; the breath out lets pigment
+/// into it, its colour changing with every moment of its length; and when
+/// the breath turns it begins to dry, to a line where it reached. Each drop
+/// falls beside the last, turned aside by how long the last breath out was,
+/// so the wearer steers the painting as they breathe.
+class Tidemarks {
+  static const wet = 6, most = 26;
+  final List<Stain> stains = [];
+  int breaths = 0;
+  double time = 0;
+
+  /// The clear drop of the breath in, or null.
+  Stain? water;
+  double clear = 0;
+  bool? _was;
+  double _in = 0, _out = 0;
+  double _heading = -0.7;
+
+  bool get full => breaths >= most;
+
+  /// How far a breath in of [seconds] spreads.
+  static double reach(double seconds) => 0.055 + 0.15 * (1 - math.exp(-math.max(0, seconds - 0.4) / 2.6));
+
+  Offset _next() {
+    if (stains.isEmpty) return const Offset(0.42, 0.45);
+    final last = stains.last;
+    // on from the last, just touching; aside by the length of its breath out
+    _heading += 0.5 + 0.42 * (last.outFor - 3.5);
+    // near the way it was turned, but out of the thick of what's there, and
+    // on the page
+    Offset? best;
+    var most = -1e9;
+    for (var i = 0; i < 24; i++) {
+      final aside = (i.isEven ? 1 : -1) * (i ~/ 2 + (i.isOdd ? 1 : 0)) * math.pi / 12;
+      final to = last.at + Offset.fromDirection(_heading + aside, last.shown * 0.95 + 0.07);
+      if (to.dx < 0.13 || to.dx > 0.87 || to.dy < 0.13 || to.dy > 0.87) continue;
+      var near = 0.0;
+      for (final s in stains) {
+        near += math.max(0, 1 - (s.at - to).distance / 0.24);
+      }
+      final good = -near - 0.22 * aside.abs();
+      if (good > most) {
+        most = good;
+        best = to;
+      }
+    }
+    if (best == null) return const Offset(0.5, 0.5);
+    _heading = (best - last.at).direction;
+    return best;
+  }
+
+  /// Moves on; true when a breath is finished.
+  bool tick(double dt, bool? breathingIn) {
+    time += dt;
+    for (final s in stains) {
+      if (s != (_was == false ? stains.last : null)) s.dry = math.min(1, s.dry + dt / 14);
+    }
+    if (breathingIn == null || full) {
+      clear = math.max(0, clear - dt);
+      return false;
+    }
+    var finished = false;
+    if (_was != breathingIn) {
+      if (breathingIn) {
+        finished = _was == false && _out > 0.4;
+        if (finished) breaths++;
+        _in = 0;
+        water = Stain(_next(), reach(0));
+        clear = 0;
+      } else if (water != null) {
+        _out = 0;
+        stains.add(water!);
+      }
+      _was = breathingIn;
+    }
+    final w = water;
+    if (breathingIn) {
+      _in += dt;
+      clear = math.min(1, clear + dt / 0.5);
+      if (w != null) w.radius = reach(_in);
+    } else {
+      _out += dt;
+      clear = math.max(0, clear - dt / 0.9);
+      if (w != null && stains.isNotEmpty && identical(stains.last, w)) {
+        w.outFor = _out;
+        w.spread = 1 - math.exp(-_out / 1.5);
+      }
+    }
+    return finished;
+  }
+}
+
+/// Paints a sheet of [Tidemarks]: what has dried is a picture ([sheet]); the
+/// last few are wet and alive.
+class TidemarksPainter extends CustomPainter {
+  final Tidemarks t;
+  final ui.FragmentProgram? program;
+  final ui.Image? sheet;
+  /// The paper under it (null: clear, for the drawing tools' own sheet).
+  final Color? paper;
+  final ui.Image? grain;
+  const TidemarksPainter(this.t, this.program, this.sheet, {this.paper, this.grain});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.shortestSide;
+    final page = Rect.fromCenter(center: size.center(Offset.zero), width: s, height: s);
+    canvas.save();
+    canvas.clipRRect(RRect.fromRectAndRadius(page, Radius.circular(paper == null ? 0 : s * 0.02)));
+    if (paper != null) canvas.drawRect(page, Paint()..color = paper!);
+    final g = grain;
+    if (g != null) {
+      canvas.drawRect(
+          page,
+          Paint()
+            ..shader = ui.ImageShader(g, TileMode.repeated, TileMode.repeated, Matrix4.identity().storage));
+    }
+    canvas.translate(page.left, page.top);
+    final img = sheet;
+    if (img != null) {
+      canvas.drawImageRect(img, Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()), Offset.zero & Size(s, s),
+          Paint()
+            ..blendMode = BlendMode.multiply
+            ..filterQuality = FilterQuality.medium);
+    }
+    final p = program;
+    if (p != null) wash(canvas, s, p, [for (final d in t.stains) if (d.baked < 1) d], time: t.time, water: t.water, clear: t.clear);
+    canvas.restore();
+  }
+
+  /// [drops] (the last six at most) and the clear drop, wet, on a sheet of
+  /// side [s].
+  static void wash(Canvas canvas, double s, ui.FragmentProgram program, List<Stain> drops,
+      {required double time, Stain? water, double clear = 0, BlendMode mode = BlendMode.multiply, bool whole = false}) {
+    final list = drops.length > Tidemarks.wet ? drops.sublist(drops.length - Tidemarks.wet) : drops;
+    final sh = program.fragmentShader();
+    var i = 0;
+    void f(double v) => sh.setFloat(i++, v);
+    f(s);
+    f(s);
+    f(time);
+    f(water == null ? 0 : clear);
+    for (var k = 0; k < Tidemarks.wet; k++) {
+      final d = k < list.length ? list[k] : null;
+      f((d?.at.dx ?? 0) * s);
+      f((d?.at.dy ?? 0) * s);
+      f((d?.shown ?? 0) * s);
+      f(d?.dry ?? 0);
+    }
+    for (var k = 0; k < Tidemarks.wet; k++) {
+      final d = k < list.length ? list[k] : null;
+      final c = d?.colour ?? const Color(0xFFFFFFFF);
+      f(c.r);
+      f(c.g);
+      f(c.b);
+      // (going into the sheet, it fades from the wet as the sheet takes it)
+      f(d == null ? 0 : math.min(1, d.outFor / 0.9) * (whole ? 1 : 1 - d.baked));
+    }
+    f((water?.at.dx ?? 0) * s);
+    f((water?.at.dy ?? 0) * s);
+    f((water?.radius ?? 0) * s);
+    canvas.drawRect(Rect.fromLTWH(0, 0, s, s), Paint()
+      ..shader = sh
+      ..blendMode = mode);
+  }
+
+  /// [stain] dried into [sheet] (or a new one) of [side] pixels.
+  static ui.Image dryInto(ui.Image? sheet, Stain stain, ui.FragmentProgram program, int side, double time) {
+    final rec = ui.PictureRecorder();
+    final canvas = Canvas(rec);
+    final page = Rect.fromLTWH(0, 0, side.toDouble(), side.toDouble());
+    // (multiplied stain on stain: on white, taken clear again by the caller)
+    canvas.drawRect(page, Paint()..color = const Color(0xFFFFFFFF));
+    if (sheet != null) canvas.drawImageRect(sheet, Rect.fromLTWH(0, 0, sheet.width.toDouble(), sheet.height.toDouble()), page, Paint());
+    wash(canvas, side.toDouble(), program, [stain], time: time, whole: true);
+    final pic = rec.endRecording();
+    final img = pic.toImageSync(side, side);
+    pic.dispose();
+    return img;
+  }
+
+  @override
+  bool shouldRepaint(TidemarksPainter old) => true;
+}

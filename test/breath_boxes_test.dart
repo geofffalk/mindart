@@ -11,6 +11,14 @@ import 'package:mindart_flutter/breathe/canvas_art.dart';
 import 'package:mindart_flutter/breathe/canvas_screen.dart';
 import 'package:mindart_flutter/breathe/exercise_screen.dart';
 import 'package:mindart_flutter/breathe/exercises.dart';
+import 'package:mindart_flutter/breathe/flame.dart';
+import 'package:mindart_flutter/breathe/flame_screen.dart';
+import 'package:mindart_flutter/breathe/heart_art.dart';
+import 'package:mindart_flutter/breathe/heart_exercises.dart';
+import 'package:mindart_flutter/breathe/heart_screen.dart';
+import 'package:mindart_flutter/breathe/tidemarks.dart';
+import 'package:mindart_flutter/breathe/tidemarks_screen.dart';
+import 'package:mindart_flutter/glasses/breath_follower.dart';
 
 /// Breathes: [halves] are seconds in-and-held, out-and-held, in turn.
 BoxDrawing breathe(List<double> halves, {double side = 4}) {
@@ -137,7 +145,154 @@ void main() {
     expect(c.full, isTrue);
   });
 
+  group('Breath Fractal', () {
+    /// How different two pictures are, 0 (the same) .. 1.
+    double apart(List<int> a, List<int> b) {
+      var sum = 0.0, all = 0.0;
+      for (var i = 3; i < a.length; i += 4) {
+        sum += (a[i] - b[i]).abs();
+        all += a[i] + b[i];
+      }
+      return all == 0 ? 0 : sum / all;
+    }
+
+    test('it moves with the breath being taken, all the way through it', () {
+      final f = BreathFlame(paper: false, side: 160);
+      for (final (i, o) in const [(3.0, 4.0), (2.5, 5.0), (3.5, 3.0)]) {
+        f.add(BreathMark(i, o));
+      }
+      List<int> after(double seconds, void Function(double t) breathe) {
+        for (var t = 0.0; t < seconds; t += 1 / 30) {
+          breathe(t);
+          f.run(1 / 30, 20000);
+        }
+        return f.pixels();
+      }
+
+      after(2, (_) => f.live(1, 0));
+      var was = after(0.5, (_) => f.live(1, 0));
+      // still: hardly changes
+      final still = apart(was, after(0.7, (_) => f.live(1, 0)));
+      was = f.pixels();
+      for (var part = 0; part < 4; part++) {
+        final now = after(0.7, (t) => f.live(1.2 + part * 0.7 + t, 0));
+        expect(apart(was, now), greaterThan(still * 1.5), reason: 'in, part $part (still: $still)');
+        was = now;
+      }
+      for (var part = 0; part < 5; part++) {
+        final now = after(0.7, (t) => f.live(4, 1.3 + part * 0.7 + t));
+        expect(apart(was, now), greaterThan(still * 1.5), reason: 'out, part $part (still: $still)');
+        was = now;
+      }
+    });
+
+    test('even breathing makes a whole figure, never a speck; near breaths make near figures', () {
+      double covered(List<int> px) => [for (var i = 3; i < px.length; i += 4) if (px[i] > 20) 1].length / (px.length / 4);
+      for (final (i, o) in const [(4.0, 6.0), (5.0, 5.0), (2.0, 2.5), (3.0, 8.0)]) {
+        final px = BreathFlame.large((BreathFlame.recipeOf([for (var k = 0; k < 6; k++) BreathMark(i, o, even: k > 0)], paper: false), 6, false, 160));
+        expect(covered(px), greaterThan(0.12), reason: 'in $i out $o');
+      }
+      List<int> made(double o) => BreathFlame.large(
+          (BreathFlame.recipeOf([const BreathMark(3, 4), const BreathMark(3, 5), BreathMark(3, o)], paper: false), 3, false, 160));
+      expect(apart(made(4), made(4.15)), lessThan(apart(made(4), made(6.5))));
+    });
+
+    test('completing keeps the figure on the screen, the breath under way included', () {
+      final f = BreathFlame(paper: false, side: 160);
+      for (final (i, o) in const [(3.0, 4.0), (2.5, 5.0), (3.5, 3.0), (4.0, 6.0)]) {
+        f.add(BreathMark(i, o));
+      }
+      f.live(4, 5);
+      for (var i = 0; i < 240; i++) {
+        f.run(1 / 60, 8000);
+      }
+      final kept = BreathFlame.large((f.recipe, f.turns, false, 160));
+      final other = BreathFlame.large((BreathFlame.recipeOf(const [BreathMark(2, 7), BreathMark(5, 2)], paper: false), f.turns, false, 160));
+      expect(apart(f.pixels(), kept), lessThan(apart(f.pixels(), other) * 0.6));
+    });
+
+    test('real recorded breathing keeps it going, breath after breath', () {
+      final f = BreathFlame(paper: true, side: 120);
+      final c = BreathCanvas();
+      for (final l in File('test/fixtures/breathe_normal.txt').readAsLinesSync()) {
+        final p = int.parse(l.split(',')[2]);
+        if (c.tick(0.1, p == 0 ? null : p == 1)) f.add(c.marks.last);
+        if (c.now case (final i, final o)) f.live(i, o);
+        f.run(0.1, 2000);
+      }
+      expect(f.marks.length, greaterThanOrEqualTo(10));
+      expect(f.pixels().any((v) => v > 0), isTrue);
+    });
+  });
+
+  test('Heart Art: four real minutes of heart and breath, a mark for every beat', () {
+    for (final style in HeartStyle.values) {
+      final a = HeartArt(style: style), f = BreathFollower();
+      var now = 0.0, beats = 0;
+      for (final l in File('test/fixtures/heart_and_breath.txt').readAsLinesSync()) {
+        final x = l.split(',');
+        while (now < double.parse(x[0])) {
+          f.tick(1 / 60);
+          now += 1 / 60;
+        }
+        if (x[1] == 'B') {
+          f.line(phase: int.parse(x[2]), flow: 0, unworn: false);
+        } else {
+          beats++;
+          a.beat(double.parse(x[2]), breathingIn: f.breathingIn, at: f.phase);
+        }
+      }
+      expect(beats, greaterThan(200));
+      expect(a.beats, beats, reason: '${style.label} has them all');
+      expect(a.breaths, greaterThan(20));
+      // its own usual: both quicker and slower ones show
+      expect(a.paces.any((p) => p > 0.4) && a.paces.any((p) => p < -0.4), isTrue);
+    }
+  });
+
+  test('Tidemarks: longer breaths in spread wider; every stain stays on the sheet; it fills', () {
+    expect(Tidemarks.reach(5), greaterThan(Tidemarks.reach(2) * 1.3));
+    final t = Tidemarks();
+    for (var i = 0; i < 40; i++) {
+      for (var k = 0; k < 25 + 10 * (i % 4); k++) {
+        t.tick(0.1, true);
+      }
+      for (var k = 0; k < 20 + 12 * (i % 5); k++) {
+        t.tick(0.1, false);
+      }
+    }
+    expect(t.full, isTrue);
+    expect(t.stains, hasLength(Tidemarks.most));
+    for (final s in t.stains) {
+      expect(s.at.dx, inInclusiveRange(0.1, 0.9));
+      expect(s.at.dy, inInclusiveRange(0.1, 0.9));
+    }
+    expect({for (final s in t.stains) s.colour}.length, greaterThan(3));
+  });
+
+  test('Breathing by Heart counts four in and six out; Feeling the Beat allows for a missed beat', () {
+    final h = ByHeart();
+    final said = <String>[];
+    for (var i = 0; i < 11; i++) {
+      said.add('${h.inward ? 'in' : 'out'}${h.count}');
+      h.add();
+    }
+    expect(said, ['in1', 'in2', 'in3', 'in4', 'out1', 'out2', 'out3', 'out4', 'out5', 'out6', 'in1']);
+    final b = BeatCount()..start();
+    for (var i = 1; i <= 250; i++) {
+      if (i % 9 == 0 && i != 90) b.beat(900); // (one of them missed)
+      b.tick(0.1);
+    }
+    expect(b.counting, isFalse);
+    expect(b.truly, 28);
+  });
+
   for (final (name, page) in <(String, Widget)>[
+    ('Breath Fractal', const FlameScreen()),
+    ('Tidemarks', const TidemarksScreen()),
+    ('Heart Art', const HeartScreen()),
+    ('Breathing by Heart', const ByHeartScreen()),
+    ('Feeling the Beat', const FeelBeatScreen()),
     ('Breath Canvas', const CanvasScreen()),
     ('Breath Boxes', const BoxesScreen()),
     ('Comfortable Pause', const PauseScreen()),

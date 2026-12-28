@@ -57,6 +57,7 @@ flutter:
     - shaders/watercolour.frag
     - shaders/watercolour_release.frag
     - shaders/watercolour_bloom.frag
+    - shaders/tidemarks.frag
     - shaders/deep_water.frag
   
   assets:

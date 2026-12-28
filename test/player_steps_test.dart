@@ -85,7 +85,12 @@ Future<String> _walk(WidgetTester tester, int id, AppFlavor flavor, InnerLandsLo
       // near the middle of the torso: the glass body turns on a real-time
       // clock, and a spot further out can miss it
       final size = tester.view.physicalSize / tester.view.devicePixelRatio;
-      await holdOnFigure(tester, at: Offset(size.width * (0.47 + 0.015 * (i % 5)), size.height * (0.30 + 0.01 * (i % 3))));
+      final spot = Offset(size.width * (0.47 + 0.015 * (i % 5)), size.height * (0.30 + 0.01 * (i % 3)));
+      await holdOnFigure(tester, at: spot);
+      // (side on as it turned, the press went past it: again, as one would)
+      for (var again = 0; again < 3 && at() == i; again++) {
+        await holdOnFigure(tester, at: Offset(size.width * (0.5 - 0.01 * again), spot.dy));
+      }
       note('  (held on the figure) now ${at() + 1}');
       if (at() != i) continue;
     }

@@ -154,7 +154,8 @@
       "audioLocation": "innerlands/m40_04",
       "duration": 30,
       "look": {
-        "toFeet": "Move to my feet"
+        "toFeet": "Move to my feet",
+        "glassesLights": "dark"
       }
     },
     {
@@ -180,7 +181,8 @@
       "audioLocation": "innerlands/m40_05",
       "duration": 30,
       "look": {
-        "toFeet": "Move to my feet"
+        "toFeet": "Move to my feet",
+        "glassesLights": "dark"
       }
     },
     {
@@ -289,7 +291,8 @@
       "audioLocation": "innerlands/m40_09",
       "duration": 35,
       "look": {
-        "toFeet": "Move to my feet"
+        "toFeet": "Move to my feet",
+        "glassesLights": "dark"
       }
     },
     {
