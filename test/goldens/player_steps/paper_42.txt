@@ -30,8 +30,9 @@ Two Tides
   Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 > 7 opening
   words: A gentle rhythm, until your breath is sensed | Two old companions, keeping each other company. Rest with them for a while. | Step 7 of 10
-  shows: StepProgressBar,FadeTransition
+  shows: HorizonScene,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 > 8 focusing
   words: If your breath and your heart were two creatures, or two people, how would they be together? Draw them. | Step 8 of 10
   shows: HorizonScene,StepProgressBar,FadeTransition
@@ -64,8 +65,9 @@ Two Tides
   Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 < 7 opening
   words: A gentle rhythm, until your breath is sensed | Two old companions, keeping each other company. Rest with them for a while. | Step 7 of 10
-  shows: StepProgressBar,FadeTransition
+  shows: HorizonScene,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 < 6 scanning
   words: A gentle rhythm, until your breath is sensed | Sometimes they rise and fall together. Sometimes each goes its own way. Let them be. | Step 6 of 10
   shows: HorizonScene,StepProgressBar,FadeTransition
@@ -122,8 +124,9 @@ Two Tides
   Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 >> 7 opening
   words: A gentle rhythm, until your breath is sensed | Two old companions, keeping each other company. Rest with them for a while. | Step 7 of 10
-  shows: StepProgressBar,FadeTransition
+  shows: HorizonScene,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 >> 8 focusing
   words: If your breath and your heart were two creatures, or two people, how would they be together? Draw them. | Step 8 of 10
   shows: HorizonScene,StepProgressBar,FadeTransition

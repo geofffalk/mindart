@@ -35,8 +35,9 @@ Lantern Walk
   Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 > 8 opening
   words: Set your lantern down here. Notice what its light falls on. | Step 8 of 11
-  shows: SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 > 9 focusing
   words: Now pick up your phone again, gently, and draw the place you came to. | Step 9 of 11
   shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
@@ -69,8 +70,9 @@ Lantern Walk
   Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 < 8 opening
   words: Set your lantern down here. Notice what its light falls on. | Step 8 of 11
-  shows: SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 < 7 scanning
   words: The path is opening out. You have come to a place that is glad of you. Look around it. | Step 7 of 11
   shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
@@ -137,8 +139,9 @@ Lantern Walk
   Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 >> 8 opening
   words: Set your lantern down here. Notice what its light falls on. | Step 8 of 11
-  shows: SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 >> 9 focusing
   words: Now pick up your phone again, gently, and draw the place you came to. | Step 9 of 11
   shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition

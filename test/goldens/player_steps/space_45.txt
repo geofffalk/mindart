@@ -45,16 +45,19 @@ Back to That Moment
   Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
   (drew) now 10
   words: Now be with the one who was there, as you would with a friend. You need not fix anything. | Step 10 of 14
-  shows: SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
+  Horizon{at 0.620 lights 1 paths 0 drawings 1 fresh 0 release false}
 > 10 opening
   words: Now be with the one who was there, as you would with a friend. You need not fix anything. | Step 10 of 14
-  shows: SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
+  Horizon{at 0.620 lights 1 paths 0 drawings 1 fresh 0 release false}
 > 11 opening
   words: What would have helped, just then? A word, a hand, a breath, a little more time? | Step 11 of 14
-  shows: SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
+  Horizon{at 0.620 lights 1 paths 0 drawings 1 fresh - release false}
 > 12 focusing
   words: Draw what that moment needed. | Step 12 of 14
   shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
@@ -87,12 +90,14 @@ Back to That Moment
   Horizon{at 0.620 lights 1 paths 0 drawings 1 fresh - release false}
 < 11 opening
   words: What would have helped, just then? A word, a hand, a breath, a little more time? | Step 11 of 14
-  shows: SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
+  Horizon{at 0.620 lights 1 paths 0 drawings 1 fresh - release false}
 < 10 opening
   words: Now be with the one who was there, as you would with a friend. You need not fix anything. | Step 10 of 14
-  shows: SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
+  Horizon{at 0.620 lights 1 paths 0 drawings 1 fresh 0 release false}
 < 9 recording
   words: Press the paintbrush button when you're ready. | Step 9 of 14
   shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
@@ -179,12 +184,14 @@ Back to That Moment
   Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 >> 10 opening
   words: Now be with the one who was there, as you would with a friend. You need not fix anything. | Step 10 of 14
-  shows: SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
+  Horizon{at 0.620 lights 1 paths 0 drawings 1 fresh 0 release false}
 >> 11 opening
   words: What would have helped, just then? A word, a hand, a breath, a little more time? | Step 11 of 14
-  shows: SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
+  Horizon{at 0.620 lights 1 paths 0 drawings 1 fresh - release false}
 >> 12 focusing
   words: Draw what that moment needed. | Step 12 of 14
   shows: HorizonScene,MistOrb,SpaceBackdrop,StepProgressBar,FadeTransition

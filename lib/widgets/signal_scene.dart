@@ -221,64 +221,96 @@ class SignalPainter extends CustomPainter {
   static void paintRanges(Canvas canvas, Size size, Map<int, List<double>> ranges,
       {required bool paper, bool water = false, double base = 0.62, bool pen = false, double glow = 0}) {
     final w = size.width, h = size.height;
+    // far to near: paler and bluer with distance, as land is
     final tones = paper
-        ? const [Color(0xFFB9C7DA), Color(0xFF8199B8), Color(0xFF4E6A8C)]
+        ? const [Color(0xFFBFCDDD), Color(0xFF8FA6BF), Color(0xFF5B7796)]
         : water
-            ? const [Color(0xFF2B7FA8), Color(0xFF1B5F88), Color(0xFF0F3F63)]
-            : const [Color(0xFF7D86D8), Color(0xFF5661B0), Color(0xFF343C7C)];
+            ? const [Color(0xFF3C86AE), Color(0xFF1F5F8A), Color(0xFF0E3A5E)]
+            : const [Color(0xFF7078BE), Color(0xFF454C8E), Color(0xFF252A5C)];
+    final mist = paper ? const Color(0xFFF6F1E4) : (water ? const Color(0xFF6FC0DE) : const Color(0xFFA9A6E6));
+    if (ranges.isEmpty) return;
+    final near = ranges.keys.reduce(math.max);
     for (final k in ranges.keys.toList()..sort()) {
       final line = ranges[k]!;
       if (line.length < 2) continue;
       final i = k.clamp(0, 2);
-      final foot = h * (base - 0.06 + 0.13 * i);
-      final tall = h * (0.24 + 0.05 * i);
-      Offset at(int n) => Offset(w * n / SignalScene.rangeSteps, foot - tall * _smoothed(line, n));
+      final growing = pen && k == near && line.length <= SignalScene.rangeSteps;
+      // (a step skipped almost at once left no land worth seeing)
+      if (!growing && line.length < 90) continue;
+      final foot = h * (base + 0.02 + 0.12 * i);
+      final tall = h * (0.27 + 0.02 * i);
+      // a range left half made (its step skipped) is stretched across
+      final across = growing ? w * (line.length - 1) / SignalScene.rangeSteps : w;
+      final heights = _rolling(line);
+      Offset at(int n) => Offset(across * n / (line.length - 1), foot - tall * heights[n]);
       final top = Path()..moveTo(at(0).dx, at(0).dy);
       for (var n = 1; n < line.length; n++) {
         top.lineTo(at(n).dx, at(n).dy);
       }
-      final end = at(line.length - 1);
-      final body = Path.from(top)
-        ..lineTo(end.dx, foot + h * 0.16)
-        ..lineTo(0, foot + h * 0.16)
+      final low = h * (base + 0.36);
+      final land = Path.from(top)
+        ..lineTo(across, low)
+        ..lineTo(0, low)
         ..close();
-      final rect = Rect.fromLTRB(0, foot - tall, w, foot + h * 0.16);
-      final c = tones[i];
+      final area = Rect.fromLTRB(0, foot - tall - 20, w, low);
+      canvas.saveLayer(area, Paint());
       canvas.drawPath(
-          body,
+          land,
           Paint()
-            ..blendMode = paper ? BlendMode.multiply : BlendMode.srcOver
-            ..shader = ui.Gradient.linear(rect.topCenter, rect.bottomCenter,
-                [c.withValues(alpha: paper ? 0.75 : 0.92), c.withValues(alpha: paper ? 0.45 : 0.7), c.withValues(alpha: 0)], [0, 0.55, 1]));
+            ..shader = ui.Gradient.linear(Offset(0, foot - tall), Offset(0, low), [
+              tones[i],
+              Color.lerp(tones[i], mist, paper ? 0.55 : 0.28)!,
+              Color.lerp(tones[i], mist, paper ? 0.8 : 0.4)!.withValues(alpha: 0),
+            ], [0, 0.55, 1]));
+      // light along the tops, no hard line
+      canvas.save();
+      canvas.clipPath(land);
       canvas.drawPath(
           top,
           Paint()
             ..style = PaintingStyle.stroke
-            ..strokeWidth = paper ? 1.4 : 1.6
-            ..strokeJoin = StrokeJoin.round
-            ..color = (paper ? const Color(0xFF243B58) : const Color(0xFFDDE6FF)).withValues(alpha: paper ? 0.55 : 0.6));
-      // the point still being drawn, brighter as the breath fills
-      if (pen && line.length <= SignalScene.rangeSteps && k == ranges.keys.reduce(math.max)) {
-        final r = 5.0 + 5 * glow;
-        final lit = paper ? const Color(0xFF2F5DA8) : const Color(0xFFBFE6FF);
-        canvas.drawCircle(end, r * 2.4,
-            Paint()..shader = ui.Gradient.radial(end, r * 2.4, [lit.withValues(alpha: 0.55), lit.withValues(alpha: 0)]));
-        canvas.drawCircle(end, r * 0.45, Paint()..color = paper ? lit : Colors.white);
+            ..strokeWidth = h * 0.02
+            ..maskFilter = MaskFilter.blur(BlurStyle.normal, h * 0.008)
+            ..color = (paper ? const Color(0xFF3C5878) : const Color(0xFFE3ECFF)).withValues(alpha: paper ? 0.4 : 0.3));
+      canvas.restore();
+      if (growing) {
+        // still being made: it comes out of the mist
+        final fade = math.max(24.0, w * 0.16);
+        canvas.drawRect(
+            area,
+            Paint()
+              ..blendMode = BlendMode.dstIn
+              ..shader = ui.Gradient.linear(Offset(across - fade, 0), Offset(across + 1, 0),
+                  const [Color(0xFFFFFFFF), Color(0x00FFFFFF)]));
+      }
+      canvas.restore();
+      if (growing) {
+        final end = at(line.length - 1);
+        final r = h * (0.02 + 0.02 * glow);
+        final lit = paper ? const Color(0xFF6F9CCB) : const Color(0xFFD6F0FF);
+        canvas.drawCircle(end, r * 1.8,
+            Paint()..shader = ui.Gradient.radial(end, r * 1.8, [lit.withValues(alpha: 0.6), lit.withValues(alpha: 0)]));
       }
     }
   }
 
-  /// A height along a range, rounded off (a breath's turn is sharp).
-  static double _smoothed(List<double> line, int n) {
-    var sum = 0.0, weight = 0.0;
-    for (var d = -3; d <= 3; d++) {
-      final j = n + d;
-      if (j < 0 || j >= line.length) continue;
-      final k = 4.0 - d.abs();
-      sum += line[j] * k;
-      weight += k;
+  /// A range's heights rounded into rolling land: a breath's turn is sharp,
+  /// a hill's top isn't.
+  static List<double> _rolling(List<double> line) {
+    const reach = 9;
+    final out = List<double>.filled(line.length, 0);
+    for (var n = 0; n < line.length; n++) {
+      var sum = 0.0, weight = 0.0;
+      for (var d = -reach; d <= reach; d++) {
+        final j = (n + d).clamp(0, line.length - 1);
+        final k = 1 - (d / (reach + 1)) * (d / (reach + 1));
+        sum += line[j] * k;
+        weight += k;
+      }
+      // a little unevenness, the same each time
+      out[n] = sum / weight + 0.012 * math.sin(n * 0.9) + 0.01 * math.sin(n * 0.37 + 2);
     }
-    return sum / weight;
+    return out;
   }
 
   // ------------------------------------------------------------ long shore
@@ -289,42 +321,49 @@ class SignalPainter extends CustomPainter {
     final blend = paper ? BlendMode.multiply : BlendMode.srcOver;
     canvas.save();
     canvas.clipRect(Offset.zero & size);
-    // the sand, near; the sea beyond it
-    final edge0 = y0 + h * 0.09;
+    // the sand, near, coming out of the sea's haze
     canvas.drawRect(
-        Rect.fromLTRB(0, edge0 - h * 0.02, w, h),
+        Rect.fromLTRB(0, y0, w, h),
         Paint()
           ..blendMode = blend
-          ..shader = ui.Gradient.linear(Offset(0, edge0), Offset(0, h),
-              [sand.withValues(alpha: paper ? 0.65 : 0.5), sand.withValues(alpha: paper ? 0.3 : 0.12)]));
-    Path water0(double down, double wobble) {
-      final p = Path()..moveTo(0, y0);
-      p.lineTo(w, y0);
-      for (var i = 24; i >= 0; i--) {
-        final x = w * i / 24;
-        final e = down + h * 0.012 * math.sin(i * 0.8 + time * 0.5) + h * 0.009 * wobble * math.sin(i * 1.9 - time * 0.7);
-        p.lineTo(x, e);
-      }
-      return p..close();
+          ..shader = ui.Gradient.linear(Offset(0, y0), Offset(0, h), [
+            sand.withValues(alpha: 0),
+            sand.withValues(alpha: paper ? 0.6 : 0.5),
+            sand.withValues(alpha: paper ? 0.55 : 0.42),
+            sand.withValues(alpha: 0),
+          ], [0, 0.35, 0.75, 1]));
+    // a wave's edge: long slow scallops, never quite the same
+    double edgeAt(double x, double down) {
+      final u = x / w;
+      return down +
+          h * 0.016 * math.sin(u * 5.1 + time * 0.22) +
+          h * 0.010 * math.sin(u * 11.3 - time * 0.31 + 1) +
+          h * 0.005 * math.sin(u * 23 + time * 0.4);
     }
 
-    Path line(double down, double wobble) {
+    const steps = 90;
+    Path line(double down) {
       final p = Path();
-      for (var i = 0; i <= 24; i++) {
-        final x = w * i / 24;
-        final e = down + h * 0.012 * math.sin(i * 0.8 + time * 0.5) + h * 0.009 * wobble * math.sin(i * 1.9 - time * 0.7);
-        i == 0 ? p.moveTo(x, e) : p.lineTo(x, e);
+      for (var i = 0; i <= steps; i++) {
+        final x = w * i / steps;
+        i == 0 ? p.moveTo(x, edgeAt(x, down)) : p.lineTo(x, edgeAt(x, down));
       }
       return p;
     }
 
+    Path water0(double down) => line(down)
+      ..lineTo(w, y0)
+      ..lineTo(0, y0)
+      ..close();
+
+    final edge0 = y0 + h * 0.08;
     double edgeOf(double r) => edge0 + h * 0.23 * r;
     // the lines earlier waves left, fading
     for (final (r, at) in memory.tideMarks) {
       final a = (1 - (time - at) / 30).clamp(0.0, 1.0);
       if (a <= 0) continue;
       canvas.drawPath(
-          line(edgeOf(r), 1),
+          line(edgeOf(r)),
           Paint()
             ..style = PaintingStyle.stroke
             ..strokeWidth = 1.2
@@ -333,22 +372,36 @@ class SignalPainter extends CustomPainter {
     // what was left on the sand, under the water
     final img = onSand;
     if (img != null && memory.left > 0.01) {
-      final box = Rect.fromCenter(center: Offset(w / 2, edgeOf(0.55)), width: w * 0.42, height: h * 0.2);
+      final box = Rect.fromCenter(center: Offset(w / 2, edgeOf(0.42)), width: w * 0.4, height: h * 0.17);
       final fit = applyBoxFit(BoxFit.contain, Size(img.width.toDouble(), img.height.toDouble()), box.size);
       canvas.drawImageRect(img, Offset.zero & fit.source, Alignment.center.inscribe(fit.destination, box),
           Paint()..color = Color.fromRGBO(0, 0, 0, memory.left)..filterQuality = FilterQuality.medium);
     }
     final edge = edgeOf(reach);
     canvas.drawPath(
-        water0(edge, 1),
+        water0(edge),
         Paint()
           ..blendMode = blend
           ..shader = ui.Gradient.linear(Offset(0, y0), Offset(0, edge + 1),
-              [sea.withValues(alpha: paper ? 0.6 : 0.75), sea.withValues(alpha: paper ? 0.28 : 0.3)]));
+              [sea.withValues(alpha: paper ? 0.65 : 0.8), sea.withValues(alpha: paper ? 0.4 : 0.42)]));
+    // light lying on the water
+    for (var k = 0; k < 5; k++) {
+      final y = y0 + (edge - y0) * (0.12 + 0.17 * k);
+      final x = w * (0.5 + 0.3 * math.sin(k * 2.4 + time * 0.12));
+      final half = w * (0.1 + 0.05 * math.sin(k * 1.7 + time * 0.2));
+      canvas.drawLine(
+          Offset(x - half, y),
+          Offset(x + half, y),
+          Paint()
+            ..strokeWidth = 2 + k * 0.6
+            ..strokeCap = StrokeCap.round
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3)
+            ..color = (paper ? const Color(0xFFFDF8EC) : const Color(0xFFD8EEFF)).withValues(alpha: paper ? 0.5 : 0.22));
+    }
     // foam at its edge, brightest while it's running up
     for (final (wide, a) in [(9.0, 0.22), (2.2, 0.85)]) {
       canvas.drawPath(
-          line(edge, 1),
+          line(edge),
           Paint()
             ..style = PaintingStyle.stroke
             ..strokeWidth = wide
@@ -383,26 +436,44 @@ class SignalPainter extends CustomPainter {
             ..blendMode = paper ? BlendMode.multiply : BlendMode.screen
             ..shader = ui.Gradient.radial(c, r, [both.withValues(alpha: 0.13 * near), both.withValues(alpha: 0)]));
     }
-    for (final (list, c) in [(memory.breath, breath), (memory.heart, heart)]) {
+    for (final (k, (list, c)) in [(memory.breath, breath), (memory.heart, heart)].indexed) {
       final off = list.length - n;
-      final p = Path()..moveTo(x(0), y(list[off]));
-      for (var i = 1; i < n; i++) {
-        p.lineTo(x(i), y(list[off + i]));
+      // each a ribbon of light, turning as it goes: now broad, now edge on
+      double thick(int i) => h * (0.012 + 0.016 * (0.5 + 0.5 * math.sin((i + off) * 0.045 + k * 1.9 + time * 0.2)));
+      final up = <Offset>[], down = <Offset>[];
+      for (var i = 0; i < n; i += 2) {
+        final at = Offset(x(i), y(_even(list, off + i)));
+        up.add(at - Offset(0, thick(i)));
+        down.add(at + Offset(0, thick(i)));
       }
-      for (final (wide, a, blur) in [(11.0, 0.22, 7.0), (2.6, 0.95, 0.0)]) {
-        canvas.drawPath(
-            p,
-            Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = wide
-              ..strokeCap = StrokeCap.round
-              ..strokeJoin = StrokeJoin.round
-              ..maskFilter = blur > 0 ? MaskFilter.blur(BlurStyle.normal, blur) : null
-              ..shader = ui.Gradient.linear(Offset.zero, Offset(w * 0.5, 0), [c.withValues(alpha: 0), c.withValues(alpha: a)]));
-      }
-      final tip = Offset(x(n - 1) - 3, y(list.last));
-      canvas.drawCircle(tip, 4.5, Paint()..color = c);
+      if (up.length < 2) continue;
+      final ribbon = Path()..addPolygon([...up, ...down.reversed], true);
+      final spread = ui.Gradient.linear(Offset.zero, Offset(w, 0),
+          [c.withValues(alpha: 0), c.withValues(alpha: paper ? 0.42 : 0.4), c.withValues(alpha: paper ? 0.7 : 0.75), c.withValues(alpha: 0)],
+          const [0, 0.35, 0.93, 1]);
+      canvas.drawPath(
+          ribbon,
+          Paint()
+            ..blendMode = paper ? BlendMode.multiply : BlendMode.screen
+            ..maskFilter = MaskFilter.blur(BlurStyle.normal, h * 0.018)
+            ..shader = spread);
+      canvas.drawPath(
+          ribbon,
+          Paint()
+            ..blendMode = paper ? BlendMode.multiply : BlendMode.screen
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2)
+            ..shader = spread);
     }
+  }
+
+  static double _even(List<double> list, int i) {
+    var sum = 0.0, n = 0;
+    for (var d = -4; d <= 4; d++) {
+      if (i + d < 0 || i + d >= list.length) continue;
+      sum += list[i + d];
+      n++;
+    }
+    return sum / n;
   }
 
   // ------------------------------------------------------------ the day's sky
@@ -429,31 +500,31 @@ class SignalPainter extends CustomPainter {
     final glow = paper ? const Color(0xFFF3C98B) : const Color(0xFFFFE3B8);
     final cloud = paper ? const Color(0xFF7387A3) : (water ? const Color(0xFF9FD3EA) : const Color(0xFFB9B4E8));
     for (var i = 0; i < parts; i++) {
-      final jitter = [for (var k = 0; k < 9; k++) rnd.nextDouble()]; // (the same sky each frame)
+      final jitter = [for (var k = 0; k < 24; k++) rnd.nextDouble()]; // (the same sky each frame)
       if (worn[i] == 0) continue;
       final x = w * (0.06 + 0.88 * i / (parts - 1));
-      final y = h * (0.3 - 0.1 * math.sin(math.pi * i / (parts - 1)));
+      final y = h * (0.36 - 0.1 * math.sin(math.pi * i / (parts - 1)));
       final stir = known[i] == 0 ? 0.3 : sum[i] / known[i];
       // quiet: a soft clear light
       final calm = Offset(x, y);
       canvas.drawCircle(
           calm,
-          w * 0.07,
+          w * 0.2,
           Paint()
-            ..shader = ui.Gradient.radial(calm, w * 0.07,
-                [glow.withValues(alpha: 0.22 * (1 - stir)), glow.withValues(alpha: 0)]));
+            ..shader = ui.Gradient.radial(calm, w * 0.2,
+                [glow.withValues(alpha: (paper ? 0.07 : 0.04) * (1 - stir)), glow.withValues(alpha: 0)]));
       // stirred: mist, more and thicker
-      final many = (stir * 3.4).floor();
+      final many = 2 + (stir * 6).floor();
       for (var k = 0; k < many; k++) {
-        final c = Offset(x + (jitter[k] - 0.5) * w * 0.08 + 5 * math.sin(time * 0.15 + i + k * 2),
-            y + (jitter[k + 3] - 0.4) * h * 0.13);
-        final r = w * (0.05 + 0.05 * jitter[k + 6]);
+        final c = Offset(x + (jitter[k] - 0.5) * w * 0.12 + 6 * math.sin(time * 0.12 + i + k * 2),
+            y + (jitter[k + 8] - 0.45) * h * (0.12 + 0.26 * stir));
+        final r = w * (0.05 + 0.1 * jitter[k + 16] * (0.5 + stir));
         canvas.drawCircle(
             c,
             r,
             Paint()
               ..blendMode = paper ? BlendMode.multiply : BlendMode.screen
-              ..shader = ui.Gradient.radial(c, r, [cloud.withValues(alpha: 0.18 + 0.3 * stir), cloud.withValues(alpha: 0)]));
+              ..shader = ui.Gradient.radial(c, r, [cloud.withValues(alpha: 0.02 + (paper ? 0.34 : 0.4) * math.max(0, stir - 0.2)), cloud.withValues(alpha: 0)]));
       }
     }
   }
@@ -465,7 +536,7 @@ class SignalPainter extends CustomPainter {
 /// Ridge Line's ranges as a picture for the drawing to start from, cropped to
 /// the land. Null when there are none.
 Future<ui.Image?> rangesPicture(Map<int, List<double>> ranges, {required bool paper, bool water = false}) async {
-  if (!ranges.values.any((r) => r.length > 1)) return null;
+  if (!ranges.values.any((r) => r.length >= 90)) return null;
   const size = Size(900, 900);
   final rec = ui.PictureRecorder();
   SignalPainter.paintRanges(Canvas(rec), size, ranges, paper: paper, water: water, base: 0.5);

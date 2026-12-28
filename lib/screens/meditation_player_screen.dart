@@ -250,11 +250,12 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
             }),
           ),
         ),
-      if (breathing)
+      if (breathing && !l.onSand)
         Positioned(
-          top: 6,
-          left: 64,
-          right: 64,
+          // (under the feet; clear of a button there)
+          bottom: l.toFeet != null ? 62 : 2,
+          left: 24,
+          right: 24,
           child: IgnorePointer(
             child: AnimatedBuilder(
               animation: _clockTicker,
@@ -299,7 +300,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
         Positioned(
           left: 12,
           right: 12,
-          bottom: 6,
+          bottom: 0,
           child: Center(
             child: TextButton(
               key: const ValueKey('keep-on-sand'),
@@ -1346,15 +1347,9 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     return segment.description;
   }
 
-  /// The figure, region washes and outlines, and (optionally) the trace.
-  List<Widget> _figureLayers(Rect viewport, {bool withTrace = true}) {
-    // Feelings Mandala: a circle in place of the body
-    if (_mandala) return [Positioned.fill(child: _mandalaView())];
-    // Envision: a horizon of light, with the step's lights and paths
-    if (_stage == StageKind.horizon) {
-      return [
-        if (_stepLook.signal != null)
-          Positioned.fill(
+  /// The scene the body is drawing (with the glasses).
+  Widget _signalScene() =>
+      Positioned.fill(
             child: SignalScene(
               key: ValueKey('signal-${_stepLook.signal}-${_meditation!.cursorPosition}'),
               kind: _stepLook.signal!,
@@ -1365,7 +1360,17 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
               paused: _playerState != PlayerState.playing || (_stepLook.signal == 'ridge' && _stepLook.signalLayer == null),
               onSand: _stepLook.onSand && _drawingImages.isNotEmpty ? _drawingImages.values.last : null,
             ),
-          ),
+          );
+
+  /// The figure, region washes and outlines, and (optionally) the trace.
+  List<Widget> _figureLayers(Rect viewport, {bool withTrace = true}) {
+    // Feelings Mandala: a circle in place of the body
+    if (_mandala) return [Positioned.fill(child: _mandalaView())];
+    // Envision: a horizon of light, with the step's lights and paths
+    if (_stage == StageKind.horizon) {
+      return [
+        // (Ridge Line's land stands in front of the horizon)
+        if (_stepLook.signal != null && _stepLook.signal != 'ridge') _signalScene(),
         Positioned.fill(
           child: HorizonScene(
             key: _horizonKey,
@@ -1380,6 +1385,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
             release: _stepLook.drawings == 'nebula',
           ),
         ),
+        if (_stepLook.signal == 'ridge') _signalScene(),
       ];
     }
     if (_glassFigureShown && _stage == StageKind.paper) return [Positioned.fill(child: _paperFigure())];
@@ -2587,6 +2593,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     
     // For OPENING segments: show fading user location circle in a slow calming loop
     if (segment.segmentType == SegmentType.opening) {
+      // (with the glasses there may be no chosen place: the scene goes on)
+      if (_withGlasses) return _buildPathAnimation();
       return _buildOpeningAnimation(segment);
     }
     

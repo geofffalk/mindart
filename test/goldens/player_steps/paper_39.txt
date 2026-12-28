@@ -25,8 +25,9 @@ Ridge Line
   Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 > 6 opening
   words: This is the land your breath has made. Nobody has ever seen it before. Look around it. | Step 6 of 9
-  shows: StepProgressBar,FadeTransition
+  shows: HorizonScene,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 > 7 focusing
   words: What is the weather here? Is there a path, a light in a window? Who might live here? Paint whatever comes. | Step 7 of 9
   shows: HorizonScene,StepProgressBar,FadeTransition
@@ -59,8 +60,9 @@ Ridge Line
   Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 < 6 opening
   words: This is the land your breath has made. Nobody has ever seen it before. Look around it. | Step 6 of 9
-  shows: StepProgressBar,FadeTransition
+  shows: HorizonScene,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 < 5 scanning
   words: A gentle rhythm, until your breath is sensed | And the nearest hills of all. Breathe as you are. | Step 5 of 9
   shows: HorizonScene,StepProgressBar,FadeTransition
@@ -107,8 +109,9 @@ Ridge Line
   Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 >> 6 opening
   words: This is the land your breath has made. Nobody has ever seen it before. Look around it. | Step 6 of 9
-  shows: StepProgressBar,FadeTransition
+  shows: HorizonScene,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 >> 7 focusing
   words: What is the weather here? Is there a path, a light in a window? Who might live here? Paint whatever comes. | Step 7 of 9
   shows: HorizonScene,StepProgressBar,FadeTransition

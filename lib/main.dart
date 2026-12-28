@@ -64,7 +64,7 @@ void main() async {
   PlusAccess.subscribed.addListener(_followPlus);
   _followPlus();
 
-  // the BreathSense glasses (Inner Lands): silent until turned on in Settings
+  // the glasses (Inner Lands): silent until turned on in Settings
   if (Flavor.isInnerLands) {
     try {
       Glasses.instance = await startGlasses();

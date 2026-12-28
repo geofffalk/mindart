@@ -45,8 +45,9 @@ The Day's Sky
   Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh - release false}
 > 9 opening
   words: Is there a stretch you had forgotten? Neither sky is the right one. They are two ways of remembering. | Step 9 of 12
-  shows: SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh - release false}
 > 10 focusing
   words: If you like, add to your drawing now: anything your body remembered and you had not. | Step 10 of 12
   shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
@@ -79,8 +80,9 @@ The Day's Sky
   Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh - release false}
 < 9 opening
   words: Is there a stretch you had forgotten? Neither sky is the right one. They are two ways of remembering. | Step 9 of 12
-  shows: SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh - release false}
 < 8 scanning
   words: Mist gathers where your body was stirred up: by a worry, a laugh, a flight of stairs. It is clear where you were quiet. | Step 8 of 12
   shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
@@ -157,8 +159,9 @@ The Day's Sky
   Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh - release false}
 >> 9 opening
   words: Is there a stretch you had forgotten? Neither sky is the right one. They are two ways of remembering. | Step 9 of 12
-  shows: SpaceBackdrop,StepProgressBar,FadeTransition
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh - release false}
 >> 10 focusing
   words: If you like, add to your drawing now: anything your body remembered and you had not. | Step 10 of 12
   shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition

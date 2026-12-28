@@ -40,7 +40,9 @@
   "look": {
     "figure": "choose",
     "glasses": true,
+    "roomBelow": 0.12,
     "orb": {
+      "size": 0.15,
       "colours": [
         "#FF6F91",
         "#FFB3C4",

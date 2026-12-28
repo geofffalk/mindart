@@ -957,7 +957,7 @@ MEDITATIONS[34] = ('Full Body Scan', FULL_BODY_SCAN)
 MEDITATIONS[35] = ('Transform Feelings', TRANSFORM_FEELINGS)
 
 
-# ---- With the glasses (user, 28 Dec 2026): meditations led by BreathSense,
+# ---- With the glasses (user, 28 Dec 2026): meditations led by them,
 # the wearer's own breath and heartbeat (lib/glasses/). Their section shows
 # only while the glasses are here. Rules: no scores and nothing to get right;
 # every step ends by its time whatever the body does; the glasses' own
@@ -1178,11 +1178,11 @@ LOOKS = {
     34: {'figure': 'regions', 'horizon': {'at': 'feetlegs'}},
     35: {'figure': 'choose'},
     # with the glasses
-    36: {'figure': 'regions', 'glasses': True},
+    36: {'figure': 'regions', 'glasses': True, 'roomBelow': 0.05},
     37: {'figure': 'regions', 'glasses': True, 'roomBelow': 0.05, 'mist': ['#FFA04A', '#3D8BFF']},
-    38: {'figure': 'choose', 'glasses': True},
+    38: {'figure': 'choose', 'glasses': True, 'roomBelow': 0.05},
     39: {'figure': 'horizon', 'glasses': True},
-    40: {'figure': 'choose', 'glasses': True, 'orb': {'colours': ['#FF6F91', '#FFB3C4', '#FFF0F3'], 'holdCycles': False}},
+    40: {'figure': 'choose', 'glasses': True, 'roomBelow': 0.12, 'orb': {'size': 0.15, 'colours': ['#FF6F91', '#FFB3C4', '#FFF0F3'], 'holdCycles': False}},
     **{mid: {'figure': 'horizon', 'glasses': True} for mid in range(41, 46)},
 }
 

@@ -400,7 +400,7 @@ class MeditationLook {
   final double bubbleSize;
   final double bubbleRiseSeconds;
 
-  /// Led by the BreathSense glasses: every breath shown is the wearer's own
+  /// Led by the glasses: every breath shown is the wearer's own
   /// (lib/glasses/breath_follower.dart), the glasses' lights keep quiet.
   final bool glasses;
 

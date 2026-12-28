@@ -36,8 +36,15 @@ class BreathDescent extends BreathFlow {
   /// How far it has gone into the ground (0..1) at [level].
   static double earthOf(double level) => ((0.06 - level) / 0.3).clamp(0.0, 1.0);
 
-  static Color colourAt(Color high, Color low, double level) =>
-      Color.lerp(low, high, ((level - 0.15) / 0.75).clamp(0.0, 1.0))!;
+  /// Its colour at a height: from [high] through rose and violet to [low]
+  /// (straight from orange to blue it would go grey halfway).
+  static Color colourAt(Color high, Color low, double level) {
+    const rose = Color(0xFFF0719E), violet = Color(0xFF9C78F5);
+    final t = ((0.9 - level) / 0.75).clamp(0.0, 1.0) * 3;
+    if (t < 1) return Color.lerp(high, rose, t)!;
+    if (t < 2) return Color.lerp(rose, violet, t - 1)!;
+    return Color.lerp(violet, low, t - 2)!;
+  }
 
   /// The stretch of the body between heights [lo] and [hi], as windows on
   /// the route maps (see areas.json): neck and head, the torso and legs,
@@ -52,11 +59,13 @@ class BreathDescent extends BreathFlow {
       // (on Paper the neck starts right where the fingertips end: a little
       // above it, so the hands don't light with the head)
       final a = r(math.max(lo, neck));
-      out.add((paper ? math.max(a, 0.84) : a, hi >= 0.99 ? 1.2 : r(hi)));
+      out.add((paper ? math.max(a, 0.84) : (lo < neck ? 0.92 : a), hi >= 0.99 ? 1.2 : r(hi)));
     }
     if (lo < neck && hi > 0) {
       double r(double h) => (h / neck * 0.55).clamp(0.0, 0.55);
-      out.add((r(math.max(lo, 0)), r(math.min(hi, neck))));
+      // (a little past its top while it crosses the neck: the windows' soft
+      // edges would leave the collarbones bare)
+      out.add((r(math.max(lo, 0)), hi >= neck ? 0.6 : r(hi)));
     }
     if (lo < shoulder && hi > fingers) {
       double r(double h) => 0.55 + (shoulder - h) / (shoulder - fingers) * 0.25;

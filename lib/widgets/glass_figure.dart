@@ -508,6 +508,8 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
       _growing ||
       widget.sphere != null ||
       widget.marks.isNotEmpty ||
+      // a breath spreading through the whole body, before any place is chosen
+      widget.breath != null ||
       widget.orbsOf != null;
 
   /// Needs the body model (to place things in 3D).

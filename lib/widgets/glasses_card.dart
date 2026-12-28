@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../config/theme.dart';
+import '../games/cave_screen.dart';
 import '../glasses/glasses.dart';
 
-/// Opens BreathSense: live readings, history, checks and settings.
+/// Opens live readings, history, checks and settings.
 Future<void> openMonitor(BuildContext context) => Navigator.of(context)
     .push(MaterialPageRoute<void>(builder: (_) => Glasses.instance?.monitor() ?? const SizedBox.shrink()));
 
@@ -28,40 +29,73 @@ class GlassesCard extends StatelessWidget {
     if (g == null) return const SizedBox.shrink();
     return ListenableBuilder(
       listenable: g,
-      builder: (context, _) => Material(
+      builder: (context, _) => WideCard(
+        key: const ValueKey('glasses-readings'),
+        icon: Icons.monitor_heart_outlined,
+        title: 'Live readings',
+        words: line(g),
+        onTap: () => openMonitor(context),
+      ),
+    );
+  }
+}
+
+/// Breath games: Cave Flight, steered by breathing.
+class CaveCard extends StatelessWidget {
+  final bool drift;
+  const CaveCard({super.key, this.drift = false});
+
+  @override
+  Widget build(BuildContext context) => WideCard(
+        icon: drift ? Icons.rocket_launch_outlined : Icons.sailing_outlined,
+        title: drift ? 'Star Drift' : 'Cave Flight',
+        words: drift
+            ? 'Drift round the rocks. Easy at first, with room to breathe'
+            : 'Harder: fly through caves in the shape of a breathing pattern',
+        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CaveScreen(drift: drift))),
+      );
+}
+
+/// A card across the page: an icon, a name and a line about it.
+class WideCard extends StatelessWidget {
+  final IconData icon;
+  final String title, words;
+  final VoidCallback onTap;
+  const WideCard({super.key, required this.icon, required this.title, required this.words, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => Material(
         color: AppTheme.isNeon ? const Color(0x5C0B1426) : AppTheme.surface,
         borderRadius: BorderRadius.circular(22),
         child: InkWell(
-          key: const ValueKey('glasses-readings'),
           borderRadius: BorderRadius.circular(22),
-          onTap: () => openMonitor(context),
+          onTap: onTap,
           child: Container(
             padding: const EdgeInsets.fromLTRB(16, 14, 10, 14),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: AppTheme.isNeon ? AppTheme.primary.withValues(alpha: 0.45) : AppTheme.inkText.withValues(alpha: 0.18)),
+              border: Border.all(
+                  color: AppTheme.isNeon ? AppTheme.primary.withValues(alpha: 0.45) : AppTheme.inkText.withValues(alpha: 0.18)),
             ),
             child: Row(children: [
-              Icon(Icons.monitor_heart_outlined, color: AppTheme.isNeon ? AppTheme.primary : AppTheme.inkText, size: 30),
+              Icon(icon, color: AppTheme.isNeon ? AppTheme.primary : AppTheme.inkText, size: 30),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Live readings',
+                  Text(title,
                       style: Theme.of(context)
                           .textTheme
                           .titleMedium
                           ?.copyWith(fontWeight: FontWeight.w600, color: AppTheme.inkText)),
                   const SizedBox(height: 2),
-                  Text(line(g), style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppTheme.inkTextSoft)),
+                  Text(words, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppTheme.inkTextSoft)),
                 ]),
               ),
               Icon(Icons.chevron_right, color: AppTheme.inkTextSoft),
             ]),
           ),
         ),
-      ),
-    );
-  }
+      );
 }
 
 /// Settings: turn the glasses on (which is when the phone asks about

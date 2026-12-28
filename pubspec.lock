@@ -130,7 +130,7 @@ packages:
     source: hosted
     version: "0.3.5+5"
   crypto:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: crypto
       sha256: e3626ae6270383c9e3a549f34c9e4cd26c09ae6a9adaab2bf4737a00340efdc4
@@ -202,7 +202,7 @@ packages:
     source: hosted
     version: "7.0.1"
   file_selector:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: file_selector
       sha256: bd15e43e9268db636b53eeaca9f56324d1622af30e5c34d6e267649758c84d9a
@@ -346,7 +346,7 @@ packages:
     source: hosted
     version: "1.1.1"
   fl_chart:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: fl_chart
       sha256: "74959b99b92b9eebeed1a4049426fd67c4abc3c5a0f4d12e2877097d6a11ae08"
@@ -359,7 +359,7 @@ packages:
     source: sdk
     version: "0.0.0"
   flutter_blue_plus:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: flutter_blue_plus
       sha256: "69a8c87c11fc792e8cf0f997d275484fbdb5143ac9f0ac4d424429700cb4e0ed"
@@ -464,6 +464,13 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
+  glasses_kit:
+    dependency: "direct main"
+    description:
+      path: "../breathsense/packages/glasses_kit"
+      relative: true
+    source: path
+    version: "1.0.0"
   glob:
     dependency: transitive
     description:
@@ -545,7 +552,7 @@ packages:
     source: hosted
     version: "0.15.8"
   http:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: http
       sha256: "79f17b885a65319586e991fd2a5adaf1cb5d42e2a5c284ed9eb214fb7fa0346c"

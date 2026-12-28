@@ -41,7 +41,7 @@
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Choose a photo to fill part of your drawing with.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>$(APP_DISPLAY_NAME) uses Bluetooth to connect to your BreathSense glasses, so meditations can follow your breath and heartbeat.</string>
+	<string>$(APP_DISPLAY_NAME) uses Bluetooth to connect to your glasses, so meditations can follow your breath and heartbeat.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>$(APP_DISPLAY_NAME) uses the microphone so you can record a spoken note with your drawing.</string>
 	<key>UIApplicationSceneManifest</key>

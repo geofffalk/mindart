@@ -34,30 +34,35 @@ Long Shore
   icons: prev,brush,next,close
   Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
   (drew) now 8
-  words: A gentle rhythm, until your breath is sensed | Keep it here | Here it lies. Breathe, and let the waves come. They will take it little by little, or you can keep it. | Step 8 of 10
-  shows: StepProgressBar,FadeTransition
+  words: Keep it here | Here it lies. Breathe, and let the waves come. They will take it little by little, or you can keep it. | Step 8 of 10
+  shows: HorizonScene,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 > 8 opening
-  words: A gentle rhythm, until your breath is sensed | Keep it here | Here it lies. Breathe, and let the waves come. They will take it little by little, or you can keep it. | Step 8 of 10
-  shows: StepProgressBar,FadeTransition
+  words: Keep it here | Here it lies. Breathe, and let the waves come. They will take it little by little, or you can keep it. | Step 8 of 10
+  shows: HorizonScene,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 > 9 opening
-  words: A gentle rhythm, until your breath is sensed | Keep it here | Stay a while longer with the sound of your own breath. | Step 9 of 10
-  shows: StepProgressBar,FadeTransition
+  words: Keep it here | Stay a while longer with the sound of your own breath. | Step 9 of 10
+  shows: HorizonScene,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 > 10 reviewing
   words: Whatever the sea took, your drawing is safe in your journal. | Step 10 of 10
   shows: HorizonScene,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
   Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh - release false}
 < 9 opening
-  words: A gentle rhythm, until your breath is sensed | Keep it here | Stay a while longer with the sound of your own breath. | Step 9 of 10
-  shows: StepProgressBar,FadeTransition
+  words: Keep it here | Stay a while longer with the sound of your own breath. | Step 9 of 10
+  shows: HorizonScene,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 < 8 opening
-  words: A gentle rhythm, until your breath is sensed | Keep it here | Here it lies. Breathe, and let the waves come. They will take it little by little, or you can keep it. | Step 8 of 10
-  shows: StepProgressBar,FadeTransition
+  words: Keep it here | Here it lies. Breathe, and let the waves come. They will take it little by little, or you can keep it. | Step 8 of 10
+  shows: HorizonScene,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 < 7 recording
   words: Press the paintbrush button when you're ready. | Step 7 of 10
   shows: HorizonScene,StepProgressBar,FadeTransition
@@ -123,13 +128,15 @@ Long Shore
   icons: prev,brush,next,close
   Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 >> 8 opening
-  words: A gentle rhythm, until your breath is sensed | Keep it here | Here it lies. Breathe, and let the waves come. They will take it little by little, or you can keep it. | Step 8 of 10
-  shows: StepProgressBar,FadeTransition
+  words: Keep it here | Here it lies. Breathe, and let the waves come. They will take it little by little, or you can keep it. | Step 8 of 10
+  shows: HorizonScene,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 >> 9 opening
-  words: A gentle rhythm, until your breath is sensed | Keep it here | Stay a while longer with the sound of your own breath. | Step 9 of 10
-  shows: StepProgressBar,FadeTransition
+  words: Keep it here | Stay a while longer with the sound of your own breath. | Step 9 of 10
+  shows: HorizonScene,StepProgressBar,FadeTransition
   icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
 >> 10 reviewing
   words: Whatever the sea took, your drawing is safe in your journal. | Step 10 of 10
   shows: HorizonScene,StepProgressBar,FadeTransition

@@ -1,0 +1,470 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
+
+import '../config/flavor.dart';
+import '../config/theme.dart';
+import '../glasses/breath_follower.dart';
+import '../glasses/glasses.dart';
+import '../models/visual_theme.dart';
+import '../widgets/space_backdrop.dart';
+import 'cave_flight.dart';
+import 'drift_painter.dart';
+import 'high_scores.dart';
+import 'star_drift.dart';
+
+/// Cave Flight and Star Drift: always landscape, whichever way the phone is
+/// held or locked. Choose a course (each with its best flights), then fly it
+/// by breathing.
+class CaveScreen extends StatefulWidget {
+  /// Star Drift: open space and rocks, the easier one.
+  final bool drift;
+  const CaveScreen({super.key, this.drift = false});
+
+  @override
+  State<CaveScreen> createState() => _CaveScreenState();
+}
+
+class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateMixin {
+  static const _toldKey = 'cave_flight_told';
+  final _breath = BreathFollower();
+  VoidCallback? _unfollow;
+  late final Ticker _ticker = createTicker(_tick)..start();
+  Duration _last = Duration.zero;
+  BreathFlight? _flight;
+  String get _name => widget.drift ? 'Star Drift' : 'Cave Flight';
+  final _best = <String, List<HighScore>>{};
+  bool _told = true;
+  bool _paused = false;
+  bool _varied = false;
+  int? _place;
+  double _flash = 0;
+  double _lost = 0;
+  final _trail = <Offset>[]; // (time, height)
+
+  @override
+  void initState() {
+    super.initState();
+    SystemChrome.setPreferredOrientations(const [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
+    WakelockPlus.enable();
+    _unfollow = Glasses.instance?.follow(_breath);
+    Glasses.instance?.beginMeditation(45); // the glasses' own signals keep quiet
+    _ticker;
+    _load();
+    SharedPreferences.getInstance().then((p) {
+      if (mounted) setState(() => _told = p.getBool(_toldKey) ?? false);
+    });
+  }
+
+  Future<void> _load() async {
+    for (final id in ['drift', for (final c in caveCourses) ...[CaveFlight.idOf(c, false), CaveFlight.idOf(c, true)]]) {
+      _best[id] = await HighScores.of(id);
+    }
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    _unfollow?.call();
+    if (_unfollow != null) Glasses.instance?.endMeditation();
+    WakelockPlus.disable();
+    SystemChrome.setPreferredOrientations(const []); // back to however the phone is held
+    super.dispose();
+  }
+
+  void _tick(Duration e) {
+    final dt = math.min(0.05, (e - _last).inMicroseconds / 1e6);
+    _last = e;
+    _breath.tick(dt);
+    final f = _flight;
+    if (f != null && !f.over && !_paused) {
+      // nothing sensed for a moment: wait for the wearer, don't punish them
+      _lost = _breath.live ? 0 : _lost + dt;
+      if (_lost > 0) {
+        if (mounted) setState(() {});
+        return;
+      }
+      for (final ev in f.tick(dt, _breath.breathingIn)) {
+        switch (ev) {
+          case FlightEvent.bump:
+            _flash = 1;
+            HapticFeedback.mediumImpact();
+          case FlightEvent.cleanBreath:
+            HapticFeedback.selectionClick();
+          case FlightEvent.over:
+            _finish(f);
+          case FlightEvent.light:
+        }
+      }
+      _trail.add(Offset(f.time, f.height));
+      _trail.removeWhere((p) => p.dx < f.time - 4);
+    }
+    _flash = math.max(0, _flash - dt * 1.6);
+    if (mounted && f != null) setState(() {});
+  }
+
+  Future<void> _finish(BreathFlight f) async {
+    final place = await HighScores.add(f.id, HighScore(f.score, f.cleanBreaths, DateTime.now()));
+    _best[f.id] = await HighScores.of(f.id);
+    if (mounted) setState(() => _place = place);
+  }
+
+  /// [p]: the cave's pattern; null: Star Drift.
+  void _fly(BreathPattern? p) => setState(() {
+        final seed = DateTime.now().millisecondsSinceEpoch & 0xffff;
+        _flight = p == null ? StarDrift(seed: seed) : CaveFlight(p, seed: seed, varied: _varied);
+        _place = null;
+        _paused = false;
+        _trail.clear();
+      });
+
+  Color get _ink => Look.paper ? AppTheme.inkText : Colors.white;
+  TextStyle _style(double size, {FontWeight weight = FontWeight.w500, double fade = 1}) => TextStyle(
+      color: _ink.withValues(alpha: fade), fontSize: size, fontWeight: weight, fontFeatures: const [FontFeature.tabularFigures()]);
+
+  @override
+  Widget build(BuildContext context) {
+    final f = _flight;
+    final page = Scaffold(
+      backgroundColor: Colors.transparent,
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: AppTheme.getBackgroundGradient(AppVisualTheme.pencil),
+          image: AppTheme.paperTextureFor(context),
+        ),
+        child: Stack(children: [
+          if (f != null)
+            Positioned.fill(
+              child: GestureDetector(
+                onTap: f.over ? null : () => setState(() => _paused = !_paused),
+                child: CustomPaint(
+                    painter: f is CaveFlight
+                        ? CavePainter(f, _trail, _flash, paper: Look.paper, water: Look.water)
+                        : DriftPainter(f as StarDrift, _trail, _flash, paper: Look.paper, water: Look.water)),
+              ),
+            ),
+          SafeArea(child: f == null ? _choose() : _over(f)),
+        ]),
+      ),
+    );
+    return Look.glass ? SpaceBackdrop(child: page) : page;
+  }
+
+  Widget _close(VoidCallback tap, [IconData icon = Icons.close]) => IconButton(
+      onPressed: tap, tooltip: icon == Icons.close ? 'Close' : 'Courses', icon: Icon(icon, color: _ink), iconSize: 26);
+
+  // ---- the courses
+  Widget _choose() => LayoutBuilder(builder: (context, box) {
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              _close(() => Navigator.of(context).pop()),
+              const SizedBox(width: 6),
+              Text(_name, style: _style(24, weight: FontWeight.w700)),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Text(_varied && !widget.drift ? 'No two breaths alike, with holds' : 'Breathe in to rise, out to sink',
+                    style: _style(15, fade: 0.75), overflow: TextOverflow.ellipsis),
+              ),
+              if (!widget.drift && _told)
+                for (final (v, name) in const [(false, 'Steady'), (true, 'Varied')])
+                  Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: ChoiceChip(
+                      key: ValueKey('cave-$name'),
+                      label: Text(name),
+                      selected: _varied == v,
+                      onSelected: (_) => setState(() => _varied = v),
+                      labelStyle: TextStyle(color: _varied == v ? (Look.paper ? Colors.white : const Color(0xFF06202B)) : _ink),
+                      selectedColor: AppTheme.primary,
+                      backgroundColor: _ink.withValues(alpha: 0.08),
+                      side: BorderSide.none,
+                      showCheckmark: false,
+                    ),
+                  ),
+            ]),
+            const SizedBox(height: 6),
+            if (!_told)
+              Expanded(child: _before())
+            else
+              Expanded(
+                child: widget.drift ? _driftStart() : Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  for (final (i, c) in caveCourses.indexed) ...[
+                    if (i > 0) const SizedBox(width: 12),
+                    Expanded(child: _course(c)),
+                  ],
+                ]),
+              ),
+          ]),
+        );
+      });
+
+  Widget _driftStart() {
+    final best = _best['drift'] ?? const <HighScore>[];
+    return Center(
+      child: SingleChildScrollView(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: Text(
+              'Open space, and a few rocks to drift round. Breathe as you like. More come, and larger ones, as you go; '
+              'pause at the top or the bottom to stay clear of a belt.',
+              textAlign: TextAlign.center,
+              style: _style(16, fade: 0.85).copyWith(height: 1.4),
+            ),
+          ),
+          const SizedBox(height: 16),
+          FilledButton(
+              key: const ValueKey('drift-start'),
+              style: FilledButton.styleFrom(
+                  backgroundColor: AppTheme.primary, foregroundColor: Look.paper ? Colors.white : const Color(0xFF06202B)),
+              onPressed: () => _fly(null),
+              child: const Text('Set off')),
+          const SizedBox(height: 14),
+          if (best.isNotEmpty)
+            Wrap(spacing: 22, children: [
+              for (final (i, h) in best.indexed)
+                Text('${i + 1}  ${h.score}', style: _style(15, weight: i == 0 ? FontWeight.w700 : FontWeight.w500, fade: i == 0 ? 1 : 0.7)),
+            ]),
+        ]),
+      ),
+    );
+  }
+
+  Widget _before() => Center(
+        child: SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text(
+                'Sit down to play, and breathe through your nose, gently. This is about steady breathing, not big breaths. '
+                'If you feel light-headed or short of air, stop and breathe as you like: the ship will wait.\n\n'
+                "Not for driving, or in water. If you are pregnant, have fainted before, or have a heart, lung or "
+                'seizure condition, ask your doctor first, and leave out Square Caves.',
+                textAlign: TextAlign.center,
+                style: _style(15.5).copyWith(height: 1.4),
+              ),
+              const SizedBox(height: 16),
+              FilledButton(
+                key: const ValueKey('cave-told'),
+                style: FilledButton.styleFrom(backgroundColor: AppTheme.primary, foregroundColor: Look.paper ? Colors.white : const Color(0xFF06202B)),
+                onPressed: () {
+                  setState(() => _told = true);
+                  SharedPreferences.getInstance().then((p) => p.setBool(_toldKey, true));
+                },
+                child: const Text('I understand'),
+              ),
+            ]),
+          ),
+        ),
+      );
+
+  Widget _course(BreathPattern c) {
+    final best = _best[CaveFlight.idOf(c, _varied)] ?? const <HighScore>[];
+    return Material(
+      color: Look.paper ? AppTheme.surface : const Color(0x5C0B1426),
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        key: ValueKey('course-${c.id}'),
+        borderRadius: BorderRadius.circular(20),
+        onTap: () => _fly(c),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+          decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20), border: Border.all(color: AppTheme.primary.withValues(alpha: 0.4))),
+          child: LayoutBuilder(
+            builder: (context, box) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              SizedBox(height: box.maxHeight * 0.2, width: double.infinity, child: CustomPaint(painter: _ShapePainter(c, AppTheme.primary))),
+              const SizedBox(height: 8),
+              FittedBox(fit: BoxFit.scaleDown, child: Text(c.name, style: _style(17, weight: FontWeight.w700))),
+              const SizedBox(height: 2),
+              Flexible(child: Text(c.words, style: _style(12.5, fade: 0.75), overflow: TextOverflow.fade)),
+              const SizedBox(height: 6),
+              if (best.isEmpty)
+                Text('No flights yet', style: _style(12.5, fade: 0.55))
+              else
+                for (final (i, h) in best.take(3).indexed)
+                  Row(children: [
+                    Text('${i + 1}  ', style: _style(13, fade: 0.55)),
+                    Text('${h.score}', style: _style(i == 0 ? 17 : 13.5, weight: i == 0 ? FontWeight.w700 : FontWeight.w500)),
+                  ]),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ---- flying
+  Widget _over(BreathFlight f) {
+    final drift = f is StarDrift;
+    final String? words = _lost > 0.5
+        ? 'Waiting for your breath. Check the nose piece, or tap ‹ to leave'
+        : _paused
+            ? 'Paused. Tap to fly on'
+            : f.hovering
+                ? 'Breathe in to set off'
+            : f.time < 5
+                ? (drift ? 'Breathe in to rise, out to sink' : 'Find your breath. The first cave is coming')
+                : f.resting && f.time > CaveFlight.leadIn
+                    ? 'All clear. Breathe as you like'
+                    : null;
+    return Stack(children: [
+      Positioned(left: 8, top: 4, child: _close(() => setState(() => _flight = null), Icons.chevron_left)),
+      Positioned(
+        right: 20,
+        top: 10,
+        child: Row(children: [
+          for (var i = 0; i < 3; i++)
+            Padding(
+              padding: const EdgeInsets.only(left: 4),
+              child: Icon(i < f.shields ? Icons.shield : Icons.shield_outlined, size: 20, color: _ink.withValues(alpha: i < f.shields ? 0.9 : 0.3)),
+            ),
+          const SizedBox(width: 18),
+          Text('${f.score}', key: const ValueKey('cave-score'), style: _style(24, weight: FontWeight.w700)),
+        ]),
+      ),
+      if (words != null && !f.over)
+        Positioned(left: 70, right: 200, top: 14, child: Text(words, style: _style(16, fade: 0.85), overflow: TextOverflow.ellipsis)),
+      if (f.over)
+        Center(
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 420),
+            padding: const EdgeInsets.fromLTRB(28, 18, 28, 18),
+            decoration: BoxDecoration(color: AppTheme.surface.withValues(alpha: 0.94), borderRadius: BorderRadius.circular(24)),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text(_place == 0 ? 'Your best flight yet' : (_place != null ? 'One of your best five' : 'Home again'),
+                  style: _style(18, fade: 0.85)),
+              Text('${f.score}', style: _style(44, weight: FontWeight.w800)),
+              Text('${f.cleanBreaths}${drift ? '' : ' clean'} ${f.cleanBreaths == 1 ? 'breath' : 'breaths'}', style: _style(15, fade: 0.75)),
+              const SizedBox(height: 14),
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                TextButton(onPressed: () => setState(() => _flight = null), child: Text(drift ? 'Finish' : 'Courses', style: _style(15))),
+                const SizedBox(width: 10),
+                FilledButton(
+                    key: const ValueKey('cave-again'),
+                    style: FilledButton.styleFrom(backgroundColor: AppTheme.primary, foregroundColor: Look.paper ? Colors.white : const Color(0xFF06202B)),
+                    onPressed: () => _fly(f is CaveFlight ? f.pattern : null),
+                    child: const Text('Fly again')),
+              ]),
+            ]),
+          ),
+        ),
+    ]);
+  }
+}
+
+/// A course's breath as a line: two breaths of it.
+class _ShapePainter extends CustomPainter {
+  final BreathPattern p;
+  final Color colour;
+  _ShapePainter(this.p, this.colour);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()..moveTo(0, size.height);
+    var t = 0.0;
+    final k = size.width / (p.length * 2);
+    for (var i = 0; i < 2; i++) {
+      path.lineTo((t += p.inFor) * k, 2);
+      path.lineTo((t += p.full) * k, 2);
+      path.lineTo((t += p.out) * k, size.height);
+      path.lineTo((t += p.empty) * k, size.height);
+    }
+    canvas.drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5
+          ..strokeJoin = StrokeJoin.round
+          ..color = colour);
+  }
+
+  @override
+  bool shouldRepaint(_ShapePainter old) => old.p != p || old.colour != colour;
+}
+
+/// The caves, in the look in use: rock above and below in two depths, the
+/// lights along the way, and the ship, a small lantern with a glowing wake.
+class CavePainter extends CustomPainter {
+  final CaveFlight f;
+  final List<Offset> trail;
+  final double flash;
+  final bool paper, water;
+  CavePainter(this.f, this.trail, this.flash, {required this.paper, required this.water});
+
+  /// Seconds of cave across the screen, and where along it the ship is.
+  static const across = 13.0, shipAt = 0.22;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width, h = size.height;
+    double x(double t) => w * (shipAt + (t - f.time) / across);
+    // (the ship's whole range, with room for rock above and below)
+    double y(double v) => h * (0.76 - 0.5 * v);
+    final rock = paper ? const Color(0xFF5B7796) : (water ? const Color(0xFF0A2F4C) : const Color(0xFF221D4E));
+    final far = paper ? const Color(0xFFB9C9DA) : (water ? const Color(0xFF1C5D85) : const Color(0xFF3C3680));
+    final edge = paper ? const Color(0xFF243B58) : (water ? const Color(0xFF8FE3F5) : const Color(0xFFB9A8FF));
+    // rough rock, the same wherever it's seen
+    double rough(double t, double s) =>
+        0.5 * math.sin(t * 2.1 + s) + 0.3 * math.sin(t * 4.7 + s * 2.3) + 0.2 * math.sin(t * 9.1 + s * 1.7);
+
+    void layer(Color c, double wider, double seed, bool near) {
+      const n = 110;
+      final roof = <Offset>[], floor = <Offset>[];
+      for (var i = -1; i <= n + 1; i++) {
+        final px = w * i / n;
+        final t = f.time + (px / w - shipAt) * across;
+        final m = f.middleAt(t), g = f.gapAt(t) + wider;
+        final bump = (near ? 0.03 : 0.05);
+        // (never nearer than the opening the rules use)
+        roof.add(Offset(px, y(m + g + bump + bump * rough(t, seed))));
+        floor.add(Offset(px, y(m - g - bump - bump * rough(t, seed + 5))));
+      }
+      final up = Path()..addPolygon([...roof, Offset(w * 1.1, -10), const Offset(-20, -10)], true);
+      final down = Path()..addPolygon([...floor, Offset(w * 1.1, h + 10), Offset(-20, h + 10)], true);
+      final paint = Paint()
+        ..blendMode = paper ? BlendMode.multiply : BlendMode.srcOver
+        ..color = c.withValues(alpha: near ? (paper ? 0.8 : 0.96) : (paper ? 0.45 : 0.5));
+      canvas.drawPath(up, paint);
+      canvas.drawPath(down, paint);
+      if (near) {
+        for (final line in [roof, floor]) {
+          canvas.drawPath(
+              Path()..addPolygon(line, false),
+              Paint()
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = paper ? 1.6 : 2.2
+                ..strokeJoin = StrokeJoin.round
+                ..maskFilter = paper ? null : const MaskFilter.blur(BlurStyle.solid, 5)
+                ..color = edge.withValues(alpha: paper ? 0.7 : 0.55));
+        }
+      }
+    }
+
+    layer(far, -0.05, 2, false);
+    layer(rock, 0, 0, true);
+
+    final gold = paper ? const Color(0xFFC7862B) : const Color(0xFFFFE0A3);
+    for (final l in f.lights) {
+      if (l.taken) continue;
+      final at = Offset(x(l.at), y(l.height));
+      if (at.dx < -20 || at.dx > w + 20) continue;
+      final r = 11 + 1.5 * math.sin(f.time * 2 + l.at);
+      canvas.drawCircle(at, r, Paint()..shader = ui.Gradient.radial(at, r, [gold.withValues(alpha: 0.6), gold.withValues(alpha: 0)]));
+      canvas.drawCircle(at, 3, Paint()..color = gold);
+    }
+
+    paintShip(canvas, size, f, trail, flash, x, y, paper: paper, shipAt: shipAt);
+  }
+
+  @override
+  bool shouldRepaint(CavePainter old) => true;
+}

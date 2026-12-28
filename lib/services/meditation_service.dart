@@ -44,7 +44,7 @@ class MeditationGroup {
   /// Meditations once offered here, merged into others and no longer offered
   /// (index "merged"); still this group's for Plus (old Journal entries).
   final List<int> merged;
-  /// Shown only while the BreathSense glasses are here (index "needs":
+  /// Shown only while the glasses are here (index "needs":
   /// "glasses"), in a section of its own.
   final bool needsGlasses;
 

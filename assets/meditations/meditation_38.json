@@ -39,7 +39,8 @@
   ],
   "look": {
     "figure": "choose",
-    "glasses": true
+    "glasses": true,
+    "roomBelow": 0.05
   },
   "story": {
     "intro": [

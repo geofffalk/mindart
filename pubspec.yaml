@@ -35,13 +35,11 @@ dependencies:
   purchases_flutter: ^12.3.0
   url_launcher: ^6.3.3
   video_player: ^2.14.1
-  # BreathSense glasses (Inner Lands only: lib/breathsense/, reached through
-  # lib/services/glasses_online.dart; Inner Beasties is built without them)
-  flutter_blue_plus: 1.36.8
-  fl_chart: ^0.69.2
-  http: ^1.6.0
-  crypto: ^3.0.6
-  file_selector: ^1.0.3
+  # The biofeedback glasses (Inner Lands only, reached through
+  # lib/services/glasses_online.dart; Inner Beasties is built without them).
+  # Shared with the BreathSense app, in whose repo it lives, checked out beside this one
+  glasses_kit:
+    path: ../breathsense/packages/glasses_kit
 dev_dependencies:
   flutter_test:
     sdk: flutter

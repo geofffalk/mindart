@@ -1,11 +1,11 @@
 // The glasses in Inner Lands: their section comes and goes with them, their
-// meditations follow the rules, and BreathSense's screens open.
+// meditations follow the rules, and nothing carries another app's name.
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mindart_flutter/breathsense/models/minute.dart';
+import 'package:glasses_kit/glasses_kit.dart' show MinuteRow;
 import 'package:mindart_flutter/config/flavor.dart';
 import 'package:mindart_flutter/glasses/breath_follower.dart';
 import 'package:mindart_flutter/glasses/glasses.dart';
@@ -15,6 +15,10 @@ import 'package:mindart_flutter/screens/home_screen.dart';
 import 'package:mindart_flutter/services/glasses_online.dart';
 import 'package:mindart_flutter/services/meditation_service.dart';
 import 'package:mindart_flutter/widgets/breath_descent.dart';
+import 'package:mindart_flutter/widgets/glass_figure.dart';
+import 'package:mindart_flutter/widgets/horizon_scene.dart';
+import 'package:mindart_flutter/widgets/paper_figure.dart';
+import 'package:mindart_flutter/widgets/signal_scene.dart';
 
 import 'support/player_harness.dart';
 
@@ -77,27 +81,39 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
   }
 
-  testWidgets('the section shows only while the glasses are here, and stays a little after a dropped link', (tester) async {
-    final g = Glasses.instance = TestGlasses();
+  testWidgets('the Breathe tab is there only while the glasses are, and stays a little after a dropped link', (tester) async {
+    Flavor.debugOverride = AppFlavor.innerlands;
+    addTearDown(() => Flavor.debugOverride = null);
+    serveProjectAssets(tester); // (Inner Lands' own logo)
+    final g = TestGlasses();
+    Glasses.instance = g;
     await home(tester);
-    expect(find.text('With your glasses'), findsNothing);
-    expect(find.text('Breath Calming'), findsNothing);
-    (g as TestGlasses).set(true);
+    expect(find.text('Breathe'), findsNothing);
+    g.set(true);
     await tester.pump();
-    expect(find.text('With your glasses'), findsOneWidget);
+    // the main menu itself doesn't change
+    expect(find.text('Breath Calming'), findsNothing);
+    await tester.tap(find.text('Breathe'));
+    await tester.pump();
     expect(find.text('Live readings'), findsOneWidget);
-    expect(find.text('Breath Calming'), findsOneWidget);
+    final list = find.byType(Scrollable).first;
+    for (final t in ['Breath Art', 'Breath Boxes', 'Ridge Line', 'Cave Flight', 'Exercises', 'Box Breathing', 'Comfortable Pause', 'Breath Calming']) {
+      await tester.scrollUntilVisible(find.text(t), 150, scrollable: list);
+      expect(find.text(t), findsOneWidget);
+    }
+    expect(tester.takeException(), isNull);
     g.set(false);
     await tester.pump(const Duration(seconds: 30));
-    expect(find.text('With your glasses'), findsOneWidget);
+    expect(find.byKey(const ValueKey('breathe-tab')), findsOneWidget);
     await tester.pump(const Duration(seconds: 70));
     await tester.pump();
-    expect(find.text('With your glasses'), findsNothing);
+    expect(find.byKey(const ValueKey('breathe-tab')), findsNothing, reason: 'back on Meditate');
+    expect(find.text('Quick Body Scan'), findsOneWidget);
   });
 
   testWidgets('without glasses in this app nothing of them is listed', (tester) async {
     await home(tester);
-    expect(find.text('With your glasses'), findsNothing);
+    expect(find.text('Breathe'), findsNothing);
     expect(find.text('Ridge Line'), findsNothing);
   });
 
@@ -143,7 +159,19 @@ void main() {
         wornS: 60, flags: stirred ? MinuteRow.episode : 0, hr: 70, rmssd: 40, br10: 120, ex10: 30, ie10: 50, stress: 50,
         heartStress: 50, coherence: 50, activity: 0, talkS: 0, holds: 0, sighs: 0, prompts: 0, promptsFollowed: 0, spo2: 97);
     final rows = [for (var i = 0; i < 100; i++) row(i, (i >= 10 && i < 20 && i != 14) || i == 40 || (i >= 60 && i < 65) || (i >= 80 && i < 83))];
-    expect([for (final t in BreathSenseGlasses.stirredTimes(rows)) t.hour * 60 + t.minute - 540], [10, 60, 80]);
+    expect([for (final t in KitGlasses.stirredTimes(rows)) t.hour * 60 + t.minute - 540], [10, 60, 80]);
+  });
+
+  test("nothing people see carries another app's name", () {
+    final files = [
+      ...Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart')),
+      ...Directory('assets/meditations').listSync().whereType<File>(),
+      File('ios/Runner/Info.plist'),
+      File('android/app/src/innerlands/AndroidManifest.xml'),
+    ];
+    for (final f in files) {
+      expect(f.readAsStringSync(), isNot(matches(RegExp(r'BreathSense|BREATHSENSE|breathsense|BREATHCRAFT'))), reason: f.path);
+    }
   });
 
   for (final look in InnerLandsLook.values) {
@@ -159,6 +187,18 @@ void main() {
           expect(tester.takeException(), isNull);
           for (var k = 0; k < 6; k++) {
             await tester.pump(const Duration(milliseconds: 250));
+          }
+          // what the step describes is really on screen
+          final s = m.segments[i], at = '${info.title} step ${i + 1}';
+          if (s.look.signal != null) expect(find.byType(SignalScene), findsOneWidget, reason: at);
+          if (s.look.lights.isNotEmpty) expect(find.byType(HorizonScene), findsOneWidget, reason: at);
+          if (s.look.moments) expect(find.byType(MomentChoice), findsOneWidget, reason: at);
+          if (s.look.breath != null || s.look.descend != null) {
+            final flow = look == InnerLandsLook.paper
+                ? tester.widget<PaperFigure>(find.byType(PaperFigure)).breath
+                : tester.widget<GlassFigure>(find.byType(GlassFigure)).breath;
+            // (Breathe into It's needs its place chosen, skipped here)
+            if (s.look.breath?.then != 'place') expect(flow, isNotNull, reason: at);
           }
           if (i == m.segments.length - 1) break;
           if (m.segments[i].segmentType == SegmentType.recording) {

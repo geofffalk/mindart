@@ -12,7 +12,7 @@ import 'about_screen.dart';
 import 'draw_screen.dart';
 import '../services/settings_service.dart';
 import '../glasses/glasses.dart';
-import '../widgets/glasses_card.dart';
+import '../breathe/breathe_tab.dart';
 
 /// Home screen showing list of available meditations
 class HomeScreen extends StatefulWidget {
@@ -37,6 +37,25 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _visualTheme = _settingsService.getTheme();
+    Glasses.instance?.addListener(_glassesChanged);
+  }
+
+  @override
+  void dispose() {
+    Glasses.instance?.removeListener(_glassesChanged);
+    super.dispose();
+  }
+
+  bool _glassesHere = Glasses.instance?.present ?? false;
+
+  /// The Breathe tab comes with the glasses, and goes a little after them.
+  void _glassesChanged() {
+    final here = Glasses.instance?.present ?? false;
+    if (here == _glassesHere || !mounted) return;
+    setState(() {
+      _glassesHere = here;
+      if (!here && _selectedIndex == 5) _selectedIndex = 0;
+    });
   }
 
   @override
@@ -66,10 +85,12 @@ class _HomeScreenState extends State<HomeScreen> {
     // Inner Lands: Meditate · Draw · Journal · Settings. Mind Art, as in its
     // earlier builds: Meditate · Journal · About · Settings (no free drawing).
     // (The numbers name the screens: 0 Meditate, 1 Draw, 2 Journal,
-    // 3 Settings, 4 About.)
+    // 3 Settings, 4 About, 5 Breathe.)
     final tabs = Flavor.isInnerLands
-        ? const [
+        ? [
             (0, Icons.self_improvement, 'Meditate'),
+            // (while the glasses are here)
+            if (_glassesHere) (5, Icons.air, 'Breathe'),
             (1, Icons.brush_outlined, 'Draw'),
             (2, Icons.auto_stories_outlined, 'Journal'),
             (3, Icons.settings_outlined, 'Settings'),
@@ -195,6 +216,8 @@ class _HomeScreenState extends State<HomeScreen> {
         return GalleryScreen(visualTheme: _visualTheme);
       case 3:
         return SettingsScreen(onThemeChanged: _refreshTheme);
+      case 5:
+        return const BreatheTab();
       case 4:
         return const AboutScreen(); // (Mind Art's own tab)
       default:
@@ -256,18 +279,7 @@ class _HomeScreenState extends State<HomeScreen> {
         if (g.shownIn(app) && g.options.isNotEmpty && !g.needsGlasses) (g.tile, g.title, _icons[g.icon] ?? _fallbackIcon, g.options),
     ];
     // Inner Lands: every meditation in one scrolling list (no tiles)
-    if (widget.inlineList ?? Flavor.isInnerLands) {
-      final glasses = Glasses.instance;
-      final led = [
-        for (final g in index.groups)
-          if (g.shownIn(app) && g.needsGlasses) for (final (_, info) in g.options) info,
-      ];
-      if (glasses == null || led.isEmpty) return _inlineList(groups);
-      return ListenableBuilder(
-        listenable: glasses,
-        builder: (context, _) => _inlineList(groups, withGlasses: glasses.present ? led : const []),
-      );
-    }
+    if (widget.inlineList ?? Flavor.isInnerLands) return _inlineList(groups);
     final tiles = <(String, MeditationIcon, VoidCallback)>[
       for (final (tile, title, icon, options) in groups) (tile, icon, () => _openChoice(title, icon, options)),
     ];
@@ -472,9 +484,7 @@ class _HomeScreenState extends State<HomeScreen> {
   /// meditation as a card in a grid (two across on a phone, three or four on
   /// wider screens), in the index's group order, with no headings (in
   /// landscape, the title on the left and the grid beside it).
-  /// While the BreathSense glasses are here, their own section comes first.
-  Widget _inlineList(List<(String, String, MeditationIcon, List<(String?, MeditationInfo)>)> groups,
-      {List<MeditationInfo> withGlasses = const []}) {
+  Widget _inlineList(List<(String, String, MeditationIcon, List<(String?, MeditationInfo)>)> groups) {
     final others = [for (final g in groups) for (final (_, info) in g.$4) info];
     final scaler = MediaQuery.textScalerOf(context);
 
@@ -491,7 +501,7 @@ class _HomeScreenState extends State<HomeScreen> {
       final lines = scaler.scale(10) > 11 ? 3 : 2;
       bool fits(double fs, double room) {
         final style = base.copyWith(fontSize: fs);
-        for (final m in [...withGlasses, ...others]) {
+        for (final m in others) {
           for (final word in m.title.split(RegExp(r'\s+'))) {
             final w = TextPainter(text: TextSpan(text: word, style: style), textDirection: TextDirection.ltr, textScaler: scaler)
               ..layout();
@@ -545,27 +555,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 MeditationGridCard(info: info, titleStyle: titleStyle, iconSize: iconSize, titleLines: lines),
             ],
           );
-      Widget heading(String text) => Padding(
-            padding: const EdgeInsets.fromLTRB(4, 8, 4, 10),
-            child: Semantics(
-              header: true,
-              child: Text(text,
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w600, color: AppTheme.inkText)),
-            ),
-          );
       return [
         const SizedBox(height: 12),
-        if (withGlasses.isNotEmpty) ...[
-          heading('With your glasses'),
-          const GlassesCard(),
-          const SizedBox(height: gap),
-          grid(withGlasses),
-          const SizedBox(height: 20),
-          heading('All meditations'),
-        ],
         grid(others),
       ];
     }

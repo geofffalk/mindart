@@ -16,9 +16,9 @@ class DayMoment {
   const DayMoment(this.at, this.stir);
 }
 
-/// The BreathSense glasses, as the rest of the app knows them (Inner Lands
-/// only). The real one (lib/services/glasses_online.dart) is BreathSense
-/// itself, in lib/breathsense/; this has no Bluetooth in it, so Mind Art,
+/// The glasses, as the rest of the app knows them (Inner Lands
+/// only). The real one (lib/services/glasses_online.dart) uses
+/// the shared glasses_kit package; this has no Bluetooth in it, so Mind Art,
 /// Inner Beasties and the tests need none.
 ///
 /// Listeners hear of connecting, losing the glasses, and a sensor starting
@@ -83,6 +83,6 @@ abstract class Glasses extends ChangeNotifier {
   Future<List<DayMoment>> today();
   Future<List<DateTime>> stirredToday();
 
-  /// BreathSense's own screens: live readings, history, checks, settings.
+  /// Its pages: live readings, history, checks, settings.
   Widget monitor();
 }

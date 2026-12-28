@@ -423,13 +423,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
 
-              // the BreathSense glasses: on or off, live readings and checks
+              // the glasses: on or off, live readings and checks
               if (Glasses.instance != null) ...[
                 const SizedBox(height: 20),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                   child: Text(
-                    'BreathSense glasses',
+                    'Your glasses',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       color: AppTheme.getPrimaryColor(_selectedTheme),
                       fontWeight: FontWeight.bold,
