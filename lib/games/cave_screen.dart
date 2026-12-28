@@ -13,6 +13,8 @@ import '../glasses/fine_follower.dart';
 import '../glasses/glasses.dart';
 import '../models/visual_theme.dart';
 import '../widgets/space_backdrop.dart';
+import 'beastie_drift.dart';
+import 'beastie_painter.dart';
 import 'cave_flight.dart';
 import 'drift_painter.dart';
 import 'high_scores.dart';
@@ -24,7 +26,10 @@ import 'star_drift.dart';
 class CaveScreen extends StatefulWidget {
   /// Star Drift: open space and rocks, the easier one.
   final bool drift;
-  const CaveScreen({super.key, this.drift = false});
+
+  /// Beastie Drift: the shooter, in the same open space.
+  final bool beasties;
+  const CaveScreen({super.key, this.drift = false, this.beasties = false});
 
   @override
   State<CaveScreen> createState() => _CaveScreenState();
@@ -37,7 +42,10 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
   late final Ticker _ticker = createTicker(_tick)..start();
   Duration _last = Duration.zero;
   BreathFlight? _flight;
-  String get _name => widget.drift ? 'Star Drift' : 'Cave Flight';
+  String get _name => widget.beasties ? 'Beastie Drift' : (widget.drift ? 'Star Drift' : 'Cave Flight');
+
+  /// No courses to choose from: straight off.
+  bool get _open => widget.drift || widget.beasties;
   final _best = <String, List<HighScore>>{};
   bool _told = true;
   bool _paused = false;
@@ -56,13 +64,14 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
     Glasses.instance?.beginActivity(45); // breath tracking, until this closes
     _ticker;
     _load();
+    if (widget.beasties) FeelingSheet.load();
     SharedPreferences.getInstance().then((p) {
       if (mounted) setState(() => _told = p.getBool(_toldKey) ?? false);
     });
   }
 
   Future<void> _load() async {
-    for (final id in ['drift', for (final c in caveCourses) ...[CaveFlight.idOf(c, false), CaveFlight.idOf(c, true)]]) {
+    for (final id in ['drift', 'beasties', for (final c in caveCourses) ...[CaveFlight.idOf(c, false), CaveFlight.idOf(c, true)]]) {
       _best[id] = await HighScores.of(id);
     }
     if (mounted) setState(() {});
@@ -99,7 +108,10 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
             HapticFeedback.selectionClick();
           case FlightEvent.over:
             _finish(f);
+          case FlightEvent.light when widget.beasties:
+            HapticFeedback.lightImpact();
           case FlightEvent.light:
+          case FlightEvent.shot:
         }
       }
       _trail.add(Offset(f.time, f.height));
@@ -115,10 +127,10 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
     if (mounted) setState(() => _place = place);
   }
 
-  /// [p]: the cave's pattern; null: Star Drift.
+  /// [p]: the cave's pattern; null: open space.
   void _fly(BreathPattern? p) => setState(() {
         final seed = DateTime.now().millisecondsSinceEpoch & 0xffff;
-        _flight = p == null ? StarDrift(seed: seed) : CaveFlight(p, seed: seed, varied: _varied);
+        _flight = p == null ? (widget.beasties ? BeastieDrift(seed: seed) : StarDrift(seed: seed)) : CaveFlight(p, seed: seed, varied: _varied);
         _place = null;
         _paused = false;
         _trail.clear();
@@ -144,7 +156,9 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
               child: GestureDetector(
                 onTap: f.over ? null : () => setState(() => _paused = !_paused),
                 child: CustomPaint(
-                    painter: f is CaveFlight
+                    painter: f is BeastieDrift
+                        ? BeastiePainter(f, _trail, _flash, paper: Look.paper)
+                        : f is CaveFlight
                         ? CavePainter(f, _trail, _flash, paper: Look.paper, water: Look.water)
                         : DriftPainter(f as StarDrift, _trail, _flash, paper: Look.paper, water: Look.water)),
               ),
@@ -170,10 +184,10 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
               Text(_name, style: _style(24, weight: FontWeight.w700)),
               const SizedBox(width: 16),
               Expanded(
-                child: Text(_varied && !widget.drift ? 'No two breaths alike, with holds' : 'Breathe in to rise, out to sink',
+                child: Text(_varied && !_open ? 'No two breaths alike, with holds' : 'Breathe in to rise, out to sink',
                     style: _style(15, fade: 0.75), overflow: TextOverflow.ellipsis),
               ),
-              if (!widget.drift && _told)
+              if (!_open && _told)
                 for (final (v, name) in const [(false, 'Steady'), (true, 'Varied')])
                   Padding(
                     padding: const EdgeInsets.only(left: 8),
@@ -195,7 +209,7 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
               Expanded(child: _before())
             else
               Expanded(
-                child: widget.drift ? _driftStart() : Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                child: _open ? _driftStart() : Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   for (final (i, c) in caveCourses.indexed) ...[
                     if (i > 0) const SizedBox(width: 12),
                     Expanded(child: _course(c)),
@@ -207,14 +221,17 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
       });
 
   Widget _driftStart() {
-    final best = _best['drift'] ?? const <HighScore>[];
+    final best = _best[widget.beasties ? 'beasties' : 'drift'] ?? const <HighScore>[];
     return Center(
       child: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),
             child: Text(
-              'Open space, and a few rocks to drift round. Breathe as you like. More come, and larger ones, as you go; '
+              widget.beasties
+                  ? 'Breathe in to rise, out to sink. Hold the button to send light at the cross, sad and worried ones: '
+                      'it turns them happy. Fly into the happy ones to pick them up. Six of them mend a shield.'
+                  : 'Open space, and a few rocks to drift round. Breathe as you like. More come, and larger ones, as you go; '
               'pause at the top or the bottom to stay clear of a belt.',
               textAlign: TextAlign.center,
               style: _style(16, fade: 0.85).copyWith(height: 1.4),
@@ -304,7 +321,7 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
 
   // ---- flying
   Widget _over(BreathFlight f) {
-    final drift = f is StarDrift;
+    final drift = f is! CaveFlight;
     final String? words = _lost > 0.5
         ? 'Waiting for your breath. Check the nose piece, or tap ‹ to leave'
         : _paused
@@ -331,6 +348,40 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
           Text('${f.score}', key: const ValueKey('cave-score'), style: _style(24, weight: FontWeight.w700)),
         ]),
       ),
+      if (f is BeastieDrift && !f.over && !_paused)
+        Positioned(
+          right: 28,
+          bottom: 20,
+          child: Semantics(
+            button: true,
+            label: 'Send light',
+            onTap: () {
+              f.press();
+              f.release();
+            },
+            child: Listener(
+              key: const ValueKey('beastie-fire'),
+              behavior: HitTestBehavior.opaque,
+              onPointerDown: (_) => f.press(),
+              onPointerUp: (_) => f.release(),
+              onPointerCancel: (_) => f.release(),
+              // (so a tap here isn't also the tap that pauses)
+              child: GestureDetector(
+                onTap: () {},
+                child: Container(
+                  width: 92,
+                  height: 92,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppTheme.primary.withValues(alpha: f.firing ? 0.65 : 0.3),
+                    border: Border.all(color: _ink.withValues(alpha: 0.7), width: 2),
+                  ),
+                  child: Icon(Icons.wb_sunny_outlined, size: 38, color: _ink),
+                ),
+              ),
+            ),
+          ),
+        ),
       if (words != null && !f.over)
         Positioned(left: 70, right: 200, top: 14, child: Text(words, style: _style(16, fade: 0.85), overflow: TextOverflow.ellipsis)),
       if (f.over)
@@ -343,7 +394,11 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
               Text(_place == 0 ? 'Your best flight yet' : (_place != null ? 'One of your best five' : 'Home again'),
                   style: _style(18, fade: 0.85)),
               Text('${f.score}', style: _style(44, weight: FontWeight.w800)),
-              Text('${f.cleanBreaths}${drift ? '' : ' clean'} ${f.cleanBreaths == 1 ? 'breath' : 'breaths'}', style: _style(15, fade: 0.75)),
+Text(
+                  f is BeastieDrift
+                      ? '${f.turned} turned happy, ${f.takenIn} picked up'
+                      : '${f.cleanBreaths}${drift ? '' : ' clean'} ${f.cleanBreaths == 1 ? 'breath' : 'breaths'}',
+                  style: _style(15, fade: 0.75)),
               const SizedBox(height: 14),
               Row(mainAxisSize: MainAxisSize.min, children: [
                 TextButton(onPressed: () => setState(() => _flight = null), child: Text(drift ? 'Finish' : 'Courses', style: _style(15))),

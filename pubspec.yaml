@@ -1,7 +1,7 @@
 name: mindart_flutter
 description: MindArt - Guided meditation with painting interludes
 publish_to: 'none'
-version: 1.0.0+45
+version: 1.0.0+47
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -81,6 +81,9 @@ flutter:
       flavors:
         - innerlands
     - path: assets/innerlands/figures/man/
+      flavors:
+        - innerlands
+    - path: assets/innerlands/beasties/
       flavors:
         - innerlands
     - path: assets/innerlands/paper/

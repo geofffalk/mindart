@@ -15,10 +15,14 @@ class AirNow {
   /// Good enough to steer by.
   final bool clear;
 
+  /// The breath under way is still going, however gently (at the end of a
+  /// long one [flow] can no longer tell).
+  final bool going;
+
   /// How much [flow] x seconds a usual breath in, and out, comes to.
   final double usualIn, usualOut;
   const AirNow(this.flow, this.way,
-      {this.turned = false, this.clear = true, this.usualIn = 1.4, this.usualOut = 1.6});
+      {this.turned = false, this.clear = true, this.going = true, this.usualIn = 1.4, this.usualOut = 1.6});
 }
 
 /// Fine control, for games and drawing: things move when the air moves, as
@@ -74,6 +78,10 @@ class FineFollower extends BreathFollower {
   double? get pace => fine ? _flow.abs() * gain / _mean : null;
 
   bool get moving => !fine || _flow.abs() > 0.05;
+
+  /// Air is still leaving, to the very end of a long breath out. (Without fine
+  /// control a pause can't be told from one: only the breath in ends it.)
+  bool get breathingOut => fine ? _way < 0 && _at - _airAt < 0.4 && _air!.going : live && !super.breathingIn;
 
   /// Seconds the air has been still.
   double get stillFor => _stillFor;

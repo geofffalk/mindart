@@ -42,17 +42,19 @@ class GlassesCard extends StatelessWidget {
 
 /// Breath games: Cave Flight, steered by breathing.
 class CaveCard extends StatelessWidget {
-  final bool drift;
-  const CaveCard({super.key, this.drift = false});
+  final bool drift, beasties;
+  const CaveCard({super.key, this.drift = false, this.beasties = false});
 
   @override
   Widget build(BuildContext context) => WideCard(
-        icon: drift ? Icons.rocket_launch_outlined : Icons.sailing_outlined,
-        title: drift ? 'Star Drift' : 'Cave Flight',
-        words: drift
+        icon: beasties ? Icons.pets_outlined : drift ? Icons.rocket_launch_outlined : Icons.sailing_outlined,
+        title: beasties ? 'Beastie Drift' : drift ? 'Star Drift' : 'Cave Flight',
+        words: beasties
+            ? 'Steer by breathing, and fire light: turn the hard feelings happy, and pick them up'
+            : drift
             ? 'Drift round the rocks. Easy at first, with room to breathe'
             : 'Harder: fly through caves in the shape of a breathing pattern',
-        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CaveScreen(drift: drift))),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CaveScreen(drift: drift, beasties: beasties))),
       );
 }
 

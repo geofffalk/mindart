@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config/theme.dart';
+import '../games/diver_screen.dart';
 import '../glasses/glasses.dart';
 import '../screens/meditation_player_screen.dart';
 import '../services/meditation_service.dart';
@@ -93,6 +94,12 @@ class BreatheTab extends StatelessWidget {
               gap(WideCard(icon: meditationIcon(m.icon), title: m.title, words: m.description, onTap: () => meditate(m))),
             heading('Breath games', 'Steered by breathing, with your best scores'),
             gap(const CaveCard(drift: true)),
+            gap(const CaveCard(beasties: true)),
+            gap(WideCard(
+                icon: Icons.scuba_diving,
+                title: 'Treasure Dive',
+                words: 'One long breath out takes you down. Each treasure lies a little deeper',
+                onTap: () => openBreathing(context, holds: false, page: const DiverScreen()))),
             gap(const CaveCard()),
             heading('Exercises', 'The well-known ones, with your own breath shown beside them'),
             for (final e in breathExercises)

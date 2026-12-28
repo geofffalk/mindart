@@ -47,7 +47,7 @@ class CaveLight {
   CaveLight(this.at, this.height);
 }
 
-enum FlightEvent { light, bump, cleanBreath, over }
+enum FlightEvent { light, bump, cleanBreath, over, shot }
 
 /// A flight steered by breathing (Cave Flight, Star Drift): what the screen
 /// shows, and how the breath moves the ship.
