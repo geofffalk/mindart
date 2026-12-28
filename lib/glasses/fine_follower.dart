@@ -15,9 +15,12 @@ class AirNow {
   /// Good enough to steer by.
   final bool clear;
 
-  /// The breath under way is still going, however gently (at the end of a
-  /// long one [flow] can no longer tell).
+  /// The breath under way is still going, however gently; false: it is held.
+  /// ([flow] can't tell: a long, even breath reads 0 while it goes on.)
   final bool going;
+
+  /// Seconds this breath, or this hold, has gone on.
+  final double since;
 
   /// How fast the bead warms or cools (degrees a second): how soft a breath
   /// is, beside the wearer's own others.
@@ -26,7 +29,7 @@ class AirNow {
   /// How much [flow] x seconds a usual breath in, and out, comes to.
   final double usualIn, usualOut;
   const AirNow(this.flow, this.way,
-      {this.turned = false, this.clear = true, this.going = true, this.rate = 0, this.usualIn = 1.4, this.usualOut = 1.6});
+      {this.turned = false, this.clear = true, this.going = true, this.since = 0, this.rate = 0, this.usualIn = 1.4, this.usualOut = 1.6});
 }
 
 /// Fine control, for games and drawing: things move when the air moves, as
@@ -83,14 +86,53 @@ class FineFollower extends BreathFollower {
   /// thing moved by this goes as far as the breath is long, and the softest
   /// breath flies as well as the hardest. (Speed from strength had people
   /// puffing hard to win: risky, and the opposite of calm; user, 28 Dec 2026.)
-  double? get stroke => fine ? _way * _glide * gain : null;
+  ///
+  /// A held breath is 0 wherever it is held (user, 28 Dec 2026: "holding
+  /// breath just translates to ship keeping on moving"), and a long, even one
+  /// is not a hold, though its flow reads 0 ("holding when I am breathing in"):
+  /// it goes by [held].
+  /// Without the raw sensor, the glasses' own gates say it, holds and all;
+  /// null only when neither does.
+  double? get stroke => fine
+      ? _way * _glide * gain
+      : _gated
+          ? (super.breathingIn ? 1 : -1) * _glide * gain
+          : null;
   double _glide = 0; // it starts and stops softly
+
+  /// [stroke], with a little of the breath's speed in it: a quick breath lifts
+  /// a ship somewhat faster than a soft one (user, 28 Dec 2026: "some effect
+  /// ... just not as much as in first iteration"). Beside the wearer's own
+  /// usual, and within narrow bounds, so puffing wins nothing and the softest
+  /// long breath still goes nearly all the way.
+  double? get helm => fine ? stroke! * _keen * 1.07 : stroke; // (a breath fades towards its end)
+  static const softest = 0.88, keenest = 1.3;
+  double _keen = 1;
+
+  /// The breath is held, in or out.
+  bool get held => fine && _at - _airAt < 0.4 && !_air!.going;
+
+  /// Seconds it has been held; 0 while the breath goes.
+  double get heldFor => held ? math.max(1e-3, _air!.since + _at - _airAt) : 0;
+
+  /// Seconds this breath (or hold) has gone on.
+  double get since => fine ? _air!.since + _at - _airAt : 0;
+
+  // The glasses' gate (firmware of 28 Dec 2026 on): 0 none, 1 in, 2 held in,
+  // 3 out, 4 held out.
+  int _gate = 0;
+  double _gateAt = -1e9;
+  bool get _gated => super.live && _gate > 0 && _at - _gateAt < 0.5;
+  void gate(int g) {
+    _gate = g;
+    _gateAt = _at;
+  }
 
   /// How fast this moment is beside the wearer's usual breathing (1): for
   /// what used to grow by the clock.
   double? get pace => fine ? _flow.abs() * gain / _mean : null;
 
-  bool get moving => !fine || _flow.abs() > 0.05;
+  bool get moving => !fine || going;
 
   /// How softly the air moves, for comparing one breath with another.
   double get rate => fine && _at - _airAt < 0.25 ? _air!.rate.abs() : 0;
@@ -118,6 +160,11 @@ class FineFollower extends BreathFollower {
   @override
   double get phase => _cycle % 1.0;
 
+  void _ease(bool goes, double dt) {
+    _glide += ((goes ? 1 : 0) - _glide) * (1 - math.exp(-dt / 0.12));
+    if (!goes && _glide < 0.02) _glide = 0;
+  }
+
   @override
   void tick(double dt) {
     super.tick(dt);
@@ -125,6 +172,7 @@ class FineFollower extends BreathFollower {
     _at += dt;
     if (!fine) {
       _flow = 0;
+      _ease(_gated && _gate.isOdd, dt);
       _level += (super.fullness - _level) * (1 - math.exp(-dt / 0.2));
       // on to where the plain breath is, never back
       final on = (super.cycle - _cycle) % 1.0;
@@ -135,9 +183,13 @@ class FineFollower extends BreathFollower {
     final want = _at - _airAt < 0.25 ? _air!.flow : 0.0;
     _flow += (want - _flow) * (1 - math.exp(-dt / 0.03));
     if (want == 0 && _flow.abs() < 0.02) _flow = 0;
-    final goes = _flow != 0 || going;
-    _glide += ((goes ? 1 : 0) - _glide) * (1 - math.exp(-dt / 0.12));
-    if (!goes && _glide < 0.02) _glide = 0;
+    // (no readings for a moment is a pause too)
+    final stopped = held || _at - _airAt >= 0.4;
+    _ease(!stopped, dt);
+    if (want != 0) {
+      final k = math.pow(_flow.abs() / _mean, 0.35).toDouble().clamp(softest, keenest);
+      _keen += (k - _keen) * (1 - math.exp(-dt / 0.3));
+    }
     if (moving) {
       _movingFor += _stillFor + dt;
       _stillFor = 0;

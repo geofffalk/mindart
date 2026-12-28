@@ -90,124 +90,107 @@ class BoxDrawing {
   double _sofar = 0;
   final _len = [0.0, 0.0, 0.0, 0.0];
 
-  /// A new side only begins once this much of it has been breathed: the bead
-  /// drifting at the end of a hold isn't a breath.
-  static const begun = 0.06;
-  double _starting = 0, _startFor = 0;
+  /// How much of each breath's side was drawn before its hold could be told:
+  /// taken off when the box is finished.
+  final _late = [0.0, 0.0, 0.0, 0.0];
 
-  /// Air still for this long is a hold: its time counts from when it stopped.
-  static const stopped = 0.25;
-
-  /// How far ahead of the pen the guide may go. It leads; it never leaves.
-  static const lead = 0.12;
+  /// How far ahead of the pen the guide may get while the breath falters.
+  static const lead = 0.2;
 
   /// Sides a second: always the same while the air goes, soft or strong. It is
   /// how long the breath is that draws the side.
   double get _speed => 1.04 / _side;
 
-  BreathBox? _fine(double dt, bool breathingIn, double flow, double stillFor, bool going) {
+  BreathBox? _fine(double dt, bool breathingIn, double heldFor, double since) {
     final was = _was;
     _was = breathingIn;
     void to(int seg, {double from = 0, double seconds = 0}) {
       _seg = seg;
       _sofar = seconds;
       _len[seg] = from;
-      _starting = _startFor = 0;
     }
 
+    // (a breath is told a little after it began: what was drawn meanwhile)
+    final from = math.min(0.4, since * _speed);
     void begin() {
-      final from = _starting, seconds = _startFor;
       _begin();
       _len.fillRange(0, 4, 0);
-      to(0, from: from, seconds: seconds);
+      _late.fillRange(0, 4, 0);
+      to(0, from: from, seconds: since);
     }
 
     if (_seg == null) {
       _drawing = false; // (one begun before fine control came on is let go)
-      if (was == false && breathingIn) _waiting = true;
-      if (!breathingIn) _waiting = false;
-      if (_waiting && _begins(dt, flow)) begin();
+      if (was == false && breathingIn) begin();
       return null;
     }
     _sofar += dt;
     final seg = _seg!;
     // (0 and 1 are the breath in and its hold; 2 and 3 the breath out and its)
     if (breathingIn != (seg < 2)) {
-      if (_begins(dt, flow)) {
-        if (_len[seg < 2 ? 0 : 2] < 0.35) {
-          // a sniff or a wobble, not a side: begin again
-          _seg = null;
-          _drawing = _waiting = false;
-          if (breathingIn) begin();
-          return null;
-        }
-        if (seg < 2) {
-          _in = false;
-          to(2, from: _starting, seconds: _startFor);
-          return null;
-        }
-        final box = BreathBox.drawn(_side, _len[0], _len[1], _len[2], _len[3]);
-        done.add(box);
-        begin();
-        return box;
+      if (_len[seg < 2 ? 0 : 2] < 0.35) {
+        // a sniff or a wobble, not a side: begin again
+        _seg = null;
+        _drawing = false;
+        if (breathingIn) begin();
+        return null;
       }
-      // (not yet a breath: a hold goes on)
-      if (seg.isOdd) _hold(seg);
-      return null;
+      if (seg < 2) {
+        _in = false;
+        to(2, from: from, seconds: since);
+        return null;
+      }
+      final box = BreathBox.drawn(_side, _len[0] - _late[0], _len[1], _len[2] - _late[2], _len[3]);
+      done.add(box);
+      begin();
+      return box;
     }
-    _starting = _startFor = 0;
     if (seg.isEven) {
-      final moves = flow != 0;
-      // (the end of a breath is too faint to measure but still a breath)
-      if (moves || going) _len[seg] = math.min(1, _len[seg] + _speed * dt);
-      if (stillFor >= stopped && _len[seg] >= 0.35 && (!going || _len[seg] >= 1)) {
-        to(seg + 1, seconds: stillFor);
+      // the line is the breath: as long as it goes, and it stops where it
+      // stops, short of the corner or past it (user, 28 Dec 2026: "that's the
+      // challenge, for user to paint over outline accurately")
+      if (heldFor == 0) _len[seg] = math.min(over, _len[seg] + _speed * dt);
+      if (heldFor > 0 && _len[seg] >= 0.35) {
+        _late[seg] = math.min(heldFor * _speed, _len[seg] * 0.4);
+        to(seg + 1, seconds: heldFor);
         _hold(seg + 1);
       }
-    } else if (stillFor == 0 && _sofar < _side * 0.25 && _len[seg - 1] < 0.95) {
+    } else if (heldFor == 0 && _sofar < _side * 0.4) {
       // it only paused: the same side goes on
       _seg = seg - 1;
-      _len[seg] = 0;
-      _sofar += _len[seg - 1] * _side;
+      _len[seg] = _late[seg - 1] = 0;
+      _len[seg - 1] = math.min(over, _len[seg - 1] + _sofar / _side);
+      _sofar = _len[seg - 1] * _side;
     } else {
       _hold(seg);
     }
     return null;
   }
 
-  bool _waiting = false;
-
-  bool _begins(double dt, double flow) {
-    if (flow == 0) {
-      _starting = _startFor = 0;
-      return false;
-    }
-    _starting += _speed * dt;
-    _startFor += dt;
-    return _starting >= begun;
-  }
-
   void _hold(int seg) {
     // (as long as it was really held, less a breath just beginning)
-    _len[seg] = math.min(1.8, math.max(0, _sofar - _startFor) / _side);
+    _len[seg] = math.min(1.8, _sofar / _side);
     if (_sofar > _side * 3) {
       _seg = null;
-      _drawing = _waiting = false; // wandered off
+      _drawing = false; // wandered off
     }
   }
 
-  /// Just ahead of the pen, at the box's own pace: it shows the way to go and
-  /// waits for whoever is slower (fine control).
+  /// Just ahead of the pen, at the box's own pace, the way the breath is
+  /// going (fine control). It never stops at a corner: a breath in longer than
+  /// the side draws a longer side, and only the breath's own change turns it
+  /// (user, 28 Dec 2026: "if I am still breathing in, it must keep drawing in
+  /// the same direction").
   Offset? get guide {
     if (_seg == null) return null;
     final at = _len[_seg!];
-    final k = math.min(1.0, math.max(at + 0.03, math.min(_sofar / _side + 0.05, at + lead)));
+    final k = math.max(at + 0.03, math.min(_sofar / _side + 0.06, at + lead));
     final from = pen!.$1[pen!.$1.length - 2];
     return switch (_seg!) {
       0 => Offset(0, k),
-      1 => Offset(k, from.dy),
-      2 => Offset(from.dx, from.dy - k * _len[0]),
-      _ => Offset(from.dx - k * from.dx, from.dy),
+      1 => Offset(from.dx + k, from.dy),
+      2 => Offset(from.dx, from.dy - k),
+      _ => Offset(from.dx - k, from.dy),
     };
   }
 
@@ -221,12 +204,13 @@ class BoxDrawing {
   void smaller() => side = math.max(smallest, side - step);
 
   /// Moves on; returns the box just closed, if one was.
-  /// Fine control: [air], how strongly it moves just now; [stillFor], how long
-  /// it hasn't; [going], the breath isn't over though too faint to measure.
+  /// Fine control: [air] is given; [heldFor], how long the breath has
+  /// been held (0: still going, however faint), and [since], how long this
+  /// breath has gone on: the glasses' own gates.
   /// [air] null: only the breath's direction is known.
-  BreathBox? tick(double dt, bool? breathingIn, {double? air, double stillFor = 0, bool going = false}) {
+  BreathBox? tick(double dt, bool? breathingIn, {double? air, double heldFor = 0, double since = 0}) {
     if (breathingIn == null) return null; // nothing sensed: it waits
-    if (air != null) return _fine(dt, breathingIn, air, stillFor, going);
+    if (air != null) return _fine(dt, breathingIn, heldFor, since);
     if (_seg != null) {
       _seg = null; // (fine control has gone: this box can't be finished)
       _drawing = false;
@@ -274,10 +258,10 @@ class BoxDrawing {
       var at = Offset.zero;
       for (var i = 0; i <= seg; i++) {
         at += switch (i) {
-          0 => Offset(0, _len[0]),
+          0 => Offset(0, math.min(over, _len[0])),
           1 => Offset(math.min(over, _len[1]), 0),
-          2 => Offset(0, -_len[2] * _len[0]),
-          _ => Offset(-math.min(over, _len[3]) * math.min(over, _len[1]), 0),
+          2 => Offset(0, -math.min(over, _len[2])),
+          _ => Offset(-math.min(over, _len[3]), 0),
         };
         pts.add(at);
       }
@@ -297,9 +281,9 @@ class BoxDrawing {
     return (pts, pts.last);
   }
 
-  /// The pen waits at each corner: a hold kept too long costs, but the box
-  /// stays a box.
-  static const over = 1.0;
+  /// The longest a side is drawn. (Longer than 1 costs, but it is drawn as
+  /// long as it was breathed.)
+  static const over = 2.5;
 
   /// A finished box as drawn, in the same square.
   static List<Offset> outline(BreathBox b) => b._across != null
@@ -307,14 +291,10 @@ class BoxDrawing {
       :
       [Offset.zero, Offset(0, b.rise), Offset(b.top, b.rise), Offset(b.top, b.rise - b.drop), Offset(b.top - b.bottom, b.rise - b.drop)];
 
-  static List<Offset> _drawn(BreathBox b, double top, double bottom) =>
-      [
-        Offset.zero,
-        Offset(0, b.rise),
-        Offset(top, b.rise),
-        Offset(top, b.rise * (1 - b.drop)),
-        Offset(top * (1 - bottom), b.rise * (1 - b.drop)),
-      ];
+  static List<Offset> _drawn(BreathBox b, double top, double bottom) {
+    final rise = math.min(over, b.rise), foot = rise - math.min(over, b.drop);
+    return [Offset.zero, Offset(0, rise), Offset(top, rise), Offset(top, foot), Offset(top - bottom, foot)];
+  }
 
   int get average => done.isEmpty ? 0 : (done.fold<int>(0, (a, b) => a + b.square) / done.length).round();
 

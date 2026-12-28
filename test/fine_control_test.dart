@@ -9,6 +9,7 @@ import 'package:mindart_flutter/breathe/boxes.dart';
 import 'package:mindart_flutter/breathe/canvas_art.dart';
 import 'package:mindart_flutter/breathe/tidemarks.dart';
 import 'package:mindart_flutter/games/star_drift.dart';
+import 'package:mindart_flutter/glasses/air_of.dart';
 import 'package:mindart_flutter/glasses/fine_follower.dart';
 
 const frame = 1 / 60;
@@ -112,12 +113,80 @@ void main() {
       blow(f, 0, 3, way: 1, each: go);
       expect(g.height, closeTo(mid, 0.07));
     });
+
+    test('a little of the breath\'s speed: quicker lifts it somewhat faster, never much', () {
+      double lifted(double flow) {
+        final f = FineFollower();
+        var h = 0.0;
+        blow(f, flow, 3, each: (dt) => h += f.helm! * dt);
+        return h;
+      }
+
+      expect(lifted(2.2) / lifted(0.12), inInclusiveRange(1.2, 1.6));
+      expect(lifted(0.12), greaterThan(2.5), reason: 'the softest still goes nearly all the way');
+    });
+
+    test('without the raw sensor the glasses\' own gates hold it', () {
+      final f = FineFollower();
+      double go(int phase, int gate, double seconds) {
+        var h = 0.0;
+        for (var i = 0; i < seconds * 60; i++) {
+          if (i % 6 == 0) {
+            f.gate(gate);
+            f.line(phase: phase, flow: phase == 1 ? 0.6 : -0.6, unworn: false);
+          }
+          f.tick(1 / 60);
+          h += (f.stroke ?? 9) / 60;
+        }
+        return h;
+      }
+
+      go(2, 3, 2);
+      go(1, 1, 2);
+      go(2, 3, 2);
+      expect(go(1, 1, 2), greaterThan(1.7));
+      expect(go(1, 2, 4), lessThan(0.3), reason: 'held');
+      expect(go(2, 3, 2), lessThan(-1.6));
+    });
+
+    test('real holds, two sessions: the ship stays where it is', () {
+      for (final file in ['raw_cued', 'raw_holds']) {
+        final e = FineBreath(), f = FineFollower();
+        var part = '', h = 0.0, crept = 0.0, held = 0.0, from = 0.0;
+        double? last;
+        for (final l in File('test/fixtures/$file.txt').readAsLinesSync()) {
+          if (l.startsWith('#')) {
+            part = l.substring(1);
+            continue;
+          }
+          final p = l.split(','), t = int.parse(p[0]) / 1000;
+          e.add(t, int.parse(p[1]) / 100);
+          f.air(airOf(e));
+          final n = last == null ? 2 : ((t - last) * 60).round();
+          last = t;
+          for (var i = 0; i < n; i++) {
+            f.tick(frame);
+            if (part != 'box' && part != 'long') continue;
+            h += (f.helm ?? 0) / 4 * frame;
+            // (what it does once the air has been still for half a second)
+            if (e.held) {
+              if (held == 0) from = h;
+              held += frame;
+              crept = math.max(crept, (h - from).abs());
+            } else {
+              held = 0;
+            }
+          }
+        }
+        expect(crept, lessThan(0.03), reason: file);
+      }
+    });
   });
 
   group('boxes, all four sides the wearer\'s own', () {
     BoxDrawing draw(List<(double, double)> halves, {double side = 4}) {
       final f = FineFollower(), d = BoxDrawing(side: side);
-      void go(double dt) => d.tick(dt, f.breathingIn, air: f.fine ? f.flow : null, stillFor: f.stillFor, going: f.going);
+      void go(double dt) => d.tick(dt, f.breathingIn, air: f.fine ? f.flow : null, heldFor: f.heldFor, since: f.since);
       blow(f, -0.4, 1, each: go);
       var way = 1;
       for (final (move, hold) in halves) {
@@ -145,7 +214,7 @@ void main() {
     });
     test('the pen stops dead with the breath, and a gulp draws no box', () {
       final f = FineFollower(), d = BoxDrawing();
-      void go(double dt) => d.tick(dt, f.breathingIn, air: f.fine ? f.flow : null, stillFor: f.stillFor, going: f.going);
+      void go(double dt) => d.tick(dt, f.breathingIn, air: f.fine ? f.flow : null, heldFor: f.heldFor, since: f.since);
       blow(f, -0.4, 1, each: go);
       blow(f, 0.5, 0.6, each: go);
       final at = d.pen!.$2;
@@ -153,27 +222,46 @@ void main() {
       expect((d.pen!.$2 - at).distance, lessThan(0.03));
       expect(draw([(0.7, 4), (0.7, 4)]).done, isEmpty);
     });
-    test('the circle leads and never runs away, however slow, quick, weak or strong the breath', () {
+    test('while the breath goes on, so do the pen and the circle, the same way; however slow, quick, weak or strong', () {
       for (final secs in [2.5, 4.0, 5.5, 7.0]) {
         for (final strong in [0.15, 0.4, 0.9]) {
           final f = FineFollower(), d = BoxDrawing();
-          var far = 0.0;
+          var far = 0.0, into = 0.0;
+          Offset? pen, circle;
           void go(double dt) {
-            d.tick(dt, f.breathingIn, air: f.fine ? f.flow : null, stillFor: f.stillFor, going: f.going);
+            d.tick(dt, f.breathingIn, air: f.fine ? f.flow : null, heldFor: f.heldFor, since: f.since);
             if (d.guide case final g?) far = math.max(far, (g - d.pen!.$2).distance);
+          }
+
+          // a breath under way: each frame further on, straight, never stopping
+          void breathe(double dt) {
+            go(dt);
+            into += dt;
+            if (into < 0.6 || d.pen == null) return;
+            final p = d.pen!.$2, g = d.guide!, up = f.breathingIn ? 1 : -1;
+            if (pen != null) {
+              expect((p.dy - pen!.dy) * up, greaterThan(0), reason: '$secs s at $strong, $into s in');
+              expect((g.dy - circle!.dy) * up, greaterThan(0), reason: '$secs s at $strong, $into s in');
+              expect((p.dx - pen!.dx).abs() + (g.dx - circle!.dx).abs(), lessThan(1e-9));
+            }
+            pen = p;
+            circle = g;
           }
 
           blow(f, -strong, 1, each: go);
           for (var i = 0; i < 6; i++) {
-            blow(f, i.isEven ? strong : -strong, secs, each: go);
+            into = 0;
+            pen = null;
+            blow(f, i.isEven ? strong : -strong, secs, each: breathe);
             blow(f, 0, 4, way: i.isEven ? 1 : -1, each: go);
           }
           blow(f, strong, 0.6, each: go);
-          expect(far, lessThan(0.16), reason: '$secs s at $strong');
+          expect(far, lessThan(0.21), reason: '$secs s at $strong: it never runs away');
           expect(d.done, hasLength(3), reason: '$secs s at $strong');
-          // a full side's breath gets there, soft or strong
-          if (secs >= 4) expect(d.done.last.rise, greaterThan(0.9), reason: '$secs s at $strong');
+          // a side is as long as its breath, soft or strong
+          expect(d.done.last.rise, closeTo(secs / 4, 0.12), reason: '$secs s at $strong');
           if (secs == 4) expect(d.done.last.square, greaterThan(90), reason: 'at $strong');
+          if (secs > 5) expect(d.done.last.square, lessThan(88), reason: 'longer than asked costs a little: $secs s');
         }
       }
     });
@@ -215,7 +303,7 @@ void main() {
       final p = l.split(',');
       final t = int.parse(p[0]) / 1000;
       e.add(t, int.parse(p[1]) / 100);
-      f.air(AirNow(e.flow, e.way, clear: e.clear, usualIn: e.usualIn, usualOut: e.usualOut));
+      f.air(airOf(e));
       final dt = last == null ? 0.04 : t - last;
       last = t;
       for (var k = 0; k < (dt * 60).round(); k++) {
@@ -257,22 +345,32 @@ void main() {
         if (part == 'long') break;
         final p = l.split(','), t = int.parse(p[0]) / 1000;
         e.add(t, int.parse(p[1]) / 100);
-        f.air(AirNow(e.flow, e.way, clear: e.clear, going: e.going, usualIn: e.usualIn, usualOut: e.usualOut));
+        f.air(airOf(e));
         final n = last == null ? 2 : ((t - last) * 60).round();
         last = t;
         for (var i = 0; i < n; i++) {
           f.tick(frame);
           if (part != 'box' && part != 'end') continue;
-          d.tick(frame, f.breathingIn, air: f.fine ? f.flow : null, stillFor: f.stillFor, going: f.going);
+          d.tick(frame, f.breathingIn, air: f.fine ? f.flow : null, heldFor: f.heldFor, since: f.since);
           if (d.guide case final g?) far = math.max(far, (g - d.pen!.$2).distance);
           if (d.part case final s? when sides.isEmpty || sides.last != s) sides.add(s);
         }
       }
       expect(d.done.length, greaterThanOrEqualTo(least));
-      expect(sides.take(rounds * 4), [for (var i = 0; i < rounds * 4; i++) i % 4], reason: 'in, held, out, held, each time');
+      // (a breath that falters goes on along the same side: that isn't a new one)
+      final each = <int>[];
+      for (final s in sides) {
+        if (each.length > 1 && s == each[each.length - 2] && s.isEven) {
+          each.removeLast();
+        } else {
+          each.add(s);
+        }
+      }
+      expect(each.take(rounds * 4 - 1), [for (var i = 0; i < rounds * 4 - 1; i++) i % 4], reason: 'in, held, out, held, each time');
       // (the second wearer's rounds were uneven: how square they are is theirs)
       if (file == 'raw_cued') expect(d.done.map((b) => b.square), everyElement(greaterThan(80)));
-      expect(far, lessThan(0.16), reason: 'the circle stays with the pen');
+      expect(far, lessThan(0.21), reason: 'the circle stays with the pen');
+      printOnFailure('$file ${[for (final b in d.done) '${b.rise.toStringAsFixed(2)} ${b.top.toStringAsFixed(2)} ${b.drop.toStringAsFixed(2)} ${b.bottom.toStringAsFixed(2)} = ${b.square}']}');
     });
   }
 }

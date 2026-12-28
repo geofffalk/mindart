@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../glasses/air_of.dart';
 import '../glasses/breath_follower.dart';
 import '../glasses/fine_follower.dart';
 import '../config/flavor.dart';
@@ -130,7 +131,9 @@ class KitGlasses extends Glasses {
     if (p.length < 4) return;
     final phase = int.tryParse(p[2]), flow = double.tryParse(p[3]);
     if (phase == null || flow == null) return;
+    final gate = p.length >= 16 ? int.tryParse(p[14]) : null;
     for (final f in _followers) {
+      if (gate != null && f is FineFollower) f.gate(gate);
       f.line(phase: phase, flow: flow, unworn: p.length > 12 && p[12] == '1');
     }
   }
@@ -148,8 +151,7 @@ class KitGlasses extends Glasses {
     if (ms == null || c == null) return;
     if (c < 0) return _fine.reset(); // the nose piece is out
     final turned = _fine.add(ms / 1000, c / 100);
-    final now = AirNow(_fine.flow, _fine.way,
-        turned: turned, clear: _fine.clear, going: _fine.going, rate: _fine.rate, usualIn: _fine.usualIn, usualOut: _fine.usualOut);
+    final now = airOf(_fine, turned: turned);
     for (final f in _followers) {
       if (f is FineFollower) f.air(now);
     }

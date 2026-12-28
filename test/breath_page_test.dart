@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:glasses_kit/glasses_kit.dart' show FineBreath;
 import 'package:mindart_flutter/breathe/boxes_screen.dart';
 import 'package:mindart_flutter/glasses/breath_follower.dart';
+import 'package:mindart_flutter/glasses/air_of.dart';
 import 'package:mindart_flutter/glasses/fine_follower.dart';
 import 'package:mindart_flutter/glasses/glasses.dart';
 
@@ -57,7 +58,7 @@ void main() {
       final air = u > inn + out ? 0.0 : (p == 1 ? u / inn : (u - inn) / out);
       bead += .04 * (1.3 * force * math.sin(math.pi * math.pow(air, .7)) * ((p == 1 ? 21 : 33) - bead) + .03 * (26 - bead));
       e.add(t, bead + .1 * (r.nextDouble() - .5));
-      (g.f as FineFollower).air(AirNow(e.flow, e.way, clear: e.clear, going: e.going, usualIn: e.usualIn, usualOut: e.usualOut));
+      (g.f as FineFollower).air(airOf(e));
       if (i % 3 == 0) g.f!.line(phase: p, flow: .9, unworn: false);
       await tester.pump(const Duration(milliseconds: 40));
       final now = tester

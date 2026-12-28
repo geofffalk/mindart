@@ -1,17 +1,18 @@
 // Tidemarks (Breath Art): up to six wet drops sharing one sheet of wet paper.
 // Pigment wanders in the water, neighbouring colours bleed into each other
-// where they meet, a drop of clear water pushes pigment to its edge, and
-// each drop dries to a tide line where it reached. BlendMode.multiply
-// (premultiplied colour, alpha = coverage).
+// where they meet. Where the water reached at the end of the breath in it
+// leaves its mark, a sharp line that stays; the water then draws back inside
+// it. On paper: BlendMode.multiply; on a dark look: screen (premultiplied
+// colour, alpha = coverage).
 #version 460 core
 #include <flutter/runtime_effect.glsl>
 
 uniform vec2 uSize;
 uniform float uTime;
-uniform float uClear;     // the clear drop's strength (the breath in), 0..1
+uniform float uDark;      // 1 on a dark look, 0 on paper
 uniform vec4 uDrop[6];    // x, y, radius (px), how dry (0 wet .. 1 dry)
 uniform vec4 uInk[6];     // colour, how much pigment (0..1)
-uniform vec3 uWater;      // the clear drop: x, y, radius (px)
+uniform vec4 uMark[6];    // the furthest the water reached (px), and how clear its mark is
 
 out vec4 fragColor;
 
@@ -50,6 +51,7 @@ void main() {
   // (what is dry has stopped where it was)
   vec2 held = vec2(fbm(p + vec2(0.3, 7.1)), fbm(p + vec2(8.2, 2.3))) - 0.5;
   float fine = fbm(p * 2.3 + 2.0 * slow);
+  float fineHeld = fbm(p * 2.3 + 2.0 * held);
   float grain = noise(frag / 1.6);
 
   float open = 1.0;         // how much of the paper is still bare
@@ -57,10 +59,11 @@ void main() {
   vec3 ink = vec3(0.0);
   float line = 0.0;
   vec3 lineInk = vec3(0.0);
+  float lineSum = 0.0;
   for (int i = 0; i < 6; i++) {
     vec4 d = uDrop[i];
     if (d.z <= 1.0 || uInk[i].a <= 0.0) continue;
-    vec2 warp = mix(slow, held, d.w * 0.85) ;
+    vec2 warp = mix(slow, held, 0.55 + 0.4 * d.w);
     float e = length(frag - d.xy + warp * d.z * 0.75) / d.z + (fine - 0.5) * 0.16;
     float in1 = 1.0 - smoothstep(0.72, 1.0, e);
     // fuller towards its edge as it dries, thin where the water stood
@@ -74,35 +77,36 @@ void main() {
     ink += uInk[i].rgb * w;
     // the tide line: sharp outside, soft inside, broken here and there
     float rim = smoothstep(1.03, 0.985, e) * smoothstep(0.86, 0.985, e);
-    rim *= d.w * (0.45 + 0.75 * fine) * uInk[i].a;
+    rim *= d.w * 0.45 * (0.45 + 0.75 * fine) * uInk[i].a;
+    // the watermark: where the breath in ended, with a pale wash inside it
+    if (uMark[i].y > 0.0) {
+      float r = max(uMark[i].x, 1.0);
+      float m = length(frag - d.xy + held * r * 0.75) / r + (fineHeld - 0.5) * 0.16;
+      float wide = max(0.035, 2.2 / r);
+      float mark = smoothstep(1.0 + 0.012, 1.0 - 0.006, m) * smoothstep(1.0 - wide * 2.6, 1.0 - wide * 0.4, m);
+      rim = max(rim, mark * (0.7 + 0.45 * fineHeld) * uMark[i].y);
+      float wash = (1.0 - smoothstep(0.93, 1.0, m)) * 0.2 * uMark[i].y;
+      open *= 1.0 - wash;
+      float ww = wash * wash + 0.0001;
+      sum += ww;
+      ink += uInk[i].rgb * ww;
+    }
     line = max(line, rim);
     lineInk += uInk[i].rgb * rim;
+    lineSum += rim;
   }
   float cover = 1.0 - open;
   vec3 colour = sum > 0.0 ? ink / sum : vec3(1.0);
 
-  // clear water: thins what it lands in and carries it outwards
-  if (uClear > 0.0 && uWater.z > 1.0) {
-    float e = length(frag - uWater.xy + slow * uWater.z * 0.7) / uWater.z + (fine - 0.5) * 0.14;
-    float inside = 1.0 - smoothstep(0.8, 1.0, e);
-    float edge = smoothstep(1.12, 0.98, e) * smoothstep(0.82, 0.98, e);
-    cover *= 1.0 - 0.72 * inside * uClear;
-    line *= 1.0 - 0.6 * inside * uClear;
-    cover += edge * cover * 0.9 * uClear;
-    // wet paper itself, just seen
-    float sheen = (inside * 0.05 + edge * 0.13) * uClear;
-    colour = mix(colour, vec3(0.42, 0.52, 0.62), sheen / max(sheen + cover, 0.001));
-    cover = max(cover, sheen);
-  }
   // deeper where the pigment has gathered
   if (line > 0.001) {
-    vec3 deep = lineInk / max(line, 0.001);
-    deep = min(deep, vec3(1.0)) * 0.72;
+    vec3 deep = lineInk / max(lineSum, 0.001);
+    deep = mix(deep * 0.68, mix(deep, vec3(1.0), 0.35), uDark);
     colour = mix(colour, deep, clamp(line * 1.1, 0.0, 1.0));
     cover = max(cover, line * 0.85);
   }
   // it settles in the paper's tooth
-  cover *= 0.86 + 0.28 * grain * (0.5 + 0.5 * fine);
+  cover *= mix(0.86 + 0.28 * grain * (0.5 + 0.5 * fine), 0.95, uDark);
   cover = clamp(cover, 0.0, 0.92);
   fragColor = vec4(colour * cover, cover);
 }

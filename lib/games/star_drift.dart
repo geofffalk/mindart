@@ -23,11 +23,15 @@ abstract class LevelFlight extends BreathFlight {
 
   double wayAt(double t) => way.heightAt(t);
   @override
-  String get cue => way.cue(time);
+  String? get cue => way.cue(time);
   @override
   bool get resting => false;
   @override
   bool get hovering => way.waiting && way.legAt(time) == null;
+
+  /// How far the flight moves on in [dt].
+  double onward(double dt, bool? breathingIn) => way.step(time, dt, breathingIn, height);
+  bool get home => time >= way.end;
 
   bool? _wasIn;
   double _from = 0;
@@ -53,8 +57,8 @@ abstract class LevelFlight extends BreathFlight {
       }
       _wasIn = breathingIn;
     }
-    time += way.step(time, dt, breathingIn, height);
-    if (time < way.end) return true;
+    time += onward(dt, breathingIn);
+    if (!home) return true;
     won = over = true;
     score += 200 + 50 * shields;
     events.add(FlightEvent.over);

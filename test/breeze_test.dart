@@ -119,7 +119,7 @@ void main() {
       final n = last == null ? 2 : ((t - last) * 60).round();
       last = t;
       for (var i = 0; i < n; i++) {
-        final events = b.tick(f, e.way == 0 ? null : e.way > 0, rate: e.rate.abs(), moving: e.flow != 0 || e.going);
+        final events = b.tick(f, e.gate == 0 ? null : e.breathing > 0, rate: e.rate.abs(), moving: !e.held);
         (got[part] ??= []).addAll(events);
       }
     }

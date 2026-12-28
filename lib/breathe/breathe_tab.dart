@@ -74,7 +74,7 @@ class BreatheTab extends StatelessWidget {
             gap(WideCard(
                 icon: Icons.water_drop_outlined,
                 title: 'Tidemarks',
-                words: 'Wet watercolour: your breath in spreads the colour, your breath out draws it back',
+                words: 'Wet watercolour: your breath in spreads the colour and leaves its mark, your breath out draws it back',
                 onTap: () => openBreathing(context, holds: false, page: const TidemarksScreen()))),
             gap(WideCard(
                 icon: Icons.favorite_border,

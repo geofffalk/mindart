@@ -106,7 +106,7 @@ class BreathWay {
   static const leadIn = 3.0;
   final BreathLevel level;
   final List<BreathLeg> legs = [];
-  late final double end;
+  late double end;
 
   int _index(double t) {
     if (t < leadIn || t >= end) return -1;
@@ -173,6 +173,52 @@ class BreathWay {
     }
     _waited = 0;
     return dt;
+  }
+
+  /// Moves the legs from [index] on, so that the first of them starts at
+  /// [start]: a round laid where the wearer's own breath is.
+  void lay(int index, double start) {
+    if (index >= legs.length) return;
+    final by = start - legs[index].start;
+    for (var i = index; i < legs.length; i++) {
+      final l = legs[i];
+      legs[i] = BreathLeg(l.round, l.part, l.start + by, l.seconds);
+    }
+    end = legs.last.end;
+  }
+
+  // ---- the other way of keeping in step (Beastie Drift): never stopping
+  bool? _was;
+  double _pace = 1, _usual = 1, _owed = 0;
+  static const slowest = 0.75, quickest = 1.3;
+
+  /// How fast the flight goes just now; it only ever changes gently.
+  double get pace => _pace;
+
+  /// How much of [dt] the flight moves on. It never waits and never leaps:
+  /// turning sooner or later than the way does only makes it go a little
+  /// quicker or slower for a while.
+  double flow(double t, double dt, bool? breathingIn, {bool follow = true}) {
+    if (breathingIn != null) {
+      if (follow && _was != null && _was != breathingIn) {
+        double? off;
+        for (final l in legs) {
+          if (l.part != (breathingIn ? 0 : 2)) continue;
+          if (off == null || (l.start - t).abs() < off.abs()) off = l.start - t;
+        }
+        // (further out than this it's another breath altogether)
+        if (off != null && off.abs() < 5) {
+          _owed = off;
+          _usual = (_usual + off * 0.05).clamp(0.8, 1.25);
+        }
+      }
+      _was = breathingIn;
+    }
+    if (!follow) _owed = 0;
+    final want = (_usual + _owed / 3).clamp(slowest, quickest);
+    _pace += (want - _pace) * (1 - math.exp(-dt / 0.7));
+    _owed -= (_pace - _usual) * dt;
+    return dt * _pace;
   }
 
   static const _words = ['Breathe in', 'Hold', 'Breathe out', 'Hold'];

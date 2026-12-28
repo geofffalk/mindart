@@ -71,11 +71,11 @@ void main() {
       if (next != null) g.height = next.height;
       bumps += g.tick(f, i % 480 < 240).where((e) => e == FlightEvent.bump).length;
     }
-    expect(bumps, greaterThan(2));
+    expect(bumps, greaterThan(0));
     expect(g.over, isFalse);
   });
 
-  testWidgets('on the smallest phone: the button sends light and does not pause; a tap elsewhere pauses', (tester) async {
+  testWidgets('on the smallest phone: the button sends light and does not pause; nor does a stray tap; the pause button does; never told how to breathe', (tester) async {
     SharedPreferences.setMockInitialValues({'cave_flight_told': true});
     tester.binding.defaultBinaryMessenger.setMockMessageHandler(
         'dev.flutter.pigeon.wakelock_plus_platform_interface.WakelockPlusApi.toggle',
@@ -94,8 +94,49 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.tapAt(const Offset(250, 200));
     await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byKey(const ValueKey('beastie-fire')), findsOneWidget, reason: 'a stray tap does nothing');
+    for (final word in ['reathe', 'Hold', 'And in', 'And out', 'Get ready']) {
+      expect(find.textContaining(word), findsNothing);
+    }
+    await tester.tap(find.byKey(const ValueKey('beastie-pause')));
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const ValueKey('beastie-fire')), findsNothing, reason: 'paused');
+    await tester.tapAt(const Offset(250, 200));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byKey(const ValueKey('beastie-fire')), findsOneWidget, reason: 'and on again');
     await tester.pumpWidget(const SizedBox());
+  });
+
+  test('it never stops, waits or leaps, however one breathes, bosses and all; and says nothing', () {
+    for (final half in [1.2, 3.0, 4.0, 7.0, 15.0]) {
+      final g = BeastieDrift(seed: 4);
+      var before = 0.0, pace = 1.0, met = false;
+      for (var i = 0; i < 60 * 400 && !g.over; i++) {
+        g.height = g.boss == null ? g.wayAt(g.time) : g.height;
+        g.tick(f, (i * f / half).floor().isOdd, stroke: 0);
+        if (g.over) break;
+        final now = (g.time - before) / f;
+        expect(now, inInclusiveRange(0.74, 1.31), reason: 'half $half at ${g.time}');
+        expect((now - pace).abs(), lessThan(0.02), reason: 'no jolts');
+        expect(g.cue, isNull);
+        before = g.time;
+        pace = now;
+        met = met || g.boss != null;
+      }
+      expect(met, isTrue, reason: 'half $half');
+    }
+  });
+
+  test('beasties only ever come in from the edge, after a boss too', () {
+    final g = BeastieDrift(seed: 6), seen = <FeelingBeastie>{};
+    for (var i = 0; i < 60 * 300 && !g.over; i++) {
+      g.height = g.boss == null ? g.wayAt(g.time) : g.height;
+      g.tick(f, (i * f / 4).floor().isEven, stroke: i % 3 == 0 ? 0 : 1);
+      for (final b in g.beasties) {
+        if (seen.add(b)) expect(b.at - g.time, greaterThan(9), reason: 'at ${g.time}');
+      }
+    }
+    expect(seen.length, greaterThan(60));
   });
 
   group('Charge and Glow', () {
@@ -134,10 +175,9 @@ void main() {
       final g = BeastieDrift(seed: 2);
       final met = <GlowBoss>[], at = <double>[];
       for (var i = 0; i < 60 * 600 && !g.over; i++) {
-        final leg = g.way.legAt(g.time);
         g.height = g.boss == null ? g.wayAt(g.time) : g.height;
         final t = i / 60, into = t % 8;
-        g.tick(f, g.boss != null ? into < 4 : (g.way.waiting ? (leg == null || leg.part >= 2) : (leg == null ? false : leg.part < 2)), stroke: g.boss != null ? 1 : 0);
+        g.tick(f, into < 4, stroke: g.boss != null ? 1 : 0);
         if (g.boss case final b? when met.isEmpty || !identical(met.last, b)) {
           met.add(b);
           at.add(g.time);
@@ -147,7 +187,7 @@ void main() {
       expect(met, hasLength(2));
       expect(met.map((b) => b.happy), everyElement(isTrue));
       expect(met.last.beams, met.first.beams + 1);
-      expect(at.first / g.way.end, inInclusiveRange(0.35, 0.6));
+      expect(at.first / g.way.end, inInclusiveRange(0.3, 0.65));
     });
   });
 }

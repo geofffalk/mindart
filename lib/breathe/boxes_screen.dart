@@ -39,7 +39,7 @@ class _BoxesScreenState extends State<BoxesScreen> with SingleTickerProviderStat
   @override
   void onBreath(double dt, bool? breathingIn) {
     _since += dt;
-    final box = _boxes.tick(dt, breathingIn, air: breath.fine ? breath.flow : null, stillFor: breath.stillFor, going: breath.going);
+    final box = _boxes.tick(dt, breathingIn, air: breath.fine ? breath.flow : null, heldFor: breath.heldFor, since: breath.since);
     if (box != null) {
       _since = 0;
       _said = box.square;
@@ -113,13 +113,13 @@ class _BoxesScreenState extends State<BoxesScreen> with SingleTickerProviderStat
                   : p == null
                       ? 'Breathe in to begin a box'
                       : turn
-                          ? const ['Hold', 'And out', 'Hold', 'And in'][p]
+                          ? const ['Now hold', 'And out', 'Now hold', 'And in'][p]
                           : '${_words[p]}  ${_boxes.left.ceil()}',
               style: TextStyle(color: ink, fontSize: 24, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 4),
             Text(
-              _said != null && _since < 4 ? '$_said% square' : (_boxes.done.isEmpty ? 'Turn your breath at each corner of the box' : '${_boxes.done.length} drawn · ${_boxes.score}'),
+              _said != null && _since < 4 ? '$_said% square' : (_boxes.done.isEmpty ? 'Trace the box: your breath draws the line, and turns it' : '${_boxes.done.length} drawn · ${_boxes.score}'),
               style: TextStyle(color: ink.withValues(alpha: 0.7), fontSize: 15),
             ),
           ]),
@@ -198,6 +198,17 @@ class BoxesPainter extends CustomPainter {
     return (Offset(cell * (col + 0.7), w - cell * (row + 0.7)), cell * 1.4 * _scale(side));
   }
 
+  /// [w], or as much less as it takes to keep sides drawn long on the page.
+  double _fit(Iterable<Offset> pts, Offset c, double w, Size s) {
+    for (final p in pts) {
+      final x = p.dx - 0.5, y = 0.5 - p.dy;
+      for (final (off, room) in [(x, s.width - c.dx), (-x, c.dx), (y, s.height - c.dy), (-y, c.dy)]) {
+        if (off > 0.5) w = math.min(w, room / off);
+      }
+    }
+    return w;
+  }
+
   Path _path(List<Offset> pts, Offset middle, double size) {
     // (a perfect box is centred; a narrow or wide one keeps its left side)
     Offset at(Offset p) => middle + Offset(p.dx - 0.5, 0.5 - p.dy) * size;
@@ -213,10 +224,12 @@ class BoxesPainter extends CustomPainter {
     final count = d.done.length + (d.layout == BoxLayout.lattice && !art ? 1 : 0);
     final thin = size.shortestSide / 170;
     for (final (i, b) in d.done.indexed) {
-      final (c, w) = _place(i, b.side, math.max(count, d.done.length), size);
+      final line = BoxDrawing.outline(b);
+      final (c, wide) = _place(i, b.side, math.max(count, d.done.length), size);
+      final w = _fit(line, c, wide, size);
       if (w < 3) continue;
       final colour = boxColour(b.square, b.side, paper: paper);
-      final path = _path(BoxDrawing.outline(b), c, w);
+      final path = _path(line, c, w);
       final fresh = !art && i == d.done.length - 1 ? 1 - (since / 1.5).clamp(0.0, 1.0) : 0.0;
       if (!paper) {
         canvas.drawPath(
@@ -241,9 +254,10 @@ class BoxesPainter extends CustomPainter {
     // the box to draw, faint, and the pen's line over it
     final ink = paper ? const Color(0xFF243B58) : Colors.white;
     final tunnel = d.layout == BoxLayout.tunnel;
-    final (c, w) = tunnel
+    final (c, wide) = tunnel
         ? (size.center(Offset.zero), size.shortestSide * 0.92 * _scale(d.sideNow))
         : _place(d.done.length, d.sideNow, count, size);
+    final w = _fit([...?d.pen?.$1, if (d.guide case final g?) g], c, wide, size);
     canvas.drawPath(
         _path(const [Offset.zero, Offset(0, 1), Offset(1, 1), Offset(1, 0), Offset.zero], c, w),
         Paint()
@@ -262,7 +276,7 @@ class BoxesPainter extends CustomPainter {
           ..strokeJoin = StrokeJoin.round
           ..color = light);
     if (d.guide case final g?) {
-      // where a pen in perfect time would be
+      // just ahead, the way the breath is going
       canvas.drawCircle(
           c + Offset(g.dx - 0.5, 0.5 - g.dy) * w,
           thin * 3.4,

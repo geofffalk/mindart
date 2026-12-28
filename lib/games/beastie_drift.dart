@@ -42,12 +42,12 @@ class Puff {
   const Puff(this.at, this.height, this.radius, this.since, this.kind, this.feeling);
 }
 
-/// Charge and Glow: a boss, met half-way and at the end. All else stops, and
-/// the breath itself does the work: the breath in gathers light, a hold (if
-/// the level has one, and never needed) keeps it, and a long breath out is
-/// the beam. How long it shines is what counts, never how hard. Each beam
-/// softens the boss a little; after enough of them it is happy, and bursts
-/// into happy little ones.
+/// Charge and Glow: a boss, met half-way and at the end. It drifts along
+/// with the ship and the flight goes on; the breath itself does the work: the
+/// breath in gathers light, a hold keeps it, and a long breath out is the
+/// beam. How long it shines is what counts, never how hard. Each beam softens
+/// the boss a little; after enough of them it is happy, and bursts into happy
+/// little ones.
 class GlowBoss {
   GlowBoss(this.feeling, this.cast, {required this.beams, required this.inFor, required this.outFor, required this.hold});
   FeelingKind feeling;
@@ -64,6 +64,9 @@ class GlowBoss {
   double charge = 0, beam = 0; // the light held now; the beam's strength now
   double age = 0, happyFor = 0;
   int breaths = 0;
+
+  /// Where it is, 0 to 1: it drifts after the ship, slowly.
+  double height = 0.5;
   double _held = 0, _shone = 0, _in = 0, _out = 0, _this = 0;
   bool? _was;
 
@@ -116,20 +119,14 @@ class GlowBoss {
     }
     return full;
   }
-
-  String get cue {
-    if (happy) return 'It is happy again';
-    if (_was != false) {
-      if (charge < 1) return 'Breathe in: gather light';
-      return hold > 0 ? 'Hold it, if you like' : 'And out: let it shine';
-    }
-    return _shone < 1 ? 'Out, long and easy: let it shine' : 'And in';
-  }
 }
 
 /// Beastie Drift: the shooter. The way through is the level's breath, just as
 /// in Star Drift, with the good feelings along it and the hard ones beside it:
-/// breathing that way alone gets home; the light makes it a good score. A
+/// breathing that way alone gets home; the light makes it a good score.
+///
+/// It never stops, waits or says when to breathe, and draws no line to follow
+/// (user, 28 Dec 2026): where the good ones are is the only guide. A
 /// button fires light. A hard feeling hit by it softens and turns into a good
 /// one; good ones are flown into and picked up (shots pass through them).
 ///
@@ -139,9 +136,7 @@ class GlowBoss {
 class BeastieDrift extends LevelFlight {
   BeastieDrift({int seed = 1, BreathLevel? level})
       : _rnd = math.Random(seed),
-        super(level ?? breathApproaches.first.levels.first) {
-    _grow();
-  }
+        super(level ?? breathApproaches.first.levels.first);
 
   final math.Random _rnd;
 
@@ -155,7 +150,10 @@ class BeastieDrift extends LevelFlight {
   static const reload = 0.3, boltSpeed = 7.0, boltReach = 11.0;
 
   /// So many good ones taken in mend a shield.
-  static const mending = 6;
+  static const mending = 12;
+
+  /// Seconds of flight in view ahead, and a little: nothing appears nearer.
+  static const inView = 11.0;
 
   final List<FeelingBeastie> beasties = [];
   final List<LightBolt> bolts = [];
@@ -171,27 +169,37 @@ class BeastieDrift extends LevelFlight {
   /// The boss, while there is one; and the rounds after which one comes.
   GlowBoss? boss;
   int bossesMet = 0;
-  late final List<double> _bossAt = [
-    way.legs.firstWhere((l) => l.round == way.level.rounds ~/ 2).start,
-    way.end,
-  ];
-  static const bossHappy = 2.6;
+
+  /// The leg the next boss comes before; the last comes after them all.
+  late final List<int> _bossBefore = [way.legs.indexWhere((l) => l.round == way.level.rounds ~/ 2), way.legs.length];
+
+  /// When the wearer last began to breathe in; and whether the way has been
+  /// laid from there yet (at the start, and again after a boss).
+  double? _inAt;
+  bool? _breath;
+  bool _laid = false;
 
   @override
-  String get cue => boss?.cue ?? super.cue;
+  String? get cue => null;
+  @override
+  bool get home => _bossBefore.isEmpty && boss == null && _leg >= way.legs.length && time >= way.end;
+  @override
+  double onward(double dt, bool? breathingIn) => way.flow(time, dt, breathingIn, follow: _laid && boss == null);
+
+  static const bossHappy = 2.6;
 
   void _meet() {
-    final sides = way.level.at(way.legAt(time)?.round ?? way.level.rounds - 1);
+    final sides = way.level.at(way.legs[math.min(_bossBefore.first, way.legs.length - 1)].round);
     boss = GlowBoss(_hard(), _rnd.nextInt(9),
-        beams: 2 + way.level.number + bossesMet, inFor: sides[0], outFor: sides[2], hold: sides[1]);
+        beams: 2 + way.level.number + bossesMet, inFor: sides[0], outFor: sides[2], hold: sides[1])
+      ..height = height;
     bossesMet++;
-    bolts.clear();
   }
 
-  /// With a boss: everything waits but the breath, the light and it.
+  /// The boss, alongside: the ship still flies, and the rest drifts by.
   void _bossRound(double dt, bool? breathingIn, double? stroke, List<FlightEvent> events) {
     final b = boss!, was = b.happy;
-    height += (0.5 - height) * (1 - math.exp(-dt / 0.8));
+    b.height += (0.5 + (height - 0.5) * 0.5 - b.height) * (1 - math.exp(-dt / 1.2));
     if (b.tick(dt, breathingIn, stroke == null || stroke != 0)) {
       score += 30;
       cleanBreaths++;
@@ -208,8 +216,19 @@ class BeastieDrift extends LevelFlight {
     if (b.happyFor > bossHappy) {
       takenIn += 5;
       boss = null;
-      _bossAt.removeAt(0);
+      _bossBefore.removeAt(0);
+      _laid = false;
     }
+  }
+
+  /// Lays the way from the wearer's own last breath in, so what comes into
+  /// view is already in step with them.
+  void _lay() {
+    if (_laid || boss != null || _leg >= way.legs.length) return;
+    final from = _inAt;
+    if (from == null && time < 6) return; // (no breath in yet: a moment more)
+    way.lay(_leg, from ?? time);
+    _laid = true;
   }
 
   /// How warm the ship glows, 0 to 1: good feelings taken in, fading slowly.
@@ -222,10 +241,14 @@ class BeastieDrift extends LevelFlight {
 
   void release() => firing = false;
 
+  /// A breath may turn this much sooner or later than the way does (seconds),
+  /// and still meet nothing hard.
+  static const leeway = 0.9;
+
   /// Nothing on the way itself touches one [radius] large at ([t], [h]).
   bool _clear(double t, double h, double radius) {
-    for (var u = -1.0; u <= 1.0; u += 0.1) {
-      final dx = u / StarDrift.heightInSeconds, dy = wayAt(t + u) - h, reach = radius * 0.75 + 0.15;
+    for (var u = -1.0 - leeway; u <= 1.0 + leeway; u += 0.1) {
+      final dx = math.max(0.0, u.abs() - leeway) / StarDrift.heightInSeconds, dy = wayAt(t + u) - h, reach = radius * 0.75 + 0.15;
       if (dx * dx + dy * dy < reach * reach) return false;
     }
     return true;
@@ -235,13 +258,20 @@ class BeastieDrift extends LevelFlight {
   FeelingKind _good() => FeelingKind.values[5 + _rnd.nextInt(3)];
 
   void _grow() {
-    while (_leg < way.legs.length && way.legs[_leg].start < time + ahead) {
+    if (!_laid) return;
+    while (_leg < _bossBefore.fold(way.legs.length, math.min) && way.legs[_leg].start < time + ahead) {
       final l = way.legs[_leg++], k = way.along(l.start);
-      void add(double t, double h, FeelingKind f, {double radius = 0.1, int hits = 1}) =>
-          beasties.add(FeelingBeastie(t, h, radius, f, _rnd.nextInt(9), _made++, hits: hits));
-      // good ones on the way itself: held level with, or met on the way there
-      add(l.start + l.seconds * (0.35 + 0.3 * _rnd.nextDouble()), wayAt(l.start + l.seconds * 0.5), _good());
-      if (l.round == 0 && l.part == 0) continue; // the first breath is clear
+      void add(double t, double h, FeelingKind f, {double radius = 0.1, int hits = 1}) {
+        if (t < time + inView) return; // (never out of nowhere)
+        beasties.add(FeelingBeastie(t, h, radius, f, _rnd.nextInt(9), _made++, hits: hits));
+      }
+
+      // good ones, loosely, where the breath would take the ship
+      final goods = math.max(1, (l.seconds / 2.1).round());
+      for (var i = 0; i < goods; i++) {
+        final t = l.start + l.seconds * (i + 0.3 + 0.4 * _rnd.nextDouble()) / goods;
+        add(t, (wayAt(t) + 0.1 * (_rnd.nextDouble() - 0.5)).clamp(0.02, 0.98), _good());
+      }
       // hard ones beside it: within the light's reach from the way, and
       // where a shallow or a hurried breath would be
       final big = l.part == (l.round.isEven ? 0 : 2) && l.round % 4 == 2;
@@ -264,14 +294,14 @@ class BeastieDrift extends LevelFlight {
   List<FlightEvent> tick(double dt, bool? breathingIn, {double? stroke}) {
     if (over || dt <= 0) return const [];
     final events = <FlightEvent>[];
-    if (boss != null || (_bossAt.isNotEmpty && time >= _bossAt.first - 0.05)) {
-      if (boss == null) _meet();
-      _clock += dt;
-      _bossRound(dt, breathingIn, stroke, events);
-      puffs.removeWhere((p) => p.since < time - 1.2);
-      if (boss != null) return events;
-      height = math.min(height, 0.5);
+    if (breathingIn != null) {
+      if (breathingIn && _breath != true) _inAt = time;
+      _breath = breathingIn;
     }
+    _lay();
+    // (it comes as the last of the others go by)
+    if (boss == null && _laid && _bossBefore.isNotEmpty && _leg == _bossBefore.first && time >= way.legs[_leg - 1].end - 4) _meet();
+    if (boss != null) _bossRound(dt, breathingIn, stroke, events);
     if (!fly(dt, breathingIn, stroke, events)) return events;
     warmth = math.max(0, warmth - dt / 40);
 
@@ -313,6 +343,10 @@ class BeastieDrift extends LevelFlight {
       if (hit != null) {
         bolts.remove(s);
         _strike(hit, events);
+      } else if (boss != null && s.at > time + 5) {
+        // (light is light; but the breath is what it needs)
+        bolts.remove(s);
+        if (!boss!.happy) boss!.warmed += 0.01;
       } else if (s.at > time + boltReach) {
         bolts.remove(s);
       }

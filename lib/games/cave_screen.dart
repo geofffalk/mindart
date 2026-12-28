@@ -97,11 +97,12 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
     if (f != null && !f.over && !_paused) {
       // nothing sensed for a moment: wait for the wearer, don't punish them
       _lost = _breath.live ? 0 : _lost + dt;
-      if (_lost > 0) {
+      // (Beastie Drift flows on, and nothing can bump it meanwhile; only a nose piece really gone holds it)
+      if (_lost > (f is BeastieDrift ? 8 : 0)) {
         if (mounted) setState(() {});
         return;
       }
-      for (final ev in f.tick(dt, _breath.breathingIn, stroke: _breath.stroke)) {
+      for (final ev in f.tick(dt, _lost > 0 ? null : _breath.breathingIn, stroke: f is BeastieDrift ? _breath.helm : _breath.stroke)) {
         switch (ev) {
           case FlightEvent.bump:
             _flash = 1;
@@ -116,7 +117,7 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
           case FlightEvent.shot:
         }
       }
-      if (f is! BeastieDrift || f.boss == null) _trail.add(Offset(f.time, f.height));
+      if (f is! BeastieDrift) _trail.add(Offset(f.time, f.height));
       _trail.removeWhere((p) => p.dx < f.time - 4);
     }
     _flash = math.max(0, _flash - dt * 1.6);
@@ -156,10 +157,10 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
           if (f != null)
             Positioned.fill(
               child: GestureDetector(
-                onTap: f.over ? null : () => setState(() => _paused = !_paused),
+                onTap: f.over || (f is BeastieDrift && !_paused) ? null : () => setState(() => _paused = !_paused),
                 child: CustomPaint(
                     painter: f is BeastieDrift
-                        ? BeastiePainter(f, _trail, _flash, paper: Look.paper)
+                        ? BeastiePainter(f, _flash, paper: Look.paper)
                         : f is CaveFlight
                         ? CavePainter(f, _trail, _flash, paper: Look.paper, water: Look.water)
                         : DriftPainter(f as StarDrift, _trail, _flash, paper: Look.paper, water: Look.water)),
@@ -238,10 +239,10 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
   Widget _driftStart() => Column(children: [
         Text(
           widget.beasties
-              ? 'Each level is a way of breathing. Hold the button to turn the hard feelings happy, and fly into the happy ones'
+              ? 'Breathe in to rise, out to sink. Fly into the happy ones; hold the button to turn the hard ones happy. When a huge one comes, your breath is the light: gather it in, let it shine out'
               : 'Each level is a way of breathing. The lights show the way, and it waits for you at every turn',
           textAlign: TextAlign.center,
-          maxLines: 2,
+          maxLines: 3,
           style: _style(14, fade: 0.85),
         ),
         const SizedBox(height: 8),
@@ -328,10 +329,12 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
   // ---- flying
   Widget _over(BreathFlight f) {
     final drift = f is! CaveFlight;
-    final String? words = _lost > 0.5
+    final String? words = _lost > (f is BeastieDrift ? 3 : 0.5)
         ? 'Waiting for your breath. Check the nose piece, or tap ‹ to leave'
         : _paused
             ? 'Paused. Tap to fly on'
+            : f is BeastieDrift
+                ? null // (nothing to be told: where they are is the guide)
             : f.cue != null
                 ? f.cue
             : f.hovering
@@ -343,6 +346,17 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
                     : null;
     return Stack(children: [
       Positioned(left: 8, top: 4, child: _close(() => setState(() => _flight = null), Icons.chevron_left)),
+      if (f is BeastieDrift && !f.over && !_paused)
+        Positioned(
+          left: 56,
+          top: 4,
+          child: IconButton(
+              key: const ValueKey('beastie-pause'),
+              onPressed: () => setState(() => _paused = true),
+              tooltip: 'Pause',
+              icon: Icon(Icons.pause, color: _ink.withValues(alpha: 0.7)),
+              iconSize: 24),
+        ),
       Positioned(
         right: 20,
         top: 10,
@@ -356,7 +370,7 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
           Text('${f.score}', key: const ValueKey('cave-score'), style: _style(24, weight: FontWeight.w700)),
         ]),
       ),
-      if (f is BeastieDrift && f.boss == null && !f.over && !_paused)
+      if (f is BeastieDrift && !f.over && !_paused)
         Positioned(
           right: 28,
           bottom: 20,

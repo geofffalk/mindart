@@ -269,7 +269,7 @@ void main() {
       expect(s.at.dx, inInclusiveRange(0.1, 0.9));
       expect(s.at.dy, inInclusiveRange(0.1, 0.9));
     }
-    expect({for (final s in t.stains) s.colour}.length, greaterThan(3));
+    expect({for (final s in t.stains) s.colourOn(paper: true)}.length, greaterThan(3));
   });
 
   test('Tidemarks: one breath, one colour; it spreads on the way in and draws back on the way out', () {
@@ -289,13 +289,15 @@ void main() {
       expect(t.stains.last.shown, greaterThanOrEqualTo(last - 1e-9));
       last = t.stains.last.shown;
     });
-    final colour = t.stains.last.colour, wide = last;
+    final colour = t.stains.last.colourOn(paper: true), wide = last;
     go(false, 5, () {
-      expect(t.stains.last.colour, colour);
+      expect(t.stains.last.colourOn(paper: true), colour);
       expect(t.stains.last.shown, lessThanOrEqualTo(last + 1e-9));
       last = t.stains.last.shown;
     });
-    expect(last, lessThan(wide * 0.75));
+    expect(last, lessThan(wide * 0.45), reason: 'well back');
+    expect(t.stains.last.radius, closeTo(wide, 1e-9), reason: 'the mark stays where the breath in ended');
+    expect(t.stains.last.mark, 1);
   });
 
   test('no red or orange anywhere in the breath colours', () {

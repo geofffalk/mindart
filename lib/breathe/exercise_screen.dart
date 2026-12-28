@@ -209,7 +209,7 @@ class _PauseScreenState extends State<PauseScreen> with SingleTickerProviderStat
 
   @override
   void onBreath(double dt, bool? breathingIn) {
-    _r.tick(dt, breathingIn, stillFor: breath.fine ? breath.stillFor : null);
+    _r.tick(dt, breathingIn, stillFor: breath.fine ? breath.heldFor : null);
     final enough = _r.pausing >= PauseRounds.enough;
     if (enough && !_told) HapticFeedback.mediumImpact();
     _told = enough;

@@ -9,6 +9,7 @@ import 'package:mindart_flutter/games/beastie_drift.dart';
 import 'package:mindart_flutter/games/breath_way.dart';
 import 'package:mindart_flutter/games/cave_flight.dart';
 import 'package:mindart_flutter/games/star_drift.dart';
+import 'package:mindart_flutter/glasses/air_of.dart';
 import 'package:mindart_flutter/glasses/fine_follower.dart';
 
 const frame = 1 / 60;
@@ -34,7 +35,7 @@ Flown fly(LevelFlight g, List<double> Function(int round) sides,
       }
       f.tick(frame);
       each?.call(g);
-      for (final e in g.tick(frame, f.breathingIn, stroke: f.stroke)) {
+      for (final e in g.tick(frame, f.breathingIn, stroke: g is BeastieDrift ? f.helm : f.stroke)) {
         if (e == FlightEvent.light) out.lights++;
         if (e == FlightEvent.bump) out.bumps++;
       }
@@ -145,13 +146,13 @@ void main() {
         }
         final p = l.split(','), t = int.parse(p[0]) / 1000;
         e.add(t, int.parse(p[1]) / 100);
-        f.air(AirNow(e.flow, e.way, clear: e.clear, going: e.going, usualIn: e.usualIn, usualOut: e.usualOut));
+        f.air(airOf(e));
         final n = last == null ? 2 : ((t - last) * 60).round();
         last = t;
         for (var i = 0; i < n; i++) {
           f.tick(frame);
           if (part != 'box') continue;
-          for (final ev in g.tick(frame, f.breathingIn, stroke: f.stroke)) {
+          for (final ev in g.tick(frame, f.breathingIn, stroke: g is BeastieDrift ? f.helm : f.stroke)) {
             if (ev == FlightEvent.bump) bumps++;
             if (ev == FlightEvent.light) lights++;
           }

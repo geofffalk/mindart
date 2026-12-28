@@ -33,10 +33,9 @@ class FeelingSheet {
 /// Beastie Drift: the beasties, the shots, the sparks and the ship.
 class BeastiePainter extends CustomPainter {
   final BeastieDrift f;
-  final List<Offset> trail;
   final double flash;
   final bool paper;
-  BeastiePainter(this.f, this.trail, this.flash, {required this.paper});
+  BeastiePainter(this.f, this.flash, {required this.paper});
 
   static const _glow = {
     FeelingKind.happy: Color(0xFFFFC24D),
@@ -59,10 +58,7 @@ class BeastiePainter extends CustomPainter {
           Paint()..color = ink.withValues(alpha: (paper ? 0.16 : 0.5) * depth * 1.6));
     }
 
-    if (f.boss case final boss?) {
-      _boss(canvas, size, boss, y(f.height));
-    } else {
-    paintWay(canvas, f, x, y, ink);
+    if (f.boss case final boss?) _boss(canvas, size, boss, y(f.height), y(boss.height));
     for (final b in f.beasties) {
       // (a little leap as it turns)
       final leap = 1 + 0.35 * math.sin(math.pi * ((f.time - b.turned) / 0.5).clamp(0.0, 1.0));
@@ -128,24 +124,22 @@ class BeastiePainter extends CustomPainter {
       }
     }
 
-    }
-
     if (f.warmth > 0.01) {
       final ship = Offset(w * DriftPainter.shipAt, y(f.height)), g = h * (0.14 + 0.13 * f.warmth);
       const warm = Color(0xFFFFB45A);
       canvas.drawCircle(ship, g, Paint()..shader = ui.Gradient.radial(ship, g, [warm.withValues(alpha: 0.5 * f.warmth), warm.withValues(alpha: 0)]));
     }
-    paintShip(canvas, size, f, trail, flash, x, y, paper: paper, shipAt: DriftPainter.shipAt);
+    paintShip(canvas, size, f, const [], flash, x, y, paper: paper, shipAt: DriftPainter.shipAt);
   }
 
-  void _boss(Canvas canvas, Size size, GlowBoss b, double shipY) {
+  void _boss(Canvas canvas, Size size, GlowBoss b, double shipY, double bossY) {
     final w = size.width, h = size.height, t = b.age;
     final ship = Offset(w * DriftPainter.shipAt, shipY);
     final come = 1 - math.pow(1 - (t / 1.4).clamp(0.0, 1.0), 3).toDouble();
     final gone = (b.happyFor / BeastieDrift.bossHappy).clamp(0.0, 1.0);
     // smaller and lighter with every beam
     final r = h * (0.27 - 0.1 * b.softened) * (1 + 0.02 * math.sin(t * 2));
-    final at = Offset(w * (1.15 - 0.42 * come), h * 0.52 + h * 0.02 * math.sin(t * 1.1));
+    final at = Offset(w * (1.15 - 0.42 * come), bossY + h * 0.02 * math.sin(t * 1.1));
     const gold = Color(0xFFFFE3A0), white = Color(0xFFFFFBEF);
 
     // the beam: as wide as the light that was gathered

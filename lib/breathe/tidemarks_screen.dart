@@ -4,12 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
+import '../config/flavor.dart';
 import '../config/paper_stock.dart';
 import 'breath_art.dart';
 import 'breathe_page.dart';
 import 'tidemarks.dart';
 
-/// Tidemarks: wet watercolour, painted by breathing. On paper in every look.
+/// Tidemarks: wet watercolour, painted by breathing. On paper in the Paper look; in the
+/// others the water is light, on the look's own background.
 class TidemarksScreen extends StatefulWidget {
   const TidemarksScreen({super.key});
 
@@ -39,7 +41,7 @@ class _TidemarksScreenState extends State<TidemarksScreen> with SingleTickerProv
 
   void _dry(Stain s, ui.FragmentProgram p) {
     s.dry = 1;
-    final next = TidemarksPainter.dryInto(_sheet, s, p, _side, _t.time);
+    final next = TidemarksPainter.dryInto(_sheet, s, p, _side, _t.time, onPaper: Look.paper);
     _sheet?.dispose();
     _sheet = next;
     s.baked = 1;
@@ -62,9 +64,9 @@ class _TidemarksScreenState extends State<TidemarksScreen> with SingleTickerProv
     for (final s in [..._t.stains]) {
       if (s.baked < 1) _dry(s, p);
     }
-    // (with its paper: stains only live on it)
+    // (with its paper, in that look: those stains only live on it)
     final rec = ui.PictureRecorder();
-    TidemarksPainter(_t, null, _sheet, paper: ThemePaper.colour).paint(Canvas(rec), Size(_side.toDouble(), _side.toDouble()));
+    TidemarksPainter(_t, null, _sheet, paper: Look.paper ? ThemePaper.colour : null, onPaper: Look.paper).paint(Canvas(rec), Size(_side.toDouble(), _side.toDouble()));
     final pic = rec.endRecording();
     final img = await pic.toImage(_side, _side);
     pic.dispose();
@@ -95,10 +97,10 @@ class _TidemarksScreenState extends State<TidemarksScreen> with SingleTickerProv
         picture: Padding(
           padding: const EdgeInsets.all(12),
           child: RepaintBoundary(
-              child: CustomPaint(size: Size.infinite, painter: TidemarksPainter(_t, _program, _sheet, paper: ThemePaper.colour))),
+              child: CustomPaint(size: Size.infinite, painter: TidemarksPainter(_t, _program, _sheet, paper: Look.paper ? ThemePaper.colour : null, onPaper: Look.paper))),
         ),
         controls: [
-          breathColourKey(paper: true),
+          breathColourKey(paper: Look.paper),
           const SizedBox(height: 10),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -108,7 +110,7 @@ class _TidemarksScreenState extends State<TidemarksScreen> with SingleTickerProv
                   : !sensed
                       ? 'Waiting for your breath'
                       : _t.breaths < 3
-                          ? (breath.breathingIn ? 'In: the colour spreads' : 'Out: it draws back in')
+                          ? (breath.breathingIn ? 'In: the colour spreads' : 'Out: it draws back from its mark')
                           : '${_t.breaths} breaths',
               textAlign: TextAlign.center,
               style: TextStyle(color: ink, fontSize: 16),
