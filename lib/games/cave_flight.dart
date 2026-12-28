@@ -76,12 +76,18 @@ abstract class BreathFlight {
   /// Waiting for a breath in to set off.
   bool get hovering => false;
 
+  /// What to do now, where the flight says (box breathing); null: nothing.
+  String? get cue => null;
+
+  /// Over because it was flown to its end.
+  bool won = false;
+
   /// Nothing to avoid just now.
   bool get resting;
 
-  /// Moves on [dt] seconds. [stroke]: how the air is moving, about 1 in and
-  /// -1 out at the wearer's own pace, 0 still (fine control); null: only the
-  /// breath's direction is known.
+  /// Moves on [dt] seconds. [stroke]: 1 breathing in, -1 out, 0 still,
+  /// whatever the strength (fine control); null: only the breath's direction
+  /// is known.
   List<FlightEvent> tick(double dt, bool? breathingIn, {double? stroke});
 
   double _catchUp = 0, _undo = 2;
@@ -92,8 +98,7 @@ abstract class BreathFlight {
 
   void steer(double dt, bool breathingIn, double lift, double sink, [double? stroke]) {
     if (stroke != null) {
-      // the ship goes while the air goes, a little faster in a stronger
-      // moment; still is still. How long a breath is, is how far it goes
+      // the ship goes while the air goes, at one pace; still is still. How long a breath is, is how far it goes
       _wasIn = breathingIn;
       _catchUp = 0;
       height = (height + stroke * (stroke > 0 ? lift : sink) * reach * dt).clamp(0.0, 1.0);

@@ -7,7 +7,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindart_flutter/games/cave_screen.dart';
 import 'package:mindart_flutter/games/high_scores.dart';
-import 'package:mindart_flutter/games/star_drift.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mindart_flutter/games/cave_flight.dart';
 
@@ -137,55 +136,6 @@ void main() {
     expect(ups.reduce(math.max) - ups.reduce(math.min), greaterThan(0.4));
     expect(holds, isNotEmpty);
     expect(holds.reduce(math.max), lessThanOrEqualTo(4.6));
-  });
-
-  group('Star Drift', () {
-    test('a few small rocks at first, more and larger later, and a clearing every minute', () {
-      final g = StarDrift(seed: 3);
-      final seen = <DriftRock>{};
-      for (var i = 0; i < 60 * 300; i++) {
-        g.tick(1 / 60, null);
-        seen.addAll(g.rocks);
-      }
-      Iterable<DriftRock> between(double a, double b) => seen.where((r) => r.at >= a && r.at < b);
-      expect(between(0, 9), isEmpty);
-      final early = between(0, 45), late = between(240, 285);
-      expect(early.length, lessThan(12));
-      expect(late.length, greaterThan(early.length * 2));
-      double mean(Iterable<DriftRock> r) => r.fold<double>(0, (a, b) => a + b.radius) / r.length;
-      expect(mean(late), greaterThan(mean(early) * 1.7));
-      expect(seen.where((r) => r.length > 0), isNotEmpty, reason: 'belts, to hold over or under');
-      expect(seen.where((r) => r.length > 0).every((r) => r.length <= 4), isTrue);
-      expect(seen.where((r) => StarDrift.clearing(r.at)), isEmpty);
-    });
-
-    test('there is always a comfortable way through, turning half a second late', () {
-      for (var seed = 1; seed <= 12; seed++) {
-        final g = StarDrift(seed: seed);
-        var goingIn = false;
-        for (var i = 0; i < 60 * 240 && !g.over; i++) {
-          // steer for where the way will be, as it looked half a second ago
-          final want = g.wayAt(g.time + 0.2), off = want - g.height;
-          if (off.abs() > 0.1) goingIn = off > 0;
-          g.tick(1 / 60, goingIn);
-        }
-        expect(g.over, isFalse, reason: 'seed $seed, ${g.time} s');
-      }
-    });
-
-    test('just breathing normally is enough for a good while at the start', () {
-      final lines = [for (final l in File('test/fixtures/breathe_normal.txt').readAsLinesSync()) int.parse(l.split(',')[2])];
-      var bumps = 0;
-      for (var seed = 1; seed <= 20; seed++) {
-        final g = StarDrift(seed: seed);
-        for (var i = 0; i < 45 * 60; i++) {
-          final p = lines[(i ~/ 6) % lines.length];
-          if (g.tick(1 / 60, p == 1).contains(FlightEvent.bump)) bumps++;
-        }
-        expect(g.over, isFalse, reason: 'seed $seed');
-      }
-      expect(bumps / 20, lessThan(1.5), reason: 'about a knock or less in the first 45 s, without even trying');
-    });
   });
 
   test('high scores: the best five of each course', () async {

@@ -15,6 +15,7 @@ import '../models/visual_theme.dart';
 import '../widgets/space_backdrop.dart';
 import 'beastie_drift.dart';
 import 'beastie_painter.dart';
+import 'breath_way.dart';
 import 'cave_flight.dart';
 import 'drift_painter.dart';
 import 'high_scores.dart';
@@ -71,7 +72,7 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
   }
 
   Future<void> _load() async {
-    for (final id in ['drift', 'beasties', for (final c in caveCourses) ...[CaveFlight.idOf(c, false), CaveFlight.idOf(c, true)]]) {
+    for (final id in [for (final l in breathLevels) ...['drift_${l.id}', 'beasties_${l.id}'], for (final c in caveCourses) ...[CaveFlight.idOf(c, false), CaveFlight.idOf(c, true)]]) {
       _best[id] = await HighScores.of(id);
     }
     if (mounted) setState(() {});
@@ -128,9 +129,9 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
   }
 
   /// [p]: the cave's pattern; null: open space.
-  void _fly(BreathPattern? p) => setState(() {
+  void _fly(BreathPattern? p, [BreathLevel? level]) => setState(() {
         final seed = DateTime.now().millisecondsSinceEpoch & 0xffff;
-        _flight = p == null ? (widget.beasties ? BeastieDrift(seed: seed) : StarDrift(seed: seed)) : CaveFlight(p, seed: seed, varied: _varied);
+        _flight = p == null ? (widget.beasties ? BeastieDrift(seed: seed, level: level) : StarDrift(seed: seed, level: level)) : CaveFlight(p, seed: seed, varied: _varied);
         _place = null;
         _paused = false;
         _trail.clear();
@@ -220,40 +221,28 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
         );
       });
 
-  Widget _driftStart() {
-    final best = _best[widget.beasties ? 'beasties' : 'drift'] ?? const <HighScore>[];
-    return Center(
-      child: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: Text(
-              widget.beasties
-                  ? 'Breathe in to rise, out to sink. Hold the button to send light at the cross, sad and worried ones: '
-                      'it turns them happy. Fly into the happy ones to pick them up. Six of them mend a shield.'
-                  : 'Long, deep, easy breaths fly best. In to rise, out to sink: one slow breath takes you all the way, and '
-              'the lights lie along it. Each long breath earns extra. Pause whenever you like, and mind the rocks.',
-              textAlign: TextAlign.center,
-              style: _style(16, fade: 0.85).copyWith(height: 1.4),
-            ),
-          ),
-          const SizedBox(height: 16),
-          FilledButton(
-              key: const ValueKey('drift-start'),
-              style: FilledButton.styleFrom(
-                  backgroundColor: AppTheme.primary, foregroundColor: Look.paper ? Colors.white : const Color(0xFF06202B)),
-              onPressed: () => _fly(null),
-              child: const Text('Set off')),
-          const SizedBox(height: 14),
-          if (best.isNotEmpty)
-            Wrap(spacing: 22, children: [
-              for (final (i, h) in best.indexed)
-                Text('${i + 1}  ${h.score}', style: _style(15, weight: i == 0 ? FontWeight.w700 : FontWeight.w500, fade: i == 0 ? 1 : 0.7)),
-            ]),
-        ]),
-      ),
-    );
-  }
+  Widget _driftStart() => Column(children: [
+        Text(
+          widget.beasties
+              ? 'Each level is a way of breathing. Hold the button to turn the hard feelings happy, and fly into the happy ones'
+              : 'Each level is a way of breathing. The lights show the way, and it waits for you at every turn',
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          style: _style(14, fade: 0.85),
+        ),
+        const SizedBox(height: 8),
+        Expanded(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            for (final (i, l) in breathLevels.indexed) ...[
+              if (i > 0) const SizedBox(width: 12),
+              Expanded(
+                child: _tile('level-${l.id}', l.name, l.words, _best['${widget.beasties ? 'beasties' : 'drift'}_${l.id}'],
+                    BreathPattern(l.id, l.name, l.words, l.from[0], l.from[1], l.from[2], l.from[3]), () => _fly(null, l)),
+              ),
+            ],
+          ]),
+        ),
+      ]);
 
   Widget _before() => Center(
         child: SingleChildScrollView(
@@ -264,7 +253,7 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
                 'Sit down to play, and breathe through your nose, gently. This is about steady breathing, not big breaths. '
                 'If you feel light-headed or short of air, stop and breathe as you like: the ship will wait.\n\n'
                 "Not for driving, or in water. If you are pregnant, have fainted before, or have a heart, lung or "
-                'seizure condition, ask your doctor first, and leave out Square Caves.',
+                'seizure condition, ask your doctor first, and leave out the holds and Square Caves.',
                 textAlign: TextAlign.center,
                 style: _style(15.5).copyWith(height: 1.4),
               ),
@@ -283,26 +272,29 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
         ),
       );
 
-  Widget _course(BreathPattern c) {
-    final best = _best[CaveFlight.idOf(c, _varied)] ?? const <HighScore>[];
+  Widget _course(BreathPattern c) =>
+      _tile('course-${c.id}', c.name, c.words, _best[CaveFlight.idOf(c, _varied)], c, () => _fly(c));
+
+  Widget _tile(String key, String name, String words, List<HighScore>? scores, BreathPattern shape, VoidCallback tap) {
+    final best = scores ?? const <HighScore>[];
     return Material(
       color: Look.paper ? AppTheme.surface : const Color(0x5C0B1426),
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
-        key: ValueKey('course-${c.id}'),
+        key: ValueKey(key),
         borderRadius: BorderRadius.circular(20),
-        onTap: () => _fly(c),
+        onTap: tap,
         child: Container(
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
           decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20), border: Border.all(color: AppTheme.primary.withValues(alpha: 0.4))),
           child: LayoutBuilder(
             builder: (context, box) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              SizedBox(height: box.maxHeight * 0.2, width: double.infinity, child: CustomPaint(painter: _ShapePainter(c, AppTheme.primary))),
+              SizedBox(height: box.maxHeight * 0.2, width: double.infinity, child: CustomPaint(painter: _ShapePainter(shape, AppTheme.primary))),
               const SizedBox(height: 8),
-              FittedBox(fit: BoxFit.scaleDown, child: Text(c.name, style: _style(17, weight: FontWeight.w700))),
+              FittedBox(fit: BoxFit.scaleDown, child: Text(name, style: _style(17, weight: FontWeight.w700))),
               const SizedBox(height: 2),
-              Flexible(child: Text(c.words, style: _style(12.5, fade: 0.75), overflow: TextOverflow.fade)),
+              Flexible(child: Text(words, style: _style(12.5, fade: 0.75), overflow: TextOverflow.fade)),
               const SizedBox(height: 6),
               if (best.isEmpty)
                 Text('No flights yet', style: _style(12.5, fade: 0.55))
@@ -326,6 +318,8 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
         ? 'Waiting for your breath. Check the nose piece, or tap ‹ to leave'
         : _paused
             ? 'Paused. Tap to fly on'
+            : f.cue != null
+                ? f.cue
             : f.hovering
                 ? 'Breathe in to set off'
             : f.time < 5
@@ -383,7 +377,7 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
           ),
         ),
       if (words != null && !f.over)
-        Positioned(left: 70, right: 200, top: 14, child: Text(words, style: _style(16, fade: 0.85), overflow: TextOverflow.ellipsis)),
+        Positioned(left: 70, right: 200, top: 14, child: Text(words, style: _style(f.cue == null ? 16 : 22, fade: 0.95, weight: f.cue == null ? FontWeight.w500 : FontWeight.w700), overflow: TextOverflow.ellipsis)),
       if (f.over)
         Center(
           child: Container(
@@ -391,6 +385,7 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
             padding: const EdgeInsets.fromLTRB(28, 18, 28, 18),
             decoration: BoxDecoration(color: AppTheme.surface.withValues(alpha: 0.94), borderRadius: BorderRadius.circular(24)),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
+              if (f.won) Text('You made it all the way home', style: _style(20, weight: FontWeight.w700)),
               Text(_place == 0 ? 'Your best flight yet' : (_place != null ? 'One of your best five' : 'Home again'),
                   style: _style(18, fade: 0.85)),
               Text('${f.score}', style: _style(44, weight: FontWeight.w800)),
@@ -401,12 +396,12 @@ Text(
                   style: _style(15, fade: 0.75)),
               const SizedBox(height: 14),
               Row(mainAxisSize: MainAxisSize.min, children: [
-                TextButton(onPressed: () => setState(() => _flight = null), child: Text(drift ? 'Finish' : 'Courses', style: _style(15))),
+                TextButton(onPressed: () => setState(() => _flight = null), child: Text(drift ? 'Levels' : 'Courses', style: _style(15))),
                 const SizedBox(width: 10),
                 FilledButton(
                     key: const ValueKey('cave-again'),
                     style: FilledButton.styleFrom(backgroundColor: AppTheme.primary, foregroundColor: Look.paper ? Colors.white : const Color(0xFF06202B)),
-                    onPressed: () => _fly(f is CaveFlight ? f.pattern : null),
+                    onPressed: () => _fly(f is CaveFlight ? f.pattern : null, f is LevelFlight ? f.way.level : null),
                     child: const Text('Fly again')),
               ]),
             ]),

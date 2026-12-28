@@ -59,6 +59,7 @@ class FineFollower extends BreathFollower {
     }
     _way = way;
     _amount = _raw = _movingFor = _stillFor = 0;
+    _glide = 0;
     // the next whole (in) or half (out) on from what is shown
     _from = way > 0 ? _cycle.ceilToDouble() : (_cycle - 0.5).ceilToDouble() + 0.5;
   }
@@ -73,16 +74,13 @@ class FineFollower extends BreathFollower {
   /// adds up to 1. What lifts a ship or draws a line.
   double? get climb => fine ? _flow * gain / math.max(0.2, _size) : null;
 
-  /// The breath as steering, in (+) or out (-): about 1 all through the
-  /// wearer's own breathing just now, slow or quick, more in a stronger moment
-  /// and less in a gentle one; 0 when the air stops. A thing moved by this
-  /// goes far on a LONG breath, not a big one (which [climb] measures), so it
-  /// is what the games use: they are for slow breathing.
-  double? get stroke {
-    if (!fine) return null;
-    if (_flow == 0 && !going) return 0;
-    return _way * (0.35 + 0.65 * _flow.abs() / _mean).clamp(0.35, 1.6) * gain;
-  }
+  /// The breath as steering: 1 all through a breath in, -1 all through a
+  /// breath out, 0 when the air stops. NOT how strong it is, on purpose: a
+  /// thing moved by this goes as far as the breath is long, and the softest
+  /// breath flies as well as the hardest. (Speed from strength had people
+  /// puffing hard to win: risky, and the opposite of calm; user, 28 Dec 2026.)
+  double? get stroke => fine ? _way * _glide * gain : null;
+  double _glide = 0; // it starts and stops softly
 
   /// How fast this moment is beside the wearer's usual breathing (1): for
   /// what used to grow by the clock.
@@ -130,6 +128,9 @@ class FineFollower extends BreathFollower {
     final want = _at - _airAt < 0.25 ? _air!.flow : 0.0;
     _flow += (want - _flow) * (1 - math.exp(-dt / 0.03));
     if (want == 0 && _flow.abs() < 0.02) _flow = 0;
+    final goes = _flow != 0 || going;
+    _glide += ((goes ? 1 : 0) - _glide) * (1 - math.exp(-dt / 0.12));
+    if (!goes && _glide < 0.02) _glide = 0;
     if (moving) {
       _movingFor += _stillFor + dt;
       _stillFor = 0;

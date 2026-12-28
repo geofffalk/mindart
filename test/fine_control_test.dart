@@ -8,7 +8,6 @@ import 'package:glasses_kit/glasses_kit.dart' show FineBreath;
 import 'package:mindart_flutter/breathe/boxes.dart';
 import 'package:mindart_flutter/breathe/canvas_art.dart';
 import 'package:mindart_flutter/breathe/tidemarks.dart';
-import 'package:mindart_flutter/games/cave_flight.dart' show FlightEvent;
 import 'package:mindart_flutter/games/star_drift.dart';
 import 'package:mindart_flutter/glasses/fine_follower.dart';
 
@@ -91,85 +90,27 @@ void main() {
   });
 
   group('the ship', () {
-    double after(double flow, double seconds, {double gain = 1}) {
-      final f = FineFollower()..gain = gain, g = StarDrift();
+    double after(double flow, double seconds) {
+      final f = FineFollower(), g = StarDrift();
       blow(f, flow, seconds, each: (dt) => g.tick(dt, f.breathingIn, stroke: f.stroke));
       return g.height;
     }
 
-    test('a stronger moment is faster, within reach; still holds its height anywhere', () {
-      expect(after(1.0, 1), greaterThan(after(0.4, 1) * 1.3));
-      expect(after(0.6, 1, gain: 1.5), greaterThan(after(0.6, 1) * 1.4));
+    test('strength never moves it faster: the softest breath goes as far as the hardest', () {
+      for (final secs in [1.0, 2.0, 3.0]) {
+        expect(after(2.2, secs), closeTo(after(0.12, secs), 0.02), reason: '$secs s');
+      }
+      expect(after(0.3, 3), greaterThan(after(2.2, 1.5) * 1.8), reason: 'long and soft beats short and hard');
+    });
+
+    test('still holds its height anywhere', () {
       final f = FineFollower(), g = StarDrift();
       void go(double dt) => g.tick(dt, f.breathingIn, stroke: f.stroke);
       blow(f, 0.6, 2, each: go);
       final mid = g.height;
-      expect(mid, inInclusiveRange(0.3, 0.7), reason: 'two seconds is about half the way');
+      expect(mid, inInclusiveRange(0.35, 0.65));
       blow(f, 0, 3, way: 1, each: go);
-      expect(g.height, closeTo(mid, 0.05));
-    });
-
-    test('Star Drift: long and gentle goes all the way, for soft and strong breathers alike; short and hard does not', () {
-      for (final strong in [0.25, 0.55, 0.9]) {
-        final f = FineFollower(), g = StarDrift();
-        var top = 0.0;
-        void go(double dt) {
-          g.tick(dt, f.breathingIn, stroke: f.stroke);
-          top = math.max(top, g.height);
-        }
-
-        for (var i = 0; i < 8; i++) {
-          blow(f, i.isEven ? strong : -strong, i.isEven ? 4.6 : 5.4, each: go);
-          if (i == 5) top = 0;
-        }
-        expect(top, greaterThan(0.9), reason: 'at $strong');
-      }
-      expect(after(1.5, 1.5), lessThan(0.65), reason: 'a gulp');
-    });
-
-    test('Star Drift: long breaths earn more than quick ones in the same time', () {
-      (int, int) fly(double secs) {
-        final f = FineFollower(), g = StarDrift(seed: 2);
-        g.rocks.clear();
-        for (var i = 0; i * secs < 40; i++) {
-          blow(f, i.isEven ? 0.5 : -0.5, secs, each: (dt) => g.tick(dt, f.breathingIn, stroke: f.stroke));
-        }
-        return (g.score, g.cleanBreaths);
-      }
-
-      final (slow, long) = fly(5);
-      final (quick, none) = fly(1.5);
-      expect(long, greaterThanOrEqualTo(6));
-      expect(none, 0);
-      expect(slow, greaterThan(quick + 100));
-    });
-
-    test('Star Drift: slow breathing along the way picks up nearly every light, for four minutes', () {
-      for (var seed = 1; seed <= 6; seed++) {
-        final f = FineFollower(), g = StarDrift(seed: seed);
-        final lights = <Object>{};
-        var taken = 0, turns = 0, up = true, reading = 0.0;
-        for (var i = 0; i < 60 * 240 && !g.over; i++) {
-          // someone watching the lights ahead: in or out towards where the way
-          // goes next, and resting when they are there
-          final want = g.wayAt(g.time + 0.35), off = want - g.height;
-          final still = off.abs() < 0.035;
-          if (!still && (off > 0) != up) {
-            up = off > 0;
-            turns++;
-          }
-          if (i * frame >= reading) {
-            reading += 0.04;
-            f.air(AirNow(still ? 0 : (up ? 0.45 : -0.45), up ? 1 : -1, going: !still));
-          }
-          f.tick(frame);
-          taken += g.tick(frame, f.breathingIn, stroke: f.stroke).where((e) => e == FlightEvent.light).length;
-          lights.addAll(g.lights.where((l) => l.at < g.time));
-        }
-        expect(g.over, isFalse);
-        expect(taken / lights.length, greaterThan(0.9), reason: 'seed $seed: $taken of ${lights.length}');
-        expect(turns / 2 / 4, lessThan(7.5), reason: 'breaths a minute');
-      }
+      expect(g.height, closeTo(mid, 0.07));
     });
   });
 
@@ -280,7 +221,7 @@ void main() {
       for (var k = 0; k < (dt * 60).round(); k++) {
         f.tick(frame);
         time += frame;
-        if (f.stroke != null) g.steer(frame, f.breathingIn, 1 / 2.4, 1 / 2.8, f.stroke);
+        if (f.stroke != null) g.steer(frame, f.breathingIn, 1 / 2.2, 1 / 2.4, f.stroke);
         if (f.breathingIn != way && time > 15) {
           way ? tops.add(top) : lows.add(low);
           top = 0;

@@ -90,11 +90,6 @@ class BoxDrawing {
   double _sofar = 0;
   final _len = [0.0, 0.0, 0.0, 0.0];
 
-  /// The wearer's own box breath, how strongly it goes on the whole: a slow
-  /// breath is a gentle one, and must still take the pen all the way.
-  double _mean = 0.4;
-  double _air = 0, _airFor = 0;
-
   /// A new side only begins once this much of it has been breathed: the bead
   /// drifting at the end of a hold isn't a breath.
   static const begun = 0.06;
@@ -106,9 +101,9 @@ class BoxDrawing {
   /// How far ahead of the pen the guide may go. It leads; it never leaves.
   static const lead = 0.12;
 
-  /// Sides a second. At the wearer's own box pace a side takes just its time;
-  /// stronger is quicker and gentler slower, within reach of each other.
-  double _speed(double flow) => (0.4 + 0.6 * flow.abs() / _mean).clamp(0.5, 1.5) / _side;
+  /// Sides a second: always the same while the air goes, soft or strong. It is
+  /// how long the breath is that draws the side.
+  double get _speed => 1.04 / _side;
 
   BreathBox? _fine(double dt, bool breathingIn, double flow, double stillFor, bool going) {
     final was = _was;
@@ -118,7 +113,6 @@ class BoxDrawing {
       _sofar = seconds;
       _len[seg] = from;
       _starting = _startFor = 0;
-      _air = _airFor = 0;
     }
 
     void begin() {
@@ -140,7 +134,6 @@ class BoxDrawing {
     // (0 and 1 are the breath in and its hold; 2 and 3 the breath out and its)
     if (breathingIn != (seg < 2)) {
       if (_begins(dt, flow)) {
-        _learn();
         if (_len[seg < 2 ? 0 : 2] < 0.35) {
           // a sniff or a wobble, not a side: begin again
           _seg = null;
@@ -165,14 +158,9 @@ class BoxDrawing {
     _starting = _startFor = 0;
     if (seg.isEven) {
       final moves = flow != 0;
-      if (moves) {
-        _air += flow.abs() * dt;
-        _airFor += dt;
-      }
       // (the end of a breath is too faint to measure but still a breath)
-      if (moves || going) _len[seg] = math.min(1, _len[seg] + _speed(flow) * dt);
+      if (moves || going) _len[seg] = math.min(1, _len[seg] + _speed * dt);
       if (stillFor >= stopped && _len[seg] >= 0.35 && (!going || _len[seg] >= 1)) {
-        _learn();
         to(seg + 1, seconds: stillFor);
         _hold(seg + 1);
       }
@@ -194,7 +182,7 @@ class BoxDrawing {
       _starting = _startFor = 0;
       return false;
     }
-    _starting += _speed(flow) * dt;
+    _starting += _speed * dt;
     _startFor += dt;
     return _starting >= begun;
   }
@@ -206,11 +194,6 @@ class BoxDrawing {
       _seg = null;
       _drawing = _waiting = false; // wandered off
     }
-  }
-
-  void _learn() {
-    if (_airFor > 1) _mean = (_mean + ((_air / _airFor).clamp(0.1, 1.5) - _mean) * 0.5);
-    _air = _airFor = 0;
   }
 
   /// Just ahead of the pen, at the box's own pace: it shows the way to go and

@@ -58,6 +58,7 @@ class BeastiePainter extends CustomPainter {
           Paint()..color = ink.withValues(alpha: (paper ? 0.16 : 0.5) * depth * 1.6));
     }
 
+    paintWay(canvas, f, x, y, ink);
     for (final b in f.beasties) {
       // (a little leap as it turns)
       final leap = 1 + 0.35 * math.sin(math.pi * ((f.time - b.turned) / 0.5).clamp(0.0, 1.0));

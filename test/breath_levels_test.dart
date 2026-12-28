@@ -1,0 +1,161 @@
+// The levels of Star Drift and Beastie Drift: breathing the level's own pattern, softly or strongly, wins it; hurried
+// breathing doesn't.
+import 'dart:io';
+import 'dart:math' as math;
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glasses_kit/glasses_kit.dart' show FineBreath;
+import 'package:mindart_flutter/games/beastie_drift.dart';
+import 'package:mindart_flutter/games/breath_way.dart';
+import 'package:mindart_flutter/games/cave_flight.dart';
+import 'package:mindart_flutter/games/star_drift.dart';
+import 'package:mindart_flutter/glasses/fine_follower.dart';
+
+const frame = 1 / 60;
+
+class Flown {
+  final LevelFlight g;
+  int lights = 0, bumps = 0;
+  double seconds = 0;
+  Flown(this.g);
+}
+
+/// Flies [g] breathing [sides] for each round (in, held, out, held), [uneven]
+/// and starting [late], at [strong].
+Flown fly(LevelFlight g, List<double> Function(int round) sides,
+    {double strong = 0.5, double uneven = 0.08, double late = 0.8, int seed = 1, void Function(LevelFlight)? each}) {
+  final f = FineFollower(), r = math.Random(seed), out = Flown(g);
+  var reading = 0.0;
+  void go(int way, bool moves, double secs) {
+    for (final end = out.seconds + secs; out.seconds < end && !g.over; out.seconds += frame) {
+      if (out.seconds >= reading) {
+        reading += 0.04;
+        f.air(AirNow(moves ? way * strong : 0, way, going: moves));
+      }
+      f.tick(frame);
+      each?.call(g);
+      for (final e in g.tick(frame, f.breathingIn, stroke: f.stroke)) {
+        if (e == FlightEvent.light) out.lights++;
+        if (e == FlightEvent.bump) out.bumps++;
+      }
+    }
+  }
+
+  go(-1, true, 1.5);
+  go(-1, false, BreathWay.leadIn - 1.5 + late);
+  for (var round = 0; round < 80 && !g.over; round++) {
+    final s = sides(round);
+    for (var part = 0; part < 4; part++) {
+      if (s[part] <= 0) continue;
+      go(part < 2 ? 1 : -1, part.isEven, s[part] * (1 + uneven * (2 * r.nextDouble() - 1)));
+    }
+  }
+  return out;
+}
+
+void main() {
+  test('each level is named for its approach, starts easy and grows longer, within safe holds', () {
+    expect(breathLevels.map((l) => l.name), ['Even Breathing', 'Longer Out-breath', 'Box Breathing', '4-7-8']);
+    for (final l in breathLevels) {
+      var before = 0.0;
+      for (var r = 0; r < l.rounds; r++) {
+        final s = l.at(r), all = s.reduce((a, b) => a + b);
+        expect(all, greaterThanOrEqualTo(before));
+        expect(60 / all, lessThan(7.6), reason: 'slow from the start');
+        expect(math.max(s[1], s[3]), lessThanOrEqualTo(7));
+        before = all;
+      }
+      expect(l.at(l.rounds - 1), l.to);
+      expect(BreathWay(l).end, inInclusiveRange(140, 215), reason: '${l.name}: about three minutes');
+    }
+    expect(breathLevels[2].from, [4, 4, 4, 4]);
+  });
+
+  final games = <String, LevelFlight Function(int, BreathLevel)>{
+    'Star Drift': (s, l) => StarDrift(seed: s, level: l),
+    'Beastie Drift': (s, l) => BeastieDrift(seed: s, level: l),
+  };
+  for (final MapEntry(key: name, value: make) in games.entries) {
+    for (final l in breathLevels) {
+      test('$name, ${l.name}: breathing it wins, soft or strong, a little uneven, never firing', () {
+        for (var seed = 1; seed <= 5; seed++) {
+          for (final strong in [0.12, 0.5, 2.0]) {
+            final done = fly(make(seed, l), l.at, strong: strong, seed: seed), g = done.g;
+            expect(g.won, isTrue, reason: 'seed $seed at $strong: ${g.time.round()} of ${g.way.end.round()} s, ${done.bumps} bumps');
+            expect(done.bumps, lessThanOrEqualTo(1), reason: 'seed $seed at $strong');
+            if (g is StarDrift) {
+              final all = [for (final leg in g.way.legs) for (var t = leg.start + 0.5; t < leg.end; t += 1.3) t].length;
+              expect(done.lights / all, greaterThan(0.85), reason: 'seed $seed: ${done.lights} of $all lights');
+            } else {
+              expect(done.lights / g.way.legs.length, greaterThan(0.85), reason: 'seed $seed: happy ones picked up');
+            }
+          }
+        }
+      });
+    }
+
+    test('$name: hurried, shallow breathing does not win', () {
+      var won = 0;
+      for (var seed = 1; seed <= 6; seed++) {
+        for (final strong in [0.5, 2.0]) {
+          if (fly(make(seed, breathLevels[2]), (_) => [1.3, 0, 1.3, 0], strong: strong, seed: seed).g.won) won++;
+        }
+      }
+      expect(won, lessThanOrEqualTo(2), reason: 'of 12');
+    });
+  }
+
+  test('it waits for a slow breather at each turn', () {
+    final done = fly(StarDrift(seed: 2, level: breathLevels[2]), (r) => [for (final s in breathLevels[2].at(r)) s * 1.25]);
+    expect(done.g.won, isTrue);
+    expect(done.seconds, greaterThan(done.g.way.end * 1.1));
+  });
+
+  test('Beastie Drift: the light, held on, turns most of the hard ones, and scores well above not firing', () {
+    for (final l in breathLevels) {
+      final quiet = fly(BeastieDrift(seed: 3, level: l), l.at).g as BeastieDrift;
+      final lit = fly(BeastieDrift(seed: 3, level: l)..press(), l.at).g as BeastieDrift;
+      expect(lit.won, isTrue);
+      expect(lit.turned, greaterThan(l.rounds * 0.7), reason: l.name);
+      expect(lit.score, greaterThan(quiet.score + 100), reason: l.name);
+    }
+  });
+
+  test('a real wearer, box breathing to a voice (28 Dec 2026, three rounds): top to bottom each time, not a knock', () {
+    for (final MapEntry(key: name, value: make) in games.entries) {
+      final e = FineBreath(), f = FineFollower(), g = make(4, breathLevels[2]);
+      var part = '', bumps = 0, lights = 0;
+      double? last;
+      final tops = <double>[], lows = <double>[];
+      var was = false, reach = 0.0;
+      for (final l in File('test/fixtures/raw_cued.txt').readAsLinesSync()) {
+        if (l.startsWith('#')) {
+          if (part == 'usual') e.use(e.profile);
+          part = l.substring(1);
+          continue;
+        }
+        final p = l.split(','), t = int.parse(p[0]) / 1000;
+        e.add(t, int.parse(p[1]) / 100);
+        f.air(AirNow(e.flow, e.way, clear: e.clear, going: e.going, usualIn: e.usualIn, usualOut: e.usualOut));
+        final n = last == null ? 2 : ((t - last) * 60).round();
+        last = t;
+        for (var i = 0; i < n; i++) {
+          f.tick(frame);
+          if (part != 'box') continue;
+          for (final ev in g.tick(frame, f.breathingIn, stroke: f.stroke)) {
+            if (ev == FlightEvent.bump) bumps++;
+            if (ev == FlightEvent.light) lights++;
+          }
+          if (f.breathingIn != was) {
+            (was ? tops : lows).add(reach);
+            was = f.breathingIn;
+            reach = g.height;
+          }
+          reach = was ? math.max(reach, g.height) : math.min(reach, g.height);
+        }
+      }
+      expect(bumps, 0, reason: name);
+      expect(tops, everyElement(greaterThan(0.8)), reason: name);
+    }
+  });
+}

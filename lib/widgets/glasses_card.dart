@@ -50,9 +50,9 @@ class CaveCard extends StatelessWidget {
         icon: beasties ? Icons.pets_outlined : drift ? Icons.rocket_launch_outlined : Icons.sailing_outlined,
         title: beasties ? 'Beastie Drift' : drift ? 'Star Drift' : 'Cave Flight',
         words: beasties
-            ? 'Steer by breathing, and fire light: turn the hard feelings happy, and pick them up'
+            ? 'Fly by box breathing, and send light: turn the hard feelings happy, and pick them up'
             : drift
-            ? 'Drift round the rocks. Easy at first, with room to breathe'
+            ? 'Fly by box breathing, slowly longer and deeper, all the way home'
             : 'Harder: fly through caves in the shape of a breathing pattern',
         onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CaveScreen(drift: drift, beasties: beasties))),
       );

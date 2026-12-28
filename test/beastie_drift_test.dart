@@ -1,7 +1,5 @@
 // Beastie Drift's rules: breath steers, a button sends light, hard feelings
 // turn happy, happy ones are picked up and can't be fired on.
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,7 +7,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mindart_flutter/games/beastie_drift.dart';
 import 'package:mindart_flutter/games/cave_flight.dart';
 import 'package:mindart_flutter/games/cave_screen.dart';
-import 'package:mindart_flutter/glasses/fine_follower.dart';
 
 const f = 1 / 60;
 
@@ -19,10 +16,10 @@ BeastieDrift only(List<FeelingBeastie> b) => BeastieDrift()
 
 void main() {
   test('light turns a hard feeling into a good one, which is still there to pick up', () {
-    final b = FeelingBeastie(4, 0.0, 0.1, FeelingKind.sad, 0, 1);
+    final b = FeelingBeastie(2.6, 0.0, 0.1, FeelingKind.sad, 0, 1);
     final g = only([b])..press();
     g.release();
-    for (var i = 0; i < 60 * 2; i++) {
+    for (var i = 0; i < 60 * 1; i++) {
       g.tick(f, false);
     }
     expect(b.good, isTrue);
@@ -65,47 +62,17 @@ void main() {
     expect(big.good, isTrue);
   });
 
-  test('bumping into a hard one costs a shield, never the flight in the first three quarters of a minute', () {
+  test('bumping into a hard one costs a shield, never the flight in the first half minute', () {
     final g = BeastieDrift(seed: 5);
     var bumps = 0;
-    for (var i = 0; i < 60 * 44; i++) {
-      // chasing the hard ones on purpose
-      final next = g.beasties.where((b) => !b.good && b.at > g.time).fold<FeelingBeastie?>(null, (a, b) => a == null || b.at < a.at ? b : a);
-      bumps += g.tick(f, (next?.height ?? 0) > g.height).where((e) => e == FlightEvent.bump).length;
+    for (var i = 0; g.time < 32; i++) {
+      // put in the way of the hard ones on purpose
+      final next = g.beasties.where((b) => !b.good && b.at > g.time - 0.2).fold<FeelingBeastie?>(null, (a, b) => a == null || b.at < a.at ? b : a);
+      if (next != null) g.height = next.height;
+      bumps += g.tick(f, i % 480 < 240).where((e) => e == FlightEvent.bump).length;
     }
     expect(bumps, greaterThan(2));
     expect(g.over, isFalse);
-  });
-
-  test('ordinary breathing with a thumb on the button lasts well, and picks plenty up; it gets harder', () {
-    for (var seed = 1; seed <= 10; seed++) {
-      final g = BeastieDrift(seed: seed)..press();
-      final air = FineFollower();
-      var reading = 0.0;
-      for (var i = 0; i < 60 * 90 && !g.over; i++) {
-        final t = i * f, u = t % 6, way = u < 2.6 ? 1 : -1;
-        final v = way > 0 ? math.sin(math.pi * u / 2.6) : -math.sin(math.pi * (u - 2.6) / 3.4);
-        if (t >= reading) {
-          reading += 0.04;
-          air.air(AirNow(v, way, usualIn: 1.65, usualOut: 2.16));
-        }
-        air.tick(f);
-        g.tick(f, air.breathingIn, stroke: air.stroke);
-      }
-      expect(g.time, greaterThan(60), reason: 'seed $seed');
-      expect(g.takenIn, greaterThan(5), reason: 'seed $seed');
-    }
-    int made(double a, double b) {
-      final g = BeastieDrift(seed: 3);
-      final seen = <FeelingBeastie>{};
-      while (g.time < b) {
-        g.tick(f, null);
-        seen.addAll(g.beasties.where((x) => x.at >= a && x.at < b));
-      }
-      return seen.length;
-    }
-
-    expect(made(200, 240), greaterThan(made(6, 46) * 1.4));
   });
 
   testWidgets('on the smallest phone: the button sends light and does not pause; a tap elsewhere pauses', (tester) async {
@@ -118,7 +85,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const MaterialApp(home: CaveScreen(beasties: true)));
     await tester.pump(const Duration(milliseconds: 200));
-    await tester.tap(find.byKey(const ValueKey('drift-start')));
+    await tester.tap(find.byKey(const ValueKey('level-box')));
     await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.byKey(const ValueKey('beastie-fire')));
     await tester.pump(const Duration(milliseconds: 400));
