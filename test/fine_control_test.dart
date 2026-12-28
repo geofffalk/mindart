@@ -1,6 +1,9 @@
 // Fine control: things move when the air moves, as fast as it moves, and stop
 // when it stops.
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glasses_kit/glasses_kit.dart' show FineBreath;
 import 'package:mindart_flutter/breathe/boxes.dart';
 import 'package:mindart_flutter/breathe/canvas_art.dart';
 import 'package:mindart_flutter/breathe/tidemarks.dart';
@@ -168,5 +171,38 @@ void main() {
     final wide = t.water!.radius;
     blow(f, 0, 3, way: 1, each: go);
     expect(t.water!.radius - wide, lessThan(0.01));
+  });
+
+  test('real breathing (five minutes, raw from the glasses): every breath carries the ship right up and down', () {
+    final e = FineBreath(), f = FineFollower(), g = StarDrift();
+    final tops = <double>[], lows = <double>[];
+    double? last;
+    var top = 0.0, low = 1.0, way = true, time = 0.0;
+    for (final l in File('test/fixtures/raw_breath.txt').readAsLinesSync().take(4500)) {
+      final p = l.split(',');
+      final t = int.parse(p[0]) / 1000;
+      e.add(t, int.parse(p[1]) / 100);
+      f.air(AirNow(e.flow, e.way, clear: e.clear, usualIn: e.usualIn, usualOut: e.usualOut));
+      final dt = last == null ? 0.04 : t - last;
+      last = t;
+      for (var k = 0; k < (dt * 60).round(); k++) {
+        f.tick(frame);
+        time += frame;
+        if (f.climb != null) g.steer(frame, f.breathingIn, 0.3, 0.3, f.climb);
+        if (f.breathingIn != way && time > 15) {
+          way ? tops.add(top) : lows.add(low);
+          top = 0;
+          low = 1;
+        }
+        way = f.breathingIn;
+        if (g.height > top) top = g.height;
+        if (g.height < low) low = g.height;
+      }
+    }
+    expect(tops.length, greaterThan(25));
+    tops.sort();
+    lows.sort();
+    expect(tops[tops.length ~/ 2], greaterThan(0.9));
+    expect(lows[lows.length ~/ 2], lessThan(0.1));
   });
 }
