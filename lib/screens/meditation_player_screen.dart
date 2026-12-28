@@ -1476,7 +1476,9 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
           ),
         ),
         if (_glassSettled)
-          Positioned(left: 0, right: 0, bottom: 8, child: IgnorePointer(child: Center(child: TurnHint(key: _turnHintKey)))),
+          Positioned(left: 0, right: 0, bottom: 8, child: IgnorePointer(
+                  // (below the feet)
+                  child: Transform.translate(offset: const Offset(0, 42), child: Center(child: TurnHint(key: _turnHintKey))))),
         if (_sideDrawings() case final side?) Positioned.fill(child: side),
         if (_stepLook.bubble != null &&
             _balloonDrawing != null &&

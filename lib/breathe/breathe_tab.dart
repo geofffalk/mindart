@@ -17,6 +17,7 @@ import 'fine_control_screen.dart';
 import 'flame_screen.dart';
 import 'heart_exercises.dart';
 import 'heart_screen.dart';
+import 'rose_screen.dart';
 import 'tidemarks_screen.dart';
 
 /// The Breathe tab: there while the glasses are. Everything led by the
@@ -91,6 +92,11 @@ class BreatheTab extends StatelessWidget {
                 title: 'Breath Boxes',
                 words: 'Box breathing, drawn: a lattice or a tunnel, one breath at a time',
                 onTap: () => openBreathing(context, holds: true, page: const BoxesScreen()))),
+            gap(WideCard(
+                icon: Icons.filter_vintage_outlined,
+                title: 'Rose Window',
+                words: 'Light a stained glass window, pane by pane. The better you follow the pattern, the brighter the glass',
+                onTap: () => openBreathing(context, holds: true, page: const RoseScreen()))),
             for (final m in art)
               gap(WideCard(icon: meditationIcon(m.icon), title: m.title, words: m.description, onTap: () => meditate(m))),
             heading('Breath games', 'Steered by breathing, with your best scores'),
