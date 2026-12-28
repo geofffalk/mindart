@@ -8,8 +8,8 @@ import 'package:flutter/rendering.dart';
 /// how long the breath out, and when each turned (never how hard).
 ///
 ///  * the breath in grows the mark; its length is the mark's size
-///  * the breath out colours it; its length is the colour, from warm coral
-///    for a short one through gold, green and blue to deep violet for a long
+///  * the breath out colours it; its length is the colour, from pale gold
+///    for a short one through green and blue to deep violet for a long
 ///  * even breaths one after another add a fine gold line
 class BreathMark {
   final double inFor, outFor;
@@ -28,9 +28,11 @@ class BreathMark {
 
 /// The colour of a breath out [seconds] long.
 Color breathColour(double seconds, {required bool paper}) {
-  const at = [1.5, 2.5, 3.5, 4.5, 6.0, 8.0];
-  const dark = [Color(0xFFFF7A6B), Color(0xFFFFB45A), Color(0xFFF5E27A), Color(0xFF63E0A8), Color(0xFF4FB4FF), Color(0xFF9B7BFF)];
-  const light = [Color(0xFFC4473A), Color(0xFFC77A1E), Color(0xFFA8901F), Color(0xFF2F8A63), Color(0xFF2B6FAE), Color(0xFF5B45A8)];
+  const at = [1.5, 2.2, 2.9, 3.7, 4.8, 7.0];
+  // (no red or orange: a breath out that began red was alarming, user,
+  // 28 Dec 2026)
+  const dark = [Color(0xFFF7DE9A), Color(0xFFD3E48E), Color(0xFF8FE0A0), Color(0xFF5ED6C4), Color(0xFF4FB4FF), Color(0xFF9B7BFF)];
+  const light = [Color(0xFFA98A2C), Color(0xFF7F9433), Color(0xFF47915A), Color(0xFF26858A), Color(0xFF2B6FAE), Color(0xFF5B45A8)];
   final c = paper ? light : dark;
   if (seconds <= at.first) return c.first;
   for (var i = 1; i < at.length; i++) {
@@ -123,8 +125,10 @@ class BreathCanvas {
   double? _in; // the breath in just finished (null: none yet)
   double _long = 0;
 
-  /// Seconds the breath out under way has really gone on.
-  double get long => _long;
+  /// The breath under way, for its colour: it begins in the colour of the one
+  /// before, and only deepens from there as it goes on longer. No flash of
+  /// another colour as the breath turns.
+  double get long => marks.isEmpty ? math.max(_long, 3) : math.max(_long, marks.last.long);
 
   bool get breathing => _was != null;
 
@@ -161,7 +165,7 @@ class BreathCanvas {
         marks.add(BreathMark(_in!, _t,
             // (within what the glasses can tell apart, and a little)
             even: last != null && (last.inFor - _in!).abs() < 0.6 && (last.outFor - _t).abs() < 0.6,
-            long: pace == null ? null : _long));
+            long: pace == null ? _t : _long));
         finished = true;
       }
     }
@@ -202,7 +206,7 @@ class CanvasPainter extends CustomPainter {
     final all = [
       for (final m in c.marks) (m, 1.0),
       // the breath under way: grown by the breath in, coloured by the out
-      if (live != null) (BreathMark(live.$1, math.max(live.$2, 0.01), long: live.$2 <= 0 ? null : math.max(c.long, 0.01)), live.$2 <= 0 ? 0.0 : (live.$2 / 2.5).clamp(0.0, 1.0)),
+      if (live != null) (BreathMark(live.$1, math.max(live.$2, 0.01), long: c.long), live.$2 <= 0 ? 0.0 : (live.$2 / 2.5).clamp(0.0, 1.0)),
     ];
     switch (c.style) {
       case CanvasStyle.bloom:
@@ -255,7 +259,7 @@ class CanvasPainter extends CustomPainter {
                 ..shader = ui.Gradient.linear(Offset(0, -from), Offset(0, -from - long),
                     [colour.withValues(alpha: 0.05 * k), colour.withValues(alpha: 0.3 * k)]));
         }
-        canvas.drawPath(petal, _stroke((k > 0 ? colour : _line).withValues(alpha: 0.75), 0.0022));
+        canvas.drawPath(petal, _stroke(colour.withValues(alpha: 0.8), 0.0022));
         if (m.even) canvas.drawLine(Offset(0, -from - long * 0.2), Offset(0, -from - long * 0.8), _stroke(_gold.withValues(alpha: 0.9), 0.0018));
         canvas.restore();
       }
@@ -366,7 +370,7 @@ class CanvasPainter extends CustomPainter {
       final n = 1 + (m.outFor * 0.9).round().clamp(0, 8);
       for (var r = 0; r < n; r++) {
         canvas.drawCircle(at, wide * (1 - r / (n + 0.5)),
-            _stroke((k > 0 ? colour : _line).withValues(alpha: 0.75 - 0.05 * r), r == 0 ? 0.0032 : 0.0018));
+            _stroke(colour.withValues(alpha: 0.75 - 0.05 * r), r == 0 ? 0.0032 : 0.0018));
       }
       if (m.even) canvas.drawCircle(at, wide * 1.04, _stroke(_gold.withValues(alpha: 0.85), 0.0015));
     }
@@ -437,7 +441,8 @@ class CanvasPainter extends CustomPainter {
         final r = math.max(b.width, b.height) * (0.55 + 0.35 * m.size);
         canvas.save();
         canvas.clipPath(pane);
-        final fill = k <= 0 ? _line.withValues(alpha: 0.12 + 0.2 * m.size) : colour;
+        // (the pane fills in its own colour, faint on the way in, deeper out)
+        final faint = 0.12 + 0.2 * m.size, fill = colour.withValues(alpha: faint + (1 - faint) * k);
         canvas.drawRect(
             b,
             Paint()

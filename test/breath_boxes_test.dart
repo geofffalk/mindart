@@ -271,6 +271,41 @@ void main() {
     expect({for (final s in t.stains) s.colour}.length, greaterThan(3));
   });
 
+  test('Tidemarks: one breath, one colour; it spreads on the way in and draws back on the way out', () {
+    final t = Tidemarks();
+    void go(bool way, double s, [void Function()? each]) {
+      for (var i = 0; i < s * 60; i++) {
+        t.tick(1 / 60, way);
+        each?.call();
+      }
+    }
+
+    go(false, 1);
+    go(true, 3);
+    go(false, 6);
+    var last = 0.0;
+    go(true, 3, () {
+      expect(t.stains.last.shown, greaterThanOrEqualTo(last - 1e-9));
+      last = t.stains.last.shown;
+    });
+    final colour = t.stains.last.colour, wide = last;
+    go(false, 5, () {
+      expect(t.stains.last.colour, colour);
+      expect(t.stains.last.shown, lessThanOrEqualTo(last + 1e-9));
+      last = t.stains.last.shown;
+    });
+    expect(last, lessThan(wide * 0.75));
+  });
+
+  test('no red or orange anywhere in the breath colours', () {
+    for (final paper in [true, false]) {
+      for (var s = 0.0; s < 12; s += 0.1) {
+        final h = HSVColor.fromColor(breathColour(s, paper: paper)).hue;
+        expect(h, inInclusiveRange(40, 290), reason: '$s s');
+      }
+    }
+  });
+
   test('Breathing by Heart counts four in and six out; Feeling the Beat allows for a missed beat', () {
     final h = ByHeart();
     final said = <String>[];

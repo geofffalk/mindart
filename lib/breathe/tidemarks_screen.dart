@@ -108,7 +108,7 @@ class _TidemarksScreenState extends State<TidemarksScreen> with SingleTickerProv
                   : !sensed
                       ? 'Waiting for your breath'
                       : _t.breaths < 3
-                          ? (breath.breathingIn ? 'In: water spreads on the paper' : 'Out: colour runs into it')
+                          ? (breath.breathingIn ? 'In: the colour spreads' : 'Out: it draws back in')
                           : '${_t.breaths} breaths',
               textAlign: TextAlign.center,
               style: TextStyle(color: ink, fontSize: 16),

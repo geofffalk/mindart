@@ -9,21 +9,28 @@ import 'canvas_art.dart' show breathColour;
 class Stain {
   final Offset at;
   double radius; // where the water has spread to (the breath in)
-  double spread = 0; // how much of that the pigment fills (the breath out)
+  double drawn = 0; // how far it has drawn back in (the breath out)
+  double pigment = 0; // its colour coming up, as it spreads
   double outFor = 0;
+
+  /// Its colour for good, from start to end: by the length of the breath out
+  /// before it.
+  final double long;
   double dry = 0;
   /// Being painted into the sheet for good: 0 not yet .. 1 done.
   double baked = 0;
-  Stain(this.at, this.radius);
+  Stain(this.at, this.radius, {this.long = 3});
 
-  Color get colour => breathColour(math.max(1.5, outFor), paper: true);
-  double get shown => radius * (0.35 + 0.65 * spread);
+  Color get colour => breathColour(long, paper: true);
+  double get shown => radius * (1 - 0.42 * drawn);
 }
 
 /// Tidemarks: painting wet in wet with the breath. The breath in spreads a
-/// drop of clear water, wider the longer it is; the breath out lets pigment
-/// into it, its colour changing with every moment of its length; and when
-/// the breath turns it begins to dry, to a line where it reached. Each drop
+/// drop of colour, wider the longer it is; the breath out draws the same
+/// colour back in, deeper; and when the breath turns it begins to dry, to a
+/// line where it came to rest. One breath, one colour (user, 28 Dec 2026: a
+/// new colour bursting out on the breath out was disconcerting); it is the
+/// next breath that takes its colour from how long this one was. Each drop
 /// falls beside the last, turned aside by how long the last breath out was,
 /// so the wearer steers the painting as they breathe.
 class Tidemarks {
@@ -78,7 +85,7 @@ class Tidemarks {
   bool tick(double dt, bool? breathingIn, {double? pace}) {
     time += dt;
     for (final s in stains) {
-      if (s != (_was == false ? stains.last : null)) s.dry = math.min(1, s.dry + dt / 14);
+      if (_was == null || s != stains.last) s.dry = math.min(1, s.dry + dt / 14);
     }
     if (breathingIn == null || full) {
       clear = math.max(0, clear - dt);
@@ -89,27 +96,35 @@ class Tidemarks {
       if (breathingIn) {
         finished = _was == false && _out > 0.4;
         if (finished) breaths++;
+        if (full) {
+          _was = breathingIn;
+          water = null;
+          return finished;
+        }
         _in = 0;
-        water = Stain(_next(), reach(0));
+        water = Stain(_next(), reach(0), long: stains.isEmpty ? 3 : math.max(1.5, stains.last.outFor));
+        stains.add(water!);
         clear = 0;
       } else if (water != null) {
         _out = _outFor = 0;
-        stains.add(water!);
       }
       _was = breathingIn;
     }
     final w = water;
     if (breathingIn) {
       _in += dt * (pace ?? 1);
-      clear = math.min(1, clear + dt / 0.5);
-      if (w != null) w.radius = reach(_in);
+      if (w != null) {
+        w.radius = reach(_in);
+        w.pigment = 0.8 * (1 - math.exp(-_in / 0.9));
+      }
     } else {
       _out += dt * (pace ?? 1);
       if ((pace ?? 1) > 0.08) _outFor += dt; // (its colour: how long the air really went out)
       clear = math.max(0, clear - dt / 0.9);
       if (w != null && stains.isNotEmpty && identical(stains.last, w)) {
         w.outFor = _outFor;
-        w.spread = 1 - math.exp(-_out / 1.5);
+        w.drawn = 1 - math.exp(-_out / 2.2);
+        w.pigment = math.max(w.pigment, 0.8) + (1 - math.max(w.pigment, 0.8)) * w.drawn;
       }
     }
     return finished;
@@ -180,7 +195,7 @@ class TidemarksPainter extends CustomPainter {
       f(c.g);
       f(c.b);
       // (going into the sheet, it fades from the wet as the sheet takes it)
-      f(d == null ? 0 : math.min(1, d.outFor / 0.9) * (whole ? 1 : 1 - d.baked));
+      f(d == null ? 0 : d.pigment * (whole ? 1 : 1 - d.baked));
     }
     f((water?.at.dx ?? 0) * s);
     f((water?.at.dy ?? 0) * s);

@@ -42,7 +42,7 @@ class _FlameScreenState extends State<FlameScreen> with SingleTickerProviderStat
       _breaths++;
       HapticFeedback.selectionClick();
     } else if (_c.now case (final i, final o)) {
-      _flame.live(i, o, long: breath.fine ? math.max(1.2, _c.long) : null);
+      _flame.live(i, o, long: _c.long);
     }
     // it turns one way on the breath in and back on the breath out, at once
     // (with fine control, as fast as the air, and still when it is)
@@ -103,7 +103,7 @@ class _FlameScreenState extends State<FlameScreen> with SingleTickerProviderStat
           padding: const EdgeInsets.all(10),
           child: CustomPaint(
             size: Size.infinite,
-            painter: _FlamePainter(_image, _turn, _swell, now, paper: Look.paper),
+            painter: _FlamePainter(_image, _turn, _swell, now, _c.long, paper: Look.paper),
           ),
         ),
         controls: [
@@ -149,8 +149,10 @@ class _FlamePainter extends CustomPainter {
   final ui.Image? image;
   final double turn, swell;
   final (double, double)? now;
+  /// The breath under way's colour, by length.
+  final double long;
   final bool paper;
-  _FlamePainter(this.image, this.turn, this.swell, this.now, {required this.paper});
+  _FlamePainter(this.image, this.turn, this.swell, this.now, this.long, {required this.paper});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -175,20 +177,19 @@ class _FlamePainter extends CustomPainter {
       }
       canvas.restore();
     }
-    // the breath under way, as an arc round it: in one way, then out over it
-    // in the colour it is making
-    final b = now;
-    if (b == null) return;
-    final ring = Rect.fromCircle(center: c, radius: s * 0.49);
-    Paint line(Color colour, double w) => Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = w
-      ..strokeCap = StrokeCap.round
-      ..color = colour;
-    final ink = paper ? const Color(0xFF243B58) : Colors.white;
-    double sweep(double secs) => 2 * math.pi * (secs / 10).clamp(0.0, 1.0);
-    canvas.drawArc(ring, -math.pi / 2, sweep(b.$1), false, line(ink.withValues(alpha: 0.45), 2.5));
-    if (b.$2 > 0) canvas.drawArc(ring, -math.pi / 2, -sweep(b.$2), false, line(breathColour(b.$2, paper: paper), 4));
+    // the breath under way, as an arc round it: out along it as the breath
+    // comes in, and back the same way as it goes, in one colour
+    if (now == null) return;
+    canvas.drawArc(
+        Rect.fromCircle(center: c, radius: s * 0.49),
+        -math.pi / 2,
+        2 * math.pi * 0.9 * swell,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3.5
+          ..strokeCap = StrokeCap.round
+          ..color = breathColour(long, paper: paper).withValues(alpha: 0.85));
   }
 
   @override

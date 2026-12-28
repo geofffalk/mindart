@@ -70,7 +70,7 @@ class _FineControlScreenState extends State<FineControlScreen> with SingleTicker
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
           child: CustomPaint(
               size: Size.infinite,
-              painter: _AirPainter(_line, _time, breath.fullness, ink: ink, inward: AppTheme.primary, outward: AppTheme.accent)),
+              painter: _AirPainter(_line, _time, breath.fullness, ink: ink, inward: AppTheme.primary, outward: Color.lerp(AppTheme.primary, const Color(0xFF6C7BE8), 0.75)!)),
         ),
         controls: [
           Padding(

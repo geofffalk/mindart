@@ -252,7 +252,7 @@ class BoxesPainter extends CustomPainter {
           ..color = ink.withValues(alpha: 0.28));
     final pen = d.pen;
     if (pen == null) return;
-    final light = paper ? const Color(0xFFB3233B) : const Color(0xFFFFF0C8);
+    final light = paper ? const Color(0xFF2B6FAE) : const Color(0xFFFFF0C8);
     canvas.drawPath(
         _path(pen.$1, c, w),
         Paint()
