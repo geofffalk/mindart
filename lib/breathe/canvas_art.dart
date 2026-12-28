@@ -142,6 +142,10 @@ class BreathCanvas {
     return before + (_long - before) * ease;
   }
 
+  /// The red end is only ever a blush: every breath out passes through it as it
+  /// begins, and a strong one there looked like blood.
+  static double blush(double long) => 0.3 + 0.7 * ((long - 1.5) / 1.3).clamp(0.0, 1.0);
+
   /// How far the breath under way has coloured its mark, 0 to 1.
   double get filled => _was == false && _in != null ? 1 - math.exp(-_long / 1.4) : 0;
 
@@ -470,7 +474,7 @@ class CanvasPainter extends CustomPainter {
           canvas.clipPath(Path()..addOval(Rect.fromCircle(center: b.center, radius: grown + b.longestSide * k)));
         }
         // (the pane fills in its own colour, faint on the way in, deeper out)
-        final faint = 0.12 + 0.2 * m.size, fill = colour.withValues(alpha: faint + (1 - faint) * k);
+        final faint = 0.12 + 0.2 * m.size, fill = colour.withValues(alpha: (faint + (1 - faint) * k) * BreathCanvas.blush(m.long));
         canvas.drawRect(
             b,
             Paint()

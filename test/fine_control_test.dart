@@ -357,6 +357,7 @@ void main() {
         last = now;
         if (t > 1.2) seen.add(now.$1);
       });
+      expect(BreathCanvas.blush(1.4), lessThan(0.35), reason: 'the red is faint');
       expect(last.$1, closeTo(out, 0.1), reason: 'its own length, whatever the one before was');
       expect(seen.last - seen.first, greaterThan((out - 1.3) * 0.8), reason: 'on through the colours');
       final end = last;
