@@ -1,0 +1,327 @@
+{
+  "title": "Lantern Walk",
+  "id": 43,
+  "description": "Lantern Walk",
+  "author": "Mind Art (draft for review)",
+  "touchRegionElement": "body_outer",
+  "coordinateBounds": [
+    580,
+    756
+  ],
+  "pathOnlyInventory": [],
+  "fillBitmapInventory": [
+    "body_full",
+    "feet",
+    "base",
+    "sacral",
+    "solarplexus",
+    "heart",
+    "throat",
+    "head",
+    "crown"
+  ],
+  "fillBitmapColors": [
+    "brown",
+    "red",
+    "orange",
+    "yellow",
+    "green",
+    "aqua",
+    "blue",
+    "purple"
+  ],
+  "strokeBitmapInventory": [
+    "body_outer"
+  ],
+  "strokeBitmapColors": [
+    "white",
+    "white"
+  ],
+  "look": {
+    "figure": "horizon",
+    "glasses": true
+  },
+  "story": {
+    "intro": [
+      "A small lantern, a path I half remember."
+    ],
+    "drawings": {
+      "1": [
+        "Where the path led.",
+        "A place that is glad of me."
+      ]
+    },
+    "outro": [
+      "Another night it may lead somewhere else."
+    ]
+  },
+  "segments": [
+    {
+      "title": "",
+      "description": "You will not need the screen for this one. When you are ready, put your phone down beside you and listen.",
+      "id": 1,
+      "segmentName": "breathing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 1,
+        "endStrokeBitmapIds": []
+      },
+      "audioLocation": "innerlands/m43_01",
+      "duration": 18
+    },
+    {
+      "title": "",
+      "description": "If at any point this feels like too much, look up, feel your feet on the ground and look around the room.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m43_02",
+      "duration": 12
+    },
+    {
+      "title": "",
+      "description": "Lights are moving at the edge of your sight. Let your breath go along with them, slowly in, and slowly out.",
+      "id": 1,
+      "segmentName": "scanning",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 1,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m43_03",
+      "duration": 40,
+      "look": {
+        "glassesLights": "guide"
+      }
+    },
+    {
+      "title": "",
+      "description": "Imagine it is night, and warm. You are carrying a small lantern along a path you half remember.",
+      "id": 1,
+      "segmentName": "scanning",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 1,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m43_04",
+      "duration": 45,
+      "look": {
+        "glassesLights": "guide"
+      }
+    },
+    {
+      "title": "",
+      "description": "What is under your feet? Grass, sand, stone? What can you hear a long way off?",
+      "id": 1,
+      "segmentName": "scanning",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 1,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m43_05",
+      "duration": 45,
+      "look": {
+        "glassesLights": "guide"
+      }
+    },
+    {
+      "title": "",
+      "description": "The lantern glows as you breathe in, and dims as you breathe out. There is only the next step to see.",
+      "id": 1,
+      "segmentName": "scanning",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 1,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m43_06",
+      "duration": 50,
+      "look": {
+        "glassesLights": "guide"
+      }
+    },
+    {
+      "title": "",
+      "description": "The path is opening out. You have come to a place that is glad of you. Look around it.",
+      "id": 1,
+      "segmentName": "scanning",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 1,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m43_07",
+      "duration": 45,
+      "look": {
+        "glassesLights": "guide"
+      }
+    },
+    {
+      "title": "",
+      "description": "Set your lantern down here. Notice what its light falls on.",
+      "id": 2,
+      "segmentName": "opening",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 5,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m43_08",
+      "duration": 30,
+      "look": {
+        "glassesLights": "guide"
+      }
+    },
+    {
+      "title": "",
+      "description": "Now pick up your phone again, gently, and draw the place you came to.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m43_09",
+      "duration": 15
+    },
+    {
+      "title": "",
+      "description": "Press the paintbrush button when you're ready.",
+      "id": 8,
+      "segmentName": "recording",
+      "drawingIndex": 1,
+      "drawingName": "Where the path led",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m43_10",
+      "duration": 120
+    },
+    {
+      "title": "",
+      "description": "This is where the path led tonight. Another night it may lead somewhere else.",
+      "id": 17,
+      "segmentName": "reviewing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m43_11",
+      "duration": 35
+    }
+  ]
+}

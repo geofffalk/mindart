@@ -1,0 +1,127 @@
+Ridge Line
+> 1 breathing
+  words: Let your breath come and go. There is nothing to follow here, and nothing to get right. | Step 1 of 9
+  shows: MistOrb,BreathingSphere,SpaceBackdrop,StepProgressBar,FadeTransition,_BreathingCircle
+  icons: prev,pause,next,close
+> 2 focusing
+  words: If at any point this feels like too much, open your eyes, feel your feet on the ground and look around the room. | Step 2 of 9
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+> 3 scanning
+  words: A gentle rhythm, until your breath is sensed | Watch. Each breath in raises a hill, and each breath out runs down its far side. | Step 3 of 9
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+> 4 scanning
+  words: A gentle rhythm, until your breath is sensed | A nearer range now. A long breath makes a wide hill, and a short one makes a small one. All of them belong. | Step 4 of 9
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+> 5 scanning
+  words: A gentle rhythm, until your breath is sensed | And the nearest hills of all. Breathe as you are. | Step 5 of 9
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+> 6 opening
+  words: This is the land your breath has made. Nobody has ever seen it before. Look around it. | Step 6 of 9
+  shows: SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+> 7 focusing
+  words: What is the weather here? Is there a path, a light in a window? Who might live here? Paint whatever comes. | Step 7 of 9
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+> 8 recording
+  words: Press the paintbrush button when you're ready. | Step 8 of 9
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,brush,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+  (drew) now 9
+  words: Here is your land. Is there somewhere in it you would like to rest for a while? | Step 9 of 9
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh 0 release false}
+> 9 reviewing
+  words: Here is your land. Is there somewhere in it you would like to rest for a while? | Step 9 of 9
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh 0 release false}
+< 8 recording
+  words: Press the paintbrush button when you're ready. | Step 8 of 9
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,brush,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+< 7 focusing
+  words: What is the weather here? Is there a path, a light in a window? Who might live here? Paint whatever comes. | Step 7 of 9
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+< 6 opening
+  words: This is the land your breath has made. Nobody has ever seen it before. Look around it. | Step 6 of 9
+  shows: SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+< 5 scanning
+  words: A gentle rhythm, until your breath is sensed | And the nearest hills of all. Breathe as you are. | Step 5 of 9
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+< 4 scanning
+  words: A gentle rhythm, until your breath is sensed | A nearer range now. A long breath makes a wide hill, and a short one makes a small one. All of them belong. | Step 4 of 9
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+< 3 scanning
+  words: A gentle rhythm, until your breath is sensed | Watch. Each breath in raises a hill, and each breath out runs down its far side. | Step 3 of 9
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+< 2 focusing
+  words: If at any point this feels like too much, open your eyes, feel your feet on the ground and look around the room. | Step 2 of 9
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+< 1 breathing
+  words: Let your breath come and go. There is nothing to follow here, and nothing to get right. | Step 1 of 9
+  shows: MistOrb,BreathingSphere,SpaceBackdrop,StepProgressBar,FadeTransition,_BreathingCircle
+  icons: prev,pause,next,close
+>> 2 focusing
+  words: If at any point this feels like too much, open your eyes, feel your feet on the ground and look around the room. | Step 2 of 9
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+>> 3 scanning
+  words: A gentle rhythm, until your breath is sensed | Watch. Each breath in raises a hill, and each breath out runs down its far side. | Step 3 of 9
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+>> 4 scanning
+  words: A gentle rhythm, until your breath is sensed | A nearer range now. A long breath makes a wide hill, and a short one makes a small one. All of them belong. | Step 4 of 9
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+>> 5 scanning
+  words: A gentle rhythm, until your breath is sensed | And the nearest hills of all. Breathe as you are. | Step 5 of 9
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+>> 6 opening
+  words: This is the land your breath has made. Nobody has ever seen it before. Look around it. | Step 6 of 9
+  shows: SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+>> 7 focusing
+  words: What is the weather here? Is there a path, a light in a window? Who might live here? Paint whatever comes. | Step 7 of 9
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+>> 8 recording
+  words: Press the paintbrush button when you're ready. | Step 8 of 9
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,brush,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+>> 9 reviewing
+  words: Here is your land. Is there somewhere in it you would like to rest for a while? | Step 9 of 9
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh 0 release false}
+end: 

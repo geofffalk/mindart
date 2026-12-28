@@ -11,6 +11,8 @@ import '../widgets/sign_in_sheet.dart';
 import 'glass_preview_screen.dart';
 import 'paper_preview_screen.dart';
 import '../models/visual_theme.dart';
+import '../glasses/glasses.dart';
+import '../widgets/glasses_card.dart';
 import '../main.dart' show applyStyle, markStyleChanged;
 
 /// Screen for managing user preferences and app settings
@@ -420,6 +422,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
               ),
+
+              // the BreathSense glasses: on or off, live readings and checks
+              if (Glasses.instance != null) ...[
+                const SizedBox(height: 20),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  child: Text(
+                    'BreathSense glasses',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: AppTheme.getPrimaryColor(_selectedTheme),
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 24),
+                  decoration: BoxDecoration(
+                    color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white.withValues(alpha: 0.05) : AppTheme.surface,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: _selectedTheme == AppVisualTheme.blueNeon ? Colors.white12 : Colors.black12),
+                  ),
+                  child: const Material(type: MaterialType.transparency, child: GlassesSettings()),
+                ),
+              ],
 
               // AI enhance: credits, and whether drawings may be sent
               if (AiEnhanceService.instance != null) ...[

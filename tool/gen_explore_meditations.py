@@ -957,6 +957,208 @@ MEDITATIONS[34] = ('Full Body Scan', FULL_BODY_SCAN)
 MEDITATIONS[35] = ('Transform Feelings', TRANSFORM_FEELINGS)
 
 
+# ---- With the glasses (user, 28 Dec 2026): meditations led by BreathSense,
+# the wearer's own breath and heartbeat (lib/glasses/). Their section shows
+# only while the glasses are here. Rules: no scores and nothing to get right;
+# every step ends by its time whatever the body does; the glasses' own
+# signals keep quiet; breath LENGTH only (its volume isn't measured); a
+# stirred-up time is never called stress (it may have been a run, or joy).
+GLASSES_IDS = range(36, 46)
+STILL_WARM = ['#FFB45A', '#FF7FA8']
+INTO = {'enter': 'nostrils', 'lungs': True, 'then': 'body', 'in': '#BFE6FF', 'out': 'none'}
+# (b): on from the lungs to the place itself, and the old colour out again
+TO_PLACE = {'enter': 'nostrils', 'lungs': True, 'then': 'place', 'in': 'chosen', 'out': 'place'}
+AMBER = ['#FFB45A', '#FFD9A0', '#FFF3DC']
+SOFT = ['#8FB8FF', '#CFE2FF', '#FFFFFF']
+
+
+def L(**look):
+    return {'look': look}
+
+
+def breathed(a, b):
+    return L(descend=[a, b])
+
+
+def amber(size, to=None, seconds=6):
+    o = {'at': [0.5, 0.6], 'size': size, 'seconds': seconds, 'colours': AMBER}
+    if to:
+        o['to'] = to
+    return L(lights=[o])
+
+
+BREATH_PRACTICE = [
+    ('breathing', 'Sit or lie easily, and let your breath come and go by itself.', 14),
+    ('appearing', 'Picture your body here. There is nothing to change, and nothing to keep up with.', 14),
+    SAFE,
+    ('focusing', 'Breathe in through your nose. The mist you see is your own breath, coming in as you do.', 30, L(breath=INTO)),
+    ('focusing', 'Follow it down your throat and out into both lungs. Watch them fill.', 35, L(breath=INTO)),
+    ('focusing', 'From there it spreads through your whole body: your arms, your belly, your legs, your feet.', 35, L(breath=INTO)),
+    ('focusing', 'And as you breathe out, everything softens and settles.', 35, L(breath=INTO)),
+    ('focusing', 'If your mind wanders, that is what minds do. Find the mist again on your next breath in.', 45, L(breath=INTO)),
+    ('focusing', 'Keep going at whatever pace is yours.', 60, L(breath=INTO)),
+    ('opening', 'Now rest your attention on your body as a whole, breathing.', 25, L(breath=INTO)),
+    ('opening', 'When you are ready, feel what is beneath you, and look around the room.', 16),
+]
+
+BREATH_CALMING = [
+    ('breathing', 'Settle where you are, and let your breath do as it likes for a moment.', 14),
+    ('appearing', 'Picture your body, with everything that is busy in you gathered up high, like bright mist around your head.', 18),
+    SAFE,
+    ('focusing', 'You are going to breathe it down. As you breathe out, feel it sink a little.', 22, breathed(0.95, 0.9)),
+    ('focusing', 'Let each breath out press it gently lower: down your face, past your jaw.', 35, breathed(0.9, 0.79)),
+    ('focusing', 'Into your shoulders and your arms, and down into your chest. Let them drop.', 40, breathed(0.79, 0.64)),
+    ('focusing', 'Into your belly. It grows slower and cooler as it goes.', 40, breathed(0.64, 0.5)),
+    ('focusing', 'Down through your hips and along your thighs. There is no hurry.', 40, breathed(0.5, 0.3)),
+    ('focusing', 'Past your knees, down your shins, all the way to your feet.', 40, breathed(0.3, 0.08)),
+    ('focusing', 'And now out through the soles of your feet, into the earth.', 45, breathed(0.08, -0.24)),
+    ('focusing', 'Let the ground take it. It has plenty of room.', 25, breathed(-0.24, -0.24)),
+    ('opening', 'Notice your feet, and the weight of you. Notice your head. Whatever you find is fine.', 25, breathed(-0.24, -0.24)),
+]
+
+BREATHE_INTO = [
+    ('breathing', 'Settle where you are, and let your breath find its own pace.', 14),
+    ('appearing', 'Picture your body resting here, just as it is today.', 14),
+    SAFE,
+    ('scanning', 'Is there somewhere that is asking for some care? A tight place, a sore one, or a worry that sits somewhere.', 25),
+    ('locating', LOCATE, 40),
+    ('focusing', 'Notice it as it is: its size, its edges, how heavy or light it is.', 20),
+    ('focusing', 'Draw it, just as it is.', 10),
+    (*BEGIN, 1, 'Before'),
+    ('breathing', 'Now a colour that would be kind to it. Press and hold the light until it turns that colour, then let go.', 40,
+     L(guide='centre', choose='colour')),
+    ('focusing', 'Breathe in through your nose. The colour comes in with your breath, and fills your lungs.', 35, L(breath=TO_PLACE)),
+    ('focusing', 'See it flow on from your lungs to the place you chose, and gather there.', 40, L(breath=TO_PLACE)),
+    ('focusing', 'As you breathe out, a little of the old colour rises and leaves with your breath.', 40, L(breath=TO_PLACE)),
+    ('focusing', 'Breath by breath, in goes the new, and out goes the old.', 50, L(breath=TO_PLACE)),
+    ('focusing', 'You are not forcing it. You are keeping it company, one breath at a time.', 50, L(breath=TO_PLACE)),
+    ('opening', 'Rest now. What is this place like, with the new colour in it? It may have changed, or not. Both are fine.', 25),
+    ('focusing', 'Draw it as it is now.', 10),
+    (*READY, 2, 'After'),
+    ('reviewing', 'Here are the two, side by side. What do you notice?', 45),
+]
+
+HILLS = {'paint': {'scene': 'ridge'}}
+RIDGE_LINE = [
+    ('breathing', 'Let your breath come and go. There is nothing to follow here, and nothing to get right.', 14),
+    SAFE,
+    ('scanning', 'Watch. Each breath in raises a hill, and each breath out runs down its far side.', 50, L(signal={'kind': 'ridge', 'layer': 0})),
+    ('scanning', 'A nearer range now. A long breath makes a wide hill, and a short one makes a small one. All of them belong.', 55,
+     L(signal={'kind': 'ridge', 'layer': 1})),
+    ('scanning', 'And the nearest hills of all. Breathe as you are.', 55, L(signal={'kind': 'ridge', 'layer': 2})),
+    ('opening', 'This is the land your breath has made. Nobody has ever seen it before. Look around it.', 25, L(signal='ridge')),
+    ('focusing', 'What is the weather here? Is there a path, a light in a window? Who might live here? Paint whatever comes.', 18, L(signal='ridge')),
+    (*READY, 1, 'The land my breath made', HILLS),
+    ('reviewing', 'Here is your land. Is there somewhere in it you would like to rest for a while?', 40),
+]
+
+BEATS = {'orb': {'pulse': 'heart'}, 'toFeet': 'Move to my feet'}
+FINDING_PULSE = [
+    ('breathing', 'Let yourself settle, and let your breath be easy.', 14),
+    ('appearing', 'Picture your body resting here.', 12),
+    SAFE,
+    ('scanning', 'Somewhere in you, your heart is beating. Without touching anything, see if you can feel it from the inside.', 30,
+     L(toFeet='Move to my feet')),
+    ('scanning', 'It may be in your chest, your throat, your fingertips, your belly. It may be nowhere yet, and that is fine.', 30,
+     L(toFeet='Move to my feet')),
+    ('locating', 'Press and hold where you feel it most. If you cannot find it, choose the middle of your chest.', 40),
+    ('focusing', 'Now see it. This is your own heart, as it beats. The glasses keep time with it too.', 35, L(**BEATS, glassesLights='heart')),
+    ('focusing', 'Does the beat you see match one you can feel? Let them find each other, or not.', 35, L(**BEATS, glassesLights='heart')),
+    ('focusing', 'The lights go dark now. Listen inside again, with nothing to help you.', 35, L(toFeet='Move to my feet')),
+    ('opening', 'It has been keeping you company all your life. You might like to thank it.', 25, L(**BEATS)),
+    ('focusing', 'Draw what your heartbeat is like: its shape, its colour, its rhythm.', 12),
+    (*READY, 1, 'My heartbeat'),
+    ('reviewing', 'Here is your heartbeat, as you know it today.', 35),
+]
+
+SHORE = {'signal': 'shore'}
+LONG_SHORE = [
+    ('breathing', 'Imagine you have come to a long, quiet shore. Let your breath settle.', 14),
+    SAFE,
+    ('scanning', 'Each time you breathe out, a wave runs up the sand. As you breathe in, it slides back.', 40, L(**SHORE)),
+    ('scanning', 'There is no need to push. Let each breath go, for as long as it wants to go.', 45, L(**SHORE)),
+    ('scanning', 'See the line each wave leaves behind, and how it fades.', 40, L(**SHORE)),
+    ('focusing', 'Is there something you would like to leave on the sand? A word, a shape, something you have carried for long enough.', 25, L(**SHORE)),
+    (*READY, 1, 'Left on the sand'),
+    ('opening', 'Here it lies. Breathe, and let the waves come. They will take it little by little, or you can keep it.', 45, L(**SHORE, onSand=True)),
+    ('opening', 'Stay a while longer with the sound of your own breath.', 30, L(**SHORE, onSand=True)),
+    ('reviewing', 'Whatever the sea took, your drawing is safe in your journal.', 25),
+]
+
+TIDES = {'signal': 'tides'}
+TWO_TIDES = [
+    ('breathing', 'Let your breath settle into an easy rhythm.', 14),
+    SAFE,
+    ('scanning', 'Two lines of light. The blue one is your breath, rising as you breathe in.', 35, L(**TIDES)),
+    ('scanning', 'The rose one is the pace of your heart. It is never quite even, and it is not meant to be.', 35, L(**TIDES)),
+    ('scanning', 'Breathe a little more slowly, only as slowly as is comfortable, and watch them both.', 50, L(**TIDES)),
+    ('scanning', 'Sometimes they rise and fall together. Sometimes each goes its own way. Let them be.', 55, L(**TIDES)),
+    ('opening', 'Two old companions, keeping each other company. Rest with them for a while.', 45, L(**TIDES)),
+    ('focusing', 'If your breath and your heart were two creatures, or two people, how would they be together? Draw them.', 20),
+    (*READY, 1, 'My breath and my heart'),
+    ('reviewing', 'Here they are. What might they say to one another?', 40),
+]
+
+GUIDED = {'glassesLights': 'guide'}
+LANTERN_WALK = [
+    ('breathing', 'You will not need the screen for this one. When you are ready, put your phone down beside you and listen.', 18),
+    ('focusing', 'If at any point this feels like too much, look up, feel your feet on the ground and look around the room.', 12),
+    ('scanning', 'Lights are moving at the edge of your sight. Let your breath go along with them, slowly in, and slowly out.', 40, L(**GUIDED)),
+    ('scanning', 'Imagine it is night, and warm. You are carrying a small lantern along a path you half remember.', 45, L(**GUIDED)),
+    ('scanning', 'What is under your feet? Grass, sand, stone? What can you hear a long way off?', 45, L(**GUIDED)),
+    ('scanning', 'The lantern glows as you breathe in, and dims as you breathe out. There is only the next step to see.', 50, L(**GUIDED)),
+    ('scanning', 'The path is opening out. You have come to a place that is glad of you. Look around it.', 45, L(**GUIDED)),
+    ('opening', 'Set your lantern down here. Notice what its light falls on.', 30, L(**GUIDED)),
+    ('focusing', 'Now pick up your phone again, gently, and draw the place you came to.', 15),
+    (*READY, 1, 'Where the path led'),
+    ('reviewing', 'This is where the path led tonight. Another night it may lead somewhere else.', 35),
+]
+
+DAYS_SKY = [
+    ('breathing', 'The day is nearly behind you. Let your shoulders come down.', 14),
+    SAFE,
+    ('scanning', 'Think back over your day, from waking until now. Let its moments come in any order.', 30),
+    ('scanning', 'If the whole day were one sky, what would it be? Where was it clear? Where was there wind, or cloud, or sudden sun?', 30),
+    ('focusing', 'Draw your day as a sky.', 10),
+    (*READY, 1, 'My day, as I felt it'),
+    ('scanning', 'Your body kept a sky of its own. Here is what the glasses noticed, from the start of the day on the left to now on the right.', 35, L(signal='sky')),
+    ('scanning', 'Mist gathers where your body was stirred up: by a worry, a laugh, a flight of stairs. It is clear where you were quiet.', 35, L(signal='sky')),
+    ('opening', 'Is there a stretch you had forgotten? Neither sky is the right one. They are two ways of remembering.', 35, L(signal='sky')),
+    ('focusing', 'If you like, add to your drawing now: anything your body remembered and you had not.', 15),
+    (*READY, 2, 'My day, remembered again', {'paint': {'startFrom': 1}}),
+    ('reviewing', 'That was today. You can let it go dark now.', 35),
+]
+
+THAT_MOMENT = [
+    ('breathing', 'Let yourself settle. Feel what is holding you up.', 14),
+    SAFE,
+    ('scanning', 'Here are times today when your body was stirred up. Choose one you would like to look at again, or a moment of your own.', 35,
+     L(moments=True)),
+    ('focusing', 'Choose something you feel all right to be with. If it feels like too much today, choose a smaller one.', 20, L(moments=True)),
+    ('scanning', 'A small light on the horizon, for that moment. Where were you? Who was there?', 35, amber([0, 0.1])),
+    ('scanning', 'What did your body notice first? Perhaps your chest, your jaw, your hands, your breath. Perhaps you only see it now.', 35, amber(0.1)),
+    ('scanning', 'It may have been a worry. It may have been running for a bus, or something wonderful. Bodies do not always say which.', 30, amber(0.1)),
+    ('focusing', 'Draw that moment, however it comes.', 10, amber(0.1)),
+    (*READY, 1, 'That moment'),
+    ('opening', 'Now be with the one who was there, as you would with a friend. You need not fix anything.', 35, amber([0.1, 0.13], seconds=20)),
+    ('opening', 'What would have helped, just then? A word, a hand, a breath, a little more time?', 35, amber([0.13, 0.15], to=SOFT, seconds=28)),
+    ('focusing', 'Draw what that moment needed.', 10, L(lights=[{'at': [0.5, 0.6], 'size': 0.15, 'colours': SOFT}])),
+    (*READY, 2, 'What it needed'),
+    ('reviewing', 'The moment, and what it needed. You can offer that to yourself now.', 40),
+]
+
+MEDITATIONS[36] = ('Breath Practice', BREATH_PRACTICE)
+MEDITATIONS[37] = ('Breath Calming', BREATH_CALMING)
+MEDITATIONS[38] = ('Breathe into It', BREATHE_INTO)
+MEDITATIONS[39] = ('Ridge Line', RIDGE_LINE)
+MEDITATIONS[40] = ('Finding the Pulse', FINDING_PULSE)
+MEDITATIONS[41] = ('Long Shore', LONG_SHORE)
+MEDITATIONS[42] = ('Two Tides', TWO_TIDES)
+MEDITATIONS[43] = ('Lantern Walk', LANTERN_WALK)
+MEDITATIONS[44] = ("The Day's Sky", DAYS_SKY)
+MEDITATIONS[45] = ('Back to That Moment', THAT_MOMENT)
+
+
 # Meditations whose look isn't the usual (see main()).
 LOOKS = {
     21: {'figure': 'regions', 'roomBelow': 0.05},
@@ -975,6 +1177,13 @@ LOOKS = {
     # (Body Scan's look: the horizon opens at the first area, the feet)
     34: {'figure': 'regions', 'horizon': {'at': 'feetlegs'}},
     35: {'figure': 'choose'},
+    # with the glasses
+    36: {'figure': 'regions', 'glasses': True},
+    37: {'figure': 'regions', 'glasses': True, 'roomBelow': 0.05, 'mist': ['#FFA04A', '#3D8BFF']},
+    38: {'figure': 'choose', 'glasses': True},
+    39: {'figure': 'horizon', 'glasses': True},
+    40: {'figure': 'choose', 'glasses': True, 'orb': {'colours': ['#FF6F91', '#FFB3C4', '#FFF0F3'], 'holdCycles': False}},
+    **{mid: {'figure': 'horizon', 'glasses': True} for mid in range(41, 46)},
 }
 
 
@@ -1007,6 +1216,16 @@ DESCRIPTIONS = {
     33: "A soft light travels up through your body, from your feet to your head",
     34: "Six parts of the body in turn, each noticed, drawn and let go",
     35: "Meeting one feeling with kindness, drawn before and after",
+    36: "Your own breath, seen flowing in through your nose and out through your body",
+    37: "Breathing what is busy in you down through your body and into the earth",
+    38: "Your breath carries a kind colour to a place that needs it",
+    39: "Your breath draws a range of hills, and you paint the land",
+    40: "Feeling for your heartbeat, then seeing it",
+    41: "Each breath out is a wave running up the sand",
+    42: "Your breath and the pace of your heart, side by side",
+    43: "A slow walk by night, following the lights with your phone put down",
+    44: "Your day as a sky, as you felt it and as your body did",
+    45: "Looking again, kindly, at a time today when you were stirred up",
 }
 
 
@@ -1018,6 +1237,8 @@ ICONS = {
     22: 'nightlight', 23: 'route', 24: 'park', 25: 'donut_large', 26: 'gesture', 27: 'theater_comedy',
     28: 'flag', 29: 'wb_twilight', 30: 'directions_walk', 31: 'mail', 32: 'eco',
     33: 'accessibility_new', 34: 'self_improvement', 35: 'auto_awesome',
+    36: 'air', 37: 'south', 38: 'healing', 39: 'terrain', 40: 'monitor_heart', 41: 'waves', 42: 'multiline_chart',
+    43: 'emoji_objects', 44: 'cloud', 45: 'history',
 }
 
 
@@ -1030,6 +1251,10 @@ PAPER_WORDS = [
     ('Press and hold the light', 'Press and hold the bloom'),
     ('the mist is the size of', 'the colour is the size of'),
     ('a glass bubble', 'a bubble'),
+    # (with the glasses)
+    ('The mist you see', 'The colour you see'), ('Find the mist again', 'Find the colour again'),
+    ('like bright mist around', 'like bright colour around'), ('Two lines of light.', 'Two lines of colour.'),
+    ('A small light on the horizon', 'A small warm colour on the horizon'), ('Mist gathers where', 'Colour gathers where'),
     ('until it is one of the stars', 'until it is a tiny star'),
     ('go out among the stars', 'go into the sky'),
 ]
@@ -1205,7 +1430,7 @@ def main():
 # SessionController.grace). Breathing steps, timed protocols (Tension and
 # Release, Colour Breathing's flow, Roots), interaction steps and short
 # instructions stay as they are.
-PACED = {10, 11, 12, 14, 15, 16, 20, 24, 25, 26, 27, 28, 29, 30, 31, 32, 35}
+PACED = {10, 11, 12, 14, 15, 16, 20, 24, 25, 26, 27, 28, 29, 30, 31, 32, 35, 44, 45}
 TIMED_OPTS = ('tension', 'colourBreath', 'balloon', 'fill')
 
 
@@ -1235,16 +1460,18 @@ MERGED = {9: 15, 22: 10, 23: 28}
 def group_of(mid):
     """The index group a meditation belongs to (Inner Lands lists them all in
     one flat list, with no headings: the group only decides Plus)."""
+    if mid in GLASSES_IDS:
+        return 'With your glasses'
     if mid in FREE_IDS:
         return 'Inner Lands'
     return 'Envision' if mid in ENVISION_IDS else 'Explore'
 
 
 # Each group's icon (home_screen's _icons), for a group not yet in the index.
-GROUP_ICONS = {'Inner Lands': 'bodyScan', 'Explore': 'explore', 'Envision': 'envision'}
+GROUP_ICONS = {'With your glasses': 'bodyScan', 'Inner Lands': 'bodyScan', 'Explore': 'explore', 'Envision': 'envision'}
 # The groups written here, in the order Inner Lands lists them; Explore and
 # Envision are part of Inner Lands Plus, the first is free.
-GROUPS = ('Inner Lands', 'Explore', 'Envision')
+GROUPS = ('Inner Lands', 'Explore', 'Envision', 'With your glasses')
 
 
 def write_index():
@@ -1269,7 +1496,10 @@ def write_index():
                             for mid in ordered if group_of(mid) == name and mid not in MERGED]
         if not group['options']:
             continue
-        if name == 'Inner Lands':
+        if name == 'With your glasses':
+            group.pop('plus', None)  # free: they come with the glasses
+            group['needs'] = 'glasses'
+        elif name == 'Inner Lands':
             group.pop('plus', None)  # free
         else:
             group['plus'] = True  # part of Inner Lands Plus (lib/config/plus_access.dart)

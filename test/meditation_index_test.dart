@@ -43,7 +43,8 @@ void main() {
         ['Body Scan', 'Transformation', 'Quick Scan', 'Situational Processing']);
     expect([for (final g in index.groups) if (g.shownIn('mindart')) for (final (_, m) in g.options) m.id]..sort(),
         [0, 1, 2, 3, 4, 5, 6, 7, 8]);
-    expect([for (final g in index.groups) if (g.shownIn('innerlands')) g.title], ['Inner Lands', 'Explore', 'Envision']);
+    expect([for (final g in index.groups) if (g.shownIn('innerlands')) g.title],
+        ['Inner Lands', 'Explore', 'Envision', 'With your glasses']);
   });
 
   test('Inner Lands lists none of the original meditations (0-8), but they still load for old Journal entries', () {

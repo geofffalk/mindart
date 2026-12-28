@@ -1,0 +1,371 @@
+{
+  "title": "Breath Practice",
+  "id": 36,
+  "description": "Breath Practice",
+  "author": "Mind Art (draft for review)",
+  "touchRegionElement": "body_outer",
+  "coordinateBounds": [
+    580,
+    756
+  ],
+  "pathOnlyInventory": [],
+  "fillBitmapInventory": [
+    "body_full",
+    "feet",
+    "base",
+    "sacral",
+    "solarplexus",
+    "heart",
+    "throat",
+    "head",
+    "crown"
+  ],
+  "fillBitmapColors": [
+    "brown",
+    "red",
+    "orange",
+    "yellow",
+    "green",
+    "aqua",
+    "blue",
+    "purple"
+  ],
+  "strokeBitmapInventory": [
+    "body_outer"
+  ],
+  "strokeBitmapColors": [
+    "white",
+    "white"
+  ],
+  "look": {
+    "figure": "regions",
+    "glasses": true
+  },
+  "story": {
+    "intro": [
+      "My own breath, coming and going."
+    ],
+    "drawings": {},
+    "outro": [
+      "At whatever pace is mine."
+    ]
+  },
+  "segments": [
+    {
+      "title": "",
+      "description": "Sit or lie easily, and let your breath come and go by itself.",
+      "id": 1,
+      "segmentName": "breathing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 1,
+        "endStrokeBitmapIds": []
+      },
+      "audioLocation": "innerlands/m36_01",
+      "duration": 14
+    },
+    {
+      "title": "",
+      "description": "Picture your body here. There is nothing to change, and nothing to keep up with.",
+      "id": 1,
+      "segmentName": "appearing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 50,
+        "animationPathIds": [],
+        "animationStyle": 1,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m36_02",
+      "duration": 14
+    },
+    {
+      "title": "",
+      "description": "If at any point this feels like too much, open your eyes, feel your feet on the ground and look around the room.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m36_03",
+      "duration": 12
+    },
+    {
+      "title": "",
+      "description": "Breathe in through your nose. The mist you see is your own breath, coming in as you do.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m36_04",
+      "duration": 30,
+      "paperDescription": "Breathe in through your nose. The colour you see is your own breath, coming in as you do.",
+      "look": {
+        "breath": {
+          "enter": "nostrils",
+          "lungs": true,
+          "then": "body",
+          "in": "#BFE6FF",
+          "out": "none"
+        }
+      },
+      "paperAudioLocation": "innerlands/m36_04_paper"
+    },
+    {
+      "title": "",
+      "description": "Follow it down your throat and out into both lungs. Watch them fill.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m36_05",
+      "duration": 35,
+      "look": {
+        "breath": {
+          "enter": "nostrils",
+          "lungs": true,
+          "then": "body",
+          "in": "#BFE6FF",
+          "out": "none"
+        }
+      }
+    },
+    {
+      "title": "",
+      "description": "From there it spreads through your whole body: your arms, your belly, your legs, your feet.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m36_06",
+      "duration": 35,
+      "look": {
+        "breath": {
+          "enter": "nostrils",
+          "lungs": true,
+          "then": "body",
+          "in": "#BFE6FF",
+          "out": "none"
+        }
+      }
+    },
+    {
+      "title": "",
+      "description": "And as you breathe out, everything softens and settles.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m36_07",
+      "duration": 35,
+      "look": {
+        "breath": {
+          "enter": "nostrils",
+          "lungs": true,
+          "then": "body",
+          "in": "#BFE6FF",
+          "out": "none"
+        }
+      }
+    },
+    {
+      "title": "",
+      "description": "If your mind wanders, that is what minds do. Find the mist again on your next breath in.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m36_08",
+      "duration": 45,
+      "paperDescription": "If your mind wanders, that is what minds do. Find the colour again on your next breath in.",
+      "look": {
+        "breath": {
+          "enter": "nostrils",
+          "lungs": true,
+          "then": "body",
+          "in": "#BFE6FF",
+          "out": "none"
+        }
+      },
+      "paperAudioLocation": "innerlands/m36_08_paper"
+    },
+    {
+      "title": "",
+      "description": "Keep going at whatever pace is yours.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m36_09",
+      "duration": 60,
+      "look": {
+        "breath": {
+          "enter": "nostrils",
+          "lungs": true,
+          "then": "body",
+          "in": "#BFE6FF",
+          "out": "none"
+        }
+      }
+    },
+    {
+      "title": "",
+      "description": "Now rest your attention on your body as a whole, breathing.",
+      "id": 2,
+      "segmentName": "opening",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 5,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m36_10",
+      "duration": 25,
+      "look": {
+        "breath": {
+          "enter": "nostrils",
+          "lungs": true,
+          "then": "body",
+          "in": "#BFE6FF",
+          "out": "none"
+        }
+      }
+    },
+    {
+      "title": "",
+      "description": "When you are ready, feel what is beneath you, and look around the room.",
+      "id": 2,
+      "segmentName": "opening",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 5,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m36_11",
+      "duration": 16
+    }
+  ]
+}

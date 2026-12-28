@@ -13,6 +13,8 @@ import 'kids/kids_voice.dart';
 import 'kids/kids_app.dart';
 import 'services/ai_enhance_service.dart';
 import 'services/purchases_service.dart';
+import 'services/glasses_online.dart';
+import 'glasses/glasses.dart';
 
 /// The app style; changing it restyles the whole app.
 final ValueNotifier<AppVisualTheme> appStyle = ValueNotifier(AppVisualTheme.pencil);
@@ -61,6 +63,15 @@ void main() async {
   // Plus's looks come and go with it
   PlusAccess.subscribed.addListener(_followPlus);
   _followPlus();
+
+  // the BreathSense glasses (Inner Lands): silent until turned on in Settings
+  if (Flavor.isInnerLands) {
+    try {
+      Glasses.instance = await startGlasses();
+    } catch (e) {
+      debugPrint('Glasses unavailable: $e'); // never holds up the app
+    }
+  }
 
   runApp(const MindArtApp());
 }

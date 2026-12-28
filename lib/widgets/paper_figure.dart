@@ -898,7 +898,13 @@ class _WashPainter extends CustomPainter {
       _pass(canvas, size, a: colour, b: Color.lerp(colour, Colors.black, 0.25)!, poolAt: at, poolRadius: radius, distances: distances);
     }
     final flow = widget.breath, place = widget.sphere;
-    if (flow != null && place != null) _paintBreath(canvas, size, flow, Offset(place.x, place.y));
+    if (flow != null && place != null) {
+      _paintBreath(canvas, size, flow, Offset(place.x, place.y));
+    } else if (flow != null && flow.look.then == 'body') {
+      // (as on the glass figure: a breath through the whole body needs no
+      // chosen place)
+      _paintBreath(canvas, size, flow, Offset(FlatBody.cx, flat.yOf(0.72)));
+    }
     final orbs = widget.orbsOf?.call();
     if (orbs != null && orbs.isNotEmpty) _paintOrbs(canvas, size, orbs);
   }
@@ -1065,6 +1071,9 @@ class _WashPainter extends CustomPainter {
     if (f.residual > 0.01) _pass(canvas, size, a: f.colour, b: light, fill: f.residual * 2.2);
     final d = f.diffuse;
     if (d != null && d.$3 > 0.01) _pass(canvas, size, a: f.colour, b: light, fill: d.$3 * 2, band: (d.$1, d.$2));
+    for (final m in f.alsoDiffuse) {
+      if (m.$3 > 0.01) _pass(canvas, size, a: f.colour, b: light, fill: m.$3 * 2, band: (m.$1, m.$2));
+    }
     final k = size.width / PaperFigure.frame.width;
     void stroke(Path path, double width, Color c, double alpha) {
       for (final (wide, blur, a) in [(2.4, 0.9, 0.45), (0.9, 0.35, 0.4)]) {

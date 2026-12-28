@@ -20,6 +20,9 @@ rsync -a --delete --exclude /build --exclude /.git --exclude /.dart_tool --exclu
   --exclude /ios/Flutter/ephemeral --exclude /ios/Flutter/Generated.xcconfig --exclude /android/.gradle \
   --exclude swiftpm --exclude '*.log' "$ROOT/" "$APP/"
 cp tool/kids_build/online.dart "$APP/lib/services/online.dart"
+# nor Bluetooth (Inner Lands' BreathSense glasses)
+cp tool/kids_build/glasses_online.dart "$APP/lib/services/glasses_online.dart"
+rm -rf "$APP/lib/breathsense"
 rm -f "$APP/lib/firebase_options.dart" "$APP/firebase.json" "$APP/.firebaserc"
 python3 - "$APP" <<'PY'
 import re, sys
@@ -28,7 +31,8 @@ def edit(name, f):
     s = open(f'{app}/{name}').read(); n = f(s)
     assert n != s, name
     open(f'{app}/{name}', 'w').write(n)
-GONE = ('firebase_core', 'firebase_auth', 'cloud_functions', 'firebase_app_check', 'google_sign_in', 'purchases_flutter')
+GONE = ('firebase_core', 'firebase_auth', 'cloud_functions', 'firebase_app_check', 'google_sign_in', 'purchases_flutter',
+        'flutter_blue_plus', 'fl_chart', 'file_selector')
 def pubspec(s):
     for g in GONE:
         s, n = re.subn(rf'^  {g}:.*\n', '', s, flags=re.M)
@@ -36,6 +40,7 @@ def pubspec(s):
     # Inner Lands' own pictures aren't copied either
     return re.sub(r'    - path: assets/innerlands/.*\n      flavors:\n        - innerlands\n', '', s)
 edit('pubspec.yaml', pubspec)
+edit('ios/Runner/Info.plist', lambda s: re.sub(r'\t<key>NSBluetoothAlwaysUsageDescription</key>\n\t<string>.*?</string>\n', '', s))
 edit('android/app/build.gradle.kts', lambda s: re.sub(r'    // START: FlutterFire.*?// END: FlutterFire Configuration\n', '', s, flags=re.S))
 edit('android/settings.gradle.kts', lambda s: re.sub(r'.*com\.google\.gms\.google-services.*\n', '', s))
 PY

@@ -1,0 +1,177 @@
+The Day's Sky
+> 1 breathing
+  words: The day is nearly behind you. Let your shoulders come down. | Step 1 of 12
+  shows: MistOrb,BreathingSphere,SpaceBackdrop,StepProgressBar,FadeTransition,_BreathingCircle
+  icons: prev,pause,next,close
+> 2 focusing
+  words: If at any point this feels like too much, open your eyes, feel your feet on the ground and look around the room. | Step 2 of 12
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+> 3 scanning
+  words: Think back over your day, from waking until now. Let its moments come in any order. | Step 3 of 12
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+> 4 scanning
+  words: If the whole day were one sky, what would it be? Where was it clear? Where was there wind, or cloud, or sudden sun? | Step 4 of 12
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+> 5 focusing
+  words: Draw your day as a sky. | Step 5 of 12
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+> 6 recording
+  words: Press the paintbrush button when you're ready. | Step 6 of 12
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,brush,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+  (drew) now 7
+  words: Your body kept a sky of its own. Here is what the glasses noticed, from the start of the day on the left to now on the right. | Step 7 of 12
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh 0 release false}
+> 7 scanning
+  words: Your body kept a sky of its own. Here is what the glasses noticed, from the start of the day on the left to now on the right. | Step 7 of 12
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh 0 release false}
+> 8 scanning
+  words: Mist gathers where your body was stirred up: by a worry, a laugh, a flight of stairs. It is clear where you were quiet. | Step 8 of 12
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh - release false}
+> 9 opening
+  words: Is there a stretch you had forgotten? Neither sky is the right one. They are two ways of remembering. | Step 9 of 12
+  shows: SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+> 10 focusing
+  words: If you like, add to your drawing now: anything your body remembered and you had not. | Step 10 of 12
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh - release false}
+> 11 recording
+  words: Press the paintbrush button when you're ready. | Step 11 of 12
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,brush,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh - release false}
+  (drew) now 12
+  words: That was today. You can let it go dark now. | Step 12 of 12
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 2 fresh 1 release false}
+> 12 reviewing
+  words: That was today. You can let it go dark now. | Step 12 of 12
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 2 fresh 1 release false}
+< 11 recording
+  words: Press the paintbrush button when you're ready. | Step 11 of 12
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,brush,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh - release false}
+< 10 focusing
+  words: If you like, add to your drawing now: anything your body remembered and you had not. | Step 10 of 12
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh - release false}
+< 9 opening
+  words: Is there a stretch you had forgotten? Neither sky is the right one. They are two ways of remembering. | Step 9 of 12
+  shows: SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+< 8 scanning
+  words: Mist gathers where your body was stirred up: by a worry, a laugh, a flight of stairs. It is clear where you were quiet. | Step 8 of 12
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh - release false}
+< 7 scanning
+  words: Your body kept a sky of its own. Here is what the glasses noticed, from the start of the day on the left to now on the right. | Step 7 of 12
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh 0 release false}
+< 6 recording
+  words: Press the paintbrush button when you're ready. | Step 6 of 12
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,brush,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+< 5 focusing
+  words: Draw your day as a sky. | Step 5 of 12
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+< 4 scanning
+  words: If the whole day were one sky, what would it be? Where was it clear? Where was there wind, or cloud, or sudden sun? | Step 4 of 12
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+< 3 scanning
+  words: Think back over your day, from waking until now. Let its moments come in any order. | Step 3 of 12
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+< 2 focusing
+  words: If at any point this feels like too much, open your eyes, feel your feet on the ground and look around the room. | Step 2 of 12
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+< 1 breathing
+  words: The day is nearly behind you. Let your shoulders come down. | Step 1 of 12
+  shows: MistOrb,BreathingSphere,SpaceBackdrop,StepProgressBar,FadeTransition,_BreathingCircle
+  icons: prev,pause,next,close
+>> 2 focusing
+  words: If at any point this feels like too much, open your eyes, feel your feet on the ground and look around the room. | Step 2 of 12
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+>> 3 scanning
+  words: Think back over your day, from waking until now. Let its moments come in any order. | Step 3 of 12
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+>> 4 scanning
+  words: If the whole day were one sky, what would it be? Where was it clear? Where was there wind, or cloud, or sudden sun? | Step 4 of 12
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+>> 5 focusing
+  words: Draw your day as a sky. | Step 5 of 12
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+>> 6 recording
+  words: Press the paintbrush button when you're ready. | Step 6 of 12
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,brush,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+>> 7 scanning
+  words: Your body kept a sky of its own. Here is what the glasses noticed, from the start of the day on the left to now on the right. | Step 7 of 12
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh 0 release false}
+>> 8 scanning
+  words: Mist gathers where your body was stirred up: by a worry, a laugh, a flight of stairs. It is clear where you were quiet. | Step 8 of 12
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh - release false}
+>> 9 opening
+  words: Is there a stretch you had forgotten? Neither sky is the right one. They are two ways of remembering. | Step 9 of 12
+  shows: SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+>> 10 focusing
+  words: If you like, add to your drawing now: anything your body remembered and you had not. | Step 10 of 12
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh - release false}
+>> 11 recording
+  words: Press the paintbrush button when you're ready. | Step 11 of 12
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,brush,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh - release false}
+>> 12 reviewing
+  words: That was today. You can let it go dark now. | Step 12 of 12
+  shows: HorizonScene,SpaceBackdrop,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 2 fresh 1 release false}
+end: 

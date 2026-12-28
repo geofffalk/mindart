@@ -6,7 +6,7 @@ children, must have none.
 """
 import os, re, sys, zipfile
 BAD = re.compile(rb'FirebaseCore|FirebaseAuth|com/google/firebase|GIDSignIn|GoogleSignIn|com/revenuecat|RevenueCat|'
-                 rb'RecaptchaEnterprise|firebaseio\.com|GOOGLE_APP_ID|com/android/billingclient')
+                 rb'flutter_blue_plus|RecaptchaEnterprise|firebaseio\.com|GOOGLE_APP_ID|com/android/billingclient')
 
 def files(path):
     if os.path.isdir(path):

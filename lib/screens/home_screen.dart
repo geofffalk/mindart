@@ -11,6 +11,8 @@ import 'settings_screen.dart';
 import 'about_screen.dart';
 import 'draw_screen.dart';
 import '../services/settings_service.dart';
+import '../glasses/glasses.dart';
+import '../widgets/glasses_card.dart';
 
 /// Home screen showing list of available meditations
 class HomeScreen extends StatefulWidget {
@@ -251,10 +253,21 @@ class _HomeScreenState extends State<HomeScreen> {
     final app = (widget.showExplore ?? Flavor.isInnerLands) ? 'innerlands' : 'mindart';
     final groups = <(String tile, String title, MeditationIcon icon, List<(String?, MeditationInfo)> options)>[
       for (final g in index.groups)
-        if (g.shownIn(app) && g.options.isNotEmpty) (g.tile, g.title, _icons[g.icon] ?? _fallbackIcon, g.options),
+        if (g.shownIn(app) && g.options.isNotEmpty && !g.needsGlasses) (g.tile, g.title, _icons[g.icon] ?? _fallbackIcon, g.options),
     ];
     // Inner Lands: every meditation in one scrolling list (no tiles)
-    if (widget.inlineList ?? Flavor.isInnerLands) return _inlineList(groups);
+    if (widget.inlineList ?? Flavor.isInnerLands) {
+      final glasses = Glasses.instance;
+      final led = [
+        for (final g in index.groups)
+          if (g.shownIn(app) && g.needsGlasses) for (final (_, info) in g.options) info,
+      ];
+      if (glasses == null || led.isEmpty) return _inlineList(groups);
+      return ListenableBuilder(
+        listenable: glasses,
+        builder: (context, _) => _inlineList(groups, withGlasses: glasses.present ? led : const []),
+      );
+    }
     final tiles = <(String, MeditationIcon, VoidCallback)>[
       for (final (tile, title, icon, options) in groups) (tile, icon, () => _openChoice(title, icon, options)),
     ];
@@ -459,8 +472,10 @@ class _HomeScreenState extends State<HomeScreen> {
   /// meditation as a card in a grid (two across on a phone, three or four on
   /// wider screens), in the index's group order, with no headings (in
   /// landscape, the title on the left and the grid beside it).
-  Widget _inlineList(List<(String, String, MeditationIcon, List<(String?, MeditationInfo)>)> groups) {
-    final rows = [for (final g in groups) for (final (_, info) in g.$4) info];
+  /// While the BreathSense glasses are here, their own section comes first.
+  Widget _inlineList(List<(String, String, MeditationIcon, List<(String?, MeditationInfo)>)> groups,
+      {List<MeditationInfo> withGlasses = const []}) {
+    final others = [for (final g in groups) for (final (_, info) in g.$4) info];
     final scaler = MediaQuery.textScalerOf(context);
 
     List<Widget> sections(double listWidth) {
@@ -476,7 +491,7 @@ class _HomeScreenState extends State<HomeScreen> {
       final lines = scaler.scale(10) > 11 ? 3 : 2;
       bool fits(double fs, double room) {
         final style = base.copyWith(fontSize: fs);
-        for (final m in rows) {
+        for (final m in [...withGlasses, ...others]) {
           for (final word in m.title.split(RegExp(r'\s+'))) {
             final w = TextPainter(text: TextSpan(text: word, style: style), textDirection: TextDirection.ltr, textScaler: scaler)
               ..layout();
@@ -518,19 +533,40 @@ class _HomeScreenState extends State<HomeScreen> {
       final lineH = scaler.scale(size) * 1.2;
       final small = scaler.scale(Theme.of(context).textTheme.bodySmall?.fontSize ?? 12) * 1.4;
       final cardHeight = MeditationGridCard.padding.vertical + iconSize + 14 + lineH * lines + 4 + small + 4;
+      Widget grid(List<MeditationInfo> rows) => GridView.count(
+            crossAxisCount: columns,
+            mainAxisSpacing: gap,
+            crossAxisSpacing: gap,
+            childAspectRatio: cardWidth / cardHeight,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            children: [
+              for (final info in rows)
+                MeditationGridCard(info: info, titleStyle: titleStyle, iconSize: iconSize, titleLines: lines),
+            ],
+          );
+      Widget heading(String text) => Padding(
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 10),
+            child: Semantics(
+              header: true,
+              child: Text(text,
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleLarge
+                      ?.copyWith(fontWeight: FontWeight.w600, color: AppTheme.inkText)),
+            ),
+          );
       return [
         const SizedBox(height: 12),
-        GridView.count(
-          crossAxisCount: columns,
-          mainAxisSpacing: gap,
-          crossAxisSpacing: gap,
-          childAspectRatio: cardWidth / cardHeight,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          children: [
-            for (final info in rows) MeditationGridCard(info: info, titleStyle: titleStyle, iconSize: iconSize, titleLines: lines),
-          ],
-        ),
+        if (withGlasses.isNotEmpty) ...[
+          heading('With your glasses'),
+          const GlassesCard(),
+          const SizedBox(height: gap),
+          grid(withGlasses),
+          const SizedBox(height: 20),
+          heading('All meditations'),
+        ],
+        grid(others),
       ];
     }
 

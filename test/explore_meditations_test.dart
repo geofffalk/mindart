@@ -194,7 +194,8 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: HomeScreen(showExplore: true, inlineList: true)));
     await tester.pump(const Duration(milliseconds: 500));
     final index = MeditationService.loaded!;
-    final rows = [for (final g in index.groups) if (g.shownIn('innerlands')) ...g.options];
+    // (the glasses' section has its own test: glasses_test.dart)
+    final rows = [for (final g in index.groups) if (g.shownIn('innerlands') && !g.needsGlasses) ...g.options];
     expect(rows.take(3).map((o) => o.$2.id), [33, 34, 35], reason: 'its own three first');
     expect(find.byType(GridView), findsOneWidget);
     for (final (_, info) in rows) {

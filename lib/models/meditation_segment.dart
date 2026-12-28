@@ -82,6 +82,9 @@ class MeditationSegment {
   /// The drawing starts with an earlier one faintly showing through, as if
   /// through the page (paint "showThrough": its drawing index; Mask).
   final int? paintShowThrough;
+  /// It starts from what the body drew in this session (paint "scene":
+  /// 'ridge': Ridge Line's hills).
+  final String? paintScene;
   /// A locating step that places a feeling (Explore's Body Map): its name
   /// and colour (0xAARRGGBB). Each such step adds its own coloured orb;
   /// null on ordinary locating steps (one place, chosen once).
@@ -140,6 +143,7 @@ class MeditationSegment {
     this.waitsForTap = false,
     this.paintTemplate,
     this.paintShowThrough,
+    this.paintScene,
   });
 
   factory MeditationSegment.fromJson(Map<String, dynamic> json) {
@@ -166,6 +170,7 @@ class MeditationSegment {
       waitsForTap: json['advance'] == 'tap',
       paintTemplate: (json['paint'] as Map?)?['template'] as String?,
       paintShowThrough: (json['paint'] as Map?)?['showThrough'] as int?,
+      paintScene: (json['paint'] as Map?)?['scene'] as String?,
     );
   }
 

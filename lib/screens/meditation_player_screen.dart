@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/services.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -12,6 +13,10 @@ import '../widgets/horizon_scene.dart';
 import '../widgets/feelings_mandala.dart';
 import '../widgets/glass_bubble.dart';
 import '../widgets/breath_flow.dart';
+import '../widgets/breath_descent.dart';
+import '../widgets/signal_scene.dart';
+import '../glasses/breath_follower.dart';
+import '../glasses/glasses.dart';
 import '../widgets/space_backdrop.dart';
 import '../widgets/constellation_figure.dart';
 import '../widgets/figure_scene.dart';
@@ -135,6 +140,185 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   // it picks the soothing colour, which the breath then carries in to the
   // chosen place.
   late final AnimationController _breathCtrl;
+
+  // With the glasses (lib/glasses/): the wearer's own breath in place of the
+  // timed one, in the meditations whose look says so
+  bool get _withGlasses => _look.glasses;
+  final BreathFollower _breath = BreathFollower();
+  final SignalMemory _signals = SignalMemory();
+  VoidCallback? _unfollow;
+  Ticker? _breathTicker;
+  Duration _breathTickedAt = Duration.zero;
+  /// The out-breath's seconds when this step began.
+  double _outAtStep = 0;
+  bool _toFeet = false;
+  bool _ownMoment = false;
+
+  void _startGlasses(Meditation m) {
+    if (!m.look.glasses) return;
+    final g = Glasses.instance;
+    _unfollow = g?.follow(_breath);
+    _breathTicker = createTicker((e) {
+      final dt = (e - _breathTickedAt).inMicroseconds / 1e6;
+      _breathTickedAt = e;
+      if (_playerState == PlayerState.paused && _meditation?.currentSegment.segmentType != SegmentType.recording) return;
+      _breath.tick(math.min(dt, 0.25));
+    })
+      ..start();
+    // (twice its length: people draw for as long as they like; the glasses'
+    // own timer brings their signals back if the phone goes)
+    final minutes = m.segments.fold<int>(0, (a, s) => a + s.duration) / 60;
+    g?.beginMeditation((minutes * 2 + 5).ceil());
+    g?.stirredToday().then((t) {
+      if (mounted) setState(() => _signals.stirred = t);
+    });
+  }
+
+  void _glassesStep(MeditationSegment segment) {
+    if (!_withGlasses) return;
+    _outAtStep = _breath.outSeconds;
+    if (segment.look.toFeet == null) _toFeet = false;
+    _setGlassesLights(segment);
+  }
+
+  void _setGlassesLights(MeditationSegment segment) {
+    final to = _toFeet
+        ? GlassesLights.dark
+        : switch (segment.look.glassesLights) {
+            'heart' => GlassesLights.heart,
+            'guide' => GlassesLights.guide,
+            _ => GlassesLights.dark,
+          };
+    Glasses.instance?.lights(to, seconds: segment.duration + 5);
+  }
+
+  /// Where in the breath the picture is (0..0.5 in, 0.5..1 out).
+  double get _breathPhase => _withGlasses ? _breath.phase : _breathCtrl.value;
+  double get _breathSize => _withGlasses ? 0.6 + 0.8 * _breath.fullness : _look.breathScale(_breathCtrl.value);
+
+  /// How far this step has been breathed: it moves on the out-breaths only,
+  /// about as fast as the step's time would take it, and is all there by
+  /// the step's end whatever the breath does (nobody can fail it).
+  double _breathedThrough() {
+    final d = math.max(1, _meditation?.currentSegment.duration ?? 1);
+    final breathed = (_breath.outSeconds - _outAtStep) / (d * 0.55 * 0.85);
+    return math.max(breathed, (_segmentElapsed / d - 0.85) / 0.15).clamp(0.0, 1.0);
+  }
+
+  /// Breath Calming: how high the cloud of mist is now.
+  double _descent() {
+    final (from, to) = _stepLook.descend!;
+    final p = _breath.phase;
+    final lift = p < 0.5 ? math.sin(p * 2 * math.pi) * 0.02 : 0.0;
+    return from + (to - from) * _breathedThrough() + lift;
+  }
+
+  /// The heart's beat as a swell (0..1): quick up, slower down, in time with
+  /// the glasses' beats (carried on from the last one, so what is still on
+  /// its way over the air isn't seen as a pause).
+  double _heartSwell() {
+    final beats = Glasses.instance?.beats ?? const [];
+    if (beats.isEmpty) return 0;
+    final (at, ibi) = beats.last;
+    if (ibi <= 0) return 0;
+    final since = DateTime.now().difference(at).inMicroseconds / 1000;
+    if (since < 0 || since > ibi * 4) return 0; // lost it: still
+    final t = (since % ibi) / 1000;
+    return t < 0.09 ? math.sin(t / 0.09 * math.pi / 2) : math.exp(-(t - 0.09) / 0.16);
+  }
+
+  /// What the glasses pick up now, said quietly over the picture; the scene
+  /// goes on either way.
+  Widget _glassesOverlay(MeditationSegment segment) {
+    final l = segment.look;
+    final ink = Look.paper ? AppTheme.inkText : Colors.white;
+    final breathing = l.breath != null ||
+        l.descend != null ||
+        l.signal == 'shore' ||
+        l.signal == 'tides' ||
+        (l.signal == 'ridge' && l.signalLayer != null);
+    return Stack(children: [
+      if (l.moments)
+        Positioned.fill(
+          child: MomentChoice(
+            times: _signals.stirred,
+            chosen: _signals.chosen,
+            own: _ownMoment,
+            onChosen: (t) => setState(() {
+              _signals.chosen = t;
+              _ownMoment = t == null;
+            }),
+          ),
+        ),
+      if (breathing)
+        Positioned(
+          top: 6,
+          left: 64,
+          right: 64,
+          child: IgnorePointer(
+            child: AnimatedBuilder(
+              animation: _clockTicker,
+              builder: (context, _) => AnimatedSwitcher(
+                duration: const Duration(milliseconds: 700),
+                child: FittedBox(
+                  key: ValueKey(_breath.live),
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    _breath.live ? 'Following your breath' : 'A gentle rhythm, until your breath is sensed',
+                    style: TextStyle(color: ink.withValues(alpha: 0.65), fontSize: 13),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      if (l.toFeet != null)
+        Positioned(
+          left: 12,
+          right: 12,
+          bottom: 6,
+          child: Center(
+            child: TextButton.icon(
+              key: const ValueKey('to-feet'),
+              style: TextButton.styleFrom(
+                foregroundColor: ink,
+                backgroundColor: ink.withValues(alpha: 0.1),
+                minimumSize: const Size(48, 48),
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+              ),
+              icon: Icon(_toFeet ? Icons.favorite_border : Icons.south, size: 18),
+              label: Text(_toFeet ? 'Back to my heart' : l.toFeet!),
+              onPressed: () => setState(() {
+                _toFeet = !_toFeet;
+                _setGlassesLights(segment);
+              }),
+            ),
+          ),
+        ),
+      if (l.onSand && _drawingImages.isNotEmpty)
+        Positioned(
+          left: 12,
+          right: 12,
+          bottom: 6,
+          child: Center(
+            child: TextButton(
+              key: const ValueKey('keep-on-sand'),
+              style: TextButton.styleFrom(
+                foregroundColor: ink,
+                backgroundColor: ink.withValues(alpha: 0.1),
+                minimumSize: const Size(48, 48),
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+              ),
+              onPressed: () => setState(() {
+                _signals.kept = !_signals.kept;
+                if (_signals.kept) _signals.left = 1;
+              }),
+              child: Text(_signals.kept ? 'Let the waves have it' : 'Keep it here'),
+            ),
+          ),
+        ),
+    ]);
+  }
   late final AnimationController _sootheHold;
   bool _sootheHolding = false;
   Color? _sootheColour;
@@ -177,6 +361,13 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   double _placeChange() {
     final m = _meditation;
     if (m == null) return 0;
+    // the wearer's own breath: it changes on each out-breath, not by the clock
+    if (_withGlasses) {
+      final steps = [for (var i = 0; i < m.segments.length; i++) if (m.segments[i].look.breath != null) i];
+      if (steps.isEmpty) return 0;
+      final before = steps.where((i) => i < m.cursorPosition).length;
+      return ((before + (_stepLook.breath != null ? _breathedThrough() : 0)) / steps.length).clamp(0.0, 1.0);
+    }
     var total = 0.0, done = 0.0;
     for (var i = 0; i < m.segments.length; i++) {
       final seg = m.segments[i];
@@ -240,8 +431,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
                 builder: (context, base, _) => AnimatedBuilder(
                   animation: Listenable.merge([_breathCtrl, _sootheHold]),
                   builder: (context, _) {
-                    final p = _breathCtrl.value;
-                    final scale = (_meditation?.look ?? const MeditationLook()).breathScale(p);
+                    final scale = _breathSize;
                     final c = _guideColour;
                     // Paper: a drop of wet colour, blooming with the breath
                     if (Look.paper) {
@@ -377,6 +567,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
       _breathCtrl
         ..duration = Duration(milliseconds: (meditation.look.breathSeconds * 1000).round())
         ..repeat();
+      _startGlasses(meditation);
       // Autoplay meditation
       _play();
     } catch (e) {
@@ -392,6 +583,9 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   @override
   void dispose() {
     WakelockPlus.disable();
+    _unfollow?.call();
+    _breathTicker?.dispose();
+    if (_unfollow != null) Glasses.instance?.endMeditation();
     _session?.dispose();
     _sequenceTimer?.cancel();
     _clockTicker.dispose();
@@ -903,14 +1097,23 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
         sphere: _glassSphere,
         sphereRadius: _glassSphereRadius,
         // the place answers the words: growing, rising and falling (G4)
-        sphereScaleOf: _stepLook.orbGrow == 1 && !_stepLook.orbPulse ? null : _orbScale,
+        sphereScaleOf: _stepLook.orbGrow == 1 && !_stepLook.orbPulse && !_stepLook.heartPulse ? null : _orbScale,
         sphereLevel: _sphereLevel,
         // Balloon: the worry's place fades once it's let go
         sphereVisible: _balloonReleased && _balloonDrawing != null ? 0 : 1,
         // Colour Breathing: the breath carries the soothing colour in
-        breath: _stepLook.breath != null && (_glassSphere != null || _stepLook.breath!.then == 'body')
+        breath: _stepLook.descend != null
+            ? BreathDescent(
+                levelOf: _descent,
+                phaseOf: () => _breathPhase,
+                high: _look.mist.first,
+                low: _look.mist.last,
+                look: const BreathLook(),
+                paper: Look.paper,
+              )
+            : _stepLook.breath != null && (_glassSphere != null || _stepLook.breath!.then == 'body')
             ? BreathFlow(
-                phaseOf: () => _breathCtrl.value,
+                phaseOf: () => _breathPhase,
                 soothe: _breathIn(_stepLook.breath!),
                 old: _placeOld,
                 outColour: _breathOut(_stepLook.breath!),
@@ -925,13 +1128,17 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
             ? null
             : () => (_stepLook.tree == 'branches' ? (_segmentElapsed / 6).clamp(0.0, 1.0) : 1.0, _leaves, _fruit),
         // roots from the soles, growing over the step (or grown)
-        rootsOf: _stepLook.roots == null
+        rootsOf: _stepLook.descend != null
+            // the mist gone out of the soles, carried on through the earth
+            ? () => BreathDescent.earthOf(_descent())
+            : _stepLook.roots == null
             ? null
             : () {
                 final grow = _stepLook.roots?.growSeconds;
                 return grow == null ? 1.0 : (_segmentElapsed / grow).clamp(0.0, 1.0);
               },
-        rootsColours: _stepLook.roots?.colours ?? const RootsLook().colours,
+        rootsColours: _stepLook.roots?.colours ??
+            (_stepLook.descend != null ? [_look.mist.last, _look.mist.last] : const RootsLook().colours),
         tendrilColours: _stepLook.roots?.tendrils,
       );
 
@@ -940,7 +1147,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     _glassSettled = true;
     _glassArrived = true;
     final choosing = _meditation?.currentSegment.segmentType == SegmentType.locating;
-    final region = _stepLook.area ?? (_glassBodyScan ? _glassRegion : null);
+    final region = _toFeet ? 'feet' : _stepLook.area ?? (_glassBodyScan ? _glassRegion : null);
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -1083,7 +1290,8 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     final d = _meditation?.currentSegment.duration ?? 0;
     final t = d <= 0 ? 1.0 : Curves.easeInOut.transform((_segmentElapsed / math.min(d, 12)).clamp(0.0, 1.0));
     var k = 1 + (l.orbGrow - 1) * t;
-    if (l.orbPulse) k *= (_meditation?.look ?? const MeditationLook()).breathScale(_breathCtrl.value) * 0.18 + 0.82;
+    if (l.orbPulse) k *= _breathSize * 0.18 + 0.82;
+    if (l.heartPulse && !_toFeet) k *= 0.85 + 0.45 * _heartSwell();
     return k;
   }
 
@@ -1145,6 +1353,19 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     // Envision: a horizon of light, with the step's lights and paths
     if (_stage == StageKind.horizon) {
       return [
+        if (_stepLook.signal != null)
+          Positioned.fill(
+            child: SignalScene(
+              key: ValueKey('signal-${_stepLook.signal}-${_meditation!.cursorPosition}'),
+              kind: _stepLook.signal!,
+              layer: _stepLook.signalLayer ?? 0,
+              breath: _breath,
+              memory: _signals,
+              progress: () => _segmentElapsed / math.max(1, _meditation!.currentSegment.duration),
+              paused: _playerState != PlayerState.playing || (_stepLook.signal == 'ridge' && _stepLook.signalLayer == null),
+              onSand: _stepLook.onSand && _drawingImages.isNotEmpty ? _drawingImages.values.last : null,
+            ),
+          ),
         Positioned.fill(
           child: HorizonScene(
             key: _horizonKey,
@@ -1153,8 +1374,9 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
             // (a step the person moves on: only while they hold)
             elapsed: () => _stepLook.drive == null ? _segmentElapsed : _driven,
             // the drawings made so far, in glass spheres in the foreground
-            drawings: _sceneDrawings.$1,
-            fresh: _sceneDrawings.$2,
+            // (Long Shore: it lies on the sand instead)
+            drawings: _stepLook.onSand ? const [] : _sceneDrawings.$1,
+            fresh: _stepLook.onSand ? null : _sceneDrawings.$2,
             release: _stepLook.drawings == 'nebula',
           ),
         ),
@@ -1164,7 +1386,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     if (_glassFigureShown) {
       final choosing = _meditation?.currentSegment.segmentType == SegmentType.locating;
       // a step's own area (any glass meditation), else Body Scan's
-      final region = _stepLook.area ?? (_glassBodyScan ? _glassRegion : null);
+      final region = _toFeet ? 'feet' : _stepLook.area ?? (_glassBodyScan ? _glassRegion : null);
       return [
         Positioned.fill(
           // zoomed in, the figure runs off the figure area: fade its top and
@@ -1639,6 +1861,7 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   /// A step begins: what it shows is reset and made ready.
   @override
   Future<void> enterStep(MeditationSegment segment) async {
+    _glassesStep(segment);
     // Mask: the outside page lifts and turns over (still under reduced motion)
     if (segment.look.flip == 'lift' && _flip.value < 1) {
       if (MediaQuery.disableAnimationsOf(context)) {
@@ -1885,6 +2108,14 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
     }
     // (Mask: the outside faintly through the page underneath, mirrored as
     // through paper)
+    // (Ridge Line: the hills the breath drew)
+    if (segment.paintScene == 'ridge' && _drawingCanvas[segment.drawingIndex] == null) {
+      final land = await rangesPicture(_signals.ranges, paper: Look.paper, water: Look.water);
+      final png = await land?.toByteData(format: ui.ImageByteFormat.png);
+      land?.dispose();
+      template = png?.buffer.asUint8List();
+      if (!mounted) return;
+    }
     final through = segment.paintShowThrough == null ? null : _faintCache[segment.paintShowThrough];
     if (through != null && template == null && _drawingCanvas[segment.drawingIndex] == null) template = through;
 
@@ -2074,7 +2305,11 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
   }
 
   /// The figure area, remembering its size for the step builders.
-  Widget _measuredArea(MeditationSegment segment) => LayoutBuilder(builder: (context, box) {
+  Widget _measuredArea(MeditationSegment segment) => _withGlasses
+      ? Stack(children: [Positioned.fill(child: _figureArea(segment)), Positioned.fill(child: _glassesOverlay(segment))])
+      : _figureArea(segment);
+
+  Widget _figureArea(MeditationSegment segment) => LayoutBuilder(builder: (context, box) {
         _areaSize = Size(box.maxWidth, box.maxHeight);
         final area = Center(child: _buildAnimationArea(segment));
         // the gesture, shown (not said: review G2), on the glass figure's

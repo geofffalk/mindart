@@ -1,0 +1,142 @@
+Two Tides
+> 1 breathing
+  words: Let your breath settle into an easy rhythm. | Step 1 of 10
+  shows: WatercolourBloom,StepProgressBar,FadeTransition,_BreathingCircle
+  icons: prev,pause,next,close
+> 2 focusing
+  words: If at any point this feels like too much, open your eyes, feel your feet on the ground and look around the room. | Step 2 of 10
+  shows: HorizonScene,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+> 3 scanning
+  words: A gentle rhythm, until your breath is sensed | Two lines of colour. The blue one is your breath, rising as you breathe in. | Step 3 of 10
+  shows: HorizonScene,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+> 4 scanning
+  words: A gentle rhythm, until your breath is sensed | The rose one is the pace of your heart. It is never quite even, and it is not meant to be. | Step 4 of 10
+  shows: HorizonScene,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+> 5 scanning
+  words: A gentle rhythm, until your breath is sensed | Breathe a little more slowly, only as slowly as is comfortable, and watch them both. | Step 5 of 10
+  shows: HorizonScene,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+> 6 scanning
+  words: A gentle rhythm, until your breath is sensed | Sometimes they rise and fall together. Sometimes each goes its own way. Let them be. | Step 6 of 10
+  shows: HorizonScene,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+> 7 opening
+  words: A gentle rhythm, until your breath is sensed | Two old companions, keeping each other company. Rest with them for a while. | Step 7 of 10
+  shows: StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+> 8 focusing
+  words: If your breath and your heart were two creatures, or two people, how would they be together? Draw them. | Step 8 of 10
+  shows: HorizonScene,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+> 9 recording
+  words: Press the paintbrush button when you're ready. | Step 9 of 10
+  shows: HorizonScene,StepProgressBar,FadeTransition
+  icons: prev,brush,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+  (drew) now 10
+  words: Here they are. What might they say to one another? | Step 10 of 10
+  shows: HorizonScene,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh 0 release false}
+> 10 reviewing
+  words: Here they are. What might they say to one another? | Step 10 of 10
+  shows: HorizonScene,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh 0 release false}
+< 9 recording
+  words: Press the paintbrush button when you're ready. | Step 9 of 10
+  shows: HorizonScene,StepProgressBar,FadeTransition
+  icons: prev,brush,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+< 8 focusing
+  words: If your breath and your heart were two creatures, or two people, how would they be together? Draw them. | Step 8 of 10
+  shows: HorizonScene,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+< 7 opening
+  words: A gentle rhythm, until your breath is sensed | Two old companions, keeping each other company. Rest with them for a while. | Step 7 of 10
+  shows: StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+< 6 scanning
+  words: A gentle rhythm, until your breath is sensed | Sometimes they rise and fall together. Sometimes each goes its own way. Let them be. | Step 6 of 10
+  shows: HorizonScene,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+< 5 scanning
+  words: A gentle rhythm, until your breath is sensed | Breathe a little more slowly, only as slowly as is comfortable, and watch them both. | Step 5 of 10
+  shows: HorizonScene,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+< 4 scanning
+  words: A gentle rhythm, until your breath is sensed | The rose one is the pace of your heart. It is never quite even, and it is not meant to be. | Step 4 of 10
+  shows: HorizonScene,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+< 3 scanning
+  words: A gentle rhythm, until your breath is sensed | Two lines of colour. The blue one is your breath, rising as you breathe in. | Step 3 of 10
+  shows: HorizonScene,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+< 2 focusing
+  words: If at any point this feels like too much, open your eyes, feel your feet on the ground and look around the room. | Step 2 of 10
+  shows: HorizonScene,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+< 1 breathing
+  words: Let your breath settle into an easy rhythm. | Step 1 of 10
+  shows: WatercolourBloom,StepProgressBar,FadeTransition,_BreathingCircle
+  icons: prev,pause,next,close
+>> 2 focusing
+  words: If at any point this feels like too much, open your eyes, feel your feet on the ground and look around the room. | Step 2 of 10
+  shows: HorizonScene,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+>> 3 scanning
+  words: A gentle rhythm, until your breath is sensed | Two lines of colour. The blue one is your breath, rising as you breathe in. | Step 3 of 10
+  shows: HorizonScene,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+>> 4 scanning
+  words: A gentle rhythm, until your breath is sensed | The rose one is the pace of your heart. It is never quite even, and it is not meant to be. | Step 4 of 10
+  shows: HorizonScene,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+>> 5 scanning
+  words: A gentle rhythm, until your breath is sensed | Breathe a little more slowly, only as slowly as is comfortable, and watch them both. | Step 5 of 10
+  shows: HorizonScene,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+>> 6 scanning
+  words: A gentle rhythm, until your breath is sensed | Sometimes they rise and fall together. Sometimes each goes its own way. Let them be. | Step 6 of 10
+  shows: HorizonScene,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+>> 7 opening
+  words: A gentle rhythm, until your breath is sensed | Two old companions, keeping each other company. Rest with them for a while. | Step 7 of 10
+  shows: StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+>> 8 focusing
+  words: If your breath and your heart were two creatures, or two people, how would they be together? Draw them. | Step 8 of 10
+  shows: HorizonScene,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+>> 9 recording
+  words: Press the paintbrush button when you're ready. | Step 9 of 10
+  shows: HorizonScene,StepProgressBar,FadeTransition
+  icons: prev,brush,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 0 fresh - release false}
+>> 10 reviewing
+  words: Here they are. What might they say to one another? | Step 10 of 10
+  shows: HorizonScene,StepProgressBar,FadeTransition
+  icons: prev,pause,next,close
+  Horizon{at 0.620 lights 0 paths 0 drawings 1 fresh 0 release false}
+end: 

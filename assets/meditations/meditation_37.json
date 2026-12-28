@@ -1,0 +1,388 @@
+{
+  "title": "Breath Calming",
+  "id": 37,
+  "description": "Breath Calming",
+  "author": "Mind Art (draft for review)",
+  "touchRegionElement": "body_outer",
+  "coordinateBounds": [
+    580,
+    756
+  ],
+  "pathOnlyInventory": [],
+  "fillBitmapInventory": [
+    "body_full",
+    "feet",
+    "base",
+    "sacral",
+    "solarplexus",
+    "heart",
+    "throat",
+    "head",
+    "crown"
+  ],
+  "fillBitmapColors": [
+    "brown",
+    "red",
+    "orange",
+    "yellow",
+    "green",
+    "aqua",
+    "blue",
+    "purple"
+  ],
+  "strokeBitmapInventory": [
+    "body_outer"
+  ],
+  "strokeBitmapColors": [
+    "white",
+    "white"
+  ],
+  "look": {
+    "figure": "regions",
+    "glasses": true,
+    "roomBelow": 0.05,
+    "mist": [
+      "#FFA04A",
+      "#3D8BFF"
+    ]
+  },
+  "story": {
+    "intro": [
+      "Everything busy in me, gathered up high."
+    ],
+    "drawings": {},
+    "outro": [
+      "Breathed down, and out into the earth."
+    ]
+  },
+  "segments": [
+    {
+      "title": "",
+      "description": "Settle where you are, and let your breath do as it likes for a moment.",
+      "id": 1,
+      "segmentName": "breathing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 1,
+        "endStrokeBitmapIds": []
+      },
+      "audioLocation": "innerlands/m37_01",
+      "duration": 14
+    },
+    {
+      "title": "",
+      "description": "Picture your body, with everything that is busy in you gathered up high, like bright mist around your head.",
+      "id": 1,
+      "segmentName": "appearing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 50,
+        "animationPathIds": [],
+        "animationStyle": 1,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m37_02",
+      "duration": 18,
+      "paperDescription": "Picture your body, with everything that is busy in you gathered up high, like bright colour around your head.",
+      "paperAudioLocation": "innerlands/m37_02_paper"
+    },
+    {
+      "title": "",
+      "description": "If at any point this feels like too much, open your eyes, feel your feet on the ground and look around the room.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m37_03",
+      "duration": 12
+    },
+    {
+      "title": "",
+      "description": "You are going to breathe it down. As you breathe out, feel it sink a little.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m37_04",
+      "duration": 22,
+      "look": {
+        "descend": [
+          0.95,
+          0.9
+        ]
+      }
+    },
+    {
+      "title": "",
+      "description": "Let each breath out press it gently lower: down your face, past your jaw.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m37_05",
+      "duration": 35,
+      "look": {
+        "descend": [
+          0.9,
+          0.79
+        ]
+      }
+    },
+    {
+      "title": "",
+      "description": "Into your shoulders and your arms, and down into your chest. Let them drop.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m37_06",
+      "duration": 40,
+      "look": {
+        "descend": [
+          0.79,
+          0.64
+        ]
+      }
+    },
+    {
+      "title": "",
+      "description": "Into your belly. It grows slower and cooler as it goes.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m37_07",
+      "duration": 40,
+      "look": {
+        "descend": [
+          0.64,
+          0.5
+        ]
+      }
+    },
+    {
+      "title": "",
+      "description": "Down through your hips and along your thighs. There is no hurry.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m37_08",
+      "duration": 40,
+      "look": {
+        "descend": [
+          0.5,
+          0.3
+        ]
+      }
+    },
+    {
+      "title": "",
+      "description": "Past your knees, down your shins, all the way to your feet.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m37_09",
+      "duration": 40,
+      "look": {
+        "descend": [
+          0.3,
+          0.08
+        ]
+      }
+    },
+    {
+      "title": "",
+      "description": "And now out through the soles of your feet, into the earth.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m37_10",
+      "duration": 45,
+      "look": {
+        "descend": [
+          0.08,
+          -0.24
+        ]
+      }
+    },
+    {
+      "title": "",
+      "description": "Let the ground take it. It has plenty of room.",
+      "id": 8,
+      "segmentName": "focusing",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 0,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m37_11",
+      "duration": 25,
+      "look": {
+        "descend": [
+          -0.24,
+          -0.24
+        ]
+      }
+    },
+    {
+      "title": "",
+      "description": "Notice your feet, and the weight of you. Notice your head. Whatever you find is fine.",
+      "id": 2,
+      "segmentName": "opening",
+      "drawingIndex": 0,
+      "drawingName": "",
+      "graphic": {
+        "startStrokeBitmapIds": [
+          "body_full"
+        ],
+        "startFillBitmapIds": [],
+        "sequenceTiming": 5,
+        "animationSpeed": 100,
+        "animationPathIds": [],
+        "animationStyle": 2,
+        "endStrokeBitmapIds": [
+          "body_full"
+        ]
+      },
+      "audioLocation": "innerlands/m37_12",
+      "duration": 25,
+      "look": {
+        "descend": [
+          -0.24,
+          -0.24
+        ]
+      }
+    }
+  ]
+}

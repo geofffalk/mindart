@@ -1,0 +1,178 @@
+// The glasses in Inner Lands: their section comes and goes with them, their
+// meditations follow the rules, and BreathSense's screens open.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mindart_flutter/breathsense/models/minute.dart';
+import 'package:mindart_flutter/config/flavor.dart';
+import 'package:mindart_flutter/glasses/breath_follower.dart';
+import 'package:mindart_flutter/glasses/glasses.dart';
+import 'package:mindart_flutter/models/meditation.dart';
+import 'package:mindart_flutter/models/meditation_segment.dart';
+import 'package:mindart_flutter/screens/home_screen.dart';
+import 'package:mindart_flutter/services/glasses_online.dart';
+import 'package:mindart_flutter/services/meditation_service.dart';
+import 'package:mindart_flutter/widgets/breath_descent.dart';
+
+import 'support/player_harness.dart';
+
+class TestGlasses extends Glasses {
+  bool here = false, on = true;
+  final did = <String>[];
+  void set(bool v) {
+    here = v;
+    updatePresence();
+    notifyListeners();
+  }
+
+  @override
+  bool get enabled => on;
+  @override
+  Future<void> setEnabled(bool v) async => on = v;
+  @override
+  bool get connected => here;
+  @override
+  String get status => 'Looking';
+  @override
+  bool get heartSensed => here;
+  @override
+  bool get breathSensed => here;
+  @override
+  int get bpm => 64;
+  @override
+  VoidCallback follow(BreathFollower f) {
+    did.add('follow');
+    return () => did.add('unfollow');
+  }
+
+  @override
+  List<(DateTime, int)> get beats => [(DateTime.now(), 900)];
+  @override
+  Future<void> beginMeditation(int minutes) async => did.add('begin');
+  @override
+  Future<void> lights(GlassesLights mode, {int seconds = 60}) async => did.add(mode.name);
+  @override
+  Future<void> endMeditation() async => did.add('end');
+  @override
+  Future<List<DayMoment>> today() async => [for (var i = 0; i < 300; i++) DayMoment(500 + i, (i % 60) / 60)];
+  @override
+  Future<List<DateTime>> stirredToday() async => [DateTime(2026, 12, 28, 11, 20)];
+  @override
+  Widget monitor() => const Text('monitor');
+}
+
+void main() {
+  final index = MeditationService.loaded!;
+  final led = index.groups.singleWhere((g) => g.needsGlasses).options.map((o) => o.$2).toList();
+  Meditation load(MeditationInfo i) => Meditation.fromJson(jsonDecode(File(i.assetPath).readAsStringSync()) as Map<String, dynamic>);
+  tearDown(() => Glasses.instance = null);
+
+  Future<void> home(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1080, 2220);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(home: HomeScreen(showExplore: true, inlineList: true)));
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+
+  testWidgets('the section shows only while the glasses are here, and stays a little after a dropped link', (tester) async {
+    final g = Glasses.instance = TestGlasses();
+    await home(tester);
+    expect(find.text('With your glasses'), findsNothing);
+    expect(find.text('Breath Calming'), findsNothing);
+    (g as TestGlasses).set(true);
+    await tester.pump();
+    expect(find.text('With your glasses'), findsOneWidget);
+    expect(find.text('Live readings'), findsOneWidget);
+    expect(find.text('Breath Calming'), findsOneWidget);
+    g.set(false);
+    await tester.pump(const Duration(seconds: 30));
+    expect(find.text('With your glasses'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 70));
+    await tester.pump();
+    expect(find.text('With your glasses'), findsNothing);
+  });
+
+  testWidgets('without glasses in this app nothing of them is listed', (tester) async {
+    await home(tester);
+    expect(find.text('With your glasses'), findsNothing);
+    expect(find.text('Ridge Line'), findsNothing);
+  });
+
+  test('ten of them, free, Inner Lands only', () {
+    expect(led.map((m) => m.id), List.generate(10, (i) => 36 + i));
+    for (final m in led) {
+      expect(index.isPlus(m.id), isFalse);
+    }
+    expect(index.groups.singleWhere((g) => g.needsGlasses).apps, ['innerlands']);
+  });
+
+  test('their words: no scores, claims or names for what stirred the body; a way out in each', () {
+    for (final info in led) {
+      final m = load(info);
+      expect(m.look.glasses, isTrue, reason: info.title);
+      final words = m.segments.map((s) => s.description).join(' ').toLowerCase();
+      expect(words, isNot(matches(RegExp(r'\b(stress|stressed|score|well done|calmer|heal|cure|therapy|deep breath|deeper)\b'))),
+          reason: info.title);
+      expect(words, contains('too much'), reason: info.title);
+      expect(m.segments.every((s) => s.duration > 0), isTrue);
+    }
+  });
+
+  test('Breath Calming goes down without a gap, from the head into the earth', () {
+    final d = [for (final s in load(led[1]).segments) if (s.look.descend != null) s.look.descend!];
+    expect(d.first.$1, greaterThan(0.9));
+    expect(d.last.$2, lessThan(-0.2));
+    for (var i = 1; i < d.length; i++) {
+      expect(d[i].$1, d[i - 1].$2);
+      expect(d[i].$2, lessThanOrEqualTo(d[i].$1));
+    }
+    // at the head: only the neck and head; at the chest: the torso and arms
+    expect(BreathDescent.windows(0.9, 1).single.$1, greaterThan(0.96));
+    expect(BreathDescent.windows(0.55, 0.75), hasLength(2));
+    expect(BreathDescent.windows(0.0, 0.2), hasLength(1));
+    expect(BreathDescent.earthOf(0.5), 0);
+    expect(BreathDescent.earthOf(-0.24), 1);
+  });
+
+  test("the day's stirred-up times: the longest stretches, a short gap forgiven", () {
+    MinuteRow row(int minute, bool stirred) => MinuteRow(
+        seq: minute, unix: DateTime(2026, 12, 28, 9).millisecondsSinceEpoch ~/ 1000 + minute * 60, boot: 1, upMin: minute,
+        wornS: 60, flags: stirred ? MinuteRow.episode : 0, hr: 70, rmssd: 40, br10: 120, ex10: 30, ie10: 50, stress: 50,
+        heartStress: 50, coherence: 50, activity: 0, talkS: 0, holds: 0, sighs: 0, prompts: 0, promptsFollowed: 0, spo2: 97);
+    final rows = [for (var i = 0; i < 100; i++) row(i, (i >= 10 && i < 20 && i != 14) || i == 40 || (i >= 60 && i < 65) || (i >= 80 && i < 83))];
+    expect([for (final t in BreathSenseGlasses.stirredTimes(rows)) t.hour * 60 + t.minute - 540], [10, 60, 80]);
+  });
+
+  for (final look in InnerLandsLook.values) {
+    for (final info in led) {
+      testWidgets('${info.title} plays through on ${look.name}', (tester) async {
+        final g = TestGlasses()..here = true;
+        Glasses.instance = g;
+        final png = await testDrawing(tester);
+        await openPlayer(tester, info.id, flavor: AppFlavor.innerlands, look: look);
+        final m = load(info);
+        for (var i = 0; i < m.segments.length; i++) {
+          expect(stepNumber(tester), i + 1, reason: '${info.title} step ${i + 1}');
+          expect(tester.takeException(), isNull);
+          for (var k = 0; k < 6; k++) {
+            await tester.pump(const Duration(milliseconds: 250));
+          }
+          if (i == m.segments.length - 1) break;
+          if (m.segments[i].segmentType == SegmentType.recording) {
+            await makeDrawing(tester, png);
+          } else {
+            await tapIcon(tester, Icons.skip_next);
+          }
+        }
+        expect(tester.takeException(), isNull);
+        expect(g.did.take(2), ['follow', 'begin']);
+        await tester.pumpWidget(const SizedBox());
+        expect(g.did, containsAllInOrder(['unfollow', 'end']));
+        await tester.pump(const Duration(seconds: 5));
+      });
+    }
+  }
+}
