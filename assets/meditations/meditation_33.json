@@ -229,7 +229,7 @@
           "seconds": 20,
           "delay": 0,
           "from": 0.2,
-          "to": 0.245
+          "to": 0.23
         }
       },
       "paperAudioLocation": "innerlands/m33_07_paper"
@@ -260,8 +260,8 @@
         "rise": {
           "seconds": 18,
           "delay": 0,
-          "from": 0.245,
-          "to": 0.3
+          "from": 0.23,
+          "to": 0.275
         }
       }
     },
@@ -291,8 +291,8 @@
         "rise": {
           "seconds": 18,
           "delay": 0,
-          "from": 0.3,
-          "to": 0.345
+          "from": 0.275,
+          "to": 0.322
         }
       }
     },
@@ -322,7 +322,7 @@
         "rise": {
           "seconds": 18,
           "delay": 0,
-          "from": 0.345,
+          "from": 0.322,
           "to": 0.42
         }
       }

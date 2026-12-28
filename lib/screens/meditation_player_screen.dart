@@ -1432,6 +1432,9 @@ class _MeditationPlayerScreenState extends State<MeditationPlayerScreen>
                 // sets it turning again, until it's touched: user, 28 Dec 2026)
                 turnAgain: choosing || _stepLook.turning == true ? _meditation!.cursorPosition : null,
                 sitting: _glassKey,
+                // (a body scan's light goes up through the body; a step with
+                // colours of its own, Tension and Release, changes in place)
+                travels: _glassBodyScan && _stepLook.mist == null,
                 onTurned: () => _turnHintKey.currentState?.known(),
                 onRest: () => _turnHintKey.currentState?.show(),
                 // (only once the body has settled from its arrival)

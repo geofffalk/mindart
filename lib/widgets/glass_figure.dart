@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'breath_flow.dart';
 import '../models/look.dart';
 import '../models/body_model.dart';
+import 'mist_travel.dart';
 
 /// The part of the 600 x 1100 frames the body ever occupies (both figures,
 /// all turns, with a little room): showing only this makes the body bigger.
@@ -56,6 +57,10 @@ class GlassFigure extends StatefulWidget {
   /// Body Scan: the region as a window on the route maps (lo, hi); the mist
   /// fills the body there (in place of [region]'s own maps).
   final (double, double)? band;
+
+  /// The mist goes from one [band] to the next up (or down) through the body,
+  /// rather than fading from one to the other.
+  final bool travels;
 
   /// Start with no mist and let it thicken in (a region just being traced),
   /// rather than starting at [fill].
@@ -210,6 +215,7 @@ class GlassFigure extends StatefulWidget {
     this.sitting,
     this.onTurned,
     this.onRest,
+    this.travels = false,
     this.orbsOf,
     this.sphereFrame,
     this.focus = false,
@@ -272,6 +278,7 @@ class GlassFigure extends StatefulWidget {
     this.sitting,
     this.onTurned,
     this.onRest,
+    this.travels = false,
     this.rootsOf,
     this.treeOf,
     this.faceFront = false,
@@ -344,6 +351,12 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
   // moving from one area to another: the old area's mist fades out as the
   // new one fades in (no jump between steps)
   (double, double)? _prevBand;
+
+  /// It is travelling from there, not fading; and where it has got to.
+  bool _travelling = false;
+  (double, double)? _onWay;
+  @visibleForTesting
+  (double, double)? get debugOnWay => _onWay;
   Color _prevA = const Color(0x00000000), _prevB = const Color(0x00000000);
   double _prevFill = 0;
   Color _lastA = const Color(0x00000000), _lastB = const Color(0x00000000);
@@ -510,8 +523,11 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
       _rest = ((_spin - eighth) / widget.frames).ceilToDouble() * widget.frames + eighth;
     }
     if (widget.band != null && widget.band != _band) {
+      _travelling = widget.travels && _band != null && _lastFill > 0.01;
+      _bandFade.duration = _travelling ? Duration(milliseconds: (MistTravel.seconds * 1000).round()) : const Duration(milliseconds: 1400);
       if (_band != null && _lastFill > 0.01) {
-        _prevBand = _band;
+        // (still on its way to the last one: on from where it is)
+        _prevBand = _bandFade.isAnimating && _onWay != null ? _onWay : _band;
         _prevA = _lastA;
         _prevB = _lastB;
         _prevFill = _lastFill;
@@ -842,9 +858,12 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
               _lastB = colourB;
               _lastFill = fill;
             }
+            final way = fading && _travelling ? MistTravel.at(_prevBand!, _band!, _bandFade.value) : null;
+            _onWay = way?.last.$1;
             return CustomPaint(
             painter: _GlassFigurePainter(
-              prevMist: fading ? (_prevBand!, _prevA, _prevB, _prevFill * (1 - _bandFade.value)) : null,
+              travel: way,
+              prevMist: fading && way == null ? (_prevBand!, _prevA, _prevB, _prevFill * (1 - _bandFade.value)) : null,
               glassA: _images[_glass(a)],
               glassB: _images[_glass(b)],
               mapA: _hasMaps ? _images[_map(a)] : null,
@@ -854,12 +873,12 @@ class _GlassFigureState extends State<GlassFigure> with TickerProviderStateMixin
               orb: _orb,
               dissolve: _dissolve,
               time: _elapsed.inMicroseconds / 1e6,
-              fill: fading ? fill * _bandFade.value : fill,
+              fill: fading && way == null ? fill * _bandFade.value : fill,
               progress: _route ? (_progress ?? 0) : null,
               // (travelling mist: no area window)
               band: _route ? null : _band,
-              mistA: colourA,
-              mistB: colourB,
+              mistA: way == null ? colourA : Color.lerp(_prevA, colourA, _bandFade.value)!,
+              mistB: way == null ? colourB : Color.lerp(_prevB, colourB, _bandFade.value)!,
               frameWidth: widget.frameSize.width,
               frameHeight: widget.frameSize.height,
               crop: widget.crop,
@@ -956,6 +975,9 @@ class _GlassFigurePainter extends CustomPainter {
   final PartMask? spherePart;
   final BreathFrame? breath;
   final BreathFrame? roots;
+  /// On its way from one area to the next: the windows it fills now.
+  final List<((double, double), double)>? travel;
+
   /// The previous area's mist, fading out (band, colours, strength).
   final ((double, double), Color, Color, double)? prevMist;
   /// Moons: where, how big (metres), their colours (light, mid, dark).
@@ -991,6 +1013,7 @@ class _GlassFigurePainter extends CustomPainter {
     required this.fill,
     required this.progress,
     required this.band,
+    this.travel,
     required this.mistA,
     required this.mistB,
     required this.frameWidth,
@@ -1433,7 +1456,14 @@ class _GlassFigurePainter extends CustomPainter {
     final route = progress;
     final prev = prevMist;
     if (prev != null && prev.$4 > 0.001) _mist(canvas, size, prev.$4, prev.$1, prev.$2, prev.$3, null);
-    if (route == null || route > 0) _mist(canvas, size, fill, band, mistA, mistB, route);
+    final way = travel;
+    if (way != null) {
+      for (final (window, strength) in way) {
+        _mist(canvas, size, fill * strength, window, mistA, mistB, null);
+      }
+    } else if (route == null || route > 0) {
+      _mist(canvas, size, fill, band, mistA, mistB, route);
+    }
   }
 
   /// The mist shader over the whole figure (see mist.frag): [fill] strength,
