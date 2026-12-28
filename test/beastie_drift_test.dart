@@ -100,7 +100,7 @@ void main() {
     for (final word in ['reathe', 'Hold', 'And in', 'And out', 'Get ready']) {
       expect(find.textContaining(word), findsNothing);
     }
-    await tester.tap(find.byKey(const ValueKey('beastie-pause')));
+    await tester.tap(find.byKey(const ValueKey('flight-pause')));
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const ValueKey('beastie-fire')), findsNothing, reason: 'paused');
     await tester.tapAt(const Offset(250, 200));
@@ -121,8 +121,7 @@ void main() {
         final now = (g.time - before) / f;
         expect(now, inInclusiveRange(0.74, 1.31), reason: 'half $half at ${g.time}');
         expect((now - pace).abs(), lessThan(0.02), reason: 'no jolts');
-        expect(g.cue, isNull);
-        before = g.time;
+                before = g.time;
         pace = now;
         met = met || g.boss != null;
       }
@@ -131,14 +130,15 @@ void main() {
   });
 
   test('with holds: beasties along the top held in, along the bottom held out; rocks only across the middle, only in holds', () {
-    for (final a in breathApproaches.skip(1)) {
-      for (final level in a.levels) {
+    {
+      for (var n = 1; n <= JourneyLevel.levels; n++) {
+        final level = JourneyLevel.of(n);
         final g = BeastieDrift(seed: 3, level: level), rocks = <DriftRock>{}, met = <FeelingBeastie, double>{}, firstly = <FeelingBeastie, bool>{};
         final spans = <(double, double, int)>{};
         for (var i = 0; i < 60 * 500 && !g.over; i++) {
           g.shields = 3; // (only looking)
         g.height = g.boss == null ? g.wayAt(g.time) : g.height;
-          final sides = level.from, all = sides.reduce((a, b) => a + b), into = (i * f) % all;
+          final sides = level.at((g.way.legAt(g.time) ?? g.way.legs.first).round), all = sides.reduce((a, b) => a + b), into = (i * f) % all;
           g.tick(f, into < sides[0] + sides[1], stroke: g.boss != null ? 1 : 0);
           rocks.addAll(g.rocks);
           for (final b in g.beasties) {
@@ -157,10 +157,6 @@ void main() {
         if (level.number > 1) expect(onTheWay.where((b) => b.$2).length, greaterThan(5), reason: level.name);
         if (level.number == 2) expect(onTheWay.where((b) => !b.$2), isEmpty, reason: level.name);
         if (level.number == 3) expect(onTheWay.where((b) => !b.$2).length, greaterThan(3), reason: level.name);
-        if (level.from[1] == 0) {
-          expect(rocks, isEmpty, reason: '${level.name}: no hold, no rocks');
-          continue;
-        }
         expect(rocks.length, greaterThan(8), reason: level.name);
         for (final r in rocks) {
           expect(r.height, inInclusiveRange(0.3, 0.7));

@@ -333,6 +333,42 @@ void main() {
     }
   });
 
+  test('Breath Canvas: every breath out goes through the colours, short after long too, and nothing jumps as it ends', () {
+    final c = BreathCanvas(style: CanvasStyle.glass);
+    var last = (3.0, 0.0);
+    (double, double) shown() => (c.long, c.filled);
+    void go(bool way, double seconds, {void Function(double into)? each}) {
+      for (var t = 0.0; t < seconds; t += 1 / 60) {
+        c.tick(1 / 60, way, pace: 1);
+        each?.call(t);
+      }
+    }
+
+    go(false, 1);
+    go(true, 3);
+    for (final out in [7.0, 2.5, 4.0, 2.0, 6.0]) {
+      final seen = <double>[];
+      go(false, out, each: (t) {
+        final now = shown();
+        if (t > 0.05) {
+          expect((now.$1 - last.$1).abs(), lessThan(0.25), reason: 'no jump, $t s into $out');
+          expect(now.$2, greaterThanOrEqualTo(last.$2 - 1e-9));
+        }
+        last = now;
+        if (t > 1.2) seen.add(now.$1);
+      });
+      expect(last.$1, closeTo(out, 0.1), reason: 'its own length, whatever the one before was');
+      expect(seen.last - seen.first, greaterThan((out - 1.3) * 0.8), reason: 'on through the colours');
+      final end = last;
+      c.tick(1 / 60, true, pace: 1); // the next breath in begins
+      expect(c.marks.last.long, closeTo(end.$1, 0.05), reason: 'kept as it was seen');
+      expect(c.lastFilled, closeTo(end.$2, 0.05), reason: 'no sudden colour');
+      go(true, 3);
+      expect(c.lastFilled, 1);
+      last = (c.long, 0);
+    }
+  });
+
   test('Tidemarks: the water spreads as fast as the breath, and waits with it', () {
     final f = FineFollower(), t = Tidemarks();
     void go(double dt) => t.tick(dt, f.breathingIn, pace: f.pace);

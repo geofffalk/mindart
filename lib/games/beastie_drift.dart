@@ -134,7 +134,7 @@ class GlowBoss {
 /// teaches meeting a hard feeling, not getting rid of it, so here too light
 /// changes them.
 class BeastieDrift extends LevelFlight {
-  BeastieDrift({int seed = 1, BreathLevel? level})
+  BeastieDrift({int seed = 1, JourneyLevel? level})
       : _rnd = math.Random(seed),
         super(level ?? JourneyLevel.of(1));
 
@@ -152,8 +152,7 @@ class BeastieDrift extends LevelFlight {
   /// So many good ones taken in mend a shield.
   static const mending = 10;
 
-  /// Seconds of flight in view ahead, and a little: nothing appears nearer.
-  static const inView = 11.0;
+  static const inView = LevelFlight.inView;
 
   final List<FeelingBeastie> beasties = [];
   final List<LightBolt> bolts = [];
@@ -188,33 +187,18 @@ class BeastieDrift extends LevelFlight {
       if (i > 0 && l.part == 0 && _stage(l.round) != _stage(way.legs[i - 1].round)) i,
     way.legs.length,
   ];
-  int _stage(int round) => switch (way.level) {
-        final JourneyLevel j => j.stageOf(round),
-        final l => round < l.rounds ~/ 2 ? 0 : 1,
-      };
-
-  /// The way of breathing now, by name.
-  String? get stage => switch (way.level) {
-        final JourneyLevel j => j.stages[_stage(way.legs[(_leg - 1).clamp(0, way.legs.length - 1)].round)].$1,
-        _ => null,
-      };
+  int _stage(int round) => level.stageOf(round);
+  @override
+  String? get stage => level.stages[_stage(way.legs[(_leg - 1).clamp(0, way.legs.length - 1)].round)].$1;
 
   /// Most start off sad (user, 28 Dec 2026: "more challenging"): this share of
   /// those in the ship's own way, to be turned happy before it reaches them.
   double get gloom => math.min(0.88, 0.6 + 0.05 * way.level.number);
 
-  /// When the wearer last began to breathe in; and whether the way has been
-  /// laid from there yet (at the start, and again after a boss).
-  double? _inAt;
-  bool? _breath;
-  bool _laid = false;
-
-  @override
-  String? get cue => null;
   @override
   bool get home => _bossBefore.isEmpty && boss == null && _leg >= way.legs.length && time >= way.end;
   @override
-  double onward(double dt, bool? breathingIn) => way.flow(time, dt, breathingIn, follow: _laid && boss == null);
+  double onward(double dt, bool? breathingIn) => way.flow(time, dt, breathingIn, follow: laid && boss == null);
 
   static const bossHappy = 2.6;
 
@@ -247,18 +231,8 @@ class BeastieDrift extends LevelFlight {
       takenIn += 5;
       boss = null;
       _bossBefore.removeAt(0);
-      _laid = false;
+      laid = false;
     }
-  }
-
-  /// Lays the way from the wearer's own last breath in, so what comes into
-  /// view is already in step with them.
-  void _lay() {
-    if (_laid || boss != null || _leg >= way.legs.length) return;
-    final from = _inAt;
-    if (from == null && time < 6) return; // (no breath in yet: a moment more)
-    way.lay(_leg, from ?? time);
-    _laid = true;
   }
 
   // How much of a whole sweep this one has been so far, 0 to 1.
@@ -296,7 +270,7 @@ class BeastieDrift extends LevelFlight {
   FeelingKind _good() => FeelingKind.values[5 + _rnd.nextInt(3)];
 
   void _grow() {
-    if (!_laid) return;
+    if (!laid) return;
     while (_leg < _bossBefore.fold(way.legs.length, math.min) && way.legs[_leg].start < time + ahead) {
       final l = way.legs[_leg++], k = way.along(l.start);
       void add(double t, double h, FeelingKind f, {double radius = 0.1, int hits = 1}) {
@@ -395,13 +369,9 @@ class BeastieDrift extends LevelFlight {
   List<FlightEvent> tick(double dt, bool? breathingIn, {double? stroke}) {
     if (over || dt <= 0) return const [];
     final events = <FlightEvent>[];
-    if (breathingIn != null) {
-      if (breathingIn && _breath != true) _inAt = time;
-      _breath = breathingIn;
-    }
-    _lay();
+    boss == null ? layFrom(_leg, breathingIn) : layFrom(way.legs.length, breathingIn);
     // (it comes as the last of the others go by)
-    if (boss == null && _laid && _bossBefore.isNotEmpty && _leg == _bossBefore.first && time >= way.legs[_leg - 1].end - 4) _meet();
+    if (boss == null && laid && _bossBefore.isNotEmpty && _leg == _bossBefore.first && time >= way.legs[_leg - 1].end - 4) _meet();
     if (boss != null) _bossRound(dt, breathingIn, stroke, events);
     if (!fly(dt, breathingIn, stroke, events)) return events;
     warmth = math.max(0, warmth - dt / 40);

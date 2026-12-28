@@ -129,10 +129,25 @@ class BreathCanvas {
   double? _in; // the breath in just finished (null: none yet)
   double _long = 0;
 
-  /// The breath under way, for its colour: it begins in the colour of the one
-  /// before, and only deepens from there as it goes on longer. No flash of
-  /// another colour as the breath turns.
-  double get long => marks.isEmpty ? math.max(_long, 3) : math.max(_long, marks.last.long);
+  /// The breath under way, for its colour. The breath in takes the colour of
+  /// the one before; the breath out glides from there onto its own, and goes
+  /// on through the colours for as long as it lasts, short breath or long. What
+  /// it shows as it ends is what the mark keeps: nothing jumps after (user, 28
+  /// Dec 2026: "the colors don't always cycle on exhale", "the final color just
+  /// suddenly appears after start of next inhale").
+  double get long {
+    final before = marks.isEmpty ? 3.0 : marks.last.long;
+    if (_was != false) return before;
+    final k = (_long / 1.1).clamp(0.0, 1.0), ease = k * k * (3 - 2 * k);
+    return before + (_long - before) * ease;
+  }
+
+  /// How far the breath under way has coloured its mark, 0 to 1.
+  double get filled => _was == false && _in != null ? 1 - math.exp(-_long / 1.4) : 0;
+
+  /// The last mark's, which goes on from there to the full, gently.
+  double get lastFilled => _lastFilled + (1 - _lastFilled) * (_since / 1.5).clamp(0.0, 1.0);
+  double _lastFilled = 1, _since = 9;
 
   bool get breathing => _was != null;
 
@@ -153,6 +168,7 @@ class BreathCanvas {
   /// [pace]: how fast the air moves beside a usual breath (fine control):
   /// the mark grows as fast, and waits when it's still. Null: by the clock.
   bool tick(double dt, bool? breathingIn, {double? pace}) {
+    _since += dt;
     if (breathingIn == null || full) return false;
     final was = _was;
     if (was == breathingIn) {
@@ -165,11 +181,13 @@ class BreathCanvas {
       if (was) {
         _in = _t;
       } else if (_in != null && _t > 0.5 && _in! > 0.5) {
-        final last = marks.isEmpty ? null : marks.last;
+        final last = marks.isEmpty ? null : marks.last, shown = long;
+        _lastFilled = filled;
+        _since = 0;
         marks.add(BreathMark(_in!, _t,
             // (within what the glasses can tell apart, and a little)
             even: last != null && (last.inFor - _in!).abs() < 0.6 && (last.outFor - _t).abs() < 0.6,
-            long: pace == null ? _t : _long));
+            long: shown));
         finished = true;
       }
     }
@@ -208,9 +226,9 @@ class CanvasPainter extends CustomPainter {
     // (every style draws in a square of side 1)
     final live = art || c.full ? null : c.now;
     final all = [
-      for (final m in c.marks) (m, 1.0),
+      for (final (i, m) in c.marks.indexed) (m, i == c.marks.length - 1 && !art ? c.lastFilled : 1.0),
       // the breath under way: grown by the breath in, coloured by the out
-      if (live != null) (BreathMark(live.$1, math.max(live.$2, 0.01), long: c.long), live.$2 <= 0 ? 0.0 : (live.$2 / 2.5).clamp(0.0, 1.0)),
+      if (live != null) (BreathMark(live.$1, math.max(live.$2, 0.01), long: c.long), c.filled),
     ];
     switch (c.style) {
       case CanvasStyle.bloom:

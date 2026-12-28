@@ -1,114 +1,51 @@
 import 'dart:math' as math;
 
-/// A level of Star Drift or Beastie Drift: a breathing approach, named as
-/// such, and how far on in it. Its flight is that breath, growing a little
-/// longer and deeper; the next level begins where this one ends (user, 28 Dec
-/// 2026: breathing the pattern is how you win).
-class BreathLevel {
-  final BreathApproach approach;
+/// A level of the three flights (Beastie Drift, Star Drift, Cave Flight): not
+/// one way of breathing, chosen beforehand, but a run of them, each for about a
+/// minute (user, 28 Dec 2026: "a mixture with levels, cycling through the
+/// breathing styles - starting with box breathing"; "we don't want user to
+/// preselect pattern"). Each level asks a little longer of all three.
+class JourneyLevel {
+  JourneyLevel._(this.number, this.holds, this.stages);
 
-  /// 1, 2 or 3.
+  /// 1 to [levels].
   final int number;
 
-  /// Seconds in, held full, out, held empty: in the first round, and in the
-  /// last few.
-  final List<double> from, to;
-  const BreathLevel(this.approach, this.number, this.from, this.to);
-
-  String get id => '${approach.id}_$number';
-  String get name => '${approach.name}, Level $number';
-
-  static double _sum(List<double> v) => v.fold(0, (a, b) => a + b);
-
-  /// About three minutes of it.
-  int get rounds => (180 / ((_sum(from) + 3 * _sum(to)) / 4)).round();
-
-  List<double> at(int round) {
-    // (at its longest for the last half)
-    final k = math.min(1.0, round / math.max(1, rounds * 0.5));
-    return [for (var i = 0; i < 4; i++) from[i] + (to[i] - from[i]) * k];
-  }
-
-  static String _s(double v) => v == v.roundToDouble() ? '${v.round()}' : '$v';
-
-  /// "4, 4, 4, 4 growing to 5, 5, 5, 5" (the holds there are).
-  String get words {
-    String say(List<double> v) => [for (var i = 0; i < 4; i++) if (from[i] > 0) _s(v[i])].join('-');
-    return '${say(from)}, growing to ${say(to)} seconds';
-  }
-
-  BreathLevel? get next => number < approach.levels.length ? approach.levels[number] : null;
-}
-
-class BreathApproach {
-  final String id, name, words;
-  final List<List<double>> _steps;
-  const BreathApproach(this.id, this.name, this.words, this._steps);
-
-  /// Each level from one step to the next.
-  List<BreathLevel> get levels => [for (var i = 0; i + 1 < _steps.length; i++) BreathLevel(this, i + 1, _steps[i], _steps[i + 1])];
-}
-
-/// Easiest first. No hold is ever longer than 4-7-8's own seven seconds.
-const breathApproaches = [
-  BreathApproach('even', 'Even Breathing', 'In and out alike, smooth and round', [
-    [4, 0, 4, 0],
-    [5, 0, 5, 0],
-    [6, 0, 6, 0],
-    [7, 0, 7, 0],
-  ]),
-  BreathApproach('long', 'Longer Out-breath', 'Out for longer than in. For settling', [
-    [4, 0, 6, 0],
-    [4.5, 0, 7, 0],
-    [5, 0, 8, 0],
-    [6, 0, 10, 0],
-  ]),
-  BreathApproach('box', 'Box Breathing', 'In, hold, out, hold, all the same', [
-    [4, 4, 4, 4],
-    [5, 5, 5, 5],
-    [6, 6, 6, 6],
-    [7, 7, 7, 7],
-  ]),
-  BreathApproach('478', '4-7-8', 'In, a long hold, and out slowly. The deepest', [
-    [3, 5, 6, 0],
-    [3.5, 6, 7, 0],
-    [4, 7, 8, 0],
-    [5, 7, 10, 0],
-  ]),
-];
-
-/// A level of Beastie Drift: not one way of breathing but a run of them, each
-/// for about a minute, a boss between (user, 28 Dec 2026: "a mixture with
-/// levels, cycling through the breathing styles - starting with box
-/// breathing"). Each level asks a little longer of all three.
-class JourneyLevel extends BreathLevel {
-  JourneyLevel._(int number, this.stages) : super(_journey, number, stages.first.$2, stages.last.$2);
+  /// False for whoever should leave breath-holds out: three ways of breathing
+  /// without any, and scores of their own.
+  final bool holds;
 
   /// Each stage: its name, its breath (seconds in, held, out, held), and how
   /// many of them.
   final List<(String, List<double>, int)> stages;
-
-  static const _journey = BreathApproach('journey', 'Journey', '', []);
   static const levels = 6;
 
-  static JourneyLevel of(int number) {
-    final n = (number.clamp(1, levels) - 1).toDouble(), side = 4 + 0.5 * n;
+  static JourneyLevel of(int number, {bool holds = true}) {
+    number = number.clamp(1, levels);
+    final n = number - 1.0, side = 4 + 0.5 * n;
     (String, List<double>, int) stage(String name, List<double> sides) =>
         (name, sides, math.max(3, (58 / sides.reduce((a, b) => a + b)).round()));
-    return JourneyLevel._(number.clamp(1, levels), [
-      stage('Box Breathing', [side, side, side, side]),
-      stage('Longer Out-breath', [4 + 0.35 * n, 0, 6 + 0.7 * n, 0]),
-      // (no hold is ever longer than 4-7-8's own seven seconds)
-      stage('4-7-8', [3 + 0.35 * n, math.min(7, 5 + 0.5 * n), 6 + 0.7 * n, 0]),
-    ]);
+    return JourneyLevel._(
+        number,
+        holds,
+        holds
+            ? [
+                stage('Box Breathing', [side, side, side, side]),
+                stage('Longer Out-breath', [4 + 0.35 * n, 0, 6 + 0.7 * n, 0]),
+                // (no hold is ever longer than 4-7-8's own seven seconds)
+                stage('4-7-8', [3 + 0.35 * n, math.min(7, 5 + 0.5 * n), 6 + 0.7 * n, 0]),
+              ]
+            : [
+                stage('Longer Out-breath', [4 + 0.35 * n, 0, 6 + 0.6 * n, 0]),
+                stage('Long Swell', [4.5 + 0.4 * n, 0, 5.5 + 0.5 * n, 0]),
+                stage('Deep Sigh', [4 + 0.3 * n, 0, 7 + 0.7 * n, 0]),
+              ]);
   }
 
-  @override
+  String get id => 'journey_$number${holds ? '' : '_open'}';
   String get name => 'Level $number';
-  @override
   int get rounds => stages.fold(0, (a, s) => a + s.$3);
-  @override
-  BreathLevel? get next => number < levels ? of(number + 1) : null;
+  JourneyLevel? get next => number < levels ? of(number + 1, holds: holds) : null;
 
   /// The stage [round] is in.
   int stageOf(int round) {
@@ -120,7 +57,6 @@ class JourneyLevel extends BreathLevel {
     return stages.length - 1;
   }
 
-  @override
   List<double> at(int round) => stages[stageOf(round)].$2;
 }
 
@@ -134,8 +70,8 @@ class BreathLeg {
   bool get hold => part.isOdd;
 }
 
-/// The way through a level. It keeps in step with the wearer: at each turn it
-/// waits for them, and if they turn sooner it hurries on to where they are.
+/// The way through a level. It keeps in step with the wearer without ever
+/// stopping ([flow]).
 class BreathWay {
   BreathWay(this.level) {
     var t = leadIn;
@@ -151,7 +87,7 @@ class BreathWay {
   }
 
   static const leadIn = 3.0;
-  final BreathLevel level;
+  final JourneyLevel level;
   final List<BreathLeg> legs = [];
   late double end;
 
@@ -183,45 +119,6 @@ class BreathWay {
   /// How far through it all, 0 to 1: how hard it may be.
   double along(double t) => (t / end).clamp(0.0, 1.0);
 
-  double _waited = 0;
-  bool waiting = false;
-  static const hurry = 2.5, longestWait = 6.0;
-
-  /// How much of [dt] the flight moves on, with the wearer's breath going
-  /// [breathingIn] and their ship at [height].
-  double step(double t, double dt, bool? breathingIn, double height) {
-    waiting = false;
-    if (breathingIn == null || t >= end) return dt;
-    final i = _index(t);
-    final l = i < 0 ? null : legs[i];
-    final next = l == null ? legs.first : (i + 1 < legs.length ? legs[i + 1] : null);
-    final left = (l?.end ?? leadIn) - t;
-    // does this stretch end with the breath turning, and which way?
-    final turn = next != null && !next.hold ? next.part == 0 : null;
-    if (turn != null && breathingIn != turn) {
-      if (left > dt) {
-        _waited = 0;
-        return dt;
-      }
-      // here already, and they haven't turned yet: it waits for them
-      _waited += dt;
-      if (_waited < longestWait || l == null) {
-        waiting = true;
-        return 0;
-      }
-    } else if (l != null) {
-      final inward = l.part < 2;
-      // turned before the way did: on to where they are (a breath cut short
-      // near the start of its way isn't followed)
-      if (breathingIn != inward && (l.hold || (inward ? height > 0.6 : height < 0.4))) {
-        _waited = 0;
-        return dt * hurry;
-      }
-    }
-    _waited = 0;
-    return dt;
-  }
-
   /// Moves the legs from [index] on, so that the first of them starts at
   /// [start]: a round laid where the wearer's own breath is.
   void lay(int index, double start) {
@@ -234,7 +131,6 @@ class BreathWay {
     end = legs.last.end;
   }
 
-  // ---- the other way of keeping in step (Beastie Drift): never stopping
   bool? _was;
   double _pace = 1, _usual = 1, _owed = 0;
   static const slowest = 0.75, quickest = 1.3;
@@ -266,15 +162,5 @@ class BreathWay {
     _pace += (want - _pace) * (1 - math.exp(-dt / 0.7));
     _owed -= (_pace - _usual) * dt;
     return dt * _pace;
-  }
-
-  static const _words = ['Breathe in', 'Hold', 'Breathe out', 'Hold'];
-
-  /// What to do now, and for how long.
-  String cue(double t) {
-    final l = legAt(t);
-    if (waiting) return l == null ? 'Breathe in to set off' : (l.part < 2 ? 'And out' : 'And in');
-    if (l == null) return t < leadIn ? 'Get ready to breathe in' : 'Home';
-    return '${_words[l.part]}  ${(l.end - t).ceil()}';
   }
 }

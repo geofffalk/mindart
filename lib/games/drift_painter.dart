@@ -49,21 +49,12 @@ void paintShip(Canvas canvas, Size size, BreathFlight f, List<Offset> trail, dou
   }
 }
 
-/// The way ahead as a faint line of dots: the breath to come, seen.
-void paintWay(Canvas canvas, LevelFlight f, double Function(double) x, double Function(double) y, Color ink) {
-  for (var t = (f.time / 0.4).ceil() * 0.4; t < f.time + 14 && t < f.way.end; t += 0.4) {
-    final near = 1 - (t - f.time) / 14;
-    canvas.drawCircle(Offset(x(t), y(f.wayAt(t))), 1.8, Paint()..color = ink.withValues(alpha: 0.12 + 0.3 * near));
-  }
-}
-
 /// Star Drift: far lights sliding by, the rocks turning slowly, the ship.
 class DriftPainter extends CustomPainter {
   final StarDrift f;
-  final List<Offset> trail;
   final double flash;
   final bool paper, water;
-  DriftPainter(this.f, this.trail, this.flash, {required this.paper, required this.water});
+  DriftPainter(this.f, this.flash, {required this.paper, required this.water});
 
   static const shipAt = 0.2, tall = 0.68;
 
@@ -81,7 +72,6 @@ class DriftPainter extends CustomPainter {
       final py = h * ((i * 0.7548) % 1);
       canvas.drawCircle(Offset(px, py), 0.8 + 1.8 * depth, Paint()..color = ink.withValues(alpha: (paper ? 0.16 : 0.5) * depth * 1.6));
     }
-    paintWay(canvas, f, x, y, ink);
     final gold = paper ? const Color(0xFFC7862B) : const Color(0xFFFFE0A3);
     for (final l in f.lights) {
       if (l.taken) continue;
@@ -102,7 +92,7 @@ class DriftPainter extends CustomPainter {
         }
       }
     }
-    paintShip(canvas, size, f, trail, flash, x, y, paper: paper, shipAt: shipAt);
+    paintShip(canvas, size, f, const [], flash, x, y, paper: paper, shipAt: shipAt);
   }
 
   void _rock(Canvas canvas, Offset at, double radius, int seed, double w) =>
