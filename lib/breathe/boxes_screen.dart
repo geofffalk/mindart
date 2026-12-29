@@ -189,7 +189,10 @@ class BoxesPainter extends CustomPainter {
       // the newest nearest; older ones going away down the tunnel, turning
       // slightly aside
       final depth = (count - 1 - i) - (art ? 0 : (1 - easeOut(since / 1.2)));
-      final k = math.pow(0.8, math.max(0, depth)).toDouble();
+      // (the one just closed steps well back, clear inside the box being drawn;
+      // each before it a little further. User, 29 Dec 2026: the two were nearly
+      // the same size)
+      final k = art ? math.pow(0.8, depth).toDouble() : tunnelSize(depth + 1);
       final away = Offset(math.sin(i * 0.5) * 0.05, math.cos(i * 0.37) * 0.04) * w * (1 - k);
       return (s.center(Offset.zero) + away, w * 0.92 * _scale(side) * k);
     }
@@ -199,6 +202,10 @@ class BoxesPainter extends CustomPainter {
     final row = i ~/ across, col = row.isEven ? i % across : across - 1 - i % across;
     return (Offset(cell * (col + 0.7), w - cell * (row + 0.7)), cell * 1.4 * _scale(side));
   }
+
+  /// How large a finished box is drawn in the tunnel, [back] steps behind the
+  /// one being drawn (0: as large as it).
+  static double tunnelSize(double back) => back <= 1 ? 1 - 0.4 * math.max(0, back) : 0.6 * math.pow(0.8, back - 1).toDouble();
 
   /// [w], or as much less as it takes to keep sides drawn long on the page.
   double _fit(Iterable<Offset> pts, Offset c, double w, Size s) {

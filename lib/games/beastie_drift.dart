@@ -194,6 +194,9 @@ class BeastieDrift extends LevelFlight {
 
   final List<FeelingBeastie> beasties = [];
   final List<LightBolt> bolts = [];
+
+  /// A shot this near a beastie's edge still reaches it (share of the height).
+  static const nearEnough = 0.06;
   final List<Puff> puffs = [];
 
   /// Across the middle while the breath is held: light does nothing to them.
@@ -445,7 +448,8 @@ class BeastieDrift extends LevelFlight {
       b.height += (home - b.height) * (1 - math.exp(-dt * (pull > 0 ? 0.4 : 2))) + (height - b.height) * pull * dt;
     }
 
-    // the shots, with a little help to aim
+    // the shots: straight on (user, 29 Dec 2026; they used to bend to a beastie
+    // near by), and a near miss is a hit
     for (final s in [...bolts]) {
       final from = s.at;
       s.at += boltSpeed * dt;
@@ -453,13 +457,8 @@ class BeastieDrift extends LevelFlight {
       for (final b in beasties) {
         if (b.good) continue; // never fired on
         final wide = b.radius * StarDrift.heightInSeconds;
-        if (b.at + wide < from || b.at - wide > s.at) {
-          if (b.at > s.at && b.at - s.at < 5 && (b.height - s.height).abs() < b.radius + 0.4) {
-            s.height += (b.height - s.height) * math.min(1, dt * 6);
-          }
-          continue;
-        }
-        if ((b.height - s.height).abs() > b.radius + 0.03) continue;
+        if (b.at + wide < from || b.at - wide > s.at) continue;
+        if ((b.height - s.height).abs() > b.radius + nearEnough) continue;
         if (hit == null || b.at < hit.at) hit = b;
       }
       if (rocks.any((r) => r.at > from && r.at <= s.at && (r.height - s.height).abs() < r.radius && (hit == null || r.at < hit.at))) {

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:glasses_kit/glasses_kit.dart' show FineBreath;
 import 'package:mindart_flutter/breathe/boxes_screen.dart';
+import 'package:mindart_flutter/games/cave_screen.dart';
 import 'package:mindart_flutter/glasses/breath_follower.dart';
 import 'package:mindart_flutter/glasses/air_of.dart';
 import 'package:mindart_flutter/glasses/fine_follower.dart';
@@ -13,6 +14,9 @@ import 'package:mindart_flutter/glasses/glasses.dart';
 
 class _Worn extends Glasses {
   BreathFollower? f;
+  double sooner = 0;
+  @override
+  set holdSensitivity(double v) => sooner = v;
   @override
   VoidCallback follow(BreathFollower x) {
     f = x;
@@ -32,6 +36,22 @@ class _Worn extends Glasses {
 }
 
 void main() {
+  testWidgets('all three flights are told of a hold sooner', (tester) async {
+    SharedPreferences.setMockInitialValues({'cave_flight_told': true});
+    tester.binding.defaultBinaryMessenger.setMockMessageHandler(
+        'dev.flutter.pigeon.wakelock_plus_platform_interface.WakelockPlusApi.toggle',
+        (m) async => const StandardMessageCodec().encodeMessage(<Object?>[]));
+    for (final page in const [CaveScreen(), CaveScreen(drift: true), CaveScreen(beasties: true)]) {
+      final g = _Worn();
+      Glasses.instance = g;
+      await tester.pumpWidget(MaterialApp(key: UniqueKey(), home: page));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(g.sooner, 0.5);
+      await tester.pumpWidget(const SizedBox());
+    }
+    Glasses.instance = null;
+  });
+
   testWidgets('Breath Boxes keeps up from the first breath, and draws box after box', (tester) async {
     SharedPreferences.setMockInitialValues({});
     tester.binding.defaultBinaryMessenger.setMockMessageHandler(

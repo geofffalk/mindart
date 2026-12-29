@@ -385,6 +385,14 @@ void main() {
     expect(b.truly, 28);
   });
 
+  test('in the tunnel the box just closed goes well inside the one being drawn, and each before it further', () {
+    expect(BoxesPainter.tunnelSize(0), 1);
+    expect(BoxesPainter.tunnelSize(1), lessThan(0.65));
+    for (var i = 0.0; i < 8; i += 0.1) {
+      expect(BoxesPainter.tunnelSize(i + 0.1), lessThan(BoxesPainter.tunnelSize(i)));
+    }
+  });
+
   for (final (name, page) in <(String, Widget)>[
     ('Breath Fractal', const FlameScreen()),
     ('Tidemarks', const TidemarksScreen()),

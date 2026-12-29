@@ -149,6 +149,40 @@ void main() {
       expect(go(2, 3, 2), lessThan(-1.6));
     });
 
+    test('real holds, from soon after the air stops, as the flights ask for them: the ship stays level', () {
+      // seconds into the box part that the breath was held
+      const holds = {
+        'raw_cued': [(6.2, 9.0), (14.0, 17.2), (22.0, 25.0), (30.0, 33.0), (38.0, 41.0)],
+        'raw_holds': [(6.0, 9.3), (13.0, 17.2), (31.3, 33.2), (38.2, 44.5), (54.5, 57.0), (62.3, 65.2)],
+      };
+      for (final MapEntry(key: file, value: spans) in holds.entries) {
+        final e = FineBreath()..holdSensitivity = 0.5, f = FineFollower(), moved = List.filled(spans.length, 0.0);
+        var part = '', began = 0.0;
+        double? last;
+        for (final l in File('test/fixtures/$file.txt').readAsLinesSync()) {
+          if (l.startsWith('#')) {
+            part = l.substring(1);
+            began = 0;
+            continue;
+          }
+          final p = l.split(','), t = int.parse(p[0]) / 1000;
+          if (began == 0) began = t;
+          e.add(t, int.parse(p[1]) / 100);
+          f.air(airOf(e));
+          final n = last == null ? 2 : ((t - last) * 60).round();
+          last = t;
+          for (var i = 0; i < n; i++) {
+            f.tick(frame);
+            if (part != 'box') continue;
+            for (final (k, (from, to)) in spans.indexed) {
+              if (t - began >= from && t - began <= to) moved[k] += ((f.helm ?? 0) / 4 * frame).abs();
+            }
+          }
+        }
+        expect(moved, everyElement(lessThan(0.03)), reason: file);
+      }
+    });
+
     test('real holds, two sessions: the ship stays where it is', () {
       for (final file in ['raw_cued', 'raw_holds']) {
         final e = FineBreath(), f = FineFollower();

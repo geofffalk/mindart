@@ -226,6 +226,18 @@ void main() {
     expect(shots, BeastieDrift.most.round());
   });
 
+  test('a shot goes straight on, past a beastie above it', () {
+    final g = only([FeelingBeastie(8, 0.8, 0.1, FeelingKind.sad, 0, 1)])
+      ..height = 0.5
+      ..press();
+    final heights = <double>{};
+    for (var i = 0; i < 60; i++) {
+      g.tick(f, true, stroke: 0);
+      heights.addAll(g.bolts.map((s) => s.height));
+    }
+    expect(heights, {0.5});
+  });
+
   test('a rock takes a shield, and light does nothing to it', () {
     final g = only([])..height = 0.5;
     g.rocks.add(DriftRock(3, 0.5, 0.1, 1));
