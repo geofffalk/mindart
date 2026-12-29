@@ -25,6 +25,8 @@ class ExerciseScreen extends StatefulWidget {
 
 class _ExerciseScreenState extends State<ExerciseScreen> with SingleTickerProviderStateMixin, BreathLed {
   BreathExercise get e => widget.exercise;
+  @override
+  bool get topUps => e.topUp > 0;
   double _t = -4; // a moment to get ready
   double _asked = 0, _together = 0;
   int _part = -1;

@@ -113,6 +113,10 @@ abstract class Glasses extends ChangeNotifier {
   /// costs: FineBreath.holdSensitivity.
   set holdSensitivity(double v) {}
 
+  /// Listen for a sigh's small second breath in, for an activity made of them;
+  /// off again when it ends: FineBreath.topUps.
+  set topUps(bool on) {}
+
   /// What the lights do for now.
   Future<void> lights(GlassesLights mode, {int seconds = 60});
 

@@ -264,6 +264,7 @@ class BreathGlasses extends Glasses {
   Future<void> beginActivity(int minutes) async {
     _busy = true;
     _fine.holdSensitivity = 0;
+    _fine.topUps = false;
     _minutes = minutes.clamp(1, 120);
     _light = GlassesLights.breath;
     changed();
@@ -284,8 +285,12 @@ class BreathGlasses extends Glasses {
   set holdSensitivity(double v) => _fine.holdSensitivity = v.clamp(0.0, FineBreath.quick);
 
   @override
+  set topUps(bool on) => _fine.topUps = on;
+
+  @override
   Future<void> endActivity() async {
     _fine.holdSensitivity = 0;
+    _fine.topUps = false;
     if (!_busy) return;
     _busy = false;
     changed();

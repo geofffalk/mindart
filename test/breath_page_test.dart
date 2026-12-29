@@ -6,6 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:glasses_kit/glasses_kit.dart' show FineBreath;
 import 'package:mindart_flutter/breathe/boxes_screen.dart';
+import 'package:mindart_flutter/breathe/exercise_screen.dart';
+import 'package:mindart_flutter/breathe/exercises.dart';
+import 'package:mindart_flutter/breathe/rose_screen.dart';
 import 'package:mindart_flutter/games/cave_screen.dart';
 import 'package:mindart_flutter/glasses/breath_follower.dart';
 import 'package:mindart_flutter/glasses/air_of.dart';
@@ -17,6 +20,9 @@ class _Worn extends Glasses {
   double sooner = 0;
   @override
   set holdSensitivity(double v) => sooner = v;
+  bool topping = false;
+  @override
+  set topUps(bool on) => topping = on;
   @override
   VoidCallback follow(BreathFollower x) {
     f = x;
@@ -47,6 +53,26 @@ void main() {
       await tester.pumpWidget(MaterialApp(key: UniqueKey(), home: page));
       await tester.pump(const Duration(milliseconds: 100));
       expect(g.sooner, 0.5);
+      await tester.pumpWidget(const SizedBox());
+    }
+    Glasses.instance = null;
+  });
+
+  testWidgets('only Sighing listens for a top-up', (tester) async {
+    tester.binding.defaultBinaryMessenger.setMockMessageHandler(
+        'dev.flutter.pigeon.wakelock_plus_platform_interface.WakelockPlusApi.toggle',
+        (m) async => const StandardMessageCodec().encodeMessage(<Object?>[]));
+    for (final (page, wants) in [
+      for (final e in breathExercises) (ExerciseScreen(exercise: e) as Widget, e.id == 'sigh'),
+      (const BoxesScreen(), false),
+      (const RoseScreen(), false),
+    ]) {
+      SharedPreferences.setMockInitialValues({});
+      final g = _Worn();
+      Glasses.instance = g;
+      await tester.pumpWidget(MaterialApp(key: UniqueKey(), home: page));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(g.topping, wants, reason: '$page');
       await tester.pumpWidget(const SizedBox());
     }
     Glasses.instance = null;

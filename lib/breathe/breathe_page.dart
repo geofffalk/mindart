@@ -46,6 +46,9 @@ mixin BreathLed<T extends StatefulWidget> on State<T>, SingleTickerProviderState
   /// it sooner, as it is then a little less sure.
   double get holdSensitivity => 0;
 
+  /// It is made of sighs: a breath in, a small one more, and out.
+  bool get topUps => false;
+
   /// What the glasses' lights do while this is open.
   GlassesLights get glassesLights => GlassesLights.breath;
 
@@ -77,6 +80,7 @@ mixin BreathLed<T extends StatefulWidget> on State<T>, SingleTickerProviderState
       if (mounted && glassesLights != GlassesLights.breath) Glasses.instance?.lights(glassesLights);
     });
     if (holdSensitivity > 0) Glasses.instance?.holdSensitivity = holdSensitivity;
+    if (topUps) Glasses.instance?.topUps = true;
     _ticker = createTicker((e) {
       final dt = math.min(0.1, (e - _last).inMicroseconds / 1e6);
       _last = e;
