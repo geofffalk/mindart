@@ -19,13 +19,13 @@ class Stain {
   double dry = 0;
   /// Being painted into the sheet for good: 0 not yet .. 1 done.
   double baked = 0;
-  Stain(this.at, this.radius, {this.long = 3});
+  Stain(this.at, this.radius, {this.long = 4.8});
 
   /// How far the edge has dried where the breath in ended (0 wet, 1 dry): the
   /// line there comes up slowly, all through the breath out and on after it.
   double mark = 0;
 
-  Color colourOn({required bool paper}) => breathColour(long, paper: paper);
+  Color colourOn({required bool paper}) => breathColour(long, paper: paper, at: Tidemarks.colours);
 
   /// How wide the water is now: it draws well back from its mark.
   double get shown => radius * (1 - 0.68 * drawn);
@@ -41,6 +41,11 @@ class Stain {
 /// so the wearer steers the painting as they breathe.
 class Tidemarks {
   static const wet = 6, most = 16;
+
+  /// How long a breath out gives each colour. Slow breathing is the way of it
+  /// here, so rose and yellow come of an easy shorter breath, not a hurried one
+  /// (user, 29 Dec 2026: "nearly impossible to get red/yellow").
+  static const colours = [2.6, 3.4, 4.1, 4.8, 5.7, 7.0, 9.0];
   final List<Stain> stains = [];
 
   /// The page, in sides of its shorter one: 1 by 1 is square, and it lies
@@ -163,7 +168,7 @@ class Tidemarks {
           return finished;
         }
         _in = 0;
-        water = Stain(_next(), reach(0), long: stains.isEmpty ? 3 : math.max(1.5, stains.last.outFor));
+        water = Stain(_next(), reach(0), long: stains.isEmpty ? 4.8 : math.max(1.5, stains.last.outFor));
         stains.add(water!);
       } else if (water != null) {
         _usualOut += ((_outFor > 1 ? _outFor : _usualOut) - _usualOut) * 0.4;

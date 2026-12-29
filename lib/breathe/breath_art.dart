@@ -68,7 +68,7 @@ Widget completeButton(VoidCallback? tap) => FilledButton.icon(
     );
 
 /// The colours a breath out can be, short to long.
-Widget breathColourKey({required bool paper}) {
+Widget breathColourKey({required bool paper, List<double>? at}) {
   final style = TextStyle(color: pageInk.withValues(alpha: 0.65), fontSize: 12);
   return Padding(
     padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -81,7 +81,9 @@ Widget breathColourKey({required bool paper}) {
           height: 8,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(4),
-            gradient: LinearGradient(colors: [for (final s in const [1.5, 2.5, 3.5, 4.5, 6.0, 8.0]) breathColour(s, paper: paper)]),
+            gradient: LinearGradient(colors: [
+              if (at != null) for (final s in at) breathColour(s, paper: paper, at: at) else for (final s in const [1.5, 2.5, 3.5, 4.5, 6.0, 8.0]) breathColour(s, paper: paper),
+            ]),
           ),
         ),
       ),

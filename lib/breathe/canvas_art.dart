@@ -32,8 +32,9 @@ class BreathMark {
 /// a strong red, which read as blood; and a breath begins in the colour of the
 /// one before, so none flares up as it turns: user, 28 Dec 2026.)
 /// [glass]: a truer red, for a pane with light behind it.
-Color breathColour(double seconds, {required bool paper, bool glass = false}) {
-  const at = [1.6, 2.2, 2.7, 3.2, 3.9, 5.0, 7.0];
+/// [at]: the seconds each colour comes at, rose, yellow, lime, green, teal,
+/// blue, violet.
+Color breathColour(double seconds, {required bool paper, bool glass = false, List<double> at = const [1.6, 2.2, 2.7, 3.2, 3.9, 5.0, 7.0]}) {
   const dark = [Color(0xFFE9A79C), Color(0xFFF7DE9A), Color(0xFFD3E48E), Color(0xFF8FE0A0), Color(0xFF5ED6C4), Color(0xFF4FB4FF), Color(0xFF9B7BFF)];
   const light = [Color(0xFFC79085), Color(0xFFA98A2C), Color(0xFF7F9433), Color(0xFF47915A), Color(0xFF26858A), Color(0xFF2B6FAE), Color(0xFF5B45A8)];
   final c = [...(paper ? light : dark)];

@@ -300,6 +300,26 @@ void main() {
     expect(t.stains.last.mark, inInclusiveRange(0.6, 1), reason: 'its line has come up');
   });
 
+  test('Tidemarks: rose and yellow come of an easy shorter breath out, blue and violet of long ones, in both looks', () {
+    for (final paper in [true, false]) {
+      double hue(double out) {
+        final t = Tidemarks();
+        for (final (way, s) in [(true, 4.0), (false, out), (true, 1.0)]) {
+          for (var x = 0.0; x < s; x += 1 / 60) {
+            t.tick(1 / 60, way);
+          }
+        }
+        return HSVColor.fromColor(t.stains.last.colourOn(paper: paper)).hue;
+      }
+
+      expect(hue(2.5), lessThan(20), reason: 'rose');
+      expect(hue(3.4), inInclusiveRange(40, 55), reason: 'yellow');
+      expect(hue(4.8), inInclusiveRange(125, 145), reason: 'green');
+      expect(hue(7), inInclusiveRange(200, 215), reason: 'blue');
+      expect(hue(9.2), inInclusiveRange(245, 260), reason: 'violet');
+    }
+  });
+
   test('Tidemarks: the line comes up slowly as the edge dries; and no water is ever cut off, however the phone is turned', () {
     final t = Tidemarks()..page = const Size(1, 1.6);
     void go(bool way, double s, [void Function(double)? each]) {

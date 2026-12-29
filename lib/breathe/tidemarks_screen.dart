@@ -112,7 +112,7 @@ class _TidemarksScreenState extends State<TidemarksScreen> with SingleTickerProv
           }),
         ),
         controls: [
-          breathColourKey(paper: Look.paper),
+          breathColourKey(paper: Look.paper, at: Tidemarks.colours),
           const SizedBox(height: 10),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
