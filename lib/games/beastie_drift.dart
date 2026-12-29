@@ -4,7 +4,7 @@ import 'breath_way.dart';
 import 'cave_flight.dart';
 import 'star_drift.dart';
 
-/// The feelings in the picture (assets/innerlands/beasties/feelings.png), in
+/// The feelings in the picture (assets/games/beasties/feelings.png), in
 /// its order: the hard ones first, to be lit; then the good ones, to pick up.
 enum FeelingKind { cross, scared, sad, worried, lonely, happy, excited, calm }
 

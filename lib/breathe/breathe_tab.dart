@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config/theme.dart';
 import '../games/breeze_screen.dart';
@@ -17,6 +16,7 @@ import 'fine_control_screen.dart';
 import 'flame_screen.dart';
 import 'heart_exercises.dart';
 import 'heart_screen.dart';
+import 'open_breathing.dart';
 import 'rose_screen.dart';
 import 'tidemarks_screen.dart';
 
@@ -149,39 +149,4 @@ class BreatheTab extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Opens an exercise; before the first that [holds] the breath, a word on
-/// who shouldn't.
-Future<void> openBreathing(BuildContext context, {required bool holds, required Widget page}) async {
-  if (holds) {
-    final p = await SharedPreferences.getInstance();
-    if (!context.mounted) return;
-    if (!(p.getBool('breath_holds_told') ?? false)) {
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (c) => AlertDialog(
-          backgroundColor: AppTheme.surface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: Text('Before you hold your breath', style: TextStyle(color: AppTheme.inkText)),
-          content: SingleChildScrollView(
-            child: Text(
-              'Sit down, and never do this in water or while driving. Keep it easy: if you feel light-headed or short of '
-              'air, stop and breathe as you like.\n\nIf you are pregnant, have fainted before, or have a heart, lung or '
-              'seizure condition, ask your doctor first. The exercises without holds are gentler.',
-              style: TextStyle(color: AppTheme.inkTextSoft, height: 1.4),
-            ),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: Text('Not now', style: TextStyle(color: AppTheme.inkTextSoft))),
-            TextButton(onPressed: () => Navigator.pop(c, true), child: Text('I understand', style: TextStyle(color: AppTheme.primary))),
-          ],
-        ),
-      );
-      if (ok != true) return;
-      await p.setBool('breath_holds_told', true);
-      if (!context.mounted) return;
-    }
-  }
-  await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
 }

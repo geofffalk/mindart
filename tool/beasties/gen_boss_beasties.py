@@ -1,9 +1,9 @@
 """The bosses of Inner Lands' Beastie Drift: each of the cast large, its body white (coloured as it warms) and its faces
 apart from it. A strip each: BODY, then FACES. Run from the project folder with Pillow installed; writes
-assets/innerlands/beasties/boss_<row>.png (lib/games/beastie_painter.dart knows the layout; rows as in feelings.png)."""
+assets/games/beasties/boss_<row>.png (lib/games/beastie_painter.dart knows the layout; rows as in feelings.png)."""
 import json, os
 from PIL import Image
-D, OUT = 'assets/kids/beasties/', 'assets/innerlands/beasties/'
+D, OUT = 'assets/kids/beasties/', 'assets/games/beasties/'
 CELL = (340, 442)
 FACES = ['sad', 'scared', 'neutral', 'happy', 'excited']
 total = 0

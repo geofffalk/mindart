@@ -14,7 +14,11 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'beastie.dart';
 import '../services/database_service.dart';
+import '../config/orientation.dart';
+import '../glasses/glasses.dart';
+import '../widgets/nose_piece_hint.dart';
 import '../widgets/puffy.dart';
+import 'games_screen.dart';
 import 'balloon_screen.dart';
 import 'checkin_screen.dart';
 import 'kids_widgets.dart';
@@ -90,7 +94,7 @@ class KidsApp extends StatelessWidget {
       // the paper runs up behind the clock (Android's grey band otherwise)
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent),
-        child: child!,
+        child: Glasses.instance == null ? child! : NosePieceHint(child: child!),
       ),
       home: const KidsHome(),
     );
@@ -133,8 +137,9 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final small = MediaQuery.sizeOf(context).shortestSide < 600;
-    SystemChrome.setPreferredOrientations(small ? const [DeviceOrientation.portraitUp] : DeviceOrientation.values);
+    MediaQuery.sizeOf(context); // (asked again when it changes)
+    // (not from under a flight, which is flown on its side)
+    if (ModalRoute.of(context)?.isCurrent ?? true) SystemChrome.setPreferredOrientations(usualOrientations());
   }
 
   @override
@@ -177,14 +182,14 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final cards = <Widget>[
-      _Card(
+      KidsCard(
         title: 'Beastie check-in',
         minutes: 2,
         colour: const Color(0xFFFFBF94),
         onTap: () => _open(const CheckInScreen()),
         picture: _beastie('fuzz', Alignment.bottomCenter, act: MenuAct.wave),
       ),
-      _Card(
+      KidsCard(
         title: WhereScreen.title,
         minutes: 5,
         colour: const Color(0xFFA8E0C0),
@@ -192,7 +197,7 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
         // scribbled here, there and everywhere: no one place suggested
         picture: _beastie('yeti', Alignment.bottomCenter, scribbles: _scattered, act: MenuAct.pat),
       ),
-      _Card(
+      KidsCard(
         title: HeadScreen.title,
         minutes: 4,
         colour: const Color(0xFFFFDC7D),
@@ -212,14 +217,14 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
           ]),
         ),
       ),
-      _Card(
+      KidsCard(
         title: WorryScreen.title,
         minutes: 4,
         colour: const Color(0xFFC4B7F3),
         onTap: () => _open(const WorryScreen()),
         picture: const Padding(padding: EdgeInsets.all(6), child: UnknownWorry()),
       ),
-      _Card(
+      KidsCard(
         title: BalloonScreen.title,
         minutes: 1,
         colour: const Color(0xFFA6D1F6),
@@ -233,7 +238,14 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
           child: _beastie('dragon', Alignment.bottomCenter, breathing: true, act: MenuAct.belly),
         ),
       ),
-      _Card(
+      KidsCard(
+        key: const ValueKey('breathing-games'),
+        title: KidsGamesScreen.title,
+        colour: const Color(0xFFBFE3F2),
+        onTap: () => _open(const KidsGamesScreen()),
+        picture: _beastie('bat', Alignment.bottomCenter, act: MenuAct.rise),
+      ),
+      KidsCard(
         title: CalmPlaceScreen.title,
         minutes: 4,
         colour: const Color(0xFFB9E4DE),
@@ -241,14 +253,14 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
         picture: _beastie('bunny', Alignment.bottomCenter, act: MenuAct.sway),
       ),
       // Pause as a skill: the same thing the Pause button is (review #32)
-      _Card(
+      KidsCard(
         title: PauseSkillScreen.title,
         minutes: 1,
         colour: const Color(0xFFD9DEF7),
         onTap: () => _open(const PauseSkillScreen()),
         picture: _body((t) => {'body': PartLight(0.15 + 0.2 * math.sin(math.pi * t))}),
       ),
-      _Card(
+      KidsCard(
         title: GlowScanScreen.title,
         minutes: 3,
         colour: const Color(0xFFFFE3A3),
@@ -259,7 +271,7 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
                 p: PartLight(((t * 6 - i).clamp(0.0, 1.0)) * (1 - ((t * 6 - i - 1).clamp(0.0, 1.0)) * 0.7) * 0.85),
             }),
       ),
-      _Card(
+      KidsCard(
         title: SqueezeScreen.title,
         minutes: 3,
         colour: const Color(0xFFF7C1D9),
@@ -267,14 +279,14 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
         picture: _body((t) => {'hands': PartLight(0.4 + 0.5 * math.sin(math.pi * t))},
             pose: (t) => {'fists': math.sin(math.pi * t)}),
       ),
-      _Card(
+      KidsCard(
         title: TreeFeetScreen.title,
         minutes: 2,
         colour: const Color(0xFFD6E8B4),
         onTap: () => _open(const TreeFeetScreen()),
         picture: _body((t) => {'feet': const PartLight(0.8)}, pose: (t) => {'branches': 0.5 - 0.5 * math.cos(2 * math.pi * t)}),
       ),
-      _Card(
+      KidsCard(
         title: PizzaScreen.title,
         minutes: 4,
         colour: const Color(0xFFFFD0A8),
@@ -282,14 +294,14 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
         // (a plain pizza: a sample one would pair colours with feelings)
         picture: const FittedBox(child: Padding(padding: EdgeInsets.all(8), child: Text('🍕', style: TextStyle(fontSize: 80)))),
       ),
-      _Card(
+      KidsCard(
         title: BeforeAfterScreen.title,
         minutes: 6,
         colour: const Color(0xFFCFD8F7),
         onTap: () => _open(const BeforeAfterScreen()),
         picture: _beastie('pigtails', Alignment.bottomCenter, act: MenuAct.present),
       ),
-      _Card(
+      KidsCard(
         key: const ValueKey('my-book'),
         title: 'My book',
         colour: const Color(0xFFFFB3BF),
@@ -517,20 +529,20 @@ class _BookPicture extends StatelessWidget {
 
 /// A card on the menu: its colour, a picture, its name; chunky, and it
 /// sinks onto its edge when pressed.
-class _Card extends StatefulWidget {
+class KidsCard extends StatefulWidget {
   final String title;
   final int? minutes;
   final Color colour;
   final Widget picture;
   final VoidCallback onTap;
-  const _Card(
+  const KidsCard(
       {super.key, required this.title, this.minutes, required this.colour, required this.picture, required this.onTap});
 
   @override
-  State<_Card> createState() => _CardState();
+  State<KidsCard> createState() => _KidsCardState();
 }
 
-class _CardState extends State<_Card> {
+class _KidsCardState extends State<KidsCard> {
   bool _down = false;
 
   @override

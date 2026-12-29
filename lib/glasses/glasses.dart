@@ -61,6 +61,9 @@ abstract class Glasses extends ChangeNotifier {
   /// What they're doing, in a few words ("Looking for your glasses...").
   String get status;
 
+  /// They can't be looked for: the phone's Bluetooth is off.
+  bool get bluetoothOff => false;
+
   /// The pulse and nose sensors are picking something up.
   bool get heartSensed;
   bool get breathSensed;

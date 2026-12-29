@@ -53,6 +53,10 @@ class Look {
   /// Inner Lands on paper.
   static bool get paper => Flavor.isInnerLands && current == InnerLandsLook.paper;
 
+  /// The breath games and drawings in dark ink on a pale page: Inner Lands on
+  /// paper, and Inner Beasties on its pale sky.
+  static bool get light => paper || Flavor.isKids;
+
   /// Inner Lands' Deep Blue look (stored as 'water'): the glass figure as in
   /// Space, in deep, clear blue water (shaders/deep_water.frag) in place of
   /// space.

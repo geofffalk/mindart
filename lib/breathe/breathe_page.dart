@@ -11,8 +11,17 @@ import '../glasses/glasses.dart';
 import '../models/visual_theme.dart';
 import '../widgets/space_backdrop.dart';
 
-Color get pageInk => Look.paper ? AppTheme.inkText : Colors.white;
-Color get onAccent => Look.paper ? Colors.white : const Color(0xFF06202B);
+Color get pageInk => Look.light ? AppTheme.inkText : Colors.white;
+Color get onAccent => Look.light ? Colors.white : const Color(0xFF06202B);
+
+/// What's behind a page: the look's paper. (Inner Beasties' pages stand on
+/// their own, kids_paper.dart.)
+BoxDecoration? pageBack(BuildContext context) => Flavor.isKids
+    ? null
+    : BoxDecoration(
+        gradient: AppTheme.getBackgroundGradient(AppVisualTheme.pencil),
+        image: AppTheme.paperTextureFor(context),
+      );
 
 /// A page led by the breath: follows the glasses while it's open (they go to
 /// breath tracking, and back to their own mode after), keeps the phone awake, and tells the page the breath's
@@ -101,10 +110,7 @@ class BreathePage extends StatelessWidget {
     final page = Scaffold(
       backgroundColor: Colors.transparent,
       body: Container(
-        decoration: BoxDecoration(
-          gradient: AppTheme.getBackgroundGradient(AppVisualTheme.pencil),
-          image: AppTheme.paperTextureFor(context),
-        ),
+        decoration: pageBack(context),
         child: SafeArea(
           child: Column(children: [
             Padding(

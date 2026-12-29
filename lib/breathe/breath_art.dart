@@ -4,6 +4,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../config/flavor.dart';
+import '../models/drawing_level.dart';
 import '../models/saved_session.dart';
 import '../screens/paint_screen.dart';
 import '../services/drawing_store.dart';
@@ -11,12 +13,31 @@ import '../config/theme.dart';
 import 'breathe_page.dart';
 import 'canvas_art.dart';
 
+/// Pictures from the breathing games in Inner Beasties' My book (its
+/// exercises are 1001 to 1011).
+const kidsPictureId = 1012;
+
 /// Breath Art's last stage: what the breath drew, opened in the drawing tools
 /// to be completed, and kept in the Journal like any drawing of one's own.
 Future<bool> completeDrawing(BuildContext context, ui.Image drawn, String title) async {
   final png = await drawn.toByteData(format: ui.ImageByteFormat.png);
   if (png == null || !context.mounted) return false;
   final id = DateTime.now().millisecondsSinceEpoch;
+  // Inner Beasties: its own simple drawing screen, and kept in My book
+  if (Flavor.isKids) {
+    final kept = await Navigator.of(context).push<PaintResult>(MaterialPageRoute(
+      builder: (_) => PaintScreen(
+        meditationId: kidsPictureId,
+        meditationTitle: title,
+        sessionTime: id,
+        drawingIndex: 1,
+        drawingName: title,
+        level: DrawingLevel.basic,
+        startFromImage: Uint8List.sublistView(png),
+      ),
+    ));
+    return kept?.saved ?? false;
+  }
   final result = await Navigator.of(context).push<PaintResult>(MaterialPageRoute(
     builder: (_) => PaintScreen(
       meditationId: SavedSession.freeDrawingId,

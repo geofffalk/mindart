@@ -3,8 +3,13 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../config/flavor.dart';
 import 'cave_flight.dart';
 import 'star_drift.dart';
+
+/// The ship's light on a pale page: Paper's crimson; amber for children (no
+/// red in the breath's own light).
+Color get pageGlow => Flavor.isKids ? const Color(0xFFF0980F) : const Color(0xFFB3233B);
 
 /// The ship, a small lantern with a glowing wake, and the flash of a bump.
 void paintShip(Canvas canvas, Size size, BreathFlight f, List<Offset> trail, double flash, double Function(double) x,
@@ -12,7 +17,7 @@ void paintShip(Canvas canvas, Size size, BreathFlight f, List<Offset> trail, dou
     {required bool paper, required double shipAt, double full = 0}) {
   final w = size.width, h = size.height;
   final ship = Offset(w * shipAt, y(f.height));
-  final lit = paper ? const Color(0xFFB3233B) : const Color(0xFFFFF3D6);
+  final lit = paper ? pageGlow : const Color(0xFFFFF3D6);
   if (trail.length > 2) {
     for (var i = 1; i < trail.length; i += 2) {
       final a = i / trail.length;
