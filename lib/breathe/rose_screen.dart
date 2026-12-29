@@ -78,7 +78,7 @@ class _RoseScreenState extends State<RoseScreen> with SingleTickerProviderStateM
     _time += dt;
     final done = _w.tick(dt, breathingIn, held: breath.held, since: breath.since, fine: breath.fine);
     if (done != null) {
-      _w.lights[done]! >= 0.85 ? HapticFeedback.heavyImpact() : HapticFeedback.lightImpact();
+      _w.lights[done]! >= RoseWindow.right ? HapticFeedback.heavyImpact() : HapticFeedback.lightImpact();
       if (_w.finished) _finish();
     } else if (_w.part != _part && _w.part != null) {
       HapticFeedback.selectionClick();
@@ -112,10 +112,10 @@ class _RoseScreenState extends State<RoseScreen> with SingleTickerProviderStateM
     final last = _w.last;
     if (last != null && _w.since < 3.5) {
       final l = _w.lights[last]!;
-      return l >= 0.95 ? 'Perfect glass' : l >= 0.85 ? 'Deep and clear' : l >= RoseWindow.pale ? 'It takes the light' : 'Pale. It will come round again';
+      return l >= 0.95 ? 'Perfect!' : l >= RoseWindow.right ? 'It shines' : l >= RoseWindow.pale ? 'Nearly' : _w.lastAgain ? 'No light through' : 'No light through. It will come round again';
     }
     final name = _w.nameOf(_w.pane!);
-    return _w.again ? '$name. ${_w.toGo} pale ${_w.toGo == 1 ? 'pane' : 'panes'} to light again' : '$name. ${_w.toGo} panes to go';
+    return _w.again ? '$name. ${_w.toGo} dull ${_w.toGo == 1 ? 'pane' : 'panes'} to light again' : '$name. ${_w.toGo} panes to go';
   }
 
   @override

@@ -23,6 +23,9 @@ class RoseWindow {
   /// A pane lit no more than this is pale, and comes round again.
   static const pale = 0.6;
 
+  /// Lit at least this much it was breathed right, and shines.
+  static const right = 0.85;
+
   /// How much light each pane has, 0 to 1; null: not breathed yet.
   final List<double?> lights;
 
@@ -73,6 +76,9 @@ class RoseWindow {
   /// The pane last finished, its light before, and seconds since.
   int? last;
   double lastWas = 0, since = 9;
+
+  /// That was its second time round.
+  bool lastAgain = false;
 
   /// The whole window done: the sun comes up behind it, 0 to 1.
   double dawn = 0;
@@ -154,6 +160,7 @@ class RoseWindow {
       }
       final light = lightOf(got, asks(p), holdsKnown: _holdsKnown && fine);
       last = p;
+      lastAgain = again;
       lastWas = lights[p] ?? 0;
       lights[p] = math.max(lastWas, light);
       this.since = 0;
@@ -225,20 +232,13 @@ class RosePane {
     down = [for (var i = 0; i <= 12; i++) at(spring + (r0 - spring) * i / 12, right(spring + (r0 - spring) * i / 12))];
     foot = [for (var i = 0; i <= 12; i++) at(r0, right(r0) + (left(r0) - right(r0)) * i / 12)];
     path = Path()..addPolygon([...up, ...arch, ...down, ...foot], true);
-    // a petal leaded into it, pointed at both ends
-    final mid = from + wide / 2, deep = r1 - r0, foot0 = at(r0 + deep * 0.12, mid), tip = at(r1 - deep * 0.13, mid);
-    Offset side(double r, double k) => at(r0 + deep * r, mid + wide * k);
-    petal = Path()
-      ..moveTo(foot0.dx, foot0.dy)
-      ..cubicTo(side(0.3, -0.16).dx, side(0.3, -0.16).dy, side(0.62, -0.4).dx, side(0.62, -0.4).dy, tip.dx, tip.dy)
-      ..cubicTo(side(0.62, 0.4).dx, side(0.62, 0.4).dy, side(0.3, 0.16).dx, side(0.3, 0.16).dy, foot0.dx, foot0.dy)
-      ..close();
-    middle = at((r0 + r1) / 2, from + wide / 2);
+    final mid = from + wide / 2;
+    middle = at((r0 + r1) / 2, mid);
     reach = (r1 - r0) * 0.75;
   }
 
   late final List<Offset> up, arch, down, foot;
-  late final Path path, petal;
+  late final Path path;
   late final Offset middle;
   late final double reach;
 
@@ -308,12 +308,26 @@ class RosePainter extends CustomPainter {
     // the tracery all the panes are set in
     canvas.drawCircle(Offset.zero, 0.985, Paint()..color = paper ? const Color(0xFFDCD3BE) : const Color(0xFF0A1022).withValues(alpha: 0.94));
     final now = art ? null : w.pane;
+    if (!paper) {
+      // the light of the good ones spills past their lead, but under the other
+      // panes: none of it shows through a missed one
+      for (final (i, p) in RoseShapes.panes.indexed) {
+        final l = w.lights[i];
+        if (l == null || l < RoseWindow.right) continue;
+        final k = !art && i == w.last ? (w.since / 0.5).clamp(0.0, 1.0) : 1.0;
+        canvas.drawPath(
+            p.path,
+            Paint()
+              ..color = jewel(i).withValues(alpha: 0.7 * k)
+              ..maskFilter = MaskFilter.blur(BlurStyle.normal, 0.035 + 0.03 * dawn));
+      }
+    }
     for (final (i, p) in RoseShapes.panes.indexed) {
-      var light = w.lights[i];
-      // the one just finished comes up from where it was
-      final fresh = !art && i == w.last ? (w.since / 1.4).clamp(0.0, 1.0) : 1.0;
-      if (light != null && fresh < 1) light = w.lastWas + (light - w.lastWas) * Curves.easeOut.transform(fresh);
-      _glass(canvas, p, i, light, dawn: dawn, fresh: fresh);
+      final light = w.lights[i];
+      // the one just finished changes from what it was
+      final fresh = !art && i == w.last ? (w.since / 0.5).clamp(0.0, 1.0) : 1.0;
+      if (fresh < 1) _glass(canvas, p, i, w.lastWas > 0 ? w.lastWas : null);
+      _glass(canvas, p, i, light, k: Curves.easeOut.transform(fresh));
       canvas.drawPath(
           p.path,
           Paint()
@@ -328,55 +342,107 @@ class RosePainter extends CustomPainter {
             ..strokeWidth = 0.0045
             ..strokeJoin = StrokeJoin.round
             ..color = edge.withValues(alpha: i == now ? 0.85 : 0.35));
-      canvas.drawPath(
-          p.petal,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 0.007
-            ..strokeJoin = StrokeJoin.round
-            ..color = lead.withValues(alpha: light == null ? 0.5 : 0.85));
     }
     _tracery(canvas, edge, lead, dawn);
     if (now != null && w.part != null) _breath(canvas, now);
+    if (!art) {
+      _twinkle(canvas);
+      final last = w.last;
+      if (last != null && w.since < shine && w.lights[last]! >= RoseWindow.right) _reward(canvas, last);
+    }
     canvas.restore();
   }
 
-  void _glass(Canvas canvas, RosePane p, int i, double? light, {required double dawn, required double fresh}) {
-    final c = jewel(i), box = p.path.getBounds();
+  /// How a pane is told from the others at a glance: not breathed yet, dark;
+  /// missed, flat dull grey; nearly, coloured but flat; right, deep and shining.
+  void _glass(Canvas canvas, RosePane p, int i, double? light, {double k = 1}) {
+    final c = jewel(i);
     if (light == null) {
-      canvas.drawPath(p.path, Paint()..color = c.withValues(alpha: paper ? 0.07 : 0.06));
+      canvas.drawPath(p.path, Paint()..color = c.withValues(alpha: (paper ? 0.07 : 0.06) * k));
       return;
     }
-    // pale: washed out and thin. lit: deep, clear, bright at its heart
-    final good = math.pow(light, 1.6).toDouble(), dull = paper ? const Color(0xFFCDD3DA) : const Color(0xFF6D7A94);
-    final base = Color.lerp(dull, c, 0.15 + 0.85 * good)!, heart = Color.lerp(base, const Color(0xFFFFFFFF), 0.15 + 0.4 * good)!;
-    final a = 0.22 + 0.72 * good;
-    if (!paper && good > 0.45) {
-      // its light spills a little past the lead
-      canvas.drawPath(
-          p.path,
-          Paint()
-            ..color = c.withValues(alpha: 0.55 * (good - 0.45) / 0.55 * (1 + 0.5 * dawn))
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, 0.035 + 0.03 * dawn));
+    if (light < RoseWindow.pale) {
+      // solid and flat: no light comes through it, even with the sun behind
+      canvas.drawPath(p.path, Paint()..color = (paper ? const Color(0xFF9A9C9F) : const Color(0xFF2B2E35)).withValues(alpha: k));
+      return;
+    }
+    if (light < RoseWindow.right) {
+      // nearly: its colour, but no light through it
+      canvas.drawPath(p.path, Paint()..color = Color.lerp(c, paper ? const Color(0xFFE9E4D8) : const Color(0xFF1A2238), paper ? 0.45 : 0.5)!.withValues(alpha: 0.95 * k));
+      return;
     }
     canvas.drawPath(
         p.path,
         Paint()
           ..shader = ui.Gradient.radial(p.middle, p.reach * 1.15, [
-            heart.withValues(alpha: math.min(1, a + 0.15 * dawn)),
-            base.withValues(alpha: a),
-            Color.lerp(base, const Color(0xFF060A18), paper ? 0.1 : 0.3)!.withValues(alpha: a),
+            Color.lerp(c, const Color(0xFFFFFFFF), 0.75)!.withValues(alpha: k),
+            Color.lerp(c, const Color(0xFFFFFFFF), 0.12)!.withValues(alpha: k),
+            Color.lerp(c, const Color(0xFF060A18), paper ? 0.05 : 0.15)!.withValues(alpha: k),
           ], const [0, 0.55, 1]));
-    // the petal: the same glass, thinner, so the light comes through it more
-    canvas.drawPath(p.petal, Paint()..color = Color.lerp(c, const Color(0xFFFFFFFF), 0.45)!.withValues(alpha: 0.05 + 0.4 * good));
-    if (good > 0.75 && fresh < 1) {
-      // a well-breathed one takes the light with a flash
+  }
+
+  /// How long the reward for a pane breathed right goes on, in seconds.
+  static const shine = 2.4;
+
+  static void _star(Canvas canvas, Offset at, double size, Color c, [double turn = 0]) {
+    final path = Path();
+    for (var i = 0; i < 8; i++) {
+      final v = at + Offset.fromDirection(turn + i * math.pi / 4, i.isEven ? size : size * 0.16);
+      i == 0 ? path.moveTo(v.dx, v.dy) : path.lineTo(v.dx, v.dy);
+    }
+    canvas.drawCircle(at, size * 0.8, Paint()..shader = ui.Gradient.radial(at, size * 0.8, [c.withValues(alpha: c.a * 0.5), c.withValues(alpha: 0)]));
+    canvas.drawPath(path..close(), Paint()..color = c);
+  }
+
+  // a pane breathed right: it flares, a ring of light goes out from it, a gleam
+  // crosses the glass, and sparkles fly; a perfect one throws more
+  void _reward(Canvas canvas, int i) {
+    final p = RoseShapes.panes[i], t = w.since, c = jewel(i), perfect = w.lights[i]! >= 0.95, r = math.Random(i * 97 + 3);
+    double fade(double from, double to) => 1 - ((t - from) / (to - from)).clamp(0.0, 1.0);
+    final flare = fade(0.1, 0.9);
+    if (flare > 0) {
+      canvas.drawPath(p.path, Paint()..color = Color.fromRGBO(255, 255, 255, 0.85 * flare));
+      canvas.drawCircle(p.middle, p.reach * 2.4, Paint()
+        ..shader = ui.Gradient.radial(p.middle, p.reach * 2.4, [
+          Color.lerp(c, const Color(0xFFFFFFFF), 0.4)!.withValues(alpha: 0.6 * flare),
+          c.withValues(alpha: 0),
+        ]));
+    }
+    final ring = (t / 1.1).clamp(0.0, 1.0);
+    if (ring < 1) {
+      canvas.drawCircle(p.middle, p.reach * (0.5 + 2.6 * Curves.easeOut.transform(ring)),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 0.022 * (1 - ring)
+            ..color = Color.lerp(c, const Color(0xFFFFFFFF), paper ? 0 : 0.6)!.withValues(alpha: 0.8 * (1 - ring)));
+    }
+    final gleam = (t - 0.5) / 0.9;
+    if (gleam > 0 && gleam < 1) {
       canvas.save();
       canvas.clipPath(p.path);
-      final at = Offset.lerp(box.topLeft, box.bottomRight, fresh * 1.3)!;
-      canvas.drawCircle(at, p.reach,
-          Paint()..shader = ui.Gradient.radial(at, p.reach, [Color.fromRGBO(255, 255, 255, 0.75 * (1 - fresh)), const Color(0x00FFFFFF)]));
+      final box = p.path.getBounds().inflate(0.08), at = Offset.lerp(box.topLeft, box.bottomRight, gleam)!, half = p.reach * 0.3;
+      final way = Offset.fromDirection(math.atan2(box.height, box.width), half);
+      canvas.drawRect(box, Paint()..shader = ui.Gradient.linear(at - way, at + way, const [Color(0x00FFFFFF), Color(0xD9FFFFFF), Color(0x00FFFFFF)], const [0, 0.5, 1]));
       canvas.restore();
+    }
+    for (var n = 0; n < (perfect ? 22 : 13); n++) {
+      final way = r.nextDouble() * 2 * math.pi, far = 0.12 + 0.3 * r.nextDouble(), size = 0.02 + 0.035 * r.nextDouble(), born = 0.25 * r.nextDouble(), life = 1.2 + 0.9 * r.nextDouble();
+      final k = (t - born) / life;
+      if (k <= 0 || k >= 1) continue;
+      final at = p.middle + Offset.fromDirection(way, far * Curves.easeOutCubic.transform(k)) + Offset(0, 0.05 * k * k);
+      _star(canvas, at, size * math.sin(math.pi * math.sqrt(k)), (paper ? c : Color.lerp(c, const Color(0xFFFFFFFF), n % 3 == 0 ? 0.5 : 0.92)!).withValues(alpha: 1 - k * k), k * 1.2);
+    }
+  }
+
+  // the panes breathed right go on glinting, one here and one there
+  void _twinkle(Canvas canvas) {
+    for (final (i, p) in RoseShapes.panes.indexed) {
+      final l = w.lights[i];
+      if (l == null || l < RoseWindow.right || (i == w.last && w.since < shine)) continue;
+      final turn = time / 5.2 + i * 0.618, k = (turn % 1) / 0.22;
+      if (k >= 1) continue;
+      final at = p.middle + Offset.fromDirection(turn.floor() * 2.4 + i, p.reach * 0.45);
+      _star(canvas, at, 0.045 * math.sin(math.pi * k), Colors.white.withValues(alpha: 0.95), 0.2);
     }
   }
 
@@ -454,14 +520,17 @@ class RosePainter extends CustomPainter {
               Offset.zero, far, [const Color(0xFFFFD27A).withValues(alpha: (paper ? 0.4 : 0.6) * glory), const Color(0x00FFD27A)]));
     final n = RoseWindow.rings.last, first = RoseWindow.total - n;
     for (var i = 0; i < n * 2; i++) {
-      final a = math.pi * i / n + time * 0.05, wide = 0.1 + 0.05 * math.sin(time * 0.7 + i * 1.9), c = jewel(first + i ~/ 2);
+      // (each through its own pane: a missed one lets none out)
+      final l = w.lights[first + i ~/ 2] ?? 0, through = l >= RoseWindow.right ? 1.0 : l >= RoseWindow.pale ? 0.35 : 0.0;
+      if (through == 0) continue;
+      final a = 2 * math.pi * (i ~/ 2 + (i.isEven ? -0.22 : 0.22)) / n - math.pi / 2 + 0.05 * math.sin(time * 0.3 + i), wide = 0.1 + 0.05 * math.sin(time * 0.7 + i * 1.9), c = jewel(first + i ~/ 2);
       canvas.drawPath(
           Path()..addPolygon([Offset.zero, Offset.fromDirection(a - wide, far), Offset.fromDirection(a + wide, far)], true),
           Paint()
             ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.05)
             ..blendMode = paper ? BlendMode.srcOver : BlendMode.plus
             ..shader = ui.Gradient.radial(Offset.zero, far, [
-              Color.lerp(c, const Color(0xFFFFF3D0), 0.45)!.withValues(alpha: (paper ? 0.3 : 0.45) * glory * (0.55 + 0.45 * math.sin(time * 0.5 + i * 2.4))),
+              Color.lerp(c, const Color(0xFFFFF3D0), 0.45)!.withValues(alpha: (paper ? 0.3 : 0.45) * through * glory * (0.55 + 0.45 * math.sin(time * 0.5 + i * 2.4))),
               c.withValues(alpha: 0),
             ], const [0.35, 1]));
     }

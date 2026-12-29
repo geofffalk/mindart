@@ -1,6 +1,7 @@
 // Rose Window: a pane takes the light its breath deserves; pale ones come round again; nothing is ever broken.
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -163,6 +164,39 @@ void main() {
         final sides = p.sides(asks);
         for (var s = 0; s < 4; s++) {
           expect(sides[s].isNotEmpty, asks[s] > 0);
+        }
+      }
+    }
+  });
+
+  test('told apart at a glance: a missed pane is flat and lets no light through, even at sunrise beside bright ones', () async {
+    final w = window(1);
+    for (var i = 0; i < RoseWindow.total; i++) {
+      w.lights[i] = i.isEven ? 1 : 0.4;
+    }
+    w.lights[17] = 0.7;
+    w.dawn = 1;
+    const side = 600.0;
+    final rec = ui.PictureRecorder(), c = Canvas(rec)..drawColor(const Color(0xFF0B2A4E), BlendMode.src);
+    RosePainter(w, time: 3, paper: false).paint(c, const Size(side, side));
+    final px = (await (await rec.endRecording().toImage(600, 600)).toByteData())!;
+    (double, double) at(Offset v) {
+      final o = v * side * 0.485 + const Offset(side / 2, side / 2), i = (o.dy.round() * 600 + o.dx.round()) * 4;
+      final rgb = [for (var k = 0; k < 3; k++) px.getUint8(i + k) / 255]..sort();
+      return (rgb[2], rgb[2] - rgb[0]); // brightness, colour
+    }
+
+    for (final (i, p) in RoseShapes.panes.indexed) {
+      final (bright, colour) = at(p.middle);
+      if (i == 17) {
+        expect(bright, inInclusiveRange(0.3, 0.75), reason: 'nearly: its colour, unlit');
+        expect(colour, greaterThan(0.15));
+      } else if (i.isEven) {
+        expect(bright, greaterThan(0.9), reason: 'pane $i shines');
+      } else {
+        for (final v in [p.middle, Offset.lerp(p.middle, p.arch[12], 0.8)!, Offset.lerp(p.middle, p.foot[6], 0.8)!]) {
+          expect(at(v).$1, lessThan(0.25), reason: 'pane $i is dull');
+          expect(at(v).$2, lessThan(0.08), reason: 'and has no colour');
         }
       }
     }
