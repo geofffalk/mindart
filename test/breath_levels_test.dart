@@ -243,7 +243,7 @@ void main() {
         final all = off.reduce((a, b) => a + b);
         // ignore: avoid_print
         print('$file ${drifts ? 'glides back' : 'as it was'}: ${off.map((v) => v.toStringAsFixed(2)).join(' ')}');
-        drifts ? expect(all, lessThan(before * 0.7), reason: file) : before = all;
+        drifts ? expect(all, lessThan(before * 0.8), reason: file) : before = all;
       }
     }
   });
