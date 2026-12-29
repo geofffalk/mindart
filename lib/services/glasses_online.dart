@@ -72,6 +72,7 @@ class KitGlasses extends Glasses {
     _ble = ble;
     _therapy = TherapyService(ble);
     ble.addListener(_changed);
+    _therapy!.addListener(_changed);
     ble.lineListeners.add(_line);
   }
 
@@ -84,6 +85,7 @@ class KitGlasses extends Glasses {
       await _start();
     } else {
       _ble?.removeListener(_changed);
+      _therapy?.removeListener(_changed);
       _therapy?.dispose();
       _ble?.dispose();
       _ble = null;
@@ -97,7 +99,7 @@ class KitGlasses extends Glasses {
   Object? _last;
   void _changed() {
     _readyChanged();
-    final now = (connected, status, heartSensed, breathSensed);
+    final now = (connected, status, heartSensed, breathSensed, nosePieceOff, _faint);
     if (now == _last) return;
     _last = now;
     updatePresence();
@@ -112,6 +114,11 @@ class KitGlasses extends Glasses {
   bool get heartSensed => _ble?.heartDetected ?? false;
   @override
   bool get breathSensed => (_ble?.breathActive ?? false) && !(_therapy?.tooWarm ?? false);
+  bool get _faint => connected && (_therapy?.breathFaint ?? false);
+  @override
+  bool get nosePieceOff => _faint && _busy && _light != GlassesLights.heart;
+  @override
+  bool get nosePieceFaint => _faint;
   @override
   int get bpm => _ble?.liveBpm ?? 0;
 
@@ -240,6 +247,7 @@ class KitGlasses extends Glasses {
     _fine.holdSensitivity = 0;
     _minutes = minutes.clamp(1, 120);
     _light = GlassesLights.breath;
+    _changed();
     await _apply();
   }
 
@@ -249,6 +257,7 @@ class KitGlasses extends Glasses {
     if (mode == _light && mode != GlassesLights.guide) return;
     _light = mode;
     _seconds = seconds;
+    _changed();
     await _apply();
   }
 
@@ -260,6 +269,7 @@ class KitGlasses extends Glasses {
     _fine.holdSensitivity = 0;
     if (!_busy) return;
     _busy = false;
+    _changed();
     await _goBack();
   }
 

@@ -15,6 +15,7 @@ import 'services/ai_enhance_service.dart';
 import 'services/purchases_service.dart';
 import 'services/glasses_online.dart';
 import 'glasses/glasses.dart';
+import 'widgets/nose_piece_hint.dart';
 
 /// The app style; changing it restyles the whole app.
 final ValueNotifier<AppVisualTheme> appStyle = ValueNotifier(AppVisualTheme.pencil);
@@ -92,6 +93,8 @@ class MindArtApp extends StatelessWidget {
         scrollBehavior: const _FirmScroll(),
         debugShowCheckedModeBanner: false,
         theme: AppTheme.getThemeData(theme),
+        // (Inner Lands with its glasses; nothing in the other apps)
+        builder: Glasses.instance == null ? null : (context, child) => NosePieceHint(child: child!),
         home: HomeScreen(initialTab: theme == AppTheme.current && _styleJustChanged ? 3 : 0),
         );
       },

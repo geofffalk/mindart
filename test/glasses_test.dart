@@ -19,6 +19,7 @@ import 'package:mindart_flutter/services/glasses_online.dart';
 import 'package:mindart_flutter/services/meditation_service.dart';
 import 'package:mindart_flutter/widgets/breath_descent.dart';
 import 'package:mindart_flutter/widgets/glass_figure.dart';
+import 'package:mindart_flutter/widgets/glasses_card.dart';
 import 'package:mindart_flutter/widgets/horizon_scene.dart';
 import 'package:mindart_flutter/widgets/paper_figure.dart';
 import 'package:mindart_flutter/widgets/signal_scene.dart';
@@ -238,6 +239,28 @@ void main() {
       await ble.send('M,$mode');
       return (g, ble);
     }
+
+    test('the nose sensor hardly in the breath: said while something follows it', () async {
+      final (g, ble) = await connected('N');
+      var told = 0;
+      g.addListener(() => told++);
+      ble.debugLine('F,0,240,1');
+      expect((g.nosePieceFaint, g.nosePieceOff), (true, false));
+      expect(GlassesCard.line(g), Glasses.moveNosePiece);
+      expect(told, greaterThan(0));
+      await g.beginActivity(5);
+      expect(g.nosePieceOff, isTrue);
+      await g.lights(GlassesLights.heart);
+      expect(g.nosePieceOff, isFalse, reason: 'led by the heart');
+      await g.lights(GlassesLights.breath);
+      expect(g.nosePieceOff, isTrue);
+      ble.debugLine('F,0,240,0');
+      expect(g.nosePieceOff, isFalse);
+      ble.debugLine('F,0,240,1');
+      await g.endActivity();
+      expect(g.nosePieceOff, isFalse);
+      await g.setEnabled(false);
+    });
 
     for (final (letter, before) in const [('N', BreathingMode.nudge), ('H', BreathingMode.heart), ('F', BreathingMode.open)]) {
       test('from ${before.name}', () async {

@@ -64,6 +64,14 @@ abstract class Glasses extends ChangeNotifier {
   /// The pulse and nose sensors are picking something up.
   bool get heartSensed;
   bool get breathSensed;
+
+  /// Something is following the breath, and the nose sensor is hardly in it:
+  /// the person should move it ([moveNosePiece]).
+  bool get nosePieceOff => false;
+
+  /// The same, whether or not anything follows the breath.
+  bool get nosePieceFaint => nosePieceOff;
+  static const moveNosePiece = 'Move the end of the nose sensor closer to your nostril opening';
   int get bpm;
 
   /// Feeds [follower] with every breath line, until the returned function is

@@ -15,6 +15,7 @@ class GlassesCard extends StatelessWidget {
 
   static String line(Glasses g) {
     if (!g.connected) return g.status;
+    if (g.nosePieceFaint) return Glasses.moveNosePiece;
     return switch ((g.heartSensed, g.breathSensed)) {
       (true, true) => 'Heart and breath sensed',
       (true, false) => 'Heart sensed. No breath yet: check the nose piece',
