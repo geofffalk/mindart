@@ -57,6 +57,47 @@ abstract class LevelFlight extends BreathFlight {
   bool? _wasIn;
   double _from = 0;
 
+  // ---- holds. The glasses tell one half a second to a second after the breath
+  // stopped, and the ship has sunk or climbed on meanwhile: it glides back to
+  // where it was (user, 29 Dec 2026: "holds are getting read as exhales")
+  bool _held = false, _wasHeld = false;
+  double _heldSince = 0, _now = 0, _back = 0;
+  final _been = <(double, double)>[]; // (when, height)
+
+  /// How far the glide back moved it this frame: not the breath's doing.
+  double glided = 0;
+
+  /// What the glasses' own gates say, each frame before [tick]: the breath is
+  /// [held], and since when.
+  void hears({required bool held, required double since}) {
+    _held = held;
+    _heldSince = since;
+  }
+
+  void _settle(double dt) {
+    _now += dt;
+    glided = 0;
+    if (_held && !_wasHeld) {
+      final at = _now - math.min(_heldSince, 1.6);
+      for (final (t, h) in _been) {
+        if (t < at) continue;
+        _back = h - height;
+        break;
+      }
+    } else if (!_held) {
+      _back = 0;
+      _been.add((_now, height));
+      _been.removeWhere((b) => b.$1 < _now - 1.8);
+    }
+    _wasHeld = _held;
+    if (_back == 0) return;
+    final step = _back * (1 - math.exp(-dt / 0.22));
+    _back -= step;
+    final before = height;
+    height = (height + step).clamp(0.0, 1.0);
+    glided = height - before;
+  }
+
   /// This share of the height in one breath, in or out, is a long one.
   static const longSweep = 0.7;
 
@@ -65,6 +106,7 @@ abstract class LevelFlight extends BreathFlight {
   bool fly(double dt, bool? breathingIn, double? stroke, List<FlightEvent> events) {
     if (breathingIn != null) {
       steer(dt, breathingIn, 1 / way.riseFor(time), 1 / way.sinkFor(time), stroke);
+      _settle(dt);
       final was = _wasIn;
       if (was != null && was != breathingIn) {
         // a long, full breath, in or out, is what these games are for: a

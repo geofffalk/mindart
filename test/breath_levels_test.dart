@@ -161,7 +161,7 @@ void main() {
 
   test('a real wearer, box breathing to a voice (28 Dec 2026, three rounds): top to bottom each time, not a knock', () {
     for (final (name, make) in <(String, LevelFlight Function())>[('Star Drift', () => star(1, seed: 4)), ('Beastie Drift', () => beasties(1, seed: 4))]) {
-      final e = FineBreath(), f = FineFollower(), g = make();
+      final e = FineBreath()..holdSensitivity = 0.5, f = FineFollower(), g = make();
       var part = '', bumps = 0, lights = 0;
       double? last;
       final tops = <double>[], lows = <double>[];
@@ -181,6 +181,7 @@ void main() {
           f.tick(frame);
           if (part != 'box') continue;
           if (g is BeastieDrift) g.shields = 3; // (nobody minds its light here)
+          g.hears(held: f.held, since: f.since);
           for (final ev in g.tick(frame, f.breathingIn, stroke: g is BeastieDrift ? f.helm : f.stroke)) {
             if (ev == FlightEvent.bump) bumps++;
             if (ev == FlightEvent.light) lights++;
@@ -195,6 +196,55 @@ void main() {
       }
       if (name == 'Star Drift') expect(bumps, 0, reason: name);
       expect(tops, everyElement(greaterThan(0.8)), reason: name);
+    }
+  });
+
+  test('real holds: the ship comes back to where it was when the breath really stopped, and stays', () {
+    // When the bead turned back, by hand: seconds into the box part
+    const stops = {
+      'raw_cued': [5.2, 13.2, 20.9, 29.1, 37.1, 45.3],
+      'raw_holds': [5.4, 12.1, 20.9, 30.5, 37.3, 47.5, 53.3, 61.1],
+    };
+    for (final MapEntry(key: file, value: at) in stops.entries) {
+      var before = 0.0;
+      for (final drifts in [false, true]) {
+        final e = FineBreath()..holdSensitivity = 0.5, f = FineFollower(), g = star(1);
+        var part = '', began = 0.0;
+        double? last;
+        final then = <double, double>{}, off = <double>[];
+        for (final l in File('test/fixtures/$file.txt').readAsLinesSync()) {
+          if (l.startsWith('#')) {
+            part = l.substring(1);
+            began = 0;
+            continue;
+          }
+          final p = l.split(','), t = int.parse(p[0]) / 1000;
+          if (began == 0) began = t;
+          e.add(t, int.parse(p[1]) / 100);
+          f.air(airOf(e));
+          final n = last == null ? 2 : ((t - last) * 60).round();
+          last = t;
+          for (var i = 0; i < n; i++) {
+            f.tick(frame);
+            if (part != 'box') continue;
+            g.rocks.clear(); // (only flying)
+            if (drifts) g.hears(held: f.held, since: f.since);
+            g.tick(frame, f.breathingIn, stroke: f.stroke);
+          }
+          for (final s in part == 'box' ? at : const <double>[]) {
+            if (t - began >= s && !then.containsKey(s)) then[s] = g.height;
+            // (1.9 s on, it is told and settled)
+            if (t - began >= s + 1.9 && then.containsKey(s) && then[s]! >= 0) {
+              off.add((g.height - then[s]!).abs());
+              then[s] = -1;
+            }
+          }
+        }
+        final all = off.reduce((a, b) => a + b);
+        // ignore: avoid_print
+        print('$file ${drifts ? 'glides back' : 'as it was'}: ${off.map((v) => v.toStringAsFixed(2)).join(' ')}');
+        drifts ? expect(all, lessThan(before * 0.7), reason: file) : before = all;
+      }
     }
   });
 }

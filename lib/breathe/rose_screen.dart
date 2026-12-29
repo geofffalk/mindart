@@ -2,7 +2,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config/flavor.dart';
 import '../config/theme.dart';
@@ -25,10 +24,7 @@ class _RoseScreenState extends State<RoseScreen> with SingleTickerProviderStateM
   @override
   double get holdSensitivity => 0.5;
 
-  // (the flights' own switch: whoever leaves holds out there does here)
-  static const _holdsKey = 'flights_holds';
   int _level = 1;
-  bool _holds = true;
   late RoseWindow _w = RoseWindow(JourneyLevel.of(1));
   double _time = 0;
   int? _best;
@@ -38,9 +34,6 @@ class _RoseScreenState extends State<RoseScreen> with SingleTickerProviderStateM
   @override
   void initState() {
     super.initState();
-    SharedPreferences.getInstance().then((p) {
-      if (mounted && !(p.getBool(_holdsKey) ?? true)) _set(holds: false);
-    });
     _readBest();
   }
 
@@ -50,18 +43,17 @@ class _RoseScreenState extends State<RoseScreen> with SingleTickerProviderStateM
     if (mounted && id == _id) setState(() => _best = all.isEmpty ? null : all.first.score);
   }
 
-  void _set({int? level, bool? holds}) {
+  void _set({int? level}) {
     setState(() {
       _level = level ?? _level;
-      _holds = holds ?? _holds;
-      _w = RoseWindow(JourneyLevel.of(_level, holds: _holds));
+      _w = RoseWindow(JourneyLevel.of(_level));
       _best = null;
       _kept = false;
     });
     _readBest();
   }
 
-  Future<void> _change({int? level, bool? holds}) async {
+  Future<void> _change({required int level}) async {
     // (a window under way isn't given up unasked)
     if (_w.lit > 2 && !_kept) {
       paused = true;
@@ -69,8 +61,7 @@ class _RoseScreenState extends State<RoseScreen> with SingleTickerProviderStateM
       paused = false;
       if (!sure || !mounted) return;
     }
-    if (holds != null) (await SharedPreferences.getInstance()).setBool(_holdsKey, holds);
-    if (mounted) _set(level: level, holds: holds);
+    if (mounted) _set(level: level);
   }
 
   @override
@@ -118,6 +109,37 @@ class _RoseScreenState extends State<RoseScreen> with SingleTickerProviderStateM
     return _w.again ? '$name. ${_w.toGo} dull ${_w.toGo == 1 ? 'pane' : 'panes'} to light again' : '$name. ${_w.toGo} panes to go';
   }
 
+  /// What to do, and how much longer, each in a panel of its own: read at a
+  /// glance (user, 29 Dec 2026). Lit when it is time to change.
+  Widget _cue(Color ink) {
+    final cue = _w.cue, on = sensed && (cue?.change ?? false);
+    Widget panel(String key, String text, double size) => AnimatedContainer(
+          key: ValueKey(key),
+          duration: const Duration(milliseconds: 150),
+          height: 64,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: on ? AppTheme.primary : ink.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(text, style: TextStyle(color: on ? onAccent : ink, fontSize: size, fontWeight: FontWeight.w700)),
+          ),
+        );
+    if (cue == null) return panel('rose-word', 'The sun is up', 28);
+    if (!sensed) return panel('rose-word', 'Waiting for your breath', 22);
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 320),
+      child: Row(children: [
+        Expanded(child: panel('rose-word', cue.word, 32)),
+        const SizedBox(width: 10),
+        SizedBox(width: 84, child: panel('rose-seconds', '${cue.seconds}', 38)),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final ink = pageInk, next = _w.finished ? _w.level.next : null;
@@ -133,9 +155,8 @@ class _RoseScreenState extends State<RoseScreen> with SingleTickerProviderStateM
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text(!sensed && !_w.finished ? 'Waiting for your breath' : _w.cue,
-                  textAlign: TextAlign.center, style: TextStyle(color: ink, fontSize: 24, fontWeight: FontWeight.w600)),
-              const SizedBox(height: 4),
+              _cue(ink),
+              const SizedBox(height: 8),
               Text(_words, textAlign: TextAlign.center, style: TextStyle(color: ink.withValues(alpha: 0.75), fontSize: 15)),
             ]),
           ),
@@ -153,17 +174,6 @@ class _RoseScreenState extends State<RoseScreen> with SingleTickerProviderStateM
                 tooltip: 'A longer window',
                 onPressed: _level < JourneyLevel.levels ? () => _change(level: _level + 1) : null,
                 icon: Icon(Icons.add, color: ink.withValues(alpha: _level < JourneyLevel.levels ? 1 : 0.3))),
-            const SizedBox(width: 6),
-            ChoiceChip(
-              key: const ValueKey('rose-holds'),
-              label: const Text('Holds'),
-              selected: _holds,
-              onSelected: (v) => _change(holds: v),
-              labelStyle: TextStyle(color: _holds ? onAccent : ink),
-              selectedColor: AppTheme.primary,
-              backgroundColor: ink.withValues(alpha: 0.08),
-              side: BorderSide.none,
-            ),
           ]),
           const SizedBox(height: 6),
           Wrap(alignment: WrapAlignment.center, spacing: 10, runSpacing: 8, children: [

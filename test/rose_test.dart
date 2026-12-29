@@ -227,8 +227,34 @@ void main() {
     }
   });
 
+  test('the cue: one word and its seconds, then the next one until it is taken up', () {
+    final w = window(1);
+    void go(double secs, bool way, {bool held = false}) {
+      for (var t = 0.0; t < secs; t += 0.02) {
+        w.tick(0.02, way, held: held, since: t);
+      }
+    }
+
+    final a = w.asks(w.pane!);
+    expect(w.cue, (word: 'Inhale', seconds: a[0].ceil(), change: false));
+    go(1.5, true);
+    expect(w.cue, (word: 'Inhale', seconds: (a[0] - 1.5).ceil(), change: false));
+    go(a[0], true);
+    expect(w.cue, (word: 'Hold', seconds: a[1].ceil(), change: true));
+    go(0.5, true, held: true);
+    expect(w.cue!.word, 'Hold');
+    expect(w.cue!.change, isFalse);
+    go(a[1], true, held: true);
+    expect(w.cue, (word: 'Exhale', seconds: a[2].ceil(), change: true));
+    go(a[2] + 0.1, false);
+    expect(w.cue!.word, 'Hold');
+    go(a[3] + 0.1, false, held: true);
+    expect(w.cue!.word, 'Inhale');
+    expect(w.cue!.change, isTrue);
+  });
+
   for (final size in const [Size(360, 640), Size(640, 360)]) {
-    testWidgets('it fits a small phone ${size.width > size.height ? 'on its side' : 'upright'}; levels and holds can be changed', (tester) async {
+    testWidgets('it fits a small phone ${size.width > size.height ? 'on its side' : 'upright'}; levels can be changed, and holds are always there', (tester) async {
       SharedPreferences.setMockInitialValues({});
       tester.binding.defaultBinaryMessenger.setMockMessageHandler(
           'dev.flutter.pigeon.wakelock_plus_platform_interface.WakelockPlusApi.toggle',
@@ -243,9 +269,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('rose-harder')));
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.text('Level 2'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('rose-holds')));
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.textContaining('Longer Out-breath'), findsOneWidget);
+      expect(find.byKey(const ValueKey('rose-holds')), findsNothing);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     });

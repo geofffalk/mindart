@@ -117,10 +117,10 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
         if (mounted) setState(() {});
         return;
       }
-      if (f is CaveFlight) {
-        final s = _breath.stroke;
-        f.hears(held: _breath.fine ? _breath.held : (s != null && s.abs() < 0.1), since: _breath.since);
-      }
+      final going = _breath.stroke;
+      final held = _breath.fine ? _breath.held : (going != null && going.abs() < 0.1);
+      if (f is CaveFlight) f.hears(held: held, since: _breath.since);
+      if (f is LevelFlight) f.hears(held: held, since: _breath.since);
       for (final ev in f.tick(dt, _lost > 0 ? null : _breath.breathingIn, stroke: f is BeastieDrift ? _breath.helm : _breath.stroke)) {
         switch (ev) {
           case FlightEvent.bump:

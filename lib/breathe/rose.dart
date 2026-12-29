@@ -192,14 +192,24 @@ class RoseWindow {
     got[0] = since;
   }
 
-  /// What to do now, and for how long.
-  String get cue {
-    final p = pane, i = part;
-    if (p == null) return 'The sun is up';
-    if (i == null) return 'Breathe in to begin';
-    final a = asks(p), left = a[i] - got[i];
-    if (a[i] > 0 && left > 0) return '${const ['Breathe in', 'Hold', 'Breathe out', 'Hold'][i]}  ${left.ceil()}';
-    return switch (i) { 0 => a[1] > 0 ? 'Now hold' : 'And out', 1 => 'And out', 2 => a[3] > 0 ? 'Now hold' : 'And in', _ => 'And in' };
+  static const words = ['Inhale', 'Hold', 'Exhale', 'Hold'];
+
+  /// What to do now, in one word, and the seconds left of it. When a part has
+  /// gone on long enough it is the next one, whole, and [change] is true until
+  /// the wearer goes over to it.
+  ({String word, int seconds, bool change})? get cue {
+    final p = pane;
+    if (p == null) return null;
+    final a = asks(p), i = part;
+    if (i == null) return (word: words[0], seconds: a[0].ceil(), change: false);
+    final left = a[i] - got[i];
+    if (a[i] > 0 && left > 0) return (word: words[i], seconds: left.ceil(), change: false);
+    var n = (i + 1) % 4;
+    // (after the last hold it's the next pane's breath; and one with no hold passes over it)
+    final b = n == 0 && coming != null ? asks(coming!) : a;
+    if (b[n] <= 0) n = (n + 1) % 4;
+    final c = n == 0 && coming != null ? asks(coming!) : a;
+    return (word: words[n], seconds: c[n].ceil(), change: true);
   }
 }
 

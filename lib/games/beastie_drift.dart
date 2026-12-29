@@ -427,7 +427,7 @@ class BeastieDrift extends LevelFlight {
     _ready = math.max(0, _ready - dt);
     // (the last of a long breath gives the most: half a sweep is worth an
     // eighth of a whole one)
-    final went = height - _heightWas;
+    final went = height - _heightWas - glided;
     _heightWas = height;
     if (went != 0) light = math.min(most, light + went.abs() * (went > 0 ? perIn : perOut) * 3 * math.pow(_sweep(went), 2));
     if (_asked && (light < 1 || boss != null)) _asked = false;
