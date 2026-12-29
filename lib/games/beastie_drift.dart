@@ -49,8 +49,9 @@ class Puff {
 ///
 /// It comes as a dead star, small, shrunken and ashen, and every beam brings it
 /// further back to life: larger, warmer, brighter, its face from sad or scared
-/// to neutral to happy to excited (user, 28 Dec 2026). Then it bursts into
-/// happy little ones.
+/// to neutral to happy to excited (user, 28 Dec 2026). Then it goes supernova:
+/// it draws the light in, shrinks to a point and bursts across the whole sky,
+/// and happy little ones fly out of it to the ship (user, 29 Dec 2026).
 class GlowBoss {
   GlowBoss(this.feeling, this.cast, {required this.beams, required this.inFor, required this.outFor, required this.hold});
   FeelingKind feeling;
@@ -62,6 +63,16 @@ class GlowBoss {
 
   /// It gives way in the end, whatever: nobody is stuck here.
   static const patience = 12;
+
+  /// Alive again, it goes supernova after this many seconds; and so many
+  /// little ones come out of it.
+  static const bang = 1.4, littleOnes = 8;
+
+  /// Seconds since it burst; below 0, not yet.
+  double get burst => happy ? happyFor - bang : -1;
+
+  /// The last one of the flight: the greatest burst of all.
+  bool finale = false;
 
   double warmed = 0; // in full beams
   double charge = 0, beam = 0; // the light held now; the beam's strength now
@@ -227,7 +238,7 @@ class BeastieDrift extends LevelFlight {
   @override
   double onward(double dt, bool? breathingIn) => way.flow(time, dt, breathingIn, follow: laid && boss == null);
 
-  static const bossHappy = 2.6;
+  static const bossHappy = GlowBoss.bang + 4.4;
 
   void _meet() {
     final sides = way.level.at(way.legs[math.min(_bossBefore.first, way.legs.length - 1)].round);
@@ -235,13 +246,14 @@ class BeastieDrift extends LevelFlight {
     _asked = false;
     boss = GlowBoss(_rnd.nextBool() ? FeelingKind.sad : FeelingKind.scared, _rnd.nextInt(9),
         beams: math.min(6, 2 + (way.level.number + 1) ~/ 2 + bossesMet), inFor: sides[0], outFor: sides[2], hold: sides[1])
-      ..height = height;
+      ..height = height
+      ..finale = _bossBefore.length == 1;
     bossesMet++;
   }
 
   /// The boss, alongside: the ship still flies, and the rest drifts by.
   void _bossRound(double dt, bool? breathingIn, double? stroke, List<FlightEvent> events) {
-    final b = boss!, was = b.happy;
+    final b = boss!, was = b.happy, before = b.burst;
     b.height += (0.5 + (height - 0.5) * 0.5 - b.height) * (1 - math.exp(-dt / 1.2));
     if (b.tick(dt, breathingIn, stroke == null || stroke != 0)) {
       score += 30;
@@ -251,13 +263,16 @@ class BeastieDrift extends LevelFlight {
     if (b.happy && !was) {
       b.feeling = _good();
       score += 100;
-      warmth = 1;
       if (shields < 3) shields++;
       turned++;
       events.add(FlightEvent.light);
     }
+    if (before < 0 && b.burst >= 0) {
+      warmth = 1;
+      events.add(FlightEvent.nova);
+    }
     if (b.happyFor > bossHappy) {
-      takenIn += 5;
+      takenIn += GlowBoss.littleOnes;
       boss = null;
       _bossBefore.removeAt(0);
       laid = false;

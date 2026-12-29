@@ -123,6 +123,8 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
             HapticFeedback.selectionClick();
           case FlightEvent.over:
             _finish(f);
+          case FlightEvent.nova:
+            _rumble();
           case FlightEvent.light when widget.beasties:
             HapticFeedback.lightImpact();
           case FlightEvent.light:
@@ -139,6 +141,16 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
     }
     _flash = math.max(0, _flash - dt * 1.6);
     if (mounted && f != null) setState(() {});
+  }
+
+  // the supernova, felt: a great thump, dying away
+  Future<void> _rumble() async {
+    HapticFeedback.heavyImpact();
+    for (final (wait, feel) in [(110, HapticFeedback.heavyImpact), (150, HapticFeedback.mediumImpact), (200, HapticFeedback.mediumImpact), (260, HapticFeedback.lightImpact), (340, HapticFeedback.lightImpact)]) {
+      await Future<void>.delayed(Duration(milliseconds: wait));
+      if (!mounted) return;
+      feel();
+    }
   }
 
   Future<void> _finish(BreathFlight f) async {

@@ -157,7 +157,8 @@ void main() {
         if (level.number > 1) expect(onTheWay.where((b) => b.$2).length, greaterThan(5), reason: level.name);
         if (level.number == 2) expect(onTheWay.where((b) => !b.$2), isEmpty, reason: level.name);
         if (level.number == 3) expect(onTheWay.where((b) => !b.$2).length, greaterThan(3), reason: level.name);
-        expect(rocks.length, greaterThan(8), reason: level.name);
+        // (how many depends on where in a breath the bosses end)
+        expect(rocks.length, greaterThan(6), reason: level.name);
         for (final r in rocks) {
           expect(r.height, inInclusiveRange(0.3, 0.7));
           final inside = spans.where((s) => r.at > s.$1 && r.at < s.$2);
@@ -329,6 +330,30 @@ void main() {
         go(true, 4);
         expect(b.full, greaterThan(0.9), reason: 'and fills again');
       }
+    });
+    test('alive again it goes supernova: one burst, a moment after, its little ones all aboard before the flight goes on; the last is the greatest', () {
+      final g = BeastieDrift(seed: 2), bursts = <double>[], finales = <bool>[];
+      var alive = 0.0, had = 0;
+      for (var i = 0; i < 60 * 600 && !g.over; i++) {
+        g.shields = 3;
+        g.height = g.boss == null ? g.wayAt(g.time) : g.height;
+        final before = g.boss, was = before?.happy ?? false, aboard = g.takenIn;
+        final events = g.tick(f, (i / 60) % 8 < 4, stroke: g.boss != null ? 1 : 0);
+        if (g.boss?.happy ?? false) alive = was ? alive + f : f;
+        if (events.contains(FlightEvent.nova)) {
+          bursts.add(alive);
+          finales.add(g.boss!.finale);
+        }
+        if (before != null && g.boss == null) {
+          had++;
+          expect(before.burst, greaterThan(4), reason: 'seen to its end');
+          expect(g.takenIn - aboard, greaterThanOrEqualTo(GlowBoss.littleOnes));
+        }
+      }
+      expect(had, 3);
+      expect(bursts, hasLength(3), reason: 'once each');
+      expect(bursts, everyElement(closeTo(GlowBoss.bang, 0.05)));
+      expect(finales, [false, false, true]);
     });
     test('one between each way of breathing and one at the end, each harder; the flight goes on', () {
       final g = BeastieDrift(seed: 2);
