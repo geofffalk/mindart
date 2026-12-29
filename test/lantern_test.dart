@@ -1,0 +1,266 @@
+// Lantern Steps' rules: only a double breath, with a rest between, lands on both platforms.
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glasses_kit/glasses_kit.dart' show FineBreath;
+import 'package:mindart_flutter/games/lantern.dart';
+import 'package:mindart_flutter/games/lantern_painter.dart';
+import 'package:mindart_flutter/games/lantern_screen.dart';
+import 'package:mindart_flutter/glasses/air_of.dart';
+import 'package:mindart_flutter/glasses/breath_follower.dart';
+import 'package:mindart_flutter/glasses/fine_follower.dart';
+import 'package:mindart_flutter/glasses/glasses.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'glasses_test.dart' show TestGlasses;
+
+const f = 1 / 60;
+
+/// Breathes for [secs]; says what happened.
+List<LanternEvent> go(LanternSteps g, double secs, bool? way, {bool held = false, double told = 0, void Function()? each}) {
+  final all = <LanternEvent>[];
+  for (var t = 0.0; t < secs; t += f) {
+    all.addAll(g.tick(f, way, held: held, told: told + t));
+    each?.call();
+  }
+  return all;
+}
+
+List<LanternEvent> sigh(LanternSteps g, {double? inn, double rest = 1.5, double top = 1, double? out}) => [
+      ...go(g, inn ?? g.level.inFor + 0.3, true),
+      ...go(g, rest, true, held: true),
+      ...go(g, top, true),
+      ...go(g, out ?? g.level.outFor + 0.3, false),
+    ];
+
+class _Lamp extends TestGlasses {
+  BreathFollower? f;
+  double sooner = 0;
+  bool topping = false;
+  @override
+  set holdSensitivity(double v) => sooner = v;
+  @override
+  set topUps(bool on) => topping = on;
+  @override
+  VoidCallback follow(BreathFollower x) {
+    f = x;
+    return () => f = null;
+  }
+}
+
+void main() {
+  test('a double breath and a long one out: both platforms, and every firefly, at every level', () {
+    for (var n = 1; n <= LanternLevel.levels; n++) {
+      final g = LanternSteps(LanternLevel.of(n)), all = <LanternEvent>[];
+      for (var i = 0; i < LanternSteps.count; i++) {
+        all.addAll(sigh(g));
+      }
+      expect(g.part, LanternPart.over, reason: 'level $n');
+      expect(g.litSteps, LanternSteps.count);
+      expect(g.score, LanternSteps.most);
+      expect(all.where((e) => e == LanternEvent.landed).length, LanternSteps.count);
+      expect(all, isNot(contains(LanternEvent.missed)));
+      expect(all.where((e) => e == LanternEvent.over).length, 1);
+    }
+  });
+
+  test('a single breath in, then out, lands on nothing and wins nothing, however long it is', () {
+    for (final long in [2.0, 4.0, 9.0]) {
+      final g = LanternSteps(LanternLevel.of(1));
+      final all = [...go(g, long, true), ...go(g, 5, false), ...go(g, 1, true)];
+      expect(all, [LanternEvent.missed]);
+      expect(g.score, 0);
+      expect(g.index, 1, reason: 'and the next pair comes along');
+    }
+  });
+
+  test('it lands only once the hold is told, and hangs over the platform till then', () {
+    final g = LanternSteps(LanternLevel.of(3));
+    go(g, 3.2, true);
+    expect(g.part, LanternPart.rising);
+    expect(g.y, inExclusiveRange(g.level.first, g.level.second));
+    expect(go(g, f, true, held: true), [LanternEvent.landed]);
+    go(g, 1.5, true, held: true);
+    expect(g.y, closeTo(g.level.first, 0.01));
+    expect(g.x, closeTo(LanternSteps.firstAt, 0.02));
+    expect(g.score, 0, reason: 'the first is only a step on the way');
+  });
+
+  test('in, a rest, and out: nothing. The second is only reached from the first', () {
+    final g = LanternSteps(LanternLevel.of(1));
+    go(g, 2.4, true);
+    go(g, 2, true, held: true);
+    final all = [...go(g, 5, false), ...go(g, 1, true)];
+    expect(all, [LanternEvent.missed]);
+    expect(g.score, 0);
+    // too short a breath for the first: it hangs under it, and may go on
+    final h = LanternSteps(LanternLevel.of(4));
+    go(h, 1, true);
+    expect(go(h, 1, true, held: true), isEmpty);
+    expect(h.part, LanternPart.short);
+    expect(h.y, lessThan(h.level.first));
+    go(h, 2.4, true);
+    expect(go(h, 0.5, true, held: true), [LanternEvent.landed]);
+  });
+
+  test('a longer breath out gathers more; one that pauses goes on; a sniff on the way down spoils nothing', () {
+    int after(double secs) {
+      final g = LanternSteps(LanternLevel.of(4));
+      sigh(g, out: secs);
+      return g.steps[0].gathered;
+    }
+
+    expect(after(2), inInclusiveRange(1, 4));
+    expect(after(4), greaterThan(after(2)));
+    expect(after(8), LanternSteps.trail);
+    final g = LanternSteps(LanternLevel.of(1));
+    sigh(g, out: 2);
+    go(g, 1.5, false, held: true);
+    go(g, 0.3, true);
+    expect(g.index, 0);
+    go(g, 3, false);
+    expect(g.steps[0].gathered, LanternSteps.trail);
+    expect(g.index, 0);
+  });
+
+  test('it never jumps, and waits while nothing is sensed', () {
+    final g = LanternSteps(LanternLevel.of(6));
+    var x = g.x, y = g.y;
+    void soft() {
+      expect((g.x - x).abs(), lessThan(0.09));
+      expect((g.y - y).abs(), lessThan(0.035));
+      (x, y) = (g.x, g.y);
+    }
+
+    for (final (secs, way, held) in [(3.8, true, false), (1.5, true, true), (1.0, true, false), (3.0, false, false), (0.4, true, false), (6.0, false, false), (3.0, true, false), (4.0, false, false), (3.8, true, false)]) {
+      go(g, secs, way, held: held, each: soft);
+    }
+    final part = g.part, score = g.score;
+    go(g, 20, null, each: soft);
+    expect((g.part, g.score), (part, score));
+  });
+
+  test('levels: higher, further apart and longer, the second breath never', () {
+    for (var n = 2; n <= LanternLevel.levels; n++) {
+      final a = LanternLevel.of(n - 1), b = LanternLevel.of(n);
+      expect(b.first, greaterThan(a.first));
+      expect(b.second - b.first, greaterThan(a.second - a.first));
+      expect(b.outFor, greaterThan(a.outFor));
+    }
+    expect(LanternLevel.of(6).second, lessThan(0.97));
+    expect(LanternLevel.of(6).inFor, lessThanOrEqualTo(3.5));
+    expect(LanternLevel.of(6).next, isNull);
+  });
+
+  /// A made-up nose: the bead warms and cools as in test/top_up_test.dart of glasses_kit, through the glasses' own rule.
+  test('through the real rule: a wearer sighing lights every step, and one breathing plainly none', () {
+    (int, int) play(bool sighs) {
+      final e = FineBreath()
+        ..holdSensitivity = 0.5
+        ..topUps = true;
+      final b = FineFollower(), g = LanternSteps(LanternLevel.of(1));
+      var bead = 25.0, t = 0.0;
+      var on = false;
+      void air(double secs, double to, double quick) {
+        for (var u = 0.0; u < secs; u += 0.04) {
+          bead += (to - bead) * quick * 0.04;
+          e.add(t += 0.04, bead + ((t * 25).round().isEven ? 0.02 : -0.02));
+          b.air(airOf(e));
+          for (var i = 0; i < 2; i++) {
+            b.tick(0.02);
+            if (on) g.tick(0.02, b.live ? b.breathingIn : null, held: b.held, air: b.pace ?? 1, told: b.since);
+          }
+        }
+      }
+
+      for (var i = 0; i < 4; i++) {
+        air(3, 20.5, 1.1);
+        air(4, 29.5, 1.0);
+      }
+      on = true;
+      for (var i = 0; i < LanternSteps.count + 1; i++) {
+        air(3, 20.5, 1.1);
+        if (sighs) {
+          air(2.2, 26, 0.22);
+          air(1.6, 20.5, 0.5);
+        }
+        air(6, 29.5, 1.0);
+      }
+      return (g.litSteps, g.score);
+    }
+
+    final (lit, score) = play(true);
+    expect(lit, LanternSteps.count);
+    expect(score, greaterThan(LanternSteps.most * 0.8));
+    expect(play(false), (0, 0));
+  });
+
+  for (final size in const [Size(568, 320), Size(844, 390)]) {
+    testWidgets('it fits a phone on its side ($size), turns it there and back, and asks for top-ups', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final turned = <Object?>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (m) async {
+        if (m.method == 'SystemChrome.setPreferredOrientations') turned.add(m.arguments);
+        return null;
+      });
+      tester.binding.defaultBinaryMessenger.setMockMessageHandler(
+          'dev.flutter.pigeon.wakelock_plus_platform_interface.WakelockPlusApi.toggle',
+          (m) async => const StandardMessageCodec().encodeMessage(<Object?>[]));
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final lamp = _Lamp();
+      Glasses.instance = lamp;
+      addTearDown(() => Glasses.instance = null);
+      await tester.pumpWidget(const MaterialApp(home: LanternScreen()));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect((lamp.sooner, lamp.topping), (0.5, true));
+      expect(turned.single.toString(), contains('landscape'));
+      expect(find.text('Level 1'), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const ValueKey('lantern-harder')));
+      await tester.tap(find.byKey(const ValueKey('lantern-harder')));
+      await tester.pump();
+      expect(find.text('Level 2'), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const ValueKey('lantern-start')));
+      await tester.tap(find.byKey(const ValueKey('lantern-start')));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byKey(const ValueKey('lantern-score')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      // a whole game, breathed by the raw sensor
+      final b = lamp.f! as FineFollower;
+      Future<void> air(double secs, int way, {bool held = false}) async {
+        for (var u = 0.0; u < secs; u += 0.05) {
+          b.air(AirNow(held ? 0 : way * 0.8, way, going: !held, since: u));
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+      }
+
+      await air(2, -1);
+      for (var i = 0; i < LanternSteps.count; i++) {
+        await air(3, 1);
+        await air(1.5, 1, held: true);
+        await air(1.2, 1);
+        await air(6, -1);
+      }
+      for (var i = 0; i < 40; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.text('${LanternSteps.most}'), findsOneWidget);
+      expect(find.byKey(const ValueKey('lantern-next')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      expect(turned.length, 2);
+    });
+  }
+
+  test('the picture of the whole way is painted', () async {
+    final g = LanternSteps(LanternLevel.of(2));
+    for (var i = 0; i < LanternSteps.count; i++) {
+      i == 3 ? sigh(g, top: 0) : sigh(g);
+    }
+    final img = await LanternPainter.picture(g, paper: false);
+    expect(img.width, greaterThan(img.height));
+    img.dispose();
+  });
+}

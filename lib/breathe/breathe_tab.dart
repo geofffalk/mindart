@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../config/theme.dart';
 import '../games/breeze_screen.dart';
 import '../games/diver_screen.dart';
+import '../games/lantern_screen.dart';
 import '../glasses/glasses.dart';
 import '../screens/meditation_player_screen.dart';
 import '../services/meditation_service.dart';
@@ -100,6 +101,11 @@ class BreatheTab extends StatelessWidget {
             for (final m in art)
               gap(WideCard(icon: meditationIcon(m.icon), title: m.title, words: m.description, onTap: () => meditate(m))),
             heading('Breath games', 'Steered by breathing, with your best scores'),
+            gap(WideCard(
+                icon: Icons.light_outlined,
+                title: 'Lantern Steps',
+                words: 'In, a rest, a little more in, then a long breath out: two platforms up, and down through the fireflies',
+                onTap: () => openBreathing(context, holds: false, page: const LanternScreen()))),
             gap(const CaveCard(drift: true)),
             gap(const CaveCard(beasties: true)),
             gap(WideCard(
