@@ -83,9 +83,11 @@ flutter:
     - path: assets/innerlands/figures/man/
       flavors:
         - innerlands
-    - path: assets/innerlands/beasties/
+    # the breath games' beasties
+    - path: assets/games/beasties/
       flavors:
         - innerlands
+        - kids
     - path: assets/innerlands/paper/
       flavors:
         - innerlands
@@ -98,6 +100,9 @@ flutter:
     - path: assets/innerlands/templates/
       flavors:
         - innerlands
+    - path: assets/kids/sounds/
+      flavors:
+        - kids
     - path: assets/kids/title/
       flavors:
         - kids

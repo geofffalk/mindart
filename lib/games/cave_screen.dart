@@ -7,11 +7,12 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../breathe/breathe_page.dart' show pageBack;
 import '../config/flavor.dart';
+import '../config/orientation.dart';
 import '../config/theme.dart';
 import '../glasses/fine_follower.dart';
 import '../glasses/glasses.dart';
-import '../models/visual_theme.dart';
 import '../widgets/space_backdrop.dart';
 import 'beastie_drift.dart';
 import 'beastie_painter.dart';
@@ -100,7 +101,7 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
     _unfollow?.call();
     if (_unfollow != null) Glasses.instance?.endActivity();
     WakelockPlus.disable();
-    SystemChrome.setPreferredOrientations(const []); // back to however the phone is held
+    SystemChrome.setPreferredOrientations(usualOrientations()); // back to however the phone is held
     super.dispose();
   }
 
@@ -179,7 +180,7 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
         _trail.clear();
       });
 
-  Color get _ink => Look.paper ? AppTheme.inkText : Colors.white;
+  Color get _ink => Look.light ? AppTheme.inkText : Colors.white;
   TextStyle _style(double size, {FontWeight weight = FontWeight.w500, double fade = 1}) => TextStyle(
       color: _ink.withValues(alpha: fade), fontSize: size, fontWeight: weight, fontFeatures: const [FontFeature.tabularFigures()]);
 
@@ -189,10 +190,7 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
     final page = Scaffold(
       backgroundColor: Colors.transparent,
       body: Container(
-        decoration: BoxDecoration(
-          gradient: AppTheme.getBackgroundGradient(AppVisualTheme.pencil),
-          image: AppTheme.paperTextureFor(context),
-        ),
+        decoration: pageBack(context),
         child: Stack(children: [
           if (f != null)
             Positioned.fill(
@@ -200,10 +198,10 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
                 onTap: f.over || !_paused ? null : () => setState(() => _paused = false),
                 child: CustomPaint(
                     painter: f is BeastieDrift
-                        ? BeastiePainter(f, _flash, paper: Look.paper, water: Look.water)
+                        ? BeastiePainter(f, _flash, paper: Look.light, water: Look.water)
                         : f is CaveFlight
-                        ? CavePainter(f, _trail, _flash, paper: Look.paper, water: Look.water)
-                        : DriftPainter(f as StarDrift, _flash, paper: Look.paper, water: Look.water)),
+                        ? CavePainter(f, _trail, _flash, paper: Look.light, water: Look.water)
+                        : DriftPainter(f as StarDrift, _flash, paper: Look.light, water: Look.water)),
               ),
             ),
           SafeArea(child: f == null ? _choose() : _over(f)),
@@ -277,7 +275,7 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
     final best = _best['${_game}_${l.id}'] ?? const <HighScore>[], sides = l.stages.first.$2;
     String s(double v) => v == v.roundToDouble() ? '${v.round()}' : v.toStringAsFixed(1);
     return Material(
-      color: Look.paper ? AppTheme.surface : const Color(0x5C0B1426),
+      color: Look.light ? AppTheme.surface : const Color(0x5C0B1426),
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         key: ValueKey('fly-level-${l.number}'),
@@ -301,13 +299,19 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
     );
   }
 
+  static const _kidsCare =
+      'Sit down to play, and breathe gently through your nose. Easy, steady breaths fly best. '
+      'If you feel dizzy or puffed out, stop and breathe how you like: the ship will wait.\n\n'
+      'Grown-ups: not in water, or while walking about. If your child has asthma, or a heart, lung or seizure condition, or has '
+      'fainted before, ask their doctor first, and switch Holds off on the next page.';
+
   Widget _before() => Center(
         child: SingleChildScrollView(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Text(
-                'Sit down to play, and breathe through your nose, gently. This is about steady breathing, not big breaths. '
+                Flavor.isKids ? _kidsCare : 'Sit down to play, and breathe through your nose, gently. This is about steady breathing, not big breaths. '
                 'If you feel light-headed or short of air, stop and breathe as you like: the ship will wait.\n\n'
                 "Not for driving, or in water. If you are pregnant, have fainted before, or have a heart, lung or "
                 'seizure condition, ask your doctor first, and switch Holds off on the next page.',
@@ -317,12 +321,12 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
               const SizedBox(height: 16),
               FilledButton(
                 key: const ValueKey('cave-told'),
-                style: FilledButton.styleFrom(backgroundColor: AppTheme.primary, foregroundColor: Look.paper ? Colors.white : const Color(0xFF06202B)),
+                style: FilledButton.styleFrom(backgroundColor: AppTheme.primary, foregroundColor: Look.light ? Colors.white : const Color(0xFF06202B)),
                 onPressed: () {
                   setState(() => _told = true);
                   SharedPreferences.getInstance().then((p) => p.setBool(_toldKey, true));
                 },
-                child: const Text('I understand'),
+                child: Text(Flavor.isKids ? 'Got it' : 'I understand'),
               ),
             ]),
           ),
@@ -402,7 +406,7 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
                       value: f.light / BeastieDrift.most,
                       strokeWidth: 5,
                       strokeCap: StrokeCap.round,
-                      color: Look.paper ? AppTheme.primary : const Color(0xFFFFE3A0),
+                      color: Look.light ? AppTheme.primary : const Color(0xFFFFE3A0),
                       backgroundColor: _ink.withValues(alpha: 0.18),
                     ),
                   ]),
@@ -452,7 +456,7 @@ Text(
                   FilledButton(
                       key: const ValueKey('next-level'),
                       style: FilledButton.styleFrom(
-                          backgroundColor: AppTheme.primary, foregroundColor: Look.paper ? Colors.white : const Color(0xFF06202B)),
+                          backgroundColor: AppTheme.primary, foregroundColor: Look.light ? Colors.white : const Color(0xFF06202B)),
                       onPressed: () {
                         _fly(f.level.next!);
                       },
@@ -461,7 +465,7 @@ Text(
                 ],
                 FilledButton(
                     key: const ValueKey('cave-again'),
-                    style: FilledButton.styleFrom(backgroundColor: AppTheme.primary, foregroundColor: Look.paper ? Colors.white : const Color(0xFF06202B)),
+                    style: FilledButton.styleFrom(backgroundColor: AppTheme.primary, foregroundColor: Look.light ? Colors.white : const Color(0xFF06202B)),
                     onPressed: () => _fly(f.level),
                     child: const Text('Fly again')),
               ]),

@@ -15,7 +15,7 @@ class FeelingSheet {
   static Future<void> load() async {
     if (image != null) return;
     try {
-      final data = await rootBundle.load('assets/innerlands/beasties/feelings.png');
+      final data = await rootBundle.load('assets/games/beasties/feelings.png');
       final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
       image = (await codec.getNextFrame()).image;
     } catch (_) {
@@ -30,7 +30,7 @@ class FeelingSheet {
   static Future<void> loadBoss(int cast) async {
     if (!_asked.add(cast)) return;
     try {
-      final data = await rootBundle.load('assets/innerlands/beasties/boss_$cast.png');
+      final data = await rootBundle.load('assets/games/beasties/boss_$cast.png');
       bosses[cast] = (await (await ui.instantiateImageCodec(data.buffer.asUint8List())).getNextFrame()).image;
     } catch (_) {
       // (as above: a plain round one)
@@ -115,7 +115,7 @@ class BeastiePainter extends CustomPainter {
       }
     }
 
-    final light = paper ? const Color(0xFFB3233B) : const Color(0xFFFFF0C8);
+    final light = paper ? pageGlow : const Color(0xFFFFF0C8);
     for (final s in f.bolts) {
       final at = Offset(x(s.at), y(s.height));
       canvas.drawLine(

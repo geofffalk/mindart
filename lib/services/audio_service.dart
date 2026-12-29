@@ -108,8 +108,12 @@ class AudioService {
 
   /// The closing bell: Mind Art's recorded one; Inner Lands' own, made by
   /// tool/gen_bell.py (it ships none of Mind Art's recordings).
-  static String get bellAsset =>
-      Flavor.isInnerLands ? 'assets/audio/innerlands/bell.mp3' : 'assets/audio/relax_bell.mp3';
+  /// Inner Beasties has a copy of that one.
+  static String get bellAsset => switch (Flavor.current) {
+        AppFlavor.innerlands => 'assets/audio/innerlands/bell.mp3',
+        AppFlavor.kids => 'assets/kids/sounds/bell.mp3',
+        AppFlavor.mindart => 'assets/audio/relax_bell.mp3',
+      };
 
   /// Rings the end-of-meditation bell.
   static Future<void> playBell() async {

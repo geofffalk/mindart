@@ -132,7 +132,7 @@ class _BreezeScreenState extends State<BreezeScreen> with SingleTickerProviderSt
             Text(small, textAlign: TextAlign.center, style: soft),
           ]),
         ),
-        Expanded(child: CustomPaint(size: Size.infinite, painter: BreezePainter(b, paper: Look.paper))),
+        Expanded(child: CustomPaint(size: Size.infinite, painter: BreezePainter(b, paper: Look.light))),
         Padding(
           padding: const EdgeInsets.fromLTRB(40, 0, 40, 18),
           child: LinearProgressIndicator(

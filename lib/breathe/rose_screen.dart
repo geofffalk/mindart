@@ -87,7 +87,7 @@ class _RoseScreenState extends State<RoseScreen> with SingleTickerProviderStateM
     paused = true;
     const side = 1200.0;
     final rec = ui.PictureRecorder();
-    RosePainter(_w, time: 0, paper: Look.paper, art: true).paint(Canvas(rec), const Size(side, side));
+    RosePainter(_w, time: 0, paper: Look.light, art: true).paint(Canvas(rec), const Size(side, side));
     final pic = rec.endRecording();
     final img = await pic.toImage(side.round(), side.round());
     pic.dispose();
@@ -97,6 +97,10 @@ class _RoseScreenState extends State<RoseScreen> with SingleTickerProviderStateM
     if (!mounted) return;
     kept ? Navigator.of(context).pop() : setState(() => paused = false);
   }
+
+  static String _said(String word) => !Flavor.isKids
+      ? word
+      : switch (word) { 'Inhale' => 'Breathe in', 'Exhale' => 'Breathe out', _ => word };
 
   String get _words {
     if (_w.finished) return '${_w.score}% of the light';
@@ -133,7 +137,7 @@ class _RoseScreenState extends State<RoseScreen> with SingleTickerProviderStateM
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 320),
       child: Row(children: [
-        Expanded(child: panel('rose-word', cue.word, 32)),
+        Expanded(child: panel('rose-word', _said(cue.word), 32)),
         const SizedBox(width: 10),
         SizedBox(width: 84, child: panel('rose-seconds', '${cue.seconds}', 38)),
       ]),
@@ -149,7 +153,7 @@ class _RoseScreenState extends State<RoseScreen> with SingleTickerProviderStateM
       child: PictureAndControls(
         picture: Padding(
           padding: const EdgeInsets.all(6),
-          child: CustomPaint(size: Size.infinite, painter: RosePainter(_w, time: _time, paper: Look.paper)),
+          child: CustomPaint(size: Size.infinite, painter: RosePainter(_w, time: _time, paper: Look.light)),
         ),
         controls: [
           Padding(

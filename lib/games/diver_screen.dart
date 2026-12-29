@@ -193,7 +193,12 @@ class _DiverScreenState extends State<DiverScreen> with SingleTickerProviderStat
     });
   }
 
-  static const _care =
+  static String get _care => Flavor.isKids
+      ? 'Slow and gentle goes further than hard. Never squeeze out the last of it, and there is no need to hold your breath. '
+          'If you feel dizzy or puffed out, stop and breathe how you like.\n\n'
+          'Grown-ups: this is for sitting down, never in water. If your child has asthma, or a heart, lung or seizure condition, or '
+          'has fainted before, ask their doctor first.'
+      :
       'Slow and gentle goes further than hard. Never force out the last of it, and there is no need to hold. '
                   'If you feel light-headed or short of air, stop and breathe as you like.\n\n'
                   'Sitting down, never in water or while driving. If you are pregnant, have fainted before, or have a heart, '

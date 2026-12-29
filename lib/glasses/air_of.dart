@@ -1,4 +1,4 @@
-import 'package:glasses_kit/glasses_kit.dart' show FineBreath;
+import 'package:glasses_kit/breath.dart' show FineBreath;
 
 import 'fine_follower.dart';
 

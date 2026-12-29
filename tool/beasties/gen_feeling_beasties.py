@@ -1,10 +1,10 @@
 """The feelings in Inner Lands' Beastie Drift: one picture of the beastie cast (tool/beasties), small and coloured.
 Rows: the nine beasties. Columns: FEELINGS. Run from the project folder with Pillow installed; writes
-assets/innerlands/beasties/feelings.png (lib/games/beastie_drift.dart knows its layout)."""
+assets/games/beasties/feelings.png (lib/games/beastie_drift.dart knows its layout)."""
 import json, os
 from PIL import Image
 D = 'assets/kids/beasties/'
-OUT = 'assets/innerlands/beasties/feelings.png'
+OUT = 'assets/games/beasties/feelings.png'
 CELL = (200, 260)
 # (face, two colours so that neighbours differ): the hard ones dusky, the good ones warm and light
 FEELINGS = [('cross', '#A8434F', '#8E3B5E'), ('scared', '#6A5B9E', '#56699F'), ('sad', '#4A6C96', '#4B5F87'),

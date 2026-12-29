@@ -51,6 +51,12 @@ void main() async {
   if (Flavor.isKids) {
     await SettingsService().init();
     await KidsVoice.prepare(); // its spoken lines
+    // the breathing glasses, for its games: silent until turned on there
+    try {
+      Glasses.instance = await startGlasses();
+    } catch (e) {
+      debugPrint('Glasses unavailable: $e');
+    }
     runApp(const KidsApp());
     return;
   }

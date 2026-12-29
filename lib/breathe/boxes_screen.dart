@@ -70,7 +70,7 @@ class _BoxesScreenState extends State<BoxesScreen> with SingleTickerProviderStat
     await _keepScore();
     const side = 1000.0;
     final rec = ui.PictureRecorder();
-    BoxesPainter(_boxes, 9, paper: Look.paper, art: true).paint(Canvas(rec), const Size(side, side));
+    BoxesPainter(_boxes, 9, paper: Look.light, art: true).paint(Canvas(rec), const Size(side, side));
     final pic = rec.endRecording();
     final img = await pic.toImage(side.round(), side.round());
     pic.dispose();
@@ -101,7 +101,7 @@ class _BoxesScreenState extends State<BoxesScreen> with SingleTickerProviderStat
           child: Center(
             child: AspectRatio(
               aspectRatio: 1,
-              child: CustomPaint(painter: BoxesPainter(_boxes, _since, paper: Look.paper)),
+              child: CustomPaint(painter: BoxesPainter(_boxes, _since, paper: Look.light)),
             ),
           ),
         ),
