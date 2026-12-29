@@ -7,8 +7,10 @@ import 'breath_way.dart';
 ///
 /// Breathing in lifts the ship, breathing out lowers it, and the caves are
 /// the shape of a breath: which way it goes and for how long, never how hard.
-/// The ship stops by itself at the top and bottom, where the holds are, the
-/// caves are wide enough for a turn told a little late, and a whole breath of
+/// A hold is the wearer's to make: the ship keeps level only while the breath
+/// is really held, and goes on up or down, off the way and into the rock, if it
+/// isn't (user, 29 Dec 2026: "you just lock to the path instead of listening to
+/// breath"). The caves are wide enough for a turn told a little late, and a whole breath of
 /// cave is always in view.
 /// One stretch of cave: the way through goes from [from] to [to] (0 the
 /// lowest, 1 the highest) between [start] and [end] seconds. [lift] and
@@ -285,8 +287,16 @@ class CaveFlight extends BreathFlight {
       time += dt;
     }
     final here = partAt(time);
+    var into = false;
     if (breathingIn != null) {
-      steer(dt, breathingIn, here.lift, here.sink, stroke);
+      if (stroke != null) {
+        into = _follow(dt, breathingIn, stroke, here);
+      } else {
+        // (only the breath's direction is known: a hold can't be told, so the
+        // ship stops by itself at the top and the foot)
+        steer(dt, breathingIn, here.lift, here.sink);
+        into = (height - middleAt(time)).abs() > gapAt(time);
+      }
     }
 
     // breaths begun and ended
@@ -306,7 +316,8 @@ class CaveFlight extends BreathFlight {
     takeLights(events);
 
     // (the first breath of all is for finding out how it goes)
-    if (!here.rest && here.breath > 0 && breathingIn != null && !shaken && (height - middleAt(time)).abs() > gapAt(time)) {
+    if (!here.rest && here.breath > 0 && breathingIn != null && !shaken && into) {
+      _pressed = 0;
       shields--;
       streak = 0;
       _bumpedThisBreath = true;
@@ -323,4 +334,60 @@ class CaveFlight extends BreathFlight {
   }
 
   bool _wasRest = true;
+
+  // ---- by the measured breath
+  bool _held = false;
+  double _heldSince = 0;
+
+  /// What the glasses' own gates say, each frame before [tick]: the breath is
+  /// [held], and how long this breath or hold has gone on.
+  void hears({required bool held, required double since}) {
+    _held = held;
+    _heldSince = since;
+  }
+
+  int? _going; // 1 up, -1 down, 0 held, as last told
+  double _goingFor = 0, _give = 0, _pressed = 0;
+
+  /// The rock may be leant on this long: a hold is told a little late, and the
+  /// ship is still on its way meanwhile.
+  static const leaning = 0.5;
+
+  /// How far past the way it may go where there is no hold to make.
+  static const past = 0.12;
+
+  /// Moves the ship by [stroke]. True: into the rock.
+  bool _follow(double dt, bool breathingIn, double stroke, CavePart here) {
+    _wasIn = breathingIn;
+    double rate(int way) => way > 0 ? here.lift * BreathFlight.reach : (way < 0 ? -here.sink * BreathFlight.reach : 0);
+    final going = _held ? 0 : (breathingIn ? 1 : -1), was = _going;
+    if (was != null && going != was) {
+      // it changed, and really a moment ago: put right, softly
+      _give += (rate(going) - rate(was)) * math.min(math.min(_heldSince, _goingFor), 1.6);
+      _goingFor = 0;
+    }
+    _going = going;
+    _goingFor += dt;
+    final back = _give * (1 - math.exp(-dt / 0.22));
+    _give -= back;
+    height += (stroke > 0 ? rate(1) : -rate(-1)) * stroke * dt + back;
+    if (here.rest) {
+      // (in the open: anywhere on the page)
+      if (height > 1) height += (1 - height) * (1 - math.exp(-dt / 0.3));
+      if (height < 0) height -= height * (1 - math.exp(-dt / 0.3));
+      height = height.clamp(-0.4, 1.4);
+      _pressed = 0;
+      return false;
+    }
+    final way = middleAt(time), sides = level.at(here.breath);
+    // a hold really held where one is asked for settles, very slowly, to the way
+    if (going == 0 && here.from == here.to) height += (way - height) * (1 - math.exp(-dt / 3));
+    if (sides[1] == 0) height = math.min(height, 1 + past);
+    if (sides[3] == 0) height = math.max(height, -past);
+    // the rock is solid
+    final gap = gapAt(time), to = height.clamp(way - gap, way + gap).toDouble();
+    _pressed = to == height ? math.max(0, _pressed - dt * 2) : _pressed + dt;
+    height = to;
+    return _pressed > leaning;
+  }
 }

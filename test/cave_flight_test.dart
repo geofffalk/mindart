@@ -146,6 +146,99 @@ void main() {
     expect(top - low, greaterThan(0.6), reason: 'an ordinary breath crosses most of the cave');
   });
 
+  group('by the measured breath', () {
+    /// Breathes along the way, [part] by part, as [does] says (1 in, -1 out, 0 held; null: as the cave asks); each
+    /// change told [late] seconds after it. Stops when [until] says so.
+    CaveFlight breathe(int level, {bool holds = true, double late = 0.9, int? Function(CaveFlight, CavePart)? does, double sloppy = 0, void Function(CaveFlight, int)? each, int seed = 3}) {
+      final g = CaveFlight(JourneyLevel.of(level, holds: holds)), r = math.Random(seed);
+      final past = <int>[];
+      var told = -1, toldIn = false, since = 0.0, glide = 0.0, off = 0.0, was = 0;
+      for (var i = 0; i < 60 * 600 && !g.over; i++) {
+        final p = g.partAt(g.time + off);
+        int real;
+        if (g.partAt(g.time).rest) {
+          real = g.hovering ? ((i ~/ 60) % 5 < 2 ? 1 : -1) : -1;
+        } else {
+          real = does?.call(g, p) ?? (p.rest ? -1 : (p.to > p.from ? 1 : (p.to < p.from ? -1 : (p.end - p.start < 0.6 ? was : 0))));
+        }
+        if (real != was) off = (r.nextDouble() - 0.5) * 2 * sloppy;
+        was = real;
+        past.add(real);
+        final heard = past[math.max(0, i - (late * 60).round())];
+        since += 1 / 60;
+        if (heard != told) {
+          told = heard;
+          since = late;
+        }
+        if (told != 0) toldIn = told > 0;
+        glide += ((told == 0 ? 0 : 1) - glide) * (1 - math.exp(-1 / 60 / 0.12));
+        g.hears(held: told == 0, since: since);
+        g.tick(1 / 60, toldIn, stroke: (toldIn ? 1 : -1) * glide);
+        each?.call(g, real);
+      }
+      return g;
+    }
+
+    test('breathing with the caves, holds and all, gets home, though every change is told most of a second late', () {
+      for (var n = 1; n <= JourneyLevel.levels; n++) {
+        for (final holds in [true, false]) {
+          final g = breathe(n, holds: holds);
+          expect(g.won, isTrue, reason: 'level $n, holds $holds: ${g.time.round()} s');
+          expect(g.shields, greaterThanOrEqualTo(2), reason: 'level $n, holds $holds');
+          expect(breathe(n, holds: holds, sloppy: 0.4).time, greaterThan(100), reason: 'level $n, a little out');
+        }
+      }
+    });
+
+    test('a hold in the cave is not made for you: breathe on through it and the ship goes on, off the way and into the rock', () {
+      for (final foot in [false, true]) {
+        var most = 0.0, bumps = 0;
+        CavePart? hold;
+        double? from;
+        breathe(1, does: (g, p) {
+          final here = g.partAt(g.time);
+          final h = here.breath == 1 && here.from == here.to && (here.from == 0) == foot && here.end - here.start > 1;
+          if (!h) return null;
+          return foot ? -1 : 1;
+        }, each: (g, real) {
+          final here = g.partAt(g.time);
+          if (here.breath != 1 || here.from != here.to || (here.from == 0) != foot || here.end - here.start < 1) return;
+          hold = here;
+          from ??= g.height;
+          most = math.max(most, (g.height - here.from).abs());
+          if (g.shaken) bumps = 1;
+        });
+        expect(hold, isNotNull);
+        expect(most, greaterThan(0.33), reason: foot ? 'sinks on below' : 'rises on above');
+        expect(bumps, 1, reason: 'and hits it');
+      }
+    });
+
+    test('really held, it stays level: at the top, the foot, and half-way up too', () {
+      final end = <CavePart, double>{}, middle = <CavePart, double>{};
+      breathe(1, each: (g, real) {
+        final p = g.partAt(g.time);
+        if (p.rest || p.from != p.to || p.end - p.start < 2) return;
+        if (g.time > p.start + 1.9) middle.putIfAbsent(p, () => g.height);
+        end[p] = g.height;
+      });
+      expect(end.length, greaterThan(6));
+      for (final p in middle.keys) {
+        expect((end[p]! - middle[p]!).abs(), lessThan(0.08));
+        expect((end[p]! - p.from).abs(), lessThan(0.25));
+      }
+      // held half-way up, while the cave goes on rising: left behind
+      var gap = 0.0, low = 1.0;
+      breathe(1, does: (g, p) => p.breath == 1 && g.partAt(g.time).to == 1 && g.time > g.partAt(g.time).start + 1.4 ? 0 : null, each: (g, _) {
+        final p = g.partAt(g.time);
+        if (p.breath != 1 || p.from != 1 || p.to != 1) return;
+        gap = math.max(gap, 1 - g.height);
+        low = math.min(low, g.height);
+      });
+      expect(gap, greaterThan(0.3));
+    });
+  });
+
   test('high scores: the best five of each course', () async {
     SharedPreferences.setMockInitialValues({});
     HighScore h(int n) => HighScore(n, 3, DateTime(2026, 12, 28));

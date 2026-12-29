@@ -68,6 +68,8 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
     WakelockPlus.enable();
     _unfollow = Glasses.instance?.follow(_breath);
     Glasses.instance?.beginActivity(45); // breath tracking, until this closes
+    // (the caves are made of holds: told sooner, as in Breath Boxes)
+    if (!widget.drift && !widget.beasties) Glasses.instance?.holdSensitivity = 0.5;
     _ticker;
     _load();
     if (widget.beasties) FeelingSheet.load();
@@ -113,6 +115,10 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
       if (_lost > (f is LevelFlight ? 8 : 0)) {
         if (mounted) setState(() {});
         return;
+      }
+      if (f is CaveFlight) {
+        final s = _breath.stroke;
+        f.hears(held: _breath.fine ? _breath.held : (s != null && s.abs() < 0.1), since: _breath.since);
       }
       for (final ev in f.tick(dt, _lost > 0 ? null : _breath.breathingIn, stroke: f is BeastieDrift ? _breath.helm : _breath.stroke)) {
         switch (ev) {
