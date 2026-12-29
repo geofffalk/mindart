@@ -86,6 +86,44 @@ void main() {
     expect(RoseWindow.lightOf([8, 0, 8, 0], box, holdsKnown: false), 1, reason: 'older glasses: by the turns alone');
   });
 
+  test('told by its cues, each taken up a second or two late, as people do: every pane shines (4-7-8 went dull)', () {
+    for (var n = 1; n <= JourneyLevel.levels; n++) {
+      for (final slow in [0.8, 1.5, 1.9]) {
+        final w = window(n);
+        // what the wearer does, and since when; the glasses tell it a second later
+        final did = <(double, int)>[(0, 0)];
+        double? cued;
+        for (var t = 0.0; !w.finished && t < 1500; t += f) {
+          final (from, part) = did.lastWhere((d) => d.$1 + 1 <= t, orElse: () => (0, 0));
+          w.tick(f, part < 2, held: part.isOdd, since: t - from);
+          final c = w.cue, i = did.last.$2;
+          if (c == null || t < 1) continue;
+          final next = c.word == 'Inhale' ? 0 : c.word == 'Exhale' ? 2 : i < 2 ? 1 : 3;
+          if (next == i || t - did.last.$1 < 2) {
+            cued = null;
+            continue;
+          }
+          cued ??= t;
+          if (t - cued >= slow) {
+            did.add((t, next));
+            cued = null;
+          }
+        }
+        expect(w.finished, isTrue, reason: 'level $n, $slow s late');
+        expect(w.again, isFalse);
+        expect([for (final l in w.lights) l!], everyElement(greaterThanOrEqualTo(RoseWindow.right)), reason: 'level $n, $slow s late');
+      }
+    }
+    // but skipping the hold is still seen
+    final w = window(4);
+    w.tick(f, false, since: 1);
+    for (var i = 0; i < 11; i++) {
+      breathe(w, w.pane! < 10 && next(w) < 10 ? w.asks(next(w)) : [4, 0.9, 8, 0]);
+    }
+    breathe(w, [1, 0, 0, 0]);
+    expect(w.lights[10]!, lessThan(RoseWindow.right));
+  });
+
   test('pale panes come round once more, and only ever get brighter', () {
     final w = window(1);
     w.tick(f, false, since: 1);
@@ -112,7 +150,7 @@ void main() {
     final w = window(1);
     w.tick(f, false, since: 1);
     var last = 0.0;
-    breathe(w, [6, 4, 2, 4], late: 0.7, each: () {
+    breathe(w, [8, 4, 2, 4], late: 0.7, each: () {
       expect((w.shown[0] - last).abs(), lessThan(0.25));
       last = w.shown[0];
     });
@@ -120,8 +158,11 @@ void main() {
     final p = RoseShapes.panes[0], sides = p.sides(w.asks(0));
     expect((RosePane.along(sides[0], 1.5).last - sides[0].last).distance, greaterThan(0.05), reason: 'past the corner');
     expect((RosePane.along(sides[2], 0.5).last - sides[2].last).distance, greaterThan(0.05), reason: 'short of it');
+    // (two seconds of it were only the change to the hold)
     expect(w.got[0], closeTo(6, 0.1));
-    expect(w.got[2], closeTo(2, 0.1));
+    expect(w.got[1], closeTo(4, 0.1));
+    // (a breath out of two, and the tail of the hold)
+    expect(w.got[2], inInclusiveRange(1.9, 4.1));
   });
 
   test('a sniff begins the pane again; a breath that only paused goes on', () {
@@ -239,12 +280,16 @@ void main() {
     expect(w.cue, (word: 'Inhale', seconds: a[0].ceil(), change: false));
     go(1.5, true);
     expect(w.cue, (word: 'Inhale', seconds: (a[0] - 1.5).ceil(), change: false));
-    go(a[0], true);
-    expect(w.cue, (word: 'Hold', seconds: a[1].ceil(), change: true));
+    go(a[0] - 1.2, true);
+    expect(w.cue, (word: 'Hold', seconds: a[1].ceil(), change: true), reason: '${w.got}');
+    // (it counts from its cue, before the hold is told and after)
+    go(1.4, true);
+    expect(w.cue, (word: 'Hold', seconds: a[1].ceil() - 1, change: false));
     go(0.5, true, held: true);
     expect(w.cue!.word, 'Hold');
     expect(w.cue!.change, isFalse);
-    go(a[1], true, held: true);
+    expect(w.cue!.seconds, inInclusiveRange(a[1].ceil() - 3, a[1].ceil() - 1));
+    go(a[1] - 2, true, held: true);
     expect(w.cue, (word: 'Exhale', seconds: a[2].ceil(), change: true));
     go(a[2] + 0.1, false);
     expect(w.cue!.word, 'Hold');

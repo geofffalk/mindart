@@ -66,6 +66,36 @@ class RoseWindow {
   /// (null: not begun).
   final List<double> got = [0, 0, 0, 0];
   int? part;
+
+  /// Nobody changes over on the instant: told to, a wearer's breath stops, or
+  /// sets out, a second or two later (0.8 to 1.9 s in the recordings to 29 Dec
+  /// 2026). So much of an overrun is the next part's: each counts from its cue.
+  /// (It was held against the breath, and a 4-7-8 done right went dull.)
+  static const changeover = 2.0;
+
+  /// How much of each part in [got] is that.
+  final List<double> _handed = [0, 0, 0, 0];
+
+  /// How long the part asked for has overrun by now: it, and any rest after it
+  /// that wasn't asked for.
+  double get _over {
+    final p = pane, i = part;
+    if (p == null || i == null) return 0;
+    final a = asks(p), q = a[i] > 0 ? i : i - 1;
+    return got[q] + (q == i ? 0 : got[i]) - a[q];
+  }
+
+  /// Takes the changeover off the part now ending, to hand to the next.
+  double _hand() {
+    var left = _over.clamp(0.0, changeover);
+    final all = left;
+    for (var i = part!; left > 0 && i >= part! - 1 && i >= 0; i--) {
+      final k = math.min(left, got[i]);
+      got[i] -= k;
+      left -= k;
+    }
+    return all;
+  }
   double _now = 0, _from = 0;
   bool _holdsKnown = true;
 
@@ -83,8 +113,10 @@ class RoseWindow {
   /// The whole window done: the sun comes up behind it, 0 to 1.
   double dawn = 0;
 
-  /// How well [got] followed [asks], 0 to 1. Nobody is marked down for a tenth.
-  static double lightOf(List<double> got, List<double> asks, {bool holdsKnown = true}) {
+  /// How well [got] followed [asks], 0 to 1. Nobody is marked down for a tenth,
+  /// nor for what was [handed] on to a part: it only ever makes up what's short.
+  static double lightOf(List<double> got, List<double> asks, {bool holdsKnown = true, List<double> handed = const [0, 0, 0, 0]}) {
+    got = [for (var i = 0; i < 4; i++) math.max(got[i] - handed[i], math.min(got[i], asks[i]))];
     double near(double g, double a, {double over = 1}) {
       final off = (g - a) / a;
       return math.max(0.0, 1 - math.max(0.0, (off > 0 ? off * over : -off) - 0.1) / 0.6);
@@ -111,6 +143,7 @@ class RoseWindow {
   void _clear() {
     part = null;
     got.fillRange(0, 4, 0);
+    _handed.fillRange(0, 4, 0);
     shown.fillRange(0, 4, 0);
   }
 
@@ -122,7 +155,10 @@ class RoseWindow {
     this.since += dt;
     if (finished) dawn = math.min(1, dawn + dt / 5);
     for (var i = 0; i < 4; i++) {
-      shown[i] += (got[i] - shown[i]) * (1 - math.exp(-dt / 0.12));
+      // (it waits at the corner while the change is on its way, then goes past)
+      final a = pane == null ? 0.0 : asks(pane!)[i];
+      final to = i == part && a > 0 && got[i] > a ? a + math.max(0.0, got[i] - a - changeover - 1) : got[i];
+      shown[i] += (to - shown[i]) * (1 - math.exp(-dt / 0.12));
     }
     final p = pane;
     if (breathingIn == null || p == null) return null;
@@ -147,18 +183,20 @@ class RoseWindow {
       // (it only paused: the same breath goes on)
       got[is_] += got[was];
       got[was] = 0;
+      _handed[was] = 0;
       _from = at - got[is_];
       part = is_;
       return null;
     }
     if (is_ == 0) {
-      if (got[0] < 0.8 || got[2] < 0.8) {
+      if (got[0] - _handed[0] < 0.8 || got[2] - _handed[2] < 0.8) {
         // a sniff, not a breath: begin again
         _clear();
         _begin(since);
         return null;
       }
-      final light = lightOf(got, asks(p), holdsKnown: _holdsKnown && fine);
+      final handed = _hand();
+      final light = lightOf(got, asks(p), holdsKnown: _holdsKnown && fine, handed: _handed);
       last = p;
       lastAgain = again;
       lastWas = lights[p] ?? 0;
@@ -176,27 +214,32 @@ class RoseWindow {
       _clear();
       if (!finished) {
         _holdsKnown = fine;
-        _begin(since);
+        _begin(since, handed);
       }
       return p;
     }
+    // (a rest nobody asked for is handed nothing: it goes on to what comes after)
+    final handed = asks(p)[is_] > 0 ? _hand() : 0.0;
     part = is_;
-    _from = at;
+    _from = at - handed;
+    _handed[is_] = handed;
     got[is_] = _now - _from;
     return null;
   }
 
-  void _begin(double since) {
+  void _begin(double since, [double handed = 0]) {
     part = 0;
-    _from = _now - since;
-    got[0] = since;
+    _handed[0] = handed;
+    _from = _now - since - handed;
+    got[0] = since + handed;
   }
 
   static const words = ['Inhale', 'Hold', 'Exhale', 'Hold'];
 
   /// What to do now, in one word, and the seconds left of it. When a part has
-  /// gone on long enough it is the next one, whole, and [change] is true until
-  /// the wearer goes over to it.
+  /// gone on long enough it is the next one, counting down at once: a hold is
+  /// only told a second or two in. [change] is true as it comes up, and again
+  /// if nobody has taken it up long after.
   ({String word, int seconds, bool change})? get cue {
     final p = pane;
     if (p == null) return null;
@@ -209,7 +252,8 @@ class RoseWindow {
     final b = n == 0 && coming != null ? asks(coming!) : a;
     if (b[n] <= 0) n = (n + 1) % 4;
     final c = n == 0 && coming != null ? asks(coming!) : a;
-    return (word: words[n], seconds: c[n].ceil(), change: true);
+    final over = math.max(0.0, _over);
+    return (word: words[n], seconds: math.max(1, (c[n] - over).ceil()), change: over < 1 || over > changeover + 2.5);
   }
 }
 
