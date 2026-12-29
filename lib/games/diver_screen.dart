@@ -26,8 +26,11 @@ class _DiverScreenState extends State<DiverScreen> with SingleTickerProviderStat
   int? _place;
   final _bubbles = <DiverBubble>[];
   double _shine = 0, _nextBubble = 0, _since = 9;
+  double _since2 = 9; // since the diver came up
   int _made = 0;
   double _safe = 99; // since a whole sea was cleared
+  String _burst = '';
+  int? _count; // the countdown's number, last time
   bool? _got; // the last dive: a treasure, or not quite
 
   @override
@@ -41,6 +44,7 @@ class _DiverScreenState extends State<DiverScreen> with SingleTickerProviderStat
   void onBreath(double dt, bool? breathingIn) {
     _shine = (_shine - dt / 1.2).clamp(0.0, 1.0);
     _since += dt;
+    _since2 = _d.part == DiverPart.rising ? 0 : _since2 + dt;
     _safe += dt;
     for (final b in _bubbles) {
       b.age += dt;
@@ -59,6 +63,7 @@ class _DiverScreenState extends State<DiverScreen> with SingleTickerProviderStat
           HapticFeedback.mediumImpact();
         case DiverEvent.freed:
         case DiverEvent.cracked:
+          _burst = e == DiverEvent.freed ? 'Free!' : 'Crack!';
           _shine = 1;
           _got = true;
           _since = 0;
@@ -71,6 +76,11 @@ class _DiverScreenState extends State<DiverScreen> with SingleTickerProviderStat
         case DiverEvent.over:
           _finish();
       }
+    }
+    // (each number of the countdown is felt, and the last most)
+    if (_d.count != _count) {
+      _d.part == DiverPart.ready ? HapticFeedback.mediumImpact() : (_d.count == null ? null : HapticFeedback.selectionClick());
+      _count = _d.count;
     }
     // the breath itself, leaving as bubbles: more of them the stronger it is
     if (_d.part == DiverPart.diving && breath.breathingOut) {
@@ -109,42 +119,78 @@ class _DiverScreenState extends State<DiverScreen> with SingleTickerProviderStat
     return switch (_d) { final Diver d => _treasureWords(d), final BeastieRescue d => _rescueWords(d), _ => ('', '') };
   }
 
-  (String, String) _rescueWords(BeastieRescue d) {
-    final easy = '${d.easyLeft} easy ${d.easyLeft == 1 ? 'breath' : 'breaths'} before the next dive';
+  // before a dive: what the countdown is, whichever game
+  (String, String) _resting(String? news) => _d.count == null
+      ? (_d.dives == 0 ? 'Breathe in to begin' : 'Rest a moment', news ?? 'A countdown comes first: 3, 2, 1')
+      : ('Next dive in', news ?? 'One easy breath for each number');
+
+  (String, String) _rescueWords(BeastieRescue d) => switch (d.part) {
+        DiverPart.resting => _resting(_safe < 6
+            ? 'All safe! Now a deeper sea'
+            : _since < 4 && _got == false
+                ? 'They are coming up to meet you'
+                : null),
+        DiverPart.ready => ('Breathe in', 'Then one long, gentle breath out'),
+        DiverPart.diving => (_since < 1.6 && _burst.isNotEmpty ? _burst : '${d.depth.round()} m', 'Out, slow and easy'),
+        DiverPart.rising => ('Back up', 'Breathe as you like'),
+        DiverPart.over => ('', ''),
+      };
+
+  (String, String) _treasureWords(Diver d) {
+    final n = d.taken.length;
     return switch (d.part) {
-      DiverPart.resting => (
-          _safe < 6
-              ? 'All safe! Now a deeper sea'
-              : _since < 4 && _got == false
-                  ? 'It is coming up to meet you'
-                  : d.beasties.isEmpty
-                      ? 'Breathe as you like'
-                      : '${d.trapped.length} still to free',
-          easy
-        ),
-      DiverPart.ready => ('Breathe in, and dive', 'Then one long, gentle breath out'),
-      DiverPart.diving => (_since < 1.6 ? 'Free!' : '${d.depth.round()} m', 'Out, slow and easy'),
-      DiverPart.rising => ('Back up', 'Breathe as you like'),
+      DiverPart.resting => _resting(_since2 >= 4 || d.dives == 0
+          ? null
+          : d.lately == 0
+              ? 'Not quite. They are still down there'
+              : d.lately == Diver.each
+                  ? 'All four brought up!'
+                  : '${d.lately} of ${Diver.each} brought up'),
+      DiverPart.ready => ('Breathe in', 'Then one long, gentle breath out'),
+      DiverPart.diving => d.allTaken
+          ? ('You have them all!', 'Breathe in when you like')
+          : (_since < 1.2 && n > 0 ? '$n of ${Diver.each}' : '${d.depth.round()} m', 'Out, slow and easy'),
+      DiverPart.rising => (n > 0 ? 'Up with ${n == 1 ? 'it' : 'them'}' : 'Back up', 'Breathe as you like'),
       DiverPart.over => ('', ''),
     };
   }
 
-  (String, String) _treasureWords(Diver d) {
-    final lately = _since < 4;
-    return switch (d.part) {
-      DiverPart.resting => (
-          lately && _got == true
-              ? 'Brought up: a treasure from ${d.treasures.isEmpty ? '' : '${d.treasures.last.$2.round()} m'}'
-              : lately && _got == false
-                  ? 'Not quite. It is still there'
-                  : 'Breathe as you like',
-          '${d.easyLeft} easy ${d.easyLeft == 1 ? 'breath' : 'breaths'} before the next dive'
+  /// The countdown itself: a great number in a ring that swells with the
+  /// breath, then "Dive!".
+  Widget? get _counting {
+    final n = _d.count, dive = _d.part == DiverPart.diving && _d.outFor < 0.9;
+    if (!_started || !sensed || (n == null && !dive)) return null;
+    return LayoutBuilder(builder: (context, box) {
+      final side = (box.biggest.shortestSide * 0.36).clamp(84.0, 170.0);
+      return Align(
+        alignment: const Alignment(0, 0.32),
+        child: Semantics(
+          liveRegion: true,
+          child: TweenAnimationBuilder<double>(
+            key: ValueKey(dive ? 'dive' : n),
+            tween: Tween(begin: 1.7, end: 1),
+            duration: const Duration(milliseconds: 380),
+            curve: Curves.easeOutBack,
+            builder: (_, k, child) => Opacity(opacity: (1.9 - k).clamp(0.0, 1.0), child: Transform.scale(scale: k, child: child)),
+            child: Transform.scale(
+              scale: 0.86 + 0.2 * breath.fullness,
+              child: Container(
+                key: const ValueKey('diver-count'),
+                width: side,
+                height: side,
+                padding: EdgeInsets.all(side * 0.12),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                    shape: BoxShape.circle, color: const Color(0x8800142B), border: Border.all(color: Colors.white.withValues(alpha: 0.9), width: 4)),
+                child: FittedBox(
+                    child: Text(dive ? 'Dive!' : '$n',
+                        style: const TextStyle(color: Colors.white, fontSize: 90, height: 1.1, fontWeight: FontWeight.w800))),
+              ),
+            ),
+          ),
         ),
-      DiverPart.ready => ('Breathe in, and dive', 'Then one long, gentle breath out'),
-      DiverPart.diving => d.carrying ? ('You have it!', 'Breathe in when you like') : ('${d.depth.round()} m', 'Out, slow and easy'),
-      DiverPart.rising => (d.carrying ? 'Up with it' : 'Back up', 'Breathe as you like'),
-      DiverPart.over => ('', ''),
-    };
+      );
+    });
   }
 
   static const _care =
@@ -208,6 +254,7 @@ class _DiverScreenState extends State<DiverScreen> with SingleTickerProviderStat
                 ]),
               ),
             ],
+            if (_counting case final count?) Positioned.fill(child: IgnorePointer(child: count)),
             if (!_started)
               _panel([
                 Text(widget.rescue ? 'Beastie Rescue' : 'Treasure Dive', style: words(24, weight: FontWeight.w700)),
@@ -215,9 +262,10 @@ class _DiverScreenState extends State<DiverScreen> with SingleTickerProviderStat
                 Text(
                   widget.rescue
                       ? 'Worried beasties are shut in bubbles under the sea. One long breath out, through your nose, takes you '
-                          'down, and every bubble you reach opens. The big one at the bottom takes a few dives.\n\n$_care'
-                      : 'One long breath out, through your nose, takes you down. Each treasure lies a little deeper than the '
-                          'last. Breathe in, and you swim up.\n\n$_care',
+                          'down, and every bubble you reach opens. The really deep ones, and the big one at the bottom, take two or three '
+                          'cracks. Before each dive, count down with three easy breaths.\n\n$_care'
+                      : 'One long breath out, through your nose, takes you down to the treasure. The deeper it lies, the more it is '
+                          'worth. Breathe in, and you swim up. Before each dive, count down with three easy breaths.\n\n$_care',
                   textAlign: TextAlign.center,
                   style: words(15, fade: 0.85),
                 ),

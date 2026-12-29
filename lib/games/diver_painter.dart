@@ -29,8 +29,8 @@ class DiverPainter extends CustomPainter {
     (0.0, Color(0xFF4FC3DD), Color(0xFFBFE0E6)),
     (8.0, Color(0xFF1C86B4), Color(0xFF92C4D3)),
     (20.0, Color(0xFF0C4A80), Color(0xFF5F9AB6)),
-    (34.0, Color(0xFF082450), Color(0xFF3C6E92)),
-    (50.0, Color(0xFF040B22), Color(0xFF244B70)),
+    (36.0, Color(0xFF082450), Color(0xFF3C6E92)),
+    (56.0, Color(0xFF040B22), Color(0xFF244B70)),
   ];
   Color _water(double m) {
     Color c((double, Color, Color) s) => paper ? s.$3 : s.$2;
@@ -46,7 +46,9 @@ class DiverPainter extends CustomPainter {
     final d = dive, w = size.width, h = size.height, per = h / inView, t = d.time;
     final diving = d.part == DiverPart.diving || d.part == DiverPart.rising;
     final under = (d.depth / 6).clamp(0.0, 1.0);
-    final diverY = h * (0.3 + 0.1 * under);
+    final diverY = h * (0.3 + 0.1 * under), along = d.swum * w;
+    // what lies below comes in from ahead as the diver swims to it
+    final off = (d.restAt - d.swum) * w;
     double y(double m) => diverY + (m - d.depth) * per;
     canvas.clipRect(Offset.zero & size);
 
@@ -62,7 +64,7 @@ class DiverPainter extends CustomPainter {
     final light = (1 - d.depth / 26).clamp(0.0, 1.0);
     if (light > 0) {
       for (var i = 0; i < 6; i++) {
-        final x = w * ((i + 0.5) / 6 + 0.04 * math.sin(t * 0.25 + i * 1.9)), wide = w * (0.05 + 0.03 * math.sin(i * 2.3 + t * 0.2).abs());
+        final x = (w * ((i + 0.5) / 6 + 0.04 * math.sin(t * 0.25 + i * 1.9)) - along * 0.5 + w * 0.12) % (w * 1.24) - w * 0.12, wide = w * (0.05 + 0.03 * math.sin(i * 2.3 + t * 0.2).abs());
         final from = math.max(0.0, y(0));
         canvas.drawPath(
             Path()
@@ -82,7 +84,7 @@ class DiverPainter extends CustomPainter {
     if (line > -20) {
       final wave = Path()..moveTo(0, 0);
       for (var x = 0.0; x <= w + 8; x += 8) {
-        wave.lineTo(x, line + 4 * math.sin(x / 38 + t * 1.3) + 2 * math.sin(x / 17 - t));
+        wave.lineTo(x, line + 4 * math.sin((x + along) / 38 + t * 1.3) + 2 * math.sin((x + along) / 17 - t));
       }
       wave
         ..lineTo(w, 0)
@@ -95,37 +97,44 @@ class DiverPainter extends CustomPainter {
     }
 
     // things drifting in the water, and far fish
-    for (var i = 0; i < 40; i++) {
-      final m = (i * 7.31) % 62 + 0.8, py = y(m);
+    for (var i = 0; i < 50; i++) {
+      final m = (i * 7.31) % 78 + 0.8, py = y(m);
       if (py < 0 || py > h) continue;
-      final px = (w * ((i * 0.618) % 1) + 9 * math.sin(t * 0.5 + i) + w) % w;
+      final px = (w * ((i * 0.618) % 1) + 9 * math.sin(t * 0.5 + i) - along + 9) % w;
       canvas.drawCircle(Offset(px, py), 1 + (i % 3) * 0.6, Paint()..color = Colors.white.withValues(alpha: 0.22));
     }
-    for (var i = 0; i < 9; i++) {
+    for (var i = 0; i < 12; i++) {
       final m = 5.0 + i * 5.3, py = y(m) + 6 * math.sin(t + i);
       if (py < -40 || py > h + 40) continue;
       final way = i.isEven ? 1.0 : -1.0;
-      final px = ((way * t * (12 + 3 * i) + i * 137) % (w + 160)) - 80;
+      final px = ((way * t * (12 + 3 * i) + i * 137 - along) % (w + 160)) - 80;
       _fish(canvas, Offset(px, py), 9.0 + 3 * (i % 4), way, _water(m + 14).withValues(alpha: 0.75));
     }
 
     // how deep: a mark every five metres
-    for (var m = 5; m < 60; m += 5) {
+    for (var m = 5; m < 75; m += 5) {
       final py = y(m.toDouble());
       if (py < line + 10 || py > h + 10) continue;
       canvas.drawLine(Offset(w - 16, py), Offset(w - 4, py), Paint()..color = Colors.white.withValues(alpha: 0.5)..strokeWidth = 1.5);
       _words(canvas, '$m', Offset(w - 22, py), 12, Colors.white.withValues(alpha: 0.65), right: true);
     }
 
-    if (d is BeastieRescue) _trapped(canvas, d, size, y, per, line);
-    if (d is Diver && d.targetKnown && d.part != DiverPart.over && !d.carrying) {
-      final at = Offset(w * 0.5, y(d.target) + per * 0.9);
-      if (at.dy < h + per) {
-        _ledge(canvas, at, w, per);
-        paintTreasure(canvas, at - Offset(0, per * 0.7), per * 0.95, d.kind, t);
-      } else {
-        _below(canvas, size, d.target, t);
+    if (d is BeastieRescue) _trapped(canvas, d, size, y, per, line, off);
+    if (d is Diver && d.part != DiverPart.over) {
+      SunkenTreasure? below;
+      for (final s in d.sunken) {
+        if (s.taken) continue;
+        final at = Offset(s.x * w + off, y(s.metres) + per * 0.9);
+        if (at.dx < -w * 0.2 || at.dx > w * 1.2) continue;
+        if (at.dy > h + per) {
+          below ??= s;
+          continue;
+        }
+        _ledge(canvas, at, math.min(w * 0.62, per * 13), per);
+        paintTreasure(canvas, at - Offset(0, per * 0.7), per * 0.95, s.kind, t);
+        _words(canvas, '${s.metres.round()} m', at + Offset(0, per * 0.62), 13, Colors.white.withValues(alpha: 0.9));
       }
+      if (below != null && off < w * 0.3) _below(canvas, size, below.metres, t);
     }
 
     for (final b in bubbles) {
@@ -144,20 +153,29 @@ class DiverPainter extends CustomPainter {
 
     // a lamp in the dark
     final dark = ((d.depth - 12) / 20).clamp(0.0, 1.0);
-    final at = Offset(w * 0.5, diverY + (diving ? 0 : 3 * math.sin(t * 1.3)));
+    // on top they bob: up with the breath in, down with the breath out
+    final bob = per * (0.34 * math.sin(t * 1.7) + 1.1 * (0.5 - fullness)) * (1 - (d.depth / 1.5).clamp(0.0, 1.0));
+    final at = Offset(w * 0.5, diverY + bob);
     if (dark > 0) {
       final r = per * 5;
       canvas.drawCircle(at + Offset(0, per), r,
           Paint()..shader = ui.Gradient.radial(at + Offset(0, per), r, [const Color(0xFFFFE9B8).withValues(alpha: 0.4 * dark), const Color(0x00FFE9B8)]));
     }
     // head down going down, head up coming back, flat at the surface
-    final tilt = switch (d.part) { DiverPart.diving => 1.25 * (d.depth / 1.5).clamp(0.0, 1.0), DiverPart.rising => -1.1 * under, _ => 0.0 };
+    final tilt = switch (d.part) { DiverPart.diving => 1.25 * (d.depth / 1.5).clamp(0.0, 1.0), DiverPart.rising => -1.1 * under, _ => 0.13 * math.sin(t * 1.7 + 1.2) };
     canvas.save();
     canvas.translate(at.dx, at.dy);
     canvas.rotate(tilt);
-    _diver(canvas, per * 1.15, t, diving ? 7 : 2, 0.9 + 0.2 * fullness);
-    if (d is Diver && d.carrying) paintTreasure(canvas, Offset(per * 1.7, per * 0.5), per * 0.6, d.kind, t);
+    _diver(canvas, per * 1.15, t, diving ? 7 : 4, 0.9 + 0.2 * fullness);
     canvas.restore();
+    if (d is Diver) {
+      // each one taken leaps from its ledge, and comes up with the diver
+      for (final (i, s) in d.taken.indexed) {
+        final k = Curves.easeOut.transform(((t - s.takenAt!) / 0.7).clamp(0.0, 1.0));
+        final from = Offset(s.x * w + off, y(s.metres)), with_ = at + Offset(per * (1.25 - 0.85 * i), per * (d.part == DiverPart.rising ? 1.5 : -1.3) + per * 0.12 * math.sin(t * 3 + i));
+        paintTreasure(canvas, Offset.lerp(from, with_, k)! - Offset(0, per * 1.2 * math.sin(math.pi * k)), per * (0.95 - 0.25 * k), s.kind, t);
+      }
+    }
     if (shine > 0) {
       for (var i = 0; i < 14; i++) {
         final p = at + Offset.fromDirection(i * 2.399, per * (0.8 + 2.6 * (1 - shine)));
@@ -182,7 +200,7 @@ class DiverPainter extends CustomPainter {
     _words(canvas, '${metres.round()} m', p - const Offset(0, 14), 15, const Color(0xFFFFE0A3));
   }
 
-  void _trapped(Canvas canvas, BeastieRescue d, Size size, double Function(double) y, double per, double line) {
+  void _trapped(Canvas canvas, BeastieRescue d, Size size, double Function(double) y, double per, double line, double off) {
     final w = size.width, t = d.time;
     final sheet = FeelingSheet.image;
     void beastie(Offset at, double tall, FeelingKind f, int cast) {
@@ -197,7 +215,7 @@ class DiverPainter extends CustomPainter {
     for (final (i, b) in d.beasties.indexed) {
       final r = per * (b.big ? 2.0 : 1.05);
       final sway = Offset(r * 0.12 * math.sin(t * 0.9 + i * 2), r * 0.1 * math.sin(t * 1.3 + i));
-      final home = Offset(b.x * w, y(b.depth)) + sway;
+      final home = Offset(b.x * w + off, y(b.depth)) + sway;
       if (b.freeAt case final at?) {
         // up to the light, happy, and there it bobs
         final since = t - at, up = (1 - math.pow(1 - (since / 5).clamp(0.0, 1.0), 2)).toDouble();
@@ -214,7 +232,7 @@ class DiverPainter extends CustomPainter {
         beastie(here, r * (b.big ? 1.5 : 1.7), happy, b.cast);
         continue;
       }
-      if (home.dy > size.height + r * 1.5 || home.dy < line - r) continue;
+      if (home.dy > size.height + r * 1.5 || home.dy < line - r || home.dx > w + r) continue;
       beastie(home, r * 1.45, FeelingKind.values[b.feeling], b.cast);
       // the bubble, and the cracks in it
       canvas.drawCircle(home, r, Paint()..shader = ui.Gradient.radial(home - Offset(r * 0.35, r * 0.4), r * 1.5, const [Color(0x55FFFFFF), Color(0x14BFE6FF), Color(0x33BFE6FF)], const [0, 0.55, 1]));
@@ -239,15 +257,15 @@ class DiverPainter extends CustomPainter {
           ..strokeWidth = 2
           ..color = Colors.white.withValues(alpha: 0.9));
       }
-      if (b.big) {
+      if (b.needs > 1) {
         for (var c = 0; c < b.needs; c++) {
-          canvas.drawCircle(home + Offset((c - (b.needs - 1) / 2) * 13, r + 13), 4,
+          canvas.drawCircle(home + Offset((c - (b.needs - 1) / 2) * 13, r + 11), 4,
               Paint()..color = c < b.cracks ? const Color(0xFFFFE0A3) : Colors.white.withValues(alpha: 0.3));
         }
       }
     }
     final next = d.nearest;
-    if (next != null && y(next.depth) > size.height + 10) _below(canvas, size, next.depth, t);
+    if (next != null && off < w * 0.3 && y(next.depth) > size.height + 10) _below(canvas, size, next.depth, t);
   }
 
   void _words(Canvas canvas, String s, Offset at, double size, Color colour, {bool right = false}) {
