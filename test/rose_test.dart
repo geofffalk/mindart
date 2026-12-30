@@ -277,25 +277,26 @@ void main() {
     }
 
     final a = w.asks(w.pane!);
-    expect(w.cue, (word: 'Inhale', seconds: a[0].ceil(), change: false));
+    expect(w.cue, (word: 'Inhale', seconds: a[0].ceil(), change: false, next: 'Hold'));
     go(1.5, true);
-    expect(w.cue, (word: 'Inhale', seconds: (a[0] - 1.5).ceil(), change: false));
+    expect(w.cue, (word: 'Inhale', seconds: (a[0] - 1.5).ceil(), change: false, next: 'Hold'));
     go(a[0] - 1.2, true);
-    expect(w.cue, (word: 'Hold', seconds: a[1].ceil(), change: true), reason: '${w.got}');
+    expect(w.cue, (word: 'Hold', seconds: a[1].ceil(), change: true, next: 'Exhale'), reason: '${w.got}');
     // (it counts from its cue, before the hold is told and after)
     go(1.4, true);
-    expect(w.cue, (word: 'Hold', seconds: a[1].ceil() - 1, change: false));
+    expect(w.cue, (word: 'Hold', seconds: a[1].ceil() - 1, change: false, next: 'Exhale'));
     go(0.5, true, held: true);
     expect(w.cue!.word, 'Hold');
     expect(w.cue!.change, isFalse);
     expect(w.cue!.seconds, inInclusiveRange(a[1].ceil() - 3, a[1].ceil() - 1));
     go(a[1] - 2, true, held: true);
-    expect(w.cue, (word: 'Exhale', seconds: a[2].ceil(), change: true));
+    expect(w.cue, (word: 'Exhale', seconds: a[2].ceil(), change: true, next: 'Hold'));
     go(a[2] + 0.1, false);
     expect(w.cue!.word, 'Hold');
     go(a[3] + 0.1, false, held: true);
     expect(w.cue!.word, 'Inhale');
     expect(w.cue!.change, isTrue);
+    expect(w.cue!.next, 'Hold');
   });
 
   for (final size in const [Size(360, 640), Size(640, 360)]) {

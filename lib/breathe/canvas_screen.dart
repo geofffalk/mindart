@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../config/flavor.dart';
 import '../config/theme.dart';
 import 'breath_art.dart';
+import 'breath_cue.dart';
 import 'breathe_page.dart';
 import 'canvas_art.dart';
 
@@ -133,17 +134,9 @@ class _CanvasScreenState extends State<CanvasScreen> with SingleTickerProviderSt
         const SizedBox(height: 10),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Text(
-            _c.full
-                ? 'The canvas is full'
-                : !sensed
-                    ? 'Waiting for your breath'
-                    : _c.marks.length < 2
-                        ? 'Breathe in to grow a mark, out to colour it'
-                        : _c.style.words,
-            textAlign: TextAlign.center,
-            style: TextStyle(color: ink, fontSize: 16),
-          ),
+          child: _c.full
+              ? const BreathCue('The canvas is full', compact: true)
+              : ownBreath(_c.marks.length < 2 ? 'In grows a mark, out colours it' : _c.style.words),
         ),
         const SizedBox(height: 12),
         FilledButton.icon(

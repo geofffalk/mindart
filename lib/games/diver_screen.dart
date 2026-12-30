@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../breathe/breath_cue.dart';
 import '../breathe/breathe_page.dart';
 import '../config/flavor.dart';
 import '../config/theme.dart';
@@ -114,46 +115,43 @@ class _DiverScreenState extends State<DiverScreen> with SingleTickerProviderStat
         _bubbles.clear();
       });
 
-  (String, String) get _words {
-    if (!sensed) return ('Waiting for your breath', 'Check the nose piece is in place');
-    return switch (_d) { final Diver d => _treasureWords(d), final BeastieRescue d => _rescueWords(d), _ => ('', '') };
+  /// This breath, and the next. (The countdown has its own great number.)
+  BreathCue get _cue {
+    BreathCue cue(String now, {String? next, String? note, bool change = false}) =>
+        BreathCue(now, id: 'diver', next: next, note: note, change: change, onPicture: true, compact: true);
+    const out = 'Long breath out';
+    if (!sensed) return cue(BreathCue.waiting, note: 'Check the nose piece is in place');
+    final d = _d;
+    return switch (d.part) {
+      DiverPart.resting => cue(BreathCue.free, next: d.count == null ? 'Countdown' : 'Dive', note: _news ?? (d.count == null ? null : 'One easy breath for each number')),
+      DiverPart.ready => cue('Inhale', change: true, next: out),
+      DiverPart.diving when d is Diver && d.allTaken => cue('Inhale', note: 'You have them all! Up when you like'),
+      DiverPart.diving => cue('Exhale', change: d.outFor < 0.7, next: 'Inhale', note: _found ?? '${d.depth.round()} m'),
+      DiverPart.rising => cue(BreathCue.free, next: 'Countdown', note: d is Diver && d.taken.isNotEmpty ? 'Up with ${d.taken.length == 1 ? 'it' : 'them'}' : 'Back up'),
+      DiverPart.over => cue(''),
+    };
   }
 
-  // before a dive: what the countdown is, whichever game
-  (String, String) _resting(String? news) => _d.count == null
-      ? (_d.dives == 0 ? 'Breathe in to begin' : 'Rest a moment', news ?? 'A countdown comes first: 3, 2, 1')
-      : ('Next dive in', news ?? 'One easy breath for each number');
-
-  (String, String) _rescueWords(BeastieRescue d) => switch (d.part) {
-        DiverPart.resting => _resting(_safe < 6
+  /// What came of the last dive, for a while.
+  String? get _news => switch (_d) {
+        BeastieRescue() => _safe < 6
             ? 'All safe! Now a deeper sea'
             : _since < 4 && _got == false
                 ? 'They are coming up to meet you'
-                : null),
-        DiverPart.ready => ('Breathe in', 'Then one long, gentle breath out'),
-        DiverPart.diving => (_since < 1.6 && _burst.isNotEmpty ? _burst : '${d.depth.round()} m', 'Out, slow and easy'),
-        DiverPart.rising => ('Back up', 'Breathe as you like'),
-        DiverPart.over => ('', ''),
+                : null,
+        final Diver d when _since2 < 4 && d.dives > 0 => d.lately == 0
+            ? 'Not quite. They are still down there'
+            : d.lately == Diver.each
+                ? 'All four brought up!'
+                : '${d.lately} of ${Diver.each} brought up',
+        _ => null,
       };
 
-  (String, String) _treasureWords(Diver d) {
-    final n = d.taken.length;
-    return switch (d.part) {
-      DiverPart.resting => _resting(_since2 >= 4 || d.dives == 0
-          ? null
-          : d.lately == 0
-              ? 'Not quite. They are still down there'
-              : d.lately == Diver.each
-                  ? 'All four brought up!'
-                  : '${d.lately} of ${Diver.each} brought up'),
-      DiverPart.ready => ('Breathe in', 'Then one long, gentle breath out'),
-      DiverPart.diving => d.allTaken
-          ? ('You have them all!', 'Breathe in when you like')
-          : (_since < 1.2 && n > 0 ? '$n of ${Diver.each}' : '${d.depth.round()} m', 'Out, slow and easy'),
-      DiverPart.rising => (n > 0 ? 'Up with ${n == 1 ? 'it' : 'them'}' : 'Back up', 'Breathe as you like'),
-      DiverPart.over => ('', ''),
-    };
-  }
+  /// What this dive has just reached.
+  String? get _found => switch (_d) {
+        final Diver d => _since < 1.2 && d.taken.isNotEmpty ? '${d.taken.length} of ${Diver.each}' : null,
+        _ => _since < 1.6 && _burst.isNotEmpty ? _burst : null,
+      };
 
   /// The countdown itself: a great number in a ring that swells with the
   /// breath, then "Dive!".
@@ -222,7 +220,6 @@ class _DiverScreenState extends State<DiverScreen> with SingleTickerProviderStat
     TextStyle words(double size, {double fade = 1, FontWeight weight = FontWeight.w500}) =>
         TextStyle(color: ink.withValues(alpha: fade), fontSize: size, fontWeight: weight, height: 1.35);
     final go = FilledButton.styleFrom(backgroundColor: AppTheme.primary, foregroundColor: onAccent);
-    final (big, small) = _words;
     const shade = [Shadow(blurRadius: 8, color: Color(0xAA00142B))];
     return Scaffold(
       body: Stack(children: [
@@ -250,13 +247,7 @@ class _DiverScreenState extends State<DiverScreen> with SingleTickerProviderStat
                 left: 20,
                 right: 20,
                 top: 62,
-                child: Column(children: [
-                  Text(big,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.w700, shadows: shade)),
-                  const SizedBox(height: 2),
-                  Text(small, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 16, shadows: shade)),
-                ]),
+                child: Center(heightFactor: 1, child: _cue),
               ),
             ],
             if (_counting case final count?) Positioned.fill(child: IgnorePointer(child: count)),

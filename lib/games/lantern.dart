@@ -2,8 +2,13 @@ import 'dart:math' as math;
 
 /// What the lantern is doing.
 enum LanternPart {
-  /// On the ground (or drifting to it), before a breath in.
-  waiting,
+  /// On the water between one pair of platforms and the next: any breath will
+  /// do, and nothing can be missed.
+  free,
+
+  /// At the jetty, and the platforms are alight: the next breath in is the
+  /// double one. It waits.
+  ready,
 
   /// A breath in: it rises.
   rising,
@@ -14,18 +19,19 @@ enum LanternPart {
   /// The hold is told: it has settled on the first platform.
   landed,
 
-  /// The second platform, by the second breath in. (No hold is asked for: a long breath out comes straight after.)
+  /// The second platform, by the second breath in. (No hold is asked for: a
+  /// long breath out comes straight after.)
   crowned,
 
   /// The breath out after both: down the trail of fireflies.
   gliding,
 
-  /// A breath out without both: down, with nothing.
+  /// A breath out without both: softly down to the water.
   sinking,
   over,
 }
 
-enum LanternEvent { landed, crowned, firefly, missed, over }
+enum LanternEvent { ready, landed, crowned, firefly, missed, over }
 
 /// How far apart things are, a level at a time. The platforms get higher and
 /// the way down longer; the second breath stays a small one, for nobody should
@@ -34,7 +40,7 @@ class LanternLevel {
   const LanternLevel._(this.number, this.inFor, this.outFor, this.first, this.second);
   final int number;
 
-  /// Seconds of breathing in to the first platform, and out to the ground.
+  /// Seconds of breathing in to the first platform, and out to the water.
   final double inFor, outFor;
 
   /// Heights of the platforms, of the 1 there is.
@@ -53,7 +59,7 @@ class LanternLevel {
   double get enough => inFor * (0.55 + 0.05 * (number - 1));
 
   LanternLevel? get next => number < levels ? of(number + 1) : null;
-  String get id => 'lantern_$number';
+  String get id => 'lantern6_$number'; // (six pairs since 30 Dec 2026: eight's scores don't compare)
 }
 
 /// One pair of platforms, and what became of it.
@@ -64,6 +70,9 @@ class LanternStep {
   /// Both platforms reached, in one double breath.
   bool lit = false;
 
+  /// Goes at it that came to nothing.
+  int misses = 0;
+
   /// Fireflies gathered on the way down, of [LanternSteps.trail].
   int gathered = 0;
 
@@ -73,17 +82,23 @@ class LanternStep {
 
 /// Lantern Steps: a paper lantern that a double breath lifts (in, a rest, a
 /// little more in, and one long breath out), with no widgets in it
-/// (test/lantern_test.dart). The user's rules, 29 Dec 2026:
+/// (test/lantern_test.dart). The user's rules, 29 and 30 Dec 2026:
 ///
 /// - It lands on the first platform only once the breath is told to be held,
 ///   never before; and only from there does it reach the second.
 /// - A single breath in, then out, lands on nothing and wins nothing.
-/// - The rest need only be a second (30 Dec 2026), which is often over before
-///   it can be told. Then the top-up tells it, and the lantern lands and goes
-///   on up at once: nobody has to wait for it.
-/// - Fireflies on both platforms (30 Dec 2026).
-/// - Both platforms are always there to see, so the pattern is plain from the
-///   start.
+/// - The rest need only be a second, which is often over before it can be told.
+///   Then the top-up tells it, and the lantern lands and goes on up at once:
+///   nobody has to wait for it.
+/// - Fireflies on both platforms.
+/// - Between one double breath and the next, free breathing on still water ("the
+///   game is really stressful": the next pair came whether or not the breath
+///   had settled). It is counted in the wearer's own breaths, not seconds.
+/// - The platforms are dark meanwhile, and light up as the last free breath
+///   goes OUT: so there is a whole breath out to get ready for the double one.
+/// - A miss doesn't go on to the next: it's the same pair again, once, after
+///   free breathing. (Its platforms' fireflies have flown by then; the trail's
+///   are still there.)
 ///
 /// It keeps no time of its own: the lantern waits for the wearer.
 class LanternSteps {
@@ -91,28 +106,31 @@ class LanternSteps {
   final LanternLevel level;
   final List<LanternStep> steps;
 
-  /// Double breaths in a game: two to three minutes.
-  static const count = 8;
+  /// Double breaths in a game: three to four minutes with the free ones.
+  static const count = 6;
+
+  /// Free breaths before each, and goes at each.
+  static const freeBreaths = 2, goes = 2;
 
   /// Fireflies on each platform, and along each way down.
   static const cluster = 4, trail = 10;
   static int get most => count * (2 * cluster + trail);
 
-  // Along the ground, a step is [length] wide: up to the first platform, on to
-  // the second, and down.
-  static const firstAt = 0.95, secondAt = 1.6, length = 3.7;
+  // Along the water a step is [length] wide: to the jetty, up to the first
+  // platform, on to the second, and down.
+  static const jetty = 1.9, firstAt = 2.85, secondAt = 3.5, length = 5.6;
 
   /// It stands on the first platform at least so long (seconds), to be seen
   /// there, when the top-up is told before the rest.
   static const touch = 0.35;
 
-  /// A breath in shorter than this was a sniff: the way down goes on.
+  /// A breath in shorter than this was a sniff, and changes nothing.
   static const sniff = 0.7;
 
   /// A breath out shorter than this (seconds), then held, was none.
   static const puff = 0.8;
 
-  LanternPart part = LanternPart.waiting;
+  LanternPart part = LanternPart.free;
   double time = 0;
 
   /// Which pair it is at.
@@ -121,11 +139,23 @@ class LanternSteps {
   int get litSteps => steps.where((s) => s.lit).length;
   LanternStep? get step => index < count ? steps[index] : null;
 
-  /// Where the lantern is: along, and up (0 the ground, 1 the top).
+  /// Free breaths taken since the water, and still to take.
+  int taken = 0;
+  int get breathsLeft => math.max(1, freeBreaths - taken);
+
+  /// The pair ahead is alight: it is time, or under way.
+  bool get alight => switch (part) { LanternPart.free || LanternPart.sinking || LanternPart.over => false, _ => true };
+
+  /// Seconds of breath in still wanted for the first platform, and of breath
+  /// out for the last firefly.
+  double get inLeft => math.max(0, level.inFor - _risen);
+  double get outLeft => math.max(0, level.outFor - out);
+
+  /// Where the lantern is: along, and up (0 the water, 1 the top).
   double x = 0, y = 0;
 
-  /// Seconds in the present part.
-  double since = 0;
+  /// Seconds in the present part, and since the last miss.
+  double since = 0, sinceMiss = 99;
 
   /// The breath out so far (seconds).
   double out = 0;
@@ -133,8 +163,8 @@ class LanternSteps {
   /// The last breath was held, but too low for the first platform.
   bool tooLow = false;
 
-  /// It has been forgiven a [puff] at this step.
-  bool outAgain = false;
+  /// It has been forgiven a [puff] in this go.
+  bool _forgiven = false;
 
   // the top-up is told, and the last one that was
   bool _topped = false;
@@ -142,9 +172,8 @@ class LanternSteps {
 
   double get _from => index * length;
   double _wantX = 0, _wantY = 0, _risen = 0;
-
-  // the way down it was on, in case a breath in is only a sniff
-  LanternPart? _was;
+  double _inFor = 0; // a breath in where none is asked for yet, so far
+  bool _inhaled = false;
 
   /// The way down from the second platform, [k] of it (0 to 1): its place in
   /// this step.
@@ -173,6 +202,7 @@ class LanternSteps {
     final inn = breathingIn == true && !held, outward = breathingIn == false;
     if (breathingIn != null) {
       since += dt;
+      sinceMiss += dt;
       final top = rested > 0 && rested != _rested;
       _rested = rested;
       _breathe(dt, inn, held, outward, air, told, top ? rested : 0, events);
@@ -183,36 +213,36 @@ class LanternSteps {
 
   void _breathe(double dt, bool inn, bool held, bool outward, double air, double told, double top, List<LanternEvent> events) {
     switch (part) {
-      case LanternPart.waiting:
-        if (inn) _rise(told);
+      case LanternPart.free:
+        if (inn) {
+          _inFor += dt;
+          if (_inFor >= sniff) _inhaled = true;
+        } else if (outward) {
+          _inFor = 0;
+          if (!_inhaled) break;
+          _inhaled = false;
+          if (++taken < freeBreaths) break;
+          _to(LanternPart.ready);
+          events.add(LanternEvent.ready);
+        }
+      case LanternPart.ready:
+        if (inn) {
+          _risen = told.clamp(0.0, 0.5);
+          tooLow = _forgiven = false;
+          _to(LanternPart.rising);
+        }
       case LanternPart.rising:
         if (outward) {
-          if (_was case final was? when since < sniff) {
-            // only a sniff: on down
-            _was = null;
-            _to(was);
-            break;
-          }
-          _settleLast(events);
-          if (part != LanternPart.over) _to(LanternPart.sinking);
+          // (only a sniff: it is still at the jetty)
+          _to(since < sniff ? LanternPart.ready : LanternPart.sinking);
         } else if (top > 0 && _risen - top >= level.enough) {
           // the rest is over, and only now known
-          _settleLast(events);
-          if (part == LanternPart.over) break;
           _land(events);
           _topped = true;
         } else if (held) {
-          _settleLast(events);
-          if (part == LanternPart.over) break;
-          if (_risen >= level.enough) {
-            _land(events);
-          } else {
-            _to(LanternPart.short);
-          }
+          _risen >= level.enough ? _land(events) : _to(LanternPart.short);
         } else {
-          if (since > sniff) tooLow = false;
           _risen += dt * (0.6 + 0.4 * air.clamp(0.0, 1.4));
-          if (since >= sniff) _settleLast(events);
         }
       case LanternPart.short:
         // (on in again: it was only a pause, and it rises on)
@@ -227,8 +257,8 @@ class LanternSteps {
         if (inn || top > 0) _topped = true;
         if (_topped) {
           if (since < touch) break;
-          step!.lit = true;
-          score += cluster;
+          final s = step!..lit = true;
+          if (s.misses == 0) score += cluster;
           _to(LanternPart.crowned);
           events.add(LanternEvent.crowned);
         } else if (outward && !held) {
@@ -237,13 +267,16 @@ class LanternSteps {
       case LanternPart.crowned:
         if (outward) {
           out = told.clamp(0.0, 1.5);
+          _inFor = 0;
           _to(LanternPart.gliding);
         }
       case LanternPart.gliding:
-        // (a breath out that only pauses goes on; the next one in ends it)
+        // (a breath out that only pauses goes on, and so does one with a sniff in it; the next breath in ends it)
         if (inn) {
-          _next();
+          _inFor += dt;
+          if (_inFor >= sniff) _next(events);
         } else if (outward && !held) {
+          _inFor = 0;
           out += dt;
           final s = step!, k = out / level.outFor;
           while (s.gathered < trail && k >= flyAt(s.gathered)) {
@@ -255,69 +288,71 @@ class LanternSteps {
         }
       case LanternPart.sinking:
         // (held again after hardly any breath out: the hold was a hold all along)
-        if (held && !outAgain && _risen >= level.enough && since - told < puff) {
-          outAgain = true;
+        if (held && !_forgiven && _risen >= level.enough && since - told < puff) {
+          _forgiven = true;
           step!.rested ? _to(LanternPart.landed) : _land(events);
           break;
         }
-        if (inn) _next();
-        // (the last one isn't waited for beyond the ground)
-        if (index == count - 1 && part == LanternPart.sinking && since > 3) _finish(events);
+        // (told as a miss once it surely is one)
+        if (since > puff + 0.6 || inn) {
+          final s = step!;
+          s.misses++;
+          sinceMiss = 0;
+          events.add(LanternEvent.missed);
+          if (s.misses >= goes) return _next(events, inhaled: false);
+          _water();
+        }
       case LanternPart.over:
     }
   }
 
   void _land(List<LanternEvent> events) {
     _topped = false;
-    step!.rested = true;
-    score += cluster;
+    final s = step!;
+    if (!s.rested && s.misses == 0) score += cluster;
+    s.rested = true;
     _to(LanternPart.landed);
     events.add(LanternEvent.landed);
   }
 
-  // The first breath in after a step: on to the next, once it is more than a sniff.
-  void _next() {
-    _was = part;
-    outAgain = false;
-    _risen = 0;
-    _to(LanternPart.rising);
+  void _water({bool inhaled = false}) {
+    taken = 0;
+    _inFor = 0;
+    _inhaled = inhaled;
+    _to(LanternPart.free);
   }
 
-  void _settleLast(List<LanternEvent> events) {
-    if (_was == null) return;
-    _was = null;
-    final s = step!..done = true;
-    if (!s.lit) events.add(LanternEvent.missed);
+  // On to the next pair, over the water.
+  void _next(List<LanternEvent> events, {bool inhaled = true}) {
     if (index == count - 1) return _finish(events);
+    step!.done = true;
     index++;
-  }
-
-  void _rise(double told) {
-    _risen = told.clamp(0.0, 0.5);
-    _to(LanternPart.rising);
+    _water(inhaled: inhaled);
   }
 
   void _finish(List<LanternEvent> events) {
-    final s = steps[count - 1]..done = true;
-    if (!s.lit) events.add(LanternEvent.missed);
+    steps[count - 1].done = true;
     _to(LanternPart.over);
     events.add(LanternEvent.over);
   }
 
   // ---- where it goes: always softly, whatever the breath does
   void _move(double dt) {
-    // (a breath in just begun may be a sniff: it stays with the step it is on)
-    final maybe = part == LanternPart.rising && _was != null;
-    final from = _from + (maybe ? length : 0);
-    var quick = 0.35;
+    final from = _from;
+    var quick = 0.35, quickX = 0.35;
     switch (part) {
-      case LanternPart.waiting:
-        _wantX = from;
-        _wantY = 0.02 + 0.012 * math.sin(time * 1.3);
+      case LanternPart.free:
+      case LanternPart.ready:
+        // (over the water with each breath, and riding up a little on the breath in)
+        final back = step!.misses > 0 ? jetty - 1.0 : 0.0;
+        _wantX = from + (part == LanternPart.ready ? jetty : back + (jetty - back) * 0.75 * (taken / freeBreaths));
+        _wantY = 0.03 + 0.012 * math.sin(time * 1.3) + (_inFor > 0 ? 0.05 * (1 - math.exp(-_inFor / 1.5)) : 0);
+        quick = 0.9;
+        quickX = 1.4;
       case LanternPart.rising:
       case LanternPart.short:
         final k = _risen / level.inFor;
-        _wantX = from + firstAt * (1 - math.exp(-2.2 * k));
+        _wantX = from + jetty + (firstAt - jetty) * (1 - math.exp(-2.2 * k));
         // (as fast as the platform is high; past it slower and slower, so that it
         // hangs just over the platform as it stops, and only a very long breath
         // carries it by the second)
@@ -336,14 +371,13 @@ class LanternSteps {
         _wantY = up;
       case LanternPart.sinking:
         quick = 1.1;
-        // (gently, as long as a breath out takes: it raced)
-        _wantX = from + math.max(x - from, length * (since / (level.outFor + 2)).clamp(0.0, 1.0));
-        _wantY = 0.02;
+        quickX = 1.4;
+        _wantY = 0.03;
       case LanternPart.over:
     }
-    if (part == LanternPart.rising && since < 2) quick = 0.6; // (from wherever the last way down had got to)
-    final e = 1 - math.exp(-dt / quick);
-    x += (_wantX - x) * e;
-    y += (_wantY - y) * e;
+    // (over the water it drifts, however far it has to go)
+    final most = (quickX > 1 ? 0.75 : 4.0) * dt;
+    x += ((_wantX - x) * (1 - math.exp(-dt / quickX))).clamp(-most, most);
+    y += (_wantY - y) * (1 - math.exp(-dt / quick));
   }
 }

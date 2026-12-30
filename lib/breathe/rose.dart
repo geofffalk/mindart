@@ -240,20 +240,29 @@ class RoseWindow {
   /// gone on long enough it is the next one, counting down at once: a hold is
   /// only told a second or two in. [change] is true as it comes up, and again
   /// if nobody has taken it up long after.
-  ({String word, int seconds, bool change})? get cue {
+  ({String word, int seconds, bool change, String? next})? get cue {
     final p = pane;
     if (p == null) return null;
     final a = asks(p), i = part;
-    if (i == null) return (word: words[0], seconds: a[0].ceil(), change: false);
+    if (i == null) return (word: words[0], seconds: a[0].ceil(), change: false, next: _after(0));
     final left = a[i] - got[i];
-    if (a[i] > 0 && left > 0) return (word: words[i], seconds: left.ceil(), change: false);
+    if (a[i] > 0 && left > 0) return (word: words[i], seconds: left.ceil(), change: false, next: _after(i));
     var n = (i + 1) % 4;
     // (after the last hold it's the next pane's breath; and one with no hold passes over it)
     final b = n == 0 && coming != null ? asks(coming!) : a;
     if (b[n] <= 0) n = (n + 1) % 4;
     final c = n == 0 && coming != null ? asks(coming!) : a;
     final over = math.max(0.0, _over);
-    return (word: words[n], seconds: math.max(1, (c[n] - over).ceil()), change: over < 1 || over > changeover + 2.5);
+    return (word: words[n], seconds: math.max(1, (c[n] - over).ceil()), change: over < 1 || over > changeover + 2.5, next: _after(n, coming: n == 0));
+  }
+
+  /// What follows part [i] ([coming]: of the pane after this); null after the last breath of all.
+  String? _after(int i, {bool coming = false}) {
+    final a = asks(coming ? this.coming ?? pane! : pane!);
+    for (var n = i + 1; n < 4; n++) {
+      if (a[n] > 0) return words[n];
+    }
+    return !coming && this.coming == null ? null : words[0];
   }
 }
 

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../breathe/breath_cue.dart';
 import '../breathe/breathe_page.dart' show pageBack;
 import '../config/flavor.dart';
 import '../config/orientation.dart';
@@ -334,12 +335,44 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
       );
 
   // ---- flying
+  /// This breath, how long it has to go, and the next: as the way ahead has them.
+  /// (Never in Beastie Drift, where only the beasties' places say it: user, 28 Dec 2026.)
+  BreathCue _cue(BreathFlight f) {
+    const words = ['Inhale', 'Hold', 'Exhale', 'Hold'];
+    BreathCue cue(String now, {double? left, String? next, bool change = false}) => BreathCue(now,
+        id: 'flight', count: left == null || left <= 0 ? null : left.ceil(), next: next, change: change, onPicture: !Look.light, compact: true);
+    final t = f.time;
+    // the parts from here on: (what, from, to), null for the open
+    final List<(int?, double, double)> parts;
+    if (f is CaveFlight) {
+      parts = [
+        for (final p in f.parts)
+          // (the moment at a breath's foot is only its turn)
+          if (p.end > t && (p.rest || p.from != p.to || p.end - p.start > 0.6))
+            (p.rest ? null : (p.from < p.to ? 0 : (p.from > p.to ? 2 : (p.from > 0.5 ? 1 : 3))), p.start, p.end),
+      ];
+    } else {
+      final l = f as LevelFlight;
+      if (!l.laid) return cue(BreathCue.free);
+      parts = [for (final g in l.way.legs) if (g.end > t) (g.part, g.start, g.end)];
+    }
+    if (parts.isEmpty) return cue(BreathCue.free);
+    final (now, from, to) = parts.first;
+    final next = parts.length > 1 ? parts[1].$1 : null;
+    if (now == null) {
+      // (the caves wait for a breath in)
+      if (parts.length < 2) return cue(BreathCue.free);
+      return f.hovering ? cue(words[0], change: true) : cue(BreathCue.free, left: to - t, next: words[0]);
+    }
+    return cue(words[now], left: to - math.max(t, from), change: t - from < 0.7, next: next == null ? BreathCue.free : words[next]);
+  }
+
   Widget _over(BreathFlight f) {
     final String? words = _lost > (f is LevelFlight ? 3 : 0.5)
         ? 'Waiting for your breath. Check the nose piece, or tap ‹ to leave'
         : _paused
             ? 'Paused. Tap to fly on'
-            : null; // (nothing to be told: where things are is the guide)
+            : null;
     return Stack(children: [
       Positioned(left: 8, top: 4, child: _close(() => setState(() => _flight = null), Icons.chevron_left)),
       if (!f.over && !_paused)
@@ -415,11 +448,18 @@ class _CaveScreenState extends State<CaveScreen> with SingleTickerProviderStateM
             ),
           ),
         ),
+      if (!f.over && !_paused && words == null && f is! BeastieDrift)
+        Positioned(
+          left: 110,
+          right: 190,
+          top: 4,
+          child: IgnorePointer(child: Center(heightFactor: 1, child: _cue(f))),
+        ),
       if (!f.over && !_paused && words == null)
         Positioned(
           left: 110,
-          right: 220,
-          top: 16,
+          right: 190,
+          top: f is BeastieDrift ? 16 : 54,
           // (its name, as each way of breathing begins, and then gone)
           child: IgnorePointer(
             child: AnimatedOpacity(

@@ -21,8 +21,8 @@ class LanternPainter extends CustomPainter {
   final bool paper;
   LanternPainter(this.g, {required this.fullness, this.glow = 0, this.whole = 0, required this.paper});
 
-  /// How much of the way is seen at a time (a step is 3.7): the whole of a
-  /// breath, and where the next begins.
+  /// How much of the way is seen at a time (a step is 5.6): from the water
+  /// before a pair to the foot of its way down.
   static const inView = 5.0, lead = 0.75;
 
   static double get _all => LanternSteps.count * LanternSteps.length + 1;
@@ -112,13 +112,14 @@ class LanternPainter extends CustomPainter {
   }
 
   void _step(Canvas canvas, int i, LanternStep s, double from, Offset Function(double, double) at, double unit, double k) {
-    final now = i == g.index && g.part != LanternPart.over, lv = g.level;
+    // (dark while any breath will do; alight says the next is the double one)
+    final now = i == g.index && g.alight, lv = g.level;
     final landed = now && g.part == LanternPart.landed;
     final one = at(from + LanternSteps.firstAt, lv.first), two = at(from + LanternSteps.secondAt, lv.second);
 
     // the way it goes, plain from the start: up, up again, and down
     if (!s.done && k < 1) {
-      final dot = Paint()..color = Colors.white.withValues(alpha: (now ? 0.5 : 0.28) * (1 - k));
+      final dot = Paint()..color = Colors.white.withValues(alpha: (now ? 0.55 : 0.16) * (1 - k));
       void dots(Offset a, Offset b, Offset bend, int n) {
         for (var j = 1; j < n; j++) {
           final t = j / n;
@@ -126,7 +127,7 @@ class LanternPainter extends CustomPainter {
         }
       }
 
-      final foot = at(from + 0.1, 0.02);
+      final foot = at(from + LanternSteps.jetty + 0.1, 0.05);
       dots(foot, one, Offset(foot.dx + (one.dx - foot.dx) * 0.85, foot.dy), 9);
       dots(one, two, Offset(one.dx + (two.dx - one.dx) * 0.8, one.dy), 5);
     }
@@ -141,18 +142,21 @@ class LanternPainter extends CustomPainter {
       if (s.done && !got) continue;
       final (dx, up) = g.way(LanternSteps.flyAt(j));
       final wander = Offset(math.sin(g.time * 1.1 + j * 2 + i), math.cos(g.time * 0.9 + j * 1.7)) * unit * 0.09;
-      _fly(canvas, at(from + dx, up) - Offset(0, unit * 0.4) + wander, unit * 0.075, awake: s.lit ? 1 : 0.35, spark: i * 31 + j, shown: got ? k : 1);
+      _fly(canvas, at(from + dx, up) - Offset(0, unit * 0.4) + wander, unit * 0.075, awake: s.lit ? 1 : (now ? 0.45 : 0.2), spark: i * 31 + j, shown: got ? k : 1);
     }
 
-    _platform(canvas, one, unit, lamp: s.lit || landed ? 1 : (now ? 0.35 : 0.2));
-    _platform(canvas, two, unit, lamp: s.lit ? 1 : 0.12);
+    _platform(canvas, one, unit, lamp: s.lit || landed ? 1 : (now ? 0.7 : 0.1));
+    _platform(canvas, two, unit, lamp: s.lit ? 1 : (now ? 0.7 : 0.1));
+    _jetty(canvas, at(from + LanternSteps.jetty, 0), unit, lamp: s.lit ? 1 : (now ? 1 : 0.15));
     // those sparkling over each, till they go with the lantern
     for (final (p, here, salt) in [(one, !s.rested, 0), (two, !s.lit, 50)]) {
-      if (!here || s.done) continue;
+      // (after a miss they have flown)
+      final shown = s.misses == 0 ? 1.0 : (i == g.index ? 1 - g.sinceMiss / 1.2 : 0.0);
+      if (!here || s.done || shown <= 0) continue;
       for (var j = 0; j < LanternSteps.cluster; j++) {
         final a = g.time * 0.9 + j * 1.9 + salt + i;
         final at = p + Offset((j - 1.5) * unit * 0.36 + math.sin(a) * unit * 0.06, -unit * (0.3 + 0.26 * (j % 2)) + math.cos(a * 1.3) * unit * 0.07);
-        _fly(canvas, at, unit * 0.08, awake: now ? 1 : 0.75, spark: i * 31 + j + salt);
+        _fly(canvas, at, unit * 0.08, awake: now ? 1 : 0.25, spark: now ? i * 31 + j + salt : null, shown: shown.clamp(0.0, 1.0));
       }
     }
   }
@@ -177,6 +181,16 @@ class LanternPainter extends CustomPainter {
     canvas.drawLine(p - Offset(0, long), p + Offset(0, long), ray);
   }
 
+  /// A few boards on the water and a lamp: where it waits for the double breath.
+  void _jetty(Canvas canvas, Offset p, double unit, {required double lamp}) {
+    final wood = Paint()..color = paper ? const Color(0xFF454B72) : const Color(0xFF2E3860);
+    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTRB(p.dx - unit * 0.8, p.dy + unit * 0.02, p.dx + unit * 0.8, p.dy + unit * 0.14), Radius.circular(unit * 0.05)), wood);
+    for (final x in const [-0.6, 0.0, 0.6]) {
+      canvas.drawRect(Rect.fromLTWH(p.dx + x * unit - unit * 0.04, p.dy + unit * 0.1, unit * 0.08, unit * 0.26), wood);
+    }
+    _lamp(canvas, Offset(p.dx + unit * 0.68, p.dy + unit * 0.02), unit, lamp);
+  }
+
   /// A mossy stone in the air, a lamp at its edge. The lantern stands on [p].
   void _platform(Canvas canvas, Offset p, double unit, {required double lamp}) {
     final half = unit * 0.78;
@@ -189,8 +203,12 @@ class LanternPainter extends CustomPainter {
     canvas.drawPath(stone, Paint()..color = paper ? const Color(0xFF4A5078) : const Color(0xFF3A4570));
     canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTRB(p.dx - half, p.dy - unit * 0.03, p.dx + half, p.dy + unit * 0.09), Radius.circular(unit * 0.06)),
         Paint()..color = Color.lerp(const Color(0xFF6E8FA0), const Color(0xFFA9D6C0), lamp)!);
-    final top = Offset(p.dx + half * 0.86, p.dy - unit * 0.5);
-    canvas.drawLine(Offset(top.dx, p.dy), top, Paint()..color = const Color(0xFF9AA6C6)..strokeWidth = math.max(1, unit * 0.05));
+    _lamp(canvas, Offset(p.dx + half * 0.86, p.dy), unit, lamp);
+  }
+
+  void _lamp(Canvas canvas, Offset foot, double unit, double lamp) {
+    final top = foot - Offset(0, unit * 0.5);
+    canvas.drawLine(foot, top, Paint()..color = const Color(0xFF9AA6C6)..strokeWidth = math.max(1, unit * 0.05));
     if (lamp > 0.3) {
       final r = unit * 1.5;
       canvas.drawCircle(top, r, Paint()..shader = ui.Gradient.radial(top, r, [_light.withValues(alpha: 0.5 * lamp), _light.withValues(alpha: 0)]));

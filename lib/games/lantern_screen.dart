@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../breathe/breath_art.dart';
+import '../breathe/breath_cue.dart';
 import '../breathe/breathe_page.dart';
 import '../config/flavor.dart';
 import '../config/orientation.dart';
@@ -29,7 +30,7 @@ class _LanternScreenState extends State<LanternScreen> with SingleTickerProvider
   late LanternSteps _g = LanternSteps(LanternLevel.of(1));
   bool _started = false;
   int? _best, _place;
-  double _glow = 0, _whole = 0, _missed = 9;
+  double _glow = 0, _whole = 0;
 
   @override
   void initState() {
@@ -52,12 +53,13 @@ class _LanternScreenState extends State<LanternScreen> with SingleTickerProvider
   @override
   void onBreath(double dt, bool? breathingIn) {
     _glow = (_glow - dt / 1.6).clamp(0.0, 1.0);
-    _missed += dt;
     if (_g.part == LanternPart.over) _whole = (_whole + dt / 2.5).clamp(0.0, 1.0);
     if (!_started) return;
     // (only by the raw sensor: without it the breath is partly a guess, and the lantern waits)
     for (final e in _g.tick(dt, breath.fine ? breathingIn : null, held: breath.held, air: breath.pace ?? 1, told: breath.since, rested: breath.rested)) {
       switch (e) {
+        case LanternEvent.ready:
+          HapticFeedback.mediumImpact();
         case LanternEvent.landed:
           HapticFeedback.lightImpact();
         case LanternEvent.crowned:
@@ -66,7 +68,6 @@ class _LanternScreenState extends State<LanternScreen> with SingleTickerProvider
         case LanternEvent.firefly:
           HapticFeedback.selectionClick();
         case LanternEvent.missed:
-          _missed = 0;
         case LanternEvent.over:
           _finish();
       }
@@ -86,7 +87,6 @@ class _LanternScreenState extends State<LanternScreen> with SingleTickerProvider
         _started = true;
         _place = null;
         _whole = _glow = 0;
-        _missed = 9;
       });
 
   void _pick(int level) {
@@ -111,20 +111,35 @@ class _LanternScreenState extends State<LanternScreen> with SingleTickerProvider
     if (mounted) setState(() => paused = false);
   }
 
-  (String, String) get _words {
-    if (!sensed) return ('Waiting for your breath', 'Check the nose piece is in place');
+  /// This breath, its countdown, and the next.
+  BreathCue get _cue {
+    BreathCue cue(String now, {int? count, String? unit, String? next, String? note, bool change = false, bool changeNext = false}) => BreathCue(now,
+        id: 'lantern', count: count, unit: unit, next: next, note: note, change: change, changeNext: changeNext, onPicture: true, compact: true);
+    if (!sensed) return cue(BreathCue.waiting, note: 'Check the nose piece is in place');
     // (a top-up can only be told by the raw sensor)
-    if (!breath.fine) return ('Finding your breath', 'This one needs fine control, on the Breathe page');
-    return switch (_g.part) {
-      LanternPart.waiting => ('Breathe in', 'Up to the first platform'),
-      LanternPart.rising => _g.y > _g.level.first ? ('Rest a second', 'Then a little more in') : ('Breathe in', _missed < 3 ? 'In, rest, a little more, then out' : 'Up to the first platform'),
-      LanternPart.short => ('A little higher', 'Breathe in some more'),
-      LanternPart.landed => ('A little more in', 'Up to the second platform'),
-      LanternPart.crowned => ('Now breathe out', 'Long, slow and easy'),
-      LanternPart.gliding => _g.step!.gathered == LanternSteps.trail ? ('All of them!', 'Breathe in when you like') : ('Out, slow and easy', '${_g.step!.gathered} of ${LanternSteps.trail}'),
-      LanternPart.sinking when _g.tooLow => ('Not quite high enough', 'Breathe in a little longer, then rest'),
-      LanternPart.sinking => ('Breathe in when you like', 'In, rest, a little more, then out'),
-      LanternPart.over => ('', ''),
+    if (!breath.fine) return cue(BreathCue.waiting, note: 'This one needs fine control, on the Breathe page');
+    const again = 'A little more in', twice = 'Double breath';
+    final g = _g, fresh = g.since < 0.7, out = breath.breathingOut;
+    int? secs(double left) => left <= 0.05 ? null : left.ceil();
+    return switch (g.part) {
+      LanternPart.free => cue(BreathCue.free,
+          count: g.breathsLeft,
+          unit: g.breathsLeft == 1 ? 'breath' : 'breaths',
+          next: twice,
+          note: g.sinceMiss < 6
+              ? (g.step!.misses == 0 ? 'On to the next pair' : (g.tooLow ? 'Not quite high enough. A longer breath in next time' : 'The same pair again, when you are ready'))
+              : null),
+      // (lit as the last free breath goes out: the whole of it to get ready in)
+      LanternPart.ready when out => cue('Exhale', next: twice, changeNext: true),
+      LanternPart.ready => cue('Inhale', change: true, next: 'Rest', note: 'The double one, whenever you like'),
+      LanternPart.rising when g.inLeft > 0 => cue('Inhale', count: secs(g.inLeft), next: 'Rest'),
+      LanternPart.rising => cue('Rest', count: 1, change: true, next: again),
+      LanternPart.short => cue('Inhale', change: true, next: 'Rest', note: 'A little higher'),
+      LanternPart.landed => cue(again, change: true, next: 'Exhale'),
+      LanternPart.crowned => cue('Exhale', count: secs(g.level.outFor), change: true, next: BreathCue.free),
+      LanternPart.gliding when g.outLeft > 0 => cue('Exhale', count: secs(g.outLeft), change: fresh, next: BreathCue.free),
+      LanternPart.gliding => cue(BreathCue.free, next: g.index == LanternSteps.count - 1 ? null : twice, note: g.step!.gathered == LanternSteps.trail ? 'All of them!' : null),
+      LanternPart.sinking || LanternPart.over => cue(BreathCue.free, next: twice),
     };
   }
 
@@ -151,7 +166,6 @@ class _LanternScreenState extends State<LanternScreen> with SingleTickerProvider
     TextStyle words(double size, {double fade = 1, FontWeight weight = FontWeight.w500}) =>
         TextStyle(color: ink.withValues(alpha: fade), fontSize: size, fontWeight: weight, height: 1.35);
     final go = FilledButton.styleFrom(backgroundColor: AppTheme.primary, foregroundColor: onAccent);
-    final (big, small) = _words;
     const shade = [Shadow(blurRadius: 8, color: Color(0xAA070C20))];
     return Scaffold(
       body: Stack(children: [
@@ -162,33 +176,27 @@ class _LanternScreenState extends State<LanternScreen> with SingleTickerProvider
             if (_started && !over) ...[
               Positioned(
                 right: 16,
-                top: 10,
-                child: Row(children: [
-                  Text('${_g.index + 1} of ${LanternSteps.count}', style: const TextStyle(color: Colors.white, fontSize: 15, shadows: shade)),
-                  const SizedBox(width: 16),
-                  const Icon(Icons.auto_awesome, size: 18, color: Color(0xFFD9F7A8), shadows: shade),
-                  const SizedBox(width: 5),
-                  Text('${_g.score}',
-                      key: const ValueKey('lantern-score'),
-                      style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700, shadows: shade)),
-                ]),
-              ),
-              Positioned(
-                left: 60,
                 top: 8,
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(big, style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w700, shadows: shade)),
-                  Text(small, style: const TextStyle(color: Colors.white, fontSize: 15, shadows: shade)),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  Row(children: [
+                    const Icon(Icons.auto_awesome, size: 18, color: Color(0xFFD9F7A8), shadows: shade),
+                    const SizedBox(width: 5),
+                    Text('${_g.score}',
+                        key: const ValueKey('lantern-score'),
+                        style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700, shadows: shade)),
+                  ]),
+                  Text('${_g.index + 1} of ${LanternSteps.count}', style: const TextStyle(color: Colors.white, fontSize: 14, shadows: shade)),
                 ]),
               ),
+              Positioned(left: 60, right: 96, top: 6, child: Center(heightFactor: 1, child: _cue)),
             ],
             if (!_started)
               _panel([
                 Text('Lantern Steps', style: words(23, weight: FontWeight.w700)),
                 const SizedBox(height: 8),
                 Text(
-                  'Breathe in to lift the lantern to the first platform, and rest a second. A little more in takes it to the '
-                  'second: no need to see it land first. Then one long breath out, down through the fireflies.\n\n$_care',
+                  'Drift over the water, breathing as you like. When the platforms light up, your next breath in is the double one: in, '
+                  'rest a second, and a little more in. Then one long breath out, down through the fireflies.\n\n$_care',
                   textAlign: TextAlign.center,
                   style: words(14.5, fade: 0.85),
                 ),

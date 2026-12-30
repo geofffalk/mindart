@@ -8,6 +8,7 @@ import '../config/theme.dart';
 import '../games/breath_way.dart';
 import '../games/high_scores.dart';
 import 'breath_art.dart';
+import 'breath_cue.dart';
 import 'breathe_page.dart';
 import 'rose.dart';
 
@@ -98,10 +99,6 @@ class _RoseScreenState extends State<RoseScreen> with SingleTickerProviderStateM
     kept ? Navigator.of(context).pop() : setState(() => paused = false);
   }
 
-  static String _said(String word) => !Flavor.isKids
-      ? word
-      : switch (word) { 'Inhale' => 'Breathe in', 'Exhale' => 'Breathe out', _ => word };
-
   String get _words {
     if (_w.finished) return '${_w.score}% of the light';
     final last = _w.last;
@@ -113,35 +110,11 @@ class _RoseScreenState extends State<RoseScreen> with SingleTickerProviderStateM
     return _w.again ? '$name. ${_w.toGo} dull ${_w.toGo == 1 ? 'pane' : 'panes'} to light again' : '$name. ${_w.toGo} panes to go';
   }
 
-  /// What to do, and how much longer, each in a panel of its own: read at a
-  /// glance (user, 29 Dec 2026). Lit when it is time to change.
-  Widget _cue(Color ink) {
-    final cue = _w.cue, on = sensed && (cue?.change ?? false);
-    Widget panel(String key, String text, double size) => AnimatedContainer(
-          key: ValueKey(key),
-          duration: const Duration(milliseconds: 150),
-          height: 64,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: on ? AppTheme.primary : ink.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(text, style: TextStyle(color: on ? onAccent : ink, fontSize: size, fontWeight: FontWeight.w700)),
-          ),
-        );
-    if (cue == null) return panel('rose-word', 'The sun is up', 28);
-    if (!sensed) return panel('rose-word', 'Waiting for your breath', 22);
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 320),
-      child: Row(children: [
-        Expanded(child: panel('rose-word', _said(cue.word), 32)),
-        const SizedBox(width: 10),
-        SizedBox(width: 84, child: panel('rose-seconds', '${cue.seconds}', 38)),
-      ]),
-    );
+  BreathCue get _cue {
+    final cue = _w.cue;
+    if (cue == null) return const BreathCue('The sun is up', id: 'rose');
+    if (!sensed) return const BreathCue(BreathCue.waiting, id: 'rose');
+    return BreathCue(cue.word, id: 'rose', count: cue.seconds, change: cue.change, next: cue.next);
   }
 
   @override
@@ -159,7 +132,7 @@ class _RoseScreenState extends State<RoseScreen> with SingleTickerProviderStateM
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              _cue(ink),
+              _cue,
               const SizedBox(height: 8),
               Text(_words, textAlign: TextAlign.center, style: TextStyle(color: ink.withValues(alpha: 0.75), fontSize: 15)),
             ]),

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../config/flavor.dart';
 import '../config/paper_stock.dart';
 import 'breath_art.dart';
+import 'breath_cue.dart';
 import 'breathe_page.dart';
 import 'tidemarks.dart';
 
@@ -116,17 +117,9 @@ class _TidemarksScreenState extends State<TidemarksScreen> with SingleTickerProv
           const SizedBox(height: 10),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Text(
-              _t.full
-                  ? 'The sheet is full. Let it dry'
-                  : !sensed
-                      ? 'Waiting for your breath'
-                      : _t.breaths < 3
-                          ? (breath.breathingIn ? 'In: the colour spreads' : 'Out: it draws back from its mark')
-                          : '${_t.breaths} breaths',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: ink, fontSize: 16),
-            ),
+            child: _t.full
+                ? const BreathCue('Let it dry', compact: true, note: 'The sheet is full')
+                : ownBreath(_t.breaths < 3 ? (breath.breathingIn ? 'The colour spreads' : 'It draws back from its mark') : '${_t.breaths} breaths'),
           ),
           const SizedBox(height: 12),
           completeButton(_t.breaths < 2 || paused ? null : _complete),

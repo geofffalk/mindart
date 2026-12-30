@@ -10,6 +10,7 @@ import '../glasses/fine_follower.dart';
 import '../glasses/glasses.dart';
 import '../models/visual_theme.dart';
 import '../widgets/space_backdrop.dart';
+import 'breath_cue.dart';
 
 Color get pageInk => Look.light ? AppTheme.inkText : Colors.white;
 Color get onAccent => Look.light ? Colors.white : const Color(0xFF06202B);
@@ -38,6 +39,11 @@ mixin BreathLed<T extends StatefulWidget> on State<T>, SingleTickerProviderState
 
   /// [breathingIn]: null when no breath is sensed.
   void onBreath(double dt, bool? breathingIn);
+
+  /// Where nothing is asked for: the breath as it is, and [note] what it does.
+  BreathCue ownBreath(String note) => !sensed
+      ? const BreathCue(BreathCue.waiting, compact: true)
+      : BreathCue(!breath.moving ? 'Holding' : (breath.breathingIn ? 'Breathing in' : 'Breathing out'), compact: true, note: note);
 
   /// A heartbeat, [ms] after the one before.
   void onHeartbeat(double ms) {}

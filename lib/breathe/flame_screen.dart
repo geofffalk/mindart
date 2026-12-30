@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import '../config/flavor.dart';
 import '../config/theme.dart';
 import 'breath_art.dart';
+import 'breath_cue.dart';
 import 'breathe_page.dart';
 import 'canvas_art.dart';
 import 'flame.dart';
@@ -109,21 +110,13 @@ class _FlameScreenState extends State<FlameScreen> with SingleTickerProviderStat
         controls: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-            child: Text(
-              paused
-                  ? 'One moment'
-                  : !sensed
-                      ? 'Waiting for your breath'
-                      : now == null
-                          ? 'Breathe in to begin'
-                          : _breaths > 5
-                              ? '$_breaths breaths'
-                              : out
-                                  ? 'Breathing out bends and colours it'
-                                  : 'Breathing in unfolds it',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: ink, fontSize: 17),
-            ),
+            child: paused
+                ? const BreathCue('One moment', compact: true)
+                : ownBreath(now == null
+                    ? 'A breath in begins it'
+                    : _breaths > 5
+                        ? '$_breaths breaths'
+                        : (out ? 'Bending and colouring it' : 'Unfolding it')),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),

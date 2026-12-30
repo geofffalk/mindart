@@ -10,6 +10,7 @@ import '../config/theme.dart';
 import '../games/high_scores.dart';
 import 'boxes.dart';
 import 'breath_art.dart';
+import 'breath_cue.dart';
 import 'breathe_page.dart';
 
 /// Breath Boxes: box breathing as drawing. Each breath draws one box; they
@@ -85,13 +86,20 @@ class _BoxesScreenState extends State<BoxesScreen> with SingleTickerProviderStat
     }
   }
 
-  static const _words = ['Breathe in', 'Hold', 'Breathe out', 'Hold'];
+  static const _words = ['Inhale', 'Hold', 'Exhale', 'Hold'];
+
+  BreathCue get _cue {
+    if (!sensed) return const BreathCue(BreathCue.waiting, id: 'box');
+    final p = _boxes.part, side = _boxes.sideNow.ceil();
+    if (p == null) return BreathCue(_words[0], id: 'box', count: side, next: _words[1]);
+    // (this side is done: on to the next, which is what the panel now says)
+    if (_boxes.left <= 0) return BreathCue(_words[(p + 1) % 4], id: 'box', count: side, change: true, next: _words[(p + 2) % 4]);
+    return BreathCue(_words[p], id: 'box', count: _boxes.left.ceil(), next: _words[(p + 1) % 4]);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final p = _boxes.part;
     final ink = pageInk;
-    final turn = p != null && _boxes.left <= 0;
     return BreathePage(
       title: 'Breath Boxes',
       trailing: _best.isEmpty ? null : Text('Best ${_best.first.score}', style: TextStyle(color: ink.withValues(alpha: 0.7))),
@@ -107,18 +115,9 @@ class _BoxesScreenState extends State<BoxesScreen> with SingleTickerProviderStat
         ),
         controls: [
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text(
-              !sensed
-                  ? 'Waiting for your breath'
-                  : p == null
-                      ? 'Breathe in to begin a box'
-                      : turn
-                          ? const ['Now hold', 'And out', 'Now hold', 'And in'][p]
-                          : '${_words[p]}  ${_boxes.left.ceil()}',
-              style: TextStyle(color: ink, fontSize: 24, fontWeight: FontWeight.w600),
-            ),
+            _cue,
             const SizedBox(height: 4),
             Text(
               _said != null && _since < 4 ? (_said! >= 95 ? 'Perfect. $_said% square' : _said! >= 85 ? 'Beautiful. $_said% square' : '$_said% square') : (_boxes.done.isEmpty ? 'A good box fills with colour' : '${_boxes.done.length} drawn · ${_boxes.score}'),

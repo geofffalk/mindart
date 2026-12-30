@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../config/theme.dart';
 import '../glasses/glasses.dart';
 import '../services/audio_service.dart';
+import 'breath_cue.dart';
 import 'breathe_page.dart';
 
 /// Breathing by Heart: a breath counted in the wearer's own heartbeats, in
@@ -77,19 +78,19 @@ class _ByHeartScreenState extends State<ByHeartScreen> with SingleTickerProvider
                       decoration: BoxDecoration(
                           shape: BoxShape.circle, border: Border.all(color: ink.withValues(alpha: 0.6), width: 2)),
                     ),
-                  Text(_done ? '' : '${_c.count}', style: TextStyle(color: ink, fontSize: 54, fontWeight: FontWeight.w600)),
                 ]),
               ),
             ),
           ),
         ),
-        Text(
-          _done
-              ? 'That is the end'
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: _done
+              ? const BreathCue('That is the end')
               : !heartSensed
-                  ? 'Waiting for your heartbeat'
-                  : (_c.inward ? 'Breathe in' : 'Breathe out'),
-          style: TextStyle(color: ink, fontSize: 26, fontWeight: FontWeight.w600),
+                  ? const BreathCue('Waiting for your heartbeat')
+                  : BreathCue(_c.inward ? 'Inhale' : 'Exhale',
+                      count: _c.of - _c.count + 1, unit: _c.of == _c.count ? 'beat' : 'beats', change: _c.count == 1, next: _c.inward ? 'Exhale' : 'Inhale'),
         ),
         const SizedBox(height: 8),
         Padding(

@@ -3,6 +3,7 @@ import 'package:flutter/scheduler.dart';
 
 import '../config/theme.dart';
 import '../glasses/glasses.dart';
+import 'breath_cue.dart';
 import 'breathe_page.dart';
 
 /// Fine control: how closely the games and drawings follow the breath. A
@@ -76,29 +77,11 @@ class _FineControlScreenState extends State<FineControlScreen> with SingleTicker
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
             child: Column(children: [
-              Text(
-                !on
-                    ? 'Off: things move at a steady pace'
-                    : left != null
-                        ? 'Breathe as you normally do'
-                        : !breath.fine
-                            ? 'Waiting for your breath'
-                            : !breath.moving
-                                ? 'Still'
-                                : breath.breathingIn
-                                    ? 'Breathing in'
-                                    : 'Breathing out',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: ink, fontSize: 22, fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                left != null
-                    ? '${(left / 2).ceil().clamp(1, breaths)} more'
-                    : _said ?? 'The stronger the breath, the taller the line',
-                textAlign: TextAlign.center,
-                style: soft,
-              ),
+              !on
+                  ? const BreathCue('Off', compact: true, note: 'Things move at a steady pace')
+                  : left != null
+                      ? BreathCue(BreathCue.free, compact: true, count: (left / 2).ceil().clamp(1, breaths), unit: left <= 2 ? 'breath' : 'breaths', note: 'As you normally do')
+                      : ownBreath(_said ?? 'The stronger the breath, the taller the line'),
               const SizedBox(height: 12),
               SwitchListTile(
                 key: const ValueKey('fine-switch'),

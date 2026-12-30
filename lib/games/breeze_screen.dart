@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../breathe/breath_cue.dart';
 import '../breathe/breathe_page.dart';
 import '../config/flavor.dart';
 import '../config/theme.dart';
@@ -72,13 +73,19 @@ class _BreezeScreenState extends State<BreezeScreen> with SingleTickerProviderSt
         _since = 9;
       });
 
-  (String, String) _words(Breeze b) {
-    if (!breath.fine) return ('Waiting for your breath', 'This one needs Fine control on, and the nose piece in place');
-    if (b.part == BreezePart.learning) return ('Breathe as you normally do', '${b.learnLeft} more, so it knows your breath');
-    if (b.holding) return ('Keep breathing, softly', 'No need to hold');
-    if (b.gust > 0.03) return ('Softer', 'It will settle');
-    if (_since < 2.5) return _calm ? ('Barely a breeze', 'Soft and long') : ('It stirred', 'Slower and softer. It settles again');
-    return ('Soft and slow', b.streak > 1 ? '${b.streak} calm breaths in a row' : 'Long, easy breaths, hardly there');
+  BreathCue _cue(Breeze b) {
+    if (!breath.fine) return const BreathCue(BreathCue.waiting, note: 'This one needs Fine control on, and the nose piece in place');
+    const soft = 'Soft and slow';
+    if (b.part == BreezePart.learning) {
+      final n = math.max(1, b.learnLeft);
+      return BreathCue(BreathCue.free, count: n, unit: n == 1 ? 'breath' : 'breaths', next: soft, note: 'So it knows your breath');
+    }
+    if (b.holding) return const BreathCue('Keep breathing', note: 'Softly. No need to hold');
+    if (b.gust > 0.03) return const BreathCue('Softer', change: true, note: 'It will settle');
+    return BreathCue(soft,
+        note: _since < 2.5
+            ? (_calm ? 'Barely a breeze' : 'It stirred. It settles again')
+            : (b.streak > 1 ? '${b.streak} calm breaths in a row' : 'Long, easy breaths, hardly there'));
   }
 
   @override
@@ -119,18 +126,13 @@ class _BreezeScreenState extends State<BreezeScreen> with SingleTickerProviderSt
         ]),
       );
     }
-    final (big, small) = _words(b);
     return BreathePage(
       title: b.thing.title,
       trailing: Text('${b.score}', key: const ValueKey('breeze-score'), style: TextStyle(color: ink, fontSize: 20, fontWeight: FontWeight.w700)),
       child: Column(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(24, 4, 24, 0),
-          child: Column(children: [
-            Text(big, textAlign: TextAlign.center, style: TextStyle(color: ink, fontSize: 23, fontWeight: FontWeight.w600)),
-            const SizedBox(height: 2),
-            Text(small, textAlign: TextAlign.center, style: soft),
-          ]),
+          child: _cue(b),
         ),
         Expanded(child: CustomPaint(size: Size.infinite, painter: BreezePainter(b, paper: Look.light))),
         Padding(

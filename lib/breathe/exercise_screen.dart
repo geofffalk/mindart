@@ -9,6 +9,7 @@ import '../config/theme.dart';
 import '../services/audio_service.dart';
 import '../widgets/mist_orb.dart';
 import '../widgets/watercolour_bloom.dart';
+import 'breath_cue.dart';
 import 'breathe_page.dart';
 import 'exercises.dart';
 
@@ -108,10 +109,14 @@ class _ExerciseScreenState extends State<ExerciseScreen> with SingleTickerProvid
                   ),
                 ),
               ),
-              Text(_t < 0 ? 'Get comfortable' : e.parts[part].$1,
-                  style: TextStyle(color: ink, fontSize: 26, fontWeight: FontWeight.w600)),
-              Text(_t < 0 ? '' : '${left.ceil()}', style: TextStyle(color: ink.withValues(alpha: 0.75), fontSize: 34)),
-              const SizedBox(height: 6),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: _t < 0
+                    ? BreathCue('Get comfortable', count: (-_t).ceil(), next: e.parts.first.$1)
+                    : BreathCue(e.parts[part].$1,
+                        count: math.max(1, left.ceil()), change: e.parts[part].$2 - left < 0.7, next: e.parts[(part + 1) % e.parts.length].$1),
+              ),
+              const SizedBox(height: 10),
               Text(sensed ? 'The ring is your own breath' : 'Follow the light. Your breath will show as a ring when it is sensed',
                   textAlign: TextAlign.center, style: TextStyle(color: ink.withValues(alpha: 0.6), fontSize: 13)),
               const SizedBox(height: 28),
@@ -223,17 +228,17 @@ class _PauseScreenState extends State<PauseScreen> with SingleTickerProviderStat
   Widget build(BuildContext context) {
     final ink = pageInk;
     final p = _r.pausing;
-    final (String big, String small) = _r.done
-        ? ('That is all three', 'What told you it was time to breathe?')
+    final cue = _r.done
+        ? const BreathCue('That is all three', note: 'What told you it was time to breathe?')
         : !sensed
-            ? ('Waiting for your breath', 'Check the nose piece is in place')
+            ? const BreathCue(BreathCue.waiting, note: 'Check the nose piece is in place')
             : p >= PauseRounds.enough
-                ? ('That is plenty', 'Breathe in now')
+                ? const BreathCue('Inhale', change: true, note: 'That is plenty')
                 : p > 0.8
-                    ? ('Rest here', 'Until you feel the first wish to breathe')
+                    ? const BreathCue('Rest', next: 'Inhale', note: 'Until you feel the first wish to breathe')
                     : _r.armed
-                        ? ('Breathe out gently, and stop there', 'Not empty. Just an easy breath out')
-                        : ('Breathe as you like', '${_r.easyLeft} easy ${_r.easyLeft == 1 ? 'breath' : 'breaths'} first');
+                        ? BreathCue(breath.breathingIn ? 'Inhale' : 'Exhale', next: breath.breathingIn ? 'Exhale' : 'Rest', note: 'Out gently, and stop there. Not empty: just an easy breath out')
+                        : BreathCue(BreathCue.free, count: math.max(1, _r.easyLeft), unit: _r.easyLeft < 2 ? 'breath' : 'breaths', next: 'Exhale, and rest');
     return BreathePage(
       title: 'Comfortable Pause',
       child: Column(children: [
@@ -260,11 +265,7 @@ class _PauseScreenState extends State<PauseScreen> with SingleTickerProviderStat
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(children: [
-            Text(big, textAlign: TextAlign.center, style: TextStyle(color: ink, fontSize: 23, fontWeight: FontWeight.w600)),
-            const SizedBox(height: 6),
-            Text(small, textAlign: TextAlign.center, style: TextStyle(color: ink.withValues(alpha: 0.75), fontSize: 16)),
-          ]),
+          child: cue,
         ),
         const SizedBox(height: 18),
         Text(
