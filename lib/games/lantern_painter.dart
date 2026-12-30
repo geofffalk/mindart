@@ -113,7 +113,7 @@ class LanternPainter extends CustomPainter {
 
   void _step(Canvas canvas, int i, LanternStep s, double from, Offset Function(double, double) at, double unit, double k) {
     final now = i == g.index && g.part != LanternPart.over, lv = g.level;
-    final landed = now && (g.part == LanternPart.landed || g.part == LanternPart.topping);
+    final landed = now && g.part == LanternPart.landed;
     final one = at(from + LanternSteps.firstAt, lv.first), two = at(from + LanternSteps.secondAt, lv.second);
 
     // the way it goes, plain from the start: up, up again, and down
@@ -138,26 +138,40 @@ class LanternPainter extends CustomPainter {
       if (s.done && !got) continue;
       final (dx, up) = g.way(LanternSteps.flyAt(j));
       final wander = Offset(math.sin(g.time * 1.1 + j * 2 + i), math.cos(g.time * 0.9 + j * 1.7)) * unit * 0.09;
-      _fly(canvas, at(from + dx, up) - Offset(0, unit * 0.4) + wander, unit * 0.075, awake: s.lit ? 1 : 0.35);
+      _fly(canvas, at(from + dx, up) - Offset(0, unit * 0.4) + wander, unit * 0.075, awake: s.lit ? 1 : 0.35, spark: i * 31 + j);
     }
 
     _platform(canvas, one, unit, lamp: s.lit || landed ? 1 : (now ? 0.35 : 0.2));
     _platform(canvas, two, unit, lamp: s.lit ? 1 : 0.12);
-    // those asleep by the second lamp
-    if (!s.lit && !s.done) {
+    // those sparkling over each, till they go with the lantern
+    for (final (p, here, salt) in [(one, !s.rested, 0), (two, !s.lit, 50)]) {
+      if (!here || s.done) continue;
       for (var j = 0; j < LanternSteps.cluster; j++) {
-        _fly(canvas, two + Offset((j - 1.5) * unit * 0.24, -unit * (0.14 + 0.07 * (j % 2))), unit * 0.07, awake: landed ? 0.8 : 0.35);
+        final a = g.time * 0.9 + j * 1.9 + salt + i;
+        final at = p + Offset((j - 1.5) * unit * 0.36 + math.sin(a) * unit * 0.06, -unit * (0.3 + 0.26 * (j % 2)) + math.cos(a * 1.3) * unit * 0.07);
+        _fly(canvas, at, unit * 0.08, awake: now ? 1 : 0.75, spark: i * 31 + j + salt);
       }
     }
   }
 
   static const _light = Color(0xFFFFC9A3), _flies = Color(0xFFD9F7A8);
 
-  void _fly(Canvas canvas, Offset p, double r, {required double awake}) {
+  /// ([spark]: which one it is, for each glints in its own time.)
+  void _fly(Canvas canvas, Offset p, double r, {required double awake, int? spark}) {
     if (awake > 0.4) {
       canvas.drawCircle(p, r * 4, Paint()..shader = ui.Gradient.radial(p, r * 4, [_flies.withValues(alpha: 0.4 * awake), _flies.withValues(alpha: 0)]));
     }
     canvas.drawCircle(p, r, Paint()..color = _flies.withValues(alpha: 0.35 + 0.6 * awake));
+    if (spark == null) return;
+    final glint = math.pow(math.max(0, math.sin(g.time * (1.6 + _noise(spark, 12)) + spark * 2.3)), 3) * awake;
+    if (glint < 0.05) return;
+    final ray = Paint()
+      ..color = Colors.white.withValues(alpha: 0.9 * glint.clamp(0.0, 1.0))
+      ..strokeWidth = math.max(0.8, r * 0.35)
+      ..strokeCap = StrokeCap.round;
+    final long = r * (1.2 + 2.2 * glint);
+    canvas.drawLine(p - Offset(long, 0), p + Offset(long, 0), ray);
+    canvas.drawLine(p - Offset(0, long), p + Offset(0, long), ray);
   }
 
   /// A mossy stone in the air, a lamp at its edge. The lantern stands on [p].

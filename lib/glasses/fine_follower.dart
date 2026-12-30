@@ -28,8 +28,11 @@ class AirNow {
 
   /// How much [flow] x seconds a usual breath in, and out, comes to.
   final double usualIn, usualOut;
+
+  /// This breath in is a top-up, after a rest so long (seconds); 0 it isn't.
+  final double rested;
   const AirNow(this.flow, this.way,
-      {this.turned = false, this.clear = true, this.going = true, this.since = 0, this.rate = 0, this.usualIn = 1.4, this.usualOut = 1.6});
+      {this.turned = false, this.clear = true, this.going = true, this.since = 0, this.rate = 0, this.usualIn = 1.4, this.usualOut = 1.6, this.rested = 0});
 }
 
 /// Fine control, for games and drawing: things move when the air moves, as
@@ -125,6 +128,10 @@ class FineFollower extends BreathFollower {
 
   /// Seconds this breath (or hold) has gone on.
   double get since => fine ? _air!.since + _at - _airAt : 0;
+
+  /// This breath in is a top-up, after a rest so long (0: it isn't one). The
+  /// rest may never have been [held]: see FineBreath.rested.
+  double get rested => fine ? _air!.rested : 0;
 
   // The glasses' gate (firmware of 28 Dec 2026 on): 0 none, 1 in, 2 held in,
   // 3 out, 4 held out.

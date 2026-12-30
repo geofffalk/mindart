@@ -83,16 +83,16 @@ void main() {
     go(g, 1.5, true, held: true);
     expect(g.y, closeTo(g.level.first, 0.01));
     expect(g.x, closeTo(LanternSteps.firstAt, 0.02));
-    expect(g.score, 0, reason: 'the first is only a step on the way');
+    expect(g.score, LanternSteps.cluster, reason: 'the fireflies there');
   });
 
-  test('in, a rest, and out: nothing. The second is only reached from the first', () {
+  test('in, a rest, and out: only the fireflies of the first. The second is only reached from there', () {
     final g = LanternSteps(LanternLevel.of(1));
     go(g, 2.4, true);
     go(g, 2, true, held: true);
     final all = [...go(g, 5, false), ...go(g, 1, true)];
     expect(all, [LanternEvent.missed]);
-    expect(g.score, 0);
+    expect((g.score, g.litSteps), (LanternSteps.cluster, 0));
     // too short a breath for the first: it hangs under it, and may go on
     final h = LanternSteps(LanternLevel.of(4));
     go(h, 1, true);
@@ -101,6 +101,38 @@ void main() {
     expect(h.y, lessThan(h.level.first));
     go(h, 2.4, true);
     expect(go(h, 0.5, true, held: true), [LanternEvent.landed]);
+  });
+
+  test('a rest of a second, told only by the top-up after it: both platforms at once, and nobody waits', () {
+    final g = LanternSteps(LanternLevel.of(1));
+    expect(go(g, 2 + 1 + 0.5, true), isEmpty, reason: 'the hold is never told');
+    final all = <LanternEvent>[];
+    void on(double secs, bool way, double rested) {
+      for (var t = 0.0; t < secs; t += f) {
+        all.addAll(g.tick(f, way, rested: rested, told: t));
+      }
+    }
+
+    on(0.1, true, 1);
+    expect(all, [LanternEvent.landed]);
+    // (out already: it still has its due)
+    on(1, false, 0);
+    expect(all.take(2), [LanternEvent.landed, LanternEvent.crowned]);
+    expect(g.part, LanternPart.gliding);
+    expect(g.steps[0].lit, isTrue);
+    on(5, false, 0);
+    expect(g.score, 2 * LanternSteps.cluster + LanternSteps.trail);
+    // one top-up counts once, and one from under the first platform doesn't
+    on(3, true, 0);
+    on(0.5, true, 0.9);
+    on(4, false, 0);
+    expect(g.litSteps, 2);
+    final h = LanternSteps(LanternLevel.of(6));
+    go(h, 1, true);
+    for (var t = 0.0; t < 1; t += f) {
+      expect(h.tick(f, true, rested: 0.6), isEmpty);
+    }
+    expect(h.part, LanternPart.rising);
   });
 
   test('a longer breath out gathers more; one that pauses goes on; a sniff on the way down spoils nothing', () {
@@ -153,6 +185,36 @@ void main() {
   });
 
   /// A made-up nose: the bead warms and cools as in test/top_up_test.dart of glasses_kit, through the glasses' own rule.
+  test('through the real rule: rests of under a second light every step too', () {
+    final e = FineBreath()
+      ..holdSensitivity = 0.5
+      ..topUps = true;
+    final b = FineFollower(), g = LanternSteps(LanternLevel.of(1));
+    var bead = 25.0, t = 0.0, on = false;
+    void air(double secs, double to, double quick) {
+      for (var u = 0.0; u < secs; u += 0.04) {
+        bead += (to - bead) * quick * 0.04;
+        e.add(t += 0.04, bead + ((t * 25).round().isEven ? 0.02 : -0.02));
+        b.air(airOf(e));
+        b.tick(0.04);
+        if (on) g.tick(0.04, b.live ? b.breathingIn : null, held: b.held, air: b.pace ?? 1, told: b.since, rested: b.rested);
+      }
+    }
+
+    for (var i = 0; i < 4; i++) {
+      air(3, 20.5, 1.1);
+      air(4, 29.5, 1.0);
+    }
+    on = true;
+    for (var i = 0; i < LanternSteps.count + 1; i++) {
+      air(3, 20.5, 1.1);
+      air(0.7, 26, 0.22);
+      air(1.4, 20.5, 0.9);
+      air(6, 29.5, 1.0);
+    }
+    expect(g.litSteps, LanternSteps.count);
+  });
+
   test('through the real rule: a wearer sighing lights every step, and one breathing plainly none', () {
     (int, int) play(bool sighs) {
       final e = FineBreath()
@@ -168,7 +230,7 @@ void main() {
           b.air(airOf(e));
           for (var i = 0; i < 2; i++) {
             b.tick(0.02);
-            if (on) g.tick(0.02, b.live ? b.breathingIn : null, held: b.held, air: b.pace ?? 1, told: b.since);
+            if (on) g.tick(0.02, b.live ? b.breathingIn : null, held: b.held, air: b.pace ?? 1, told: b.since, rested: b.rested);
           }
         }
       }

@@ -55,7 +55,7 @@ class _LanternScreenState extends State<LanternScreen> with SingleTickerProvider
     _missed += dt;
     if (_g.part == LanternPart.over) _whole = (_whole + dt / 2.5).clamp(0.0, 1.0);
     if (!_started) return;
-    for (final e in _g.tick(dt, breathingIn, held: breath.held, air: breath.pace ?? 1, told: breath.since)) {
+    for (final e in _g.tick(dt, breathingIn, held: breath.held, air: breath.pace ?? 1, told: breath.since, rested: breath.rested)) {
       switch (e) {
         case LanternEvent.landed:
           HapticFeedback.lightImpact();
@@ -116,10 +116,9 @@ class _LanternScreenState extends State<LanternScreen> with SingleTickerProvider
     if (!breath.fine) return ('Finding your breath', 'This one needs fine control, on the Breathe page');
     return switch (_g.part) {
       LanternPart.waiting => ('Breathe in', 'Up to the first platform'),
-      LanternPart.rising => _g.y > _g.level.first ? ('Rest', 'Stop there for a moment') : ('Breathe in', _missed < 3 ? 'In, rest, a little more, then out' : 'Up to the first platform'),
+      LanternPart.rising => _g.y > _g.level.first ? ('Rest a second', 'Then a little more in') : ('Breathe in', _missed < 3 ? 'In, rest, a little more, then out' : 'Up to the first platform'),
       LanternPart.short => ('A little higher', 'Breathe in some more'),
       LanternPart.landed => ('A little more in', 'Up to the second platform'),
-      LanternPart.topping => ('A little more in', 'Up to the second platform'),
       LanternPart.crowned => ('Now breathe out', 'Long, slow and easy'),
       LanternPart.gliding => _g.step!.gathered == LanternSteps.trail ? ('All of them!', 'Breathe in when you like') : ('Out, slow and easy', '${_g.step!.gathered} of ${LanternSteps.trail}'),
       LanternPart.sinking => ('Breathe in when you like', 'In, rest, a little more, then out'),
@@ -186,8 +185,8 @@ class _LanternScreenState extends State<LanternScreen> with SingleTickerProvider
                 Text('Lantern Steps', style: words(23, weight: FontWeight.w700)),
                 const SizedBox(height: 8),
                 Text(
-                  'Breathe in to lift the lantern, and rest: it lands on the first platform. A little more in takes it to the '
-                  'second. Then one long breath out, down through the fireflies.\n\nIt waits for you, so take your time.\n\n$_care',
+                  'Breathe in to lift the lantern to the first platform, and rest a second. A little more in takes it to the '
+                  'second: no need to see it land first. Then one long breath out, down through the fireflies.\n\n$_care',
                   textAlign: TextAlign.center,
                   style: words(14.5, fade: 0.85),
                 ),

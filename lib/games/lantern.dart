@@ -14,10 +14,7 @@ enum LanternPart {
   /// The hold is told: it has settled on the first platform.
   landed,
 
-  /// The second breath in: up to the second platform.
-  topping,
-
-  /// There. (No hold is asked for: a long breath out comes straight after.)
+  /// The second platform, by the second breath in. (No hold is asked for: a long breath out comes straight after.)
   crowned,
 
   /// The breath out after both: down the trail of fireflies.
@@ -55,6 +52,9 @@ class LanternLevel {
 
 /// One pair of platforms, and what became of it.
 class LanternStep {
+  /// The first platform reached.
+  bool rested = false;
+
   /// Both platforms reached, in one double breath.
   bool lit = false;
 
@@ -71,8 +71,11 @@ class LanternStep {
 ///
 /// - It lands on the first platform only once the breath is told to be held,
 ///   never before; and only from there does it reach the second.
-/// - A single breath in, then out, lands on nothing and wins nothing. So does
-///   one that rested on the first platform and went no further.
+/// - A single breath in, then out, lands on nothing and wins nothing.
+/// - The rest need only be a second (30 Dec 2026), which is often over before
+///   it can be told. Then the top-up tells it, and the lantern lands and goes
+///   on up at once: nobody has to wait for it.
+/// - Fireflies on both platforms (30 Dec 2026).
 /// - Both platforms are always there to see, so the pattern is plain from the
 ///   start.
 ///
@@ -85,17 +88,17 @@ class LanternSteps {
   /// Double breaths in a game: two to three minutes.
   static const count = 8;
 
-  /// Fireflies asleep on a second platform, and along each way down.
+  /// Fireflies on each platform, and along each way down.
   static const cluster = 4, trail = 10;
-  static int get most => count * (cluster + trail);
+  static int get most => count * (2 * cluster + trail);
 
   // Along the ground, a step is [length] wide: up to the first platform, on to
   // the second, and down.
   static const firstAt = 0.95, secondAt = 1.6, length = 3.7;
 
-  /// A top-up so long (seconds) reaches the second platform. It is told well
-  /// into it, so little more is asked.
-  static const topUp = 0.5;
+  /// It stands on the first platform at least so long (seconds), to be seen
+  /// there, when the top-up is told before the rest.
+  static const touch = 0.35;
 
   /// A breath in shorter than this was a sniff: the way down goes on.
   static const sniff = 0.7;
@@ -115,8 +118,12 @@ class LanternSteps {
   /// Seconds in the present part.
   double since = 0;
 
-  /// The second breath in, and the breath out, so far (seconds).
-  double sipped = 0, out = 0;
+  /// The breath out so far (seconds).
+  double out = 0;
+
+  // the top-up is told, and the last one that was
+  bool _topped = false;
+  double _rested = 0;
 
   double get _from => index * length;
   double _wantX = 0, _wantY = 0, _risen = 0;
@@ -142,21 +149,24 @@ class LanternSteps {
   /// Moves on [dt] seconds. [breathingIn] null: nothing sensed (it waits);
   /// [held]: the glasses' own word that the breath is held; [air]: how strongly
   /// it goes, about 1; [told]: seconds the present breath had gone on already
-  /// when it was told.
-  List<LanternEvent> tick(double dt, bool? breathingIn, {bool held = false, double air = 1, double told = 0}) {
+  /// when it was told; [rested]: this breath in is a top-up, after a rest so
+  /// long.
+  List<LanternEvent> tick(double dt, bool? breathingIn, {bool held = false, double air = 1, double told = 0, double rested = 0}) {
     if (part == LanternPart.over || dt <= 0) return const [];
     final events = <LanternEvent>[];
     time += dt;
     final inn = breathingIn == true && !held, outward = breathingIn == false;
     if (breathingIn != null) {
       since += dt;
-      _breathe(dt, inn, held, outward, air, told, events);
+      final top = rested > 0 && rested != _rested;
+      _rested = rested;
+      _breathe(dt, inn, held, outward, air, told, top ? rested : 0, events);
     }
     if (part != LanternPart.over) _move(dt);
     return events;
   }
 
-  void _breathe(double dt, bool inn, bool held, bool outward, double air, double told, List<LanternEvent> events) {
+  void _breathe(double dt, bool inn, bool held, bool outward, double air, double told, double top, List<LanternEvent> events) {
     switch (part) {
       case LanternPart.waiting:
         if (inn) _rise(told);
@@ -170,12 +180,17 @@ class LanternSteps {
           }
           _settleLast(events);
           if (part != LanternPart.over) _to(LanternPart.sinking);
+        } else if (top > 0 && _risen - top >= level.inFor * 0.9) {
+          // the rest is over, and only now known
+          _settleLast(events);
+          if (part == LanternPart.over) break;
+          _land(events);
+          _topped = true;
         } else if (held) {
           _settleLast(events);
           if (part == LanternPart.over) break;
           if (_risen >= level.inFor * 0.9) {
-            _to(LanternPart.landed);
-            events.add(LanternEvent.landed);
+            _land(events);
           } else {
             _to(LanternPart.short);
           }
@@ -191,15 +206,10 @@ class LanternSteps {
           _to(LanternPart.sinking);
         }
       case LanternPart.landed:
-        if (inn) {
-          sipped = told.clamp(0.0, topUp * 0.6);
-          _to(LanternPart.topping);
-        } else if (outward) {
-          _to(LanternPart.sinking);
-        }
-      case LanternPart.topping:
-        if (inn) sipped += dt;
-        if (sipped >= topUp) {
+        // (told is enough, for by then it is well under way)
+        if (inn) _topped = true;
+        if (_topped) {
+          if (since < touch) break;
           step!.lit = true;
           score += cluster;
           _to(LanternPart.crowned);
@@ -209,7 +219,7 @@ class LanternSteps {
         }
       case LanternPart.crowned:
         if (outward) {
-          out = told.clamp(0.0, 1.0);
+          out = told.clamp(0.0, 1.5);
           _to(LanternPart.gliding);
         }
       case LanternPart.gliding:
@@ -232,6 +242,14 @@ class LanternSteps {
         if (index == count - 1 && part == LanternPart.sinking && since > 3) _finish(events);
       case LanternPart.over:
     }
+  }
+
+  void _land(List<LanternEvent> events) {
+    _topped = false;
+    step!.rested = true;
+    score += cluster;
+    _to(LanternPart.landed);
+    events.add(LanternEvent.landed);
   }
 
   // The first breath in after a step: on to the next, once it is more than a sniff.
@@ -285,10 +303,6 @@ class LanternSteps {
       case LanternPart.landed:
         _wantX = from + firstAt;
         _wantY = level.first;
-      case LanternPart.topping:
-        final k = (sipped / topUp).clamp(0.0, 1.0);
-        _wantX = from + firstAt + (secondAt - firstAt) * k;
-        _wantY = level.first + (level.second + 0.05 - level.first) * k;
       case LanternPart.crowned:
         _wantX = from + secondAt;
         _wantY = level.second;
