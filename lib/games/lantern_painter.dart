@@ -134,11 +134,14 @@ class LanternPainter extends CustomPainter {
     // the fireflies down the other side
     for (var j = 0; j < LanternSteps.trail; j++) {
       final got = j < s.gathered;
-      if (got && !s.done && k < 1) continue; // (they are with the lantern)
+      // (gathered, they are with the lantern; they shine in their places again
+      // only in the picture at the end. Behind it as it went on, they looked to
+      // be lighting up anew: user, 30 Dec 2026)
+      if (got && k == 0) continue;
       if (s.done && !got) continue;
       final (dx, up) = g.way(LanternSteps.flyAt(j));
       final wander = Offset(math.sin(g.time * 1.1 + j * 2 + i), math.cos(g.time * 0.9 + j * 1.7)) * unit * 0.09;
-      _fly(canvas, at(from + dx, up) - Offset(0, unit * 0.4) + wander, unit * 0.075, awake: s.lit ? 1 : 0.35, spark: i * 31 + j);
+      _fly(canvas, at(from + dx, up) - Offset(0, unit * 0.4) + wander, unit * 0.075, awake: s.lit ? 1 : 0.35, spark: i * 31 + j, shown: got ? k : 1);
     }
 
     _platform(canvas, one, unit, lamp: s.lit || landed ? 1 : (now ? 0.35 : 0.2));
@@ -157,13 +160,13 @@ class LanternPainter extends CustomPainter {
   static const _light = Color(0xFFFFC9A3), _flies = Color(0xFFD9F7A8);
 
   /// ([spark]: which one it is, for each glints in its own time.)
-  void _fly(Canvas canvas, Offset p, double r, {required double awake, int? spark}) {
+  void _fly(Canvas canvas, Offset p, double r, {required double awake, int? spark, double shown = 1}) {
     if (awake > 0.4) {
-      canvas.drawCircle(p, r * 4, Paint()..shader = ui.Gradient.radial(p, r * 4, [_flies.withValues(alpha: 0.4 * awake), _flies.withValues(alpha: 0)]));
+      canvas.drawCircle(p, r * 4, Paint()..shader = ui.Gradient.radial(p, r * 4, [_flies.withValues(alpha: 0.4 * awake * shown), _flies.withValues(alpha: 0)]));
     }
-    canvas.drawCircle(p, r, Paint()..color = _flies.withValues(alpha: 0.35 + 0.6 * awake));
+    canvas.drawCircle(p, r, Paint()..color = _flies.withValues(alpha: (0.35 + 0.6 * awake) * shown));
     if (spark == null) return;
-    final glint = math.pow(math.max(0, math.sin(g.time * (1.6 + _noise(spark, 12)) + spark * 2.3)), 3) * awake;
+    final glint = math.pow(math.max(0, math.sin(g.time * (1.6 + _noise(spark, 12)) + spark * 2.3)), 3) * awake * shown;
     if (glint < 0.05) return;
     final ray = Paint()
       ..color = Colors.white.withValues(alpha: 0.9 * glint.clamp(0.0, 1.0))

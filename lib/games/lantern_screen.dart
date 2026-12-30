@@ -55,7 +55,8 @@ class _LanternScreenState extends State<LanternScreen> with SingleTickerProvider
     _missed += dt;
     if (_g.part == LanternPart.over) _whole = (_whole + dt / 2.5).clamp(0.0, 1.0);
     if (!_started) return;
-    for (final e in _g.tick(dt, breathingIn, held: breath.held, air: breath.pace ?? 1, told: breath.since, rested: breath.rested)) {
+    // (only by the raw sensor: without it the breath is partly a guess, and the lantern waits)
+    for (final e in _g.tick(dt, breath.fine ? breathingIn : null, held: breath.held, air: breath.pace ?? 1, told: breath.since, rested: breath.rested)) {
       switch (e) {
         case LanternEvent.landed:
           HapticFeedback.lightImpact();
@@ -121,6 +122,7 @@ class _LanternScreenState extends State<LanternScreen> with SingleTickerProvider
       LanternPart.landed => ('A little more in', 'Up to the second platform'),
       LanternPart.crowned => ('Now breathe out', 'Long, slow and easy'),
       LanternPart.gliding => _g.step!.gathered == LanternSteps.trail ? ('All of them!', 'Breathe in when you like') : ('Out, slow and easy', '${_g.step!.gathered} of ${LanternSteps.trail}'),
+      LanternPart.sinking when _g.tooLow => ('Not quite high enough', 'Breathe in a little longer, then rest'),
       LanternPart.sinking => ('Breathe in when you like', 'In, rest, a little more, then out'),
       LanternPart.over => ('', ''),
     };

@@ -135,6 +135,51 @@ void main() {
     expect(h.part, LanternPart.rising);
   });
 
+  test('a short breath in, held, is floated up the rest of the way; one far too short says so', () {
+    for (var n = 1; n <= LanternLevel.levels; n++) {
+      final g = LanternSteps(LanternLevel.of(n));
+      go(g, g.level.enough + 0.1, true);
+      expect(g.y, lessThan(g.level.first));
+      expect(go(g, 1.5, true, held: true), [LanternEvent.landed], reason: 'level $n');
+      expect(g.y, closeTo(g.level.first, 0.01));
+    }
+    expect(LanternLevel.of(1).enough, lessThan(1));
+    final g = LanternSteps(LanternLevel.of(6));
+    go(g, 1, true);
+    go(g, 1, true, held: true);
+    expect(g.tooLow, isFalse);
+    go(g, 3, false);
+    expect(g.tooLow, isTrue);
+    go(g, 3, true);
+    expect(g.tooLow, isFalse);
+  });
+
+  test('it isn\'t strict: a faint top-up seen only from the breath out counts, and a puff in a hold drops nothing', () {
+    final g = LanternSteps(LanternLevel.of(1));
+    go(g, 2, true);
+    go(g, 1, true, held: true);
+    for (var t = 0.0; t < 5; t += f) {
+      g.tick(f, false, rested: 1, told: t);
+    }
+    expect(g.litSteps, 1);
+    expect(g.steps[0].gathered, LanternSteps.trail);
+
+    // told as a breath out for a moment, as it is held
+    final h = LanternSteps(LanternLevel.of(1));
+    go(h, 2, true);
+    expect(go(h, 0.5, false), isEmpty);
+    expect(go(h, 1, false, held: true, told: 0.2), [LanternEvent.landed]);
+    expect(h.y, closeTo(h.level.first, 0.02));
+    expect(go(h, 1, true), [LanternEvent.crowned]);
+
+    // a real breath out, and the rest after it, is still a breath out
+    final i = LanternSteps(LanternLevel.of(1));
+    go(i, 2, true);
+    go(i, 3, false);
+    expect(go(i, 1, false, held: true, told: 0.5), isEmpty);
+    expect(i.score, 0);
+  });
+
   test('a longer breath out gathers more; one that pauses goes on; a sniff on the way down spoils nothing', () {
     int after(double secs) {
       final g = LanternSteps(LanternLevel.of(4));
@@ -178,6 +223,7 @@ void main() {
       expect(b.first, greaterThan(a.first));
       expect(b.second - b.first, greaterThan(a.second - a.first));
       expect(b.outFor, greaterThan(a.outFor));
+      expect(b.enough, greaterThan(a.enough));
     }
     expect(LanternLevel.of(6).second, lessThan(0.97));
     expect(LanternLevel.of(6).inFor, lessThanOrEqualTo(3.5));

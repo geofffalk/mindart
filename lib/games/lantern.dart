@@ -46,6 +46,12 @@ class LanternLevel {
     return LanternLevel._(n, 1.8 + 1.7 * k, 4 + 4 * k, 0.3 + 0.27 * k, 0.5 + 0.44 * k);
   }
 
+  /// A breath of this much of [inFor] is enough: held there, the lantern floats
+  /// up the rest of the way by itself. (It took 0.9. But the lantern is tall,
+  /// and looks to be there well before its foot is: user, 30 Dec 2026, "still
+  /// dropping down even when I've reached first platform".)
+  double get enough => inFor * (0.55 + 0.05 * (number - 1));
+
   LanternLevel? get next => number < levels ? of(number + 1) : null;
   String get id => 'lantern_$number';
 }
@@ -103,6 +109,9 @@ class LanternSteps {
   /// A breath in shorter than this was a sniff: the way down goes on.
   static const sniff = 0.7;
 
+  /// A breath out shorter than this (seconds), then held, was none.
+  static const puff = 0.8;
+
   LanternPart part = LanternPart.waiting;
   double time = 0;
 
@@ -120,6 +129,12 @@ class LanternSteps {
 
   /// The breath out so far (seconds).
   double out = 0;
+
+  /// The last breath was held, but too low for the first platform.
+  bool tooLow = false;
+
+  /// It has been forgiven a [puff] at this step.
+  bool outAgain = false;
 
   // the top-up is told, and the last one that was
   bool _topped = false;
@@ -180,7 +195,7 @@ class LanternSteps {
           }
           _settleLast(events);
           if (part != LanternPart.over) _to(LanternPart.sinking);
-        } else if (top > 0 && _risen - top >= level.inFor * 0.9) {
+        } else if (top > 0 && _risen - top >= level.enough) {
           // the rest is over, and only now known
           _settleLast(events);
           if (part == LanternPart.over) break;
@@ -189,12 +204,13 @@ class LanternSteps {
         } else if (held) {
           _settleLast(events);
           if (part == LanternPart.over) break;
-          if (_risen >= level.inFor * 0.9) {
+          if (_risen >= level.enough) {
             _land(events);
           } else {
             _to(LanternPart.short);
           }
         } else {
+          if (since > sniff) tooLow = false;
           _risen += dt * (0.6 + 0.4 * air.clamp(0.0, 1.4));
           if (since >= sniff) _settleLast(events);
         }
@@ -203,18 +219,19 @@ class LanternSteps {
         if (inn) {
           _to(LanternPart.rising);
         } else if (outward) {
+          tooLow = true;
           _to(LanternPart.sinking);
         }
       case LanternPart.landed:
-        // (told is enough, for by then it is well under way)
-        if (inn) _topped = true;
+        // (told is enough, even looking back from the breath out: for by then it is well under way)
+        if (inn || top > 0) _topped = true;
         if (_topped) {
           if (since < touch) break;
           step!.lit = true;
           score += cluster;
           _to(LanternPart.crowned);
           events.add(LanternEvent.crowned);
-        } else if (outward) {
+        } else if (outward && !held) {
           _to(LanternPart.sinking);
         }
       case LanternPart.crowned:
@@ -237,6 +254,12 @@ class LanternSteps {
           if (index == count - 1 && s.gathered == trail) _finish(events);
         }
       case LanternPart.sinking:
+        // (held again after hardly any breath out: the hold was a hold all along)
+        if (held && !outAgain && _risen >= level.enough && since - told < puff) {
+          outAgain = true;
+          step!.rested ? _to(LanternPart.landed) : _land(events);
+          break;
+        }
         if (inn) _next();
         // (the last one isn't waited for beyond the ground)
         if (index == count - 1 && part == LanternPart.sinking && since > 3) _finish(events);
@@ -255,6 +278,7 @@ class LanternSteps {
   // The first breath in after a step: on to the next, once it is more than a sniff.
   void _next() {
     _was = part;
+    outAgain = false;
     _risen = 0;
     _to(LanternPart.rising);
   }
@@ -312,7 +336,8 @@ class LanternSteps {
         _wantY = up;
       case LanternPart.sinking:
         quick = 1.1;
-        _wantX = from + length * (since / 5).clamp(0.0, 1.0);
+        // (gently, as long as a breath out takes: it raced)
+        _wantX = from + math.max(x - from, length * (since / (level.outFor + 2)).clamp(0.0, 1.0));
         _wantY = 0.02;
       case LanternPart.over:
     }
