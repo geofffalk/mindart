@@ -135,7 +135,6 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
   void didChangeDependencies() {
     super.didChangeDependencies();
     MediaQuery.sizeOf(context); // (asked again when it changes)
-    // (not from under a flight, which is flown on its side)
     if (ModalRoute.of(context)?.isCurrent ?? true) SystemChrome.setPreferredOrientations(usualOrientations());
   }
 

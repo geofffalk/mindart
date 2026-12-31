@@ -300,8 +300,6 @@ class BreathFrame {
   /// This breath's mist spreading through the body: a window on the route
   /// maps (from, to) and its strength.
   (double, double, double)? diffuse;
-  /// More such windows at the same time (a band across the torso and arms).
-  final alsoDiffuse = <(double, double, double)>[];
   final inside = <BreathShape>[];
   final outside = <BreathShape>[];
   BreathFrame(this.colour, this.residual);

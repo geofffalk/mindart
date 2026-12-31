@@ -1324,9 +1324,6 @@ class _GlassFigurePainter extends CustomPainter {
     if (br.residual > 0.01) _mist(canvas, size, br.residual, (0.0, 1.2), br.colour, light2, null);
     final d = br.diffuse;
     if (d != null && d.$3 > 0.01) _mist(canvas, size, d.$3, (d.$1, d.$2), br.colour, light2, null);
-    for (final m in br.alsoDiffuse) {
-      if (m.$3 > 0.01) _mist(canvas, size, m.$3, (m.$1, m.$2), br.colour, light2, null);
-    }
     double light(Projected p) => 1 - 0.45 * ((p.back + 0.2) / 0.8).clamp(0.0, 1.0);
     // threads together in one layer, kept to the silhouette; orbs each
     // clipped on their own (a nested layer inside the clipped one escaped
