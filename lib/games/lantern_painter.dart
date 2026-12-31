@@ -21,9 +21,9 @@ class LanternPainter extends CustomPainter {
   final bool paper;
   LanternPainter(this.g, {required this.fullness, this.glow = 0, this.whole = 0, required this.paper});
 
-  /// How much of the way is seen at a time (a step is 5.6): from the water
+  /// How much of the way is seen at a time (a step is 6.6): from the water
   /// before a pair to the foot of its way down.
-  static const inView = 5.0, lead = 0.75;
+  static const inView = 5.8, lead = 1.3;
 
   static double get _all => LanternSteps.count * LanternSteps.length + 1;
 
@@ -50,7 +50,8 @@ class LanternPainter extends CustomPainter {
     // where things are: along [seen] of the way, over the ground at [ground]
     final seen = ui.lerpDouble(inView, _all, k)!, per = w / seen;
     final left = ui.lerpDouble(g.x - lead, -0.5, k)!;
-    final ground = h * ui.lerpDouble(0.86, 0.7, k)!, high = h * ui.lerpDouble(0.68, 0.5, k)!;
+    // (the panel that says what to do lies under the water's edge)
+    final ground = h * ui.lerpDouble(0.70, 0.7, k)!, high = h * ui.lerpDouble(0.58, 0.5, k)!;
     // (small enough for two platforms side by side; and for the whole way at once)
     final unit = math.min(h * 0.115, w * 0.062) * ui.lerpDouble(1, 0.42, k)!;
     Offset at(double x, double y) => Offset((x - left) * per, ground - y * high);
@@ -140,7 +141,7 @@ class LanternPainter extends CustomPainter {
       // be lighting up anew: user, 30 Dec 2026)
       if (got && k == 0) continue;
       if (s.done && !got) continue;
-      final (dx, up) = g.way(LanternSteps.flyAt(j));
+      final (dx, up) = g.way(LanternSteps.flyAt(j), s);
       final wander = Offset(math.sin(g.time * 1.1 + j * 2 + i), math.cos(g.time * 0.9 + j * 1.7)) * unit * 0.09;
       _fly(canvas, at(from + dx, up) - Offset(0, unit * 0.4) + wander, unit * 0.075, awake: s.lit ? 1 : (now ? 0.45 : 0.2), spark: i * 31 + j, shown: got ? k : 1);
     }
@@ -150,13 +151,11 @@ class LanternPainter extends CustomPainter {
     _jetty(canvas, at(from + LanternSteps.jetty, 0), unit, lamp: s.lit ? 1 : (now ? 1 : 0.15));
     // those sparkling over each, till they go with the lantern
     for (final (p, here, salt) in [(one, !s.rested, 0), (two, !s.lit, 50)]) {
-      // (after a miss they have flown)
-      final shown = s.misses == 0 ? 1.0 : (i == g.index ? 1 - g.sinceMiss / 1.2 : 0.0);
-      if (!here || s.done || shown <= 0) continue;
+      if (!here || s.done) continue;
       for (var j = 0; j < LanternSteps.cluster; j++) {
         final a = g.time * 0.9 + j * 1.9 + salt + i;
         final at = p + Offset((j - 1.5) * unit * 0.36 + math.sin(a) * unit * 0.06, -unit * (0.3 + 0.26 * (j % 2)) + math.cos(a * 1.3) * unit * 0.07);
-        _fly(canvas, at, unit * 0.08, awake: now ? 1 : 0.25, spark: now ? i * 31 + j + salt : null, shown: shown.clamp(0.0, 1.0));
+        _fly(canvas, at, unit * 0.08, awake: now ? 1 : 0.25, spark: now ? i * 31 + j + salt : null);
       }
     }
   }
