@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import '../config/theme.dart';
 import '../models/brush_settings.dart';
@@ -262,17 +263,32 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final size = Size(constraints.maxWidth, 150);
-        // Raw touches pick the colour from the first touch; the drag
-        // handlers (which do nothing) claim the gesture so a scrolling sheet
-        // (landscape) doesn't scroll instead.
-        return Listener(
+        void pick(Offset p) => _onSaturationLightnessChanged(p, size);
+        // A swipe up or down that happens to start here moves the sheet and
+        // leaves the colour alone (user). A tap picks; so does a drag begun
+        // sideways, or after a short hold, which then follows the finger
+        // every way.
+        return RawGestureDetector(
+          key: const ValueKey('colour-map'),
           behavior: HitTestBehavior.opaque,
-          onPointerDown: (e) => _onSaturationLightnessChanged(e.localPosition, size),
-          onPointerMove: (e) => _onSaturationLightnessChanged(e.localPosition, size),
-          child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onVerticalDragUpdate: (_) {},
-          onHorizontalDragUpdate: (_) {},
+          gestures: {
+            TapGestureRecognizer: GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
+              TapGestureRecognizer.new,
+              (g) => g.onTapUp = (d) => pick(d.localPosition),
+            ),
+            HorizontalDragGestureRecognizer: GestureRecognizerFactoryWithHandlers<HorizontalDragGestureRecognizer>(
+              HorizontalDragGestureRecognizer.new,
+              (g) => g
+                ..onStart = ((d) => pick(d.localPosition))
+                ..onUpdate = ((d) => pick(d.localPosition)),
+            ),
+            LongPressGestureRecognizer: GestureRecognizerFactoryWithHandlers<LongPressGestureRecognizer>(
+              () => LongPressGestureRecognizer(duration: const Duration(milliseconds: 250)),
+              (g) => g
+                ..onLongPressStart = ((d) => pick(d.localPosition))
+                ..onLongPressMoveUpdate = ((d) => pick(d.localPosition)),
+            ),
+          },
           child: Container(
             height: size.height,
             decoration: BoxDecoration(
@@ -322,7 +338,6 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
               ),
             ),
           ),
-          )
         );
       },
     );
@@ -347,7 +362,8 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
             final width = constraints.maxWidth;
             return GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTapDown: (details) => _updateHueFromPosition(details.localPosition.dx, width),
+              // (on lifting: a swipe up or down from here mustn't change it)
+              onTapUp: (details) => _updateHueFromPosition(details.localPosition.dx, width),
               onHorizontalDragStart: (details) => _updateHueFromPosition(details.localPosition.dx, width),
               onHorizontalDragUpdate: (details) => _updateHueFromPosition(details.localPosition.dx, width),
               child: Container(

@@ -660,6 +660,7 @@ decorated #ff4a4e69
 box #ff6b705c circle
 decorated #ff6b705c 
 text "Grief" #ff243b58 13
+keyed RawGestureDetector key=colour-map
 box - r12
 decorated - r12
 decorated - r12
@@ -950,6 +951,7 @@ decorated #ff4a4e69
 box #ff6b705c circle
 decorated #ff6b705c 
 text "Grief" #ff243b58 13
+keyed RawGestureDetector key=colour-map
 box - r12
 decorated - r12
 decorated - r12
@@ -1308,6 +1310,7 @@ decorated #ff4a4e69
 box #ff6b705c circle
 decorated #ff6b705c 
 text "Grief" #ff243b58 13
+keyed RawGestureDetector key=colour-map
 box - r12
 decorated - r12
 decorated - r12
@@ -1496,6 +1499,7 @@ decorated #ff4a4e69
 box #ff6b705c circle
 decorated #ff6b705c 
 text "Grief" #ff243b58 13
+keyed RawGestureDetector key=colour-map
 box - r12
 decorated - r12
 decorated - r12
@@ -1868,6 +1872,7 @@ decorated #ff4a4e69
 box #ff6b705c circle
 decorated #ff6b705c 
 text "Grief" #ff243b58 13
+keyed RawGestureDetector key=colour-map
 box - r12
 decorated - r12
 decorated - r12
@@ -2072,6 +2077,7 @@ decorated #ff4a4e69
 box #ff6b705c circle
 decorated #ff6b705c 
 text "Grief" #ff243b58 13
+keyed RawGestureDetector key=colour-map
 box - r12
 decorated - r12
 decorated - r12
@@ -2446,6 +2452,7 @@ decorated #ff4a4e69
 box #ff6b705c circle
 decorated #ff6b705c 
 text "Grief" #ff243b58 13
+keyed RawGestureDetector key=colour-map
 box - r12
 decorated - r12
 decorated - r12
@@ -2654,6 +2661,7 @@ decorated #ff4a4e69
 box #ff6b705c circle
 decorated #ff6b705c 
 text "Grief" #ff243b58 13
+keyed RawGestureDetector key=colour-map
 box - r12
 decorated - r12
 decorated - r12
