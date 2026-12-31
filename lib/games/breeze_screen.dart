@@ -48,7 +48,7 @@ class _BreezeScreenState extends State<BreezeScreen> with SingleTickerProviderSt
     final b = _b;
     if (b == null) return;
     // (the plain detector can't tell a soft breath from a hard one)
-    for (final e in b.tick(dt, breath.fine ? breathingIn : null, rate: breath.rate, moving: breath.moving)) {
+    for (final e in b.follow(dt, breath, sensed: breathingIn != null)) {
       switch (e) {
         case BreezeEvent.calm:
         case BreezeEvent.stirred:

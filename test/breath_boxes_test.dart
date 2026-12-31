@@ -38,86 +38,6 @@ BoxDrawing breathe(List<double> halves, {double side = 4}) {
 }
 
 void main() {
-  test('even sides make a square: full marks, and it closes', () {
-    final d = breathe([8, 8, 8, 8]);
-    expect(d.done, hasLength(2));
-    expect(d.done.map((b) => b.square), everyElement(100));
-    final o = BoxDrawing.outline(d.done.first);
-    expect((o.last - o.first).distance, lessThan(0.02));
-  });
-
-  test("a turn's own unsteadiness in the glasses costs nothing; a real one shows and costs", () {
-    expect(breathe([8.3, 7.7]).done.single.square, 100);
-    final early = breathe([6, 8]).done.single;
-    expect(early.square, inInclusiveRange(70, 85));
-    expect(early.top, closeTo(0.5, 0.02), reason: 'a narrow box');
-    final late = breathe([8, 11]).done.single;
-    expect(late.square, lessThan(75));
-    expect(late.bottom, greaterThan(1.5), reason: 'it overshoots');
-  });
-
-  test('ordinary breathing draws no boxes; a sniff starts it again', () {
-    expect(breathe([2.3, 2.5, 2.3, 2.5, 2.4, 2.6]).done, isEmpty);
-  });
-
-  test('size is chosen box by box, within limits', () {
-    final d = BoxDrawing(side: 4);
-    for (var i = 0; i < 10; i++) {
-      d.bigger();
-    }
-    expect(d.side, 6);
-    for (var i = 0; i < 10; i++) {
-      d.smaller();
-    }
-    expect(d.side, 3);
-    d.tick(0.1, false);
-    d.tick(0.1, true); // begins at 3
-    d.bigger();
-    expect(d.sideNow, 3, reason: 'the one being drawn keeps its size');
-  });
-
-  test('good boxes in a row are worth more', () {
-    expect(breathe([8, 8]).score, 100);
-    expect(breathe([8, 8, 8, 8, 8, 8]).score, 330);
-  });
-
-  test('the exercises: parts add up, fullness runs smoothly from empty to full and back', () {
-    for (final e in breathExercises) {
-      expect(e.parts.fold<double>(0, (a, p) => a + p.$2), closeTo(e.length, 1e-9));
-      var last = e.at(0).$3, most = 0.0;
-      for (var t = 0.0; t < e.length * 2; t += 0.02) {
-        final f = e.at(t).$3;
-        expect((f - last).abs(), lessThan(0.03), reason: '${e.name} at $t');
-        last = f;
-        if (f > most) most = f;
-      }
-      expect(most, closeTo(1, 0.02));
-      expect(e.full, lessThanOrEqualTo(7));
-      expect(60 / e.length, lessThan(7), reason: 'none is quick');
-    }
-  });
-
-  test('Comfortable Pause: four easy breaths, then the time beyond a usual breath out', () {
-    final r = PauseRounds();
-    void go(bool way, double s) {
-      for (var i = 0; i < s * 60; i++) {
-        r.tick(1 / 60, way);
-      }
-    }
-
-    go(true, 2);
-    for (var i = 0; i < 4; i++) {
-      go(false, 2.5);
-      go(true, 2);
-    }
-    expect(r.armed, isTrue);
-    expect(r.pauses, isEmpty);
-    go(false, 11);
-    expect(r.pausing, closeTo(8.5, 0.1));
-    go(true, 2);
-    expect(r.pauses.single, closeTo(8.5, 0.1));
-    expect(r.armed, isFalse, reason: 'easy breaths before the next');
-  });
 
   test('Breath Canvas: a real minute of breathing makes one mark a breath, each coloured by its breath out', () {
     final c = BreathCanvas();
@@ -320,44 +240,6 @@ void main() {
     }
   });
 
-  test('Tidemarks: the line comes up slowly as the edge dries; and no water is ever cut off, however the phone is turned', () {
-    final t = Tidemarks()..page = const Size(1, 1.6);
-    void go(bool way, double s, [void Function(double)? each]) {
-      for (var i = 0; i < s * 60; i++) {
-        t.tick(1 / 60, way);
-        each?.call(i / 60);
-      }
-    }
-
-    go(false, 1);
-    for (var n = 0; n < 12; n++) {
-      go(true, 3 + (n * 1.7) % 5);
-      var last = 0.0;
-      go(false, 4, (s) {
-        final now = t.stains.last.mark;
-        expect(now - last, inInclusiveRange(-1e-9, 0.02), reason: 'never sudden');
-        if (s < 0.6) expect(now, lessThan(0.15), reason: 'still wet at first');
-        last = now;
-      });
-      expect(last, greaterThan(0.45));
-      void seen(String how) {
-        final v = t.view.inflate(0.03);
-        for (final s in t.stains) {
-          final all = Rect.fromCircle(center: s.at, radius: s.radius * 1.25);
-          expect(v.contains(all.topLeft) && v.contains(all.bottomRight), isTrue, reason: '$how, breath $n: $all in $v');
-        }
-      }
-
-      seen('upright');
-      t.page = const Size(1.9, 1);
-      go(false, 0.1);
-      expect(t.view.width / t.view.height, closeTo(1.9, 0.01));
-      seen('on its side');
-      t.page = const Size(1, 1.6);
-      go(false, 0.1);
-    }
-  });
-
   test('the shortest breaths a faint rose, never blood; no other red or orange', () {
     for (final paper in [true, false]) {
       for (var s = 0.0; s < 12; s += 0.1) {
@@ -425,4 +307,5 @@ void main() {
       });
     }
   }
+
 }

@@ -53,7 +53,7 @@ class _DiverScreenState extends State<DiverScreen> with SingleTickerProviderStat
     }
     _bubbles.removeWhere((b) => b.age > 3.5 || b.metres < 0);
     if (!_started || _d.part == DiverPart.over) return;
-    for (final e in _d.tick(dt, breathingIn, breathingOut: breath.breathingOut)) {
+    for (final e in _d.follow(dt, breath, sensed: breathingIn != null)) {
       switch (e) {
         case DiverEvent.dived:
           HapticFeedback.selectionClick();

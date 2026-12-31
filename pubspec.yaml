@@ -40,6 +40,9 @@ dependencies:
   # Shared with the BreathSense app, in whose repo it lives, checked out beside this one
   glasses_kit:
     path: ../breathsense/packages/glasses_kit
+  # The breath activities' engines (rules, breath following): shared, never copied here
+  breath_activities:
+    path: ../breathsense/packages/breath_activities
 dev_dependencies:
   flutter_test:
     sdk: flutter

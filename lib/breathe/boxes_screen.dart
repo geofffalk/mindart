@@ -42,7 +42,7 @@ class _BoxesScreenState extends State<BoxesScreen> with SingleTickerProviderStat
   @override
   void onBreath(double dt, bool? breathingIn) {
     _since += dt;
-    final box = _boxes.tick(dt, breathingIn, air: breath.fine ? breath.flow : null, heldFor: breath.heldFor, since: breath.since);
+    final box = _boxes.follow(dt, breath, sensed: breathingIn != null);
     if (box != null) {
       _since = 0;
       _said = box.square;

@@ -156,60 +156,6 @@ class PauseScreen extends StatefulWidget {
   State<PauseScreen> createState() => _PauseScreenState();
 }
 
-/// The rules, apart from the page (test/breath_boxes_test.dart).
-class PauseRounds {
-  static const rounds = 3, enough = 20.0, between = 4;
-  final List<double> pauses = [];
-  final List<double> _outs = [];
-  bool? _was;
-  double _half = 0;
-  int _easy = 0;
-  bool armed = false;
-
-  /// The wearer's usual breath out (seconds), once a few are known.
-  double? get usualOut => _outs.length < 2 ? null : _outs.reduce((a, b) => a + b) / _outs.length;
-  bool get done => pauses.length >= rounds;
-
-  /// Easy breaths still to take before the next round.
-  int get easyLeft => math.max(0, between - _easy);
-
-  double? _still;
-
-  /// How long this pause has gone on (0 while still breathing out).
-  double get pausing => _still != null && armed && _was == false ? _still! : !armed || _was != false || usualOut == null ? 0 : math.max(0, _half - usualOut!);
-
-  /// [stillFor]: how long the air has been still (fine control): the pause
-  /// itself, rather than what is left after a usual breath out.
-  void tick(double dt, bool? breathingIn, {double? stillFor}) {
-    if (done || breathingIn == null) return;
-    final rested = _still;
-    _still = stillFor;
-    final was = _was;
-    _was = breathingIn;
-    if (was == breathingIn) {
-      _half += dt;
-      return;
-    }
-    if (was == false) {
-      // a breath in: the end of an ordinary breath out, or of a pause
-      if (armed) {
-        final p = rested ?? _half - (usualOut ?? _half);
-        if (p > 1) {
-          pauses.add(p);
-          armed = false;
-          _easy = 0;
-        }
-      } else {
-        if (_half > 0.8 && _half < 9) _outs.add(_half);
-        if (_outs.length > 4) _outs.removeAt(0);
-        _easy++;
-        if (_easy >= between && usualOut != null) armed = true;
-      }
-    }
-    _half = 0;
-  }
-}
-
 class _PauseScreenState extends State<PauseScreen> with SingleTickerProviderStateMixin, BreathLed {
   @override
   double get holdSensitivity => 0.5;

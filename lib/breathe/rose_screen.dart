@@ -68,7 +68,7 @@ class _RoseScreenState extends State<RoseScreen> with SingleTickerProviderStateM
   @override
   void onBreath(double dt, bool? breathingIn) {
     _time += dt;
-    final done = _w.tick(dt, breathingIn, held: breath.held, since: breath.since, fine: breath.fine);
+    final done = _w.follow(dt, breath, sensed: breathingIn != null);
     if (done != null) {
       _w.lights[done]! >= RoseWindow.right ? HapticFeedback.heavyImpact() : HapticFeedback.lightImpact();
       if (_w.finished) _finish();

@@ -39,8 +39,9 @@ def pubspec(s):
     for g in GONE:
         s, n = re.subn(rf'^  {g}:.*\n', '', s, flags=re.M)
         assert n == 1, g
-    s, n = re.subn(r'(  glasses_kit:\n    path: )(.*)\n', lambda m: f'{m[1]}{os.path.normpath(os.path.join(root, m[2]))}\n', s)
-    assert n == 1, 'glasses_kit'
+    for shared in ('glasses_kit', 'breath_activities'):
+        s, n = re.subn(rf'(  {shared}:\n    path: )(.*)\n', lambda m: f'{m[1]}{os.path.normpath(os.path.join(root, m[2]))}\n', s)
+        assert n == 1, shared
     # Inner Lands' own pictures aren't copied either
     return re.sub(r'    - path: assets/innerlands/.*\n      flavors:\n        - innerlands\n', '', s)
 edit('pubspec.yaml', pubspec)

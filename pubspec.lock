@@ -57,6 +57,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.1.2"
+  breath_activities:
+    dependency: "direct main"
+    description:
+      path: "../breathsense/packages/breath_activities"
+      relative: true
+    source: path
+    version: "1.0.0"
   characters:
     dependency: transitive
     description:

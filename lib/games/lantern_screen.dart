@@ -55,8 +55,7 @@ class _LanternScreenState extends State<LanternScreen> with SingleTickerProvider
     _glow = (_glow - dt / 1.6).clamp(0.0, 1.0);
     if (_g.part == LanternPart.over) _whole = (_whole + dt / 2.5).clamp(0.0, 1.0);
     if (!_started) return;
-    // (only by the raw sensor: without it the breath is partly a guess, and the lantern waits)
-    for (final e in _g.tick(dt, breath.fine ? breathingIn : null, held: breath.held, air: breath.pace ?? 1, told: breath.since, rested: breath.rested)) {
+    for (final e in _g.follow(dt, breath, sensed: breathingIn != null)) {
       switch (e) {
         case LanternEvent.ready:
           HapticFeedback.mediumImpact();
