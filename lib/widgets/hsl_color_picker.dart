@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show ValueListenable;
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import '../config/theme.dart';
 import '../models/brush_settings.dart';
@@ -62,7 +61,6 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
   late double _thickness;
   BrushNib? _nib;
   final TextEditingController _hexController = TextEditingController();
-  double? _cachedWidth;
   
   @override
   void initState() {
@@ -119,11 +117,9 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
     widget.onColorChanged(_hslColor.toColor());
   }
   
-  void _onSaturationLightnessChanged(Offset position, Size size) {
-    final saturation = (position.dx / size.width).clamp(0.0, 1.0);
-    final lightness = 1.0 - (position.dy / size.height).clamp(0.0, 1.0);
+  void _onShadeChanged(HSLColor colour) {
     setState(() {
-      _hslColor = _hslColor.withSaturation(saturation).withLightness(lightness);
+      _hslColor = colour;
       _updateHexField();
     });
     widget.onColorChanged(_hslColor.toColor());
@@ -223,12 +219,36 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
             // colours by feeling: a mood's six, to pick from
             _buildFeelings(),
             const SizedBox(height: 16),
-            // Saturation/Lightness square
-            _buildSaturationLightnessSquare(),
+            // three bars, each showing the colours it would give (user: in
+            // place of a colour map, which swipes on the sheet kept changing)
+            _colourBar(
+              label: 'Hue',
+              at: _hslColor.hue / 360,
+              colours: const [
+                Color(0xFFFF0000),
+                Color(0xFFFFFF00),
+                Color(0xFF00FF00),
+                Color(0xFF00FFFF),
+                Color(0xFF0000FF),
+                Color(0xFFFF00FF),
+                Color(0xFFFF0000),
+              ],
+              onChanged: (t) => _onHueChanged(t * 360),
+            ),
             const SizedBox(height: 16),
-
-            // Hue slider
-            _buildHueSlider(),
+            _colourBar(
+              label: 'Light / dark',
+              at: 1 - _hslColor.lightness,
+              colours: [for (final l in const [1.0, 0.5, 0.0]) _hslColor.withLightness(l).toColor()],
+              onChanged: (t) => _onShadeChanged(_hslColor.withLightness(1 - t)),
+            ),
+            const SizedBox(height: 16),
+            _colourBar(
+              label: 'Soft / vivid',
+              at: _hslColor.saturation,
+              colours: [for (final v in const [0.0, 1.0]) _hslColor.withSaturation(v).toColor()],
+              onChanged: (t) => _onShadeChanged(_hslColor.withSaturation(t)),
+            ),
             const SizedBox(height: 16),
           ],
           
@@ -259,96 +279,20 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
     );
   }
   
-  Widget _buildSaturationLightnessSquare() {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final size = Size(constraints.maxWidth, 150);
-        void pick(Offset p) => _onSaturationLightnessChanged(p, size);
-        // A swipe up or down that happens to start here moves the sheet and
-        // leaves the colour alone (user). A tap picks; so does a drag begun
-        // sideways, or after a short hold, which then follows the finger
-        // every way.
-        return RawGestureDetector(
-          key: const ValueKey('colour-map'),
-          behavior: HitTestBehavior.opaque,
-          gestures: {
-            TapGestureRecognizer: GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
-              TapGestureRecognizer.new,
-              (g) => g.onTapUp = (d) => pick(d.localPosition),
-            ),
-            HorizontalDragGestureRecognizer: GestureRecognizerFactoryWithHandlers<HorizontalDragGestureRecognizer>(
-              HorizontalDragGestureRecognizer.new,
-              (g) => g
-                ..onStart = ((d) => pick(d.localPosition))
-                ..onUpdate = ((d) => pick(d.localPosition)),
-            ),
-            LongPressGestureRecognizer: GestureRecognizerFactoryWithHandlers<LongPressGestureRecognizer>(
-              () => LongPressGestureRecognizer(duration: const Duration(milliseconds: 250)),
-              (g) => g
-                ..onLongPressStart = ((d) => pick(d.localPosition))
-                ..onLongPressMoveUpdate = ((d) => pick(d.localPosition)),
-            ),
-          },
-          child: Container(
-            height: size.height,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              gradient: LinearGradient(
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-                colors: [
-                  HSLColor.fromAHSL(1, _hslColor.hue, 0, 0.5).toColor(),
-                  HSLColor.fromAHSL(1, _hslColor.hue, 1, 0.5).toColor(),
-                ],
-              ),
-            ),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                gradient: const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Colors.white, Colors.transparent, Colors.black],
-                  stops: [0.0, 0.5, 1.0],
-                ),
-              ),
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Positioned(
-                    left: _hslColor.saturation * size.width - 10,
-                    top: (1 - _hslColor.lightness) * size.height - 10,
-                    child: Container(
-                      width: 20,
-                      height: 20,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: _hslColor.toColor(),
-                        border: Border.all(color: Colors.white, width: 3),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withAlpha(77),
-                            blurRadius: 4,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-  
-  Widget _buildHueSlider() {
+  /// A labelled bar of [colours] with its marker [at] 0-1. Only a tap or a
+  /// sideways drag moves it: a swipe up or down that starts here moves the
+  /// sheet and leaves the colour alone (user).
+  Widget _colourBar({
+    required String label,
+    required double at,
+    required List<Color> colours,
+    required ValueChanged<double> onChanged,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Hue',
+          label,
           style: TextStyle(
             fontSize: 12,
             color: AppTheme.textSecondary,
@@ -358,36 +302,28 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
         const SizedBox(height: 4),
         LayoutBuilder(
           builder: (context, constraints) {
-            _cachedWidth = constraints.maxWidth;
             final width = constraints.maxWidth;
+            void move(Offset p) => onChanged((p.dx / width).clamp(0.0, 1.0));
             return GestureDetector(
+              key: ValueKey('bar-$label'),
               behavior: HitTestBehavior.opaque,
-              // (on lifting: a swipe up or down from here mustn't change it)
-              onTapUp: (details) => _updateHueFromPosition(details.localPosition.dx, width),
-              onHorizontalDragStart: (details) => _updateHueFromPosition(details.localPosition.dx, width),
-              onHorizontalDragUpdate: (details) => _updateHueFromPosition(details.localPosition.dx, width),
+              onTapUp: (d) => move(d.localPosition),
+              onHorizontalDragStart: (d) => move(d.localPosition),
+              onHorizontalDragUpdate: (d) => move(d.localPosition),
               child: Container(
                 height: 24,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
-                  gradient: const LinearGradient(
-                    colors: [
-                      Color(0xFFFF0000),
-                      Color(0xFFFFFF00),
-                      Color(0xFF00FF00),
-                      Color(0xFF00FFFF),
-                      Color(0xFF0000FF),
-                      Color(0xFFFF00FF),
-                      Color(0xFFFF0000),
-                    ],
-                  ),
+                  // (an edge, so white shows on a white panel)
+                  border: Border.all(color: AppTheme.inkText.withValues(alpha: 0.15)),
+                  gradient: LinearGradient(colors: colours),
                 ),
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
                     Positioned(
-                      left: (_hslColor.hue / 360) * constraints.maxWidth - 6,
-                      top: -2,
+                      left: at * width - 7,
+                      top: -3,
                       child: Container(
                         width: 12,
                         height: 28,
@@ -412,11 +348,6 @@ class _HSLColorPickerState extends State<HSLColorPicker> {
         ),
       ],
     );
-  }
-  
-  void _updateHueFromPosition(double dx, double width) {
-    final hue = (dx / width * 360).clamp(0.0, 360.0);
-    _onHueChanged(hue);
   }
   
   Widget _buildOpacitySlider() {

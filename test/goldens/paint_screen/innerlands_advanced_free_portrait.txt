@@ -472,13 +472,20 @@ decorated #ff4a4e69
 box #ff6b705c circle
 decorated #ff6b705c 
 text "Grief" #ff243b58 13
-keyed RawGestureDetector key=colour-map
+text "Hue" #ff576981 12
+keyed GestureDetector key=bar-Hue
 box - r12
 decorated - r12
+box #ffffffff r4
+decorated #ffffffff r4
+text "Light / dark" #ff576981 12
+keyed GestureDetector key=bar-Light / dark
+box - r12
 decorated - r12
-box #ff2f5da8 circle
-decorated #ff2f5da8 
-text "Hue" #ff576981 12
+box #ffffffff r4
+decorated #ffffffff r4
+text "Soft / vivid" #ff576981 12
+keyed GestureDetector key=bar-Soft / vivid
 box - r12
 decorated - r12
 box #ffffffff r4
@@ -589,8 +596,8 @@ material #0 stadium e0
 tooltip "Pick a colour from the drawing"
 icon e17d #ff243b58 -
 label "Chosen colour"
-box #ff141517 r8
-decorated #ff141517 r8
+box #ff2f5da8 r8
+decorated #ff2f5da8 r8
 material #ff2c4c70 r12 e0
 icon f04f3 #ffffffff 22
 text "Pen" #ffffffff 8.6
@@ -700,13 +707,20 @@ decorated #ff4a4e69
 box #ff6b705c circle
 decorated #ff6b705c 
 text "Grief" #ff243b58 13
-keyed RawGestureDetector key=colour-map
+text "Hue" #ff576981 12
+keyed GestureDetector key=bar-Hue
 box - r12
 decorated - r12
+box #ffffffff r4
+decorated #ffffffff r4
+text "Light / dark" #ff576981 12
+keyed GestureDetector key=bar-Light / dark
+box - r12
 decorated - r12
-box #ff141517 circle
-decorated #ff141517 
-text "Hue" #ff576981 12
+box #ffffffff r4
+decorated #ffffffff r4
+text "Soft / vivid" #ff576981 12
+keyed GestureDetector key=bar-Soft / vivid
 box - r12
 decorated - r12
 box #ffffffff r4
@@ -715,8 +729,8 @@ text "Opacity" #ff576981 12
 text "100%" #ff576981 12
 text "Thickness" #ff576981 12
 text "5" #ff576981 12
-box #ff141517 r12
-decorated #ff141517 r12
+box #ff2f5da8 r12
+decorated #ff2f5da8 r12
 text "Hex" - -
 text "#" #ff8592a3 -
 == Pen colour, tapped
@@ -928,13 +942,20 @@ decorated #ff4a4e69
 box #ff6b705c circle
 decorated #ff6b705c 
 text "Grief" #ff243b58 13
-keyed RawGestureDetector key=colour-map
+text "Hue" #ff576981 12
+keyed GestureDetector key=bar-Hue
 box - r12
 decorated - r12
+box #ffffffff r4
+decorated #ffffffff r4
+text "Light / dark" #ff576981 12
+keyed GestureDetector key=bar-Light / dark
+box - r12
 decorated - r12
-box #ff2f5da8 circle
-decorated #ff2f5da8 
-text "Hue" #ff576981 12
+box #ffffffff r4
+decorated #ffffffff r4
+text "Soft / vivid" #ff576981 12
+keyed GestureDetector key=bar-Soft / vivid
 box - r12
 decorated - r12
 box #ffffffff r4
@@ -1045,8 +1066,8 @@ material #0 stadium e0
 tooltip "Pick a colour from the drawing"
 icon e17d #ff243b58 -
 label "Chosen colour"
-box #ff121519 r8
-decorated #ff121519 r8
+box #ff2f5da8 r8
+decorated #ff2f5da8 r8
 material #ff2c4c70 r12 e0
 icon f04f3 #ffffffff 22
 text "Pen" #ffffffff 8.6
@@ -1156,13 +1177,20 @@ decorated #ff4a4e69
 box #ff6b705c circle
 decorated #ff6b705c 
 text "Grief" #ff243b58 13
-keyed RawGestureDetector key=colour-map
+text "Hue" #ff576981 12
+keyed GestureDetector key=bar-Hue
 box - r12
 decorated - r12
+box #ffffffff r4
+decorated #ffffffff r4
+text "Light / dark" #ff576981 12
+keyed GestureDetector key=bar-Light / dark
+box - r12
 decorated - r12
-box #ff121519 circle
-decorated #ff121519 
-text "Hue" #ff576981 12
+box #ffffffff r4
+decorated #ffffffff r4
+text "Soft / vivid" #ff576981 12
+keyed GestureDetector key=bar-Soft / vivid
 box - r12
 decorated - r12
 box #ffffffff r4
@@ -1171,8 +1199,8 @@ text "Opacity" #ff576981 12
 text "100%" #ff576981 12
 text "Thickness" #ff576981 12
 text "5" #ff576981 12
-box #ff121519 r12
-decorated #ff121519 r12
+box #ff2f5da8 r12
+decorated #ff2f5da8 r12
 text "Hex" - -
 text "#" #ff8592a3 -
 == Fill, tapped
@@ -1431,13 +1459,20 @@ decorated #ff4a4e69
 box #ff6b705c circle
 decorated #ff6b705c 
 text "Grief" #ff243b58 13
-keyed RawGestureDetector key=colour-map
+text "Hue" #ff576981 12
+keyed GestureDetector key=bar-Hue
 box - r12
 decorated - r12
+box #ffffffff r4
+decorated #ffffffff r4
+text "Light / dark" #ff576981 12
+keyed GestureDetector key=bar-Light / dark
+box - r12
 decorated - r12
-box #ff2f5da8 circle
-decorated #ff2f5da8 
-text "Hue" #ff576981 12
+box #ffffffff r4
+decorated #ffffffff r4
+text "Soft / vivid" #ff576981 12
+keyed GestureDetector key=bar-Soft / vivid
 box - r12
 decorated - r12
 box #ffffffff r4
@@ -1620,13 +1655,20 @@ decorated #ff4a4e69
 box #ff6b705c circle
 decorated #ff6b705c 
 text "Grief" #ff243b58 13
-keyed RawGestureDetector key=colour-map
+text "Hue" #ff576981 12
+keyed GestureDetector key=bar-Hue
 box - r12
 decorated - r12
+box #ffffffff r4
+decorated #ffffffff r4
+text "Light / dark" #ff576981 12
+keyed GestureDetector key=bar-Light / dark
+box - r12
 decorated - r12
-box #ff2f5da8 circle
-decorated #ff2f5da8 
-text "Hue" #ff576981 12
+box #ffffffff r4
+decorated #ffffffff r4
+text "Soft / vivid" #ff576981 12
+keyed GestureDetector key=bar-Soft / vivid
 box - r12
 decorated - r12
 box #ffffffff r4
@@ -1809,13 +1851,20 @@ decorated #ff4a4e69
 box #ff6b705c circle
 decorated #ff6b705c 
 text "Grief" #ff243b58 13
-keyed RawGestureDetector key=colour-map
+text "Hue" #ff576981 12
+keyed GestureDetector key=bar-Hue
 box - r12
 decorated - r12
+box #ffffffff r4
+decorated #ffffffff r4
+text "Light / dark" #ff576981 12
+keyed GestureDetector key=bar-Light / dark
+box - r12
 decorated - r12
-box #ff2f5da8 circle
-decorated #ff2f5da8 
-text "Hue" #ff576981 12
+box #ffffffff r4
+decorated #ffffffff r4
+text "Soft / vivid" #ff576981 12
+keyed GestureDetector key=bar-Soft / vivid
 box - r12
 decorated - r12
 box #ffffffff r4
@@ -2098,13 +2147,20 @@ decorated #ff4a4e69
 box #ff6b705c circle
 decorated #ff6b705c 
 text "Grief" #ff243b58 13
-keyed RawGestureDetector key=colour-map
+text "Hue" #ff576981 12
+keyed GestureDetector key=bar-Hue
 box - r12
 decorated - r12
+box #ffffffff r4
+decorated #ffffffff r4
+text "Light / dark" #ff576981 12
+keyed GestureDetector key=bar-Light / dark
+box - r12
 decorated - r12
-box #ff2f5da8 circle
-decorated #ff2f5da8 
-text "Hue" #ff576981 12
+box #ffffffff r4
+decorated #ffffffff r4
+text "Soft / vivid" #ff576981 12
+keyed GestureDetector key=bar-Soft / vivid
 box - r12
 decorated - r12
 box #ffffffff r4
@@ -2303,13 +2359,20 @@ decorated #ff4a4e69
 box #ff6b705c circle
 decorated #ff6b705c 
 text "Grief" #ff243b58 13
-keyed RawGestureDetector key=colour-map
+text "Hue" #ff576981 12
+keyed GestureDetector key=bar-Hue
 box - r12
 decorated - r12
+box #ffffffff r4
+decorated #ffffffff r4
+text "Light / dark" #ff576981 12
+keyed GestureDetector key=bar-Light / dark
+box - r12
 decorated - r12
-box #ff2f5da8 circle
-decorated #ff2f5da8 
-text "Hue" #ff576981 12
+box #ffffffff r4
+decorated #ffffffff r4
+text "Soft / vivid" #ff576981 12
+keyed GestureDetector key=bar-Soft / vivid
 box - r12
 decorated - r12
 box #ffffffff r4
@@ -2508,13 +2571,20 @@ decorated #ff4a4e69
 box #ff6b705c circle
 decorated #ff6b705c 
 text "Grief" #ff243b58 13
-keyed RawGestureDetector key=colour-map
+text "Hue" #ff576981 12
+keyed GestureDetector key=bar-Hue
 box - r12
 decorated - r12
+box #ffffffff r4
+decorated #ffffffff r4
+text "Light / dark" #ff576981 12
+keyed GestureDetector key=bar-Light / dark
+box - r12
 decorated - r12
-box #ff2f5da8 circle
-decorated #ff2f5da8 
-text "Hue" #ff576981 12
+box #ffffffff r4
+decorated #ffffffff r4
+text "Soft / vivid" #ff576981 12
+keyed GestureDetector key=bar-Soft / vivid
 box - r12
 decorated - r12
 box #ffffffff r4
@@ -2799,13 +2869,20 @@ decorated #ff4a4e69
 box #ff6b705c circle
 decorated #ff6b705c 
 text "Grief" #ff243b58 13
-keyed RawGestureDetector key=colour-map
+text "Hue" #ff576981 12
+keyed GestureDetector key=bar-Hue
 box - r12
 decorated - r12
+box #ffffffff r4
+decorated #ffffffff r4
+text "Light / dark" #ff576981 12
+keyed GestureDetector key=bar-Light / dark
+box - r12
 decorated - r12
-box #ff2f5da8 circle
-decorated #ff2f5da8 
-text "Hue" #ff576981 12
+box #ffffffff r4
+decorated #ffffffff r4
+text "Soft / vivid" #ff576981 12
+keyed GestureDetector key=bar-Soft / vivid
 box - r12
 decorated - r12
 box #ffffffff r4
@@ -3008,13 +3085,20 @@ decorated #ff4a4e69
 box #ff6b705c circle
 decorated #ff6b705c 
 text "Grief" #ff243b58 13
-keyed RawGestureDetector key=colour-map
+text "Hue" #ff576981 12
+keyed GestureDetector key=bar-Hue
 box - r12
 decorated - r12
+box #ffffffff r4
+decorated #ffffffff r4
+text "Light / dark" #ff576981 12
+keyed GestureDetector key=bar-Light / dark
+box - r12
 decorated - r12
-box #ff2f5da8 circle
-decorated #ff2f5da8 
-text "Hue" #ff576981 12
+box #ffffffff r4
+decorated #ffffffff r4
+text "Soft / vivid" #ff576981 12
+keyed GestureDetector key=bar-Soft / vivid
 box - r12
 decorated - r12
 box #ffffffff r4
@@ -3217,13 +3301,20 @@ decorated #ff4a4e69
 box #ff6b705c circle
 decorated #ff6b705c 
 text "Grief" #ff243b58 13
-keyed RawGestureDetector key=colour-map
+text "Hue" #ff576981 12
+keyed GestureDetector key=bar-Hue
 box - r12
 decorated - r12
+box #ffffffff r4
+decorated #ffffffff r4
+text "Light / dark" #ff576981 12
+keyed GestureDetector key=bar-Light / dark
+box - r12
 decorated - r12
-box #ff2f5da8 circle
-decorated #ff2f5da8 
-text "Hue" #ff576981 12
+box #ffffffff r4
+decorated #ffffffff r4
+text "Soft / vivid" #ff576981 12
+keyed GestureDetector key=bar-Soft / vivid
 box - r12
 decorated - r12
 box #ffffffff r4
@@ -3231,7 +3322,7 @@ decorated #ffffffff r4
 text "Opacity" #ff576981 12
 text "100%" #ff576981 12
 text "Line width" #ff576981 12
-text "81" #ff576981 12
+text "4" #ff576981 12
 box #ff2f5da8 r12
 decorated #ff2f5da8 r12
 text "Hex" - -
