@@ -1140,25 +1140,28 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
   }
 
   /// The way back: one wide bar, easy to find on opening the eyes.
-  Widget _openEyesBar() => Semantics(
+  /// Portrait: it lies on the frame below the dark sheet, so it's in the
+  /// frame's [ink] (white couldn't be read on Paper's pale frame).
+  /// Landscape: it lies on the dark sheet itself, so it's white.
+  Widget _openEyesBar(Color ink) => Semantics(
         button: true,
         label: 'Open your eyes',
         child: Material(
-          color: Colors.white.withValues(alpha: 0.12),
-          shape: StadiumBorder(side: BorderSide(color: Colors.white.withValues(alpha: 0.25))),
+          color: ink.withValues(alpha: 0.08),
+          shape: StadiumBorder(side: BorderSide(color: ink.withValues(alpha: 0.25))),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: _covered ? _openEyes : null,
-            child: const SizedBox(
+            child: SizedBox(
               height: 60,
               child: Center(
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   spacing: 10,
                   children: [
-                    Icon(Icons.visibility_outlined, color: Colors.white, size: 22),
+                    Icon(Icons.visibility_outlined, color: ink, size: 22),
                     Text('Open your eyes',
-                        style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w600)),
+                        style: TextStyle(color: ink, fontSize: 17, fontWeight: FontWeight.w600)),
                   ],
                 ),
               ),
@@ -1668,7 +1671,7 @@ class _PaintScreenState extends State<PaintScreen> with SingleTickerProviderStat
               left: landscape ? 10 + 76 + pad.left : 16,
               right: landscape ? 10 + 64 + pad.right : 16,
               bottom: bottomInset + (landscape ? 18 : 16),
-              child: _openEyesBar(),
+              child: _openEyesBar(landscape ? Colors.white : _ink),
             )
           // toolbar: at the bottom, or down the left side in landscape
           else if (landscape)

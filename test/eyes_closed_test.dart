@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:mindart_flutter/screens/paint/paint_skin.dart';
 import 'package:mindart_flutter/screens/paint_screen.dart';
 import 'package:mindart_flutter/services/ai_enhance_service.dart';
 import 'package:mindart_flutter/widgets/paint_canvas.dart';
@@ -43,6 +44,10 @@ void main() {
     expect(find.byTooltip('Undo'), findsNothing);
     expect(find.byTooltip('Close'), findsNothing);
     expect(find.text('Open your eyes'), findsOneWidget);
+    // readable on the pale frame it lies on (it was white on cream)
+    final ink = tester.widget<Text>(find.text('Open your eyes')).style!.color!;
+    final frame = PaintSkin.current.frame;
+    expect((frame.computeLuminance() + 0.05) / (ink.computeLuminance() + 0.05), greaterThan(4.5));
     expect(find.text('Close your eyes and let your hand draw what you feel'), findsOneWidget);
 
     final r = tester.getRect(find.byType(PaintCanvas));
@@ -58,5 +63,18 @@ void main() {
     expect(find.byTooltip('Pen'), findsOneWidget);
     expect(find.text('Open your eyes'), findsNothing);
     expect(find.text('Eyes closed'), findsOneWidget);
+  });
+
+  testWidgets('landscape: the bar lies on the dark sheet, so its words are white', (tester) async {
+    await _open(tester);
+    tester.view.physicalSize = const Size(2220, 1600);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Eyes closed'));
+    await tester.pump(const Duration(milliseconds: 500));
+    final bar = tester.getRect(find.text('Open your eyes'));
+    final sheet = tester.getRect(find.byType(PaintCanvas));
+    expect(sheet.contains(bar.topLeft) && sheet.contains(bar.bottomRight), isTrue);
+    expect(tester.widget<Text>(find.text('Open your eyes')).style!.color, Colors.white);
+    await tester.pump(const Duration(seconds: 5));
   });
 }
