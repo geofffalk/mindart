@@ -15,10 +15,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'beastie.dart';
 import '../services/database_service.dart';
 import '../config/orientation.dart';
-import '../glasses/glasses.dart';
-import '../widgets/nose_piece_hint.dart';
 import '../widgets/puffy.dart';
-import 'games_screen.dart';
 import 'balloon_screen.dart';
 import 'checkin_screen.dart';
 import 'kids_widgets.dart';
@@ -94,7 +91,7 @@ class KidsApp extends StatelessWidget {
       // the paper runs up behind the clock (Android's grey band otherwise)
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent),
-        child: Glasses.instance == null ? child! : NosePieceHint(child: child!),
+        child: child!,
       ),
       home: const KidsHome(),
     );
@@ -237,13 +234,6 @@ class _KidsHomeState extends State<KidsHome> with TickerProviderStateMixin {
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: _beastie('dragon', Alignment.bottomCenter, breathing: true, act: MenuAct.belly),
         ),
-      ),
-      KidsCard(
-        key: const ValueKey('breathing-games'),
-        title: KidsGamesScreen.title,
-        colour: const Color(0xFFBFE3F2),
-        onTap: () => _open(const KidsGamesScreen()),
-        picture: _beastie('bat', Alignment.bottomCenter, act: MenuAct.rise),
       ),
       KidsCard(
         title: CalmPlaceScreen.title,

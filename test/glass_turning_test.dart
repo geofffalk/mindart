@@ -74,7 +74,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  for (final (id, name) in const [(33, 'Quick Body Scan'), (35, 'Transform Feelings'), (37, 'Breath Calming')]) {
+  for (final (id, name) in const [(33, 'Quick Body Scan'), (35, 'Transform Feelings'), (21, 'Roots')]) {
     testWidgets('$name: a touch stops it, in later steps too', (tester) async {
       await openPlayer(tester, id, flavor: AppFlavor.innerlands);
       while (find.byType(GlassFigure).evaluate().isEmpty) {

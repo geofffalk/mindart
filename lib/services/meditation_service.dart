@@ -44,9 +44,6 @@ class MeditationGroup {
   /// Meditations once offered here, merged into others and no longer offered
   /// (index "merged"); still this group's for Plus (old Journal entries).
   final List<int> merged;
-  /// Shown only while the glasses are here (index "needs":
-  /// "glasses"), in a section of its own.
-  final bool needsGlasses;
 
   const MeditationGroup({
     required this.title,
@@ -56,7 +53,6 @@ class MeditationGroup {
     required this.options,
     this.plus = false,
     this.merged = const [],
-    this.needsGlasses = false,
   });
 
   bool shownIn(String app) => apps.isEmpty || apps.contains(app);
@@ -90,7 +86,6 @@ class MeditationIndex {
           icon: (g['icon'] as String?) ?? '',
           apps: [for (final a in (g['apps'] as List<dynamic>?) ?? const []) a as String],
           plus: (g['plus'] as bool?) ?? false,
-          needsGlasses: g['needs'] == 'glasses',
           merged: [for (final m in (g['merged'] as List<dynamic>?) ?? const []) m as int],
           options: [
             for (final o in g['options'] as List<dynamic>)

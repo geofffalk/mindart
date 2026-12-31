@@ -194,8 +194,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: HomeScreen(showExplore: true, inlineList: true)));
     await tester.pump(const Duration(milliseconds: 500));
     final index = MeditationService.loaded!;
-    // (the glasses' section has its own test: glasses_test.dart)
-    final rows = [for (final g in index.groups) if (g.shownIn('innerlands') && !g.needsGlasses) ...g.options];
+    final rows = [for (final g in index.groups) if (g.shownIn('innerlands')) ...g.options];
     expect(rows.take(3).map((o) => o.$2.id), [33, 34, 35], reason: 'its own three first');
     expect(find.byType(GridView), findsNothing);
     for (final (_, info) in rows) {
@@ -203,7 +202,7 @@ void main() {
       expect(find.text(info.title), findsOneWidget);
       expect(info.description, isNotEmpty);
       expect(find.text(info.description), findsOneWidget);
-      // its own icon (the Breathe tab's cards show them), chosen for it
+      // its own icon chosen for it
       expect(meditationIcons.containsKey(info.icon), isTrue, reason: '${info.title}: icon ${info.icon}');
     }
     expect({for (final (_, i) in rows) i.icon}, hasLength(rows.length), reason: 'one icon each');

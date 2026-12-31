@@ -249,6 +249,9 @@ void main() {
           drawingIndex: 1, drawingName: 'My beastie today', drawing: _png);
       await db.saveDrawing(meditationId: 1003, meditationTitle: 'My worry monster', sessionTime: 2000,
           drawingIndex: 1, drawingName: 'My worry monster', drawing: _png);
+      // (from a breathing game, which are gone: its picture stays)
+      await db.saveDrawing(meditationId: 1012, meditationTitle: 'Rose Window', sessionTime: 500,
+          drawingIndex: 1, drawingName: 'Rose Window', drawing: _png);
       // named by the child after drawing it: its page takes the name
       await db.setDrawingLabel(2000, 1, 'Grumble');
     });
@@ -257,6 +260,7 @@ void main() {
     await tester.pump();
     expect(find.text('Grumble'), findsOneWidget);
     expect(find.text('My beastie today'), findsOneWidget);
+    expect(find.text('Rose Window'), findsOneWidget);
     expect(tester.getTopLeft(find.text('Grumble')).dx, lessThan(tester.getTopLeft(find.text('My beastie today')).dx));
     await tester.tap(find.text('Grumble'));
     await tester.pumpAndSettle();

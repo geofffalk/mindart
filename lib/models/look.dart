@@ -400,10 +400,6 @@ class MeditationLook {
   final double bubbleSize;
   final double bubbleRiseSeconds;
 
-  /// Led by the glasses: every breath shown is the wearer's own
-  /// (lib/glasses/breath_follower.dart), the glasses' lights keep quiet.
-  final bool glasses;
-
   const MeditationLook({
     this.figure,
     this.turning = true,
@@ -418,7 +414,6 @@ class MeditationLook {
     this.bubbleSize = 0.15,
     this.bubbleRiseSeconds = 9,
     this.roomBelow = 0,
-    this.glasses = false,
   });
 
   static MeditationLook fromJson(Object? v) {
@@ -445,7 +440,6 @@ class MeditationLook {
       bubbleSize: bubble is Map ? _num(bubble['size']) ?? d.bubbleSize : d.bubbleSize,
       bubbleRiseSeconds: bubble is Map ? _num(bubble['riseSeconds']) ?? d.bubbleRiseSeconds : d.bubbleRiseSeconds,
       roomBelow: _num(v['roomBelow']) ?? 0,
-      glasses: v['glasses'] as bool? ?? false,
     );
   }
 }
@@ -541,26 +535,6 @@ class StepLook {
   /// mask, showing the page underneath with the outside faintly through it.
   final String? flip;
 
-  // ---- with the glasses (lib/glasses/)
-  /// Breath Calming: a cloud of mist breathed down the body, its height
-  /// going from the first to the second over the step's out-breaths (1 the
-  /// crown, 0 the soles, below 0 into the earth).
-  final (double, double)? descend;
-  /// A scene drawn by the body (SignalScene): 'ridge', 'shore', 'tides',
-  /// 'sky'; [signalLayer] which range is being drawn (null: just shown).
-  final String? signal;
-  final int? signalLayer;
-  /// The drawing just made lies on the sand (Long Shore).
-  final bool onSand;
-  /// The chosen place beats with the heart.
-  final bool heartPulse;
-  /// 'heart' or 'guide': what the glasses' lights do (else dark).
-  final String? glassesLights;
-  /// A way out of attending to the heart, always there: this label.
-  final String? toFeet;
-  /// The day's stirred-up times are offered to choose from.
-  final bool moments;
-
   const StepLook({
     this.area,
     this.mist,
@@ -588,14 +562,6 @@ class StepLook {
     this.drive,
     this.presence,
     this.flip,
-    this.descend,
-    this.signal,
-    this.signalLayer,
-    this.onSand = false,
-    this.heartPulse = false,
-    this.glassesLights,
-    this.toFeet,
-    this.moments = false,
   });
 
   static const none = StepLook();
@@ -629,14 +595,6 @@ class StepLook {
       drive: v['drive'] as String?,
       presence: v['presence'] as String?,
       flip: v['flip'] as String?,
-      descend: _pair(v['descend']),
-      signal: v['signal'] is Map ? (v['signal'] as Map)['kind'] as String? : v['signal'] as String?,
-      signalLayer: v['signal'] is Map ? (v['signal'] as Map)['layer'] as int? : null,
-      onSand: v['onSand'] as bool? ?? false,
-      heartPulse: v['orb'] is Map && (v['orb'] as Map)['pulse'] == 'heart',
-      glassesLights: v['glassesLights'] as String?,
-      toFeet: v['toFeet'] as String?,
-      moments: v['moments'] as bool? ?? false,
     );
   }
 }

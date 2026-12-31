@@ -11,8 +11,6 @@ import 'settings_screen.dart';
 import 'about_screen.dart';
 import 'draw_screen.dart';
 import '../services/settings_service.dart';
-import '../glasses/glasses.dart';
-import '../breathe/breathe_tab.dart';
 
 /// Home screen showing list of available meditations
 class HomeScreen extends StatefulWidget {
@@ -37,25 +35,6 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _visualTheme = _settingsService.getTheme();
-    Glasses.instance?.addListener(_glassesChanged);
-  }
-
-  @override
-  void dispose() {
-    Glasses.instance?.removeListener(_glassesChanged);
-    super.dispose();
-  }
-
-  bool _glassesHere = Glasses.instance?.present ?? false;
-
-  /// The Breathe tab comes with the glasses, and goes a little after them.
-  void _glassesChanged() {
-    final here = Glasses.instance?.present ?? false;
-    if (here == _glassesHere || !mounted) return;
-    setState(() {
-      _glassesHere = here;
-      if (!here && _selectedIndex == 5) _selectedIndex = 0;
-    });
   }
 
   @override
@@ -85,12 +64,10 @@ class _HomeScreenState extends State<HomeScreen> {
     // Inner Lands: Meditate · Draw · Journal · Settings. Mind Art, as in its
     // earlier builds: Meditate · Journal · About · Settings (no free drawing).
     // (The numbers name the screens: 0 Meditate, 1 Draw, 2 Journal,
-    // 3 Settings, 4 About, 5 Breathe.)
+    // 3 Settings, 4 About.)
     final tabs = Flavor.isInnerLands
         ? [
             (0, Icons.self_improvement, 'Meditate'),
-            // (while the glasses are here)
-            if (_glassesHere) (5, Icons.air, 'Breathe'),
             (1, Icons.brush_outlined, 'Draw'),
             (2, Icons.auto_stories_outlined, 'Journal'),
             (3, Icons.settings_outlined, 'Settings'),
@@ -216,8 +193,6 @@ class _HomeScreenState extends State<HomeScreen> {
         return GalleryScreen(visualTheme: _visualTheme);
       case 3:
         return SettingsScreen(onThemeChanged: _refreshTheme);
-      case 5:
-        return const BreatheTab();
       case 4:
         return const AboutScreen(); // (Mind Art's own tab)
       default:
@@ -276,7 +251,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final app = (widget.showExplore ?? Flavor.isInnerLands) ? 'innerlands' : 'mindart';
     final groups = <(String tile, String title, MeditationIcon icon, List<(String?, MeditationInfo)> options)>[
       for (final g in index.groups)
-        if (g.shownIn(app) && g.options.isNotEmpty && !g.needsGlasses) (g.tile, g.title, _icons[g.icon] ?? _fallbackIcon, g.options),
+        if (g.shownIn(app) && g.options.isNotEmpty) (g.tile, g.title, _icons[g.icon] ?? _fallbackIcon, g.options),
     ];
     // Inner Lands: every meditation in one scrolling list (no tiles)
     if (widget.inlineList ?? Flavor.isInnerLands) return _inlineList(groups);
@@ -481,9 +456,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   /// Inner Lands' Meditate screen: the logo and title, then every
-  /// meditation as a card across the page with a line about it, as on the
-  /// Breathe tab (user, 28 Dec 2026: not tiles), in the index's group order,
-  /// with no headings (in landscape, the title on the left and the list
+  /// meditation as a card across the page with a line about it (user,
+  /// 28 Dec 2026: not tiles), in the index's group order, with no headings (in landscape, the title on the left and the list
   /// beside it).
   Widget _inlineList(List<(String, String, MeditationIcon, List<(String?, MeditationInfo)>)> groups) {
     final cards = [

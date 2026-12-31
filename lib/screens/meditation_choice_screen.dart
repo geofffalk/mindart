@@ -230,8 +230,8 @@ class MeditationOptionCard extends StatelessWidget {
   }
 }
 
-/// Inner Lands' Meditate list: one meditation as a card across the page, like
-/// the Breathe tab's: its name, what it is in a line, and its length (no
+/// Inner Lands' Meditate list: one meditation as a card across the page:
+/// its name, what it is in a line, and its length (no
 /// icon: the words say more). A card of glass in space, the paper card on
 /// Paper. A Plus meditation, while Plus isn't open, shows the Plus tag and
 /// opens Plus.

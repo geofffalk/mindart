@@ -35,14 +35,7 @@ dependencies:
   purchases_flutter: ^12.3.0
   url_launcher: ^6.3.3
   video_player: ^2.14.1
-  # The biofeedback glasses (Inner Lands only, reached through
-  # lib/services/glasses_online.dart; Inner Beasties is built without them).
-  # Shared with the BreathSense app, in whose repo it lives, checked out beside this one
-  glasses_kit:
-    path: ../breathsense/packages/glasses_kit
-  # The breath activities' engines (rules, breath following): shared, never copied here
-  breath_activities:
-    path: ../breathsense/packages/breath_activities
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -60,7 +53,6 @@ flutter:
     - shaders/watercolour.frag
     - shaders/watercolour_release.frag
     - shaders/watercolour_bloom.frag
-    - shaders/tidemarks.frag
     - shaders/deep_water.frag
   
   assets:
@@ -86,11 +78,6 @@ flutter:
     - path: assets/innerlands/figures/man/
       flavors:
         - innerlands
-    # the breath games' beasties
-    - path: assets/games/beasties/
-      flavors:
-        - innerlands
-        - kids
     - path: assets/innerlands/paper/
       flavors:
         - innerlands

@@ -31,15 +31,6 @@ const meditationIcons = <String, IconData>{
   'directions_walk': Icons.directions_walk,
   'mail': Icons.mail_outline,
   'eco': Icons.eco_outlined,
-  // with the glasses
-  'south': Icons.south,
-  'healing': Icons.healing_outlined,
-  'terrain': Icons.terrain_outlined,
-  'monitor_heart': Icons.monitor_heart_outlined,
-  'waves': Icons.waves,
-  'multiline_chart': Icons.multiline_chart,
-  'emoji_objects': Icons.emoji_objects_outlined,
-  'history': Icons.history,
 };
 
 /// [name]'s icon, or a calm default.
