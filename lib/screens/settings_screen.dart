@@ -273,8 +273,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
               const SizedBox(height: 20),
 
-              // Appearance (Mind Art only: InnerLands is always Neon; and
-              // hidden while Mind Art offers only Paper)
+              // Appearance (Mind Art only: Inner Lands has its own looks)
               if (!Flavor.isInnerLands && kNeonGlowOffered) ...[
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),

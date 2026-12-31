@@ -1,6 +1,6 @@
 // Mind Art, back as in its earlier builds: tabs Meditate, Journal, About,
-// Settings (no Draw); Settings without Appearance (Paper only) or the
-// Advanced drawing level; a saved Neon Glow or Advanced choice falls back.
+// Settings (no Draw); Settings without the Advanced drawing level (a saved
+// Advanced choice falls back). Appearance offers Paper and Neon Glow.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -16,8 +16,16 @@ void main() {
     await SettingsService().init();
   });
 
-  test('a saved Neon Glow or Advanced choice falls back to Paper and Standard', () {
+  test('Paper until Neon Glow is chosen; the choice is kept', () async {
+    expect(SettingsService().getTheme(), AppVisualTheme.blueNeon); // as saved
+    SharedPreferences.setMockInitialValues({});
+    await SettingsService().init();
     expect(SettingsService().getTheme(), AppVisualTheme.pencil);
+    await SettingsService().setTheme(AppVisualTheme.blueNeon);
+    expect(SettingsService().getTheme(), AppVisualTheme.blueNeon);
+  });
+
+  test('a saved Advanced choice falls back to Standard', () {
     expect(SettingsService().getDrawingLevel(), DrawingLevel.standard);
   });
 
@@ -37,14 +45,15 @@ void main() {
     expect(find.textContaining('Transformative Mindfulness'), findsWidgets);
   });
 
-  testWidgets('Settings: no Appearance, no Advanced', (tester) async {
+  testWidgets('Settings: Appearance with Paper and Neon Glow, no Advanced', (tester) async {
     tester.view.physicalSize = const Size(1080, 2220);
     tester.view.devicePixelRatio = 2.75;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const MaterialApp(home: Scaffold(body: SettingsScreen())));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('Appearance'), findsNothing);
-    expect(find.text('Neon Glow'), findsNothing);
+    expect(find.text('Appearance'), findsOneWidget);
+    expect(find.text('Paper'), findsOneWidget);
+    expect(find.text('Neon Glow'), findsOneWidget);
     expect(find.text('Basic'), findsOneWidget);
     expect(find.text('Standard'), findsOneWidget);
     expect(find.text('Advanced'), findsNothing);
